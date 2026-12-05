@@ -412,7 +412,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Giai đoạn 1: nhân vật, quái dùng model low-poly miễn phí bản quyền CC0 (ví dụ Quaternius, Kenney) hoặc tự dựng bằng khối hình học. Map dựng từ khối module (tường, sàn, cột) có texture đơn giản. Asset miễn phí phần lớn mang phong cách châu Á chung chung: phải tự làm texture hoa văn Việt và chỉnh trang phục cho đúng mục 10.1.
 - Animation: lấy từ bộ asset trên hoặc Mixamo.
 - VFX: tự làm bằng shader và particle, không dùng ảnh động có bản quyền.
-- Mọi asset bên ngoài phải ghi nguồn và giấy phép vào file `assets/CREDITS.md`.
+- Mọi asset bên ngoài phải ghi nguồn và giấy phép vào file `public/assets/CREDITS.md`.
 
 ### 11.4 Âm thanh ⚠ ĐỀ XUẤT
 - Tối thiểu giai đoạn 1: tiếng đánh trúng, tiếng từng skill (tụ lực + nổ), tiếng quái chết, tiếng boss, 1 nhạc nền map, 1 nhạc boss, tiếng nút giao diện.
@@ -596,3 +596,6 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-04 | 9.2 | Tự nhắm quái gần nhất (không khóa mục tiêu, không ưu tiên boss); ngắm thủ công là tùy chọn, mặc định tắt; đạn bám nhẹ |
 | 2026-12-03 | 5.2 | Nỏ bỏ nổ; Niệm châu xuyên; Pháp trượng 1 mục tiêu, Thổ = gai đá; Chủy thủ, Khiên mang hiệu ứng hành; Hồ lô = hút quái con; linh thú Hồ lô gác lại |
 | 2026-12-05 | 12 | Công cụ: dùng Claude Code trong ứng dụng Claude trên máy, không cài bản chạy bằng lệnh (CLI) |
+| 2026-12-05 | 12.2 | Chốt cấu trúc thư mục và định dạng JSON theo docs/CauTrucDuAn.md; dữ liệu game đặt ở src/data/ |
+| 2026-12-05 | 5.4 | Số liệu skill vẫn sửa trong docs/BangSkill.xlsx (bản chính); dùng công cụ trong tools/ đổi Excel sang JSON |
+| 2026-12-05 | 11.3 | File ghi nguồn asset đổi thành public/assets/CREDITS.md |

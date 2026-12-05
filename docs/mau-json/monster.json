@@ -1,0 +1,50 @@
+{
+  "_note": "Mẫu 1 quái thường (vùng Khởi Nguyên). Chỉ số là số tạm tính ngược từ 'quái thường chết sau 2–4 đòn' (GDD 5.5), chốt ở việc 0.5. Danh sách quái vùng là ⚠ đề xuất.",
+  "_pending": ["stats", "exp", "drops"],
+  "id": "quai_ho_xam",
+  "name": "Hổ xám",
+  "rank": "normal",
+  "region": "khoi_nguyen",
+  "element": "map",
+  "model": "models/monsters/ho_xam.glb",
+  "scale": 1.0,
+  "stats": {
+    "hp": 12,
+    "atk": 4,
+    "armor": 10,
+    "magicResist": 0,
+    "moveSpeed": 3.2,
+    "aggroRange": 8,
+    "leashRange": 16
+  },
+  "ai": "melee_charger",
+  "attacks": [
+    {
+      "id": "ho_xam_vo",
+      "name": "Vồ",
+      "aimType": "direction",
+      "shape": { "type": "line", "width": 1.2 },
+      "range": 4,
+      "cooldown": 3,
+      "warningTime": 0.8,
+      "damageType": "physical",
+      "damageCoef": 1.0,
+      "vfxId": "quai_canh_bao_duong",
+      "timing": { "charge": 800, "burst": 150, "fade": 200 }
+    }
+  ],
+  "exp": 5,
+  "drops": {
+    "copper": [1, 3],
+    "itemChance": 0.08
+  },
+  "_elite_and_boss_fields": {
+    "_note": "Tinh anh và boss dùng cùng định dạng, thêm các trường dưới đây.",
+    "eliteTraits": ["cuong_bao", "phan_don", "hut_mau", "tach_doi", "khien_ngu_hanh"],
+    "dropsSeal": true,
+    "phases": [
+      { "hpBelow": 1.0, "element": "map", "attacks": ["..."] },
+      { "hpBelow": 0.5, "element": "next_khac", "attacks": ["..."], "summon": ["quai_ho_xam"] }
+    ]
+  }
+}

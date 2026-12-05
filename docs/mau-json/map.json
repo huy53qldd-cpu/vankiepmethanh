@@ -1,0 +1,44 @@
+{
+  "_note": "Mẫu map 1. Map sinh theo seed nên chỉ lưu tham số. Hành của map do seed chọn (⚠ GDD 2.1); mẫu này để Kim cho khớp bản thử giai đoạn 1. Giới hạn 15 phút là ⚠ GDD 2.2.",
+  "_pending": ["element", "timeLimit", "size", "monsterCount"],
+  "id": "map_01",
+  "index": 1,
+  "name": "Bìa rừng Cúc Phương",
+  "region": "khoi_nguyen",
+  "realm": "dan_linh",
+  "element": "kim",
+  "seed": 10001,
+  "timeLimit": 900,
+  "layout": {
+    "generator": "maze_rooms",
+    "size": [48, 48],
+    "cellSize": 2,
+    "rooms": [6, 9],
+    "fog": true
+  },
+  "monsters": {
+    "pool": ["quai_ho_xam", "quai_tinh_linh_cay"],
+    "count": [30, 40],
+    "packSize": [3, 5]
+  },
+  "elites": {
+    "count": 3,
+    "pool": ["tinh_anh_ho_thanh_tinh"],
+    "sealsToOpenBoss": 3
+  },
+  "boss": "boss_dong_nhan",
+  "bossRoom": "boss_room_dong_nhan",
+  "traps": {
+    "types": ["cot_loi_dien"],
+    "count": [3, 5]
+  },
+  "puzzle": "xoay_vong_trong_dong",
+  "treasure": {
+    "type": "hu_vang_chon",
+    "guaranteed": ["rare_item", "set_piece", "skill_book"],
+    "minRarity": "huyen"
+  },
+  "dialogue": "dialogue_map_01",
+  "music": { "explore": "audio/music/khoi_nguyen.ogg", "boss": "audio/music/boss_1.ogg" },
+  "nextMap": "map_02"
+}

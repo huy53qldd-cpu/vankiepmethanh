@@ -1,0 +1,40 @@
+{
+  "_note": "Mẫu 1 skill. Số liệu lấy từ docs/BangSkill.xlsx, sheet 'Vũ khí chính', dòng TT_DK. Riêng 'timing' là số tạm, chốt ở việc 0.9.",
+  "_pending": ["timing"],
+  "id": "tt_dk",
+  "class": "tan_tu",
+  "slot": "main",
+  "name": "Đoản kiếm",
+  "desc": "Chém, dùng cơ chế Kiếm đồng, yếu hơn khoảng 20%",
+  "aimType": "direction",
+  "autoAim": "nearest_enemy",
+  "shape": { "type": "cone", "angle": 60 },
+  "range": 2.5,
+  "castTime": 0,
+  "moveWhileCasting": null,
+  "attackSpeed": 2,
+  "hitsPerAttack": 1,
+  "hitsPerTarget": 1,
+  "maxTargets": 5,
+  "projectileSpeed": null,
+  "homing": false,
+  "damageType": "physical",
+  "damageCoef": 0.2,
+  "elementProcChance": 0.2,
+  "elementProcPer": "hit",
+  "elementVariant": "color_only",
+  "animDesc": "Chém chéo nhanh, luân phiên phải sang trái rồi trái sang phải",
+  "vfxId": "tt_dk_attack",
+  "timing": { "charge": 60, "burst": 120, "fade": 200 },
+  "vfxDesc": {
+    "charge": "Lưỡi kiếm lóe sáng màu hành",
+    "burst": "Vệt chém hình cung màu hành, tóe tia nhỏ khi trúng",
+    "fade": "Vệt chém mờ dần trong 0.2s"
+  },
+  "balance": {
+    "dpsSingle": 0.4,
+    "targetGroup": "dien_lon",
+    "hardCC": false,
+    "strengths": ["dien_tich"]
+  }
+}

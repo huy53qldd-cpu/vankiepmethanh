@@ -1,0 +1,28 @@
+{
+  "_note": "Mẫu thoại map 1. Lời thoại là bản nháp, chủ dự án sửa tự do.",
+  "speakers": {
+    "su_phu": { "name": "Tàn hồn sư phụ", "portrait": "ui/portraits/su_phu.png", "side": "left" },
+    "nguoi_choi": { "name": "{tenNhanVat}", "portrait": "ui/portraits/nguoi_choi_{gioiTinh}.png", "side": "right" }
+  },
+  "id": "dialogue_map_01",
+  "scenes": [
+    {
+      "id": "map_01_vao",
+      "trigger": "map_start",
+      "once": true,
+      "lines": [
+        { "speaker": "su_phu", "text": "Con tỉnh rồi à. Trận ngũ hành đã vỡ, mê thành này vừa trồi lên từ lòng đất." },
+        { "speaker": "nguoi_choi", "text": "Sư phụ... người vẫn còn đây?" },
+        { "speaker": "su_phu", "text": "Chỉ là chút tàn hồn trong ngọc bội. Tìm ba ấn triện trên người lũ yêu thú mạnh nhất, cửa trong mới mở." }
+      ]
+    },
+    {
+      "id": "map_01_boss_chet",
+      "trigger": "boss_defeated",
+      "once": true,
+      "lines": [
+        { "speaker": "su_phu", "text": "Đồng nhân này vốn trấn giữ đình làng. Kẻ nào đã đánh thức nó?" }
+      ]
+    }
+  ]
+}
