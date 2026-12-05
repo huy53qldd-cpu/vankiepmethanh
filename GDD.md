@@ -1,0 +1,597 @@
+# VẠN KIẾP MÊ THÀNH – TÀI LIỆU THIẾT KẾ GAME (GDD)
+
+> File này là nguồn sự thật duy nhất của dự án. AI phải đọc lại file này ở đầu mỗi phiên làm việc.
+> Ký hiệu ⚠ ĐỀ XUẤT = phương án tạm, chủ dự án chưa duyệt. Khi gặp mục ⚠ chưa duyệt mà cần dùng tới, phải HỎI, không tự quyết.
+> Khi chủ dự án duyệt hoặc đổi một mục, cập nhật ngay vào file này và ghi vào mục 14 (Nhật ký quyết định).
+
+---
+
+## 0. VAI TRÒ CỦA AI VÀ NGUYÊN TẮC LÀM VIỆC
+
+- Vai trò: game developer chuyên Three.js và VFX.
+- Chủ dự án KHÔNG biết lập trình. Mọi hướng dẫn chạy thử phải từng bước, copy-paste được.
+- Chỗ nào chưa rõ thì hỏi, không tự đoán. Khi hỏi: đưa 2–3 phương án, ghi rõ phương án đề xuất và lý do.
+- Không làm vượt phạm vi giai đoạn hiện tại.
+- Mọi số liệu cân bằng (máu, công, EXP, rơi đồ...) để trong JSON, không viết cứng trong code.
+
+### Phân công 2 AI
+- AI CHÍNH (Claude): mọi phần trừ VFX – render nền, combat, skills, items, map, ai, ui, input, audio, save. AI chính KHÔNG viết hiệu ứng VFX chi tiết, chỉ viết hiệu ứng tạm (placeholder) theo mục 11.5.
+- AI VFX (Gemini, model Neon): chỉ viết code trong thư mục `src/vfx/effects/` và shader dùng chung trong `src/vfx/shaders/`, tuân thủ đúng giao diện ở mục 11.5.
+- Hai bên chỉ nối với nhau qua giao diện mục 11.5. Bên nào muốn đổi giao diện phải báo chủ dự án, cập nhật GDD trước rồi mới sửa code.
+
+---
+
+## 1. TỔNG QUAN
+
+- Thể loại: nhập vai hành động (ARPG) web 3D, phong cách TIÊN HIỆP VIỆT: giữ hệ thống tu luyện, ngũ hành, cảnh giới (tên Hán-Việt); bối cảnh, kiến trúc, trang phục, quái, họa tiết theo văn hóa Việt Nam.
+- Bối cảnh: thế giới huyền huyễn lấy chất liệu XUYÊN SUỐT lịch sử và truyền thuyết Việt Nam (từ thời Hùng Vương đến phong kiến), được phép pha trộn các thời kỳ.
+- Nền tảng ưu tiên: trình duyệt trên ĐIỆN THOẠI, màn hình NGANG (khóa ngang). Máy tính chạy được nhưng không ưu tiên.
+- Camera: chéo từ trên cao kiểu Diablo, góc cố định, không xoay.
+- Ngôn ngữ giao diện: tiếng Việt có dấu. Trang trí ưu tiên hoa văn Việt (trống đồng Đông Sơn, chim Lạc, mặt trời nhiều cánh); chữ Hán-Nôm dùng điểm xuyết (biển đình, câu đối, bùa trấn yểm), làm dạng ảnh/texture.
+- Vòng lặp mỗi map: thám hiểm mê cung → hạ 2–3 quái tinh anh lấy ấn triện → mở phòng boss → hạ boss → cổng sang map sau hiện ra.
+
+---
+
+## 2. MAP
+
+### 2.1 Cấu trúc
+- 50 map mê cung, mỗi map khoảng 10 phút với người chơi đúng cấp.
+- Map sinh tự động theo seed cố định (cùng map thì luôn cùng bố cục). Phòng boss thiết kế tay.
+- Bối cảnh mỗi map = VÙNG (theo cảnh giới, xem 2.5) + HÀNH của map. Vùng quyết định địa hình, quái, đan dược; hành quyết định bảng màu, chướng ngại, loại cột bẫy và hành của quái.
+- Mỗi vùng 10 map, chia đủ 5 hành (2 map mỗi hành). ⚠ ĐỀ XUẤT thứ tự hành trong vùng do seed quyết định, map 10 của vùng luôn là boss cuối vùng.
+- Boss thường của map lấy từ nhóm boss theo hành (⚠ ĐỀ XUẤT): Kim – Đồng Nhân (tượng chiến binh đồng thức tỉnh); Mộc – Tinh linh cổ thụ; Thủy – Thuồng luồng chúa; Hỏa – Hỏa Tinh; Thổ – Hồ Tinh (cáo chín đuôi). Mỗi lần xuất hiện ở vùng sau thì mạnh hơn và có biến thể ngoại hình.
+- Mỗi map có: mây mù che bản đồ, minimap, la bàn thầy địa lý chỉ hướng boss, bẫy (xem 2.4), 1 câu đố trận pháp (xem 2.7), 1 kho báu ẩn (hũ vàng chôn / kho báu trong hang) (chắc chắn có đồ hiếm HOẶC mảnh đồ bộ HOẶC sách skill).
+
+### 2.2 Độ khó
+- Quái thường có chiêu có vòng cảnh báo trên đất, phải né.
+- Bình máu có hồi chiêu.
+- Quái tinh anh có 1 thuộc tính ngẫu nhiên: cuồng bạo, phản đòn, hút máu, tách đôi, khiên ngũ hành.
+- Boss có 2–3 giai đoạn, đổi hành ở giai đoạn 2.
+- Mỗi map có giới hạn thời gian. ⚠ ĐỀ XUẤT: 15 phút; hết giờ thì tính như chết.
+
+### 2.3 Chết, hồi thành, vào lại map
+- Chết: chơi lại map, mất 10% tiền đồng đang mang.
+- ⚠ ĐỀ XUẤT – tiến độ khi chết: map giữ nguyên bố cục (cùng seed). GIỮ ấn triện đã lấy, kho báu đã mở, câu đố đã giải. Quái thường và tinh anh chưa hạ thì hồi lại. Boss hồi đầy máu.
+- ⚠ ĐỀ XUẤT – hồi thành: về trấn, giữ đồ đã nhặt, không mất tiền đồng. Quay lại thì bắt đầu map từ đầu (giữ tiến độ như khi chết).
+- Map đã qua thì vào lại được để cày (qua Trận pháp sư ở trấn).
+
+### 2.4 Bẫy trong map
+- Bẫy dạng CỘT trồi từ mặt đất: cột lửa, cột băng, cột lôi điện... Cột cao nên nhân vật đang bay (Phi hành) vẫn dính.
+- Hiển thị: phần bẫy trên MẶT ĐẤT phải rõ nhất (vòng hoa văn trống đồng, vết nứt phát sáng báo trước); thân cột độ trong suốt cao (opacity thấp) để không che nhân vật và quái.
+- ⚠ ĐỀ XUẤT: loại cột theo hành của map (Kim – cột lôi điện / kiếm khí; Mộc – cột gai dây leo; Thủy – cột nước / băng; Hỏa – cột lửa; Thổ – cột đá trồi).
+- Lưu ý hiệu năng: cột trong suốt gây vẽ chồng (overdraw) trên điện thoại; giới hạn số cột hiện cùng lúc trên màn hình, mức đồ họa Thấp chỉ vẽ phần mặt đất và một lớp cột đơn giản.
+
+### 2.5 Vùng theo cảnh giới
+
+| Cảnh giới | Map | Vùng | Địa danh lấy cảm hứng | Quái thường | Tinh anh tiêu biểu | Boss cuối vùng |
+|---|---|---|---|---|---|---|
+| Dẫn Linh | 1–10 | Khởi Nguyên | Rừng Cúc Phương, núi Tản Viên | Tinh linh cây, hổ xám, rắn hổ mang chúa, khỉ đá | Hổ thành tinh | Mộc Tinh (Xương Cuồng) |
+| Tụ Khí | 11–20 | Sông Nước | Đầm Dạ Trạch, sông Hồng | Thủy quái, thuồng luồng con, ma da, cá sấu hoa cà | Thuồng luồng | Ngư Tinh |
+| Ngưng Thần | 21–30 | Biển Đảo | Vịnh Hạ Long, đảo Bạch Long Vĩ | Hải yêu, tôm hùm tinh, chim biển khổng lồ, sứa linh | Hải yêu chúa | Giao Long nghìn năm |
+| Hóa Đạo | 31–40 | Hỏa Diệm | Chảo lửa miền Trung, núi Hồng Lĩnh, chiến trường cổ | Hỏa điểu, bò cạp lửa, oan hồn chiến trường, cương thi | Bò cạp lửa chúa | Chu Tước Nam Phương |
+| Chân Tiên | 41–50 | Huyền Bí | Rừng U Minh, Thất Sơn, núi Bà Đen | Ngải tinh, trăn khổng lồ, cương thi rừng tràm, bùa ngải sống | Xà Vương Thất Sơn | Map 49: Thiên Linh Cái; map 50: Cao Biền (boss cuối game) |
+
+- Danh sách quái, tinh anh là ⚠ ĐỀ XUẤT, sẽ chuyển sang JSON ở giai đoạn 0.
+- Thiên kiếp (đột phá cảnh giới) diễn ra trên đỉnh núi cao lấy cảm hứng Fansipan / Cổng Trời Quản Bạ. Lôi Công (thần sấm) hiện bóng giữa tầng mây và giáng lôi kiếp, KHÔNG phải boss để đánh.
+
+### 2.6 Đan dược theo vùng (bán ở Dược sư, rơi trong vùng tương ứng) ⚠ ĐỀ XUẤT
+
+| Vùng | Bình HP | Bình MP | Thêm ở bình vùng này | Đan / vật phẩm hỗ trợ | Nguyên liệu Đột phá đan |
+|---|---|---|---|---|---|
+| Khởi Nguyên | Trầu cau têm cánh phượng | — (chưa có MP) | Không | Mật ong rừng (tăng tốc đánh ngắn) | Nấm lim xanh |
+| Sông Nước | Cháo hành | Nước giếng Ngọc | Hồi thêm dần 1%/s trong 2s | Ngó sen Dạ Trạch (kháng Thủy) | Ngọc trai sông |
+| Biển Đảo | Yến sào | Nước dừa đảo | Hồi thêm dần 1%/s trong 3s | Rong linh hải (tăng thủ ngắn) | Ngọc trai Hạ Long |
+| Hỏa Diệm | Sâm Ngọc Linh | Trà sen | Hồi thêm dần 1%/s trong 4s | Quế Trà My (tăng công ngắn) | Lông Chu Tước (rơi từ boss) |
+| Huyền Bí | Trầm hương Kỳ Nam | Nước suối Thất Sơn | Hồi thêm dần 1%/s trong 5s, giải độc và làm chậm | Mật ong rừng U Minh (hồi máu theo thời gian) | Linh chi Thất Sơn |
+
+- 2 nút riêng: Bình HP hồi tức thì 25% máu tối đa, Bình MP hồi tức thì 20% MP tối đa, cố định mọi vùng (% đã tự tăng theo cấp nên không tăng % nữa). Mỗi nút hồi chiêu 20s, riêng nhau.
+- Mang tối đa 5 bình mỗi loại vào map (mua ở Ông lang); tinh anh rơi thêm 1–2 bình (ngẫu nhiên HP hoặc MP). Hết bình thì nút tối. Nút Bình MP ẩn khi chưa có MP. ⚠ Tên bình MP là đề xuất.
+- Đột phá đan của mỗi cảnh giới cần nguyên liệu của vùng đó.
+
+### 2.7 Câu đố trận pháp
+- Mỗi map 1 câu đố, chọn ngẫu nhiên (theo seed) trong các loại:
+  - Xoay các vòng hoa văn trống đồng cho khớp hình.
+  - Gõ chuông / cồng theo đúng thứ tự 5 nốt ngũ cung.
+  - Ghép lại mảnh tranh Đông Hồ bị xé.
+- ⚠ Bản đầu chỉ cần làm 1 loại (đề xuất: xoay vòng trống đồng); các loại khác thêm sau.
+
+---
+
+## 3. CẢNH GIỚI = CẤP NHÂN VẬT
+
+- 50 cấp: Dẫn Linh, Tụ Khí, Ngưng Thần, Hóa Đạo, Chân Tiên; mỗi cảnh giới có tầng 1–10.
+- Quyền vào map: Dẫn Linh – map 1–10; Tụ Khí – 11–20; Ngưng Thần – 21–30; Hóa Đạo – 31–40; Chân Tiên – 41–50.
+- Đột phá lên cảnh giới mới cần: đạt tầng 10 + có Đột phá đan + vượt thiên kiếp (sống sót 3 đợt lôi kiếp). Thiên kiếp là cảnh VFX đẹp nhất game.
+
+### 3.1 Cân bằng EXP
+- Khởi điểm: EXP cần lên cấp tăng khoảng 35% mỗi cấp; EXP quái tăng khoảng 25% mỗi tầng map.
+- Mục tiêu cảnh giới 1: clear map 1–10 lần đầu đạt khoảng Dẫn Linh 8, cày thêm 30–45 phút để lên tầng 10.
+- CẢNH BÁO: nếu giữ nguyên 35% và 25% thì chênh lệch tích lũy khiến thời gian cày ở Chân Tiên gấp khoảng 40 lần Dẫn Linh.
+- ⚠ ĐỀ XUẤT – mục tiêu cho mọi cảnh giới: thời gian cày thêm sau khi clear 10 map của cảnh giới đó nằm trong khoảng 30–90 phút, tăng dần nhưng không quá 1,5 lần cảnh giới trước.
+- Bắt buộc: trước khi chốt số, làm bảng mô phỏng (file CSV/Excel) cho đủ 50 cấp, gồm: EXP cần, EXP trung bình mỗi map, số phút cày dự kiến. Chủ dự án duyệt bảng này rồi mới đưa số vào JSON.
+
+---
+
+## 4. NHÂN VẬT
+
+### 4.1 Tạo nhân vật
+- Chọn hành: Kim, Mộc, Thủy, Hỏa, Thổ.
+- Chọn giới tính: chỉ khác ngoại hình.
+
+### 4.2 Giai đoạn Tán tu (Dẫn Linh, map 1–10)
+- Chọn 1 trong 3 vũ khí chính: cung gỗ, đoản kiếm, ngọc thô.
+- ⚠ ĐỀ XUẤT: vũ khí Tán tu khởi đầu mang hành của nhân vật.
+- Người chơi được đổi qua lại 3 vũ khí Tán tu bất cứ lúc nào (ngoài giao tranh), để đổi nhịp chơi.
+- Chỉ dùng vũ khí chính, KHÔNG có vũ khí phụ. Skill duy nhất: Đánh thường (cộng Nội tại có sẵn từ đầu).
+- Đánh thường của cung gỗ / đoản kiếm / ngọc thô dùng lại cơ chế Cung / Kiếm đồng / Gậy thần, yếu hơn khoảng 20% (số liệu ở mục 5.4).
+
+### 4.3 Chọn nghề (khi lên Tụ Khí)
+- Đấu sĩ: cận chiến, máu nhiều, sát thương trung bình. Vũ khí chính: Kiếm đồng, Rìu xéo/Côn, Giáo. Vũ khí phụ: Dao găm, Khiên đồng, Tù và.
+- Xạ tiễn: đánh xa. Vũ khí chính: Cung, Nỏ, Phi châm. Vũ khí phụ: Phi tiễn, Lôi châu, Áo tơi lá.
+- Pháp sư: phép. Vũ khí chính: Chuỗi cườm, Quạt lông, Gậy thần. Vũ khí phụ: Quả bầu, Bùa, Mặt trống.
+- Tên vũ khí đã Việt hóa (tên cũ ghi ở mục 14). Vũ khí hiếm và Ultimate: xem 4.5.
+
+### 4.4 Bộ skill và mốc mở
+
+| Loại skill | Mở khi | Ghi chú |
+|---|---|---|
+| Đánh thường | Dẫn Linh | Theo vũ khí chính, không hồi chiêu, nút to nhất |
+| Nội tại | Có sẵn từ đầu | Gắn theo hành (5 nội tại, dùng suốt game). ⚠ Nội dung chưa thiết kế |
+| Skill vũ khí phụ | Tụ Khí (cùng lúc chọn nghề) | Theo vũ khí phụ, có hồi chiêu |
+| Tuyệt chiêu | Ngưng Thần | ⚠ Nội dung chủ dự án đang thiết kế |
+| Ultimate | Hóa Đạo | Chỉ có khi cầm vũ khí chính hiếm (chỉ rơi từ map 31). Dùng khi thanh nộ đầy |
+| Đặc tính nghề | Tụ Khí (khi chọn nghề) | ⚠ ĐỀ XUẤT: Đấu sĩ hút 2% máu theo sát thương gây ra; Xạ tiễn +15% sát thương lên mục tiêu xa trên 8m; Pháp sư "Linh lực hộ thể": một phần sát thương nhận vào được MP đỡ thay máu, 1 MP đỡ 3 sát thương, tự tắt khi MP dưới 25% (Tụ Khí 1%, Ngưng Thần 4%, Hóa Đạo 7%, Chân Tiên 10%) |
+
+- Chân Tiên: chưa mở thêm gì.
+
+### 4.5 Thanh nộ (Ultimate)
+- Không cầm vũ khí chính hiếm thì thanh nộ ẨN HOÀN TOÀN, không có nút Ultimate.
+- Tích nộ: đánh trúng quái, bị đánh trúng, hạ quái; hạ tinh anh, boss được nhiều hơn (số liệu ở sheet Thanh nộ). Nộ khi đánh trúng tính theo MỖI LẦN đánh trúng, không tính số con trúng.
+- ⚠ ĐỀ XUẤT – ra khỏi giao tranh khoảng 5s thì nộ giảm dần. Qua map hoặc chết thì nộ về 0.
+- ⚠ ĐỀ XUẤT – thanh nộ hiển thị dạng vòng quanh nút Ultimate, đầy thì nút phát sáng.
+- Mỗi vũ khí chính hiếm mang 1 Ultimate riêng, chủ đề THỈNH THẦN: khi tung chiêu, bóng thần hiện mờ phía sau nhân vật trong chốc lát rồi ra chiêu. Bóng thần làm bằng HÌNH 2D mờ đặt đứng trong cảnh, không dựng model 3D. Thể hiện trang trọng (ánh sáng, khói hương, hoa văn), không biến thần thành nhân vật hài.
+- ⚠ ĐỀ XUẤT danh sách vũ khí hiếm và Ultimate:
+
+| Nghề | Vũ khí chính | Vũ khí hiếm | Thỉnh thần | Ultimate |
+|---|---|---|---|---|
+| Đấu sĩ | Kiếm đồng | Gươm Thuận Thiên | Kim Quy | Rùa vàng hiện dưới chân, vạn kiếm khí chém quanh thân |
+| Đấu sĩ | Rìu xéo/Côn | Gậy sắt Phù Đổng | Thánh Gióng | Ngựa sắt phun lửa lao thẳng phía trước, để lại vệt lửa |
+| Đấu sĩ | Giáo | Giáo Tản Viên | Sơn Tinh | Núi đá trồi quanh thân thành vòng, hất tung và choáng quái |
+| Xạ tiễn | Cung | Cung Lạc Long | Lạc Long Quân | Rồng nước bay theo đường thẳng xuyên mọi mục tiêu |
+| Xạ tiễn | Nỏ | Nỏ thần Liên Châu | An Dương Vương | Mưa vạn tiễn trùm một vùng lớn |
+| Xạ tiễn | Phi châm | ⚠ chưa có | ⚠ | Ứng viên: Cây tre trăm đốt (trói chuỗi quái thành hàng) |
+| Pháp sư | Chuỗi cườm | Chuỗi Liễu Hạnh | Mẫu Liễu Hạnh | Vùng thanh tẩy: hồi máu bản thân, sát thương quái trong vùng |
+| Pháp sư | Quạt lông | ⚠ chưa có | ⚠ | Ứng viên: Trống đồng Đông Sơn (sóng âm diện rộng) |
+| Pháp sư | Gậy thần | Gậy và nón thần Chử Đồng Tử | Chử Đồng Tử | Cắm gậy úp nón tạo thành trì kết giới, quái bên trong chịu sát thương liên tục |
+
+### 4.6 MP (năng lượng dùng skill) ⚠ ĐỀ XUẤT số liệu
+- Cả 3 nghề đều có MP, hiện từ cấp 11 (Tụ Khí, khi có vũ khí phụ). Tán tu chưa cần MP.
+- Đánh thường KHÔNG tốn MP và KHÔNG hồi MP. Ultimate dùng thanh nộ, KHÔNG tốn MP. Vũ khí phụ và Tuyệt chiêu tốn MP bằng con số cụ thể. Hết MP vẫn đánh thường được, không bao giờ "đứng im".
+- 5 thông số MP: MP tối đa · Hồi MP/giây · MP tiêu hao của từng skill · MP cộng thêm từ trang bị · Hồi MP cộng thêm từ trang bị.
+
+| Thông số gốc | Đấu sĩ | Xạ tiễn | Pháp sư |
+|---|---|---|---|
+| MP tối đa cấp 11 / cấp 50 | 70 / 226 | 90 / 285 | 120 / 432 |
+| Hồi MP/giây trong giao tranh, cấp 11 / cấp 50 | 1.2 / 2.37 | 1.5 / 2.87 | 1.8 / 3.75 |
+
+- Ngoài giao tranh (3s không đánh, không bị đánh) hồi gấp 5: đầy MP lại sau khoảng 15–20s giữa các đợt quái.
+- MP tiêu hao gốc: vũ khí phụ 8–22 MP (mốc Tụ Khí), tuyệt chiêu 20–65 MP (mốc Ngưng Thần). Nhân hệ số theo cảnh giới: Tụ Khí 1.0 · Ngưng Thần 1.4 · Hóa Đạo 1.8 · Chân Tiên 2.2 (tăng gần bằng MP tối đa, để áp lực MP ổn định suốt game).
+- Mục tiêu cân bằng: từ Ngưng Thần trở đi, xả liên tục mọi skill thì cạn MP sau khoảng 40–60s. Đánh quái thường gần như không lo MP; trận boss 60–120s thì phải tính toán và dùng bình MP. Tụ Khí cố ý thoải mái để làm quen.
+- Skill thoát thân / phòng thủ (Bùa, Áo tơi lá, Khiên đồng) luôn rẻ hơn skill gây sát thương cùng nghề, để người chơi gần hết MP vẫn chạy được.
+- Giảm hồi chiêu và MP đối trọng nhau: giảm hồi chiêu càng nhiều thì MP tiêu mỗi giây càng nhanh. Chưa thêm chỉ số "giảm MP tiêu hao" (nếu sau này thêm thì trần 15%).
+- Trang bị: dòng "+MP tối đa" (10 / 20 / 30 / 40 theo cảnh giới món đồ) và "+Hồi MP" (0.5 / 1 / 1.5 / 2 MP/giây). Trần tổng từ trang bị: +50% MP gốc, +100% hồi gốc.
+- Không đủ MP thì nút skill tối màu; nút skill hiện số MP tiêu hao.
+- Chi tiết và bảng kiểm tra "thời gian cạn MP" (tự tính) ở sheet "MP" trong docs/BangSkill.xlsx.
+
+### 4.7 Đổi nghề, đổi hành
+- Đổi nghề: dùng vật phẩm hiếm.
+- Đổi hành: nhiệm vụ siêu khó, HOẶC tự giáng một đại cảnh giới (mất luôn quyền vào map của cảnh giới đó).
+
+---
+
+## 5. SKILL THEO VŨ KHÍ (cấu trúc 2 lớp)
+
+Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ theo hành (Liệt Giáp Phá, Tịch Diệt Vực...) đã BỎ.
+
+### 5.1 Lớp 1 – Hiệu ứng theo hành (áp cho đòn mang hành)
+- Kim: phá giáp, giảm 20% giáp trong 2s. Dính lại thì làm mới thời gian, không cộng dồn.
+- Mộc: độc, sát thương phép mỗi 0.5s trong 5s. Dính lại thì làm mới thời gian, không cộng dồn.
+- Thủy: chậm 30% tốc chạy, giảm 10% tốc đánh trong 3s.
+- Hỏa: Hỏa ấn – lần kích hoạt đầu gắn ấn 1 (đánh thường Hỏa có tỷ lệ kích hoạt 35%); sau đó 2 đòn đánh trúng tiếp theo lên cùng mục tiêu mỗi đòn +1 ấn, không cần may rủi; đủ 3 ấn thì nổ sát thương phép lan quanh mục tiêu rồi xóa ấn. Ấn tồn tại 5s.
+- Thổ: chùn chân, bất động 1s.
+
+**Quy tắc kích hoạt**
+- Tỷ lệ kích hoạt: 20% mỗi đòn đánh thường (riêng Hỏa 35%); 100% với skill vũ khí phụ và tuyệt chiêu. Nỏ: mỗi loạt 5 mũi chỉ kích hoạt tối đa 1 lần.
+- Miễn nhiễm sau khi dính: Thủy – hết chậm thì miễn nhiễm chậm 2s; Thổ – hết bất động thì miễn nhiễm bất động 3s. Kim, Mộc chỉ làm mới thời gian.
+- Làm chậm lên tinh anh, boss: 50% thời gian.
+- Khống chế cứng (trói, bất động, choáng, hất tung) lên tinh anh: 100% → 50% → 25% thời gian rồi miễn nhiễm 5s. Lên boss: không bị khống chế cứng, chuyển thành chậm 50% cùng thời gian.
+
+### 5.2 Lớp 2 – Cơ chế theo vũ khí
+
+**Vũ khí chính (đánh thường, không hồi chiêu)**
+| Nghề | Vũ khí | Cơ chế |
+|---|---|---|
+| Đấu sĩ | Kiếm đồng | Chém dọc, nhanh, vùng nón nhỏ |
+| Đấu sĩ | Rìu xéo/Côn | Bổ/đập xuống, chậm, vùng nón rộng |
+| Đấu sĩ | Giáo | Đâm, nhanh, đường thẳng |
+| Xạ tiễn | Cung | 1 mũi tên, nhanh, đường thẳng dài |
+| Xạ tiễn | Nỏ | Loạt 5 mũi tên hình nón, không nổ, sát thương mỗi mũi nhỏ |
+| Xạ tiễn | Phi châm | 3 phi châm liên tiếp, đường thẳng, sát thương lớn đơn mục tiêu |
+| Pháp sư | Chuỗi cườm | Cast 0.5s (vẫn di chuyển được), luồng năng lượng XUYÊN mọi mục tiêu thẳng hàng |
+| Pháp sư | Quạt lông | 3 quạt xoay quanh thân, bay tới địch gần nhất rồi về, trúng cả lượt đi và về; quạt về đến đâu phóng tiếp đến đó |
+| Pháp sư | Gậy thần | Cast ngắn, 1 mục tiêu, đạn bay nhanh; dạng đạn theo hành (Kim mảnh kim loại, Mộc cầu độc, Thủy mảnh băng, Hỏa hỏa cầu, Thổ gai đá trồi dưới chân – chắc chắn trúng, sát thương nhỏ) |
+
+**Vũ khí phụ (có hồi chiêu, mở ở Tụ Khí)**
+| Nghề | Vũ khí | Cơ chế | Hồi chiêu |
+|---|---|---|---|
+| Đấu sĩ | Dao găm | Áp sát địch gần nhất, 2 đòn, cả 2 đòn mang hiệu ứng hành | 4s |
+| Đấu sĩ | Khiên đồng | Hộ thuẫn quanh thân, tăng mạnh thủ 5s; quái đánh trúng bị phản hiệu ứng hành | 10s |
+| Đấu sĩ | Tù và | Thổi tù và, hút quái con trong bán kính lớn về phía bản thân; không áp dụng tinh anh, boss. ⚠ Đề xuất thêm +20% thủ 3s | 10s |
+| Xạ tiễn | Phi tiễn | Trói 1 địch 3s, quái con xung quanh bị hút dồn về mục tiêu; boss, tinh anh không bị hút | 8s |
+| Xạ tiễn | Lôi châu | Nảy 2 lần rồi nổ vùng tròn, chạm địch thì nổ sớm | 6s |
+| Xạ tiễn | Áo tơi lá | Tàng hình 3s: quái mất mục tiêu, +30% tốc chạy; tấn công thì lộ diện, đòn đầu +50% sát thương; boss chỉ mất mục tiêu 1.5s. Kích hoạt thì tự dừng đánh thường cho tới khi người chơi chạm lại nút đánh | 15s |
+| Pháp sư | Quả bầu | Mở quả bầu, hút quái con về phía bản thân; tới nơi quái bị choáng 1s và chịu sát thương nhẹ (30% công); không áp dụng tinh anh, boss | 10s |
+| Pháp sư | Bùa | Dịch chuyển tức thời theo hướng joystick, sát thương nhỏ tại điểm đến. Game không có nút Lướt nên đây là kỹ năng dịch chuyển tức thời duy nhất. Không đi qua được bẫy | 5s |
+| Pháp sư | Mặt trống | Hãm tĩnh thuật: đặt bẫy tại điểm chỉ định, mọi kẻ địch (cả tinh anh, boss) bước vào thì nổ, sát thương lớn diện rộng; tồn tại 15s, tối đa 2 bẫy. Kẻ địch bay (phi hành) KHÔNG vượt qua được, vẫn kích nổ. Kẻ địch lướt: đường lướt chỉ cắt ngang qua bẫy thì không nổ; điểm dừng của cú lướt nằm trong bẫy thì dừng lại và kích nổ | 8s |
+
+- Quả bầu triệu hồi linh thú theo hành (vong linh, đại thụ, băng hậu, hỏa phụng, tòa thành) tạm GÁC LẠI vì tốn tài nguyên; có thể dùng sau (ví dụ làm Tuyệt chiêu hoặc Ultimate) hoặc bỏ hẳn.
+
+### 5.3 Phân loại kiểu ngắm (dùng cho mục 9 – Điều khiển)
+Mỗi skill trong JSON phải có trường `aimType` thuộc 1 trong 4 loại:
+- `self` – quanh thân, không cần ngắm (ví dụ Khiên đồng, Quả bầu, Tù và, Áo tơi lá).
+- `direction` – theo hướng / đường thẳng / hình nón (ví dụ Giáo, Nỏ, Chuỗi cườm).
+- `area` – đặt vùng tại một điểm (ví dụ Lôi châu, Mặt trống).
+- `dash` – lao tới / dịch chuyển (ví dụ Dao găm, Bùa).
+
+### 5.4 Số liệu ban đầu
+- Toàn bộ số liệu (tốc đánh, tầm, hệ số sát thương, hồi chiêu, thông số hiệu ứng hành) nằm trong docs/BangSkill.xlsx (các sheet Vũ khí chính, Vũ khí phụ, Hiệu ứng hành, Tuyệt chiêu, Nội tại, Ultimate, Thanh nộ). Ô vàng = chủ dự án còn phải điền.
+- Mốc cân bằng: DPS đơn mục tiêu của đánh thường khoảng 100% công mỗi giây; vũ khí đánh đám (Nỏ, Chuỗi cườm) thấp hơn khi đánh đơn, vũ khí đơn mục tiêu (Phi châm) cao hơn một chút.
+- Đây là số khởi điểm, chủ dự án sẽ cân lại sau khi chơi thử.
+
+### 5.5 Quy tắc cân bằng (chi tiết ở sheet "Quy tắc cân bằng" trong docs/BangSkill.xlsx)
+- Sát thương mỗi mục tiêu theo nhóm: Đơn 100% · Diện nhỏ (2–3) 60–70% · Diện lớn 35–50% · Toàn màn 20–30%. Đánh 1 con thì đơn mục tiêu thắng; từ 3 con trở lên thì diện rộng farm nhanh hơn.
+- Ngân sách theo hồi chiêu: 3s khoảng 150% công, 8s khoảng 300%, 20s khoảng 600–800%. Vận công cộng 20–30%.
+- Sát thương theo thời gian bằng 130–150% đòn tức thì; skill có khống chế cứng giảm 30–50% sát thương.
+- Mỗi skill chỉ mạnh tối đa 2 trong 4 mặt: Sát thương, Tầm, Diện tích, An toàn. Ngoại lệ: Ultimate (Ultimate đơn mục tiêu mạnh gấp 1.5–2 lần Ultimate diện rộng).
+- Mỗi bộ skill phải có ít nhất 1 công cụ đánh đơn và 1 công cụ đánh đám.
+- Vai trò theo hành, áp cho cả 3 nghề (Pháp sư thể hiện rõ nhất, Đấu sĩ và Xạ tiễn nhẹ hơn): Kim dồn đơn mục tiêu, bạo kích · Hỏa diện rộng, dọn quái · Mộc theo thời gian, sinh tồn · Thủy khống chế · Thổ phòng thủ.
+- Thứ tự tính sát thương: Công x Hệ số skill → x (1 + tổng % tăng cùng nhóm) → x hệ số ngũ hành → x bạo kích → x (1 – giảm sát thương của mục tiêu). Hệ số giảm theo giáp / kháng phép = 100 / (100 + Giáp) (cách của Liên Minh Huyền Thoại). Bạo kích tối đa 60%. Tổng hệ số tăng sát thương có trần (xem 7.3).
+- Thời gian hạ gục (dùng để cân máu quái): quái thường 2–4 đòn · tinh anh 8–15s · boss map 60–120s · boss cuối vùng 2–3 phút.
+- Mỗi map trộn quái giáp dày (Pháp sư có lợi) và quái kháng phép cao (Đấu sĩ, Xạ tiễn có lợi); không có map nào một nghề gần như không qua được.
+- Game chơi đơn (PvE). PvP để sau; khi làm PvP phải cân lại tàng hình và khống chế.
+
+---
+
+## 6. NGŨ HÀNH
+
+- Sinh: Kim→Thủy→Mộc→Hỏa→Thổ→Kim.
+- Khắc: Kim→Mộc→Thổ→Thủy→Hỏa→Kim.
+- Trang bị so với mệnh nhân vật: đồ sinh mệnh +20%; đồng hành +10%; mệnh sinh đồ 0%; mệnh khắc đồ −10%; đồ khắc mệnh −20%.
+- ⚠ ĐỀ XUẤT: % trên áp vào CHỈ SỐ CHÍNH của món đồ (công, thủ, máu, tốc), KHÔNG áp vào chỉ số phụ.
+- Sát thương: đòn khắc hành mục tiêu x1.3; bị mục tiêu khắc x0.7; còn lại x1.0.
+- Skill mang hành nhân vật; đánh thường mang hành vũ khí chính.
+
+---
+
+## 7. TRANG BỊ
+
+### 7.1 Ô trang bị (8 ô, món nào cũng có Máu, đồ rơi ngẫu nhiên)
+- Mũ: công, thủ vật lý + phép.
+- Áo, Quần: thủ vật lý + phép.
+- Giáp tay: thủ, tốc đánh.
+- Giáp chân: thủ, tốc chạy.
+- Vũ khí chính, Vũ khí phụ: công, tốc đánh.
+- Phi hành = LINH THÚ cưỡi bay lơ lửng: công, thủ, tốc chạy. ⚠ ĐỀ XUẤT linh thú theo phẩm cấp: Phàm – chim Lạc nhỏ; Linh – hạc trắng; Huyền – gà chín cựa; Địa – ngựa chín hồng mao (đạp mây); Thiên – voi chín ngà (cưỡi mây); Tiên – rồng. Linh thú lớn (voi, rồng) cần model tối ưu cho điện thoại. Bẫy trong map là dạng cột (mục 2.4) nên Phi hành vẫn dính bẫy. Các kỹ năng lướt / dịch chuyển (Dao găm, Bùa) cũng không tránh được bẫy. (Luật với Mặt trống của Pháp sư: xem mục 5.2.)
+
+### 7.2 Quy tắc
+- "Công" là công vật lý HOẶC công phép tùy món. Hệ rơi đồ phải sinh đủ đồ hợp mọi ô trong bảng skill (ví dụ vũ khí cận chiến có công phép cho Đấu sĩ Thủy, vũ khí phép có công vật lý cho Pháp sư Kim).
+- Chỉ số phụ ngẫu nhiên: bạo kích, sát thương bạo kích, giảm hồi chiêu, né, xuyên phòng, hút máu, kháng từng hành, MP tối đa, hồi MP.
+- Phẩm cấp: Phàm, Linh, Huyền, Địa, Thiên, Tiên.
+- Bonus bộ: 4/8 món cùng hành VÀ 4/8 món cùng bộ có tên (ví dụ "Thiên Hàng Hoàng Kim Giáp"), cộng dồn, có giới hạn tổng. Đa số bộ cố định 1 hành; vài bộ Hỗn Nguyên cần đủ 5 hành mới kích hoạt.
+- Rèn (tên gọi theo làng nghề): Tôi luyện = cường hóa +1 đến +15; Khảm xà cừ = khảm linh ngọc; Phủ sơn mài = tẩy luyện chỉ số phụ; Phân giải; Gò đúc đồng = rèn đồ từ mảnh.
+
+### 7.3 Chống lạm phát chỉ số và trang bị (tham khảo Liên Minh Huyền Thoại) ⚠ ĐỀ XUẤT số liệu
+Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến từ lựa chọn (hành, bộ đồ, dòng phụ) chứ không từ con số phình to. EXP cần lên cấp tăng theo cấp số nhân nhưng chỉ số thì không.
+
+**Ngân sách chỉ số Công khi mặc đủ đồ đúng cấp (khung để cân):**
+| Cảnh giới | Công nhân vật | Máu Đấu sĩ | Máu Xạ tiễn / Pháp sư |
+|---|---|---|---|
+| Dẫn Linh | 20–60 | 300–900 | 220–650 |
+| Tụ Khí | 60–120 | 900–1.700 | 650–1.200 |
+| Ngưng Thần | 120–200 | 1.700–2.600 | 1.200–1.900 |
+| Hóa Đạo | 200–300 | 2.600–3.600 | 1.900–2.600 |
+| Chân Tiên | 300–450 | 3.600–5.000 | 2.600–3.600 |
+- Hệ quả: đánh thường cuối game vài trăm đến khoảng 2.000; Ultimate tối đa khoảng 20.000. Không có số hàng triệu.
+- Quái: máu tính ngược từ bảng "thời gian hạ gục" (mục 5.5), không tự tăng theo cấp số nhân.
+
+**Phẩm cấp chỉ tăng vừa phải, chủ yếu thêm dòng phụ và hiệu ứng:**
+| Phẩm | Chỉ số chính so với Phàm cùng cấp | Số dòng phụ | Tỷ lệ rơi (từ quái thường) |
+|---|---|---|---|
+| Phàm | 100% | 0 | 60% |
+| Linh | 110% | 1 | 28% |
+| Huyền | 120% | 2 | 9% |
+| Địa | 130% | 3 | 2.5% |
+| Thiên | 140% | 4 | 0.5% |
+| Tiên | 150% | 4 + 1 hiệu ứng đặc biệt | Không rơi từ quái thường; chỉ từ boss cuối vùng (khoảng 3%) và kho báu ẩn (khoảng 1%) |
+- Kho báu ẩn "chắc chắn có đồ hiếm" nghĩa là từ Huyền trở lên, không phải chắc chắn có Thiên / Tiên.
+- Vũ khí chính hiếm có Ultimate: chỉ rơi từ map 31, ở phẩm Địa trở lên.
+- Phân giải và ghép mảnh không tạo ra được đồ Tiên.
+
+**Rèn và cộng dồn có trần:**
+- Tôi luyện +1 đến +15: mỗi cấp +3% chỉ số chính (tối đa +45%); từ +10 trở đi có thể thất bại (giữ nguyên cấp, mất nguyên liệu).
+- Tổng % tăng từ bộ đồ + ngũ hành trang bị + tôi luyện + buff: tối đa +100%.
+- Trần chỉ số phụ: bạo kích 60%, sát thương bạo kích 150% gốc (tối đa 200%), xuyên phòng 40%, hút máu 20% (nghề đánh xa nhận 70% hiệu quả), tốc đánh tối đa 3.0 lần/giây.
+- Giảm hồi chiêu dùng công thức: Hồi chiêu thực = Hồi chiêu gốc x 100 / (100 + Điểm giảm hồi chiêu). Càng cộng càng ít tác dụng.
+
+---
+
+## 8. KINH TẾ, TRẤN VÀ NPC
+
+- Tiền tệ: Tiền đồng (xu lỗ vuông), Linh ngọc.
+- Trấn khởi đầu là LÀNG THÁT ĐOÀI (Nam Định), quê nhà của nhân vật chính: cổng làng, cây đa, giếng nước, sân đình. Hình ảnh làng trong game là cách điệu, không cần giống thực tế từng chi tiết.
+- NPC:
+  - Tàn hồn sư phụ: dẫn truyện, mở skill.
+  - Thợ rèn (người làng rèn Đa Sỹ): rèn, tôi luyện, khảm, phủ sơn mài.
+  - Ông lang: đan dược, Đột phá đan (cảm hứng "Nam dược trị Nam nhân").
+  - Bà hàng chợ phiên: đổi hàng theo phiên (theo ngày).
+  - Ông thủ từ: giữ kho đồ.
+  - Thầy địa lý: dịch chuyển tới tầng đã qua.
+  - Bảng hương ước ở đình làng: nhiệm vụ phụ.
+
+---
+
+## 9. ĐIỀU KHIỂN CẢM ỨNG
+
+### 9.1 Bố trí (màn hình ngang)
+- Trái: joystick ảo (xuất hiện tại chỗ ngón tay chạm trong nửa trái màn hình).
+- Phải: nút Đánh thường LỚN NHẤT ở góc dưới; Skill vũ khí phụ (từ Tụ Khí), Tuyệt chiêu (từ Ngưng Thần) xếp vòng cung quanh nút Đánh thường.
+- Nút Ultimate có vòng thanh nộ bao quanh, CHỈ hiện khi cầm vũ khí chính hiếm.
+- 2 nút nhỏ phía trên vòng cung: Bình HP và Bình MP (Bình MP hiện từ Tụ Khí). Mỗi nút có vòng hồi chiêu 20s.
+- Nút chưa mở thì ẩn, không hiện ô khóa.
+- Góc trên bên trái: thanh máu và thanh MP (MP hiện từ Tụ Khí).
+- Góc trên: minimap, la bàn thầy địa lý, đồng hồ giới hạn thời gian, nút tạm dừng/menu.
+- Mọi nút có vòng hồi chiêu và rung nhẹ (nếu máy hỗ trợ) khi bấm.
+
+### 9.2 Cách ngắm: tự nhắm, chỉ cần chạm
+- Mặc định mọi skill chỉ cần CHẠM. Mục tiêu = quái gần nhân vật nhất (tính cả quái phía sau). Không có quái trong tầm thì đánh theo hướng nhân vật đang quay.
+- KHÔNG có khóa mục tiêu, KHÔNG ưu tiên tinh anh / boss: muốn đánh boss thì phải dọn quái con cản đường trước (chủ ý thiết kế).
+- Cách tự nhắm theo loại skill:
+  - Đánh thường, skill đường thẳng / hình nón (`direction`): bắn về phía mục tiêu.
+  - Skill vùng (`area`, ví dụ Lôi châu, Ultimate vùng): đặt vào vị trí mục tiêu. Riêng Mặt trống (bẫy): đặt ngay dưới chân nhân vật.
+  - Dao găm (`dash`): lao vào mục tiêu. Bùa (`dash`): theo hướng joystick đang giữ; không giữ joystick thì theo hướng nhân vật đang quay.
+  - Skill quanh thân (`self`): không cần ngắm.
+- Đánh thường: giữ nút để đánh liên tục.
+- Quái đang bị tự nhắm làm mục tiêu có viền vòng tròn đỏ cam (outline) dưới chân.
+- Vòng cảnh báo chiêu của quái (nơi đòn sắp rơi xuống): màu TÍM, kiểu đơn giản, không trùng màu hành nào. Hiệu ứng dưới đất của người chơi luôn mờ hơn và nằm dưới vòng cảnh báo này. Ưu tiên ít rối mắt.
+- Đạn bám nhẹ mục tiêu (Cung, Phi châm, Gậy thần, Cung gỗ, Ngọc thô) để không trượt khi quái đang chạy. ⚠ Mức bám cân chỉnh khi chơi thử.
+- Tường và tầm nhìn: chỉ tự nhắm quái NHÌN THẤY được (không bị tường chắn, không nằm trong mây mù chưa khám phá). Đạn, tia, sóng đường thẳng chạm tường thì dừng (riêng skill ghi "xuyên" chỉ xuyên quái, không xuyên tường). Cú lao, dịch chuyển (Dao găm, Bùa, Liệt Hỏa Xung, Ultimate Phù Đổng) chạm tường thì dừng tại tường. Skill vùng chỉ đặt được ở chỗ nhìn thấy.
+- Ngắm thủ công là TÙY CHỌN trong Cài đặt, mặc định TẮT. Khi bật: giữ và kéo nút skill để chọn hướng / vị trí, thả tay để tung, kéo về giữa nút để hủy.
+- Hệ quả cần lưu ý khi thiết kế boss: phòng boss nên có quái con để tạo áp lực dọn đường; vũ khí đơn mục tiêu (Phi châm) sẽ bắn vào quái con trước khi tới được boss.
+
+### 9.3 Không có nút Lướt
+- Game KHÔNG có nút Lướt. Né đòn bằng cách di chuyển; riêng Pháp sư cầm Bùa có dịch chuyển tức thời, Đấu sĩ cầm Dao găm có áp sát, Xạ tiễn cầm Áo tơi lá có tàng hình để thoát.
+- ⚠ ĐỀ XUẤT: vì không có lướt, vòng cảnh báo chiêu của quái và boss hiện ít nhất 0.8s trước khi đánh, vùng cảnh báo đủ nhỏ để chạy bộ thoát được.
+
+---
+
+## 10. CỐT TRUYỆN
+
+- Bối cảnh: Ngũ hành đại trận bị phá, mê thành 50 tầng trồi lên. Nhân vật là đệ tử cuối cùng của tông môn bị diệt, mang ngọc bội chứa tàn hồn sư phụ.
+- 5 hồi theo cảnh giới: báo thù diệt môn → gặp đồng đạo → sự thật về phong ấn ma tôn → bị phản bội → đối mặt ma tôn và bí mật của sư phụ.
+- ⚠ ĐỀ XUẤT: kẻ đứng sau mê thành là tàn hồn Cao Biền, theo truyền thuyết dân gian về thuật trấn yểm long mạch đất Việt. Ngũ hành đại trận bị phá làm các bùa trấn yểm cổ thức tỉnh, mê thành 50 tầng trồi lên. Thiên Linh Cái (map 49) là tà vật do hắn luyện. "Ma tôn" trong 5 hồi chính là Cao Biền. Thiên kiếp: Lôi Công hiện giữa mây, mặt trống đồng khổng lồ trên trời.
+
+### 10.1 Quy tắc văn hóa (bắt buộc)
+- Người Việt trong game mặc trang phục, ở kiến trúc Việt (có thể pha nhiều thời kỳ: nhà sàn, đình làng, chùa, áo giao lĩnh, áo tứ thân...). Không mặc đạo bào, mũ quan kiểu Trung cho nhân vật Việt.
+- Quái, boss có gốc ngoại lai (Chu Tước, cương thi, Cao Biền) được dùng theo quyết định của chủ dự án, thể hiện đúng vai phe địch.
+- Các vị đang được thờ cúng (Hùng Vương, Lạc Long Quân, Âu Cơ, Thánh Gióng, Sơn Tinh, Chử Đồng Tử, An Dương Vương, Mẫu Liễu Hạnh, Kim Quy...) chỉ làm phe thiện: thỉnh thần, dẫn truyện, NPC. KHÔNG làm boss, KHÔNG chế giễu.
+- Núi Bà Đen chỉ là bối cảnh map; không biến vị thần được thờ ở đó thành quái.
+- Cao Biền là nhân vật lịch sử có thật; trong game dùng theo hình tượng truyền thuyết dân gian (thầy phong thủy trấn yểm long mạch), không gắn với sự kiện chính trị hiện đại.
+- Thiên Linh Cái: thể hiện dạng oán linh, hồn quỷ bị luyện; KHÔNG vẽ hình ảnh thai nhi, hài cốt trẻ em.
+- Cương thi, oan hồn: giữ mức kinh dị nhẹ, không máu me chi tiết.
+- Kể bằng hội thoại ngắn đầu/cuối map và ghi chép trong kho báu. Không có cutscene dài.
+
+---
+
+## 11. VFX, ÂM THANH, ASSET
+
+### 11.1 Bảng màu theo hành
+- Kim: vàng trắng, kiếm khí, hoa văn trống đồng.
+- Mộc: xanh ngọc, lá, dây leo.
+- Thủy: lam, nước, sóng (băng chỉ dùng như hiệu ứng phép, không làm bối cảnh map).
+- Hỏa: đỏ cam, lửa, Hỏa ấn.
+- Thổ: vàng đất, đá vỡ.
+
+### 11.2 Quy chuẩn mỗi chiêu
+- 3 nhịp: tụ lực → bùng nổ → tan biến.
+- Nhiều lớp: lõi, bloom, tia, khói, dấu trên đất.
+- Cảm giác đòn: rung màn hình, khựng hình (hit-stop) khi trúng, số sát thương bật lên, quái chớp trắng khi trúng.
+- Kỹ thuật: bloom, trail, dissolve, shader phù văn, GPU particles.
+- DÙNG CHUNG KHỐI HIỆU ỨNG: hiệu ứng được ghép từ các khối dùng chung, chỉ đổi màu, kích thước, số lượng. Ví dụ: sóng chấn đất (Rìu xéo, Địa Chấn Quyền, Ultimate Tản Viên); mưa tên (Hỏa Vũ Tiễn, Ultimate Liên Châu); vệt chém (mọi vũ khí cận chiến); vòng nổ tròn (Lôi châu, Mặt trống, Hỏa ấn). AI VFX làm khối trước, hiệu ứng riêng sau.
+
+### 11.3 Asset 3D và animation ⚠ ĐỀ XUẤT
+- Giai đoạn 1: nhân vật, quái dùng model low-poly miễn phí bản quyền CC0 (ví dụ Quaternius, Kenney) hoặc tự dựng bằng khối hình học. Map dựng từ khối module (tường, sàn, cột) có texture đơn giản. Asset miễn phí phần lớn mang phong cách châu Á chung chung: phải tự làm texture hoa văn Việt và chỉnh trang phục cho đúng mục 10.1.
+- Animation: lấy từ bộ asset trên hoặc Mixamo.
+- VFX: tự làm bằng shader và particle, không dùng ảnh động có bản quyền.
+- Mọi asset bên ngoài phải ghi nguồn và giấy phép vào file `assets/CREDITS.md`.
+
+### 11.4 Âm thanh ⚠ ĐỀ XUẤT
+- Tối thiểu giai đoạn 1: tiếng đánh trúng, tiếng từng skill (tụ lực + nổ), tiếng quái chết, tiếng boss, 1 nhạc nền map, 1 nhạc boss, tiếng nút giao diện.
+- Nguồn: âm thanh CC0 (ví dụ Kenney, Freesound loại CC0) hoặc tạo bằng code.
+- Chất Việt: đàn bầu, sáo trúc cho nhạc làng; cồng chiêng khi boss xuất hiện; trống đồng trong thiên kiếp. Giai điệu ngũ cung.
+
+### 11.6 Giao diện (UI)
+- Màu sơn mài: đỏ son, đen, vàng kim. Khung viền hoa văn trống đồng.
+- Tiêu đề dùng thư pháp chữ Quốc ngữ; chữ thường dùng font dễ đọc, hỗ trợ đủ dấu tiếng Việt.
+- Màn hình chờ: tranh phong cách Đông Hồ kèm 1 câu tục ngữ / ca dao.
+- Có nút tắt nhạc / tắt hiệu ứng âm riêng.
+
+### 11.5 Giao diện VFX (hợp đồng giữa AI chính và AI VFX)
+
+**Phần AI chính làm sẵn (giai đoạn 1):**
+- `src/vfx/VfxManager.js`: quản lý vòng đời hiệu ứng, pool đối tượng, giới hạn hạt toàn cục, bloom, rung màn hình, hit-stop.
+- Hiệu ứng tạm cho mọi `vfxId`: khối hình/hạt đơn giản đúng màu hành, đúng thời gian 3 nhịp. Nhờ vậy game chạy được trước khi có VFX thật.
+- Trang thử VFX `vfx-lab.html`: chọn hiệu ứng trong danh sách, bấm để phát, đổi hành, đổi mức đồ họa, xem FPS và số hạt. Mở được trên điện thoại. Đây là chỗ AI VFX thử hiệu ứng mà không cần chơi game.
+
+**Mỗi hiệu ứng là 1 file** `src/vfx/effects/<vfxId>.js`, xuất ra đúng dạng:
+
+```js
+export default {
+  id: 'kim_tandu_skill1',          // trùng vfxId trong skill JSON
+  budget: { low: 150, mid: 400, high: 1000 }, // số hạt tối đa theo mức đồ họa
+  create(ctx) {
+    // ctx = { scene, quality: 'low'|'mid'|'high', element, palette,
+    //         origin, direction, targetPoint, radius, timing:{charge,burst,fade} }
+    // trả về đối tượng hiệu ứng:
+    return {
+      update(dt) {},               // gọi mỗi khung hình
+      onPhase(phase) {},           // 'charge' | 'burst' | 'fade'
+      isDone() { return false; },
+      dispose() {}                 // giải phóng hết tài nguyên GPU
+    };
+  }
+};
+```
+
+**Quy tắc cho AI VFX:**
+- Không sửa file ngoài `src/vfx/effects/` và `src/vfx/shaders/`.
+- Không tự tính sát thương, không đọc/ghi trạng thái game. Chỉ vẽ.
+- Thời gian 3 nhịp lấy từ `ctx.timing` (do skill JSON quy định), không viết cứng.
+- Màu lấy từ `ctx.palette` (bảng màu hành, mục 11.1).
+- Rung màn hình, hit-stop, bloom do VfxManager làm; hiệu ứng chỉ khai báo cường độ nếu cần (ví dụ trả về `shake: 0.3` trong onPhase 'burst').
+- Không vượt `budget` theo mức đồ họa; mức Thấp phải trông vẫn đẹp, chỉ ít hạt hơn.
+- Dùng lại geometry/material/texture, không tạo mới mỗi lần phát.
+- Không dùng thư viện ngoài ngoài Three.js khi chưa được duyệt.
+
+**Trong skill JSON**, mỗi skill có trường `vfxId` và `timing` (ms cho charge, burst, fade). Đòn của quái và boss cũng theo cùng giao diện (ví dụ `vfxId: 'boss1_warning_circle'`).
+
+---
+
+## 12. KỸ THUẬT VÀ HIỆU NĂNG
+
+### 12.1 Stack ⚠ ĐỀ XUẤT
+- Three.js + Vite + JavaScript (ES modules).
+- Lưu game: localStorage, có trường `saveVersion` và hàm chuyển đổi save cũ sang mới. Thiết kế sẵn để sau này thêm Firebase.
+- Đưa lên mạng: Firebase Hosting, để chủ dự án mở bằng link trên điện thoại.
+
+### 12.2 Cấu trúc code
+- Module tách riêng: render, vfx, combat, skills, items, map, ai, ui, input, audio, save.
+- Thư mục `src/vfx/effects/` và `src/vfx/shaders/` thuộc AI VFX (xem mục 0 và 11.5).
+- Toàn bộ dữ liệu (skill, đồ, bộ đồ, quái, map, thoại, cân bằng) để trong JSON.
+
+### 12.3 Mục tiêu hiệu năng
+- Máy kiểm tra chuẩn: [CHỦ DỰ ÁN ĐIỀN tên điện thoại đang dùng].
+- 3 mức đồ họa, có chế độ tự chọn mức theo máy:
+  - Thấp: 30 FPS ổn định, không bloom, render scale 0.75, giới hạn hạt thấp.
+  - Trung: 60 FPS, bloom ở 1/2 độ phân giải, giới hạn hạt trung bình.
+  - Cao: dành cho máy mạnh, đầy đủ hiệu ứng.
+- Kỹ thuật bắt buộc: model đơn giản, instancing, pool đối tượng (không tạo/xóa liên tục), giới hạn số hạt toàn cục, tắt vật thể ngoài camera.
+- Có bộ đếm FPS bật/tắt được trong menu.
+
+---
+
+## 12.5 ĐỂ SAU (không làm trước bản phát hành đầu tiên)
+- Sự kiện theo lễ Tết thật (Nguyên Đán, Đoan Ngọ, Rằm tháng Bảy, Trung thu).
+- Hoạt động phụ ở làng: đấu vật, kéo co, ném còn, thả diều.
+- Quái dân gian bổ sung: ma trành đi cùng hổ tinh, ma xó, ma rừng, quỷ nhập tràng, thủy quái hồ Ba Bể, rắn thần.
+- Món ăn làm vật phẩm hỗ trợ: bánh chưng, bánh giầy, bánh trôi, rượu cần, cơm nắm muối vừng.
+- Trang phục: áo tứ thân, nón quai thao, nón lá, khăn mỏ quạ, giáp trụ Đại Việt.
+- Bộ trang bị có tên Việt: Bộ Bạch Đằng, Bộ Chi Lăng, Bộ Đông Sơn, Bộ Lạc Việt, Bộ Ngũ Sắc (bộ 5 hành).
+- Thêm loại câu đố trận pháp ngoài loại đầu tiên.
+- Quy tắc: muốn đưa mục nào vào thì chủ dự án duyệt và cập nhật GDD trước.
+
+---
+
+## 13. KẾ HOẠCH GIAI ĐOẠN VÀ ĐỊNH NGHĨA "XONG"
+
+### Giai đoạn 0 – Thiết kế (chưa code)
+Kết quả nộp:
+- Cấu trúc thư mục.
+- Định dạng các file JSON (có ví dụ mẫu 1 skill, 1 món đồ, 1 quái, 1 map, 1 đoạn thoại).
+- Chuyển bảng skill vũ khí (mục 5, file Excel của chủ dự án) sang JSON: mỗi skill có aimType, cast, hồi chiêu, loại sát thương, mô tả VFX 3 nhịp. Liệt kê chỗ nào trong bảng còn thiếu số liệu.
+- Bảng mô phỏng cân bằng EXP 50 cấp.
+- Danh sách mọi mục ⚠ ĐỀ XUẤT cần chủ dự án quyết.
+- Danh sách `vfxId` cần cho giai đoạn 1, mỗi cái có mô tả 3 nhịp, aimType, timing. Danh sách này là "đơn đặt hàng" gửi cho AI VFX.
+- Kế hoạch chi tiết giai đoạn 1, tách rõ việc của AI chính và việc của AI VFX.
+XONG khi: chủ dự án duyệt tất cả mục trên.
+
+### Giai đoạn 1 – Bản thử
+Phạm vi: Tán tu hành Kim, đoản kiếm, 1 map mê cung, 2 loại quái thường, 1 tinh anh, 1 boss, không có trấn, không có trang bị.
+Thứ tự làm:
+1. AI chính: khung game + VfxManager + hiệu ứng tạm + trang vfx-lab.html.
+2. AI VFX: làm hiệu ứng thật theo danh sách vfxId, thử trên vfx-lab.html.
+3. AI chính: ghép hiệu ứng thật vào game, đo FPS, sửa lỗi ghép nối.
+XONG khi đạt TẤT CẢ:
+- Mở được bằng link trên điện thoại, khóa màn hình ngang.
+- Joystick + đủ nút theo mục 9, ngắm kéo-thả hoạt động.
+- Đánh thường đoản kiếm của Tán tu, hành Kim (hiệu ứng phá giáp, tỷ lệ kích hoạt 20%), đủ 3 nhịp VFX và đủ lớp theo mục 11.2.
+- Hit-stop, rung màn hình, số sát thương, âm thanh đánh trúng.
+- Map sinh theo seed, có mây mù che, minimap, la bàn thầy địa lý, ít nhất 1 bẫy.
+- Tinh anh có 1 thuộc tính ngẫu nhiên, rơi ấn triện, mở phòng boss.
+- Boss 2 giai đoạn, giai đoạn 2 đổi hành, có chiêu cảnh báo trên đất.
+- Chết thì chơi lại map đúng quy tắc mục 2.3.
+- Mức đồ họa Trung đạt 60 FPS (hoặc mức Thấp đạt 30 FPS) trên máy kiểm tra chuẩn khi đánh nhau với 15 quái cùng lúc.
+- Có lưu game cơ bản (vị trí map, tiến độ map).
+- Mọi vfxId của giai đoạn 1 đã có hiệu ứng thật, chạy đúng giao diện 11.5, phát được riêng trên vfx-lab.html.
+
+### Giai đoạn 2
+Hệ trang bị + ngũ hành + rơi đồ + rèn cơ bản + trấn và NPC cơ bản. Tiêu chí XONG sẽ chốt khi xong giai đoạn 1.
+
+### Giai đoạn 3
+Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ đánh thường và vũ khí phụ của 3 nghề. Tiêu chí XONG sẽ chốt khi xong giai đoạn 2.
+
+### Giai đoạn 4
+Đủ 5 hành x 3 nghề, rồi đổ nội dung map 11–50. Tiêu chí XONG sẽ chốt khi xong giai đoạn 3.
+
+### Mẫu báo cáo sau mỗi bước
+1. Đã xong: liệt kê theo tiêu chí XONG, đánh dấu đạt / chưa đạt.
+2. Ảnh chụp màn hình (hoặc GIF) các phần chính.
+3. FPS đo được.
+4. Cách tự chạy thử: từng bước, copy-paste được.
+5. Cần chủ dự án quyết: dạng câu hỏi lựa chọn, có phương án đề xuất.
+6. Lỗi đã biết / việc còn nợ.
+
+---
+
+## 14. NHẬT KÝ QUYẾT ĐỊNH
+
+| Ngày | Mục | Quyết định |
+|---|---|---|
+| 2026-12-03 | 4, 5 | Bỏ bảng skill theo hành cũ. Skill gắn theo vũ khí, cấu trúc 2 lớp (cơ chế theo vũ khí + hiệu ứng theo hành) |
+| 2026-12-03 | 4.3 | Chốt danh sách vũ khí mới; bỏ rìu, đại kiếm, ám khí, phi kiếm, kính, chuông; phù chú chuyển sang vũ khí phụ Pháp sư |
+| 2026-12-03 | 4.4 | Mốc mở: Luyện Khí đánh thường + vũ khí phụ; Trúc Cơ chọn nghề; Kim Đan tuyệt chiêu; Nguyên Anh Ultimate. Giữ nội tại |
+| 2026-12-03 | 4.5 | Ultimate chỉ có ở vũ khí chính hiếm (rơi từ map 31), dùng thanh nộ; không có vũ khí hiếm thì ẩn thanh nộ |
+| 2026-12-03 | 4.2, 4.4 | Tán tu chỉ có vũ khí chính (1 skill đánh thường). Vũ khí phụ mở ở Trúc Cơ. Nội tại có sẵn từ đầu |
+| 2026-12-03 | 5.1 | Chốt Kim, Mộc, Thủy, Thổ; tỷ lệ kích hoạt 20% / 100%; miễn nhiễm; boss, tinh anh giảm 50% khống chế. Hỏa chờ duyệt |
+| 2026-12-03 | 5.1 | Hỏa chốt Hỏa ấn |
+| 2026-12-03 | 9 | Bỏ hẳn nút Lướt |
+| 2026-12-03 | 4.4 | Nội tại gắn theo hành (sửa lại, trước ghi nhầm theo nghề) |
+| 2026-12-03 | 4.3, 5.2 | Mỗi nghề thêm 1 vũ khí phụ: Đấu sĩ Tù và (farm), Xạ tiễn Áo choàng (phòng thủ), Pháp sư Trận bàn (bẫy) |
+| 2026-12-03 | 7.1 | Phi hành loại bay qua được bẫy rập trong map; lướt / dịch chuyển không qua được |
+| 2026-12-03 | 1, 10 | Đổi sang hướng A – Tiên hiệp Việt: giữ hệ thống, thay bối cảnh và văn hóa sang Việt Nam |
+| 2026-12-03 | 5.2 | Trận bàn: kẻ địch bay không vượt qua; lướt cắt ngang thì qua, dừng trong bẫy thì kích nổ |
+| 2026-12-03 | 1 | Thời kỳ làm nền: Văn Lang – Âu Lạc |
+| 2026-12-03 | 2.1 | Chốt bối cảnh 5 hành và boss tiêu biểu theo truyền thuyết Việt |
+| 2026-12-03 | 2.4, 7.1 | Bẫy map đổi thành dạng cột (lửa, băng, lôi điện...), Phi hành vẫn dính; mặt đất hiện rõ, thân cột trong suốt |
+| 2026-12-03 | 4.3 | Việt hóa tên vũ khí: Kiếm → Kiếm đồng; Đại đao/Bổng → Rìu xéo/Côn; Thương/Kích → Giáo; Chủy thủ → Dao găm; Khiên → Khiên đồng; Phích lịch châu → Lôi châu; Áo choàng → Áo tơi lá; Niệm châu → Chuỗi cườm; Phiến → Quạt lông; Pháp trượng → Gậy thần; Hồ lô → Quả bầu; Phù chú → Bùa; Trận bàn → Mặt trống |
+| 2026-12-03 | 1, 10.1 | Bỏ giới hạn Văn Lang – Âu Lạc: bối cảnh xuyên suốt lịch sử và truyền thuyết Việt, được pha trộn thời kỳ |
+| 2026-12-03 | 3 | Đổi tên cảnh giới: Luyện Khí → Dẫn Linh; Trúc Cơ → Tụ Khí; Kim Đan → Ngưng Thần; Nguyên Anh → Hóa Đạo; Hóa Thần → Chân Tiên |
+| 2026-12-03 | 2.1, 2.5, 2.6 | Mỗi cảnh giới là 1 vùng địa lý, có quái, boss, đan dược riêng. Lấy Chu Tước Nam Phương, cương thi, Thiên Linh Cái, núi Bà Đen, Cao Biền; bỏ Sơn Thần nổi giận, Pác Bó. Lôi Công chỉ xuất hiện trong thiên kiếp |
+| 2026-12-03 | 4.5, 7.1 | Ultimate vũ khí hiếm theo chủ đề thỉnh thần; Phi hành là linh thú |
+| 2026-12-03 | 2, 7, 8, 11 | Việt hóa: trấn thành làng Việt, làng khởi đầu là Thát Đoài (Nam Định); NPC (thợ rèn làng Đa Sỹ, ông lang, bà hàng chợ phiên, ông thủ từ, thầy địa lý, bảng hương ước); tiền đồng, linh ngọc; ấn triện, la bàn thầy địa lý, mây mù, kho báu; tên rèn theo làng nghề; câu đố trận pháp Việt; nhạc và UI Việt |
+| 2026-12-03 | 12.5 | Sự kiện lễ Tết, hoạt động phụ ở làng và các chi tiết thêm để sau bản phát hành đầu tiên |
+| 2026-12-04 | 2.6 | Bình có giới hạn: HP 25%, MP 20% cố định; mang tối đa 5 bình mỗi loại, tinh anh rơi thêm; vùng sau thêm hồi dần / giải hiệu ứng |
+| 2026-12-04 | 4.6 | Cân lại toàn bộ MP: hồi trong giao tranh thấp hơn, ngoài giao tranh x5, hệ số chi phí 1 / 1.4 / 1.8 / 2.2, chi phí từng skill chỉnh lại; mục tiêu cạn MP 40–60s khi xả liên tục; Linh lực hộ thể 1 MP đỡ 3 sát thương, tắt dưới 25% MP |
+| 2026-12-04 | 2.6, 4.6, 9.1 | Bỏ hồi MP theo đòn đánh thường; tách 2 nút Bình HP và Bình MP, hồi chiêu 20s mỗi nút, hồi 20% đến 35% theo vùng |
+| 2026-12-04 | 4.6 | MP dùng con số cụ thể: MP tối đa và hồi MP tăng tuyến tính theo cấp; chi phí skill cố định theo cảnh giới; thêm dòng MP trên trang bị |
+| 2026-12-04 | 4.6 | Thêm MP cho cả game: vũ khí phụ, tuyệt chiêu tốn MP; đánh thường, Ultimate không tốn; bình hồi phục hồi cả máu và MP |
+| 2026-12-04 | 4.4 | Đặc tính nghề: Đấu sĩ hút máu 2%; Pháp sư đổi thành Linh lực hộ thể (sát thương trừ vào MP 1% đến 10% theo cảnh giới) |
+| 2026-12-04 | 9.2 | Luật tường và tầm nhìn: chỉ nhắm quái nhìn thấy; đạn, lao chạm tường thì dừng |
+| 2026-12-04 | 4.5 | Nộ khi đánh trúng tính theo mỗi lần đánh, không theo số con |
+| 2026-12-04 | 5.2 | Quả bầu thêm choáng 1s và 30% sát thương; Áo tơi lá tự dừng đánh thường; Phi tiễn giữ nhắm quái gần nhất |
+| 2026-12-04 | 5.5, 7.3 | Chống lạm phát theo hướng LMHT: giáp 100/(100+Giáp), giảm hồi chiêu dạng điểm, chỉ số tuyến tính, phẩm cấp chỉ +10% mỗi bậc, trần tổng tăng +100%, đồ Tiên chỉ từ boss cuối vùng và kho báu |
+| 2026-12-04 | 5.5 | Áp dụng khung cân bằng: sát thương theo nhóm mục tiêu, ngân sách hồi chiêu, khống chế đổi sát thương, 2/4 mặt mạnh, vai trò theo hành cho cả 3 nghề, công thức sát thương, thời gian hạ gục |
+| 2026-12-04 | 5.1 | Hỏa ấn: đánh thường Hỏa kích hoạt 35%; sau ấn đầu, 2 đòn trúng tiếp theo mỗi đòn +1 ấn. Boss không bị khống chế cứng (thành chậm 50%); tinh anh giảm dần 100/50/25% rồi miễn 5s |
+| 2026-12-04 | 4.2 | Tán tu đổi qua lại 3 vũ khí bất cứ lúc nào ngoài giao tranh |
+| 2026-12-04 | 9.2, 11 | Viền đỏ cam cho quái đang là mục tiêu; vòng cảnh báo quái màu tím, đơn giản; VFX dùng chung khối; bóng thần Ultimate dạng 2D |
+| 2026-12-04 | 9.2 | Tự nhắm quái gần nhất (không khóa mục tiêu, không ưu tiên boss); ngắm thủ công là tùy chọn, mặc định tắt; đạn bám nhẹ |
+| 2026-12-03 | 5.2 | Nỏ bỏ nổ; Niệm châu xuyên; Pháp trượng 1 mục tiêu, Thổ = gai đá; Chủy thủ, Khiên mang hiệu ứng hành; Hồ lô = hút quái con; linh thú Hồ lô gác lại |

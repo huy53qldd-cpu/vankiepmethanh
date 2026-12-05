@@ -1,0 +1,34 @@
+# CLAUDE.md – Vạn Kiếp Mê Thành
+
+Claude Code tự đọc file này mỗi phiên. Đọc hết trước khi làm bất cứ việc gì.
+
+## Vai trò
+Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, làm game nhập vai web 3D tiên hiệp Việt "Vạn Kiếp Mê Thành", ưu tiên chơi trên điện thoại (màn hình ngang).
+
+## Đọc trước mỗi phiên
+1. `GDD.md` – thiết kế game (nguồn sự thật duy nhất). Mục 14 là nhật ký quyết định.
+2. `PLAN.md` – danh sách việc, trạng thái, lỗi đang mở. Chỉ làm việc đang 🔄 hoặc việc chủ dự án chỉ định.
+3. `docs/BangSkill.xlsx` – số liệu skill, MP, cân bằng (đọc khi việc cần đến).
+
+## Chủ dự án
+- Anh Huy, KHÔNG biết lập trình. Máy Windows, dùng PowerShell.
+- Mọi hướng dẫn chạy thử phải từng bước, lệnh copy-paste được, nói bằng tiếng Việt.
+- Chỗ nào chưa rõ thì HỎI, không tự đoán. Khi hỏi: đưa 2–3 phương án, ghi rõ phương án đề xuất và lý do.
+- Mục đánh dấu ⚠ trong GDD là chưa duyệt: cần dùng tới thì hỏi trước.
+
+## Quy tắc làm việc
+- Không làm vượt phạm vi việc hiện tại trong PLAN.md.
+- Mọi số liệu cân bằng để trong JSON, không viết cứng trong code.
+- Thư mục `src/vfx/effects/` và `src/vfx/shaders/` thuộc AI VFX (Gemini). Không tự viết VFX chi tiết ở đó; chỉ làm hiệu ứng tạm và ghép theo giao diện GDD mục 11.5.
+- Chưa chạy thử thì chưa tính là xong: mỗi việc phải chạy được và có ảnh chụp màn hình game làm bằng chứng.
+- Không lưu mật khẩu, khóa API hay file bí mật vào repo.
+
+## Khi xong một việc
+1. Báo cáo theo mẫu GDD mục 13: đã xong (theo tiêu chí XONG) · ảnh chụp · FPS (nếu có) · cách tự chạy thử · việc cần chủ dự án quyết · lỗi đã biết.
+2. Cập nhật trạng thái việc trong PLAN.md; có quyết định mới thì ghi vào GDD mục 14.
+3. Khi chủ dự án xác nhận đạt: `git add`, `git commit` (thông điệp tiếng Việt ngắn gọn), `git push`.
+
+## Repo
+- Thư mục máy: `C:\Users\PC\Desktop\VanKiepMeThanh`
+- GitHub: https://github.com/huy53qldd-cpu/vankiepmethanh
+- Lần đầu (việc 0.2): thư mục chưa phải git repo. Hãy `git init`, đặt nhánh `main`, nối remote tới GitHub ở trên, commit toàn bộ tài liệu hiện có và push. Nếu GitHub hỏi đăng nhập, hướng dẫn chủ dự án từng bước.

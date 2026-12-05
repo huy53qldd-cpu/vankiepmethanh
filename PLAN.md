@@ -1,0 +1,79 @@
+# PLAN – VẠN KIẾP MÊ THÀNH
+
+> File theo dõi tiến độ. GDD.md trả lời "game là gì", PLAN.md trả lời "đang làm đến đâu, ai làm, việc tiếp theo là gì".
+> Mỗi việc phải đủ nhỏ để làm xong và chạy thử được trong 1 phiên.
+> Trạng thái: ⬜ chưa làm · 🔄 đang làm · ✅ xong · ⛔ đang chờ quyết định
+> Người làm: CLAUDE (AI chính) · GEMINI (AI VFX) · HUY (chủ dự án)
+> Thư mục máy: C:\Users\PC\Desktop\VanKiepMeThanh · GitHub: https://github.com/huy53qldd-cpu/vankiepmethanh
+
+---
+
+## Quy trình mỗi việc
+
+1. HUY chọn việc tiếp theo trong file này, đổi trạng thái sang 🔄.
+2. CLAUDE (hoặc GEMINI) làm, rồi báo cáo theo mẫu ở GDD mục 13.
+3. HUY chạy thử trên điện thoại theo hướng dẫn trong báo cáo.
+4. Đạt: lưu phiên bản (git commit), đổi sang ✅, ghi quyết định mới (nếu có) vào GDD mục 14.
+5. Chưa đạt: ghi lỗi vào mục "Lỗi đang mở" cuối file, làm lại.
+
+---
+
+## Giai đoạn 0 – Chuẩn bị và thiết kế (chưa code game)
+
+| # | Việc | Người làm | Trạng thái |
+|---|---|---|---|
+| 0.1 | Cài công cụ: Node.js, VS Code, Git, tài khoản GitHub, Claude Code (CLAUDE hướng dẫn từng bước) | HUY | 🔄 Đã có GitHub và thư mục; chờ kiểm tra `node -v; git --version; claude --version` |
+| 0.2 | Tạo kho code (repo) trên GitHub, đưa GDD.md, PLAN.md, CLAUDE.md, file Excel skill vào | HUY + CLAUDE | 🔄 Repo đã tạo; tài liệu đã chép vào thư mục máy. Còn: Claude Code khởi tạo git và đẩy lên GitHub |
+| 0.3 | Đề xuất cấu trúc thư mục và định dạng các file JSON (kèm mẫu) | CLAUDE | ⬜ |
+| 0.4 | Chuyển bảng skill vũ khí (Excel) sang JSON | CLAUDE | ⬜ |
+| 0.5 | Bảng mô phỏng cân bằng EXP 50 cấp | CLAUDE | ⬜ |
+| 0.6 | Gom mọi mục ⚠ trong GDD thành danh sách câu hỏi lựa chọn | CLAUDE | ⬜ |
+| 0.7 | Duyệt các mục ở 0.3–0.6 | HUY | ⬜ |
+| 0.8 | Chọn điện thoại kiểm tra chuẩn, điền vào GDD mục 12.3 | HUY | ⬜ |
+| 0.9 | Lập "đơn hàng VFX" giai đoạn 1: danh sách vfxId, mỗi cái có mô tả 3 nhịp, timing | CLAUDE | ⬜ |
+
+**XONG giai đoạn 0 khi:** 0.1–0.9 đều ✅.
+
+---
+
+## Giai đoạn 1 – Bản thử (1 map, 1 boss, Tán tu hành Kim cầm đoản kiếm)
+
+| # | Việc | Người làm | Trạng thái |
+|---|---|---|---|
+| 1.1 | Khung dự án Vite + Three.js; camera chéo; mở được bằng link trên điện thoại, khóa ngang | CLAUDE | ⬜ |
+| 1.2 | Nhân vật di chuyển bằng joystick ảo | CLAUDE | ⬜ |
+| 1.3 | Map mê cung sinh theo seed (khối tường, sàn), mây mù, minimap, la bàn thầy địa lý | CLAUDE | ⬜ |
+| 1.4 | Đánh thường đoản kiếm, máu, số sát thương, hit-stop, rung màn hình | CLAUDE | ⬜ |
+| 1.5 | 2 loại quái thường có AI và đòn có vòng cảnh báo | CLAUDE | ⬜ |
+| 1.6 | VfxManager + hiệu ứng tạm + trang thử vfx-lab.html | CLAUDE | ⬜ |
+| 1.7 | VFX thật theo đơn hàng (2–4 hiệu ứng mỗi phiên) | GEMINI | ⬜ |
+| 1.8 | Tinh anh có thuộc tính ngẫu nhiên, rơi ấn triện, mở phòng boss | CLAUDE | ⬜ |
+| 1.9 | Boss 2 giai đoạn, giai đoạn 2 đổi hành | CLAUDE | ⬜ |
+| 1.10 | Bẫy dạng cột, câu đố xoay vòng trống đồng, kho báu ẩn | CLAUDE | ⬜ |
+| 1.11 | Âm thanh tối thiểu (nguồn CC0) | CLAUDE | ⬜ |
+| 1.12 | Chết thì chơi lại map, lưu game cơ bản | CLAUDE | ⬜ |
+| 1.13 | Ghép VFX thật, đo FPS, làm 3 mức đồ họa | CLAUDE | ⬜ |
+| 1.14 | Chơi thử trên điện thoại, nhờ 2–3 người bạn chơi, ghi lỗi | HUY | ⬜ |
+
+**XONG giai đoạn 1 khi:** đạt toàn bộ tiêu chí ở GDD mục 13, Giai đoạn 1.
+
+---
+
+## Giai đoạn 2 – Trang bị, ngũ hành, rơi đồ, làng Thát Đoài và NPC cơ bản
+Chia việc chi tiết khi xong giai đoạn 1.
+
+## Giai đoạn 3 – Map 1–10 đầy đủ, thiên kiếp lên Tụ Khí, chọn nghề
+Chia việc chi tiết khi xong giai đoạn 2.
+
+## Giai đoạn 4 – Đủ 3 nghề x 5 hành, map 11–50
+Chia việc chi tiết khi xong giai đoạn 3.
+
+**Bản phát hành đầu tiên:** ⛔ chưa chốt (đề xuất: sau giai đoạn 3).
+
+---
+
+## Lỗi đang mở
+
+| # | Mô tả lỗi | Phát hiện ở việc | Trạng thái |
+|---|---|---|---|
+| | | | |

@@ -1,0 +1,9 @@
+# Vạn Kiếp Mê Thành
+
+Game nhập vai web 3D tiên hiệp Việt, chơi trên điện thoại.
+
+- `GDD.md` – thiết kế game
+- `PLAN.md` – kế hoạch và tiến độ
+- `CLAUDE.md` – hướng dẫn cho Claude Code
+- `docs/BangSkill.xlsx` – bảng skill, MP và quy tắc cân bằng
+- `docs/PROMPT_VFX_GEMINI.md` – prompt giao việc VFX cho Gemini
