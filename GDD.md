@@ -103,12 +103,16 @@
 - Quyền vào map: Dẫn Linh – map 1–10; Tụ Khí – 11–20; Ngưng Thần – 21–30; Hóa Đạo – 31–40; Chân Tiên – 41–50.
 - Đột phá lên cảnh giới mới cần: đạt tầng 10 + có Đột phá đan + vượt thiên kiếp (sống sót 3 đợt lôi kiếp). Thiên kiếp là cảnh VFX đẹp nhất game.
 
-### 3.1 Cân bằng EXP
-- Khởi điểm: EXP cần lên cấp tăng khoảng 35% mỗi cấp; EXP quái tăng khoảng 25% mỗi tầng map.
-- Mục tiêu cảnh giới 1: clear map 1–10 lần đầu đạt khoảng Dẫn Linh 8, cày thêm 30–45 phút để lên tầng 10.
-- CẢNH BÁO: nếu giữ nguyên 35% và 25% thì chênh lệch tích lũy khiến thời gian cày ở Chân Tiên gấp khoảng 40 lần Dẫn Linh.
-- ⚠ ĐỀ XUẤT – mục tiêu cho mọi cảnh giới: thời gian cày thêm sau khi clear 10 map của cảnh giới đó nằm trong khoảng 30–90 phút, tăng dần nhưng không quá 1,5 lần cảnh giới trước.
-- Bắt buộc: trước khi chốt số, làm bảng mô phỏng (file CSV/Excel) cho đủ 50 cấp, gồm: EXP cần, EXP trung bình mỗi map, số phút cày dự kiến. Chủ dự án duyệt bảng này rồi mới đưa số vào JSON.
+### 3.1 Cân bằng EXP (chi tiết: docs/CanBangEXP_v2.xlsx)
+- EXP tính lại từ 0 mỗi cảnh giới, và THANG SỐ cũng làm lại: cảnh giới nào quái thường cũng cho khoảng 10 EXP ở map đầu vùng, tăng 10% mỗi map (map cuối vùng khoảng 24). Số EXP không bao giờ phình lên hàng triệu, dù mở thêm bao nhiêu cảnh giới.
+- Đột phá (tầng 10 lên cảnh giới sau): cần Đột phá đan + thiên kiếp, KHÔNG cần EXP.
+- Clear 10 map của vùng lần đầu: Dẫn Linh đạt tầng 9, mỗi cảnh giới sau thấp hơn 1 tầng, tối thiểu tầng 5 (Tụ Khí 8, Ngưng Thần 7, Hóa Đạo 6, Chân Tiên 5). Càng lên cao càng phải cày nhiều hơn để thăng cảnh giới.
+- Phút cày thêm mục tiêu: 30 / 40 / 55 / 70 / 85 (không quá 1,5 lần cảnh giới trước), cảnh giới mở rộng giữ trần 90 phút. Bảng tự tính % tăng EXP mỗi tầng từ 2 mục tiêu trên.
+- 2 tầng đầu Dẫn Linh lên nhanh: tầng 2 giữa map 1, tầng 3 cuối map 1.
+- Đoạn cày gồm khoảng 65% cày lại map và 35% hoạt động phụ (nhiệm vụ bảng hương ước, kho báu) cho EXP/phút tương đương.
+- Quái thuộc cảnh giới thấp hơn cảnh giới hiện tại chỉ cho 10% EXP.
+- Thanh tu vi trên giao diện hiện % là chính, số EXP chỉ hiện nhỏ.
+- Tổng tuyến chính 5 cảnh giới: khoảng 13 giờ (khoảng 15,6 giờ tính cả chết, chơi lại).
 
 ---
 
@@ -595,8 +599,10 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-04 | 9.2, 11 | Viền đỏ cam cho quái đang là mục tiêu; vòng cảnh báo quái màu tím, đơn giản; VFX dùng chung khối; bóng thần Ultimate dạng 2D |
 | 2026-12-04 | 9.2 | Tự nhắm quái gần nhất (không khóa mục tiêu, không ưu tiên boss); ngắm thủ công là tùy chọn, mặc định tắt; đạn bám nhẹ |
 | 2026-12-03 | 5.2 | Nỏ bỏ nổ; Niệm châu xuyên; Pháp trượng 1 mục tiêu, Thổ = gai đá; Chủy thủ, Khiên mang hiệu ứng hành; Hồ lô = hút quái con; linh thú Hồ lô gác lại |
+| 2026-12-06 | 3.1 | Cân bằng EXP v2: thang EXP làm lại mỗi cảnh giới; clear lần đầu đạt tầng 9 rồi giảm dần tới 5; nhập phút cày mục tiêu, bảng tự tính %; 2 tầng đầu lên nhanh; quái cảnh giới thấp hơn cho 10% EXP |
 | 2026-12-05 | 12 | Công cụ: dùng Claude Code trong ứng dụng Claude trên máy, không cài bản chạy bằng lệnh (CLI) |
 | 2026-12-05 | 12.2 | Chốt cấu trúc thư mục và định dạng JSON theo docs/CauTrucDuAn.md; dữ liệu game đặt ở src/data/ |
 | 2026-12-05 | 5.4 | Số liệu skill vẫn sửa trong docs/BangSkill.xlsx (bản chính); dùng công cụ trong tools/ đổi Excel sang JSON |
 | 2026-12-05 | 11.3 | File ghi nguồn asset đổi thành public/assets/CREDITS.md |
 | 2026-12-05 | 5.2 | Cung: mũi tên xuyên tối đa 5 mục tiêu (giữ như Excel, nhóm Diện nhỏ) |
+| 2026-12-06 | 3.1 | Chốt cân bằng EXP theo docs/CanBangEXP_v2.xlsx (chủ dự án tự lập): EXP làm lại mỗi cảnh giới; Dẫn Linh cày thêm 30 phút (đổi từ 25 cho khớp mục tiêu 30–90 phút, không quá 1,5 lần) |

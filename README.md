@@ -10,3 +10,4 @@ Game nhập vai web 3D tiên hiệp Việt, chơi trên điện thoại.
 - `docs/SoLieuChuaChot.md` – danh sách ô Excel còn chờ xác nhận (tự sinh)
 - `tools/excel_sang_json.py` – đổi Excel sang JSON: chạy `python tools\excel_sang_json.py`
 - `src/data/` – số liệu game dạng JSON (tự sinh từ Excel, không sửa tay)
+- `docs/CanBangEXP_v2.xlsx` – bảng cân bằng EXP 50 cấp (bản chính)

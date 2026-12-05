@@ -26,7 +26,7 @@
 | 0.2 | Tạo kho code (repo) trên GitHub, đưa GDD.md, PLAN.md, CLAUDE.md, file Excel skill vào | HUY + CLAUDE | ✅ |
 | 0.3 | Đề xuất cấu trúc thư mục và định dạng các file JSON (kèm mẫu) | CLAUDE | ✅ `docs/CauTrucDuAn.md`, mẫu ở `docs/mau-json/` |
 | 0.4 | Chuyển bảng skill vũ khí (Excel) sang JSON | CLAUDE | ✅ `tools/excel_sang_json.py` → `src/data/`; ô chưa chốt ở `docs/SoLieuChuaChot.md` |
-| 0.5 | Bảng mô phỏng cân bằng EXP 50 cấp | CLAUDE | ⬜ |
+| 0.5 | Bảng mô phỏng cân bằng EXP 50 cấp | CLAUDE + HUY | ✅ Bản chính `docs/CanBangEXP_v2.xlsx` (HUY lập, Dẫn Linh 30 phút) |
 | 0.6 | Gom mọi mục ⚠ trong GDD thành danh sách câu hỏi lựa chọn | CLAUDE | ⬜ |
 | 0.7 | Duyệt các mục ở 0.3–0.6 | HUY | ⬜ |
 | 0.8 | Chọn điện thoại kiểm tra chuẩn, điền vào GDD mục 12.3 | HUY | ⬜ |
