@@ -214,7 +214,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Đấu sĩ | Kiếm đồng | Chém dọc, nhanh, vùng nón nhỏ |
 | Đấu sĩ | Rìu xéo/Côn | Bổ/đập xuống, chậm, vùng nón rộng |
 | Đấu sĩ | Giáo | Đâm, nhanh, đường thẳng |
-| Xạ tiễn | Cung | 1 mũi tên, nhanh, đường thẳng dài |
+| Xạ tiễn | Cung | 1 mũi tên, nhanh, đường thẳng dài, xuyên tối đa 5 mục tiêu |
 | Xạ tiễn | Nỏ | Loạt 5 mũi tên hình nón, không nổ, sát thương mỗi mũi nhỏ |
 | Xạ tiễn | Phi châm | 3 phi châm liên tiếp, đường thẳng, sát thương lớn đơn mục tiêu |
 | Pháp sư | Chuỗi cườm | Cast 0.5s (vẫn di chuyển được), luồng năng lượng XUYÊN mọi mục tiêu thẳng hàng |
@@ -599,3 +599,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-05 | 12.2 | Chốt cấu trúc thư mục và định dạng JSON theo docs/CauTrucDuAn.md; dữ liệu game đặt ở src/data/ |
 | 2026-12-05 | 5.4 | Số liệu skill vẫn sửa trong docs/BangSkill.xlsx (bản chính); dùng công cụ trong tools/ đổi Excel sang JSON |
 | 2026-12-05 | 11.3 | File ghi nguồn asset đổi thành public/assets/CREDITS.md |
+| 2026-12-05 | 5.2 | Cung: mũi tên xuyên tối đa 5 mục tiêu (giữ như Excel, nhóm Diện nhỏ) |

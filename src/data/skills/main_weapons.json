@@ -1,0 +1,787 @@
+{
+  "_note": "TỰ SINH từ docs/BangSkill.xlsx, sheet \"Vũ khí chính\". KHÔNG sửa tay: sửa Excel rồi chạy python tools\\excel_sang_json.py",
+  "data": [
+    {
+      "id": "tt_dk",
+      "class": "tan_tu",
+      "slot": "main",
+      "name": "Đoản kiếm",
+      "forElements": null,
+      "desc": "Chém, dùng cơ chế Kiếm đồng, yếu hơn khoảng 20%",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": false,
+      "shape": {
+        "type": "cone",
+        "angle": 60,
+        "width": null
+      },
+      "range": 2.5,
+      "castTime": 0,
+      "moveWhileCasting": false,
+      "attackSpeed": 2,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": 5,
+      "projectileSpeed": null,
+      "damageType": "physical",
+      "damageCoef": 0.2,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Chém chéo nhanh, luân phiên phải sang trái rồi trái sang phải",
+      "vfxId": "tt_dk_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Lưỡi kiếm lóe sáng màu hành",
+        "burst": "Vệt chém hình cung màu hành, tóe tia nhỏ khi trúng",
+        "fade": "Vệt chém mờ dần trong 0.2s"
+      },
+      "balance": {
+        "dpsSingle": 0.4,
+        "targetGroup": "large_aoe",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "area"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageCoef",
+        "damageType",
+        "maxTargets",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "tt_cg",
+      "class": "tan_tu",
+      "slot": "main",
+      "name": "Cung gỗ",
+      "forElements": null,
+      "desc": "Bắn 1 mũi tên, dùng cơ chế Cung, yếu hơn khoảng 20%",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": true,
+      "shape": {
+        "type": "projectile_line",
+        "angle": null,
+        "width": 0.3
+      },
+      "range": 11,
+      "castTime": 0,
+      "moveWhileCasting": false,
+      "attackSpeed": 1.6,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": 1,
+      "projectileSpeed": 28,
+      "damageType": "physical",
+      "damageCoef": 0.52,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Giương cung gỗ, buông dây nhanh",
+      "vfxId": "tt_cg_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Đầu mũi tên sáng màu hành",
+        "burst": "Mũi tên bay để vệt sáng mảnh, trúng thì tóe hạt",
+        "fade": "Hạt sáng rơi xuống đất rồi tắt"
+      },
+      "balance": {
+        "dpsSingle": 0.832,
+        "targetGroup": "single",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "range"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageType",
+        "projectileSpeed",
+        "shape.width",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "tt_nt",
+      "class": "tan_tu",
+      "slot": "main",
+      "name": "Ngọc thô",
+      "forElements": null,
+      "desc": "Bắn 1 viên linh khí, dùng cơ chế Gậy thần, yếu hơn khoảng 20%",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": true,
+      "shape": {
+        "type": "projectile_single",
+        "angle": null,
+        "width": 0.3
+      },
+      "range": 10,
+      "castTime": 0.2,
+      "moveWhileCasting": true,
+      "attackSpeed": 1.8,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": 1,
+      "projectileSpeed": 25,
+      "damageType": "magic",
+      "damageCoef": 0.46,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Giơ viên ngọc ra trước ngực rồi phóng",
+      "vfxId": "tt_nt_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Ngọc thô sáng dần, vài hạt linh khí hút vào",
+        "burst": "Viên linh khí bay có đuôi sáng, trúng thì vỡ vụn",
+        "fade": "Mảnh vỡ sáng mờ dần"
+      },
+      "balance": {
+        "dpsSingle": 0.828,
+        "targetGroup": "single",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "range"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageType",
+        "moveWhileCasting",
+        "shape.width",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "ds_kd",
+      "class": "dau_si",
+      "slot": "main",
+      "name": "Kiếm đồng",
+      "forElements": null,
+      "desc": "Chém dọc, nhanh, vùng nón nhỏ",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": false,
+      "shape": {
+        "type": "cone",
+        "angle": 60,
+        "width": null
+      },
+      "range": 2.5,
+      "castTime": 0,
+      "moveWhileCasting": false,
+      "attackSpeed": 2,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": 5,
+      "projectileSpeed": null,
+      "damageType": "physical",
+      "damageCoef": 0.25,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Chuỗi 3 đòn: chém dọc, chém ngang, chém dọc",
+      "vfxId": "ds_kd_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Hoa văn trống đồng sáng dọc lưỡi kiếm",
+        "burst": "Vệt chém hình nón màu hành, khựng hình nhẹ khi trúng",
+        "fade": "Vệt chém tan thành hạt sáng"
+      },
+      "balance": {
+        "dpsSingle": 0.5,
+        "targetGroup": "large_aoe",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "area"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageCoef",
+        "damageType",
+        "maxTargets",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "ds_rx",
+      "class": "dau_si",
+      "slot": "main",
+      "name": "Rìu xéo/Côn",
+      "forElements": null,
+      "desc": "Bổ / đập xuống, chậm, vùng nón rộng",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": false,
+      "shape": {
+        "type": "cone",
+        "angle": 120,
+        "width": null
+      },
+      "range": 3.5,
+      "castTime": 0.35,
+      "moveWhileCasting": false,
+      "attackSpeed": 0.9,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": 5,
+      "projectileSpeed": null,
+      "damageType": "physical",
+      "damageCoef": 0.5,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Nâng rìu / côn qua đầu rồi bổ mạnh xuống đất",
+      "vfxId": "ds_rx_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Vũ khí rực sáng, bụi bốc quanh chân",
+        "burst": "Sóng chấn hình quạt trên mặt đất, vết nứt, rung màn hình vừa",
+        "fade": "Bụi đất và vết nứt mờ dần trong 0.5s"
+      },
+      "balance": {
+        "dpsSingle": 0.45,
+        "targetGroup": "large_aoe",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "area"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "castTime",
+        "damageCoef",
+        "damageType",
+        "maxTargets",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "ds_gi",
+      "class": "dau_si",
+      "slot": "main",
+      "name": "Giáo",
+      "forElements": null,
+      "desc": "Đâm, nhanh, đường thẳng, xuyên",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": false,
+      "shape": {
+        "type": "line",
+        "angle": null,
+        "width": 1
+      },
+      "range": 4,
+      "castTime": 0,
+      "moveWhileCasting": false,
+      "attackSpeed": 1.6,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": "all",
+      "projectileSpeed": null,
+      "damageType": "physical",
+      "damageCoef": 0.41,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Thủ thế, đâm thẳng mạnh, thu giáo về",
+      "vfxId": "ds_gi_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Mũi giáo lóe sáng màu hành",
+        "burst": "Luồng kình đâm xuyên dạng đường thẳng, quái trúng bị đẩy nhẹ",
+        "fade": "Vệt thẳng mờ dần"
+      },
+      "balance": {
+        "dpsSingle": 0.656,
+        "targetGroup": "small_aoe",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "area",
+          "range"
+        ],
+        "strengthsNote": "so với cận chiến"
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageCoef",
+        "damageType",
+        "maxTargets",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "xt_cu",
+      "class": "xa_tien",
+      "slot": "main",
+      "name": "Cung",
+      "forElements": null,
+      "desc": "1 mũi tên, nhanh, đường thẳng dài",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": true,
+      "shape": {
+        "type": "projectile_line",
+        "angle": null,
+        "width": 0.3
+      },
+      "range": 12,
+      "castTime": 0,
+      "moveWhileCasting": false,
+      "attackSpeed": 1.6,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": 5,
+      "projectileSpeed": 32,
+      "damageType": "physical",
+      "damageCoef": 0.41,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Kéo căng cung, bắn",
+      "vfxId": "xt_cu_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Hạt màu hành hút về đầu mũi tên",
+        "burst": "Mũi tên để vệt dài, trúng thì nổ tia nhỏ",
+        "fade": "Đuôi vệt tan dần"
+      },
+      "balance": {
+        "dpsSingle": 0.656,
+        "targetGroup": "small_aoe",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "range",
+          "area"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageCoef",
+        "damageType",
+        "maxTargets",
+        "projectileSpeed",
+        "shape.width",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "xt_no",
+      "class": "xa_tien",
+      "slot": "main",
+      "name": "Nỏ",
+      "forElements": null,
+      "desc": "Loạt 5 mũi tên hình nón, không nổ, sát thương mỗi mũi nhỏ",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": false,
+      "shape": {
+        "type": "cone_volley",
+        "angle": 40,
+        "width": null
+      },
+      "range": 8,
+      "castTime": 0,
+      "moveWhileCasting": false,
+      "attackSpeed": 1.1,
+      "hitsPerAttack": 5,
+      "hitsPerTarget": 2,
+      "maxTargets": 1,
+      "projectileSpeed": 26,
+      "damageType": "physical",
+      "damageCoef": 0.2,
+      "elementProcChance": 0.2,
+      "elementProcPer": "volley_once",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Nâng nỏ ngang hông, bóp lẫy, giật nhẹ người",
+      "vfxId": "xt_no_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Lẫy nỏ phát sáng màu hành",
+        "burst": "5 mũi tên tỏa hình quạt, vệt ngắn",
+        "fade": "Mũi tên cắm xuống đất rồi mờ dần"
+      },
+      "balance": {
+        "dpsSingle": 0.44,
+        "targetGroup": "large_aoe",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "area"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageCoef",
+        "damageType",
+        "projectileSpeed",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "xt_pc",
+      "class": "xa_tien",
+      "slot": "main",
+      "name": "Phi châm",
+      "forElements": null,
+      "desc": "3 phi châm liên tiếp, đường thẳng, sát thương lớn đơn mục tiêu",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": true,
+      "shape": {
+        "type": "projectile_line",
+        "angle": null,
+        "width": 0.25
+      },
+      "range": 10,
+      "castTime": 0,
+      "moveWhileCasting": false,
+      "attackSpeed": 0.8,
+      "hitsPerAttack": 3,
+      "hitsPerTarget": 3,
+      "maxTargets": 1,
+      "projectileSpeed": 35,
+      "damageType": "physical",
+      "damageCoef": 0.45,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Vẩy tay phóng liên tiếp 3 lần",
+      "vfxId": "xt_pc_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Kim sáng lóe giữa các ngón tay",
+        "burst": "3 tia kim mảnh, trúng thì lóe điểm sáng",
+        "fade": "Điểm sáng tắt nhanh"
+      },
+      "balance": {
+        "dpsSingle": 1.08,
+        "targetGroup": "single",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "damage",
+          "range"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageType",
+        "projectileSpeed",
+        "shape.width",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "ps_cc",
+      "class": "phap_su",
+      "slot": "main",
+      "name": "Chuỗi cườm",
+      "forElements": null,
+      "desc": "Cast 0.5s, luồng năng lượng xuyên mọi mục tiêu thẳng hàng",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": false,
+      "shape": {
+        "type": "line_pierce",
+        "angle": null,
+        "width": 0.8
+      },
+      "range": 10,
+      "castTime": 0.5,
+      "moveWhileCasting": true,
+      "attackSpeed": 1,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": "all",
+      "projectileSpeed": "instant",
+      "damageType": "magic",
+      "damageCoef": 0.65,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Lần chuỗi cườm, đưa tay ra trước (vẫn bước đi được)",
+      "vfxId": "ps_cc_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Hạt cườm lần lượt sáng, vòng năng lượng tụ trước tay trong 0.5s",
+        "burst": "Luồng sáng thẳng xuyên qua quái, dày ở gốc mỏng ở ngọn",
+        "fade": "Luồng co lại thành sợi mảnh rồi tắt"
+      },
+      "balance": {
+        "dpsSingle": 0.65,
+        "targetGroup": "small_aoe",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "range",
+          "area"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageCoef",
+        "damageType",
+        "projectileSpeed",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "ps_ql",
+      "class": "phap_su",
+      "slot": "main",
+      "name": "Quạt lông",
+      "forElements": null,
+      "desc": "3 quạt bay tới địch gần nhất rồi về, trúng cả lượt đi và về; quạt về đến đâu phóng tiếp",
+      "aimType": "direction",
+      "autoAimDesc": "Quạt bay tới quái gần nhất",
+      "homing": true,
+      "shape": {
+        "type": "boomerang",
+        "angle": null,
+        "width": 0.8
+      },
+      "range": 7,
+      "castTime": 0,
+      "moveWhileCasting": true,
+      "attackSpeed": 2.5,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 2,
+      "maxTargets": "all",
+      "projectileSpeed": 14,
+      "damageType": "magic",
+      "damageCoef": 0.13,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
+      "animDesc": "Phẩy quạt, quạt lông rời tay bay ra",
+      "vfxId": "ps_ql_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "3 quạt lông xoay quanh thân, lông vũ phát sáng",
+        "burst": "Quạt xoay tròn bay đi về, để lại vệt lông vũ",
+        "fade": "Lông vũ rơi lả tả rồi tan"
+      },
+      "balance": {
+        "dpsSingle": 0.65,
+        "targetGroup": "small_aoe",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "area",
+          "safety"
+        ],
+        "strengthsNote": "vừa đi vừa đánh"
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageCoef",
+        "damageType",
+        "shape.width",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "ps_gt",
+      "class": "phap_su",
+      "slot": "main",
+      "name": "Gậy thần",
+      "forElements": [
+        "kim",
+        "moc",
+        "thuy",
+        "hoa"
+      ],
+      "desc": "Cast ngắn, bắn 1 đạn bay nhanh vào 1 mục tiêu",
+      "aimType": "direction",
+      "autoAimDesc": "Về phía quái gần nhất",
+      "homing": true,
+      "shape": {
+        "type": "projectile_single",
+        "angle": null,
+        "width": 0.3
+      },
+      "range": 11,
+      "castTime": 0.2,
+      "moveWhileCasting": true,
+      "attackSpeed": 1.8,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": 1,
+      "projectileSpeed": 25,
+      "damageType": "magic",
+      "damageCoef": 0.58,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Kim: mảnh kim loại; Mộc: cầu độc; Thủy: mảnh băng; Hỏa: hỏa cầu",
+      "animDesc": "Chỉ gậy thần về phía trước",
+      "vfxId": "ps_gt_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Đầu gậy tụ đạn theo hành (kim loại, độc, băng, lửa)",
+        "burst": "Đạn bay nhanh có đuôi, trúng thì vỡ theo chất liệu",
+        "fade": "Mảnh vỡ tan thành hạt"
+      },
+      "balance": {
+        "dpsSingle": 1.044,
+        "targetGroup": "single",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "damage",
+          "range"
+        ],
+        "strengthsNote": null
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageType",
+        "moveWhileCasting",
+        "shape.width",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    },
+    {
+      "id": "ps_gt_t",
+      "class": "phap_su",
+      "slot": "main",
+      "name": "Gậy thần",
+      "forElements": [
+        "tho"
+      ],
+      "desc": "Gai đá trồi dưới chân 1 mục tiêu, chắc chắn trúng, sát thương nhỏ",
+      "aimType": "area",
+      "autoAimDesc": "Dưới chân quái gần nhất",
+      "homing": false,
+      "shape": {
+        "type": "ground_instant",
+        "angle": null,
+        "width": null
+      },
+      "range": 11,
+      "castTime": 0.2,
+      "moveWhileCasting": false,
+      "attackSpeed": 1.8,
+      "hitsPerAttack": 1,
+      "hitsPerTarget": 1,
+      "maxTargets": 1,
+      "projectileSpeed": null,
+      "damageType": "magic",
+      "damageCoef": 0.45,
+      "elementProcChance": 0.2,
+      "elementProcPer": "hit",
+      "elementVariantDesc": "Thổ: gai đá",
+      "animDesc": "Gõ gậy thần xuống đất",
+      "vfxId": "ps_gt_t_attack",
+      "timing": null,
+      "vfxDesc": {
+        "charge": "Vòng nứt nhỏ hiện dưới chân quái trong 0.2s",
+        "burst": "Gai đá trồi lên đâm mục tiêu",
+        "fade": "Gai đá vỡ vụn, chìm xuống đất"
+      },
+      "balance": {
+        "dpsSingle": 0.81,
+        "targetGroup": "single",
+        "hardCC": false,
+        "hardCCDesc": null,
+        "strengths": [
+          "range",
+          "safety"
+        ],
+        "strengthsNote": "chắc chắn trúng"
+      },
+      "_pending": [
+        "animDesc",
+        "balance.hardCC",
+        "balance.strengths",
+        "balance.targetGroup",
+        "damageType",
+        "vfxDesc.burst",
+        "vfxDesc.charge",
+        "vfxDesc.fade"
+      ]
+    }
+  ]
+}

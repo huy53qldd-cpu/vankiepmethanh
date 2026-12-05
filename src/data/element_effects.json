@@ -1,0 +1,121 @@
+{
+  "_note": "TỰ SINH từ docs/BangSkill.xlsx, sheet \"Hiệu ứng hành\". KHÔNG sửa tay: sửa Excel rồi chạy python tools\\excel_sang_json.py",
+  "data": {
+    "kim": {
+      "element": "kim",
+      "name": "Phá giáp",
+      "desc": "Giảm giáp mục tiêu",
+      "value": 0.2,
+      "duration": 2,
+      "tickInterval": null,
+      "damageCoef": null,
+      "radius": null,
+      "damageType": null,
+      "stackingDesc": "Làm mới thời gian",
+      "immunityAfter": 0,
+      "eliteBossDurationMul": 1,
+      "eliteBossDesc": null,
+      "vfxId": "hieu_ung_kim",
+      "vfxDesc": "Vết nứt kim loại vàng trắng bao quanh giáp quái, lấp lánh",
+      "iconDesc": "Khiên vỡ màu vàng",
+      "_pending": [
+        "iconDesc",
+        "vfxDesc"
+      ]
+    },
+    "moc": {
+      "element": "moc",
+      "name": "Độc",
+      "desc": "Sát thương phép theo thời gian",
+      "value": null,
+      "duration": 5,
+      "tickInterval": 0.5,
+      "damageCoef": 0.08,
+      "radius": null,
+      "damageType": "magic",
+      "stackingDesc": "Làm mới thời gian",
+      "immunityAfter": 0,
+      "eliteBossDurationMul": 1,
+      "eliteBossDesc": null,
+      "vfxId": "hieu_ung_moc",
+      "vfxDesc": "Bọt khí xanh lá bốc lên, gân lá độc lan trên thân quái",
+      "iconDesc": "Giọt độc xanh lá",
+      "_pending": [
+        "iconDesc",
+        "vfxDesc"
+      ]
+    },
+    "thuy": {
+      "element": "thuy",
+      "name": "Làm chậm",
+      "desc": "Chậm 30% tốc chạy, giảm 10% tốc đánh",
+      "value": [
+        0.3,
+        0.1
+      ],
+      "duration": 3,
+      "tickInterval": null,
+      "damageCoef": null,
+      "radius": null,
+      "damageType": null,
+      "stackingDesc": "Làm mới thời gian",
+      "immunityAfter": 2,
+      "eliteBossDurationMul": null,
+      "eliteBossDesc": "Tinh anh, boss: 50% thời gian",
+      "vfxId": "hieu_ung_thuy",
+      "vfxDesc": "Lớp sương băng lam phủ chân quái, hạt băng rơi",
+      "iconDesc": "Bông tuyết lam",
+      "_pending": [
+        "eliteBoss",
+        "iconDesc",
+        "vfxDesc"
+      ]
+    },
+    "hoa": {
+      "element": "hoa",
+      "name": "Hỏa ấn",
+      "desc": "Lần kích hoạt đầu (35% với đánh thường) gắn ấn 1; 2 đòn đánh trúng tiếp theo lên cùng mục tiêu mỗi đòn +1 ấn (không cần may rủi); đủ 3 ấn thì nổ lan rồi xóa ấn",
+      "value": 3,
+      "duration": 5,
+      "tickInterval": null,
+      "damageCoef": 1.2,
+      "radius": 2.5,
+      "damageType": "magic",
+      "stackingDesc": "Cộng ấn, tối đa 3",
+      "immunityAfter": 0,
+      "eliteBossDurationMul": 1,
+      "eliteBossDesc": null,
+      "vfxId": "hieu_ung_hoa",
+      "vfxDesc": "1–3 ấn lửa hình hoa văn trống đồng xoay trên đầu quái; đủ 3 ấn thì nổ vòng lửa",
+      "iconDesc": "Ngọn lửa đỏ kèm số ấn",
+      "_pending": [
+        "desc",
+        "iconDesc",
+        "vfxDesc"
+      ]
+    },
+    "tho": {
+      "element": "tho",
+      "name": "Chùn chân",
+      "desc": "Bất động",
+      "value": null,
+      "duration": 1,
+      "tickInterval": null,
+      "damageCoef": null,
+      "radius": null,
+      "damageType": null,
+      "stackingDesc": "Không",
+      "immunityAfter": 3,
+      "eliteBossDurationMul": null,
+      "eliteBossDesc": "Tinh anh: 100% / 50% / 25% rồi miễn nhiễm 5s. Boss: không bị bất động, chuyển thành chậm 50% trong 1s",
+      "vfxId": "hieu_ung_tho",
+      "vfxDesc": "Đá vàng đất bám chặt quanh chân, bụi đất bay",
+      "iconDesc": "Bàn chân bị đá giữ",
+      "_pending": [
+        "eliteBoss",
+        "iconDesc",
+        "vfxDesc"
+      ]
+    }
+  }
+}
