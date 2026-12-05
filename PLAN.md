@@ -23,7 +23,7 @@
 | # | Việc | Người làm | Trạng thái |
 |---|---|---|---|
 | 0.1 | Cài công cụ: Node.js, VS Code, Git, tài khoản GitHub, Claude Code (CLAUDE hướng dẫn từng bước) | HUY | 🔄 Đã có GitHub và thư mục; chờ kiểm tra `node -v; git --version; claude --version` |
-| 0.2 | Tạo kho code (repo) trên GitHub, đưa GDD.md, PLAN.md, CLAUDE.md, file Excel skill vào | HUY + CLAUDE | 🔄 Repo đã tạo; tài liệu đã chép vào thư mục máy. Còn: Claude Code khởi tạo git và đẩy lên GitHub |
+| 0.2 | Tạo kho code (repo) trên GitHub, đưa GDD.md, PLAN.md, CLAUDE.md, file Excel skill vào | HUY + CLAUDE | ✅ |
 | 0.3 | Đề xuất cấu trúc thư mục và định dạng các file JSON (kèm mẫu) | CLAUDE | ⬜ |
 | 0.4 | Chuyển bảng skill vũ khí (Excel) sang JSON | CLAUDE | ⬜ |
 | 0.5 | Bảng mô phỏng cân bằng EXP 50 cấp | CLAUDE | ⬜ |
