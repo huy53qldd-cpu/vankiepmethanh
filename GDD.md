@@ -595,3 +595,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-04 | 9.2, 11 | Viền đỏ cam cho quái đang là mục tiêu; vòng cảnh báo quái màu tím, đơn giản; VFX dùng chung khối; bóng thần Ultimate dạng 2D |
 | 2026-12-04 | 9.2 | Tự nhắm quái gần nhất (không khóa mục tiêu, không ưu tiên boss); ngắm thủ công là tùy chọn, mặc định tắt; đạn bám nhẹ |
 | 2026-12-03 | 5.2 | Nỏ bỏ nổ; Niệm châu xuyên; Pháp trượng 1 mục tiêu, Thổ = gai đá; Chủy thủ, Khiên mang hiệu ứng hành; Hồ lô = hút quái con; linh thú Hồ lô gác lại |
+| 2026-12-05 | 12 | Công cụ: dùng Claude Code trong ứng dụng Claude trên máy, không cài bản chạy bằng lệnh (CLI) |
