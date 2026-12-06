@@ -29,7 +29,7 @@
 | 0.5 | Bảng mô phỏng cân bằng EXP 50 cấp | CLAUDE + HUY | ✅ Bản chính `docs/CanBangEXP_v2.xlsx` (HUY lập, Dẫn Linh 30 phút) |
 | 0.6 | Gom mọi mục ⚠ trong GDD thành danh sách câu hỏi lựa chọn | CLAUDE | ✅ `docs/CauHoiCanQuyet.md` (25 câu), HUY đã trả lời 2026-12-06; còn ⚠: boss 4 hành, quái các vùng, tên 2 vũ khí hiếm |
 | 0.7 | Duyệt các mục ở 0.3–0.6 | HUY | ✅ Đã duyệt hết, kể cả 5 nội tại (2026-12-06) |
-| 0.8 | Chọn điện thoại kiểm tra chuẩn, điền vào GDD mục 12.3 | HUY | ⬜ |
+| 0.8 | Chọn điện thoại kiểm tra chuẩn, điền vào GDD mục 12.3 | HUY | ✅ iPhone 13 Pro Max |
 | 0.9 | Lập "đơn hàng VFX" giai đoạn 1: danh sách vfxId, mỗi cái có mô tả 3 nhịp, timing | CLAUDE | ⬜ |
 
 **XONG giai đoạn 0 khi:** 0.1–0.9 đều ✅.

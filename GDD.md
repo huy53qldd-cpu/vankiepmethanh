@@ -495,7 +495,7 @@ export default {
 - Toàn bộ dữ liệu (skill, đồ, bộ đồ, quái, map, thoại, cân bằng) để trong JSON.
 
 ### 12.3 Mục tiêu hiệu năng
-- Máy kiểm tra chuẩn: [CHỦ DỰ ÁN ĐIỀN tên điện thoại đang dùng].
+- Máy kiểm tra chuẩn: iPhone 13 Pro Max (iOS, trình duyệt Safari). Lưu ý: Safari trên iPhone không cho trang web tự khóa màn hình ngang và không hỗ trợ rung; game hiện màn hình nhắc "xoay ngang điện thoại" khi đang cầm dọc, và bỏ qua rung trên iPhone.
 - 3 mức đồ họa, có chế độ tự chọn mức theo máy:
   - Thấp: 30 FPS ổn định, không bloom, render scale 0.75, giới hạn hạt thấp.
   - Trung: 60 FPS, bloom ở 1/2 độ phân giải, giới hạn hạt trung bình.
@@ -626,3 +626,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-06 | 2.6, 4.6, 5.2, 6, 7.1, 7.3, 10 | Duyệt: bảng đan dược, số liệu MP, Tù và +20% thủ 3s, % ngũ hành chỉ áp chỉ số chính, linh thú theo phẩm cấp, số liệu chống lạm phát (số khởi điểm), Cao Biền là kẻ đứng sau |
 | 2026-12-06 | 11.3, 11.4, 12.1 | Duyệt asset CC0 + Mixamo, âm thanh CC0; đưa game lên mạng bằng GitHub Pages thay Firebase Hosting |
 | 2026-12-06 | 4.4.1 | Duyệt 5 nội tại: Kim Cốt, Sinh Sinh Bất Tức, Hàn Khí, Liệt Diễm Tâm, Hậu Thổ |
+| 2026-12-06 | 12.3 | Máy kiểm tra chuẩn: iPhone 13 Pro Max (Safari) |
