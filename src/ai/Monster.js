@@ -24,6 +24,8 @@ export class Monster {
     this.flashMats = model.flashMats;
     this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
     this.obj.position.copy(pos);
+    // Chiều cao thân (m), đo từ model; truyền cho VFX qua ctx.range (hào quang, phá giáp, quái chết)
+    this.height = new THREE.Box3().setFromObject(this.obj).max.y - pos.y;
     this.obj.rotation.y = game.rng.range(0, Math.PI * 2);
     this.home = pos.clone();
     game.scene.add(this.obj);
@@ -76,6 +78,7 @@ export class Monster {
         element: 'kim',
         origin: this.obj.position,
         radius: this.radius,
+        range: this.height,
       });
   }
 
@@ -89,6 +92,7 @@ export class Monster {
       origin: this.obj.position.clone(),
       direction: tmp.subVectors(this.obj.position, this.game.player.pos).setY(0).normalize(),
       radius: this.radius,
+      range: this.height,
     });
     this.removeT = 0.35;
   }

@@ -46,7 +46,7 @@ const FWD = new THREE.Vector3(0, 0, 1);
 const PRESET = {
   tt_dk_attack: { origin: HERO, angle: 60, range: 2.5, radius: 2.5 },
   tia_trung_don: { origin: TARGET },
-  hieu_ung_kim: { origin: TARGET, radius: 0.7, follow: true },
+  hieu_ung_kim: { origin: TARGET, radius: 0.6, range: 1.1, follow: true },
   binh_hp: { origin: HERO, radius: 0.6 },
   canh_bao_tron: { targetPoint: TARGET, radius: 1.5 },
   canh_bao_duong: { origin: HERO, radius: 0.6, range: 4 },
@@ -55,7 +55,7 @@ const PRESET = {
   tinh_linh_cay_goi_re: { targetPoint: TARGET, radius: 1.5 },
   ho_tinh_gam: { origin: HERO, angle: 90, range: 5, radius: 5 },
   quai_xuat_hien: { origin: TARGET, radius: 1 },
-  quai_chet: { origin: TARGET, radius: 0.6 },
+  quai_chet: { origin: TARGET, radius: 0.6, range: 1.1 },
   dong_nhan_thuc_tinh: { origin: TARGET, radius: 2 },
   dong_nhan_chem: { origin: HERO, angle: 120, range: 4, radius: 4 },
   dong_nhan_dam_dat: { origin: HERO, radius: 4 },
