@@ -1,6 +1,6 @@
 {
-  "_note": "Mẫu map 1. Map sinh theo seed nên chỉ lưu tham số. Hành của map do seed chọn (⚠ GDD 2.1); mẫu này để Kim cho khớp bản thử giai đoạn 1. Giới hạn 15 phút là ⚠ GDD 2.2.",
-  "_pending": ["element", "timeLimit", "size", "monsterCount"],
+  "_note": "Mẫu map 1. Map sinh theo seed nên chỉ lưu tham số. Hành của map do seed chọn (GDD 2.1); mẫu này để Kim cho khớp bản thử giai đoạn 1. Map không giới hạn thời gian; sau bossEnrage.after giây boss cuồng nộ (GDD 2.2).",
+  "_pending": ["size", "monsterCount"],
   "id": "map_01",
   "index": 1,
   "name": "Bìa rừng Cúc Phương",
@@ -8,7 +8,7 @@
   "realm": "dan_linh",
   "element": "kim",
   "seed": 10001,
-  "timeLimit": 900,
+  "bossEnrage": { "after": 900, "damageMul": 1.3, "defenseMul": 1.3, "moveSpeedMul": 1.3 },
   "layout": {
     "generator": "maze_rooms",
     "size": [48, 48],
