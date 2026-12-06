@@ -12,6 +12,7 @@ Game nhập vai web 3D tiên hiệp Việt, chơi trên điện thoại.
 - `src/data/` – số liệu game dạng JSON (`skills/`, `element_effects.json` tự sinh từ Excel, không sửa tay; `render.json` là thông số camera, ánh sáng)
 - `docs/CanBangEXP_v2.xlsx` – bảng cân bằng EXP 50 cấp (bản chính)
 - `docs/DonHangVFX_GD1.md` – đơn hàng VFX giai đoạn 1 gửi AI VFX (Gemini)
+- `docs/BAN_GIAO.md` – tiến độ mới nhất và cách cài đặt trên máy mới
 
 ## Chạy thử game trên máy
 

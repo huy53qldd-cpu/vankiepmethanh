@@ -9,6 +9,7 @@ Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, là
 1. `GDD.md` – thiết kế game (nguồn sự thật duy nhất). Mục 14 là nhật ký quyết định.
 2. `PLAN.md` – danh sách việc, trạng thái, lỗi đang mở. Chỉ làm việc đang 🔄 hoặc việc chủ dự án chỉ định.
 3. `docs/BangSkill.xlsx` – số liệu skill, MP, cân bằng (đọc khi việc cần đến).
+4. `docs/BAN_GIAO.md` – tiến độ mới nhất, việc tiếp theo, cách cài trên máy mới. Cập nhật file này mỗi khi xong một việc.
 
 ## Chủ dự án
 - Anh Huy, KHÔNG biết lập trình. Máy Windows, dùng PowerShell.
