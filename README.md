@@ -36,3 +36,11 @@ npm run dev
 ## Bản trên mạng
 
 Mỗi lần push lên nhánh `main`, GitHub tự build và đưa game lên: https://huy53qldd-cpu.github.io/vankiepmethanh/
+
+## Nối với Gemini (AI VFX)
+
+Claude tự gửi đơn hàng VFX cho Gemini 4 Neon trên trang web gemini.google.com, trong trình duyệt có sẵn của ứng dụng Claude (khung bên phải), bằng tài khoản Google AI Pro của anh Huy. Quy trình ghi trong skill `.claude/skills/vfx-gemini`.
+
+- Lần đầu: anh Huy đăng nhập Google một lần trong khung trình duyệt đó (đã làm 2026-12-07). Trình duyệt tự nhớ.
+- Đơn hàng, câu trả lời, góp ý của từng phiên: thư mục `docs/gemini/`.
+- `scripts/gemini.mjs` là cách gọi qua Gemini API, chỉ dùng được nếu sau này bật thanh toán API trong Google AI Studio (gói Pro không có hạn mức API miễn phí cho Neon). Khóa API (nếu có) để trong biến môi trường Windows `GEMINI_API_KEY`, không bao giờ để trong repo.

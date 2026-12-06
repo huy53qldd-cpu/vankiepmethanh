@@ -1,0 +1,11 @@
+{
+  "_note": "Cấu hình nối với AI VFX (Gemini) qua API. Khóa API KHÔNG để ở đây: nằm trong biến môi trường GEMINI_API_KEY của Windows (tài khoản người dùng).",
+  "model": "gemini-4-neon",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+  "temperature": 0.6,
+  "maxOutputTokens": 65536,
+  "timeoutSec": 600,
+  "allowedWriteDirs": ["src/vfx/effects/", "src/vfx/shaders/"],
+  "historyDir": ".gemini",
+  "replyDir": "docs/gemini"
+}
