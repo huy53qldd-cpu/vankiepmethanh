@@ -16,12 +16,36 @@
   <body>
     <div id="game"></div>
 
+    <div id="mob-bars"></div>
+    <div id="numbers"></div>
+
     <div id="hud">
-      <div id="fps" data-ui title="Chạm để ẩn / hiện">-- FPS</div>
-      <div id="title">Vạn Kiếp Mê Thành <span>bản thử 1.2</span></div>
+      <div id="top-left">
+        <div id="hp"><div class="fill"></div><div class="text">100 / 100</div></div>
+        <div id="fps" data-ui title="Chạm để ẩn / hiện">-- FPS</div>
+      </div>
+      <div id="enrage-clock">Cuồng nộ 15:00</div>
+      <div id="top-right">
+        <div id="compass" title="La bàn thầy địa lý: chỉ hướng phòng boss">
+          <div class="needle"></div>
+          <div class="cap">Boss</div>
+          <div class="dist">--</div>
+        </div>
+        <canvas id="minimap"></canvas>
+      </div>
+      <div id="build-tag">bản thử 1.5</div>
     </div>
 
-    <div id="controls"></div>
+    <div id="controls">
+      <div id="btn-attack" data-ui><span>Đánh</span></div>
+    </div>
+
+    <div id="death" hidden>
+      <div class="death-box">
+        <p class="death-title">Ngã xuống</p>
+        <p class="death-sub">Chạm để chơi lại map</p>
+      </div>
+    </div>
 
     <div id="rotate-overlay" hidden>
       <div class="rotate-box">

@@ -2,13 +2,16 @@ import * as THREE from 'three';
 
 // Camera chéo từ trên cao, luôn nhìn theo một mục tiêu (nhân vật).
 // pitch: góc nghiêng so với mặt đất; yaw: góc xoay quanh trục đứng.
+// Rung màn hình: setShake(0..1) mỗi khung, độ lệch tối đa shakeMaxOffset mét.
 export class CameraRig {
-  constructor(cfg) {
+  constructor(cfg, shakeMaxOffset = 0.35) {
     this.cfg = cfg;
+    this.shakeMaxOffset = shakeMaxOffset;
     this.camera = new THREE.PerspectiveCamera(cfg.fov, 16 / 9, cfg.near, cfg.far);
     this.focus = new THREE.Vector3();
     this.offset = new THREE.Vector3();
     this.target = null;
+    this.shake = 0;
 
     const pitch = THREE.MathUtils.degToRad(cfg.pitch);
     const yaw = THREE.MathUtils.degToRad(cfg.yaw);
@@ -39,5 +42,11 @@ export class CameraRig {
     this.focus.lerp(this.target.position, k);
     this.camera.position.copy(this.focus).add(this.offset);
     this.camera.lookAt(this.focus);
+    if (this.shake > 0) {
+      const s = this.shake * this.shake * this.shakeMaxOffset;
+      this.camera.position.x += (Math.random() * 2 - 1) * s;
+      this.camera.position.y += (Math.random() * 2 - 1) * s;
+      this.camera.position.z += (Math.random() * 2 - 1) * s;
+    }
   }
 }

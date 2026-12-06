@@ -1,7 +1,15 @@
 {
-  "_note": "Thông số nhân vật (việc 1.2). Đơn vị: mét, giây. Số tạm, chỉnh khi chơi thử.",
+  "_note": "Thông số nhân vật bản thử (việc 1.2, 1.4). Đơn vị: mét, giây. SỐ TẠM, chưa có bảng chỉ số theo cảnh giới; chỉnh khi chơi thử.",
+  "_pending": ["maxHp", "atk", "armor", "magicResist"],
   "moveSpeed": 5,
   "turnSpeed": 14,
   "accel": 30,
-  "boundsRadius": 28
+  "radius": 0.45,
+  "element": "kim",
+  "weapon": "tt_dk",
+  "maxHp": 100,
+  "atk": 20,
+  "armor": 10,
+  "magicResist": 0,
+  "targetRingRange": 10
 }

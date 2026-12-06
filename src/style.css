@@ -48,12 +48,46 @@ body {
     max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
 
-#fps {
+#top-left {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
-  font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace;
-  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+#hp {
+  position: relative;
+  width: 200px;
+  height: 18px;
+  border: 2px solid var(--vang-kim);
+  border-radius: 4px;
+  background: rgba(11, 8, 6, 0.75);
+  overflow: hidden;
+}
+
+#hp .fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #d8432f, var(--son-do));
+  transform-origin: left center;
+  transition: transform 0.12s;
+}
+
+#hp .text {
+  position: absolute;
+  inset: 0;
+  font: 700 11px/14px system-ui, sans-serif;
+  text-align: center;
+  color: var(--chu);
+  text-shadow: 0 1px 2px #000;
+}
+
+#fps {
+  font: 600 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  padding: 4px 7px;
   border-radius: 4px;
   background: rgba(11, 8, 6, 0.6);
   border: 1px solid rgba(217, 164, 65, 0.5);
@@ -65,23 +99,201 @@ body {
   opacity: 0.25;
 }
 
-#title {
+#enrage-clock {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 13px/1 system-ui, sans-serif;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: rgba(11, 8, 6, 0.6);
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  color: var(--chu);
+}
+
+#enrage-clock.rage {
+  color: #ff6a4a;
+  border-color: #ff6a4a;
+}
+
+#top-right {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--vang-kim);
-  text-shadow: 0 1px 3px #000;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
 }
 
-#title span {
-  font-weight: 400;
-  font-size: 12px;
+#minimap {
+  width: 130px;
+  height: 130px;
+  display: block;
+}
+
+#compass {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--vang-kim);
+  background: radial-gradient(circle, #3a1a12 0%, rgba(11, 8, 6, 0.85) 75%);
+}
+
+#compass .needle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-left: -6px;
+  margin-top: -22px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 22px solid #e0442a;
+  transform-origin: 6px 22px;
+}
+
+#compass .cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  text-align: center;
+  font: 700 10px/1 system-ui, sans-serif;
+  color: var(--vang-kim);
+}
+
+#compass .dist {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -28px;
+  text-align: center;
+  font: 600 10px/1 system-ui, sans-serif;
   color: var(--chu);
-  opacity: 0.7;
-  margin-left: 6px;
+  opacity: 0.8;
+}
+
+#build-tag {
+  position: absolute;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  opacity: 0.45;
+}
+
+#numbers,
+#mob-bars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dmg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: 800 18px/1 system-ui, sans-serif;
+  color: #fff6dc;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.dmg.crit {
+  color: #ffd24a;
+  font-size: 22px;
+}
+
+.dmg.hurt {
+  color: #ff5a4a;
+}
+
+.mob-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 5px;
+  background: rgba(11, 8, 6, 0.8);
+  border: 1px solid rgba(0, 0, 0, 0.9);
+}
+
+.mob-bar .fill {
+  height: 100%;
+  background: #d8432f;
+  transform-origin: left center;
+}
+
+.mob-bar.broken {
+  border-color: #f4e3a8;
+  box-shadow: 0 0 4px #f4e3a8;
+}
+
+/* Nút Đánh thường: LỚN NHẤT, góc dưới phải (GDD 9.1) */
+#btn-attack {
+  position: absolute;
+  right: max(28px, calc(env(safe-area-inset-right) + 16px));
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px));
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid var(--vang-kim);
+  background: radial-gradient(circle at 40% 35%, #c8402a, var(--son-do) 60%, #5a120c);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(255, 220, 150, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#btn-attack span {
+  font: 800 17px/1 system-ui, sans-serif;
+  color: var(--chu);
+  text-shadow: 0 1px 2px #000;
+}
+
+#btn-attack.down {
+  transform: scale(0.93);
+  filter: brightness(1.2);
+}
+
+#death {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 4, 2, 0.6);
+}
+
+#death[hidden] {
+  display: none;
+}
+
+.death-box {
+  text-align: center;
+  padding: 20px 36px;
+  border: 2px solid var(--vang-kim);
+  border-radius: 8px;
+  background: rgba(11, 8, 6, 0.85);
+}
+
+.death-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #e0442a;
+  margin-bottom: 6px;
+}
+
+.death-sub {
+  font-size: 14px;
 }
 
 /* Màn nhắc xoay ngang (GDD 12.3: Safari iPhone không cho khóa ngang) */

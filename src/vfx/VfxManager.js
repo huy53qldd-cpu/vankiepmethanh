@@ -1,0 +1,174 @@
+import * as THREE from 'three';
+import timingTable from '../data/vfx_timing.json';
+import elements from '../data/elements.json';
+import { createPlaceholder } from './placeholder/index.js';
+
+// Quản lý vòng đời hiệu ứng (GDD 11.5).
+// - Tìm hiệu ứng thật trong src/vfx/effects/<vfxId>.js (của AI VFX); chưa có thì dùng hiệu ứng tạm.
+// - Chạy 3 nhịp charge → burst → fade theo timing (ms). Hiệu ứng DUY TRÌ (loop) giữ nhịp burst
+//   cho tới khi gọi release().
+// - Giới hạn số hạt toàn cục theo mức đồ họa; rung màn hình và khựng hình (hit-stop) do đây quản lý.
+
+const realEffects = import.meta.glob('./effects/*.js', { eager: true });
+const REAL = {};
+for (const [path, mod] of Object.entries(realEffects)) {
+  const def = mod.default;
+  if (def && def.id) REAL[def.id] = def;
+}
+
+const PARTICLE_CAP = { low: 600, mid: 1500, high: 4000 };
+
+const palettes = {};
+for (const [k, p] of Object.entries(elements.palettes)) {
+  palettes[k] = {
+    primary: new THREE.Color(p.primary),
+    secondary: new THREE.Color(p.secondary),
+    glow: new THREE.Color(p.glow),
+    dark: new THREE.Color(p.dark),
+  };
+}
+const warnColor = new THREE.Color(elements.warningColor);
+
+export class VfxManager {
+  constructor(scene, { quality = 'mid' } = {}) {
+    this.scene = scene;
+    this.quality = quality;
+    this.active = [];
+    this.particleBudgetUsed = 0;
+    this.shakeAmount = 0;
+    this.hitStopLeft = 0;
+    this.stats = { active: 0, particles: 0, real: Object.keys(REAL).length };
+  }
+
+  static hasReal(id) {
+    return !!REAL[id];
+  }
+
+  static listIds() {
+    return Object.keys(timingTable).filter((k) => !k.startsWith('_'));
+  }
+
+  static palette(element) {
+    return palettes[element] || palettes.kim;
+  }
+
+  // opts: { element, origin, direction, targetPoint, radius, timing, angle, range, swing, loop }
+  play(vfxId, opts = {}) {
+    const t = opts.timing || timingTable[vfxId] || { charge: 100, burst: 200, fade: 200 };
+    const timing = { charge: t.charge, burst: t.burst, fade: t.fade };
+    const loop = opts.loop ?? !!t.loop;
+    const def = REAL[vfxId];
+    const budget = def?.budget?.[this.quality] ?? 0;
+    const capLeft = PARTICLE_CAP[this.quality] - this.particleBudgetUsed;
+    if (def && budget > capLeft) return null; // hết ngân sách hạt: bỏ qua hiệu ứng này
+
+    const ctx = {
+      scene: this.scene,
+      quality: this.quality,
+      element: opts.element || 'kim',
+      palette: VfxManager.palette(opts.element || 'kim'),
+      warningColor: warnColor,
+      origin: opts.origin ? opts.origin : new THREE.Vector3(),
+      direction: opts.direction ? opts.direction.clone() : new THREE.Vector3(0, 0, 1),
+      targetPoint: opts.targetPoint ? opts.targetPoint.clone() : (opts.origin || new THREE.Vector3()).clone(),
+      radius: opts.radius ?? 1,
+      timing,
+      angle: opts.angle ?? 60,
+      range: opts.range ?? 2,
+      swing: opts.swing ?? 1,
+    };
+    const inst = def ? def.create(ctx) : createPlaceholder(vfxId, ctx);
+    const h = {
+      id: vfxId,
+      inst,
+      timing,
+      loop,
+      t: 0,
+      phase: 'charge',
+      released: false,
+      budget,
+      real: !!def,
+    };
+    this.particleBudgetUsed += budget;
+    this.callPhase(h, 'charge');
+    this.active.push(h);
+    return h;
+  }
+
+  callPhase(h, phase) {
+    h.phase = phase;
+    const r = h.inst.onPhase ? h.inst.onPhase(phase) : null;
+    if (r && r.shake) this.shake(r.shake);
+  }
+
+  // Hiệu ứng DUY TRÌ: kết thúc nhịp burst, chuyển sang fade
+  // Hiệu ứng thường: dừng sớm, nhảy sang nhịp fade (ví dụ quái chết khi đang hiện vòng cảnh báo).
+  release(h) {
+    if (!h || !this.active.includes(h)) return;
+    h.released = true;
+    if (!h.loop && h.phase !== 'fade') {
+      h.t = h.timing.charge + h.timing.burst;
+      this.callPhase(h, 'fade');
+    }
+  }
+
+  // Làm mới hiệu ứng duy trì (ví dụ dính lại phá giáp)
+  refresh(h) {
+    if (h && h.phase !== 'fade') h.t = Math.min(h.t, h.timing.charge);
+  }
+
+  isAlive(h) {
+    return h && this.active.includes(h);
+  }
+
+  shake(amount) {
+    this.shakeAmount = Math.min(1, this.shakeAmount + amount);
+  }
+
+  hitStop(ms) {
+    this.hitStopLeft = Math.max(this.hitStopLeft, ms / 1000);
+  }
+
+  // Trả về dt dùng cho mô phỏng game (0 khi đang khựng hình)
+  consumeHitStop(dt) {
+    if (this.hitStopLeft > 0) {
+      this.hitStopLeft -= dt;
+      return 0;
+    }
+    return dt;
+  }
+
+  update(dt) {
+    const ms = dt * 1000;
+    for (let i = this.active.length - 1; i >= 0; i--) {
+      const h = this.active[i];
+      h.t += ms;
+      const { charge, burst, fade } = h.timing;
+      if (h.phase === 'charge' && h.t >= charge) this.callPhase(h, 'burst');
+      if (h.phase === 'burst') {
+        if (h.loop) {
+          if (h.released) {
+            h.t = charge + burst;
+            this.callPhase(h, 'fade');
+          }
+        } else if (h.t >= charge + burst) this.callPhase(h, 'fade');
+      }
+      h.inst.update(dt, h.phase, h.t);
+      const end = h.loop ? h.phase === 'fade' && h.t >= charge + burst + fade : h.t >= charge + burst + fade;
+      if (end || (h.inst.isDone && h.inst.isDone())) {
+        h.inst.dispose();
+        this.particleBudgetUsed -= h.budget;
+        this.active.splice(i, 1);
+      }
+    }
+    this.shakeAmount = Math.max(0, this.shakeAmount - dt * 3);
+    this.stats.active = this.active.length;
+    this.stats.particles = this.particleBudgetUsed;
+  }
+
+  clear() {
+    for (const h of this.active) h.inst.dispose();
+    this.active.length = 0;
+    this.particleBudgetUsed = 0;
+  }
+}

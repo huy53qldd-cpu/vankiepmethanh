@@ -1,0 +1,67 @@
+{
+  "_note": "Quái bản thử (GDD 2.5). Chỉ số là SỐ TẠM tính ngược từ 'quái thường chết sau 2–4 đòn' (GDD 5.5) với nhân vật công 20; chỉnh khi chơi thử. warningTime tối thiểu 0.8s (GDD 9.3).",
+  "_pending": ["stats", "exp"],
+  "data": [
+    {
+      "id": "quai_ho_xam",
+      "name": "Hổ xám",
+      "rank": "normal",
+      "region": "khoi_nguyen",
+      "element": "map",
+      "model": "tiger",
+      "scale": 1.0,
+      "radius": 0.6,
+      "stats": { "hp": 12, "atk": 6, "armor": 10, "magicResist": 0, "moveSpeed": 3.2, "aggroRange": 8, "leashRange": 16 },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "ho_xam_vo",
+          "name": "Vồ",
+          "aimType": "direction",
+          "shape": { "type": "line", "width": 1.2 },
+          "range": 4,
+          "triggerRange": 3.5,
+          "cooldown": 3,
+          "warningTime": 0.8,
+          "recover": 0.5,
+          "damageType": "physical",
+          "damageCoef": 1.0,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 5
+    },
+    {
+      "id": "quai_tinh_linh_cay",
+      "name": "Tinh linh cây",
+      "rank": "normal",
+      "region": "khoi_nguyen",
+      "element": "map",
+      "model": "tree_spirit",
+      "scale": 1.0,
+      "radius": 0.55,
+      "stats": { "hp": 10, "atk": 7, "armor": 0, "magicResist": 10, "moveSpeed": 1.6, "aggroRange": 10, "leashRange": 16 },
+      "ai": "ranged_caster",
+      "keepDistance": [5, 8],
+      "attacks": [
+        {
+          "id": "tinh_linh_cay_goi_re",
+          "name": "Gọi rễ",
+          "aimType": "area",
+          "shape": { "type": "circle", "radius": 1.5 },
+          "range": 9,
+          "triggerRange": 9,
+          "cooldown": 4,
+          "warningTime": 1.0,
+          "recover": 0.6,
+          "damageType": "magic",
+          "damageCoef": 1.2,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 5
+    }
+  ]
+}

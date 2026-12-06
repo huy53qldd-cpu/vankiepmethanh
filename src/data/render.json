@@ -1,5 +1,5 @@
 {
-  "_note": "Thông số hiển thị (việc 1.1). Camera chéo từ trên cao kiểu Diablo (GDD 1, 9). Đơn vị: độ, mét.",
+  "_note": "Thông số hiển thị và cảm giác đòn (việc 1.1, 1.4). Camera chéo từ trên cao kiểu Diablo (GDD 1, 9). Đơn vị: độ, mét, mili giây.",
   "camera": {
     "fov": 40,
     "pitch": 55,
@@ -17,8 +17,22 @@
     "fogFar": 60
   },
   "light": {
-    "ambient": 0.55,
-    "sun": 1.6,
-    "sunDirection": [-0.5, 1, 0.35]
+    "ambient": 1.1,
+    "sun": 2.4,
+    "sunDirection": [
+      -0.5,
+      1,
+      0.35
+    ]
+  },
+  "feel": {
+    "hitStopMs": 55,
+    "hitShake": 0.12,
+    "hurtShake": 0.3,
+    "shakeMaxOffset": 0.35,
+    "damageNumberLife": 0.8
+  },
+  "minimap": {
+    "viewRadius": 26
   }
 }
