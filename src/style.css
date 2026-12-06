@@ -139,3 +139,36 @@ body {
   font-size: 15px;
   opacity: 0.85;
 }
+
+/* Joystick ảo (GDD 9.1) */
+#controls {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.joy-base {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(217, 164, 65, 0.7);
+  background: radial-gradient(circle, rgba(11, 8, 6, 0.15) 0%, rgba(11, 8, 6, 0.45) 100%);
+  transition: opacity 0.15s;
+}
+
+.joy-base.idle {
+  opacity: 0.35;
+}
+
+.joy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0c76a, #a8231a);
+  border: 2px solid rgba(243, 230, 200, 0.8);
+  box-shadow: 0 0 10px rgba(217, 164, 65, 0.5);
+  transform: translate(-50%, -50%);
+}

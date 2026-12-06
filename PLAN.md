@@ -41,7 +41,7 @@
 | # | Việc | Người làm | Trạng thái |
 |---|---|---|---|
 | 1.1 | Khung dự án Vite + Three.js; camera chéo; mở được bằng link trên điện thoại, khóa ngang | CLAUDE | ✅ |
-| 1.2 | Nhân vật di chuyển bằng joystick ảo | CLAUDE | ⬜ |
+| 1.2 | Nhân vật di chuyển bằng joystick ảo | CLAUDE | 🔄 |
 | 1.3 | Map mê cung sinh theo seed (khối tường, sàn), mây mù, minimap, la bàn thầy địa lý | CLAUDE | ⬜ |
 | 1.4 | Đánh thường đoản kiếm, máu, số sát thương, hit-stop, rung màn hình | CLAUDE | ⬜ |
 | 1.5 | 2 loại quái thường có AI và đòn có vòng cảnh báo | CLAUDE | ⬜ |

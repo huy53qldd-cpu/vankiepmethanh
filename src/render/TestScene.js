@@ -185,6 +185,7 @@ export function buildTestScene(scene) {
   let t = 0;
   return {
     hero,
+    parts: { body },
     update(dt) {
       t += dt;
       // Thở nhẹ cho thấy cảnh đang chạy

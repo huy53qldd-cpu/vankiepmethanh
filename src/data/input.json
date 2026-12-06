@@ -1,0 +1,11 @@
+{
+  "_note": "Thông số điều khiển cảm ứng (việc 1.2, GDD 9.1). Đơn vị: px màn hình.",
+  "joystick": {
+    "zoneWidth": 0.5,
+    "radius": 60,
+    "deadZone": 0.12,
+    "idleHint": true,
+    "idleHintX": 120,
+    "idleHintY": 120
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "_note": "Thông số nhân vật (việc 1.2). Đơn vị: mét, giây. Số tạm, chỉnh khi chơi thử.",
+  "moveSpeed": 5,
+  "turnSpeed": 14,
+  "accel": 30,
+  "boundsRadius": 28
+}
