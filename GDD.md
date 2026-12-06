@@ -634,3 +634,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-06 | 12.3 | Máy kiểm tra chuẩn: iPhone 13 Pro Max (Safari) |
 | 2026-12-06 | 2.1, 2.5 | Boss Đồng Nhân: Chém kiếm đồng, Dậm đất; giai đoạn 2 đổi sang Hỏa, thêm Mưa đồng chảy, gọi 2 Hổ xám. Hổ thành tinh: Vồ (x1,5) + Gầm (nón 90°, 5m) |
 | 2026-12-06 | 11.5 | Duyệt đơn hàng VFX giai đoạn 1 (29 vfxId, `docs/DonHangVFX_GD1.md`); thêm quy ước hiệu ứng duy trì, hiệu ứng bám, trường ctx angle/range/swing, thư mục khối dùng chung `_khoi/` |
+| 2026-12-07 | 2.1 | Map 1 giữ kích thước khoảng 98×98 m (lưới 12×12 nút, hành lang rộng 6 m), 30–40 quái thường |

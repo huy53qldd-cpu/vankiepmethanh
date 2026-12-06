@@ -1,6 +1,6 @@
 {
-  "_note": "Tham số map (GDD 2). Map sinh theo seed. layout: lưới nút mê cung, mỗi nút là một khoảng hành lang rộng corridorTiles ô, ngăn nhau bởi tường dày wallTiles ô; mỗi ô rộng tileSize mét. Số TẠM cho bản thử.",
-  "_pending": ["layout.nodes", "monsters.count"],
+  "_note": "Tham số map (GDD 2). Map sinh theo seed. layout: lưới nút mê cung, mỗi nút là một khoảng hành lang rộng corridorTiles ô, ngăn nhau bởi tường dày wallTiles ô; mỗi ô rộng tileSize mét. Kích thước map 1 (12x12 nút, khoảng 98 m) và 30–40 quái: HUY duyệt 2026-12-07.",
+  "_pending": [],
   "data": [
     {
       "id": "map_01",
