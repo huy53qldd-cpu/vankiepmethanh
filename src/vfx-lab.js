@@ -50,7 +50,7 @@ const PRESET = {
   binh_hp: { origin: HERO, radius: 0.6 },
   canh_bao_tron: { targetPoint: TARGET, radius: 1.5 },
   canh_bao_duong: { origin: HERO, radius: 0.6, range: 4 },
-  canh_bao_non: { origin: HERO, angle: 90, range: 5 },
+  canh_bao_non: { origin: HERO, angle: 90, range: 5, radius: 5 },
   ho_xam_vo: { origin: TARGET, angle: 90, range: 1.2, radius: 1 },
   tinh_linh_cay_goi_re: { targetPoint: TARGET, radius: 1.5 },
   ho_tinh_gam: { origin: HERO, angle: 90, range: 5, radius: 5 },
