@@ -41,11 +41,11 @@
 | # | Việc | Người làm | Trạng thái |
 |---|---|---|---|
 | 1.1 | Khung dự án Vite + Three.js; camera chéo; mở được bằng link trên điện thoại, khóa ngang | CLAUDE | ✅ |
-| 1.2 | Nhân vật di chuyển bằng joystick ảo | CLAUDE | 🔄 chờ HUY duyệt |
-| 1.3 | Map mê cung sinh theo seed (khối tường, sàn), mây mù, minimap, la bàn thầy địa lý | CLAUDE | 🔄 chờ HUY duyệt |
-| 1.4 | Đánh thường đoản kiếm, máu, số sát thương, hit-stop, rung màn hình | CLAUDE | 🔄 chờ HUY duyệt |
-| 1.5 | 2 loại quái thường có AI và đòn có vòng cảnh báo | CLAUDE | 🔄 chờ HUY duyệt |
-| 1.6 | VfxManager + hiệu ứng tạm + trang thử vfx-lab.html | CLAUDE | 🔄 chờ HUY duyệt |
+| 1.2 | Nhân vật di chuyển bằng joystick ảo | CLAUDE | ✅ |
+| 1.3 | Map mê cung sinh theo seed (khối tường, sàn), mây mù, minimap, la bàn thầy địa lý | CLAUDE | ✅ |
+| 1.4 | Đánh thường đoản kiếm, máu, số sát thương, hit-stop, rung màn hình | CLAUDE | ✅ |
+| 1.5 | 2 loại quái thường có AI và đòn có vòng cảnh báo | CLAUDE | ✅ |
+| 1.6 | VfxManager + hiệu ứng tạm + trang thử vfx-lab.html | CLAUDE | ✅ |
 | 1.7 | VFX thật theo đơn hàng (2–4 hiệu ứng mỗi phiên) | GEMINI | ⬜ |
 | 1.8 | Tinh anh có thuộc tính ngẫu nhiên, rơi ấn triện, mở phòng boss | CLAUDE | ⬜ |
 | 1.9 | Boss 2 giai đoạn, giai đoạn 2 đổi hành | CLAUDE | ⬜ |
