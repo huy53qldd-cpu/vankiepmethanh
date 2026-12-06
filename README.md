@@ -29,6 +29,8 @@ npm run dev
 
 - Trên máy tính: mở http://localhost:5173
 - Trên điện thoại (cùng mạng Wi-Fi với máy tính): mở link `Network` mà lệnh trên in ra, ví dụ http://192.168.1.91:5173
+- Trang thử hiệu ứng (VFX Lab): http://localhost:5173/vfx-lab.html
+- Trên máy tính: phím W A S D để đi, phím Cách (Space) để đánh.
 - Tắt: bấm `Ctrl + C` trong cửa sổ PowerShell.
 
 ## Bản trên mạng

@@ -9,7 +9,7 @@ import { createPlaceholder } from './placeholder/index.js';
 //   cho tới khi gọi release().
 // - Giới hạn số hạt toàn cục theo mức đồ họa; rung màn hình và khựng hình (hit-stop) do đây quản lý.
 
-const realEffects = import.meta.glob('./effects/*.js', { eager: true });
+const realEffects = import.meta.glob(['./effects/*.js', '!./effects/_*.js'], { eager: true });
 const REAL = {};
 for (const [path, mod] of Object.entries(realEffects)) {
   const def = mod.default;

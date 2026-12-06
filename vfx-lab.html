@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>VFX Lab – Vạn Kiếp Mê Thành</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0806; color: #f3e6c8;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: none; }
+      #view { position: fixed; inset: 0; }
+      #panel { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; overflow-y: auto; touch-action: pan-y;
+        background: rgba(11, 8, 6, 0.88); border-right: 2px solid #d9a441; padding: 10px; z-index: 5; }
+      #panel h1 { font-size: 15px; color: #d9a441; margin-bottom: 8px; }
+      #panel label { display: block; font-size: 12px; margin: 8px 0 3px; opacity: 0.85; }
+      #panel select, #panel button { width: 100%; font-size: 14px; padding: 6px; border-radius: 4px;
+        border: 1px solid #d9a441; background: #2a1410; color: #f3e6c8; }
+      #list { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+      #list button { text-align: left; font-size: 13px; padding: 7px 8px; }
+      #list button.on { background: #a8231a; }
+      #list button .tag { float: right; font-size: 10px; opacity: 0.75; }
+      #stats { position: fixed; top: 8px; right: 12px; z-index: 5; font: 600 12px/1.5 ui-monospace, Menlo, monospace;
+        background: rgba(11, 8, 6, 0.7); border: 1px solid rgba(217,164,65,0.5); padding: 6px 9px; border-radius: 4px; color: #d9a441; white-space: pre; }
+      .row { display: flex; gap: 6px; }
+      .row > * { flex: 1; }
+      #hint { font-size: 11px; opacity: 0.7; margin-top: 8px; line-height: 1.4; }
+    </style>
+  </head>
+  <body>
+    <div id="view"></div>
+    <div id="panel">
+      <h1>VFX Lab</h1>
+      <div class="row">
+        <div><label>Hành</label>
+          <select id="element">
+            <option value="kim">Kim</option><option value="moc">Mộc</option><option value="thuy">Thủy</option>
+            <option value="hoa">Hỏa</option><option value="tho">Thổ</option>
+          </select></div>
+        <div><label>Mức đồ họa</label>
+          <select id="quality"><option value="low">Thấp</option><option value="mid" selected>Trung</option><option value="high">Cao</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="replay">Phát lại</button>
+        <button id="loop">Lặp: Tắt</button>
+      </div>
+      <button id="release" style="margin-top:6px">Kết thúc hiệu ứng duy trì</button>
+      <div id="list"></div>
+      <p id="hint">Chạm tên hiệu ứng để phát. "tạm" = hiệu ứng tạm của AI chính, "THẬT" = đã có file trong src/vfx/effects/. Hình nộm đứng tại tâm, mục tiêu cách 4m phía trước.</p>
+    </div>
+    <div id="stats">-- FPS</div>
+    <script type="module" src="./src/vfx-lab.js"></script>
+  </body>
+</html>
