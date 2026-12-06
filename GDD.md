@@ -140,7 +140,7 @@
 | Loại skill | Mở khi | Ghi chú |
 |---|---|---|
 | Đánh thường | Dẫn Linh | Theo vũ khí chính, không hồi chiêu, nút to nhất |
-| Nội tại | Có sẵn từ đầu | Gắn theo hành (5 nội tại, dùng suốt game). ⚠ ĐỀ XUẤT nội dung ở mục 4.4.1. Bản thử chưa cần |
+| Nội tại | Có sẵn từ đầu | Gắn theo hành (5 nội tại, dùng suốt game), nội dung ở mục 4.4.1. Bản thử chưa có nội tại |
 | Skill vũ khí phụ | Tụ Khí (cùng lúc chọn nghề) | Theo vũ khí phụ, có hồi chiêu |
 | Tuyệt chiêu | Ngưng Thần | ⚠ Nội dung chủ dự án đang thiết kế |
 | Ultimate | Hóa Đạo | Chỉ có khi cầm vũ khí chính hiếm (chỉ rơi từ map 31). Dùng khi thanh nộ đầy |
@@ -148,7 +148,7 @@
 
 - Chân Tiên: chưa mở thêm gì.
 
-### 4.4.1 Nội tại theo hành ⚠ ĐỀ XUẤT (bản nháp ở sheet "Nội tại" trong docs/BangSkill.xlsx)
+### 4.4.1 Nội tại theo hành (số liệu ở sheet "Nội tại" trong docs/BangSkill.xlsx)
 
 | Hành | Tên | Hiệu ứng | Vai trò |
 |---|---|---|---|
@@ -625,3 +625,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-06 | 4.5 | Duyệt nộ giảm sau 5s ngoài giao tranh, thanh nộ dạng vòng; Phi châm thỉnh Bụt (Ultimate Khắc nhập), Quạt lông thỉnh Thần Đồng Cổ (sóng âm trống đồng) |
 | 2026-12-06 | 2.6, 4.6, 5.2, 6, 7.1, 7.3, 10 | Duyệt: bảng đan dược, số liệu MP, Tù và +20% thủ 3s, % ngũ hành chỉ áp chỉ số chính, linh thú theo phẩm cấp, số liệu chống lạm phát (số khởi điểm), Cao Biền là kẻ đứng sau |
 | 2026-12-06 | 11.3, 11.4, 12.1 | Duyệt asset CC0 + Mixamo, âm thanh CC0; đưa game lên mạng bằng GitHub Pages thay Firebase Hosting |
+| 2026-12-06 | 4.4.1 | Duyệt 5 nội tại: Kim Cốt, Sinh Sinh Bất Tức, Hàn Khí, Liệt Diễm Tâm, Hậu Thổ |
