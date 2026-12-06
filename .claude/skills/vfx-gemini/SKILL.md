@@ -28,7 +28,8 @@ Cách nối: **trang web Gemini (tài khoản Google AI Pro của anh Huy, model
    - nội dung từng vfxId lấy đúng từ đơn hàng mục 4 (timing, budget, aimType, ctx game truyền vào và độ cao thực tế);
    - danh sách khối `_khoi/` đã có, kèm phần chú thích API ở đầu mỗi khối (đọc từ file), để Gemini dùng lại chứ không viết lại;
    - thông tin camera: camera cố định, ở phía +X +Z của nhân vật (yaw 45°, nghiêng 55°, cách 18 m), nhìn về −X −Z;
-   - mục "Hợp đồng giao diện" và "Khi xong, trả về" giữ nguyên như phiên 1.
+   - mục "Hợp đồng giao diện" và "Khi xong, trả về" giữ nguyên như phiên 1;
+   - quy tắc định dạng (bài học phiên 3): KHÔNG dùng dấu backtick trong code, shader viết bằng mảng chuỗi nháy đơn `[...].join('\n')`, comment chỉ dùng `//`. Backtick của template literal làm khối code trên trang web vỡ vụn, không tách được.
 2. **Gửi** trong cuộc trò chuyện MỚI (mỗi phiên một cuộc trò chuyện), model Neon. Ghi link cuộc trò chuyện vào `docs/gemini/pN_traloi_1.md`.
 3. **Lấy code, ghi file, so khớp checksum.** Lưu phần mô tả và câu hỏi của Gemini vào `docs/gemini/pN_traloi_<lượt>.md`.
 4. **Kiểm tra code**:
@@ -51,5 +52,6 @@ Cách nối: **trang web Gemini (tài khoản Google AI Pro của anh Huy, model
 ## Khi trang Gemini lỗi
 - Trang đòi đăng nhập / xác minh: dừng, nhờ anh Huy làm trong khung trình duyệt.
 - Không thấy "4 Neon" trong danh sách hoặc báo hết lượt dùng trong ngày: báo anh Huy, không tự đổi sang model khác.
+- Neon trả lời kiểu "Là một mô hình ngôn ngữ, tôi không thể trợ giúp…" cho cả câu hỏi Three.js một dòng, hoặc treo không trả lời: coi như hết lượt (gặp ngày làm phiên 2–3). Thử lại sau, không tự chuyển model. 4 Carbon cần nâng cấp gói trả phí, không bấm.
 - Câu trả lời bị cắt giữa chừng: gửi "Viết tiếp từ chỗ bị cắt, gửi lại đầy đủ file <tên>".
 - Giao diện trang đổi làm các bước trên không chạy: thử tối đa 2–3 cách, rồi dừng và báo anh Huy.
