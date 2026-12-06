@@ -29,7 +29,7 @@
       "warningTime": 0.8,
       "damageType": "physical",
       "damageCoef": 1.0,
-      "vfxId": "quai_canh_bao_duong",
+      "vfxId": "canh_bao_duong",
       "timing": { "charge": 800, "burst": 150, "fade": 200 }
     }
   ],

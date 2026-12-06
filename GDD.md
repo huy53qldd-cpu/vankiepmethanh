@@ -39,7 +39,7 @@
 - Map sinh tự động theo seed cố định (cùng map thì luôn cùng bố cục). Phòng boss thiết kế tay.
 - Bối cảnh mỗi map = VÙNG (theo cảnh giới, xem 2.5) + HÀNH của map. Vùng quyết định địa hình, quái, đan dược; hành quyết định bảng màu, chướng ngại, loại cột bẫy và hành của quái.
 - Mỗi vùng 10 map, chia đủ 5 hành (2 map mỗi hành). Thứ tự hành trong vùng do seed quyết định, map 10 của vùng luôn là boss cuối vùng.
-- Boss thường của map lấy từ nhóm boss theo hành: Kim – Đồng Nhân (tượng chiến binh đồng thức tỉnh, ĐÃ DUYỆT, dùng cho bản thử); ⚠ ĐỀ XUẤT các hành còn lại: Mộc – Tinh linh cổ thụ; Thủy – Thuồng luồng chúa; Hỏa – Hỏa Tinh; Thổ – Hồ Tinh (cáo chín đuôi). Mỗi lần xuất hiện ở vùng sau thì mạnh hơn và có biến thể ngoại hình.
+- Boss thường của map lấy từ nhóm boss theo hành: Kim – Đồng Nhân (tượng chiến binh đồng thức tỉnh, ĐÃ DUYỆT, dùng cho bản thử; chiêu: Chém kiếm đồng, Dậm đất; giai đoạn 2 đổi sang hành Hỏa – đồng nung đỏ, thêm Mưa đồng chảy và gọi 2 Hổ xám); ⚠ ĐỀ XUẤT các hành còn lại: Mộc – Tinh linh cổ thụ; Thủy – Thuồng luồng chúa; Hỏa – Hỏa Tinh; Thổ – Hồ Tinh (cáo chín đuôi). Mỗi lần xuất hiện ở vùng sau thì mạnh hơn và có biến thể ngoại hình.
 - Mỗi map có: mây mù che bản đồ, minimap, la bàn thầy địa lý chỉ hướng boss, bẫy (xem 2.4), 1 câu đố trận pháp (xem 2.7), 1 kho báu ẩn (hũ vàng chôn / kho báu trong hang) (chắc chắn có đồ hiếm HOẶC mảnh đồ bộ HOẶC sách skill).
 
 ### 2.2 Độ khó
@@ -71,7 +71,7 @@
 | Hóa Đạo | 31–40 | Hỏa Diệm | Chảo lửa miền Trung, núi Hồng Lĩnh, chiến trường cổ | Hỏa điểu, bò cạp lửa, oan hồn chiến trường, cương thi | Bò cạp lửa chúa | Chu Tước Nam Phương |
 | Chân Tiên | 41–50 | Huyền Bí | Rừng U Minh, Thất Sơn, núi Bà Đen | Ngải tinh, trăn khổng lồ, cương thi rừng tràm, bùa ngải sống | Xà Vương Thất Sơn | Map 49: Thiên Linh Cái; map 50: Cao Biền (boss cuối game) |
 
-- Bản thử (giai đoạn 1) dùng: quái thường Hổ xám (cận chiến, lao vồ) và Tinh linh cây (đứng xa, gọi rễ cây có vòng cảnh báo); tinh anh Hổ thành tinh. Danh sách quái, tinh anh còn lại của bảng trên là ⚠ ĐỀ XUẤT.
+- Bản thử (giai đoạn 1) dùng: quái thường Hổ xám (cận chiến, lao vồ) và Tinh linh cây (đứng xa, gọi rễ cây có vòng cảnh báo); tinh anh Hổ thành tinh (chiêu: Vồ to gấp 1,5 lần Hổ xám, Gầm sóng âm hình nón 90° tầm 5m). Danh sách quái, tinh anh còn lại của bảng trên là ⚠ ĐỀ XUẤT.
 - Thiên kiếp (đột phá cảnh giới) diễn ra trên đỉnh núi cao lấy cảm hứng Fansipan / Cổng Trời Quản Bạ. Lôi Công (thần sấm) hiện bóng giữa tầng mây và giáng lôi kiếp, KHÔNG phải boss để đánh.
 
 ### 2.6 Đan dược theo vùng (bán ở Ông lang, rơi trong vùng tương ứng)
@@ -477,6 +477,11 @@ export default {
 - Không vượt `budget` theo mức đồ họa; mức Thấp phải trông vẫn đẹp, chỉ ít hạt hơn.
 - Dùng lại geometry/material/texture, không tạo mới mỗi lần phát.
 - Không dùng thư viện ngoài ngoài Three.js khi chưa được duyệt.
+- Hiệu ứng DUY TRÌ (phá giáp, kết giới, hào quang...): nhịp `burst` lặp liên tục; VfxManager có thể kéo dài nhịp này (ví dụ làm mới thời gian) rồi mới gọi `onPhase('fade')`. Hiệu ứng không tự chuyển sang `fade`.
+- Hiệu ứng BÁM theo quái / nhân vật: `ctx.origin` được VfxManager cập nhật mỗi khung hình; hiệu ứng đọc lại `ctx.origin` trong `update()`.
+- Trường `ctx` bổ sung: `angle` (góc nón, độ), `range` (tầm / chiều dài, m), `swing` (chiều chém: 1 hoặc -1). Hiệu ứng không dùng thì bỏ qua.
+- Khối hiệu ứng dùng chung để ở `src/vfx/effects/_khoi/` (tên bắt đầu bằng `_`, không phải vfxId).
+- Danh sách vfxId giai đoạn 1 (đơn hàng VFX): `docs/DonHangVFX_GD1.md`.
 
 **Trong skill JSON**, mỗi skill có trường `vfxId` và `timing` (ms cho charge, burst, fade). Đòn của quái và boss cũng theo cùng giao diện (ví dụ `vfxId: 'boss1_warning_circle'`).
 
@@ -627,3 +632,5 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-06 | 11.3, 11.4, 12.1 | Duyệt asset CC0 + Mixamo, âm thanh CC0; đưa game lên mạng bằng GitHub Pages thay Firebase Hosting |
 | 2026-12-06 | 4.4.1 | Duyệt 5 nội tại: Kim Cốt, Sinh Sinh Bất Tức, Hàn Khí, Liệt Diễm Tâm, Hậu Thổ |
 | 2026-12-06 | 12.3 | Máy kiểm tra chuẩn: iPhone 13 Pro Max (Safari) |
+| 2026-12-06 | 2.1, 2.5 | Boss Đồng Nhân: Chém kiếm đồng, Dậm đất; giai đoạn 2 đổi sang Hỏa, thêm Mưa đồng chảy, gọi 2 Hổ xám. Hổ thành tinh: Vồ (x1,5) + Gầm (nón 90°, 5m) |
+| 2026-12-06 | 11.5 | Duyệt đơn hàng VFX giai đoạn 1 (29 vfxId, `docs/DonHangVFX_GD1.md`); thêm quy ước hiệu ứng duy trì, hiệu ứng bám, trường ctx angle/range/swing, thư mục khối dùng chung `_khoi/` |
