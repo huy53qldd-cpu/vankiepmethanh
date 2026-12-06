@@ -38,7 +38,11 @@ File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude
 5. Lần push đầu từ máy mới, Git có thể hỏi đăng nhập GitHub: làm theo cửa sổ hiện ra.
 6. Không cần khóa API Gemini. Nếu sau này dùng thì để trong biến môi trường Windows `GEMINI_API_KEY`, không bao giờ để trong repo.
 
-## 4. Việc còn nhắc HUY
-- Bản trên mạng (GitHub Pages) vẫn báo 404: vào GitHub → Settings → Pages → Source, chọn **GitHub Actions**.
+## 4. Bản trên mạng
+- Đã bật GitHub Pages (2026-12-07). Mỗi lần push lên `main`, GitHub tự build, khoảng 2 phút sau là có bản mới:
+  - Game: https://huy53qldd-cpu.github.io/vankiepmethanh/
+  - Trang thử hiệu ứng: https://huy53qldd-cpu.github.io/vankiepmethanh/vfx-lab.html
+
+## 5. Việc còn nhắc HUY
 - Chưa đo FPS trên iPhone thật. Shader vết nứt của `hieu_ung_kim` khá nặng, cần đo.
 - Lỗi nhỏ ghi trong `docs/gemini/p3_traloi_1.md`: vòng dưới đất lúc quái chết sáng lệch hướng; khối sáng lúc quái chết có dạng trụ. Chưa sửa, để góp ý sau.
