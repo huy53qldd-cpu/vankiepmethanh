@@ -811,3 +811,78 @@ body {
   opacity: 0.75;
   font-size: 11px;
 }
+
+/* Việc 2.3–2.5: tiền đồng, làng, người làng */
+#coins {
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(11, 8, 6, 0.6);
+  font: 700 11px/1 system-ui, sans-serif;
+  color: #ffd98a;
+}
+
+.dmg.coin {
+  color: #ffd24a;
+  font-size: 15px;
+}
+
+.death-lost {
+  margin-bottom: 6px;
+  color: #ffd98a;
+  font-weight: 700;
+}
+
+/* Trong làng: ẩn phần chỉ dùng khi đánh nhau */
+body.lang :is(#seals, #enrage-clock, #boss-bar, #compass, #minimap, #btn-attack) {
+  display: none;
+}
+
+body.lang #btn-act {
+  right: max(24px, calc(env(safe-area-inset-right) + 12px));
+  padding: 20px 24px;
+  font-size: 17px;
+}
+
+.menu-list button[hidden] {
+  display: none;
+}
+
+.bag-box .cell u {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  text-decoration: none;
+  font-size: 10px;
+  color: #ffe7a8;
+}
+
+.bag-box .cost,
+.bag-head em {
+  color: #ffd98a;
+}
+
+.bag-head em {
+  margin-left: 14px;
+}
+
+.bag-box button.off {
+  opacity: 0.45;
+}
+
+#npc .bag-box button {
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+/* Kho: 36 ô bên trái, túi 24 ô ở giữa */
+.bag-box.kho {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 176px;
+}
+
+.bag-box.kho .worn {
+  grid-template: repeat(6, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+}
+
+.bag-box.kho .cell {
+  font-size: 9px;
+}

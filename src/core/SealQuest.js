@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import affixData from '../data/elite_affixes.json';
 import playerCfg from '../data/player.json';
 import { NearVfx } from '../vfx/NearVfx.js';
-import { makeLoot } from '../render/models.js';
+import { makeCoins, makeLoot } from '../render/models.js';
 import { RARITY, itemName, rollDrops } from '../items/items.js';
+import { rollCoins } from '../items/economy.js';
+import eco from '../data/economy.json';
 
 // Vòng lặp map (GDD 1, 2.2, 2.3): hạ tinh anh → nhặt ấn triện → mở kết giới phòng boss.
 // Chết chơi lại vẫn GIỮ: ấn đã lấy, tinh anh đã hạ, đồ còn nằm trên đất, kết giới đã mở.
@@ -87,9 +89,11 @@ export class SealQuest {
     this.game.save();
   }
 
-  // Rơi trang bị. source: 'normal' | 'elite' | 'boss' | 'treasure' (drops.json)
+  // Rơi trang bị và tiền đồng. source: 'normal' | 'elite' | 'boss' | 'treasure' (drops.json)
   dropLoot(source, pos) {
     const g = this.game;
+    const coins = rollCoins(source, g.mapDef.index);
+    if (coins) this.addDrop('coin', pos.x + (Math.random() - 0.5), pos.z + (Math.random() - 0.5), coins);
     rollDrops(source, g.mapDef.index, g.mapElement).forEach((it, i) => {
       const a = Math.random() * Math.PI + i * Math.PI;
       const d = source === 'normal' ? 0.3 : 2;
@@ -97,6 +101,7 @@ export class SealQuest {
     });
   }
 
+  // item: món đồ, hoặc số tiền nếu kind = 'coin'
   addDrop(kind, x, z, item = null) {
     const g = this.game;
     const pos = new THREE.Vector3(x, 0, z);
@@ -110,6 +115,10 @@ export class SealQuest {
         radius: 1,
         live: true,
       });
+    } else if (kind === 'coin') {
+      drop.obj = makeCoins(item >= eco.coins.elite.range[0]);
+      drop.obj.position.copy(pos);
+      g.scene.add(drop.obj);
     } else {
       const r = RARITY[item.rarity];
       drop.color = r.color;
@@ -136,12 +145,16 @@ export class SealQuest {
         d.obj.rotation.y += dt * 1.5;
       } else d.vfx.update(true);
       if (p.dead || d.t < 0.6) continue;
-      if (Math.hypot(d.pos.x - p.pos.x, d.pos.z - p.pos.z) > playerCfg.pickupRadius) continue;
+      if (Math.hypot(d.pos.x - p.pos.x, d.pos.z - p.pos.z) > (d.kind === 'coin' ? eco.coinRadius : playerCfg.pickupRadius)) continue;
       if (d.kind === 'seal') {
         this.seals++;
         d.vfx.release();
         const full = this.seals >= this.need;
         g.ui.toast(full ? `Đủ ${this.need} ấn triện! Tới phòng boss để phá kết giới` : `Nhặt được ấn triện (${this.seals}/${this.need})`);
+      } else if (d.kind === 'coin') {
+        p.inventory.addCoins(d.item);
+        g.ui.damageNumber(p.pos, d.item, 'coin');
+        d.obj.removeFromParent();
       } else {
         if (!p.inventory.add(d.item)) {
           if (!d.told) g.ui.toast('Túi đầy, mở túi bỏ bớt đồ');
@@ -152,7 +165,7 @@ export class SealQuest {
         d.obj.removeFromParent();
       }
       this.drops.splice(i, 1);
-      g.vfx.emitSound('nhat_do', 'burst', d.pos);
+      g.vfx.emitSound(d.kind === 'coin' ? 'nhat_tien' : 'nhat_do', 'burst', d.pos);
       g.save();
     }
   }

@@ -1,6 +1,6 @@
 // Menu tạm dừng (GDD 9.1, 11.6, 12.3): nhạc, tiếng hiệu ứng, mức đồ họa, hiện FPS, đo FPS, chơi lại từ đầu.
 export class Menu {
-  // items: [{ label(vừa mở menu?) → chữ, act() → true thì đóng menu }]
+  // items: [{ label(vừa mở menu?) → chữ, act() → true thì đóng menu, show() → false thì ẩn }]
   // Dùng pointerdown vì trang chặn cử chỉ chạm mặc định, iPhone không sinh sự kiện click.
   constructor(el, openBtn, items, onClick) {
     this.el = el;
@@ -40,6 +40,9 @@ export class Menu {
   }
 
   refresh(opening = false) {
-    for (const [b, it] of this.buttons) b.textContent = it.label(opening);
+    for (const [b, it] of this.buttons) {
+      b.hidden = !!it.show && !it.show();
+      b.textContent = it.label(opening);
+    }
   }
 }

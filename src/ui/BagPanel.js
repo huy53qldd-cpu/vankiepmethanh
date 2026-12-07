@@ -1,10 +1,8 @@
-import { BAG_SIZE, RARITY, SLOTS, describe, fitText, itemName, slotOf } from '../items/items.js';
-import elements from '../data/elements.json';
+import { BAG_SIZE } from '../items/items.js';
+import { cells, infoHtml, wornCells } from './itemView.js';
 
 // Màn túi đồ: trái = đồ đang mặc, giữa = túi, phải = chi tiết món đang chọn (so với món đang mặc).
 // Game tạm dừng khi mở. Dùng pointerdown vì trang chặn cử chỉ chạm mặc định.
-
-const slotName = Object.fromEntries(SLOTS.map((s) => [s.id, s.name]));
 
 export class BagPanel {
   constructor(el, btn, player, onClick, canOpen) {
@@ -79,31 +77,18 @@ export class BagPanel {
     this.draw();
   }
 
-  cell(it, label = '') {
-    if (!it) return `<div class="cell empty">${label}</div>`;
-    const dot = elements.palettes[it.element].primary;
-    return `<div class="cell${it === this.selected ? ' on' : ''}" data-uid="${it.uid}" style="--c:${RARITY[it.rarity].color}"><i style="background:${dot}"></i>${slotName[slotOf(it)]}</div>`;
-  }
-
   draw() {
-    const { inv, player: p } = this;
-    this.wornEl.innerHTML = SLOTS.map((s) => this.cell(inv.equipped[s.id], s.name)).join('');
-    this.gridEl.innerHTML = Array.from({ length: BAG_SIZE }, (_, i) => this.cell(inv.bag[i])).join('');
-    this.statEl.textContent = `Máu ${p.maxHp} · Công ${Math.round(p.atk * 10) / 10} · Giáp ${Math.round(p.armor)} · Kháng phép ${Math.round(p.magicResist)}`;
-    const it = this.selected;
+    const { inv, player: p, selected: it } = this;
+    this.wornEl.innerHTML = wornCells(inv, it);
+    this.gridEl.innerHTML = cells(inv.bag, BAG_SIZE, it);
+    this.statEl.textContent = `Máu ${p.maxHp} · Công ${Math.round(p.atk * 10) / 10} · Giáp ${Math.round(p.armor)} · Kháng phép ${Math.round(p.magicResist)} · ${inv.coins} tiền · ${inv.scrap} đồng vụn`;
     if (!it) {
       this.infoEl.innerHTML = `<p>${inv.bag.length || Object.keys(inv.equipped).length ? 'Chạm một món để xem.' : 'Túi trống. Hạ quái để nhặt đồ.'}</p>`;
       return;
     }
-    const worn = inv.equipped[slotOf(it)];
-    const r = RARITY[it.rarity];
-    const lines = describe(it, p.element, worn)
-      .map((l) => `<div class="${l.affix ? 'affix' : ''}">${l.text}${l.diff ? ` <span class="${l.up ? 'up' : 'down'}">${l.diff}</span>` : ''}</div>`)
-      .join('');
-    const buttons =
-      worn === it
-        ? `<button data-do="unequip">${inv.full ? 'Túi đầy' : 'Tháo'}</button>`
-        : `<button data-do="equip" class="main">Mặc</button><button data-do="drop">${this.askDrop ? 'Bỏ hẳn?' : 'Bỏ'}</button>`;
-    this.infoEl.innerHTML = `<b style="color:${r.color}">${itemName(it)}</b><small>${r.name}${worn === it ? ' · đang mặc' : ''}</small>${lines}<small>${fitText(it, p.element)}</small><div class="row">${buttons}</div>`;
+    const buttons = inv.isWorn(it)
+      ? `<button data-do="unequip">${inv.full ? 'Túi đầy' : 'Tháo'}</button>`
+      : `<button data-do="equip" class="main">Mặc</button><button data-do="drop">${this.askDrop ? 'Bỏ hẳn?' : 'Bỏ'}</button>`;
+    this.infoEl.innerHTML = infoHtml(it, p, `<div class="row">${buttons}</div>`);
   }
 }

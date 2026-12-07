@@ -1,0 +1,21 @@
+{
+  "_note": "Tiền đồng, đồng vụn, rèn, buôn bán (GDD 2.3, 7.3, 8). Mọi giá ở map 1, map sau nhân (1 + growth x (số map - 1)). coins: chance = tỷ lệ rơi, range = số tiền mỗi lần. deathLoss: phần tiền mất khi chết (GDD 2.3).",
+  "_pending": ["coins", "growth", "upgrade.coin", "upgrade.scrap", "upgrade.chance", "salvage", "sell", "shop", "store", "townCalm"],
+  "growth": 0.25,
+  "deathLoss": 0.1,
+  "coins": {
+    "normal": { "chance": 0.75, "range": [2, 5] },
+    "elite": { "chance": 1, "range": [20, 30] },
+    "boss": { "chance": 1, "range": [90, 120] },
+    "treasure": { "chance": 1, "range": [50, 70] }
+  },
+  "coinRadius": 2.4,
+  "_upgradeNote": "Tôi luyện (GDD 7.3): mỗi cấp +perLevel chỉ số chính, tối đa max. Lên cấp n tốn coin x n tiền và scrap x n đồng vụn. chance: tỷ lệ thành công khi lên cấp đó, không ghi = chắc chắn. Thất bại: giữ cấp, mất đồng vụn, không mất tiền. totalCap: trần tổng % tăng.",
+  "upgrade": { "max": 15, "perLevel": 0.03, "totalCap": 1, "coin": 15, "scrap": 1, "chance": { "11": 0.8, "12": 0.7, "13": 0.6, "14": 0.5, "15": 0.4 } },
+  "salvage": { "pham": 1, "linh": 2, "huyen": 4, "dia": 8, "thien": 16, "tien": 30 },
+  "sell": { "pham": 8, "linh": 15, "huyen": 40, "dia": 120, "thien": 400, "tien": 1000 },
+  "shop": { "slots": 6, "price": { "pham": 40, "linh": 90, "huyen": 260, "dia": 800 }, "weight": { "pham": 0.35, "linh": 0.45, "huyen": 0.18, "dia": 0.02 } },
+  "store": 36,
+  "_townNote": "Hồi thành: phải qua townCalm giây không đánh trúng và không bị đánh.",
+  "townCalm": 4
+}

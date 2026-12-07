@@ -74,10 +74,10 @@ Cách chia dưới đây do Claude đề xuất 2026-12-07, chờ HUY duyệt.
 | 2.1 | Trang bị: 6 ô, phẩm cấp, dòng phụ, hợp mệnh; quái / tinh anh / boss / kho báu rơi đồ; túi đồ, mặc, tháo, so sánh | CLAUDE | ✅ HUY chơi thử, ổn (2026-12-07) |
 | 2.1b | Đánh thường 3 nhịp (GDD 5.2.1): đoản kiếm, VFX phiên 11. Vũ khí khác làm khi đưa vào game | CLAUDE + GEMINI (VFX) | ✅ HUY chơi thử, ổn (2026-12-07) |
 | 2.2 | Chọn hành nhân vật; hiệu ứng đòn của Mộc, Thủy, Hỏa, Thổ; vũ khí đủ 5 hành. VFX phiên 12 | CLAUDE + GEMINI (VFX) | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
-| 2.3 | Tiền đồng: quái rơi, chết mất 10% | CLAUDE | ⬜ |
-| 2.4 | Làng Thát Đoài: cổng làng, cây đa, giếng, sân đình; đi từ làng vào map, hồi thành | CLAUDE | ⬜ |
-| 2.5 | Thợ rèn: tôi luyện, phân giải; Ông thủ từ: kho đồ; Bà hàng chợ phiên: mua bán | CLAUDE | ⬜ |
-| 2.6 | Bộ đồ: thưởng 4 món cùng hành và bộ có tên | CLAUDE + HUY (chốt số) | ⬜ |
+| 2.3 | Tiền đồng: quái rơi, chết mất 10% | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
+| 2.4 | Làng Thát Đoài: cổng làng, cây đa, giếng, sân đình; đi từ làng vào map, hồi thành | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
+| 2.5 | Thợ rèn: tôi luyện, phân giải; Ông thủ từ: kho đồ; Bà hàng chợ phiên: mua bán | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
+| 2.6 | Bộ đồ: thưởng 4 món cùng hành và bộ có tên | CLAUDE + HUY (chốt số) | ⛔ chờ HUY duyệt đề xuất bên dưới |
 | 2.7 | Chơi thử trên iPhone, cân lại số | HUY | ⬜ |
 
 **Số Claude tạm chọn ở 2.1, chờ HUY duyệt:**
@@ -91,6 +91,18 @@ Cách chia dưới đây do Claude đề xuất 2026-12-07, chờ HUY duyệt.
 3. Thổ làm bất động thì quái mất luôn cú vồ đang lấy đà. Boss chỉ bị chậm 50%.
 4. Tinh anh Phản đòn không phản sát thương độc và nổ Hỏa ấn.
 5. Hỏa ấn nổ: HUY chốt 0.4 (2026-12-07), trước là 1.2.
+
+**Chỗ Claude tạm chọn ở 2.3–2.5, chờ HUY duyệt (số ở `src/data/economy.json`):**
+1. Dọn hết map 1 được khoảng 360 tiền: quái thường 2–5 (75% có rơi), tinh anh 20–30, boss 90–120, kho báu 50–70.
+2. Hồi thành nằm trong menu tạm dừng, chỉ dùng được khi đã 4 giây không đánh nhau (để không dùng thay cho chết).
+3. Nguyên liệu tôi luyện tên "đồng vụn", có từ phân giải đồ: Phàm 1, Linh 2, Huyền 4, Địa 8, Thiên 16.
+4. Lên cấp n tốn 15 x n tiền và n đồng vụn. Từ +11: 80 / 70 / 60 / 50 / 40% thành công; hỏng thì mất đồng vụn, không mất tiền.
+5. Bà hàng bán 6 món mỗi ngày (Phàm 40, Linh 90, Huyền 260, Địa 800 tiền), mua lại đồ giá 8 / 15 / 40 / 120 / 400. Kho 36 ô.
+6. Lần đầu mở game và sau khi qua map thì ở làng; đang dở mê cung thì mở lại vẫn ở mê cung.
+
+**Đề xuất cho 2.6 (bộ đồ), chưa làm, chờ HUY chốt:**
+1. Mặc 4 món cùng hành: Kim +10% công; Mộc +10% máu; Thủy +10% tốc đánh; Hỏa +20% sát thương bạo kích; Thổ +15% giáp và kháng phép.
+2. Làm trước 1 bộ có tên: "Thiên Hàng Hoàng Kim Giáp" (Kim, phẩm Huyền trở lên, rơi từ boss và kho báu). Mặc 4 món: nhịp chém thứ 3 mạnh thêm 20%.
 
 ## Giai đoạn 3 – Map 1–10 đầy đủ, thiên kiếp lên Tụ Khí, chọn nghề
 Chia việc chi tiết khi xong giai đoạn 2.

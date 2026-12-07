@@ -3,6 +3,7 @@ import baseData from '../data/items/bases.json';
 import affixData from '../data/items/affixes.json';
 import drops from '../data/items/drops.json';
 import elements from '../data/elements.json';
+import eco from '../data/economy.json';
 
 // Trang bị (GDD 6, 7): sinh món đồ ngẫu nhiên, tính chỉ số. Món thật lưu trong save theo mẫu docs/mau-json/item.json.
 
@@ -22,10 +23,10 @@ function rollRarity(min) {
   return list[0];
 }
 
-// level: số thứ tự map
-export function makeItem({ level = 1, min = 'pham', mapElement = 'kim' } = {}) {
+// level: số thứ tự map; rarity: ép đúng phẩm này, không ghi thì ngẫu nhiên từ min trở lên
+export function makeItem({ level = 1, min = 'pham', rarity: fixed = null, mapElement = 'kim' } = {}) {
   const base = pick(baseData.data);
-  const rarity = rollRarity(min);
+  const rarity = fixed ? RARITY[fixed] : rollRarity(min);
   const allowed = base.elements || elements.order;
   const element = allowed.includes(mapElement) && Math.random() < drops.elementMap ? mapElement : pick(allowed);
   const k = rarity.mainStatMul * (1 + baseData.growth * (level - 1));
@@ -61,12 +62,17 @@ export function fitMul(itemEl, heroEl) {
   return 1;
 }
 
+// Hệ số chỉ số chính: hợp mệnh cộng với tôi luyện, có trần tổng (GDD 7.3)
+export function mainMul(it, heroEl) {
+  return Math.min(1 + eco.upgrade.totalCap, fitMul(it.element, heroEl) + eco.upgrade.perLevel * (it.upgrade || 0));
+}
+
 // Cộng chỉ số của các món đang mặc
 export function sumStats(equipped, heroEl) {
   const t = { hp: 0, atk: 0, armor: 0, magicResist: 0, attackSpeed: 0, moveSpeed: 0, critChance: 0, critDamage: 0, dodge: 0, penetration: 0, lifesteal: 0, resist: {} };
   for (const it of Object.values(equipped)) {
     if (!it) continue;
-    const k = fitMul(it.element, heroEl);
+    const k = mainMul(it, heroEl);
     for (const [s, v] of Object.entries(it.mainStat)) t[s] += v * k;
     for (const a of it.affixes) {
       if (a.element) t.resist[a.element] = Math.min(AFFIXES.resist.cap, (t.resist[a.element] || 0) + a.value);
@@ -80,13 +86,13 @@ const MAIN = { hp: 'Máu', atk: 'Công', armor: 'Giáp', magicResist: 'Kháng ph
 const FLAT = ['hp', 'atk', 'armor', 'magicResist'];
 const fmt = (stat, v) => (FLAT.includes(stat) ? `${Math.round(v * 10) / 10}` : `${Math.round(v * 1000) / 10}%`);
 
-export const itemName = (it) => `${BASES[it.base].name} hành ${elements.palettes[it.element].name}`;
+export const itemName = (it) => `${BASES[it.base].name} hành ${elements.palettes[it.element].name}${it.upgrade ? ` +${it.upgrade}` : ''}`;
 export const slotOf = (it) => BASES[it.base].slot;
 
 // Dòng chỉ số để hiện. diff: chênh lệch so với món đang mặc cùng ô
 export function describe(it, heroEl, worn) {
-  const k = fitMul(it.element, heroEl);
-  const kw = worn ? fitMul(worn.element, heroEl) : 1;
+  const k = mainMul(it, heroEl);
+  const kw = worn ? mainMul(worn, heroEl) : 1;
   const lines = Object.entries(it.mainStat).map(([s, v]) => {
     const d = v * k - (worn?.mainStat[s] || 0) * kw;
     const show = worn && worn !== it && Math.abs(d) >= (FLAT.includes(s) ? 0.05 : 0.0005);

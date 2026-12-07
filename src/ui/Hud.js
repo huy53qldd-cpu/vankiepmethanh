@@ -16,6 +16,8 @@ export class Hud {
     this.numLayer = document.getElementById('numbers');
     this.barLayer = document.getElementById('mob-bars');
     this.deathEl = document.getElementById('death');
+    this.lostEl = this.deathEl.querySelector('.death-lost');
+    this.coinEl = document.getElementById('coins');
     this.numbers = [];
     this.pool = [];
     this.bars = new Map();
@@ -80,8 +82,16 @@ export class Hud {
     this.hpText.textContent = `${Math.ceil(hp)} / ${max}`;
   }
 
-  setAct(show) {
-    if (this.actBtn.hidden === show) this.actBtn.hidden = !show;
+  // text: chữ trên nút ngữ cảnh, rỗng thì ẩn nút
+  setAct(text) {
+    if (this.actBtn.hidden === !!text) this.actBtn.hidden = !text;
+    if (text && this.actBtn.textContent !== text) this.actBtn.textContent = text;
+  }
+
+  setCoins(n) {
+    if (n === this.lastCoins) return;
+    this.lastCoins = n;
+    this.coinEl.textContent = `${n} tiền đồng`;
   }
 
   // boss: đang thức thì hiện thanh máu lớn ở trên, null thì ẩn
@@ -123,15 +133,17 @@ export class Hud {
     this.clock.classList.remove('rage');
   }
 
-  showDeath(show) {
+  // lost: số tiền đồng vừa mất
+  showDeath(show, lost = 0) {
+    if (show) this.lostEl.textContent = lost ? `Mất ${lost} tiền đồng` : '';
     this.deathEl.hidden = !show;
   }
 
-  // Số sát thương bật lên. kind: 'deal' | 'crit' | 'hurt' | 'heal' | 'dodge'
+  // Số sát thương bật lên. kind: 'deal' | 'crit' | 'hurt' | 'heal' | 'coin' | 'dodge'
   damageNumber(pos, amount, kind) {
     const el = this.pool.pop() || document.createElement('div');
     el.className = `dmg ${kind}`;
-    el.textContent = kind === 'dodge' ? 'Né' : (kind === 'heal' ? '+' : '') + Math.max(1, Math.round(amount));
+    el.textContent = kind === 'dodge' ? 'Né' : (kind === 'heal' || kind === 'coin' ? '+' : '') + Math.max(1, Math.round(amount));
     this.numLayer.appendChild(el);
     this.numbers.push({
       el,

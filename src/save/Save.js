@@ -26,7 +26,7 @@ export class Save {
   }
 
   load() {
-    const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null };
+    const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null, place: null };
     try {
       let d = JSON.parse(this.store.read() || 'null');
       if (!d || !d.saveVersion || d.saveVersion > SAVE_VERSION) return fresh;
@@ -56,6 +56,12 @@ export class Save {
 
   setChar(char) {
     this.data.char = char;
+    this.flush();
+  }
+
+  // place: 'lang' (ở làng) | 'map' (trong mê cung)
+  setPlace(place) {
+    this.data.place = place;
     this.flush();
   }
 

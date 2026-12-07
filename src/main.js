@@ -13,12 +13,15 @@ import { Game } from './core/Game.js';
 import { Menu } from './ui/Menu.js';
 import { BagPanel } from './ui/BagPanel.js';
 import { ElementPicker } from './ui/ElementPicker.js';
+import { NpcPanel } from './ui/NpcPanel.js';
+import { Village } from './map/Village.js';
 import { DrumPuzzle } from './ui/DrumPuzzle.js';
 import { Quality } from './render/Quality.js';
 import { Sound } from './audio/Sound.js';
 import { Save } from './save/Save.js';
 import qualityCfg from './data/quality.json';
 import elements from './data/elements.json';
+import eco from './data/economy.json';
 
 blockBrowserZoom();
 const container = document.getElementById('game');
@@ -104,8 +107,44 @@ quality.set(settings.quality);
 
 const puzzle = new DrumPuzzle(document.getElementById('puzzle'), sound);
 hud.onAct = () => {
-  if (!panelOpen() && game.secrets.canUse) puzzle.open(game.secrets);
+  if (panelOpen()) return;
+  if (!village.active) {
+    if (game.secrets.canUse) puzzle.open(game.secrets);
+    return;
+  }
+  const spot = village.near(game.player.pos);
+  if (!spot) return;
+  sound.play('nut');
+  if (spot.id === 'gate') enterMap();
+  else npcPanel.open(spot);
 };
+
+// Làng (GDD 8) là cảnh riêng; đèn và nhân vật chuyển qua lại giữa hai cảnh
+const village = new Village();
+const movable = [game.player.obj, sun, sun.target, ...scene.children.filter((o) => o.isHemisphereLight)];
+function moveTo(home) {
+  village.active = home;
+  (home ? village.scene : scene).add(...movable);
+  document.body.classList.toggle('lang', home);
+  save.setPlace(home ? 'lang' : 'map');
+  quality.restartMeasure();
+}
+function goHome() {
+  game.vfx.clear();
+  hud.clearBars();
+  game.save();
+  moveTo(true);
+  game.player.reset(...village.spawn);
+  rig.snap();
+  hud.toast(village.name);
+}
+// Vào mê cung: đi lại từ đầu, giữ tiến độ như khi chết (GDD 2.3)
+function enterMap() {
+  moveTo(false);
+  game.startRun();
+  rig.snap();
+  hud.toast(`Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
+}
 
 // Bảng thông báo có 1 nút (qua map, kết quả đo FPS)
 const panel = document.getElementById('finish');
@@ -126,9 +165,9 @@ panel.querySelector('button').addEventListener('pointerdown', () => {
 function showFinish(seconds) {
   const m = Math.floor(seconds / 60);
   const s = String(Math.floor(seconds % 60)).padStart(2, '0');
-  showPanel('Qua map!', `${game.mapDef.name} · lượt này ${m} phút ${s} giây. Map sau chưa có trong bản thử.`, 'Chơi lại từ đầu', () => {
-    game.resetProgress();
-    rig.snap();
+  showPanel('Qua map!', `${game.mapDef.name} · lượt này ${m} phút ${s} giây. Map sau chưa có trong bản thử.`, 'Về làng', () => {
+    game.resetProgress(); // chưa có map 2 nên mở lại map này từ đầu
+    goHome();
   });
 }
 
@@ -170,6 +209,16 @@ const menu = new Menu(
   [
     { label: () => 'Chơi tiếp', act: () => true },
     {
+      label: () => 'Hồi thành (về làng)',
+      show: () => !village.active,
+      act: () => {
+        if (game.player.dead) return true;
+        if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi hồi thành`);
+        else goHome();
+        return true;
+      },
+    },
+    {
       label: () => `Đồ họa: ${quality.label}`,
       act: () => keep({ quality: quality.next() }),
     },
@@ -204,12 +253,14 @@ const menu = new Menu(
     },
     {
       label: () => 'Đo FPS (15 quái)',
+      show: () => !village.active,
       act: () => {
         startBench();
         return true;
       },
     },
     {
+      show: () => !village.active,
       label: (opening) => {
         if (opening) wipeAsked = false;
         return wipeAsked ? 'Xóa hết tiến độ? Chạm lần nữa' : 'Chơi lại map từ đầu';
@@ -242,8 +293,14 @@ const bag = new BagPanel(
   () => sound.play('nut'),
   () => !panelOpen(),
 );
+const npcPanel = new NpcPanel(
+  document.getElementById('npc'),
+  game.player,
+  (id) => sound.play(id),
+  () => game.mapDef.index,
+);
 function panelOpen() {
-  return picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
+  return npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
 }
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') {
@@ -251,32 +308,63 @@ window.addEventListener('keydown', (e) => {
     else if (!panelOpen()) bag.open();
   }
   if (e.code !== 'Escape') return;
-  if (bag.isOpen) bag.close();
+  if (npcPanel.isOpen) npcPanel.close();
+  else if (bag.isOpen) bag.close();
   else if (puzzle.isOpen) puzzle.close();
   else if (menu.isOpen) menu.close();
   else if (!panelOpen()) menu.open();
 });
 
-if (!save.data.char?.element) picker.open();
 
 const sunOffset = sun.position.clone();
 resize();
 rig.snap();
+// Đang dở mê cung thì vào lại mê cung, còn lại bắt đầu ở làng
+if (save.data.place !== 'map') goHome();
+if (!save.data.char?.element) picker.open();
 
 const markers = [];
+// Minimap và la bàn của mê cung
+function drawMaps(p, now) {
+  markers.length = 0;
+  for (const m of game.monsters) {
+    if (m.dead || (m.boss && !m.awake) || !game.fog.isExploredAt(m.pos.x, m.pos.z)) continue;
+    if (Math.hypot(m.pos.x - p.x, m.pos.z - p.z) > game.fog.radius + 2) continue;
+    markers.push({ x: m.pos.x, z: m.pos.z, color: m.boss ? '#ff3b1f' : m.elite ? '#ff9a2e' : '#e0442a', r: m.boss ? 7 : m.elite ? 5 : 3 });
+  }
+  const sec = game.secrets;
+  if (!sec.solved && game.fog.isExploredAt(sec.drumPos.x, sec.drumPos.z)) markers.push({ x: sec.drumPos.x, z: sec.drumPos.z, color: '#55aaff', r: 5 });
+  if (!sec.opened && sec.jarKnown) markers.push({ x: sec.jarPos.x, z: sec.jarPos.z, color: '#fff3a0', r: 6 });
+  if (game.bossRoom.portalOpen) markers.push({ x: game.bossRoom.center.x, z: game.bossRoom.center.z, color: '#ffffff', r: 6 });
+  for (const d of game.quest.drops) if (d.kind !== 'coin') markers.push({ x: d.pos.x, z: d.pos.z, color: d.kind === 'seal' ? '#ffd24a' : d.color, r: d.kind === 'seal' ? 5 : 3 });
+  if (!game.quest.gateOpen) {
+    const [gx, gz] = game.quest.gate.center;
+    if (game.fog.isExploredAt(gx, gz)) markers.push({ x: gx, z: gz, color: '#d9a441', r: 5 });
+  }
+  minimap.draw({ x: p.x, z: p.z, facing: game.player.facing }, markers, now);
+  const [bx, bz] = game.bossTarget;
+  compass.update(p.x, p.z, bx, bz);
+}
+
 let last = performance.now();
 function frame(now) {
   const realDt = (now - last) / 1000;
   const dt = Math.min(realDt, 0.1);
   last = now;
-  const paused = picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
+  const paused = npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
   if (!orientation.isPortrait()) {
-    if (!paused) game.update(dt, moveInput, rig.camera);
+    const home = village.active;
+    if (!paused) {
+      if (home) {
+        game.player.update(dt, moveInput, rig.camera, village);
+        village.update(dt);
+      } else game.update(dt, moveInput, rig.camera);
+    }
     puzzle.update(dt);
-    const boss = game.bossRoom.boss;
+    const boss = home ? null : game.bossRoom.boss;
     sound.setMode(boss && boss.awake ? 'boss' : 'map');
-    rig.shake = paused ? 0 : game.vfx.shakeAmount;
+    rig.shake = paused || home ? 0 : game.vfx.shakeAmount;
     rig.update(dt);
     const p = game.player.pos;
     sun.position.copy(p).add(sunOffset);
@@ -284,32 +372,15 @@ function frame(now) {
 
     hud.setHp(game.player.hp, game.player.maxHp);
     hud.setSeals(game.quest.seals, game.quest.need);
+    hud.setCoins(game.player.inventory.coins);
     bag.update();
     hud.setBoss(boss);
-    hud.setAct(game.secrets.canUse);
+    hud.setAct(home ? village.near(p)?.action : game.secrets.canUse ? 'Xoay trống' : '');
     hud.setClock(game.mapDef.bossEnrage.after - game.time);
-    hud.update(dt, rig.camera, viewW, viewH, game.monsters, game.fog);
+    hud.update(dt, rig.camera, viewW, viewH, home ? [] : game.monsters, game.fog);
+    if (!home) drawMaps(p, now);
 
-    markers.length = 0;
-    for (const m of game.monsters) {
-      if (m.dead || (m.boss && !m.awake) || !game.fog.isExploredAt(m.pos.x, m.pos.z)) continue;
-      if (Math.hypot(m.pos.x - p.x, m.pos.z - p.z) > game.fog.radius + 2) continue;
-      markers.push({ x: m.pos.x, z: m.pos.z, color: m.boss ? '#ff3b1f' : m.elite ? '#ff9a2e' : '#e0442a', r: m.boss ? 7 : m.elite ? 5 : 3 });
-    }
-    const sec = game.secrets;
-    if (!sec.solved && game.fog.isExploredAt(sec.drumPos.x, sec.drumPos.z)) markers.push({ x: sec.drumPos.x, z: sec.drumPos.z, color: '#55aaff', r: 5 });
-    if (!sec.opened && sec.jarKnown) markers.push({ x: sec.jarPos.x, z: sec.jarPos.z, color: '#fff3a0', r: 6 });
-    if (game.bossRoom.portalOpen) markers.push({ x: game.bossRoom.center.x, z: game.bossRoom.center.z, color: '#ffffff', r: 6 });
-    for (const d of game.quest.drops) markers.push({ x: d.pos.x, z: d.pos.z, color: d.kind === 'seal' ? '#ffd24a' : d.color, r: d.kind === 'seal' ? 5 : 3 });
-    if (!game.quest.gateOpen) {
-      const [gx, gz] = game.quest.gate.center;
-      if (game.fog.isExploredAt(gx, gz)) markers.push({ x: gx, z: gz, color: '#d9a441', r: 5 });
-    }
-    minimap.draw({ x: p.x, z: p.z, facing: game.player.facing }, markers, now);
-    const [bx, bz] = game.bossTarget;
-    compass.update(p.x, p.z, bx, bz);
-
-    renderer.render(scene, rig.camera);
+    renderer.render(home ? village.scene : scene, rig.camera);
     quality.bloom.render();
     fps.update(realDt);
     if (bench && !paused) updateBench(realDt);
@@ -320,4 +391,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Cho phép kiểm tra từ bảng điều khiển trình duyệt khi cần
-window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag, picker };
+window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, goHome, enterMap };

@@ -97,6 +97,23 @@ export function makeLoot(color, tall) {
   return root;
 }
 
+// Tiền đồng lỗ vuông. big: một xâu nhiều đồng
+export function makeCoins(big) {
+  const root = new THREE.Group();
+  const mat = g('cn_mat', () => std(0xffd24a, { metalness: 0.2, roughness: 0.4, emissive: 0xe09a10, emissiveIntensity: 0.75, side: THREE.DoubleSide }));
+  // Vành tròn đục lỗ vuông
+  const geo = g('cn_geo', () => {
+    const s = new THREE.Shape();
+    s.absarc(0, 0, 0.28, 0, Math.PI * 2);
+    const h = new THREE.Path();
+    h.moveTo(-0.09, -0.09).lineTo(-0.09, 0.09).lineTo(0.09, 0.09).lineTo(0.09, -0.09).closePath();
+    s.holes.push(h);
+    return new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false, curveSegments: 10 });
+  });
+  for (let i = 0; i < (big ? 4 : 1); i++) root.add(mesh(geo, mat, big ? Math.cos(i * 1.6) * 0.34 : 0, 0.32 + i * 0.08, big ? Math.sin(i * 1.6) * 0.34 : 0));
+  return root;
+}
+
 // Đồng Nhân: tượng chiến binh đồng cao 3 m. Khớp với tượng mẫu trong vfx-lab để hiệu ứng ôm đúng thân.
 export function makeBronzeMan(scale = 1) {
   const root = new THREE.Group();

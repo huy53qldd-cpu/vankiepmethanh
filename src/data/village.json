@@ -1,0 +1,13 @@
+{
+  "_note": "Làng Thát Đoài (GDD 8). Đơn vị mét; +x +z là phía camera. Vật cao để ở mép -x và -z để không che nhân vật. face: góc quay mặt (độ, 0 = nhìn về +z). use: tầm đứng để hiện nút. Lời chào là bản nháp, HUY sửa tự do.",
+  "_pending": ["npcs.hello"],
+  "name": "Làng Thát Đoài",
+  "size": [38, 32],
+  "spawn": [15, 19],
+  "gate": { "x": 3.4, "z": 14, "use": 3.2, "action": "Vào mê thành" },
+  "npcs": [
+    { "id": "thu_tu", "name": "Ông thủ từ", "role": "Kho đồ", "x": 14.5, "z": 10.2, "face": 25, "use": 2.6, "action": "Mở kho", "hello": "Đồ gửi ở đình, già giữ cho." },
+    { "id": "tho_ren", "name": "Thợ rèn Đa Sỹ", "role": "Tôi luyện, phân giải", "x": 29.5, "z": 10, "face": 10, "use": 2.6, "action": "Rèn đồ", "hello": "Lửa đang đượm, đưa đồ đây ta tôi lại cho." },
+    { "id": "ba_hang", "name": "Bà hàng chợ phiên", "role": "Mua bán", "x": 8.2, "z": 24, "face": 70, "use": 2.6, "action": "Mua bán", "hello": "Mỗi ngày một phiên, mai là hàng khác đấy." }
+  ]
+}

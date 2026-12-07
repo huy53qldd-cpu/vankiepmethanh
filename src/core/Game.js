@@ -290,6 +290,7 @@ export class Game {
     this.ui.damageNumber(this.player.pos, amount, 'hurt');
     this.vfx.emitSound(this.player.dead ? 'nguoi_choi_chet' : 'trung_don', 'burst', this.player.pos);
     if (shake) this.vfx.shake(shake);
+    if (this.player.dead) this.lostCoins = this.player.inventory.loseCoins(); // GDD 2.3
   }
 
   // La bàn chỉ tới cửa kết giới; cửa mở rồi thì chỉ vào giữa phòng boss
@@ -332,7 +333,7 @@ export class Game {
 
     if (this.player.dead) {
       this.deadT += simDt;
-      if (this.deadT > 0.8) this.ui.showDeath(true);
+      if (this.deadT > 0.8) this.ui.showDeath(true, this.lostCoins);
     }
   }
 
