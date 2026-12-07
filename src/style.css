@@ -886,3 +886,16 @@ body.lang #btn-act {
 .bag-box.kho .cell {
   font-size: 9px;
 }
+
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  background: #0b0806;
+  color: #ffe7a8;
+  font: 600 20px system-ui, sans-serif;
+}

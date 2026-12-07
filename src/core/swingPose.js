@@ -1,4 +1,4 @@
-// Động tác vung kiếm 3 nhịp, dựng bằng code cho model tạm (chưa có animation thật).
+// Động tác vung kiếm 3 nhịp, dựng bằng code. Chỉ tính góc; model nhân vật (render/models.js: makeHero) tạo dáng theo.
 // yaw: + là bên trái nhân vật; pitch: + là chúc xuống. body*: xoay / nghiêng cả thân; z, y: dồn người tới, hạ người.
 const POSES = {
   // Trái trên → phải dưới
@@ -22,17 +22,12 @@ const KEYS = Object.keys(REST);
 const STRIKE = 0.11; // giây lưỡi kiếm quét
 const HOLD = 0.05;
 const BACK = 0.16;
-const ARM_REACH = 0.85; // lưỡi kiếm cách trục vai lúc vung
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
 
 export class SwingPose {
-  constructor(parts) {
-    this.rig = parts.rig;
-    this.arm = parts.arm;
-    this.blade = parts.blade;
-    this.restPos = this.blade.position.clone();
+  constructor() {
     this.cur = { ...REST };
     this.start = { ...REST };
     this.w = 0; // 0: cầm kiếm nghỉ, 1: đang vung
@@ -56,14 +51,13 @@ export class SwingPose {
     this.pose = null;
     Object.assign(this.cur, REST);
     this.w = 0;
-    this.apply(0);
   }
 
   mix(a, b, k) {
     for (const key of KEYS) this.cur[key] = a[key] + (b[key] - a[key]) * k;
   }
 
-  update(dt, bob) {
+  update(dt) {
     if (this.pose) {
       this.t += dt;
       const { from, to } = this.pose;
@@ -89,14 +83,5 @@ export class SwingPose {
         if (k >= 1) this.pose = null;
       }
     }
-    this.apply(bob);
-  }
-
-  apply(bob) {
-    const c = this.cur;
-    this.rig.rotation.set(c.lean, c.bodyYaw, 0);
-    this.rig.position.set(0, bob + c.y, c.z);
-    this.arm.rotation.set(c.pitch, c.yaw, 0);
-    this.blade.position.set(this.restPos.x * (1 - this.w), this.restPos.y * (1 - this.w), this.restPos.z + (ARM_REACH - this.restPos.z) * this.w);
   }
 }

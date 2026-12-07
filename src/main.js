@@ -1,6 +1,7 @@
 import renderCfg from './data/render.json';
 import inputCfg from './data/input.json';
 import { createRenderer } from './render/Renderer.js';
+import { loadModels } from './render/assets.js';
 import { CameraRig } from './render/CameraRig.js';
 import { setupOrientationGuard } from './ui/OrientationGuard.js';
 import { FpsCounter } from './ui/FpsCounter.js';
@@ -24,6 +25,14 @@ import elements from './data/elements.json';
 import eco from './data/economy.json';
 
 blockBrowserZoom();
+const loading = document.getElementById('loading');
+try {
+  await loadModels();
+} catch (e) {
+  loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
+  loading.addEventListener('click', () => location.reload());
+  throw e;
+}
 const container = document.getElementById('game');
 const { renderer, scene, sun, onResize, resize } = createRenderer(container, renderCfg);
 
@@ -322,6 +331,7 @@ rig.snap();
 // Đang dở mê cung thì vào lại mê cung, còn lại bắt đầu ở làng
 if (save.data.place !== 'map') goHome();
 if (!save.data.char?.element) picker.open();
+loading.remove();
 
 const markers = [];
 // Minimap và la bàn của mê cung

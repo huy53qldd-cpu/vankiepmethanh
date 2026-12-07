@@ -10,6 +10,7 @@ import { Status } from '../combat/Status.js';
 // Đòn chỉ trúng nếu người chơi còn đứng trong vùng cảnh báo lúc đòn đánh xuống → né bằng cách chạy ra.
 
 const tmp = new THREE.Vector3();
+const ANIMATE_RANGE = 24;
 
 export class Monster {
   // opts: { affix, group } – group dùng chung cho tinh anh và bản tách đôi của nó
@@ -31,12 +32,12 @@ export class Monster {
     this.attackSpeed = this.affix?.attackSpeedMul || 1;
     const model = makeModel(def.model, def.scale, def.color);
     this.obj = model.root;
-    this.parts = model.parts;
+    this.model = model;
     this.flashMats = model.flashMats;
     this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
     this.obj.position.copy(pos);
-    // Chiều cao thân (m), đo từ model; truyền cho VFX qua ctx.range (hào quang, phá giáp, quái chết)
-    this.height = new THREE.Box3().setFromObject(this.obj).max.y - pos.y;
+    // Chiều cao thân (m); truyền cho VFX qua ctx.range (hào quang, phá giáp, quái chết)
+    this.height = model.height;
     this.obj.rotation.y = game.rng.range(0, Math.PI * 2);
     this.home = pos.clone();
     game.scene.add(this.obj);
@@ -320,14 +321,13 @@ export class Monster {
 
     this.dir.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y));
 
-    // Dáng đi tạm
-    const sp = this.velocity.length();
-    this.walkT += dt * sp * 3;
-    if (this.parts.legs) {
-      this.parts.legs.forEach((l, i) => (l.rotation.x = Math.sin(this.walkT + (i % 2) * Math.PI) * 0.5 * Math.min(1, sp)));
-    }
-    if (this.parts.crown) {
-      this.parts.crown.rotation.y += dt * (this.state === 'windup' ? 6 : 0.5);
+    // Hoạt ảnh, chỉ chạy khi ở gần khung hình
+    if (dist < ANIMATE_RANGE) {
+      this.model.animate(dt, {
+        speed: this.velocity.length(),
+        windup: this.state === 'windup' ? Math.max(0.01, Math.min(1, this.stateT / atk.warningTime)) : 0,
+        strike: this.state === 'lunge' || this.state === 'recover',
+      });
     }
     return true;
   }

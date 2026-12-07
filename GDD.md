@@ -669,3 +669,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-07 | 2.2, 2.6, 9.1 | BỎ bình HP khỏi cả game. Thay bằng tự hồi ngoài giao tranh, 1 máu mỗi 5 giây (1% máu tối đa). Bình MP giữ nguyên |
 | 2026-12-07 | 5.2, 5.2.1 | Duyệt đánh thường 3 nhịp cho mọi vũ khí chính, trừ Quạt lông giữ cơ chế cũ. Làm trước đoản kiếm; vệt chém nhịp 3 là vfxId mới `tt_dk_attack3` |
 | 2026-12-07 | 5.1 | Hỏa ấn nổ giảm từ 1.2 xuống 0.4 lần công (đã sửa trong BangSkill.xlsx) vì Hỏa mạnh hơn hẳn các hành khác |
+| 2026-12-07 | 11.3 | HUY chọn dùng model 3D CC0 ngay từ bản thử (không đợi về sau) để FPS đo trên iPhone sát bản thật. Nguồn: Quaternius, ghi ở `public/assets/CREDITS.md`. Đình, cổng làng tự dựng vì không tìm thấy mẫu Việt CC0 |

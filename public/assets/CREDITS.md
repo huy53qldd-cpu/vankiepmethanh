@@ -1,0 +1,18 @@
+# Nguồn asset bên ngoài
+
+Mọi model dưới đây của **Quaternius** (https://quaternius.com), giấy phép **CC0 1.0** (dùng tự do, kể cả thương mại, không bắt buộc ghi công).
+Tải ngày 2026-12-07 từ bản lưu https://github.com/trebeljahr/quaternius-showcase (`public/glb/`, giấy phép từng gói ở `LICENSES.md` của kho đó).
+
+| Gói | Model đã dùng | Dùng làm gì | Trang gốc |
+|---|---|---|---|
+| Ultimate Modular Men | Beach, Casual, Suit, King, Worker | Nhân vật chính, thợ rèn, ông thủ từ, Đồng Nhân (Casual tải về nhưng chưa dùng) | https://quaternius.com/packs/ultimatemodularcharacters.html |
+| Ultimate Modular Women | Suit | Bà hàng | https://quaternius.com/packs/ultimatemodularwomen.html |
+| Ultimate Animated Animals | Wolf, Bull | Hổ xám, Hổ thành tinh, trâu | https://quaternius.com/packs/ultimateanimatedanimals.html |
+| Ultimate Crops | Bamboo_1–4, Rice_2–3, PalmTree_4 | Lũy tre, cây dừa (mới dùng Bamboo_4, PalmTree_4) | https://quaternius.com/packs/ultimatecrops.html |
+| Ultimate Nature | CommonTree_1, 3, 5; CommonTree_Dead_1, 3; Bush_1–2; Grass; Flowers; Lilypad; Rock_1–3 | Cây, hoa, sen, đá, tinh linh cây | https://quaternius.com/packs/ultimatenature.html |
+| Medieval Village | Hay, Cart, Crate, Bag, Bench_1, Cauldron | Đồ đạc trong làng | https://quaternius.com/packs/medievalvillage.html |
+
+Model được ghép, đổi màu, thêm khăn áo Việt rồi gom vào `src/assets/models.bin` bằng `tools/gom_model.mjs`.
+Muốn gom lại: tải các file `.glb` trên vào một thư mục, đặt tên dạng `goi__Model.glb` (ví dụ `modular_men__Suit.glb`), chạy `node tools/gom_model.mjs <thư mục>`.
+
+Đình, cổng làng, nhà tranh, lò rèn, quán chợ, ao, giếng, cây đa, mái ngói, sân gạch: tự dựng bằng code.

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import data from '../data/village.json';
+import { geometry } from '../render/assets.js';
 import * as M from '../render/villageModels.js';
 
 // Làng Thát Đoài (GDD 8): cảnh riêng, dùng chung đèn và nhân vật với mê cung.
@@ -7,47 +8,147 @@ import * as M from '../render/villageModels.js';
 
 const DAY = '#b9c9a0';
 
-function groundTexture([w, h]) {
-  const k = 20; // điểm ảnh mỗi mét
+const rnd = (i) => Math.abs(Math.sin(i * 91.7 + 1.3) * 43758.5) % 1;
+const POND = { x: 30, z: 22, a: 4.4, b: 3.2 };
+
+function canvas(w, h, k) {
   const c = document.createElement('canvas');
   c.width = w * k;
   c.height = h * k;
   const g = c.getContext('2d');
   g.scale(k, k);
-  g.fillStyle = '#7d9350';
-  g.fillRect(0, 0, w, h);
-  const line = (...pts) => {
-    g.beginPath();
-    for (const p of pts) g.lineTo(...p);
-    g.stroke();
-  };
-  // Đường đất nối cổng, chợ, đình, lò rèn
-  const { gate, npcs } = data;
-  const smith = npcs.find((n) => n.id === 'tho_ren');
-  const seller = npcs.find((n) => n.id === 'ba_hang');
-  g.strokeStyle = '#b3935f';
-  g.lineCap = g.lineJoin = 'round';
-  g.lineWidth = 3.2;
-  line([0, gate.z], [gate.x, gate.z], [12, 17], [26, 17], [smith.x, smith.z + 1.5]);
-  line([12, 17], [seller.x + 1, seller.z]);
-  // Sân đình lát gạch
-  g.fillStyle = '#a8644a';
-  g.fillRect(12, 8, 14, 7.5);
-  g.strokeStyle = 'rgba(70,30,20,0.55)';
-  g.lineWidth = 0.05;
-  for (let y = 8, r = 0; y < 15.5; y += 0.5, r++) {
-    line([12, y], [26, y]);
-    for (let x = 12 + (r % 2) * 0.5; x < 26; x++) line([x, y], [x, y + 0.5]);
-  }
-  for (let i = 0; i < 2600; i++) {
-    g.fillStyle = i % 2 ? 'rgba(40,50,15,0.14)' : 'rgba(255,245,200,0.1)';
-    g.fillRect(Math.random() * w, Math.random() * h, 0.16, 0.16);
-  }
+  return [c, g];
+}
+function texture(c) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
 }
+
+// Mặt trống đồng giữa sân đình
+function drumFace(g, x, z) {
+  g.save();
+  g.translate(x, z);
+  for (const [r, color] of [[2.5, '#8a6a34'], [2.35, '#d0a458'], [1.9, '#9a7438'], [1.8, '#d8b068'], [1.25, '#8a6a34'], [1.15, '#c89a4c']]) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(0, 0, r, 0, 7);
+    g.fill();
+  }
+  g.fillStyle = '#7a5a28';
+  for (let i = 0; i < 36; i++) {
+    g.rotate(Math.PI / 18);
+    g.fillRect(2.02, -0.05, 0.22, 0.1);
+    if (i % 3) continue;
+    // Chim Lạc cách điệu
+    g.beginPath();
+    for (const p of [[1.5, -0.2], [1.72, 0.02], [1.5, 0.22], [1.56, 0.02]]) g.lineTo(...p);
+    g.fill();
+  }
+  g.fillStyle = '#fbe2a0';
+  g.beginPath();
+  for (let i = 0; i < 28; i++) {
+    const r = i % 2 ? 0.35 : 1.05;
+    g.lineTo(Math.cos((i * Math.PI) / 14) * r, Math.sin((i * Math.PI) / 14) * r);
+  }
+  g.fill();
+  g.restore();
+}
+
+// Nền làng: cỏ loang, đường đất viền mềm, sân đình lát gạch
+function groundTexture([w, h]) {
+  const [c, g] = canvas(w, h, 28);
+  g.fillStyle = '#86a04c';
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = ['rgba(110,145,60,0.16)', 'rgba(160,175,85,0.16)', 'rgba(90,125,55,0.14)'][i % 3];
+    g.beginPath();
+    g.ellipse(rnd(i) * w, rnd(i + 300) * h, 0.6 + rnd(i + 600) * 1.8, 0.4 + rnd(i + 900) * 1.1, i, 0, 7);
+    g.fill();
+  }
+  const line = (...pts) => {
+    g.beginPath();
+    for (const p of pts) g.lineTo(...p);
+    g.stroke();
+  };
+  // Đường đất nối cổng, chợ, đình, lò rèn, ao
+  const { gate, npcs } = data;
+  const smith = npcs.find((n) => n.id === 'tho_ren');
+  const seller = npcs.find((n) => n.id === 'ba_hang');
+  g.lineCap = g.lineJoin = 'round';
+  for (const [width, color] of [[4.1, 'rgba(150,140,80,0.45)'], [3.5, 'rgba(176,146,92,0.7)'], [2.9, '#c2a06a'], [1.4, 'rgba(214,182,130,0.5)']]) {
+    g.lineWidth = width;
+    g.strokeStyle = color;
+    line([0, gate.z], [gate.x, gate.z], [12, 17], [26, 17], [smith.x, smith.z + 1.5]);
+    line([12, 17], [seller.x + 1, seller.z]);
+    line([22, 17], [24.5, 21]);
+  }
+  for (let i = 0; i < 500; i++) {
+    g.fillStyle = i % 2 ? 'rgba(90,70,40,0.25)' : 'rgba(240,220,170,0.3)';
+    g.fillRect(3 + rnd(i) * 28, 12.5 + rnd(i + 70) * 8, 0.1, 0.08);
+  }
+  // Gạch Bát Tràng, viền đá
+  g.fillStyle = '#b8ac98';
+  g.fillRect(11.6, 7.6, 14.8, 8.3);
+  for (let y = 8, r = 0; y < 15.5; y += 0.5, r++) {
+    for (let x = 12; x < 26; x += 0.5) {
+      g.fillStyle = ['#b86a4a', '#c07452', '#ae6044', '#c67c58'][Math.floor(rnd(x * 13 + r * 57) * 4)];
+      g.fillRect(x + 0.02, y + 0.02, 0.46, 0.46);
+    }
+  }
+  drumFace(g, 19, 11.9);
+  for (let i = 0; i < 3500; i++) {
+    g.fillStyle = i % 2 ? 'rgba(40,50,15,0.12)' : 'rgba(255,245,200,0.1)';
+    g.fillRect(rnd(i + 11) * w, rnd(i + 4011) * h, 0.12, 0.12);
+  }
+  return texture(c);
+}
+
+// Ruộng quanh làng: thửa xanh, thửa chín, bờ ruộng
+function fieldTexture() {
+  const [c, g] = canvas(16, 16, 16);
+  g.fillStyle = '#8f7a48';
+  g.fillRect(0, 0, 16, 16);
+  ['#93b04a', '#c8b24c', '#a8bc52', '#7fa548'].forEach((color, i) => {
+    g.fillStyle = color;
+    g.fillRect((i % 2) * 8 + 0.3, Math.floor(i / 2) * 8 + 0.3, 7.4, 7.4);
+  });
+  for (let i = 0; i < 1400; i++) {
+    g.fillStyle = i % 2 ? 'rgba(60,80,20,0.2)' : 'rgba(255,250,190,0.2)';
+    g.fillRect(Math.floor(rnd(i) * 32) / 2 + 0.1, rnd(i + 2000) * 16, 0.12, 0.35);
+  }
+  const t = texture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(10, 10);
+  return t;
+}
+
+// Chỗ không mọc cỏ: sân, đường, nhà, giếng, ao
+const bare = (x, z) =>
+  (x > 11 && x < 27 && z < 19.5) ||
+  (z > 11.5 && z < 19 && x < 30) ||
+  (x > 27 && x < 34 && z < 13) ||
+  (x < 13 && z > 18 && z < 27) ||
+  Math.hypot(x - 21, z - 21.5) < 2.6 ||
+  Math.hypot(x - 5.5, z - 5.5) < 2 ||
+  ((x - POND.x) / (POND.a + 0.4)) ** 2 + ((z - POND.z) / (POND.b + 0.4)) ** 2 < 1;
+
+// Đồ lặt vặt: [tên, x, z, cỡ, góc]
+const PROPS = [
+  ['xe', 12.2, 27.6, 2.6, 0.7],
+  ['rom', 35.6, 17.2, 8, 0],
+  ['rom', 34.2, 18, 6.5, 1],
+  ['rom', 36.2, 12.2, 7, 2],
+  ['ghe', 8.4, 8.2, 1.7, 0.8],
+  ['dua', 26.8, 1.2, 1.9, 0],
+  ['dua', 36.6, 9.6, 1.7, 2],
+  ['dua', 2, 30, 1.7, 4],
+  ['cay_5', 2.2, 10.2, 1.5, 1],
+  ['bui_1', 26.9, 6.8, 0.8, 0],
+  ['bui_2', 11.6, 6.4, 0.8, 1],
+  ['bui_2', 7.6, 29.6, 0.9, 2],
+];
 
 export class Village {
   constructor() {
@@ -64,19 +165,22 @@ export class Village {
       obj.rotation.y = (deg * Math.PI) / 180;
       this.scene.add(obj);
     };
-    const flat = (pw, ph, mat, y) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
+    const flat = (pw, ph, map, y) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map, roughness: 1 }));
       m.rotation.x = -Math.PI / 2;
       m.position.set(w / 2, y, h / 2);
       m.receiveShadow = true;
       this.scene.add(m);
     };
-    flat(160, 160, new THREE.MeshStandardMaterial({ color: 0x8aa352, roughness: 1 }), -0.04); // đồng lúa
-    flat(w, h, new THREE.MeshStandardMaterial({ map: groundTexture(data.size), roughness: 1 }), 0);
+    flat(160, 160, fieldTexture(), -0.06);
+    flat(w, h, groundTexture(data.size), 0);
 
     put(M.makeDinh(), 19, 4.2);
     put(M.makeBanyan(), 5.5, 5.5);
     put(M.makeWell(), 21, 21.5);
+    put(M.makeHouse(), 10.6, -0.2);
+    put(M.makeHouse(), -0.4, 19.6, 90);
+    put(M.makePond(POND.a, POND.b), POND.x, POND.z);
     const forge = M.makeForge();
     put(forge.root, 31, 6);
     this.fire = forge.fire;
@@ -84,21 +188,26 @@ export class Village {
     const gate = M.makeGate();
     put(gate.root, 1.2, data.gate.z, 90);
     this.mist = gate.mist;
-
-    // Lũy tre hai mép xa, hàng rào thấp hai mép gần camera
-    const bamboo = [];
-    for (let x = 0.5; x < w; x += 1.7) bamboo.push([x, -0.8]);
-    for (let z = 0.5; z < h; z += 1.7) if (Math.abs(z - data.gate.z) > 3.4) bamboo.push([-0.8, z]);
-    this.scene.add(M.makeBamboo(bamboo), M.makeFence([0, h], [w, h]), M.makeFence([w, 0], [w, h]));
+    const buffalo = M.makeBuffalo();
+    put(buffalo.root, 34.4, 14.5, 215);
+    this.buffalo = buffalo.mixer;
+    this.scene.add(M.makeProps(PROPS));
+    this.plant(w, h);
 
     // Vật cản: hộp [x0, z0, x1, z1] và hình tròn [x, z, bán kính]
     this.boxes = [
       [13, 1, 25, 7.5],
       [28.4, 4, 33.6, 7.8],
       [3.2, 21.9, 6.8, 26.1],
-      [-9, data.gate.z - 2.7, 1.9, data.gate.z + 2.7],
+      [-9, data.gate.z - 3.5, 1.9, data.gate.z + 3.5],
+      [8.5, -9, 12.7, 1.8],
+      [-9, 17.5, 1.6, 21.7],
+      [11, 26, 13.6, 29.4],
     ];
-    this.circles = [[5.5, 5.5, 2.4], [21, 21.5, 1.25]];
+    this.circles = [[5.5, 5.5, 2.2], [21, 21.5, 1.25], [34.4, 14.5, 1.1], [35.6, 17.2, 0.8], [34.2, 18, 0.7], [36.2, 12.2, 0.7]];
+    // Ao bầu dục: xấp xỉ bằng 3 hình tròn
+    for (const d of [-1.3, 0, 1.3]) this.circles.push([POND.x + d, POND.z, POND.b]);
+    this.people = [];
     this.spots = [{ ...data.gate, id: 'gate' }];
     const label = (name, role, x, y, z) => {
       const s = M.makeLabel(name, role);
@@ -107,11 +216,48 @@ export class Village {
     };
     label('Cổng làng', 'Đường vào mê thành', data.gate.x, 1.6, data.gate.z);
     for (const n of data.npcs) {
-      put(M.makeNpc(n.id), n.x, n.z, n.face);
+      const npc = M.makeNpc(n.id);
+      put(npc.root, n.x, n.z, n.face);
+      this.people.push(npc);
       label(n.name, n.role, n.x, 2.75, n.z);
       this.circles.push([n.x, n.z, 0.5]);
       this.spots.push(n);
     }
+  }
+
+  // Lũy tre hai mép xa (chừa cổng và nhà tranh), rào thấp hai mép gần camera, cỏ hoa trong làng, lúa ngoài rào
+  plant(w, h) {
+    const bamboo = [];
+    const beyond = [];
+    for (let x = 1; x < w + 1; x += 2) if (Math.abs(x - 10.6) > 2.6) bamboo.push([x, -1 - rnd(x) * 0.7, 0.85 + rnd(x + 9) * 0.25, x]);
+    for (let z = 1; z < h + 1; z += 2) if (Math.abs(z - data.gate.z) > 3.9 && Math.abs(z - 19.6) > 2.6) bamboo.push([-1 - rnd(z) * 0.7, z, 0.85 + rnd(z + 5) * 0.25, z]);
+    for (let i = 0; i < 8; i++) beyond.push(i % 2 ? [-5 - rnd(i) * 3, i * 4.4, 1.8 + rnd(i), i] : [i * 5, -5 - rnd(i) * 3, 1.8 + rnd(i), i]);
+    const lawn = [];
+    const flowers = [];
+    for (let i = 0; i < 900; i++) {
+      const x = 0.6 + rnd(i) * (w - 1.2);
+      const z = 0.6 + rnd(i + 1000) * (h - 1.2);
+      const s = 0.7 + rnd(i + 2000) * 0.6;
+      if (bare(x, z)) continue;
+      if (i % 14) lawn.push([x, z, s, i]);
+      else flowers.push([x, z, s * 0.6, i]);
+    }
+    const rice = [];
+    for (let i = 0; i < 46; i++) {
+      for (let j = 0; j < 9; j++) {
+        rice.push([i * 0.95 - 1, h + 0.9 + j * 0.8, 0.85 + rnd(i * 9 + j) * 0.3, i + j]);
+        if (i < 36) rice.push([w + 0.9 + j * 0.8, i * 0.95 - 1, 0.85 + rnd(i * 7 + j) * 0.3, i + j]);
+      }
+    }
+    this.scene.add(
+      M.scatter(geometry('khom_tre'), bamboo),
+      M.scatter(geometry('cay_1'), beyond, false),
+      M.makeFence([0, h], [w, h]),
+      M.makeFence([w, 0], [w, h]),
+      M.scatter(M.tuft(5, 0.3, 0.16, 0x7a9a42, 0xc8da78), lawn, false),
+      M.scatter(geometry('hoa'), flowers, false),
+      M.scatter(M.tuft(9, 0.75, 0.3, 0x7fa040, 0xe6cc5c), rice, false),
+    );
   }
 
   // Cổng hoặc người làng gần nhất trong tầm, hoặc null
@@ -156,6 +302,8 @@ export class Village {
 
   update(dt) {
     this.t += dt;
+    for (const p of this.people) p.animate(this.t);
+    this.buffalo.update(dt);
     this.mist.material.opacity = 0.4 + Math.sin(this.t * 1.6) * 0.12;
     this.fire.material.emissiveIntensity = 1.5 + Math.sin(this.t * 9) * 0.25 + Math.sin(this.t * 23) * 0.15;
   }

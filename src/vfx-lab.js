@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import renderCfg from './data/render.json';
 import { createRenderer } from './render/Renderer.js';
 import { CameraRig } from './render/CameraRig.js';
-import { makeHero, makeTiger } from './render/models.js';
+import { loadModels } from './render/assets.js';
+import { makeBronzeMan, makeHero, makeTiger } from './render/models.js';
 import { VfxManager } from './vfx/VfxManager.js';
 
 // Trang thử VFX (GDD 11.5): chọn hiệu ứng, bấm để phát, đổi hành, đổi mức đồ họa, xem FPS và số hạt.
@@ -28,29 +29,15 @@ const grid = new THREE.GridHelper(40, 40, 0x8f6c42, 0x6c4c2a);
 grid.position.y = 0.005;
 scene.add(grid);
 
+await loadModels();
 const hero = makeHero();
 scene.add(hero.root);
 const target = makeTiger(1);
 target.root.position.set(0, 0, 4);
 target.root.rotation.y = Math.PI;
 scene.add(target.root);
-// Tượng Đồng Nhân mẫu (cao 3 m) để thử hiệu ứng boss
-const boss = new THREE.Group();
-const bronze = new THREE.MeshStandardMaterial({ color: 0x9a7436, roughness: 0.45, metalness: 0.55 });
-for (const [w, h, d, x, y, z] of [
-  [0.45, 1.2, 0.5, -0.32, 0.6, 0],
-  [0.45, 1.2, 0.5, 0.32, 0.6, 0],
-  [1.2, 1.3, 0.75, 0, 1.8, 0],
-  [0.32, 1.15, 0.4, -0.78, 1.8, 0.05],
-  [0.32, 1.15, 0.4, 0.78, 1.8, 0.05],
-  [0.5, 0.52, 0.5, 0, 2.74, 0.05],
-  [0.12, 0.12, 1.7, 0.78, 1.25, 0.8],
-]) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bronze);
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  boss.add(m);
-}
+// Đồng Nhân (cao 3 m) để thử hiệu ứng boss
+const boss = makeBronzeMan().root;
 boss.position.set(0, 0, 4);
 boss.rotation.y = Math.PI;
 boss.visible = false;

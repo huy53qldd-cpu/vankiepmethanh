@@ -77,6 +77,7 @@ Cách chia dưới đây do Claude đề xuất 2026-12-07, chờ HUY duyệt.
 | 2.3 | Tiền đồng: quái rơi, chết mất 10% | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
 | 2.4 | Làng Thát Đoài: cổng làng, cây đa, giếng, sân đình; đi từ làng vào map, hồi thành | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
 | 2.5 | Thợ rèn: tôi luyện, phân giải; Ông thủ từ: kho đồ; Bà hàng chợ phiên: mua bán | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
+| 2.5b | Thay hình khối tạm bằng model 3D CC0 (HUY chọn phương án B): nhân vật, hổ, tinh linh cây, Đồng Nhân, người làng, trâu, cây cỏ; dựng lại đình, cổng, lò rèn, quán chợ; thêm ao sen, nhà tranh, ruộng lúa | CLAUDE | 🔄 đã làm xong, chờ HUY xem và đo FPS trên iPhone |
 | 2.6 | Bộ đồ: thưởng 4 món cùng hành và bộ có tên | CLAUDE + HUY (chốt số) | ⛔ chờ HUY duyệt đề xuất bên dưới |
 | 2.7 | Chơi thử trên iPhone, cân lại số | HUY | ⬜ |
 

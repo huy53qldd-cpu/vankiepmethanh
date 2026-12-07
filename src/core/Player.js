@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SwingPose } from './swingPose.js';
 
 // Nhân vật người chơi: di chuyển theo joystick / bàn phím (hướng theo góc camera),
-// va chạm tường, máu, hướng nhìn. Model tạm lấy từ render/models.js.
+// va chạm tường, máu, hướng nhìn. Model lấy từ render/models.js.
 
 const tmpFwd = new THREE.Vector3();
 const tmpRight = new THREE.Vector3();
@@ -11,7 +11,7 @@ const wish = new THREE.Vector3();
 export class Player {
   constructor(model, cfg) {
     this.obj = model.root;
-    this.parts = model.parts;
+    this.animate = model.animate;
     this.flashMats = model.flashMats;
     this.cfg = cfg;
     this.radius = cfg.radius;
@@ -27,7 +27,7 @@ export class Player {
     this.walkPhase = 0;
     this.lockFacingT = 0;
     this.hurtT = 0;
-    this.swing = new SwingPose(model.parts);
+    this.swing = new SwingPose();
   }
 
   get pos() {
@@ -157,12 +157,11 @@ export class Player {
       this.obj.rotation.y += d * (1 - Math.exp(-this.cfg.turnSpeed * dt));
     }
 
-    // Nhún bước tạm (chưa có animation thật)
+    // Bước chân theo tốc độ thật, động tác chém theo SwingPose
     const t = Math.min(1, speed / this.cfg.moveSpeed);
-    this.walkPhase += dt * 12 * t;
-    if (this.parts.body) this.parts.body.rotation.x = 0.12 * t;
-
-    this.swing.update(dt, Math.abs(Math.sin(this.walkPhase)) * 0.08 * t);
+    this.walkPhase += (dt * 12.5 * speed) / this.cfg.moveSpeed;
+    this.swing.update(dt);
+    this.animate(this.swing.cur, this.swing.w, this.walkPhase, t, dt);
 
     // Đỏ lên khi bị đánh; ngã xuống khi chết
     if (this.hurtT > 0) this.hurtT -= dt;

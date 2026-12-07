@@ -25,6 +25,8 @@ export class Boss extends Monster {
     this.rain = [];
     this.minions = [];
     this.swing = 1;
+    this.armK = 0;
+    this.legK = 0;
     this.rage = game.mapDef.bossEnrage;
     this.enraged = false;
     this.rageVfx = new NearVfx(game, 'boss_cuong_no', {
@@ -53,7 +55,7 @@ export class Boss extends Monster {
       this.baseEmissive[i].lerpColors(a.emissive, b.emissive, k);
       this.flashMats[i].emissive.copy(this.baseEmissive[i]);
     }
-    this.parts.eyes.visible = b !== STONE && k >= 1;
+    this.model.eyes.visible = b !== STONE && k >= 1;
   }
 
   // Về lại thành tượng, đầy máu
@@ -246,10 +248,12 @@ export class Boss extends Monster {
     this.rain = [];
   }
 
-  // Dáng tạm: arm = giơ kiếm (0..1), leg = nhấc chân (0..1)
-  pose(arm, leg) {
-    this.parts.armR.rotation.x = -arm * 2.2;
-    this.parts.legR.position.y = leg * 0.5;
+  // arm = giơ kiếm (0..1), leg = nhấc chân (0..1). Chém, dậm xuống nhanh nhưng không giật
+  pose(arm, leg, dt = 1) {
+    const k = 1 - Math.exp(-dt * 22);
+    this.armK += (arm - this.armK) * k;
+    this.legK += (leg - this.legK) * k;
+    this.model.animate(this.armK, this.legK, this.walkT, Math.min(1, this.velocity.length()));
   }
 
   update(dt) {
@@ -321,14 +325,11 @@ export class Boss extends Monster {
         if (this.stateT >= atk.recover) this.state = 'chase';
         break;
     }
-    this.pose(arm, leg);
+    this.walkT += dt * this.velocity.length() * 2;
+    this.pose(arm, leg, dt);
     this.pos.addScaledVector(this.velocity, dt);
     this.clampToRoom(this.pos, this.radius);
     this.dir.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y));
-    const sp = this.velocity.length();
-    this.walkT += dt * sp * 2.5;
-    this.parts.legL.rotation.x = Math.sin(this.walkT) * 0.35 * Math.min(1, sp);
-    this.parts.legR.rotation.x = -this.parts.legL.rotation.x;
     return true;
   }
 
