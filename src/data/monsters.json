@@ -1,5 +1,5 @@
 {
-  "_note": "Quái bản thử (GDD 2.5). Chỉ số là SỐ TẠM tính ngược từ 'quái thường chết sau 2–4 đòn' (GDD 5.5) với nhân vật công 20; chỉnh khi chơi thử. warningTime tối thiểu 0.8s (GDD 9.3).",
+  "_note": "Quái bản thử (GDD 2.5). Chỉ số là SỐ TẠM tính ngược từ 'quái thường chết sau 2–4 đòn' (GDD 5.5) với nhân vật công 20; tinh anh chết sau 8–15 giây; chỉnh khi chơi thử. warningTime tối thiểu 0.8s (GDD 9.3).",
   "_pending": ["stats", "exp"],
   "data": [
     {
@@ -62,6 +62,54 @@
         }
       ],
       "exp": 5
+    },
+    {
+      "id": "tinh_anh_ho_thanh_tinh",
+      "name": "Hổ thành tinh",
+      "rank": "elite",
+      "region": "khoi_nguyen",
+      "element": "map",
+      "model": "tiger",
+      "color": "#c9c4b8",
+      "scale": 1.5,
+      "radius": 0.9,
+      "stats": { "hp": 65, "atk": 12, "armor": 10, "magicResist": 10, "moveSpeed": 3.6, "aggroRange": 9, "leashRange": 16 },
+      "ai": "melee_charger",
+      "attackGap": 1.2,
+      "attacks": [
+        {
+          "id": "ho_tinh_vo",
+          "name": "Vồ",
+          "aimType": "direction",
+          "shape": { "type": "line", "width": 1.8 },
+          "range": 6,
+          "triggerRange": 5,
+          "cooldown": 3,
+          "warningTime": 0.9,
+          "recover": 0.6,
+          "damageType": "physical",
+          "damageCoef": 1.2,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        },
+        {
+          "id": "ho_tinh_gam",
+          "name": "Gầm",
+          "aimType": "direction",
+          "shape": { "type": "cone", "angle": 90 },
+          "range": 5,
+          "triggerRange": 4,
+          "cooldown": 6,
+          "warningTime": 1.1,
+          "recover": 0.8,
+          "damageType": "magic",
+          "damageCoef": 1.4,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "ho_tinh_gam"
+        }
+      ],
+      "drops": { "seal": 1, "potionHp": [1, 2] },
+      "exp": 40
     }
   ]
 }

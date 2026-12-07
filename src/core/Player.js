@@ -18,6 +18,8 @@ export class Player {
     this.maxHp = cfg.maxHp;
     this.hp = cfg.maxHp;
     this.dead = false;
+    this.potions = 0;
+    this.bonusPct = 0; // % tăng công (kho báu)
     this.velocity = new THREE.Vector3();
     this.walkPhase = 0;
     this.lockFacingT = 0;
@@ -33,7 +35,7 @@ export class Player {
   }
 
   get combat() {
-    return { atk: this.cfg.atk, element: this.element, armor: this.cfg.armor, magicResist: this.cfg.magicResist };
+    return { atk: this.cfg.atk, bonusPct: this.bonusPct, element: this.element, armor: this.cfg.armor, magicResist: this.cfg.magicResist };
   }
 
   getFacing(out) {
@@ -55,6 +57,8 @@ export class Player {
 
   reset(x, z) {
     this.hp = this.maxHp;
+    // Bản thử chưa có làng để mua: mỗi lượt có ít nhất số bình khởi đầu
+    this.potions = Math.max(this.potions, this.cfg.potionHp.start);
     this.dead = false;
     this.velocity.set(0, 0, 0);
     this.obj.position.set(x, 0, z);

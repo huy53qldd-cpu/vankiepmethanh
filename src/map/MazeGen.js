@@ -109,7 +109,78 @@ export function generateMaze(seed, L) {
       if (j + 1 < nz && !isOpen(i, j, i, j + 1) && rng.chance(L.loopChance)) openBetween(i, j, i, j + 1);
     }
 
-  // 4) Khoét ô
+  // 4) Khoảng cách từ phòng xuất phát (BFS trên lưới nút) để chọn phòng boss: phòng xa nhất
+  function bfs(blockedRoom = -2) {
+    const d = new Int32Array(nx * nz).fill(-1);
+    const q = [[0, 0]];
+    d[0] = 0;
+    while (q.length) {
+      const [i, j] = q.shift();
+      for (const [di, dj] of dirs) {
+        const a = i + di;
+        const b = j + dj;
+        if (a < 0 || b < 0 || a >= nx || b >= nz) continue;
+        if (d[ni(a, b)] !== -1 || roomOf[ni(a, b)] === blockedRoom || !isOpen(i, j, a, b)) continue;
+        d[ni(a, b)] = d[ni(i, j)] + 1;
+        q.push([a, b]);
+      }
+    }
+    return d;
+  }
+  const roomDist = (r, d) => {
+    let best = 0;
+    for (let j = r.j0; j < r.j0 + r.rh; j++)
+      for (let i = r.i0; i < r.i0 + r.rw; i++) best = Math.max(best, d[ni(i, j)]);
+    return best;
+  };
+  const dist0 = bfs();
+  const startRoom = rooms[0];
+  let bossRoom = rooms[1] || rooms[0];
+  for (const r of rooms) if (r !== startRoom && roomDist(r, dist0) > roomDist(bossRoom, dist0)) bossRoom = r;
+
+  // 5) Phòng boss chỉ chừa 1 cửa (chỗ đặt kết giới), các lối khác xây kín
+  const gateNode = bossRoom === startRoom ? null : sealBossRoom();
+  function sealBossRoom() {
+    // Khu nào chỉ đi được xuyên qua phòng boss thì mở lối khác cho khu đó
+    for (let guard = 0; guard < nx * nz; guard++) {
+      const d = bfs(bossRoom.id);
+      let fixed = false;
+      for (let j = 0; j < nz && !fixed; j++)
+        for (let i = 0; i < nx && !fixed; i++) {
+          if (d[ni(i, j)] !== -1 || roomOf[ni(i, j)] === bossRoom.id) continue;
+          for (const [di, dj] of dirs) {
+            const a = i + di;
+            const b = j + dj;
+            if (a < 0 || b < 0 || a >= nx || b >= nz || d[ni(a, b)] === -1) continue;
+            openBetween(i, j, a, b);
+            fixed = true;
+            break;
+          }
+        }
+      if (!fixed) break;
+    }
+    const d = bfs(bossRoom.id);
+    const doors = [];
+    for (let j = bossRoom.j0; j < bossRoom.j0 + bossRoom.rh; j++)
+      for (let i = bossRoom.i0; i < bossRoom.i0 + bossRoom.rw; i++)
+        for (const [di, dj] of dirs) {
+          const a = i + di;
+          const b = j + dj;
+          if (a < 0 || b < 0 || a >= nx || b >= nz) continue;
+          if (roomOf[ni(a, b)] === bossRoom.id || !isOpen(i, j, a, b)) continue;
+          doors.push({ i, j, di, dj, dist: d[ni(a, b)] });
+        }
+    // Ưu tiên cửa quay về phía camera (+x, +z) để luôn nhìn rõ kết giới, rồi tới cửa gần hơn
+    const front = (k) => (k.di + k.dj > 0 ? 0 : 1);
+    doors.sort((p, q) => front(p) - front(q) || p.dist - q.dist);
+    for (const k of doors.slice(1)) {
+      if (k.di) openR[ni(Math.min(k.i, k.i + k.di), k.j)] = 0;
+      else openD[ni(k.i, Math.min(k.j, k.j + k.dj))] = 0;
+    }
+    return doors[0];
+  }
+
+  // 6) Khoét ô
   for (let j = 0; j < nz; j++)
     for (let i = 0; i < nx; i++) {
       const x = nodeX(i);
@@ -124,22 +195,7 @@ export function generateMaze(seed, L) {
       }
     }
 
-  // 5) Khoảng cách từ phòng xuất phát (BFS trên lưới nút) để chọn phòng boss
-  const dist = new Int32Array(nx * nz).fill(-1);
-  const q = [[0, 0]];
-  dist[0] = 0;
-  while (q.length) {
-    const [i, j] = q.shift();
-    for (const [di, dj] of dirs) {
-      const a = i + di;
-      const b = j + dj;
-      if (a < 0 || b < 0 || a >= nx || b >= nz) continue;
-      if (dist[ni(a, b)] !== -1 || !isOpen(i, j, a, b)) continue;
-      dist[ni(a, b)] = dist[ni(i, j)] + 1;
-      q.push([a, b]);
-    }
-  }
-
+  const dist = bfs();
   const ts = L.tileSize;
   for (const r of rooms) {
     const x0 = nodeX(r.i0);
@@ -148,14 +204,25 @@ export function generateMaze(seed, L) {
     const z1 = nodeZ(r.j0 + r.rh - 1) + c - 1;
     r.tileRect = [x0, z0, x1, z1];
     r.center = [((x0 + x1 + 1) / 2) * ts, ((z0 + z1 + 1) / 2) * ts];
-    let best = 0;
-    for (let j = r.j0; j < r.j0 + r.rh; j++)
-      for (let i = r.i0; i < r.i0 + r.rw; i++) best = Math.max(best, dist[ni(i, j)]);
-    r.dist = best;
+    r.dist = roomDist(r, dist);
   }
-  const startRoom = rooms[0];
-  let bossRoom = rooms[1] || rooms[0];
-  for (const r of rooms) if (r !== startRoom && r.dist > bossRoom.dist) bossRoom = r;
+  // Cửa phòng boss: các ô nằm giữa phòng và hành lang, tâm cửa, hướng ra ngoài
+  let bossGate = null;
+  if (gateNode) {
+    const { i, j, di, dj } = gateNode;
+    const x0 = di > 0 ? nodeX(i) + c : di < 0 ? nodeX(i) - w : nodeX(i);
+    const z0 = dj > 0 ? nodeZ(j) + c : dj < 0 ? nodeZ(j) - w : nodeZ(j);
+    const gw = di ? w : c;
+    const gh = dj ? w : c;
+    const gateTiles = [];
+    for (let z = z0; z < z0 + gh; z++) for (let x = x0; x < x0 + gw; x++) gateTiles.push(idx(x, z));
+    bossGate = {
+      tiles: gateTiles,
+      center: [(x0 + gw / 2) * ts, (z0 + gh / 2) * ts],
+      dir: [di, dj],
+      halfWidth: (c * ts) / 2,
+    };
+  }
   startRoom.kind = 'start';
   bossRoom.kind = 'boss';
   for (const r of rooms) if (!r.kind) r.kind = 'normal';
@@ -181,6 +248,7 @@ export function generateMaze(seed, L) {
     rooms,
     startRoom,
     bossRoom,
+    bossGate,
     corridorNodes,
     nodeDist: dist,
     rng, // tiếp tục dùng cho rải quái, bẫy... để vẫn theo seed

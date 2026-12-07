@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import mapsData from '../data/maps.json';
 import monstersData from '../data/monsters.json';
+import bossesData from '../data/bosses.json';
 import mainWeapons from '../data/skills/main_weapons.json';
 import elements from '../data/elements.json';
 import playerCfg from '../data/player.json';
@@ -13,14 +14,25 @@ import { Monster } from '../ai/Monster.js';
 import { BasicAttack } from '../skills/BasicAttack.js';
 import { VfxManager } from '../vfx/VfxManager.js';
 import { computeDamage } from '../combat/damage.js';
+import { SealQuest } from './SealQuest.js';
+import { BossRoom } from './BossRoom.js';
+import { Secrets } from './Secrets.js';
+import { Boss } from '../ai/Boss.js';
+import { Traps } from '../map/Traps.js';
+import { makeRng } from './rng.js';
+import { packBits, unpackBits } from '../save/Save.js';
 
 // Ghép mọi phần của một map: mê cung, mây mù, nhân vật, quái, đánh thường, VFX.
 
 const MONSTERS = Object.fromEntries((monstersData.data || monstersData).map((m) => [m.id, m]));
+const BOSSES = Object.fromEntries(bossesData.data.map((b) => [b.id, b]));
 const SKILLS = Object.fromEntries((mainWeapons.data || mainWeapons).map((s) => [s.id, s]));
 
 export class Game {
-  constructor({ scene, ui, feel, mapId = 'map_01' }) {
+  // saved: tiến độ map đã lưu (hoặc null); onSave(mapId, tiến độ); onFinish(giây): bước qua cổng
+  constructor({ scene, ui, feel, mapId = 'map_01', saved = null, onSave = null, onFinish = null }) {
+    this.onSave = onSave;
+    this.onFinish = onFinish;
     this.scene = scene;
     this.ui = ui;
     this.feel = feel;
@@ -57,8 +69,140 @@ export class Game {
     this.monsters = [];
     this.time = 0;
     this.deadT = 0;
+    this.elitePlan = this.planElites();
     this.spawnPlan = this.planSpawns();
+    this.quest = new SealQuest(this);
+    this.bossRoom = new BossRoom(this);
+    this.placeSecrets();
+    this.applyProgress(saved || {});
     this.startRun();
+  }
+
+  // Bẫy, trống đồng, kho báu: vị trí cố định theo seed. Trống và kho báu nằm ở đường cụt.
+  placeSecrets() {
+    const rng = makeRng(this.mapDef.seed + 77);
+    const { map, maze } = this;
+    const reach = (this.mapDef.layout.corridorTiles / 2 + 0.5) * map.ts;
+    const nodes = maze.corridorNodes.map((n) => {
+      const [x, z] = n.center;
+      const ox = !map.isWallAt(x + reach, z) + !map.isWallAt(x - reach, z);
+      const oz = !map.isWallAt(x, z + reach) + !map.isWallAt(x, z - reach);
+      return { x, z, dist: n.dist, ox, oz };
+    });
+    const far = (list, min) => (n) => list.every((o) => Math.hypot(o.x - n.x, o.z - n.z) >= min);
+    const taken = [];
+    const take = (list) => {
+      const n = list.find(far(taken, 16)) || list[0] || nodes[nodes.length - 1];
+      taken.push(n);
+      return n;
+    };
+    const ends = rng.shuffle(nodes.filter((n) => n.ox + n.oz === 1 && n.dist >= 4));
+    const halls = rng.shuffle(nodes.filter((n) => n.dist >= 3 && ((n.ox === 2 && n.oz === 0) || (n.ox === 0 && n.oz === 2))));
+    const drum = take(ends.length ? ends : halls);
+    const jar = take(ends.filter((n) => n !== drum));
+    // Trống ở gần chỗ xuất phát hơn, giải xong thì kho báu nằm trên đường đi tiếp
+    const [first, second] = drum.dist <= jar.dist ? [drum, jar] : [jar, drum];
+    this.secrets = new Secrets(this, this.mapDef.treasure, first, second);
+    const t = this.mapDef.traps;
+    const count = rng.int(t.count[0], t.count[1]);
+    const spots = [];
+    for (const n of halls) {
+      if (spots.length >= count) break;
+      if (!far(taken, 6)(n) || !far(spots, 12)(n)) continue;
+      spots.push({ x: n.x, z: n.z, axis: n.ox === 2 ? 'z' : 'x' }); // xếp ngang lối đi
+    }
+    this.traps = new Traps(this, t, spots);
+  }
+
+  // Tiến độ được GIỮ khi chết và khi đóng game (GDD 2.3)
+  progress() {
+    return {
+      ...this.quest.state(),
+      bossDown: this.bossRoom.down,
+      solved: this.secrets.solved,
+      opened: this.secrets.opened,
+      potions: this.player.potions,
+      explored: packBits(this.fog.explored),
+    };
+  }
+
+  applyProgress(s) {
+    this.quest.apply(s);
+    this.bossRoom.down = !!s.bossDown;
+    this.secrets.apply(s);
+    this.player.potions = s.potions || 0;
+    if (s.explored) {
+      unpackBits(s.explored, this.fog.explored);
+      this.fog.refresh();
+    } else this.fog.reset();
+  }
+
+  save() {
+    if (this.onSave && this.secrets && !this.finished) this.onSave(this.mapDef.id, this.progress());
+  }
+
+  // Chơi lại map từ con số 0 (nút trong menu, hoặc sau khi qua map)
+  resetProgress() {
+    this.finished = false;
+    this.applyProgress({});
+    this.startRun();
+    this.save();
+  }
+
+  // Đo FPS (GDD 13: đánh nhau với 15 quái): luôn giữ đủ count con quanh nhân vật, không mất máu
+  startBenchmark(count) {
+    this.startRun();
+    this.benchmarking = count;
+    this.ui.autoAttack = true;
+  }
+
+  stopBenchmark() {
+    this.benchmarking = 0;
+    this.ui.autoAttack = false;
+    this.startRun();
+  }
+
+  keepBenchmark() {
+    const p = this.player.pos;
+    let n = 0;
+    for (const m of this.monsters) if (!m.dead && m.aggro) n++;
+    for (; n < this.benchmarking; n++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = 3 + Math.random() * 2.5;
+      this.spawnMonster(this.rng.pick(this.mapDef.monsters.pool), p.x + Math.cos(a) * d, p.z + Math.sin(a) * d).aggro = true;
+    }
+  }
+
+  finishMap() {
+    this.finished = true;
+    if (this.onFinish) this.onFinish(this.time);
+  }
+
+  spawnMonster(id, x, z, opts) {
+    const def = MONSTERS[id];
+    const element = def.element === 'map' ? this.mapElement : def.element;
+    const m = new Monster(def, element, new THREE.Vector3(x, 0, z), this, opts);
+    this.map.resolveCircle(m.pos, m.radius);
+    m.home.copy(m.pos);
+    this.monsters.push(m);
+    return m;
+  }
+
+  spawnBoss() {
+    const r = this.bossRoom;
+    const def = BOSSES[this.mapDef.boss];
+    const element = def.element === 'map' ? this.mapElement : def.element;
+    r.boss = new Boss(def, element, r.center.clone(), this, r.rect, r.faceDir);
+    this.monsters.push(r.boss);
+  }
+
+  // Tinh anh: mỗi con giữ một phòng thường (không có nhóm quái trong phòng đó). Vị trí cố định theo seed.
+  planElites() {
+    const e = this.mapDef.elites;
+    const rooms = this.rng.shuffle(this.maze.rooms.filter((r) => r.kind === 'normal'));
+    const spots = rooms.map((r) => ({ room: r, c: r.center }));
+    for (const n of this.maze.corridorNodes) if (spots.length < e.count && n.dist >= 8) spots.push({ c: n.center });
+    return spots.slice(0, e.count).map((s) => ({ id: this.rng.pick(e.pool), x: s.c[0], z: s.c[1], room: s.room }));
   }
 
   // Rải quái theo seed: mỗi nhóm 3–5 con, ở phòng thường và hành lang xa phòng xuất phát.
@@ -67,7 +211,8 @@ export class Game {
     const rng = this.rng;
     const total = rng.int(md.count[0], md.count[1]);
     const spots = [];
-    for (const r of this.maze.rooms) if (r.kind === 'normal') spots.push({ c: r.center, spread: 3.5, room: true });
+    const eliteRooms = this.elitePlan.map((e) => e.room);
+    for (const r of this.maze.rooms) if (r.kind === 'normal' && !eliteRooms.includes(r)) spots.push({ c: r.center, spread: 3.5, room: true });
     const corridors = this.maze.corridorNodes.filter((n) => n.dist >= 3);
     rng.shuffle(corridors);
     for (const n of corridors) spots.push({ c: n.center, spread: 1.5, room: false });
@@ -95,37 +240,59 @@ export class Game {
     this.monsters = [];
     this.vfx.clear();
     this.ui.clearBars();
-    const el = this.mapElement;
-    for (const s of this.spawnPlan) {
-      const def = MONSTERS[s.id];
-      const element = def.element === 'map' ? el : def.element;
-      const m = new Monster(def, element, new THREE.Vector3(s.x, 0, s.z), this);
-      this.map.resolveCircle(m.pos, m.radius);
-      m.home.copy(m.pos);
-      this.monsters.push(m);
-    }
+    for (const s of this.spawnPlan) this.spawnMonster(s.id, s.x, s.z);
+    const affixes = this.quest.rollAffixes(this.elitePlan.length);
+    this.elitePlan.forEach((s, index) => {
+      if (!this.quest.downed.has(index)) this.spawnMonster(s.id, s.x, s.z, { affix: affixes[index], group: { index, alive: 0 } });
+    });
+    this.bossRoom.restart();
+    if (!this.bossRoom.down) this.spawnBoss();
+    this.traps.reset();
+    this.potionCd = 0;
     const [sx, sz] = this.maze.startRoom.center;
     this.player.reset(sx, sz);
     this.time = 0;
     this.deadT = 0;
     this.ui.showDeath(false);
     this.fog.reveal(sx, sz);
+    this.save();
   }
 
   damagePlayer(monster, atk) {
     const { amount } = computeDamage(
-      { atk: monster.stats.atk, element: monster.element },
+      { atk: monster.stats.atk * monster.damageMul, element: monster.element },
       atk.damageCoef,
       atk.damageType,
       this.player.combat,
     );
-    this.player.takeDamage(amount);
-    this.ui.damageNumber(this.player.pos, amount, 'hurt');
-    this.vfx.shake(this.feel.hurtShake);
+    this.hurtPlayer(amount, this.feel.hurtShake);
   }
 
-  get bossRoomCenter() {
-    return this.maze.bossRoom.center;
+  hurtPlayer(amount, shake) {
+    if (this.player.dead || this.benchmarking) return;
+    this.player.takeDamage(amount);
+    this.ui.damageNumber(this.player.pos, amount, 'hurt');
+    this.vfx.emitSound(this.player.dead ? 'nguoi_choi_chet' : 'trung_don', 'burst', this.player.pos);
+    if (shake) this.vfx.shake(shake);
+  }
+
+  // Bình HP (GDD 2.6): hồi tức thì % máu tối đa, có hồi chiêu. Trả về true nếu uống được.
+  drinkPotion() {
+    const p = this.player;
+    const c = playerCfg.potionHp;
+    if (p.dead || p.potions <= 0 || this.potionCd > 0 || p.hp >= p.maxHp) return false;
+    p.potions--;
+    this.potionCd = c.cooldown;
+    const heal = Math.min(p.maxHp - p.hp, p.maxHp * c.heal);
+    p.hp += heal;
+    this.ui.damageNumber(p.pos, heal, 'heal');
+    this.vfx.play('binh_hp', { element: p.element, origin: p.pos, radius: 0.5, range: 1.7 });
+    return true;
+  }
+
+  // La bàn chỉ tới cửa kết giới; cửa mở rồi thì chỉ vào giữa phòng boss
+  get bossTarget() {
+    return this.quest.gateOpen ? this.maze.bossRoom.center : this.maze.bossGate.center;
   }
 
   update(dt, input, camera) {
@@ -148,6 +315,12 @@ export class Game {
       }
     }
     this.separateMonsters();
+    this.quest.update(simDt);
+    this.bossRoom.update(simDt);
+    this.secrets.update(simDt);
+    this.traps.update(simDt);
+    if (this.benchmarking) this.keepBenchmark();
+    if (this.potionCd > 0) this.potionCd -= simDt;
 
     const target = this.player.dead ? null : this.attack.findTarget(playerCfg.targetRingRange);
     this.targetRing.visible = !!target;
@@ -178,11 +351,13 @@ export class Game {
         const d2 = dx * dx + dz * dz;
         if (d2 >= min * min || d2 < 1e-6) continue;
         const d = Math.sqrt(d2);
-        const push = (min - d) / d / 2;
-        a.pos.x -= dx * push;
-        a.pos.z -= dz * push;
-        b.pos.x += dx * push;
-        b.pos.z += dz * push;
+        // Boss nặng: không bị quái con đẩy
+        const push = (min - d) / d;
+        const ka = a.boss ? 0 : b.boss ? 1 : 0.5;
+        a.pos.x -= dx * push * ka;
+        a.pos.z -= dz * push * ka;
+        b.pos.x += dx * push * (1 - ka);
+        b.pos.z += dz * push * (1 - ka);
       }
       if (!p.dead && a.state !== 'lunge') {
         const dx = a.pos.x - p.pos.x;
@@ -191,8 +366,11 @@ export class Game {
         const d2 = dx * dx + dz * dz;
         if (d2 < min * min && d2 > 1e-6) {
           const d = Math.sqrt(d2);
-          a.pos.x += (dx / d) * (min - d);
-          a.pos.z += (dz / d) * (min - d);
+          const who = a.boss ? p.pos : a.pos; // boss thì người chơi bị đẩy ra
+          const k = a.boss ? -1 : 1;
+          who.x += (dx / d) * (min - d) * k;
+          who.z += (dz / d) * (min - d) * k;
+          if (a.boss) this.map.resolveCircle(p.pos, p.radius);
         }
       }
     }

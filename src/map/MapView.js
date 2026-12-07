@@ -43,6 +43,7 @@ export class MapView {
     this.H = maze.H;
     this.ts = maze.tileSize;
     this.wallHeight = layout.wallHeight;
+    this.closedTiles = new Set(); // ô đang bị kết giới chắn (coi như tường)
     this.group = new THREE.Group();
     scene.add(this.group);
 
@@ -156,7 +157,15 @@ export class MapView {
 
   isWallTile(tx, tz) {
     if (tx < 0 || tz < 0 || tx >= this.W || tz >= this.H) return true;
-    return this.maze.tiles[tz * this.W + tx] === WALL;
+    const i = tz * this.W + tx;
+    return this.maze.tiles[i] === WALL || this.closedTiles.has(i);
+  }
+
+  setClosed(tiles, closed) {
+    for (const i of tiles) {
+      if (closed) this.closedTiles.add(i);
+      else this.closedTiles.delete(i);
+    }
   }
 
   isWallAt(x, z) {

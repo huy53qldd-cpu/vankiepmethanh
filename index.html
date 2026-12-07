@@ -22,10 +22,13 @@
     <div id="hud">
       <div id="top-left">
         <div id="hp"><div class="fill"></div><div class="text">100 / 100</div></div>
+        <div id="seals"></div>
         <div id="fps" data-ui title="Chạm để ẩn / hiện">-- FPS</div>
       </div>
       <div id="enrage-clock">Cuồng nộ 15:00</div>
+      <div id="boss-bar" hidden><div class="name"></div><div class="track"><div class="fill"></div></div></div>
       <div id="top-right">
+        <div id="btn-menu" data-ui title="Tạm dừng / menu"><i></i><i></i></div>
         <div id="compass" title="La bàn thầy địa lý: chỉ hướng phòng boss">
           <div class="needle"></div>
           <div class="cap">Boss</div>
@@ -33,10 +36,16 @@
         </div>
         <canvas id="minimap"></canvas>
       </div>
-      <div id="build-tag">bản thử 1.6</div>
+      <div id="toast"></div>
+      <div id="build-tag">bản thử 1.13</div>
     </div>
 
     <div id="controls">
+      <div id="btn-potion" data-ui title="Bình HP (phím Q)">
+        <div class="cd"></div>
+        <span>Bình</span><b>0</b>
+      </div>
+      <div id="btn-act" data-ui hidden title="Phím E">Xoay trống</div>
       <div id="btn-attack" data-ui><span>Đánh</span></div>
     </div>
 
@@ -44,6 +53,30 @@
       <div class="death-box">
         <p class="death-title">Ngã xuống</p>
         <p class="death-sub">Chạm để chơi lại map</p>
+      </div>
+    </div>
+
+    <div id="puzzle" class="overlay" hidden>
+      <canvas></canvas>
+      <div class="puzzle-side">
+        <p class="panel-title">Trống đồng</p>
+        <p>Chạm từng vòng để xoay,<br />ghép lại cho khớp hình chim Lạc.</p>
+        <button>Để sau</button>
+      </div>
+    </div>
+
+    <div id="menu" class="overlay" hidden>
+      <div class="panel">
+        <p class="panel-title">Tạm dừng</p>
+        <div class="menu-list"></div>
+      </div>
+    </div>
+
+    <div id="finish" class="overlay" hidden>
+      <div class="panel">
+        <p class="panel-title"></p>
+        <p class="panel-sub"></p>
+        <button>Tiếp tục</button>
       </div>
     </div>
 

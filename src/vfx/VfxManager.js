@@ -37,6 +37,7 @@ export class VfxManager {
     this.particleBudgetUsed = 0;
     this.shakeAmount = 0;
     this.hitStopLeft = 0;
+    this.onSound = null; // (vfxId, nhịp, vị trí) → phát tiếng (src/audio/Sound.js)
     this.stats = { active: 0, particles: 0, real: Object.keys(REAL).length };
   }
 
@@ -60,7 +61,8 @@ export class VfxManager {
     const def = REAL[vfxId];
     const budget = def?.budget?.[this.quality] ?? 0;
     const capLeft = PARTICLE_CAP[this.quality] - this.particleBudgetUsed;
-    if (def && budget > capLeft) return null; // hết ngân sách hạt: bỏ qua hiệu ứng này
+    // Hết ngân sách hạt thì bỏ qua hiệu ứng này; vòng cảnh báo luôn phải hiện để người chơi né được
+    if (def && budget > capLeft && !vfxId.startsWith('canh_bao')) return null;
 
     // live: hiệu ứng BÁM đọc direction, targetPoint đang thay đổi (hào quang tinh anh), nên không clone
     const vec = (v) => (opts.live ? v : v.clone());
@@ -90,6 +92,7 @@ export class VfxManager {
       released: false,
       budget,
       real: !!def,
+      at: opts.targetPoint && !opts.live ? ctx.targetPoint : ctx.origin,
     };
     this.particleBudgetUsed += budget;
     this.callPhase(h, 'charge');
@@ -101,6 +104,11 @@ export class VfxManager {
     h.phase = phase;
     const r = h.inst.onPhase ? h.inst.onPhase(phase) : null;
     if (r && r.shake) this.shake(r.shake);
+    this.emitSound(h.id, phase, h.at);
+  }
+
+  emitSound(id, phase, at) {
+    if (this.onSound) this.onSound(id, phase, at);
   }
 
   // Hiệu ứng DUY TRÌ: kết thúc nhịp burst, chuyển sang fade
@@ -112,6 +120,15 @@ export class VfxManager {
       h.t = h.timing.charge + h.timing.burst;
       this.callPhase(h, 'fade');
     }
+  }
+
+  // Tắt ngay, không chạy nhịp fade (ví dụ hiệu ứng duy trì ở quá xa nhân vật)
+  stop(h) {
+    const i = this.active.indexOf(h);
+    if (i < 0) return;
+    h.inst.dispose();
+    this.particleBudgetUsed -= h.budget;
+    this.active.splice(i, 1);
   }
 
   // Làm mới hiệu ứng duy trì (ví dụ dính lại phá giáp)

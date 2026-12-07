@@ -1,0 +1,38 @@
+{
+  "_note": "5 thuộc tính tinh anh (GDD 2.2). HUY chọn 'bộ vừa phải' 2026-12-07. Mỗi lượt chơi chọn ngẫu nhiên, các tinh anh trong map không trùng nhau. Cuồng bạo không rút ngắn thời gian cảnh báo (tối thiểu 0.8s, GDD 9.3).",
+  "data": [
+    {
+      "id": "cuong_bao",
+      "name": "Cuồng bạo",
+      "vfxId": "tinh_anh_cuong_bao",
+      "damageMul": 1.3,
+      "moveSpeedMul": 1.3,
+      "attackSpeedMul": 1.3
+    },
+    {
+      "id": "phan_don",
+      "name": "Phản đòn",
+      "vfxId": "tinh_anh_phan_don",
+      "reflect": 0.1
+    },
+    {
+      "id": "hut_mau",
+      "name": "Hút máu",
+      "vfxId": "tinh_anh_hut_mau",
+      "healOnHit": 0.08
+    },
+    {
+      "id": "tach_doi",
+      "name": "Tách đôi",
+      "vfxId": "tinh_anh_tach_doi",
+      "splitAt": 0.5
+    },
+    {
+      "id": "khien_ngu_hanh",
+      "name": "Khiên ngũ hành",
+      "vfxId": "tinh_anh_khien_ngu_hanh",
+      "shield": 0.25,
+      "shieldRegen": 10
+    }
+  ]
+}

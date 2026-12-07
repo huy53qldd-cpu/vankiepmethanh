@@ -117,6 +117,13 @@ export class Fog {
     return changed;
   }
 
+  // Mức đã khám phá vừa được nạp lại từ bản lưu
+  refresh() {
+    this.lastTile = '';
+    this.texture.needsUpdate = true;
+    this.version++;
+  }
+
   isExploredAt(x, z) {
     if (!this.enabled) return true;
     const [tx, tz] = this.map.tileAt(x, z);
@@ -126,9 +133,7 @@ export class Fog {
 
   reset() {
     this.explored.fill(0);
-    this.lastTile = '';
-    this.texture.needsUpdate = true;
-    this.version++;
+    this.refresh();
   }
 
   update(dt) {

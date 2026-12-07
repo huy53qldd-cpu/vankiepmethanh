@@ -1,6 +1,6 @@
 {
   "_note": "Tham số map (GDD 2). Map sinh theo seed. layout: lưới nút mê cung, mỗi nút là một khoảng hành lang rộng corridorTiles ô, ngăn nhau bởi tường dày wallTiles ô; mỗi ô rộng tileSize mét. Kích thước map 1 (12x12 nút, khoảng 98 m) và 30–40 quái: HUY duyệt 2026-12-07.",
-  "_pending": [],
+  "_pending": ["traps.damage", "treasure"],
   "data": [
     {
       "id": "map_01",
@@ -29,9 +29,23 @@
         "count": [30, 40],
         "packSize": [3, 5]
       },
-      "elites": { "count": 3, "pool": ["tinh_anh_ho_thanh_tinh"], "sealsToOpenBoss": 3 },
+      "elites": { "count": 3, "pool": ["tinh_anh_ho_thanh_tinh"], "sealsToOpenBoss": 3, "gateOpenRange": 6 },
       "boss": "boss_dong_nhan",
-      "traps": { "types": ["cot_loi_dien"], "count": [3, 5] },
+      "traps": {
+        "types": ["cot_loi_dien"],
+        "count": [3, 5],
+        "vfxId": "bay_cot_kim",
+        "columns": 3,
+        "spacing": 2.1,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 12,
+        "activeRange": 12
+      },
+      "treasure": { "potions": 2, "atkBonus": 0.15 },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_02"
     }

@@ -3,7 +3,7 @@
 File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude đọc file này cùng với `GDD.md` và `PLAN.md` trước khi làm việc.
 
 ## 1. Đang ở đâu
-- Giai đoạn 1 (bản thử): việc 1.2–1.7 đã xong.
+- Giai đoạn 1 (bản thử): việc 1.1–1.7 đã xong.
 - **Việc 1.7 – VFX thật do Gemini viết: XONG.** HUY đã duyệt cả 10 phiên (bảng phiên ở `docs/DonHangVFX_GD1.md` mục 5).
   - Phiên 1: `tt_dk_attack` (vệt chém đoản kiếm), `tia_trung_don` (tia tóe khi trúng), cùng các khối `vet_chem`, `toe_hat`, `camera_facing`. Làm bằng Gemini 4 Neon.
   - Phiên 2: `canh_bao_tron`, `canh_bao_duong`, `canh_bao_non`, cùng khối `vong_canh_bao`. Làm bằng 4 Hydrogen vì hôm đó Neon từ chối mọi yêu cầu.
@@ -11,7 +11,14 @@ File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude
   - Phiên 4: `ho_xam_vo`, `tinh_linh_cay_goi_re`, `ho_tinh_gam`, cùng khối `song_chan`. Làm bằng 4 Neon.
   - Quyết định ghi trong GDD mục 14 (2026-12-07).
 - **Phiên 5–10** làm bằng 4 Neon, duyệt ngày 2026-12-07. Cả 29 vfxId đều có bản thật. Kết quả từng phiên ở `docs/gemini/p5_traloi_1.md` … `p10_traloi_1.md`.
-- **Việc tiếp theo:** 1.8 – tinh anh có thuộc tính ngẫu nhiên, rơi ấn triện, mở phòng boss (ghép các hiệu ứng `tinh_anh_*`, `an_trien_roi`, `ket_gioi_phong_boss`).
+- **Việc 1.8–1.13: code xong, đã push để HUY thử trên iPhone, chờ kết quả.** Các chỗ Claude tạm chọn ghi trong `PLAN.md`, dưới bảng giai đoạn 1.
+  - 1.8: `src/core/SealQuest.js` (ấn triện, đồ rơi, kết giới), `src/ai/Monster.js` (tinh anh), `src/data/elite_affixes.json`, `src/vfx/NearVfx.js`.
+  - 1.9: `src/ai/Boss.js`, `src/core/BossRoom.js` (cổng qua map), số liệu `src/data/bosses.json`.
+  - 1.10: `src/map/Traps.js`, `src/core/Secrets.js` (trống đồng, kho báu), `src/ui/DrumPuzzle.js`, số liệu trong `maps.json`.
+  - 1.11: `src/audio/Sound.js` và `src/data/sounds.json`. VfxManager báo (vfxId, nhịp) thì phát tiếng tương ứng.
+  - 1.12: `src/save/Save.js` (localStorage, có `saveVersion`); `progress()` / `applyProgress()` trong `Game.js`.
+  - 1.13: `src/render/Quality.js`, `src/render/Bloom.js` (cộng sáng lên trên ảnh gốc, không đổi màu hiệu ứng đã duyệt), `src/ui/Menu.js`, số liệu `src/data/quality.json`.
+- Việc tiếp theo: 1.14, HUY chơi thử trên iPhone.
 - Lỗi đang mở: Safari phóng to khi bấm Đánh nhanh, đã sửa, chờ HUY thử lại trên iPhone (`PLAN.md` mục cuối).
 
 ## 2. Cách làm VFX với Gemini (tóm tắt, chi tiết ở skill `.claude/skills/vfx-gemini/SKILL.md`)
@@ -45,5 +52,5 @@ File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude
   - Trang thử hiệu ứng: https://huy53qldd-cpu.github.io/vankiepmethanh/vfx-lab.html
 
 ## 5. Việc còn nhắc HUY
-- Chưa đo FPS trên iPhone thật. Shader vết nứt của `hieu_ung_kim` khá nặng, cần đo.
+- Chưa đo FPS trên iPhone thật (menu → Đo FPS, thử mức Trung rồi mức Thấp). Shader vết nứt của `hieu_ung_kim` khá nặng, cần đo.
 - Lỗi nhỏ ghi trong `docs/gemini/p3_traloi_1.md`: vòng dưới đất lúc quái chết sáng lệch hướng; khối sáng lúc quái chết có dạng trụ. Chưa sửa, để góp ý sau.

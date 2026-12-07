@@ -1,0 +1,10 @@
+{
+  "_note": "3 mức đồ họa (GDD 12.3). renderScale nhân với mật độ điểm ảnh (tối đa maxPixelRatio). shadow: cỡ bản đồ bóng, 0 = tắt. bloom.scale: độ phân giải lớp sáng so với màn hình. auto: tự chọn, máy cảm ứng bắt đầu ở Trung, máy tính ở Cao; đo mỗi window giây, dưới ngưỡng strikes lần liên tiếp thì hạ 1 mức.",
+  "levels": {
+    "low": { "name": "Thấp", "maxPixelRatio": 2, "renderScale": 0.75, "shadow": 512, "bloom": null },
+    "mid": { "name": "Trung", "maxPixelRatio": 2, "renderScale": 1, "shadow": 1024, "bloom": { "scale": 0.5, "strength": 0.35, "threshold": 0.82 } },
+    "high": { "name": "Cao", "maxPixelRatio": 2.5, "renderScale": 1, "shadow": 2048, "bloom": { "scale": 1, "strength": 0.45, "threshold": 0.8 } }
+  },
+  "auto": { "window": 4, "strikes": 2, "minFps": 45 },
+  "benchmark": { "monsters": 15, "warmup": 2, "seconds": 15 }
+}

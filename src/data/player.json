@@ -1,6 +1,6 @@
 {
   "_note": "Thông số nhân vật bản thử (việc 1.2, 1.4). Đơn vị: mét, giây. SỐ TẠM, chưa có bảng chỉ số theo cảnh giới; chỉnh khi chơi thử.",
-  "_pending": ["maxHp", "atk", "armor", "magicResist"],
+  "_pending": ["maxHp", "atk", "armor", "magicResist", "potionHp.start"],
   "moveSpeed": 5,
   "turnSpeed": 14,
   "accel": 30,
@@ -11,5 +11,7 @@
   "atk": 20,
   "armor": 10,
   "magicResist": 0,
-  "targetRingRange": 10
+  "targetRingRange": 10,
+  "pickupRadius": 1.3,
+  "potionHp": { "heal": 0.25, "cooldown": 20, "max": 5, "start": 3 }
 }

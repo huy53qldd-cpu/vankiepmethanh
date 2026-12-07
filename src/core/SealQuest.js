@@ -1,0 +1,196 @@
+import * as THREE from 'three';
+import affixData from '../data/elite_affixes.json';
+import playerCfg from '../data/player.json';
+import { NearVfx } from '../vfx/NearVfx.js';
+import { makePotion } from '../render/models.js';
+
+// Vòng lặp map (GDD 1, 2.2, 2.3): hạ tinh anh → nhặt ấn triện → mở kết giới phòng boss.
+// Chết chơi lại vẫn GIỮ: ấn đã lấy, tinh anh đã hạ, đồ còn nằm trên đất, kết giới đã mở.
+
+const SLOT_STEP = 0.45; // giây giữa 2 ô ấn sáng lên
+const OPEN_DELAY = 0.7; // ô cuối sáng xong thì kết giới vỡ
+const PASS_DELAY = 0.5; // kết giới tan bớt mới đi qua được
+
+export class SealQuest {
+  constructor(game) {
+    this.game = game;
+    this.need = game.mapDef.elites.sealsToOpenBoss;
+    this.openRange = game.mapDef.elites.gateOpenRange;
+    this.seals = 0;
+    this.downed = new Set();
+    this.drops = [];
+    const gate = game.maze.bossGate;
+    this.gate = gate;
+    this.gateOpen = !gate;
+    this.lit = 0;
+    this.stepT = 0;
+    this.passT = -1;
+    this.hinted = false;
+    if (gate) {
+      game.map.setClosed(gate.tiles, true);
+      this.gateVfx = new NearVfx(game, 'ket_gioi_phong_boss', {
+        element: game.mapElement,
+        origin: new THREE.Vector3(gate.center[0], 0, gate.center[1]),
+        direction: new THREE.Vector3(gate.dir[0], 0, gate.dir[1]),
+        radius: gate.halfWidth,
+        range: 2.6,
+      });
+      this.gateStarts = 0;
+    }
+  }
+
+  // Tiến độ để lưu game
+  state() {
+    return {
+      seals: this.seals,
+      downed: [...this.downed],
+      gateOpen: this.gateOpen || this.passT >= 0,
+      drops: this.drops.map((d) => [d.kind, +d.pos.x.toFixed(1), +d.pos.z.toFixed(1)]),
+    };
+  }
+
+  apply(s) {
+    for (const d of this.drops) {
+      if (d.vfx) d.vfx.stop();
+      else d.obj.removeFromParent();
+    }
+    this.drops = [];
+    this.seals = s.seals || 0;
+    this.downed = new Set(s.downed || []);
+    for (const [kind, x, z] of s.drops || []) this.addDrop(kind, x, z);
+    this.gateOpen = !this.gate || !!s.gateOpen;
+    this.passT = -1;
+    this.lit = 0;
+    this.stepT = 0;
+    if (!this.gate) return;
+    this.gateVfx.stop();
+    this.game.map.setClosed(this.gate.tiles, !this.gateOpen);
+  }
+
+  // Mỗi lượt chơi bốc lại thuộc tính, các tinh anh không trùng nhau
+  rollAffixes(count) {
+    const pool = affixData.data.slice();
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      if (!pool.length) pool.push(...affixData.data);
+      out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    return out;
+  }
+
+  onEliteDown(group, pos, def) {
+    this.downed.add(group.index);
+    const d = def.drops || {};
+    for (let i = 0; i < (d.seal || 0); i++) this.addDrop('seal', pos.x, pos.z);
+    this.dropPotions(def, pos);
+    this.game.save();
+  }
+
+  dropPotions(def, pos) {
+    const r = def.drops?.potionHp;
+    if (!r) return;
+    const n = r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1));
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this.addDrop('potion', pos.x + Math.cos(a) * 2, pos.z + Math.sin(a) * 2);
+    }
+  }
+
+  addDrop(kind, x, z) {
+    const g = this.game;
+    const pos = new THREE.Vector3(x, 0, z);
+    g.map.resolveCircle(pos, 0.5);
+    const drop = { kind, pos, t: 0 };
+    if (kind === 'seal') {
+      drop.vfx = new NearVfx(g, 'an_trien_roi', {
+        element: 'kim',
+        origin: pos,
+        targetPoint: g.player.pos,
+        radius: 1,
+        live: true,
+      });
+    } else {
+      drop.obj = makePotion();
+      drop.obj.position.copy(pos);
+      g.scene.add(drop.obj);
+    }
+    this.drops.push(drop);
+  }
+
+  update(dt) {
+    this.updateDrops(dt);
+    if (!this.gateOpen) this.updateGate(dt);
+  }
+
+  updateDrops(dt) {
+    const g = this.game;
+    const p = g.player;
+    for (let i = this.drops.length - 1; i >= 0; i--) {
+      const d = this.drops[i];
+      d.t += dt;
+      if (d.obj) {
+        d.obj.position.y = 0.15 + Math.sin(d.t * 3) * 0.08;
+        d.obj.rotation.y += dt * 1.5;
+      } else d.vfx.update(true);
+      if (p.dead || d.t < 0.6) continue;
+      if (Math.hypot(d.pos.x - p.pos.x, d.pos.z - p.pos.z) > playerCfg.pickupRadius) continue;
+      if (d.kind === 'seal') {
+        this.seals++;
+        d.vfx.release();
+        const full = this.seals >= this.need;
+        g.ui.toast(full ? `Đủ ${this.need} ấn triện! Tới phòng boss để phá kết giới` : `Nhặt được ấn triện (${this.seals}/${this.need})`);
+      } else {
+        if (p.potions >= playerCfg.potionHp.max) continue; // đầy túi thì để lại trên đất
+        p.potions++;
+        d.obj.removeFromParent();
+      }
+      this.drops.splice(i, 1);
+      g.vfx.emitSound('nhat_do', 'burst', d.pos);
+      g.save();
+    }
+  }
+
+  updateGate(dt) {
+    const g = this.game;
+    const p = g.player;
+    const [gx, gz] = this.gate.center;
+    if (this.passT >= 0) {
+      this.passT += dt;
+      if (this.passT >= PASS_DELAY) {
+        this.gateOpen = true;
+        g.map.setClosed(this.gate.tiles, false);
+        g.save();
+      }
+      return;
+    }
+    this.gateVfx.update(true);
+    // Hiệu ứng vừa tạo lại thì các ô ấn trống, phải sáng lại từ đầu
+    if (this.gateVfx.starts !== this.gateStarts) {
+      this.gateStarts = this.gateVfx.starts;
+      this.lit = 0;
+      this.stepT = 0;
+    }
+    const near = !p.dead && Math.hypot(gx - p.pos.x, gz - p.pos.z) <= this.openRange && g.map.hasLineOfSight(p.pos.x, p.pos.z, gx + this.gate.dir[0] * (g.map.ts * 0.6), gz + this.gate.dir[1] * (g.map.ts * 0.6));
+    if (!near) {
+      this.hinted = false;
+      return;
+    }
+    if (!this.hinted && this.seals < this.need) {
+      this.hinted = true;
+      g.ui.toast(`Kết giới cần ${this.need} ấn triện (đang có ${this.seals})`);
+    }
+    this.stepT += dt;
+    const have = Math.min(this.seals, this.need);
+    if (this.lit < have) {
+      if (this.stepT < SLOT_STEP) return;
+      this.stepT = 0;
+      this.lit++;
+      this.gateVfx.retrigger();
+    } else if (have >= this.need && this.stepT >= OPEN_DELAY) {
+      this.gateVfx.release();
+      this.passT = 0;
+      g.vfx.shake(g.feel.hurtShake);
+      g.ui.toast('Kết giới đã vỡ, phòng boss mở ra!');
+    }
+  }
+}

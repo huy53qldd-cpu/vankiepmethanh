@@ -45,7 +45,13 @@
 ### 2.2 Độ khó
 - Quái thường có chiêu có vòng cảnh báo trên đất, phải né.
 - Bình máu có hồi chiêu.
-- Quái tinh anh có 1 thuộc tính ngẫu nhiên: cuồng bạo, phản đòn, hút máu, tách đôi, khiên ngũ hành.
+- Quái tinh anh có 1 thuộc tính ngẫu nhiên, bốc lại mỗi lượt chơi, các tinh anh trong map không trùng nhau (số liệu ở `src/data/elite_affixes.json`):
+  - Cuồng bạo: +30% sát thương, tốc chạy, tốc đánh (không rút ngắn vòng cảnh báo).
+  - Phản đòn: trả lại 10% sát thương nhận vào.
+  - Hút máu: đánh trúng thì hồi 8% máu tối đa.
+  - Tách đôi: còn 50% máu thì tách thêm 1 con, mỗi con giữ nửa máu còn lại; hạ cả hai mới rơi ấn.
+  - Khiên ngũ hành: chặn lượng sát thương bằng 25% máu tối đa, vỡ rồi 10 giây sau hồi lại.
+- Phòng boss có 1 cửa, kết giới chắn. Mang đủ ấn triện tới gần thì các ô ấn lần lượt sáng rồi kết giới vỡ.
 - Boss có 2–3 giai đoạn, đổi hành ở giai đoạn 2.
 - Map KHÔNG giới hạn thời gian. Chống câu giờ: sau 15 phút kể từ lúc vào map, boss vào trạng thái CUỒNG NỘ: +30% sát thương, +30% phòng thủ, +30% tốc di chuyển (số liệu để trong JSON). Đồng hồ đếm lại từ đầu khi chơi lại map.
 
@@ -640,3 +646,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-07 | 11.5 | Duyệt VFX phiên 4 (Gemini 4 Neon). Đòn của quái (vồ, gọi rễ, gầm) dùng màu riêng của quái, không theo màu hành của map, để không lẫn với đòn người chơi |
 | 2026-12-07 | 0, 9.1 | Giữ màn hình NGANG, không làm bản dọc |
 | 2026-12-07 | 11.5 | Duyệt VFX phiên 5–10 (Gemini 4 Neon), đủ 29/29 vfxId giai đoạn 1. Hào quang quanh thân thú dùng khối `khi_than` thay `hao_quang`. Kết giới phòng boss: mỗi ấn triện làm sáng 1 trong 3 ô |
+| 2026-12-07 | 2.2, 2.6 | Chốt tác dụng 5 thuộc tính tinh anh (bộ vừa phải), bốc lại mỗi lượt chơi; đủ ấn và tới gần cửa thì kết giới phòng boss mới vỡ; làm nút Bình HP ngay trong việc 1.8 |

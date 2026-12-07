@@ -1,15 +1,18 @@
 import * as THREE from 'three';
 import { makeModel } from '../render/models.js';
+import { NearVfx } from '../vfx/NearVfx.js';
 
 // Quái thường (GDD 2.2, 2.5). Hành vi theo trường "ai" trong monsters.json:
 // - melee_charger (Hổ xám): đuổi theo, tới gần thì dừng, hiện vòng cảnh báo đường thẳng, rồi vồ theo đường đó.
 // - ranged_caster (Tinh linh cây): giữ khoảng cách, đặt vòng cảnh báo tròn dưới chân người chơi, rễ trồi lên.
+// Tinh anh (rank "elite"): nhiều đòn, thêm 1 thuộc tính trong elite_affixes.json (opts.affix).
 // Đòn chỉ trúng nếu người chơi còn đứng trong vùng cảnh báo lúc đòn đánh xuống → né bằng cách chạy ra.
 
 const tmp = new THREE.Vector3();
 
 export class Monster {
-  constructor(def, element, pos, game) {
+  // opts: { affix, group } – group dùng chung cho tinh anh và bản tách đôi của nó
+  constructor(def, element, pos, game, opts = {}) {
     this.def = def;
     this.game = game;
     this.element = element;
@@ -18,7 +21,14 @@ export class Monster {
     this.hp = this.maxHp;
     this.stats = def.stats;
     this.attack = def.attacks[0];
-    const model = makeModel(def.model, def.scale);
+    this.elite = def.rank === 'elite';
+    this.affix = opts.affix || null;
+    this.group = opts.group || null;
+    if (this.group) this.group.alive++;
+    this.moveSpeed = this.stats.moveSpeed * (this.affix?.moveSpeedMul || 1);
+    this.damageMul = this.affix?.damageMul || 1;
+    this.attackSpeed = this.affix?.attackSpeedMul || 1;
+    const model = makeModel(def.model, def.scale, def.color);
     this.obj = model.root;
     this.parts = model.parts;
     this.flashMats = model.flashMats;
@@ -32,7 +42,8 @@ export class Monster {
 
     this.state = 'idle';
     this.stateT = 0;
-    this.cooldown = game.rng.range(0.5, this.attack.cooldown);
+    this.cooldowns = def.attacks.map((a) => game.rng.range(0.5, a.cooldown));
+    this.gapT = 0;
     this.aggro = false;
     this.flashT = 0;
     this.dead = false;
@@ -44,6 +55,25 @@ export class Monster {
     this.warnVfx = null;
     this.walkT = game.rng.range(0, 10);
     this.velocity = new THREE.Vector3();
+
+    // Thuộc tính tinh anh
+    this.dir = new THREE.Vector3(0, 0, 1); // hướng mặt, hiệu ứng bám đọc trực tiếp
+    this.maxShield = this.affix?.shield ? this.maxHp * this.affix.shield : 0;
+    this.shield = this.maxShield;
+    this.shieldT = 0;
+    this.reflected = 0;
+    this.split = false;
+    this.aura = this.affix
+      ? new NearVfx(game, this.affix.vfxId, {
+          element: this.element,
+          origin: this.obj.position,
+          direction: this.dir,
+          targetPoint: game.player.pos,
+          radius: this.radius,
+          range: this.height,
+          live: true,
+        })
+      : null;
   }
 
   get pos() {
@@ -62,10 +92,70 @@ export class Monster {
 
   takeHit(amount) {
     if (this.dead) return;
+    const a = this.affix;
+    this.aggro = true;
+    // Khiên ngũ hành: chặn sát thương tới khi vỡ, phần dư vào máu
+    if (this.shield > 0) {
+      const block = Math.min(this.shield, amount);
+      this.shield -= block;
+      if (this.shield > 0) this.aura.retrigger();
+      else {
+        this.shieldT = a.shieldRegen;
+        this.aura.release();
+      }
+      this.applyReflect(a, amount);
+      amount -= block;
+      if (amount <= 0) return;
+    } else this.applyReflect(a, amount);
     this.hp -= amount;
     this.flashT = 0.12;
-    this.aggro = true;
     if (this.hp <= 0) this.die();
+    else if (a?.splitAt && !this.split && this.hp <= this.maxHp * a.splitAt) this.splitInTwo();
+  }
+
+  // Phản đòn: cộng dồn phần lẻ, đủ 1 điểm mới trừ máu người chơi
+  applyReflect(a, amount) {
+    if (!a?.reflect) return;
+    this.aura.retrigger();
+    this.reflected += amount * a.reflect;
+    const n = Math.floor(this.reflected);
+    if (n < 1) return;
+    this.reflected -= n;
+    this.game.hurtPlayer(n, 0);
+  }
+
+  // Tách đôi: thêm 1 con nữa, mỗi con giữ nửa máu còn lại. Phải hạ cả hai mới rơi ấn triện.
+  splitInTwo() {
+    const g = this.game;
+    this.split = true;
+    this.hp /= 2;
+    this.maxHp /= 2;
+    this.aura.release();
+    const side = new THREE.Vector3(-this.dir.z, 0, this.dir.x).multiplyScalar(this.radius);
+    const twin = new Monster(this.def, this.element, this.pos.clone().add(side), g, { group: this.group });
+    this.pos.sub(side);
+    this.cancelAttack();
+    this.state = twin.state = 'recover';
+    this.stateT = 0;
+    g.map.resolveCircle(this.pos, this.radius);
+    g.map.resolveCircle(twin.pos, twin.radius);
+    twin.home.copy(this.home);
+    twin.maxHp = this.maxHp;
+    twin.hp = this.hp;
+    twin.obj.rotation.y = this.obj.rotation.y;
+    twin.aggro = true;
+    g.monsters.push(twin);
+  }
+
+  // Đòn của quái trúng người chơi
+  onHitPlayer() {
+    const a = this.affix;
+    if (!a?.healOnHit) return;
+    const heal = Math.min(this.maxHp - this.hp, this.maxHp * a.healOnHit);
+    this.aura.retrigger();
+    if (heal <= 0) return;
+    this.hp += heal;
+    this.game.ui.damageNumber(this.pos, heal, 'heal');
   }
 
   applyArmorBreak(value, duration) {
@@ -87,6 +177,8 @@ export class Monster {
     this.hp = 0;
     this.cancelAttack();
     if (this.armorBreakVfx) this.game.vfx.release(this.armorBreakVfx);
+    if (this.aura) this.aura.release();
+    if (this.group && --this.group.alive === 0) this.game.quest.onEliteDown(this.group, this.pos, this.def);
     this.game.vfx.play('quai_chet', {
       element: this.game.mapElement,
       origin: this.obj.position.clone(),
@@ -126,8 +218,32 @@ export class Monster {
     this.velocity.lerp(tmp.multiplyScalar(speed), Math.min(1, dt * 8));
   }
 
+  // Hết phá giáp
+  tickArmorBreak(dt) {
+    if (this.armorBreakT <= 0) return;
+    this.armorBreakT -= dt;
+    if (this.armorBreakT > 0) return;
+    this.armorMul = 1;
+    if (this.armorBreakVfx) this.game.vfx.release(this.armorBreakVfx);
+    this.armorBreakVfx = null;
+  }
+
+  // Chớp trắng khi trúng đòn (GDD 11.2)
+  tickFlash(dt) {
+    if (this.flashT <= 0) return;
+    this.flashT -= dt;
+    const k = Math.max(0, this.flashT / 0.12);
+    this.flashMats.forEach((m, i) => m.emissive.copy(this.baseEmissive[i]).lerp(WHITE, k));
+  }
+
+  // Tham số thêm cho hiệu ứng đòn đánh (boss đổi chiều chém)
+  strikeVfxOpts() {
+    return {};
+  }
+
   update(dt) {
     const g = this.game;
+    if (this.vanish) return false; // quái boss gọi ra, biến mất khi boss về chỗ cũ
     if (this.dead) {
       this.removeT -= dt;
       const s = Math.max(0.01, this.removeT / 0.35);
@@ -135,28 +251,17 @@ export class Monster {
       return this.removeT > 0;
     }
 
-    // Hết phá giáp
-    if (this.armorBreakT > 0) {
-      this.armorBreakT -= dt;
-      if (this.armorBreakT <= 0) {
-        this.armorMul = 1;
-        if (this.armorBreakVfx) g.vfx.release(this.armorBreakVfx);
-        this.armorBreakVfx = null;
-      }
-    }
+    if (this.affix) this.updateAffix(dt);
 
-    // Chớp trắng khi trúng đòn (GDD 11.2)
-    if (this.flashT > 0) {
-      this.flashT -= dt;
-      const k = Math.max(0, this.flashT / 0.12);
-      this.flashMats.forEach((m, i) => m.emissive.copy(this.baseEmissive[i]).lerp(WHITE, k));
-    }
+    this.tickArmorBreak(dt);
+    this.tickFlash(dt);
 
     const p = g.player.pos;
     const dx = p.x - this.pos.x;
     const dz = p.z - this.pos.z;
     const dist = Math.hypot(dx, dz);
-    this.cooldown -= dt;
+    for (let i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] -= dt * this.attackSpeed;
+    this.gapT -= dt * this.attackSpeed;
     this.stateT += dt;
     this.velocity.multiplyScalar(Math.max(0, 1 - dt * 6));
 
@@ -178,20 +283,19 @@ export class Monster {
           const sees = this.canSeePlayer(dist);
           if (this.def.ai === 'ranged_caster') {
             const [near, far] = this.def.keepDistance;
-            if (!sees || dist > far) this.moveTowards(p.x, p.z, this.stats.moveSpeed, dt);
-            else if (dist < near) this.moveTowards(this.pos.x - dx, this.pos.z - dz, this.stats.moveSpeed, dt);
-            this.faceTowards(p.x, p.z, dt);
-            if (sees && dist <= atk.triggerRange && this.cooldown <= 0) this.startAttack(p);
+            if (!sees || dist > far) this.moveTowards(p.x, p.z, this.moveSpeed, dt);
+            else if (dist < near) this.moveTowards(this.pos.x - dx, this.pos.z - dz, this.moveSpeed, dt);
           } else {
-            if (dist > atk.triggerRange * 0.8 || !sees) this.moveTowards(p.x, p.z, this.stats.moveSpeed, dt);
-            this.faceTowards(p.x, p.z, dt);
-            if (sees && dist <= atk.triggerRange && this.cooldown <= 0) this.startAttack(p);
+            const near = Math.min(...this.def.attacks.map((a) => a.triggerRange)) * 0.8;
+            if (dist > near || !sees) this.moveTowards(p.x, p.z, this.moveSpeed, dt);
           }
+          this.faceTowards(p.x, p.z, dt);
+          if (sees && this.pickAttack(dist)) this.startAttack(p);
         } else if (this.state === 'return') {
           const hd = Math.hypot(this.home.x - this.pos.x, this.home.z - this.pos.z);
           if (hd < 0.5) this.state = 'idle';
           else {
-            this.moveTowards(this.home.x, this.home.z, this.stats.moveSpeed, dt);
+            this.moveTowards(this.home.x, this.home.z, this.moveSpeed, dt);
             this.faceTowards(this.home.x, this.home.z, dt);
           }
           this.hp = Math.min(this.maxHp, this.hp + this.maxHp * dt * 0.5);
@@ -204,7 +308,7 @@ export class Monster {
         break;
       }
       case 'recover': {
-        if (this.stateT >= atk.recover) this.state = 'chase';
+        if (this.stateT >= atk.recover / this.attackSpeed) this.state = 'chase';
         break;
       }
       case 'lunge': {
@@ -225,6 +329,8 @@ export class Monster {
     }
     g.map.resolveCircle(this.pos, this.radius);
 
+    this.dir.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y));
+
     // Dáng đi tạm
     const sp = this.velocity.length();
     this.walkT += dt * sp * 3;
@@ -237,12 +343,31 @@ export class Monster {
     return true;
   }
 
+  updateAffix(dt) {
+    if (this.maxShield && this.shield <= 0) {
+      this.shieldT -= dt;
+      if (this.shieldT <= 0) this.shield = this.maxShield;
+    }
+    const on = this.maxShield ? this.shield > 0 : !this.split;
+    this.aura.update(on);
+  }
+
+  // Chọn ngẫu nhiên một đòn đã hồi và đủ gần
+  pickAttack(dist) {
+    if (this.gapT > 0) return false;
+    const ready = this.def.attacks.filter((a, i) => this.cooldowns[i] <= 0 && dist <= a.triggerRange);
+    if (!ready.length) return false;
+    this.attack = ready.length > 1 ? this.game.rng.pick(ready) : ready[0];
+    return true;
+  }
+
   startAttack(p) {
     const atk = this.attack;
     const g = this.game;
     this.state = 'windup';
     this.stateT = 0;
-    this.cooldown = atk.cooldown;
+    this.cooldowns[this.def.attacks.indexOf(atk)] = atk.cooldown;
+    this.gapT = atk.warningTime + (this.def.attackGap || 0);
     this.velocity.set(0, 0, 0);
     const timing = { charge: atk.warningTime * 1000, burst: 100, fade: 150 };
     if (atk.shape.type === 'line') {
@@ -264,8 +389,22 @@ export class Monster {
         range: len + this.radius,
         timing,
       });
+    } else if (atk.shape.type === 'cone') {
+      const dir = new THREE.Vector3(p.x - this.pos.x, 0, p.z - this.pos.z).normalize();
+      this.obj.rotation.y = Math.atan2(dir.x, dir.z);
+      this.strike = { kind: 'cone', origin: this.pos.clone(), dir, angle: atk.shape.angle, range: atk.range };
+      this.warnVfx = g.vfx.play(atk.warningVfx, {
+        origin: this.pos.clone(),
+        direction: dir,
+        angle: atk.shape.angle,
+        range: atk.range,
+        radius: atk.range,
+        timing,
+      });
     } else {
-      const center = new THREE.Vector3(p.x, 0, p.z);
+      // center "self": vòng quanh chính nó (Dậm đất); mặc định đặt dưới chân người chơi
+      const at = atk.shape.center === 'self' ? this.pos : p;
+      const center = new THREE.Vector3(at.x, 0, at.z);
       this.strike = { kind: 'circle', center, radius: atk.shape.radius };
       this.warnVfx = g.vfx.play(atk.warningVfx, {
         targetPoint: center,
@@ -305,21 +444,38 @@ export class Monster {
         origin: this.strike.to.clone(),
         direction: s.dir,
         angle: 90,
-        range: 1.2,
-        radius: 1,
+        range: 1.2 * this.def.scale,
+        radius: this.def.scale,
       });
+    } else if (s.kind === 'cone') {
+      const rx = p.x - s.origin.x;
+      const rz = p.z - s.origin.z;
+      const d = Math.hypot(rx, rz);
+      const along = rx * s.dir.x + rz * s.dir.z;
+      const half = THREE.MathUtils.degToRad(s.angle) / 2;
+      hit =
+        d <= s.range + pr * 0.5 &&
+        (d < this.radius || Math.acos(Math.max(-1, Math.min(1, along / d))) <= half) &&
+        g.map.hasLineOfSight(s.origin.x, s.origin.z, p.x, p.z);
+      this.state = 'recover';
+      this.stateT = 0;
+      g.vfx.play(atk.vfxId, { element: this.element, origin: s.origin, direction: s.dir, angle: s.angle, range: s.range, radius: s.range, ...this.strikeVfxOpts() });
     } else {
       hit = Math.hypot(p.x - s.center.x, p.z - s.center.z) <= s.radius + pr * 0.5;
       this.state = 'recover';
       this.stateT = 0;
-      g.vfx.play(atk.vfxId, { targetPoint: s.center, origin: s.center, radius: s.radius });
+      g.vfx.play(atk.vfxId, { element: this.element, targetPoint: s.center, origin: s.center, radius: s.radius });
     }
-    if (hit) g.damagePlayer(this, atk);
+    if (hit && !g.player.dead) {
+      g.damagePlayer(this, atk);
+      this.onHitPlayer();
+    }
     this.strike = s.kind === 'line' ? this.strike : null;
   }
 
   dispose() {
     this.cancelAttack();
+    if (this.aura && !this.dead) this.aura.stop();
     if (this.armorBreakVfx) this.game.vfx.release(this.armorBreakVfx);
     this.obj.removeFromParent();
     this.obj.traverse((o) => {

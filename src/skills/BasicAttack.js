@@ -32,7 +32,7 @@ export class BasicAttack {
     let best = null;
     let bestD = Infinity;
     for (const m of g.monsters) {
-      if (m.dead) continue;
+      if (m.dead || m.immune) continue;
       const d = Math.hypot(m.pos.x - p.x, m.pos.z - p.z) - m.radius;
       if (d > maxRange || d >= bestD) continue;
       if (!g.fog.isExploredAt(m.pos.x, m.pos.z)) continue;
@@ -81,7 +81,7 @@ export class BasicAttack {
     const half = THREE.MathUtils.degToRad(s.shape.angle) / 2;
     const hits = [];
     for (const m of g.monsters) {
-      if (m.dead) continue;
+      if (m.dead || m.immune) continue;
       const dx = m.pos.x - p.x;
       const dz = m.pos.z - p.z;
       const d = Math.hypot(dx, dz);

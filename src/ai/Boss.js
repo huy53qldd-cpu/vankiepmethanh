@@ -1,0 +1,337 @@
+import * as THREE from 'three';
+import { Monster } from './Monster.js';
+import { NearVfx } from '../vfx/NearVfx.js';
+
+// Boss map (GDD 2.2): ngủ thành tượng → thức tỉnh khi người chơi vào phòng → giai đoạn 1 →
+// dưới 50% máu đổi hành, gọi quái con, thêm đòn → cuồng nộ khi đồng hồ map hết giờ.
+// Boss không ra khỏi phòng. Người chơi rời phòng quá resetAfter giây thì boss về chỗ cũ, hồi đầy máu.
+// immune = true: không bị nhắm, không nhận sát thương (lúc là tượng, thức tỉnh, đổi hành).
+
+const LOOKS = {
+  stone: { color: new THREE.Color(0x7c8072), emissive: new THREE.Color(0x000000) },
+  kim: { color: new THREE.Color(0xc2924a), emissive: new THREE.Color(0x2e1d08) },
+  hoa: { color: new THREE.Color(0xd0522a), emissive: new THREE.Color(0x8a1d04) },
+};
+const STONE = LOOKS.stone;
+
+export class Boss extends Monster {
+  // room: { x0, z0, x1, z1 } mép sàn phòng boss (mét); faceDir: hướng ra cửa
+  constructor(def, element, pos, game, room, faceDir) {
+    super(def, element, pos, game);
+    this.boss = true;
+    this.room = room;
+    this.baseElement = element;
+    this.faceDir = faceDir;
+    this.rain = [];
+    this.minions = [];
+    this.swing = 1;
+    this.rage = game.mapDef.bossEnrage;
+    this.enraged = false;
+    this.rageVfx = new NearVfx(game, 'boss_cuong_no', {
+      element: 'hoa',
+      origin: this.obj.position,
+      direction: this.dir,
+      radius: this.radius,
+      range: this.height,
+      live: true,
+    });
+    this.sleep();
+  }
+
+  get combat() {
+    const k = this.enraged ? this.rage.defenseMul : 1;
+    return { ...super.combat, armor: this.stats.armor * k, magicResist: this.stats.magicResist * k };
+  }
+
+  get awake() {
+    return !this.dead && this.state !== 'sleep';
+  }
+
+  look(a, b = a, k = 1) {
+    for (let i = 0; i < this.flashMats.length; i++) {
+      this.flashMats[i].color.lerpColors(a.color, b.color, k);
+      this.baseEmissive[i].lerpColors(a.emissive, b.emissive, k);
+      this.flashMats[i].emissive.copy(this.baseEmissive[i]);
+    }
+    this.parts.eyes.visible = b !== STONE && k >= 1;
+  }
+
+  // Về lại thành tượng, đầy máu
+  sleep() {
+    this.cancelAttack();
+    this.clearRain();
+    for (const m of this.minions) if (!m.dead) m.vanish = true;
+    this.minions = [];
+    this.state = 'sleep';
+    this.phase = 1;
+    this.immune = true;
+    this.element = this.baseElement;
+    this.hp = this.maxHp;
+    this.outT = 0;
+    this.enraged = false;
+    this.rageVfx.stop();
+    this.moveSpeed = this.stats.moveSpeed;
+    this.damageMul = 1;
+    this.armorBreakT = Math.min(this.armorBreakT, 0.01);
+    this.velocity.set(0, 0, 0);
+    this.pos.copy(this.home);
+    this.obj.rotation.y = Math.atan2(this.faceDir.x, this.faceDir.z);
+    this.cooldowns = this.def.attacks.map((a) => a.cooldown * 0.4);
+    this.look(STONE);
+    this.pose(0, 0);
+  }
+
+  wake() {
+    const g = this.game;
+    this.state = 'wake';
+    this.stateT = 0;
+    this.shown = false;
+    g.vfx.play(this.def.wake.vfxId, this.bodyVfx());
+    g.ui.toast(`${this.def.name} thức tỉnh!`);
+  }
+
+  bodyVfx(element = this.element) {
+    return { element, origin: this.pos.clone(), direction: this.dir, radius: this.radius, range: this.height };
+  }
+
+  takeHit(amount) {
+    if (this.dead || this.immune) return;
+    this.hp -= amount;
+    this.flashT = 0.08;
+    const p2 = this.def.phase2;
+    if (this.phase === 1 && this.hp <= this.maxHp * p2.at) {
+      this.hp = Math.max(1, this.hp);
+      this.startPhase2();
+    } else if (this.hp <= 0) this.die();
+  }
+
+  startPhase2() {
+    const p2 = this.def.phase2;
+    this.cancelAttack();
+    this.phase = 2;
+    this.state = 'shift';
+    this.stateT = 0;
+    this.immune = true;
+    this.summoned = 0;
+    this.velocity.set(0, 0, 0);
+    this.element = p2.element;
+    this.game.vfx.play(p2.vfxId, this.bodyVfx());
+    this.game.ui.toast(`${this.def.name} nung đỏ, đổi sang hành Hỏa!`);
+  }
+
+  updateShift() {
+    const g = this.game;
+    const p2 = this.def.phase2;
+    const s = p2.summon;
+    this.look(LOOKS[this.baseElement] || LOOKS.kim, LOOKS[p2.element], Math.min(1, this.stateT / s.at));
+    // Hiệu ứng xuất hiện chạy trước 0,4 giây rồi quái mới hiện ra
+    if (this.summoned === 0 && this.stateT >= s.at - 0.4) {
+      this.summoned = 1;
+      this.spots = Array.from({ length: s.count }, (_, i) => {
+        const a = this.obj.rotation.y + Math.PI / 2 + (i * Math.PI * 2) / s.count;
+        const v = new THREE.Vector3(this.pos.x + Math.sin(a) * s.distance, 0, this.pos.z + Math.cos(a) * s.distance);
+        this.clampToRoom(v, 1);
+        g.vfx.play('quai_xuat_hien', { element: g.mapElement, origin: v.clone(), radius: 0.8, range: 1.2 });
+        return v;
+      });
+    }
+    if (this.summoned === 1 && this.stateT >= s.at) {
+      this.summoned = 2;
+      for (const v of this.spots) {
+        const m = g.spawnMonster(s.id, v.x, v.z);
+        m.aggro = true;
+        this.minions.push(m);
+      }
+    }
+    if (this.stateT >= p2.time) {
+      this.immune = false;
+      this.state = 'chase';
+    }
+  }
+
+  enrage() {
+    this.enraged = true;
+    this.moveSpeed = this.stats.moveSpeed * this.rage.moveSpeedMul;
+    this.damageMul = this.rage.damageMul;
+    this.game.ui.toast(`${this.def.name} cuồng nộ!`);
+  }
+
+  die() {
+    const g = this.game;
+    this.dead = true;
+    this.hp = 0;
+    this.deadT = 0;
+    this.cancelAttack();
+    this.clearRain();
+    this.rageVfx.release();
+    if (this.armorBreakVfx) g.vfx.release(this.armorBreakVfx);
+    for (const m of this.minions) if (!m.dead) m.die();
+    g.vfx.play('boss_chet', this.bodyVfx());
+    g.bossRoom.onBossDown(this);
+  }
+
+  inRoom(p, margin = 0) {
+    const r = this.room;
+    return p.x > r.x0 + margin && p.x < r.x1 - margin && p.z > r.z0 + margin && p.z < r.z1 - margin;
+  }
+
+  clampToRoom(v, pad) {
+    const r = this.room;
+    v.x = Math.min(r.x1 - pad, Math.max(r.x0 + pad, v.x));
+    v.z = Math.min(r.z1 - pad, Math.max(r.z0 + pad, v.z));
+  }
+
+  pickAttack(dist) {
+    if (this.gapT > 0) return false;
+    const ready = this.def.attacks.filter((a, i) => (a.phase || 1) <= this.phase && this.cooldowns[i] <= 0 && dist <= a.triggerRange);
+    if (!ready.length) return false;
+    this.attack = ready[Math.floor(Math.random() * ready.length)];
+    return true;
+  }
+
+  startAttack(p) {
+    if (this.attack.shape.type !== 'rain') {
+      super.startAttack(p);
+      return;
+    }
+    // Mưa đồng chảy: các giọt lần lượt nhắm chỗ người chơi đang đứng, boss vẫn đánh tiếp được
+    const a = this.attack;
+    const s = a.shape;
+    this.state = 'cast';
+    this.stateT = 0;
+    this.velocity.set(0, 0, 0);
+    this.cooldowns[this.def.attacks.indexOf(a)] = a.cooldown;
+    this.gapT = a.castTime + this.def.attackGap;
+    const n = s.drops[0] + Math.floor(Math.random() * (s.drops[1] - s.drops[0] + 1));
+    for (let i = 0; i < n; i++) this.rain.push({ atk: a, wait: 0.3 + i * s.interval, first: i === 0, center: null, warn: null });
+  }
+
+  strikeVfxOpts() {
+    this.swing = -this.swing;
+    return { swing: this.swing };
+  }
+
+  updateRain(dt) {
+    const g = this.game;
+    const p = g.player.pos;
+    for (let i = this.rain.length - 1; i >= 0; i--) {
+      const d = this.rain[i];
+      const s = d.atk.shape;
+      d.wait -= dt;
+      if (d.wait > 0) continue;
+      if (!d.center) {
+        const a = Math.random() * Math.PI * 2;
+        const off = d.first ? 0 : Math.random() * s.spread;
+        d.center = new THREE.Vector3(p.x + Math.cos(a) * off, 0, p.z + Math.sin(a) * off);
+        this.clampToRoom(d.center, 0.5);
+        d.wait = d.atk.warningTime;
+        d.warn = g.vfx.play(d.atk.warningVfx, {
+          origin: d.center,
+          targetPoint: d.center,
+          radius: s.radius,
+          timing: { charge: d.atk.warningTime * 1000, burst: 100, fade: 150 },
+        });
+        continue;
+      }
+      g.vfx.play(d.atk.vfxId, { element: this.element, origin: d.center, targetPoint: d.center, radius: s.radius });
+      if (!g.player.dead && Math.hypot(p.x - d.center.x, p.z - d.center.z) <= s.radius + g.player.radius * 0.5) g.damagePlayer(this, d.atk);
+      this.rain.splice(i, 1);
+    }
+  }
+
+  clearRain() {
+    for (const d of this.rain) if (d.warn) this.game.vfx.release(d.warn);
+    this.rain = [];
+  }
+
+  // Dáng tạm: arm = giơ kiếm (0..1), leg = nhấc chân (0..1)
+  pose(arm, leg) {
+    this.parts.armR.rotation.x = -arm * 2.2;
+    this.parts.legR.position.y = leg * 0.5;
+  }
+
+  update(dt) {
+    const g = this.game;
+    if (this.dead) {
+      this.deadT += dt;
+      if (this.deadT >= 1) this.obj.visible = false;
+      return this.deadT < 1.1;
+    }
+    this.stateT += dt;
+    this.tickArmorBreak(dt);
+    this.tickFlash(dt);
+    const p = g.player.pos;
+    const dist = Math.hypot(p.x - this.pos.x, p.z - this.pos.z);
+    const inside = !g.player.dead && this.inRoom(p);
+
+    if (this.state === 'sleep') {
+      if (inside && this.inRoom(p, 0.8)) this.wake();
+      return true;
+    }
+    this.outT = inside ? 0 : this.outT + dt;
+    if (this.outT > this.def.resetAfter) {
+      this.sleep();
+      return true;
+    }
+    if (!this.enraged && this.state !== 'wake' && g.time >= this.rage.after) this.enrage();
+    if (this.enraged) this.rageVfx.update(true);
+    this.updateRain(dt);
+    for (let i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] -= dt;
+    this.gapT -= dt;
+    this.velocity.multiplyScalar(Math.max(0, 1 - dt * 6));
+
+    let arm = 0;
+    let leg = 0;
+    const atk = this.attack;
+    switch (this.state) {
+      case 'wake':
+        if (!this.shown && this.stateT >= this.def.wake.lookAt) {
+          this.shown = true;
+          this.look(LOOKS[this.baseElement] || LOOKS.kim);
+        }
+        if (this.stateT >= this.def.wake.time) {
+          this.immune = false;
+          this.state = 'chase';
+        }
+        break;
+      case 'shift':
+        this.updateShift();
+        break;
+      case 'chase':
+        if (g.player.dead) break;
+        if (dist > 2.6) this.moveTowards(p.x, p.z, this.moveSpeed, dt);
+        this.faceTowards(p.x, p.z, dt, 5);
+        if (g.map.hasLineOfSight(this.pos.x, this.pos.z, p.x, p.z) && this.pickAttack(dist)) this.startAttack(p);
+        break;
+      case 'windup': {
+        const k = Math.min(1, this.stateT / (atk.warningTime * 0.7));
+        if (atk.shape.type === 'cone') arm = k;
+        else leg = k;
+        if (this.stateT >= atk.warningTime) this.doStrike();
+        break;
+      }
+      case 'cast':
+        arm = Math.sin(Math.min(1, this.stateT / atk.castTime) * Math.PI);
+        if (this.stateT >= atk.castTime) this.state = 'chase';
+        break;
+      case 'recover':
+        if (this.stateT >= atk.recover) this.state = 'chase';
+        break;
+    }
+    this.pose(arm, leg);
+    this.pos.addScaledVector(this.velocity, dt);
+    this.clampToRoom(this.pos, this.radius);
+    this.dir.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y));
+    const sp = this.velocity.length();
+    this.walkT += dt * sp * 2.5;
+    this.parts.legL.rotation.x = Math.sin(this.walkT) * 0.35 * Math.min(1, sp);
+    this.parts.legR.rotation.x = -this.parts.legL.rotation.x;
+    return true;
+  }
+
+  dispose() {
+    this.clearRain();
+    this.rageVfx.stop();
+    super.dispose();
+  }
+}
