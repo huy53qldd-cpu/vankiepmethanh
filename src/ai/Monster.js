@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { makeModel } from '../render/models.js';
 import { NearVfx } from '../vfx/NearVfx.js';
+import { Status } from '../combat/Status.js';
 
 // Quái thường (GDD 2.2, 2.5). Hành vi theo trường "ai" trong monsters.json:
 // - melee_charger (Hổ xám): đuổi theo, tới gần thì dừng, hiện vòng cảnh báo đường thẳng, rồi vồ theo đường đó.
@@ -48,9 +49,7 @@ export class Monster {
     this.flashT = 0;
     this.dead = false;
     this.removeT = 0;
-    this.armorMul = 1;
-    this.armorBreakT = 0;
-    this.armorBreakVfx = null;
+    this.status = new Status(this); // hiệu ứng hành đang dính
     this.strike = null;
     this.warnVfx = null;
     this.walkT = game.rng.range(0, 10);
@@ -86,11 +85,12 @@ export class Monster {
       armor: this.stats.armor,
       magicResist: this.stats.magicResist,
       element: this.element,
-      armorMul: this.armorMul,
+      armorMul: this.status.armorMul,
     };
   }
 
-  takeHit(amount) {
+  // indirect: sát thương từ độc, nổ ấn lửa (không bị phản đòn)
+  takeHit(amount, indirect = false) {
     if (this.dead) return;
     const a = this.affix;
     this.aggro = true;
@@ -103,10 +103,10 @@ export class Monster {
         this.shieldT = a.shieldRegen;
         this.aura.release();
       }
-      this.applyReflect(a, amount);
+      if (!indirect) this.applyReflect(a, amount);
       amount -= block;
       if (amount <= 0) return;
-    } else this.applyReflect(a, amount);
+    } else if (!indirect) this.applyReflect(a, amount);
     this.hp -= amount;
     this.flashT = 0.12;
     if (this.hp <= 0) this.die();
@@ -158,25 +158,20 @@ export class Monster {
     this.game.ui.damageNumber(this.pos, heal, 'heal');
   }
 
-  applyArmorBreak(value, duration) {
-    this.armorMul = 1 - value;
-    this.armorBreakT = duration;
-    const vfx = this.game.vfx;
-    if (this.armorBreakVfx && vfx.isAlive(this.armorBreakVfx)) vfx.refresh(this.armorBreakVfx);
-    else
-      this.armorBreakVfx = vfx.play('hieu_ung_kim', {
-        element: 'kim',
-        origin: this.obj.position,
-        radius: this.radius,
-        range: this.height,
-      });
+  // Vừa bị bất động: đứng khựng, đang lấy đà lao tới thì hỏng đòn
+  onRooted() {
+    this.velocity.set(0, 0, 0);
+    if (this.state !== 'windup' || this.strike?.kind !== 'line') return;
+    this.cancelAttack();
+    this.state = 'recover';
+    this.stateT = 0;
   }
 
   die() {
     this.dead = true;
     this.hp = 0;
     this.cancelAttack();
-    if (this.armorBreakVfx) this.game.vfx.release(this.armorBreakVfx);
+    this.status.clear();
     if (this.aura) this.aura.release();
     if (this.group) {
       if (--this.group.alive === 0) this.game.quest.onEliteDown(this.group, this.pos, this.def);
@@ -217,17 +212,7 @@ export class Monster {
     const len = tmp.length();
     if (len < 0.01) return;
     tmp.multiplyScalar(1 / len);
-    this.velocity.lerp(tmp.multiplyScalar(speed), Math.min(1, dt * 8));
-  }
-
-  // Hết phá giáp
-  tickArmorBreak(dt) {
-    if (this.armorBreakT <= 0) return;
-    this.armorBreakT -= dt;
-    if (this.armorBreakT > 0) return;
-    this.armorMul = 1;
-    if (this.armorBreakVfx) this.game.vfx.release(this.armorBreakVfx);
-    this.armorBreakVfx = null;
+    this.velocity.lerp(tmp.multiplyScalar(speed * this.status.moveMul), Math.min(1, dt * 8));
   }
 
   // Chớp trắng khi trúng đòn (GDD 11.2)
@@ -255,15 +240,17 @@ export class Monster {
 
     if (this.affix) this.updateAffix(dt);
 
-    this.tickArmorBreak(dt);
+    this.status.update(dt);
+    if (this.dead) return true; // chết vì độc
     this.tickFlash(dt);
+    const atkSpeed = this.attackSpeed * this.status.attackMul;
 
     const p = g.player.pos;
     const dx = p.x - this.pos.x;
     const dz = p.z - this.pos.z;
     const dist = Math.hypot(dx, dz);
-    for (let i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] -= dt * this.attackSpeed;
-    this.gapT -= dt * this.attackSpeed;
+    for (let i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] -= dt * atkSpeed;
+    this.gapT -= dt * atkSpeed;
     this.stateT += dt;
     this.velocity.multiplyScalar(Math.max(0, 1 - dt * 6));
 
@@ -292,7 +279,7 @@ export class Monster {
             if (dist > near || !sees) this.moveTowards(p.x, p.z, this.moveSpeed, dt);
           }
           this.faceTowards(p.x, p.z, dt);
-          if (sees && this.pickAttack(dist)) this.startAttack(p);
+          if (sees && !this.status.rooted && this.pickAttack(dist)) this.startAttack(p);
         } else if (this.state === 'return') {
           const hd = Math.hypot(this.home.x - this.pos.x, this.home.z - this.pos.z);
           if (hd < 0.5) this.state = 'idle';
@@ -310,7 +297,7 @@ export class Monster {
         break;
       }
       case 'recover': {
-        if (this.stateT >= atk.recover / this.attackSpeed) this.state = 'chase';
+        if (this.stateT >= atk.recover / atkSpeed) this.state = 'chase';
         break;
       }
       case 'lunge': {
@@ -478,7 +465,7 @@ export class Monster {
   dispose() {
     this.cancelAttack();
     if (this.aura && !this.dead) this.aura.stop();
-    if (this.armorBreakVfx) this.game.vfx.release(this.armorBreakVfx);
+    this.status.clear();
     this.obj.removeFromParent();
     this.obj.traverse((o) => {
       if (o.material) o.material.dispose();

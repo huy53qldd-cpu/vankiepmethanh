@@ -78,7 +78,7 @@
       "value": 3,
       "duration": 5,
       "tickInterval": null,
-      "damageCoef": 1.2,
+      "damageCoef": 0.4,
       "radius": 2.5,
       "damageType": "magic",
       "stackingDesc": "Cộng ấn, tối đa 3",

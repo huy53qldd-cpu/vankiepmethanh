@@ -38,11 +38,17 @@ export class Player {
     return this.obj.rotation.y;
   }
 
+  // Đánh thường mang hành vũ khí chính; chưa có vũ khí thì theo hành nhân vật (GDD 4.2, 6)
+  get attackElement() {
+    return this.inventory?.equipped.vu_khi_chinh?.element || this.element;
+  }
+
+  // element: hành của đòn đánh ra
   get combat() {
     const s = this.gear;
     return {
       atk: this.atk,
-      element: this.element,
+      element: this.attackElement,
       armor: this.armor,
       magicResist: this.magicResist,
       critChance: s?.critChance || 0,

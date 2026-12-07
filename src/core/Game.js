@@ -51,8 +51,10 @@ export class Game {
     this.player = new Player(makeHero(), playerCfg);
     this.player.inventory = new Inventory(char, () => {
       this.player.applyGear();
-      onSaveChar?.(this.player.inventory.state());
+      this.saveChar();
     });
+    this.saveChar = () => onSaveChar?.({ ...this.player.inventory.state(), element: this.player.element });
+    this.player.element = char?.element || playerCfg.element;
     this.player.applyGear();
     scene.add(this.player.obj);
     this.attack = new BasicAttack(SKILLS[playerCfg.weapon], this);
@@ -140,6 +142,12 @@ export class Game {
       unpackBits(s.explored, this.fog.explored);
       this.fog.refresh();
     } else this.fog.reset();
+  }
+
+  setElement(element) {
+    this.player.element = element;
+    this.player.applyGear();
+    this.saveChar();
   }
 
   save() {
@@ -271,7 +279,7 @@ export class Game {
       { atk: monster.stats.atk * monster.damageMul, element: monster.element },
       atk.damageCoef,
       atk.damageType,
-      this.player.combat,
+      { ...this.player.combat, element: this.player.element }, // bị đánh thì tính theo mệnh nhân vật
     );
     this.hurtPlayer(amount, this.feel.hurtShake);
   }

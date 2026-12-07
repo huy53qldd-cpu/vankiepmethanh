@@ -90,7 +90,7 @@ export class Hud {
     if (this.bossEl.hidden === show) this.bossEl.hidden = !show;
     if (!show) return;
     this.bossFill.style.transform = `scaleX(${Math.max(0, boss.hp / boss.maxHp)})`;
-    this.bossEl.classList.toggle('broken', boss.armorMul < 1);
+    this.bossEl.classList.toggle('broken', boss.status.armorMul < 1);
     const key = `${boss.element}|${boss.enraged}`;
     if (key === this.bossKey) return;
     this.bossKey = key;
@@ -187,7 +187,7 @@ export class Hud {
       bar.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px) translate(-50%, -50%)`;
       bar.firstChild.style.transform = `scaleX(${Math.max(0, m.hp / m.maxHp)})`;
       if (m.elite) bar.children[1].style.transform = `scaleX(${m.maxShield ? m.shield / m.maxShield : 0})`;
-      bar.classList.toggle('broken', m.armorMul < 1);
+      bar.classList.toggle('broken', m.status.armorMul < 1);
     }
     for (const [m, bar] of this.bars) {
       if (!seen.has(m)) {

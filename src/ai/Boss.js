@@ -72,7 +72,7 @@ export class Boss extends Monster {
     this.rageVfx.stop();
     this.moveSpeed = this.stats.moveSpeed;
     this.damageMul = 1;
-    this.armorBreakT = Math.min(this.armorBreakT, 0.01);
+    this.status.clear();
     this.velocity.set(0, 0, 0);
     this.pos.copy(this.home);
     this.obj.rotation.y = Math.atan2(this.faceDir.x, this.faceDir.z);
@@ -112,6 +112,7 @@ export class Boss extends Monster {
     this.state = 'shift';
     this.stateT = 0;
     this.immune = true;
+    this.status.clear();
     this.summoned = 0;
     this.velocity.set(0, 0, 0);
     this.element = p2.element;
@@ -165,7 +166,7 @@ export class Boss extends Monster {
     this.cancelAttack();
     this.clearRain();
     this.rageVfx.release();
-    if (this.armorBreakVfx) g.vfx.release(this.armorBreakVfx);
+    this.status.clear();
     for (const m of this.minions) if (!m.dead) m.die();
     g.vfx.play('boss_chet', this.bodyVfx());
     g.bossRoom.onBossDown(this);
@@ -259,7 +260,8 @@ export class Boss extends Monster {
       return this.deadT < 1.1;
     }
     this.stateT += dt;
-    this.tickArmorBreak(dt);
+    this.status.update(dt);
+    if (this.dead) return true; // chết vì độc
     this.tickFlash(dt);
     const p = g.player.pos;
     const dist = Math.hypot(p.x - this.pos.x, p.z - this.pos.z);
@@ -277,8 +279,8 @@ export class Boss extends Monster {
     if (!this.enraged && this.state !== 'wake' && g.time >= this.rage.after) this.enrage();
     if (this.enraged) this.rageVfx.update(true);
     this.updateRain(dt);
-    for (let i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] -= dt;
-    this.gapT -= dt;
+    for (let i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] -= dt * this.status.attackMul;
+    this.gapT -= dt * this.status.attackMul;
     this.velocity.multiplyScalar(Math.max(0, 1 - dt * 6));
 
     let arm = 0;

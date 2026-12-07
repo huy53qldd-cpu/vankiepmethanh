@@ -18,9 +18,10 @@ File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude
   - 1.11: `src/audio/Sound.js` và `src/data/sounds.json`. VfxManager báo (vfxId, nhịp) thì phát tiếng tương ứng.
   - 1.12: `src/save/Save.js` (localStorage, có `saveVersion`); `progress()` / `applyProgress()` trong `Game.js`.
   - 1.13: `src/render/Quality.js`, `src/render/Bloom.js` (cộng sáng lên trên ảnh gốc, không đổi màu hiệu ứng đã duyệt), `src/ui/Menu.js`, số liệu `src/data/quality.json`.
-- **Giai đoạn 2, việc 2.1 (trang bị, rơi đồ, túi đồ): code xong, chờ HUY duyệt.** Code: `src/items/`, `src/ui/BagPanel.js`, số liệu `src/data/items/`. Bản lưu lên `saveVersion` 2. Bảng việc giai đoạn 2 ở `PLAN.md`.
-- **Việc 2.1b (đánh thường 3 nhịp): logic HUY đã duyệt, code đoản kiếm xong, chờ HUY chơi thử.** Số liệu `src/data/combo.json`, logic `src/skills/BasicAttack.js`, động tác `src/core/swingPose.js`, hiệu ứng `tt_dk_attack` (nhịp 1, 2) và `tt_dk_attack3` (phiên 11, `docs/gemini/p11_traloi_1.md`). Quạt lông không theo luật này.
-- Việc tiếp theo: 2.2 (5 hành). 1.14 (nhờ bạn bè chơi thử) vẫn để mở cho HUY.
+- **Giai đoạn 2, việc 2.1 (trang bị, rơi đồ, túi đồ): XONG, HUY chơi thử ổn (2026-12-07).** Code: `src/items/`, `src/ui/BagPanel.js`, số liệu `src/data/items/`. Bản lưu lên `saveVersion` 2. Bảng việc giai đoạn 2 ở `PLAN.md`.
+- **Việc 2.1b (đánh thường 3 nhịp): logic HUY đã duyệt, code đoản kiếm XONG, HUY chơi thử ổn.** Số liệu `src/data/combo.json`, logic `src/skills/BasicAttack.js`, động tác `src/core/swingPose.js`, hiệu ứng `tt_dk_attack` (nhịp 1, 2) và `tt_dk_attack3` (phiên 11, `docs/gemini/p11_traloi_1.md`). Quạt lông không theo luật này.
+- **Việc 2.2 (5 hành): code xong, đã đưa lên mạng, chờ HUY chơi thử.** Luật hiệu ứng `src/combat/Status.js`, số liệu `src/data/status_rules.json` và `element_effects.json` (sinh từ Excel, không sửa tay), bảng chọn hành `src/ui/ElementPicker.js`, VFX phiên 12 (`docs/gemini/p12_traloi_1.md`). Hỏa ấn nổ 0.4 (HUY chốt).
+- Việc tiếp theo: 2.3 (tiền đồng). 1.14 (nhờ bạn bè chơi thử) vẫn để mở cho HUY.
 - Lỗi đang mở: Safari phóng to khi bấm Đánh nhanh, đã sửa, chờ HUY thử lại trên iPhone (`PLAN.md` mục cuối).
 
 ## 2. Cách làm VFX với Gemini (tóm tắt, chi tiết ở skill `.claude/skills/vfx-gemini/SKILL.md`)

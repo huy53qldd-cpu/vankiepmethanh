@@ -1,0 +1,6 @@
+{
+  "_note": "Luật kích hoạt hiệu ứng hành (GDD 5.1), phần chưa có cột riêng trong Excel. Số của từng hiệu ứng ở element_effects.json. procChance: tỷ lệ riêng theo hành khi đánh thường, không ghi thì lấy elementProcChance của vũ khí. slow.strongDuration: hệ số thời gian chậm lên tinh anh, boss. root.eliteSteps: hệ số thời gian bất động lên tinh anh lần 1, 2, 3, sau đó miễn nhiễm eliteImmune giây. root.bossSlow: boss không bị bất động mà bị chậm bấy nhiêu.",
+  "procChance": { "hoa": 0.35 },
+  "slow": { "strongDuration": 0.5 },
+  "root": { "eliteSteps": [1, 0.5, 0.25], "eliteImmune": 5, "bossSlow": 0.5 }
+}

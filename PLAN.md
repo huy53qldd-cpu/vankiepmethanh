@@ -71,9 +71,9 @@ Cách chia dưới đây do Claude đề xuất 2026-12-07, chờ HUY duyệt.
 
 | # | Việc | Người làm | Trạng thái |
 |---|---|---|---|
-| 2.1 | Trang bị: 6 ô, phẩm cấp, dòng phụ, hợp mệnh; quái / tinh anh / boss / kho báu rơi đồ; túi đồ, mặc, tháo, so sánh | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
-| 2.1b | Đánh thường 3 nhịp (GDD 5.2.1): đoản kiếm, VFX phiên 11. Vũ khí khác làm khi đưa vào game | CLAUDE + GEMINI (VFX) | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
-| 2.2 | Chọn hành nhân vật; hiệu ứng đòn của Mộc, Thủy, Hỏa, Thổ; vũ khí đủ 5 hành | CLAUDE + GEMINI (VFX) | ⬜ |
+| 2.1 | Trang bị: 6 ô, phẩm cấp, dòng phụ, hợp mệnh; quái / tinh anh / boss / kho báu rơi đồ; túi đồ, mặc, tháo, so sánh | CLAUDE | ✅ HUY chơi thử, ổn (2026-12-07) |
+| 2.1b | Đánh thường 3 nhịp (GDD 5.2.1): đoản kiếm, VFX phiên 11. Vũ khí khác làm khi đưa vào game | CLAUDE + GEMINI (VFX) | ✅ HUY chơi thử, ổn (2026-12-07) |
+| 2.2 | Chọn hành nhân vật; hiệu ứng đòn của Mộc, Thủy, Hỏa, Thổ; vũ khí đủ 5 hành. VFX phiên 12 | CLAUDE + GEMINI (VFX) | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
 | 2.3 | Tiền đồng: quái rơi, chết mất 10% | CLAUDE | ⬜ |
 | 2.4 | Làng Thát Đoài: cổng làng, cây đa, giếng, sân đình; đi từ làng vào map, hồi thành | CLAUDE | ⬜ |
 | 2.5 | Thợ rèn: tôi luyện, phân giải; Ông thủ từ: kho đồ; Bà hàng chợ phiên: mua bán | CLAUDE | ⬜ |
@@ -83,7 +83,14 @@ Cách chia dưới đây do Claude đề xuất 2026-12-07, chờ HUY duyệt.
 **Số Claude tạm chọn ở 2.1, chờ HUY duyệt:**
 1. Đủ 6 món Phàm ở map 1 cộng khoảng 110 máu và 5 công.
 2. Quái thường rơi đồ 8%; tinh anh 1 món, boss 2 món, đều từ Linh trở lên; 40% món mang hành của map.
-3. Túi 24 ô. Vũ khí tạm chỉ rơi hành Kim tới khi xong 2.2. Linh thú (Phi hành) và phẩm Tiên chưa rơi.
+3. Túi 24 ô. Từ 2.2 vũ khí rơi đủ 5 hành. Linh thú (Phi hành) và phẩm Tiên chưa rơi.
+
+**Chỗ Claude tạm chọn ở 2.2, chờ HUY duyệt:**
+1. Đòn đánh mang hành của vũ khí đang cầm; không cầm vũ khí thì theo hành nhân vật. Bị đánh thì tính theo hành nhân vật.
+2. Đổi hành miễn phí trong menu, chỉ để thử (bản thật theo GDD 4.7).
+3. Thổ làm bất động thì quái mất luôn cú vồ đang lấy đà. Boss chỉ bị chậm 50%.
+4. Tinh anh Phản đòn không phản sát thương độc và nổ Hỏa ấn.
+5. Hỏa ấn nổ: HUY chốt 0.4 (2026-12-07), trước là 1.2.
 
 ## Giai đoạn 3 – Map 1–10 đầy đủ, thiên kiếp lên Tụ Khí, chọn nghề
 Chia việc chi tiết khi xong giai đoạn 2.

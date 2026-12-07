@@ -1,5 +1,5 @@
 {
-  "_note": "Khuôn món đồ theo ô (GDD 7.1). Món nào cũng có Máu. Số ở map 1, mỗi map sau cộng thêm growth (tuyến tính). Đủ 6 món Phàm ở map 1: +110 máu, +5 công. Vũ khí phụ mở ở Tụ Khí; Phi hành (linh thú) làm sau. elements: hành được phép rơi; vũ khí tạm chỉ rơi Kim tới khi có hiệu ứng đòn của 4 hành còn lại.",
+  "_note": "Khuôn món đồ theo ô (GDD 7.1). Món nào cũng có Máu. Số ở map 1, mỗi map sau cộng thêm growth (tuyến tính). Đủ 6 món Phàm ở map 1: +110 máu, +5 công. Vũ khí phụ mở ở Tụ Khí; Phi hành (linh thú) làm sau. elements: hành được phép rơi, không ghi thì đủ 5 hành.",
   "_pending": ["mainStat", "growth"],
   "growth": 0.25,
   "slots": [
@@ -16,6 +16,6 @@
     { "id": "quan", "slot": "quan", "name": "Quần", "mainStat": { "hp": 22, "armor": 3, "magicResist": 3 } },
     { "id": "giap_tay", "slot": "giap_tay", "name": "Giáp tay", "mainStat": { "hp": 16, "armor": 2, "attackSpeed": 0.03 } },
     { "id": "giap_chan", "slot": "giap_chan", "name": "Giáp chân", "mainStat": { "hp": 16, "armor": 2, "moveSpeed": 0.03 } },
-    { "id": "doan_kiem", "slot": "vu_khi_chinh", "name": "Đoản kiếm", "weaponSkill": "tt_dk", "elements": ["kim"], "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } }
+    { "id": "doan_kiem", "slot": "vu_khi_chinh", "name": "Đoản kiếm", "weaponSkill": "tt_dk", "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } }
   ]
 }

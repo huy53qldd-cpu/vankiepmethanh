@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { computeDamage } from '../combat/damage.js';
-import elementEffects from '../data/element_effects.json';
 import comboData from '../data/combo.json';
 import VFX_TIMING from '../data/vfx_timing.json';
 
@@ -11,9 +10,8 @@ import VFX_TIMING from '../data/vfx_timing.json';
 // - Đánh 3 nhịp (combo.json, GDD 5.2.1): nhịp 3 phải vận sức, hitbox rộng và mạnh hơn.
 //   Quá chainWindow giây không đánh tiếp thì về nhịp 1.
 // - Vùng nón: trúng tối đa maxTargets quái gần nhất trong nón.
-// - Hiệu ứng hành: tỷ lệ elementProcChance mỗi đòn trúng (Kim: phá giáp).
+// - Đòn mang hành của vũ khí chính; mỗi đòn trúng có tỷ lệ gắn hiệu ứng hành (src/combat/Status.js).
 
-const EFFECTS = elementEffects.data || elementEffects;
 const PLAIN = [{ swing: -1 }, { swing: 1 }]; // vũ khí không theo luật 3 nhịp
 const FIN = comboData.finisher;
 const tmpDir = new THREE.Vector3();
@@ -101,7 +99,7 @@ export class BasicAttack {
     const a = { dir: tmpDir.clone(), origin: p.clone(), angle, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup };
     const vfxId = step.vfxId || s.vfxId;
     g.vfx.play(vfxId, {
-      element: player.element,
+      element: player.attackElement,
       origin: a.origin,
       direction: a.dir,
       angle,
@@ -141,20 +139,19 @@ export class BasicAttack {
 
     player.stir();
     let dealt = 0;
-    const eff = EFFECTS[player.element];
+    const me = player.combat;
     for (const { m } of hits) {
-      const { amount, crit } = computeDamage(player.combat, coef, s.damageType, m.combat);
+      if (m.dead) continue; // vừa chết vì ấn lửa nổ lan
+      const { amount, crit } = computeDamage(me, coef, s.damageType, m.combat);
       m.takeHit(amount);
       dealt += amount;
       g.ui.damageNumber(m.pos, amount, crit ? 'crit' : 'deal');
       g.vfx.play('tia_trung_don', {
-        element: player.element,
+        element: me.element,
         origin: new THREE.Vector3(m.pos.x, 0, m.pos.z),
         direction: dir,
       });
-      if (!m.dead && eff && g.rng.next() < s.elementProcChance) {
-        if (player.element === 'kim') m.applyArmorBreak(eff.value, eff.duration);
-      }
+      m.status.onBasicHit(me.element, me, s.elementProcChance);
     }
     const steal = player.gear?.lifesteal || 0;
     if (steal && !player.dead) player.hp = Math.min(player.maxHp, player.hp + dealt * steal);

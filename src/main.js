@@ -12,11 +12,13 @@ import { Minimap, Compass } from './ui/Minimap.js';
 import { Game } from './core/Game.js';
 import { Menu } from './ui/Menu.js';
 import { BagPanel } from './ui/BagPanel.js';
+import { ElementPicker } from './ui/ElementPicker.js';
 import { DrumPuzzle } from './ui/DrumPuzzle.js';
 import { Quality } from './render/Quality.js';
 import { Sound } from './audio/Sound.js';
 import { Save } from './save/Save.js';
 import qualityCfg from './data/quality.json';
+import elements from './data/elements.json';
 
 blockBrowserZoom();
 const container = document.getElementById('game');
@@ -193,6 +195,14 @@ const menu = new Menu(
       },
     },
     {
+      // Chỉ có ở bản thử; bản thật đổi hành bằng nhiệm vụ (GDD 4.7)
+      label: () => `Đổi hành để thử: ${elements.palettes[game.player.element].name}`,
+      act: () => {
+        picker.open(game.player.element);
+        return true;
+      },
+    },
+    {
       label: () => 'Đo FPS (15 quái)',
       act: () => {
         startBench();
@@ -217,6 +227,14 @@ const menu = new Menu(
   ],
   () => sound.play('nut'),
 );
+const picker = new ElementPicker(
+  document.getElementById('elements'),
+  () => sound.play('nut'),
+  (el) => {
+    game.setElement(el);
+    hud.toast(`Nhân vật hành ${elements.palettes[el].name}`);
+  },
+);
 const bag = new BagPanel(
   document.getElementById('bag'),
   document.getElementById('btn-bag'),
@@ -225,7 +243,7 @@ const bag = new BagPanel(
   () => !panelOpen(),
 );
 function panelOpen() {
-  return menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
+  return picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
 }
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') {
@@ -239,6 +257,8 @@ window.addEventListener('keydown', (e) => {
   else if (!panelOpen()) menu.open();
 });
 
+if (!save.data.char?.element) picker.open();
+
 const sunOffset = sun.position.clone();
 resize();
 rig.snap();
@@ -249,7 +269,7 @@ function frame(now) {
   const realDt = (now - last) / 1000;
   const dt = Math.min(realDt, 0.1);
   last = now;
-  const paused = menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
+  const paused = picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
   if (!orientation.isPortrait()) {
     if (!paused) game.update(dt, moveInput, rig.camera);
@@ -300,4 +320,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Cho phép kiểm tra từ bảng điều khiển trình duyệt khi cần
-window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag };
+window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag, picker };
