@@ -637,3 +637,5 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-07 | 2.1 | Map 1 giữ kích thước khoảng 98×98 m (lưới 12×12 nút, hành lang rộng 6 m), 30–40 quái thường |
 | 2026-12-07 | 0, 11.5 | Claude tự gửi đơn hàng VFX cho Gemini 4 Neon trên trang web gemini.google.com (tài khoản Google AI Pro của HUY, điều khiển qua trình duyệt có sẵn của ứng dụng Claude), tự lấy code về, chạy thử trên vfx-lab và gửi góp ý tối đa 3 lượt; Gemini vẫn là bên viết VFX; HUY chỉ duyệt kết quả cuối. Đã thử Gemini API: gói Pro không có hạn mức API cho Neon nếu không bật thanh toán, HUY chọn dùng web. Quy trình: skill `.claude/skills/vfx-gemini` |
 | 2026-12-07 | 11.5 | Phiên VFX 2–3 làm bằng Gemini 4 Hydrogen (tư duy Cao) vì hôm đó Neon từ chối mọi yêu cầu; HUY duyệt giữ kết quả. Mặc định vẫn dùng Neon; Neon lỗi thì báo HUY trước khi đổi model. Đơn hàng VFX từ nay yêu cầu không dùng backtick trong code (shader viết bằng mảng chuỗi) |
+| 2026-12-07 | 11.5 | Duyệt VFX phiên 4 (Gemini 4 Neon). Đòn của quái (vồ, gọi rễ, gầm) dùng màu riêng của quái, không theo màu hành của map, để không lẫn với đòn người chơi |
+| 2026-12-07 | 0, 9.1 | Giữ màn hình NGANG, không làm bản dọc |

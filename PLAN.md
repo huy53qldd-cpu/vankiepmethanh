@@ -46,7 +46,7 @@
 | 1.4 | Đánh thường đoản kiếm, máu, số sát thương, hit-stop, rung màn hình | CLAUDE | ✅ |
 | 1.5 | 2 loại quái thường có AI và đòn có vòng cảnh báo | CLAUDE | ✅ |
 | 1.6 | VfxManager + hiệu ứng tạm + trang thử vfx-lab.html | CLAUDE | ✅ |
-| 1.7 | VFX thật theo đơn hàng (2–4 hiệu ứng mỗi phiên); Claude điều phối Gemini trên web (skill `vfx-gemini`) | GEMINI | 🔄 phiên 1 ✅ (HUY duyệt 2026-12-07); phiên 2, 3 ✅ (làm bằng Hydrogen vì Neon lỗi, HUY duyệt 2026-12-07); còn 7 phiên |
+| 1.7 | VFX thật theo đơn hàng (2–4 hiệu ứng mỗi phiên); Claude điều phối Gemini trên web (skill `vfx-gemini`) | GEMINI | 🔄 phiên 1 ✅ (HUY duyệt 2026-12-07); phiên 2, 3 ✅ (làm bằng Hydrogen vì Neon lỗi, HUY duyệt 2026-12-07); phiên 4 ✅ (Neon, HUY duyệt 2026-12-07); còn 6 phiên |
 | 1.8 | Tinh anh có thuộc tính ngẫu nhiên, rơi ấn triện, mở phòng boss | CLAUDE | ⬜ |
 | 1.9 | Boss 2 giai đoạn, giai đoạn 2 đổi hành | CLAUDE | ⬜ |
 | 1.10 | Bẫy dạng cột, câu đố xoay vòng trống đồng, kho báu ẩn | CLAUDE | ⬜ |
@@ -76,4 +76,4 @@ Chia việc chi tiết khi xong giai đoạn 3.
 
 | # | Mô tả lỗi | Phát hiện ở việc | Trạng thái |
 |---|---|---|---|
-| | | | |
+| 1 | Safari iPhone phóng to trang khi bấm Đánh nhanh 2 lần | Chơi thử 2026-12-07 | Đã sửa (`src/input/blockBrowserZoom.js`), chờ HUY thử lại trên iPhone |
