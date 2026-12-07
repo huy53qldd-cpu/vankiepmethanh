@@ -21,6 +21,7 @@ Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, là
 - Không làm vượt phạm vi việc hiện tại trong PLAN.md.
 - Mọi số liệu cân bằng để trong JSON, không viết cứng trong code.
 - Thư mục `src/vfx/effects/` và `src/vfx/shaders/` thuộc AI VFX (Gemini). Không tự viết VFX chi tiết ở đó; chỉ làm hiệu ứng tạm và ghép theo giao diện GDD mục 11.5.
+- Claude KHÔNG tự làm hình ảnh (HUY chốt 2026-12-07, vì Claude không giỏi phần này). Mọi loại hình ảnh đều để Gemini 4 Neon hoặc công cụ chuyên dụng khác (ví dụ Meshy cho model 3D) làm. Claude chỉ đặt hàng, gửi HUY duyệt, rồi ghép vào game. Công cụ mới: báo HUY giá và giấy phép trước.
 - Chưa chạy thử thì chưa tính là xong: mỗi việc phải chạy được và có ảnh chụp màn hình game làm bằng chứng.
 - Không lưu mật khẩu, khóa API hay file bí mật vào repo.
 

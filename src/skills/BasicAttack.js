@@ -18,7 +18,8 @@ const tmpDir = new THREE.Vector3();
 
 export class BasicAttack {
   constructor(skill, game) {
-    this.skill = skill;
+    const trial = comboData.trial?.[skill.id];
+    this.skill = trial ? { ...skill, range: trial.range, shape: { ...skill.shape, angle: trial.angle } } : skill;
     this.game = game;
     this.cooldown = 0;
     this.steps = comboData.weapons[skill.id] || PLAIN;
@@ -60,6 +61,10 @@ export class BasicAttack {
       const a = this.pending;
       a.origin.copy(this.game.player.pos); // hiệu ứng vận sức đi theo người
       a.wait -= dt;
+      if (a.showVfx && a.wait <= a.windup) {
+        a.showVfx();
+        a.showVfx = null;
+      }
       if (a.wait <= 0) {
         this.pending = null;
         this.strike(a);
@@ -94,12 +99,14 @@ export class BasicAttack {
     } else {
       player.getFacing(tmpDir);
     }
-    player.swing.play(step.pose, windup, this.cooldown, next.finisher ? next.pose : null);
+    player.model.play(step.pose, windup, this.cooldown, next.pose);
 
-    const a = { dir: tmpDir.clone(), origin: p.clone(), angle, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup };
+    const a = { dir: tmpDir.clone(), origin: p.clone(), angle, coef: s.damageCoef * (fin ? fin.damage : 1), windup, wait: windup + (step.contact || 0) };
     const vfxId = step.vfxId || s.vfxId;
-    g.vfx.play(vfxId, {
-      element: player.attackElement,
+    const element = player.attackElement;
+    // Vệt chém và sát thương ra lúc lưỡi kiếm quét tới (combo.json: contact)
+    const showVfx = () => g.vfx.play(vfxId, {
+      element,
       origin: a.origin,
       direction: a.dir,
       angle,
@@ -108,7 +115,9 @@ export class BasicAttack {
       swing: step.swing,
       timing: windup ? { ...VFX_TIMING[vfxId], charge: windup * 1000 } : undefined,
     });
-    if (windup) this.pending = a;
+    if (step.contact) a.showVfx = showVfx;
+    else showVfx();
+    if (a.wait > 0) this.pending = a;
     else this.strike(a);
   }
 

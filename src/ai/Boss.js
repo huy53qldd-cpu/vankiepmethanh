@@ -9,7 +9,7 @@ import { NearVfx } from '../vfx/NearVfx.js';
 
 const LOOKS = {
   stone: { color: new THREE.Color(0x7c8072), emissive: new THREE.Color(0x000000) },
-  kim: { color: new THREE.Color(0xc2924a), emissive: new THREE.Color(0x2e1d08) },
+  kim: { color: new THREE.Color(0xffa648), emissive: new THREE.Color(0x3e2208) },
   hoa: { color: new THREE.Color(0xd0522a), emissive: new THREE.Color(0x8a1d04) },
 };
 const STONE = LOOKS.stone;

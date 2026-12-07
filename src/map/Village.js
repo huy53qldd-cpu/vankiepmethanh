@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import data from '../data/village.json';
 import { geometry } from '../render/assets.js';
+import { look } from '../render/Look.js';
+import { glowPools } from './MazeDecor.js';
 import * as M from '../render/villageModels.js';
 
 // Làng Thát Đoài (GDD 8): cảnh riêng, dùng chung đèn và nhân vật với mê cung.
 // Cung cấp va chạm (resolveCircle) như MapView, và cổng / người làng đang đứng gần.
 
-const DAY = '#b9c9a0';
+const DAY = look.lang.background;
 
 const rnd = (i) => Math.abs(Math.sin(i * 91.7 + 1.3) * 43758.5) % 1;
 const POND = { x: 30, z: 22, a: 4.4, b: 3.2 };
@@ -59,10 +61,10 @@ function drumFace(g, x, z) {
 // Nền làng: cỏ loang, đường đất viền mềm, sân đình lát gạch
 function groundTexture([w, h]) {
   const [c, g] = canvas(w, h, 28);
-  g.fillStyle = '#86a04c';
+  g.fillStyle = '#2f7a6a';
   g.fillRect(0, 0, w, h);
   for (let i = 0; i < 260; i++) {
-    g.fillStyle = ['rgba(110,145,60,0.16)', 'rgba(160,175,85,0.16)', 'rgba(90,125,55,0.14)'][i % 3];
+    g.fillStyle = ['rgba(30,96,92,0.2)', 'rgba(90,180,140,0.16)', 'rgba(24,70,80,0.2)'][i % 3];
     g.beginPath();
     g.ellipse(rnd(i) * w, rnd(i + 300) * h, 0.6 + rnd(i + 600) * 1.8, 0.4 + rnd(i + 900) * 1.1, i, 0, 7);
     g.fill();
@@ -77,7 +79,7 @@ function groundTexture([w, h]) {
   const smith = npcs.find((n) => n.id === 'tho_ren');
   const seller = npcs.find((n) => n.id === 'ba_hang');
   g.lineCap = g.lineJoin = 'round';
-  for (const [width, color] of [[4.1, 'rgba(150,140,80,0.45)'], [3.5, 'rgba(176,146,92,0.7)'], [2.9, '#c2a06a'], [1.4, 'rgba(214,182,130,0.5)']]) {
+  for (const [width, color] of [[4.1, 'rgba(40,80,84,0.45)'], [3.5, 'rgba(84,104,122,0.7)'], [2.9, '#7d8ca0'], [1.4, 'rgba(160,178,196,0.4)']]) {
     g.lineWidth = width;
     g.strokeStyle = color;
     line([0, gate.z], [gate.x, gate.z], [12, 17], [26, 17], [smith.x, smith.z + 1.5]);
@@ -89,11 +91,11 @@ function groundTexture([w, h]) {
     g.fillRect(3 + rnd(i) * 28, 12.5 + rnd(i + 70) * 8, 0.1, 0.08);
   }
   // Gạch Bát Tràng, viền đá
-  g.fillStyle = '#b8ac98';
+  g.fillStyle = '#c9a75c';
   g.fillRect(11.6, 7.6, 14.8, 8.3);
   for (let y = 8, r = 0; y < 15.5; y += 0.5, r++) {
     for (let x = 12; x < 26; x += 0.5) {
-      g.fillStyle = ['#b86a4a', '#c07452', '#ae6044', '#c67c58'][Math.floor(rnd(x * 13 + r * 57) * 4)];
+      g.fillStyle = ['#4a587c', '#53628a', '#414e70', '#5c6c92'][Math.floor(rnd(x * 13 + r * 57) * 4)];
       g.fillRect(x + 0.02, y + 0.02, 0.46, 0.46);
     }
   }
@@ -108,9 +110,9 @@ function groundTexture([w, h]) {
 // Ruộng quanh làng: thửa xanh, thửa chín, bờ ruộng
 function fieldTexture() {
   const [c, g] = canvas(16, 16, 16);
-  g.fillStyle = '#8f7a48';
+  g.fillStyle = '#35506a';
   g.fillRect(0, 0, 16, 16);
-  ['#93b04a', '#c8b24c', '#a8bc52', '#7fa548'].forEach((color, i) => {
+  ['#2f8a74', '#c8a850', '#3f9a80', '#2a7a70'].forEach((color, i) => {
     g.fillStyle = color;
     g.fillRect((i % 2) * 8 + 0.3, Math.floor(i / 2) * 8 + 0.3, 7.4, 7.4);
   });
@@ -192,6 +194,8 @@ export class Village {
     put(buffalo.root, 34.4, 14.5, 215);
     this.buffalo = buffalo.mixer;
     this.scene.add(M.makeProps(PROPS));
+    // Quầng sáng đèn lồng, lò rèn, cổng sương (không dùng đèn thật)
+    this.scene.add(glowPools([[17, 8.2, 5, '#ff9a3c'], [21, 8.2, 5, '#ff9a3c'], [32, 8, 6, '#ff6a20'], [5 + 2.6, 24, 5, '#c07a30'], [3.6, data.gate.z, 7, '#2fd8c0'], [21, 21.5, 5, '#1f8a98'], [6.5, 8, 5, '#2a9a80'], [POND.x, POND.z, 9, '#1c7a88']]));
     this.plant(w, h);
 
     // Vật cản: hộp [x0, z0, x1, z1] và hình tròn [x, z, bán kính]
@@ -254,9 +258,9 @@ export class Village {
       M.scatter(geometry('cay_1'), beyond, false),
       M.makeFence([0, h], [w, h]),
       M.makeFence([w, 0], [w, h]),
-      M.scatter(M.tuft(5, 0.3, 0.16, 0x7a9a42, 0xc8da78), lawn, false),
+      M.scatter(M.tuft(5, 0.3, 0.16, 0x1f6a62, 0x7fe8bc), lawn, false),
       M.scatter(geometry('hoa'), flowers, false),
-      M.scatter(M.tuft(9, 0.75, 0.3, 0x7fa040, 0xe6cc5c), rice, false),
+      M.scatter(M.tuft(9, 0.75, 0.3, 0x2a8068, 0xf0cc64), rice, false),
     );
   }
 

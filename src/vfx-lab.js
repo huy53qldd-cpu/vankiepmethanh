@@ -3,7 +3,8 @@ import renderCfg from './data/render.json';
 import { createRenderer } from './render/Renderer.js';
 import { CameraRig } from './render/CameraRig.js';
 import { loadModels } from './render/assets.js';
-import { makeBronzeMan, makeHero, makeTiger } from './render/models.js';
+import { loadHero, makeHero } from './render/hero.js';
+import { makeBronzeMan, makeTiger } from './render/models.js';
 import { VfxManager } from './vfx/VfxManager.js';
 
 // Trang thử VFX (GDD 11.5): chọn hiệu ứng, bấm để phát, đổi hành, đổi mức đồ họa, xem FPS và số hạt.
@@ -29,8 +30,9 @@ const grid = new THREE.GridHelper(40, 40, 0x8f6c42, 0x6c4c2a);
 grid.position.y = 0.005;
 scene.add(grid);
 
-await loadModels();
+await Promise.all([loadModels(), loadHero()]);
 const hero = makeHero();
+hero.update(0);
 scene.add(hero.root);
 const target = makeTiger(1);
 target.root.position.set(0, 0, 4);
@@ -53,8 +55,8 @@ const BACK = new THREE.Vector3(0, 0, -1); // hướng mặt của con hổ mẫu
 
 // Tham số thử cho từng vfxId (khớp docs/DonHangVFX_GD1.md)
 const PRESET = {
-  tt_dk_attack: { origin: HERO, angle: 60, range: 2.5, radius: 2.5 },
-  tt_dk_attack3: { origin: HERO, angle: 75, range: 2.5, radius: 2.5, swing: -1 },
+  tt_dk_attack: { origin: HERO, angle: 120, range: 3.2, radius: 3.2 },
+  tt_dk_attack3: { origin: HERO, angle: 150, range: 3.2, radius: 3.2, swing: -1 },
   tia_trung_don: { origin: TARGET },
   hieu_ung_kim: { origin: TARGET, radius: 0.6, range: 1.1, follow: true },
   hieu_ung_moc: { element: 'moc', origin: TARGET, radius: 0.6, range: 1.1, follow: true },

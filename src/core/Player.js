@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { SwingPose } from './swingPose.js';
+import elements from '../data/elements.json';
 
 // Nhân vật người chơi: di chuyển theo joystick / bàn phím (hướng theo góc camera),
-// va chạm tường, máu, hướng nhìn. Model lấy từ render/models.js.
+// va chạm tường, máu, hướng nhìn. Model và động tác ở render/hero.js.
 
 const tmpFwd = new THREE.Vector3();
 const tmpRight = new THREE.Vector3();
@@ -11,8 +11,9 @@ const wish = new THREE.Vector3();
 export class Player {
   constructor(model, cfg) {
     this.obj = model.root;
-    this.animate = model.animate;
+    this.model = model;
     this.flashMats = model.flashMats;
+    this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
     this.cfg = cfg;
     this.radius = cfg.radius;
     this.element = cfg.element;
@@ -24,10 +25,8 @@ export class Player {
     this.calmT = 0; // giây kể từ lần cuối đánh trúng hoặc bị đánh
     this.regenT = 0;
     this.velocity = new THREE.Vector3();
-    this.walkPhase = 0;
     this.lockFacingT = 0;
     this.hurtT = 0;
-    this.swing = new SwingPose();
   }
 
   get pos() {
@@ -123,7 +122,7 @@ export class Player {
     this.velocity.set(0, 0, 0);
     this.obj.position.set(x, 0, z);
     this.obj.rotation.set(0, 0, 0);
-    this.swing.stop();
+    this.model.stop();
   }
 
   update(dt, input, camera, map) {
@@ -157,16 +156,17 @@ export class Player {
       this.obj.rotation.y += d * (1 - Math.exp(-this.cfg.turnSpeed * dt));
     }
 
-    // Bước chân theo tốc độ thật, động tác chém theo SwingPose
-    const t = Math.min(1, speed / this.cfg.moveSpeed);
-    this.walkPhase += (dt * 12.5 * speed) / this.cfg.moveSpeed;
-    this.swing.update(dt);
-    this.animate(this.swing.cur, this.swing.w, this.walkPhase, t, dt);
+    this.model.update(dt, {
+      speed,
+      run: Math.min(1, speed / this.cfg.moveSpeed),
+      calm: this.calmT >= this.cfg.regen.delay,
+      dead: this.dead,
+      glow: elements.palettes[this.attackElement].secondary,
+    });
 
-    // Đỏ lên khi bị đánh; ngã xuống khi chết
+    // Đỏ lên khi bị đánh
     if (this.hurtT > 0) this.hurtT -= dt;
     const hk = Math.max(0, this.hurtT / 0.15);
-    for (const m of this.flashMats) m.emissive.setRGB(hk * 0.8, 0, 0);
-    this.obj.rotation.x = this.dead ? -Math.PI / 2 * 0.9 : 0;
+    this.flashMats.forEach((m, i) => (m.emissive.copy(this.baseEmissive[i]).r += hk * 4));
   }
 }

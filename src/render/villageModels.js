@@ -7,8 +7,8 @@ import { Humanoid } from './Humanoid.js';
 // Mỗi công trình gom thành 1 lưới màu ở đỉnh + lưới mái để ít lượt vẽ. Mọi model quay mặt về +Z.
 
 const WOOD = 0x6b4226;
-const RED = 0x9a2a1c;
-const STONE = 0xa89c88;
+const RED = 0xc2321f;
+const STONE = 0x8e9cb8;
 const BAMBOO = 0xb09a54;
 const solid = paint();
 const rnd = (i) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5) % 1;
@@ -72,13 +72,13 @@ function canvasMap(size, draw) {
 const tiles = canvasMap(256, (g, s) => {
   const n = 4;
   const w = s / n;
-  g.fillStyle = '#5a2418';
+  g.fillStyle = '#0f2a3c';
   g.fillRect(0, 0, s, s);
   for (let r = n; r >= -1; r--) {
     for (let i = -1; i <= n; i++) {
       const x = (i + (r % 2 ? 0.5 : 0)) * w;
       const y = r * w;
-      g.fillStyle = ['#b65a38', '#a84c30', '#c2683f', '#9c4630'][(((r + n) % n) * 7 + ((i + n) % n) * 5) % 4];
+      g.fillStyle = ['#2a7f88', '#22707c', '#36929a', '#1d6270'][(((r + n) % n) * 7 + ((i + n) % n) * 5) % 4];
       g.beginPath();
       g.moveTo(x + 2, y - 6);
       g.lineTo(x + 2, y + w * 0.75);
@@ -86,7 +86,7 @@ const tiles = canvasMap(256, (g, s) => {
       g.quadraticCurveTo(x + w * 0.8, y + w * 1.02, x + w - 2, y + w * 0.75);
       g.lineTo(x + w - 2, y - 6);
       g.fill();
-      g.fillStyle = 'rgba(255,210,170,0.16)';
+      g.fillStyle = 'rgba(200,255,245,0.22)';
       g.fillRect(x + 8, y + w * 0.25, 6, w * 0.55);
     }
   }
@@ -142,7 +142,7 @@ function roof(root, w, d, h, curl, mat, y, cell = 1.5) {
 // Bờ nóc, bờ dải và đầu đao của mái ngói
 function ridges(kit, w, d, h, curl, y) {
   const half = Math.max(0, w - d) / 2;
-  const color = 0xd8c7a4;
+  const color = 0xe6bd62;
   if (half > 0) kit.box(half * 2 + 0.5, 0.3, 0.26, color, 0, y + h + 0.08, 0);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
@@ -162,8 +162,8 @@ function ridges(kit, w, d, h, curl, y) {
 function dragons(kit, y, span) {
   for (const s of [-1, 1]) {
     const pts = [[0.75, 0.55], [1, 0.75], [1.35, 0.35], [1.8, 0.62], [2.25, 0.3], [2.7, 0.5], [3.1, 0.2]].map(([x, h]) => new THREE.Vector3((s * x * span) / 3.1, y + h, 0));
-    kit.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 26, 0.1, 6), 0x4f9a86);
-    kit.add(new THREE.ConeGeometry(0.15, 0.36, 6), 0x4f9a86, at(pts[0].x - s * 0.08, y + 0.6, 0, 0, 0, s * 1.9));
+    kit.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 26, 0.1, 6), 0xf0c860);
+    kit.add(new THREE.ConeGeometry(0.15, 0.36, 6), 0xf0c860, at(pts[0].x - s * 0.08, y + 0.6, 0, 0, 0, s * 1.9));
     for (let i = 1; i < 6; i++) kit.add(new THREE.ConeGeometry(0.07, 0.24, 4), 0xe0ad4a, at(pts[i].x, pts[i].y + 0.17, 0));
   }
   kit.add(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 18), 0xf0c04a, at(0, y + 0.62, 0, Math.PI / 2));
@@ -237,18 +237,18 @@ export function makeDinh() {
 export function makeGate() {
   const root = new THREE.Group();
   const k = new Kit();
-  const wall = 0xd2b88a;
+  const wall = 0xc4ccdc;
   for (const s of [-1, 1]) {
-    k.box(1.2, 3.5, 1.3, wall, s * 2.05, 1.75, 0).box(1.4, 0.4, 1.5, 0x8d8270, s * 2.05, 0.2, 0).box(1.36, 0.16, 1.46, 0xa8623f, s * 2.05, 3.3, 0);
+    k.box(1.2, 3.5, 1.3, wall, s * 2.05, 1.75, 0).box(1.4, 0.4, 1.5, 0x8d8270, s * 2.05, 0.2, 0).box(1.36, 0.16, 1.46, 0xe0ad4a, s * 2.05, 3.3, 0);
     k.box(0.5, 2, 0.06, 0xa8382a, s * 2.05, 1.8, 0.67);
-    k.box(0.9, 2.2, 0.8, 0xc4a878, s * 3, 1.1, -0.1).box(1.1, 0.14, 1, 0xa8623f, s * 3, 2.25, -0.1);
+    k.box(0.9, 2.2, 0.8, 0xaab6cc, s * 3, 1.1, -0.1).box(1.1, 0.14, 1, 0xe0ad4a, s * 3, 2.25, -0.1);
     k.add(new THREE.SphereGeometry(0.26, 8, 6), wall, at(s * 3.1, 2.5, -0.1));
     lantern(k, s * 1.2, 2.5, 0.75);
   }
   // Vòm cuốn
   for (let i = 0; i <= 8; i++) {
     const a = (i / 8) * Math.PI;
-    k.add(new THREE.BoxGeometry(0.62, 0.3, 1.1), i % 2 ? 0xb06a48 : 0xc07a54, at(Math.cos(a) * 1.55, 2.55 + Math.sin(a) * 0.85, 0, 0, 0, a - Math.PI / 2));
+    k.add(new THREE.BoxGeometry(0.62, 0.3, 1.1), i % 2 ? 0x6a7ca4 : 0x7d90b8, at(Math.cos(a) * 1.55, 2.55 + Math.sin(a) * 0.85, 0, 0, 0, a - Math.PI / 2));
   }
   k.box(5.2, 0.75, 1.1, wall, 0, 3.78, 0).box(2.6, 1, 0.9, wall, 0, 5, 0);
   ridges(k, 6.2, 2.6, 0.9, 0.6, 4.1);
@@ -258,7 +258,7 @@ export function makeGate() {
   roof(root, 3.8, 2, 0.8, 0.5, TILED, 5.4);
   sign(root, 'THÁT ĐOÀI', 2.6, 0.62, 84, 3.8, 0.58);
   // Màn sương mê thành trong lòng cổng
-  const mist = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.2), new THREE.MeshBasicMaterial({ color: 0x7fd0c8, transparent: true, opacity: 0.4, depthWrite: false }));
+  const mist = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.2), new THREE.MeshBasicMaterial({ color: 0x3df5d0, transparent: true, opacity: 0.5, depthWrite: false }));
   mist.position.set(0, 1.6, 0);
   root.add(mist);
   return { root, mist };
@@ -335,7 +335,7 @@ export function makeBanyan() {
   for (let i = 0; i < 26; i++) {
     const a = i * 2.4;
     const d = Math.sqrt(i / 26) * 3.5;
-    k.add(new THREE.IcosahedronGeometry(0.95 + rnd(i) * 0.55, 1), [0x3f7434, 0x4f8a3a, 0x5f9a42, 0x356a30][i % 4], at(Math.cos(a) * d, 6.2 - d * 0.36 + rnd(i + 40) * 0.5, Math.sin(a) * d, i, i, 0, 1, 0.7, 1));
+    k.add(new THREE.IcosahedronGeometry(0.95 + rnd(i) * 0.55, 1), [0x1f7a66, 0x2c9478, 0x44b08a, 0x1a665e][i % 4], at(Math.cos(a) * d, 6.2 - d * 0.36 + rnd(i + 40) * 0.5, Math.sin(a) * d, i, i, 0, 1, 0.7, 1));
   }
   k.box(1, 0.5, 0.8, STONE, 1.2, 0.25, 1.7, 0.6).box(0.7, 0.7, 0.5, RED, 1.2, 0.8, 1.7, 0.6);
   k.add(new THREE.ConeGeometry(0.75, 0.4, 4), 0xa84c30, at(1.2, 1.35, 1.7, 0, 0.6 + Math.PI / 4)).post(0.1, 0.16, 0xd9a441, 1.65, 2.25, 0, 0.13);

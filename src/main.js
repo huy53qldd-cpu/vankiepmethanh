@@ -1,7 +1,9 @@
 import renderCfg from './data/render.json';
 import inputCfg from './data/input.json';
 import { createRenderer } from './render/Renderer.js';
+import { applyLights, look } from './render/Look.js';
 import { loadModels } from './render/assets.js';
+import { loadHero } from './render/hero.js';
 import { CameraRig } from './render/CameraRig.js';
 import { setupOrientationGuard } from './ui/OrientationGuard.js';
 import { FpsCounter } from './ui/FpsCounter.js';
@@ -27,14 +29,14 @@ import eco from './data/economy.json';
 blockBrowserZoom();
 const loading = document.getElementById('loading');
 try {
-  await loadModels();
+  await Promise.all([loadModels(), loadHero()]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());
   throw e;
 }
 const container = document.getElementById('game');
-const { renderer, scene, sun, onResize, resize } = createRenderer(container, renderCfg);
+const { renderer, scene, sun, lights, onResize, resize } = createRenderer(container, renderCfg);
 
 const rig = new CameraRig(renderCfg.camera, renderCfg.feel.shakeMaxOffset);
 let viewW = window.innerWidth;
@@ -130,10 +132,11 @@ hud.onAct = () => {
 
 // Làng (GDD 8) là cảnh riêng; đèn và nhân vật chuyển qua lại giữa hai cảnh
 const village = new Village();
-const movable = [game.player.obj, sun, sun.target, ...scene.children.filter((o) => o.isHemisphereLight)];
+const movable = [game.player.obj, sun.target, ...Object.values(lights)];
 function moveTo(home) {
   village.active = home;
   (home ? village.scene : scene).add(...movable);
+  applyLights(lights, home ? look.lang : look.maze);
   document.body.classList.toggle('lang', home);
   save.setPlace(home ? 'lang' : 'map');
   quality.restartMeasure();
@@ -375,6 +378,7 @@ function frame(now) {
     const boss = home ? null : game.bossRoom.boss;
     sound.setMode(boss && boss.awake ? 'boss' : 'map');
     rig.shake = paused || home ? 0 : game.vfx.shakeAmount;
+    rig.zoomTo = boss && boss.awake ? renderCfg.camera.bossZoom : 1;
     rig.update(dt);
     const p = game.player.pos;
     sun.position.copy(p).add(sunOffset);

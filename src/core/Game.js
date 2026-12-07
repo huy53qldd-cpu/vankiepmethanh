@@ -9,7 +9,7 @@ import { generateMaze } from '../map/MazeGen.js';
 import { MapView } from '../map/MapView.js';
 import { Fog } from '../map/Fog.js';
 import { Player } from './Player.js';
-import { makeHero } from '../render/models.js';
+import { makeHero } from '../render/hero.js';
 import { Monster } from '../ai/Monster.js';
 import { BasicAttack } from '../skills/BasicAttack.js';
 import { VfxManager } from '../vfx/VfxManager.js';

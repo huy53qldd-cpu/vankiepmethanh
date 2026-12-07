@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { applyLights, look } from './Look.js';
 
 // Tạo WebGLRenderer, scene, ánh sáng nền và tự co giãn theo màn hình.
 export function createRenderer(container, cfg) {
@@ -13,14 +14,14 @@ export function createRenderer(container, cfg) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const bg = new THREE.Color(cfg.renderer.background);
+  const bg = new THREE.Color(look.maze.background);
   scene.background = bg;
   scene.fog = new THREE.Fog(bg, cfg.renderer.fogNear, cfg.renderer.fogFar);
 
-  const ambient = new THREE.HemisphereLight(0xfff1d6, 0x3a2a1c, cfg.light.ambient);
+  const ambient = new THREE.HemisphereLight();
   scene.add(ambient);
 
-  const sun = new THREE.DirectionalLight(0xffe2b0, cfg.light.sun);
+  const sun = new THREE.DirectionalLight();
   const [sx, sy, sz] = cfg.light.sunDirection;
   sun.position.set(sx, sy, sz).normalize().multiplyScalar(30);
   sun.castShadow = true;
@@ -34,6 +35,13 @@ export function createRenderer(container, cfg) {
   s.far = 80;
   scene.add(sun);
   scene.add(sun.target);
+
+  // Đèn viền: chiếu từ phía xa camera tới, không đổ bóng
+  const rim = new THREE.DirectionalLight();
+  rim.position.set(-1, 0.55, -1);
+  scene.add(rim);
+  const lights = { ambient, sun, rim };
+  applyLights(lights, look.maze);
 
   const listeners = [];
   function resize() {
@@ -49,6 +57,7 @@ export function createRenderer(container, cfg) {
     renderer,
     scene,
     sun,
+    lights,
     onResize(fn) {
       listeners.push(fn);
     },

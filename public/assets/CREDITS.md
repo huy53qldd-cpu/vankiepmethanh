@@ -1,11 +1,18 @@
 # Nguồn asset bên ngoài
 
+## Nhân vật chính
+
+"Crimson Sun Guardian" (Tiểu tướng Đại Việt), model 3D và động tác tạo bằng **Meshy** (https://www.meshy.ai), giấy phép **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), **bắt buộc ghi nguồn**.
+Đã sửa: giảm số mặt, thu nhỏ ảnh da, tô lại mảnh vải lưng, thêm kiếm, cắt ghép động tác. Tạo ngày 2026-12-07.
+
+## Các model khác
+
 Mọi model dưới đây của **Quaternius** (https://quaternius.com), giấy phép **CC0 1.0** (dùng tự do, kể cả thương mại, không bắt buộc ghi công).
 Tải ngày 2026-12-07 từ bản lưu https://github.com/trebeljahr/quaternius-showcase (`public/glb/`, giấy phép từng gói ở `LICENSES.md` của kho đó).
 
 | Gói | Model đã dùng | Dùng làm gì | Trang gốc |
 |---|---|---|---|
-| Ultimate Modular Men | Beach, Casual, Suit, King, Worker | Nhân vật chính, thợ rèn, ông thủ từ, Đồng Nhân (Casual tải về nhưng chưa dùng) | https://quaternius.com/packs/ultimatemodularcharacters.html |
+| Ultimate Modular Men | Beach, Casual, Suit, King, Worker | Thợ rèn, ông thủ từ, Đồng Nhân (Casual tải về nhưng chưa dùng) | https://quaternius.com/packs/ultimatemodularcharacters.html |
 | Ultimate Modular Women | Suit | Bà hàng | https://quaternius.com/packs/ultimatemodularwomen.html |
 | Ultimate Animated Animals | Wolf, Bull | Hổ xám, Hổ thành tinh, trâu | https://quaternius.com/packs/ultimateanimatedanimals.html |
 | Ultimate Crops | Bamboo_1–4, Rice_2–3, PalmTree_4 | Lũy tre, cây dừa (mới dùng Bamboo_4, PalmTree_4) | https://quaternius.com/packs/ultimatecrops.html |

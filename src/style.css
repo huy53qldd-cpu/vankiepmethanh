@@ -899,3 +899,74 @@ body.lang #btn-act {
   color: #ffe7a8;
   font: 600 20px system-ui, sans-serif;
 }
+
+/* HUY yêu cầu 2026-12-07: mọi nút bấm to hơn khoảng 1,4 lần. Túi và Tạm dừng xếp dọc để chừa chỗ cho thanh máu boss */
+#btn-attack {
+  width: 136px;
+  height: 136px;
+  border-width: 4px;
+}
+
+#btn-attack span {
+  font-size: 25px;
+}
+
+#btn-act {
+  right: max(180px, calc(env(safe-area-inset-right) + 168px));
+  padding: 20px 22px;
+  font-size: 19px;
+}
+
+body.lang #btn-act {
+  padding: 28px 34px;
+  font-size: 23px;
+}
+
+#top-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#btn-bag,
+#btn-menu {
+  width: 62px;
+  height: 56px;
+}
+
+#btn-bag {
+  font-size: 19px;
+  line-height: 52px;
+}
+
+#btn-menu {
+  gap: 7px;
+}
+
+#btn-menu i {
+  width: 7px;
+  height: 24px;
+}
+
+#boss-bar {
+  width: clamp(150px, calc(100vw - 2 * (max(12px, env(safe-area-inset-right)) + 276px)), 360px);
+}
+
+.overlay button {
+  min-height: min(56px, 12.4vh);
+  font-size: 17px;
+}
+
+.panel {
+  width: min(640px, 88vw);
+}
+
+.bag-box {
+  height: min(400px, calc(100dvh - 12px));
+}
+
+.bag-box button,
+#npc .bag-box button {
+  min-height: min(46px, 12vh);
+  font-size: 15px;
+}

@@ -1,40 +1,9 @@
 import * as THREE from 'three';
 import { WALL } from './MazeGen.js';
+import { decorate, floorTexture, topTexture, wallTexture } from './MazeDecor.js';
 
 // Dựng hình 3D cho map (sàn + tường khối module, GDD 11.3) và cung cấp:
 // va chạm hình tròn với tường, kiểm tra tầm nhìn (tường chắn), đổi tọa độ.
-
-function stoneTexture(base, size = 256, seed = 1) {
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d');
-  g.fillStyle = base;
-  g.fillRect(0, 0, size, size);
-  let s = seed;
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 1400; i++) {
-    const v = Math.floor(rnd() * 60);
-    g.fillStyle = `rgba(${v},${v * 0.8},${v * 0.6},0.18)`;
-    g.fillRect(rnd() * size, rnd() * size, 2 + rnd() * 3, 2 + rnd() * 3);
-  }
-  g.strokeStyle = 'rgba(15,10,6,0.85)';
-  g.lineWidth = 4;
-  g.strokeRect(2, 2, size - 4, size - 4);
-  g.lineWidth = 2;
-  g.beginPath();
-  g.moveTo(0, size / 2);
-  g.lineTo(size, size / 2);
-  g.moveTo(size / 2, 0);
-  g.lineTo(size / 2, size / 2);
-  g.moveTo(size / 4, size / 2);
-  g.lineTo(size / 4, size);
-  g.stroke();
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
-  return tex;
-}
 
 export class MapView {
   constructor(scene, maze, layout) {
@@ -53,8 +22,8 @@ export class MapView {
     this.sizeZ = sizeZ;
 
     // Sàn đá
-    const floorTex = stoneTexture('#6e5a3e', 256, 7);
-    floorTex.repeat.set(this.W / 2, this.H / 2);
+    const floorTex = floorTexture();
+    floorTex.repeat.set(this.W / 4, this.H / 4);
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(sizeX, sizeZ),
       new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.95 }),
@@ -67,9 +36,10 @@ export class MapView {
     // Tường: 1 InstancedMesh cho toàn bộ ô tường (1 lần vẽ)
     let count = 0;
     for (let i = 0; i < maze.tiles.length; i++) if (maze.tiles[i] === WALL) count++;
-    const wallTex = stoneTexture('#8f7f62', 128, 3);
     const geo = new THREE.BoxGeometry(this.ts, this.wallHeight, this.ts);
-    const mat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
+    const side = new THREE.MeshStandardMaterial({ map: wallTexture(), roughness: 0.9 });
+    const top = new THREE.MeshStandardMaterial({ map: topTexture(), roughness: 1 });
+    const mat = [side, side, top, top, side, side];
     const walls = new THREE.InstancedMesh(geo, mat, count);
     walls.castShadow = true;
     walls.receiveShadow = true;
@@ -83,13 +53,14 @@ export class MapView {
         m.makeTranslation((tx + 0.5) * this.ts, this.wallHeight / 2, (tz + 0.5) * this.ts);
         walls.setMatrixAt(k, m);
         const v = 0.85 + rnd.next() * 0.25;
-        walls.setColorAt(k, col.setRGB(v, v * 0.97, v * 0.9));
+        walls.setColorAt(k, col.setRGB(v, v, v));
         k++;
       }
     walls.instanceMatrix.needsUpdate = true;
     if (walls.instanceColor) walls.instanceColor.needsUpdate = true;
     this.group.add(walls);
     this.walls = walls;
+    decorate(this.group, maze, this.wallHeight);
 
     // Mặt trống đồng ở phòng xuất phát làm mốc
     this.addDrumMark(maze.startRoom.center, 3.2, '#d9a441');
@@ -243,8 +214,10 @@ export class MapView {
     this.group.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
       if (o.material) {
-        if (o.material.map) o.material.map.dispose();
-        o.material.dispose();
+        for (const mt of [o.material].flat()) {
+          mt.map?.dispose();
+          mt.dispose();
+        }
       }
     });
     this.group.removeFromParent();

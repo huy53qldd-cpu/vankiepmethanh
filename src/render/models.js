@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clip, geometry, paint, skinned } from './assets.js';
 import { Humanoid } from './Humanoid.js';
+import { treantArm, treantBody } from './treant.js';
 
 // Nhân vật, quái dựng từ model CC0 (src/render/assets.js), đồ vật nhỏ dựng bằng khối hình.
 // Mọi model quay mặt về trục +Z. Quái trả về { root, flashMats, height, animate(dt, trạng thái) }.
@@ -39,44 +40,6 @@ function makeSword(len, steel, gold, grip) {
 
 const aimAt = new THREE.Vector3();
 const grip = new THREE.Vector3();
-const swordQ = new THREE.Quaternion();
-const angles = new THREE.Euler(0, 0, 0, 'YXZ');
-
-// animate(pose, w, phase, k, dt): pose, w từ SwingPose; phase, k: nhịp và độ nhanh bước chân
-export function makeHero() {
-  const root = new THREE.Group();
-  const mat = paint();
-  const man = new Humanoid('hero', mat);
-  const sword = makeSword(0.85, std(0x8d949c, { metalness: 0.3, roughness: 0.5 }), std(0xd9a441), std(0x5a2418));
-  man.root.add(sword);
-  root.add(man.root);
-  let breath = 0;
-  function animate(p, w, phase, k, dt) {
-    breath += dt * 2;
-    // Thân dưới xoay ít, thân trên xoay nhiều, cộng lại bằng bodyYaw
-    const hip = p.bodyYaw * 0.35;
-    const twist = (p.bodyYaw - hip) / 2;
-    man.root.rotation.y = hip;
-    man.root.position.set(0, p.y - w * (1 - k) * 0.07 + Math.abs(Math.sin(phase)) * 0.07 * k - 0.03 * k, p.z);
-    man.legs(phase, k, w);
-    man.turn('Abdomen', p.lean * 0.6 + 0.1 * k, twist);
-    man.turn('Chest', p.lean * 0.4 + 0.06 * k + Math.sin(breath) * 0.02, twist + Math.sin(phase) * 0.18 * k * (1 - w));
-    man.turn('Head', -p.lean * 0.6 - 0.1 * k, -twist * 1.4);
-    man.hang('L', Math.sin(phase) * 0.75 * k + 0.35 * w, 0.25 + 0.9 * k + 0.6 * w, 0, 0.12 + 0.3 * w);
-    man.hang('R', -Math.sin(phase) * 0.45 * k, 0.35 + 0.5 * k, 0, 0.16);
-    // Kiếm chỉ theo hướng vung; tay phải với theo cán
-    angles.set(p.pitch + p.lean, p.yaw + p.bodyYaw - hip, 0);
-    swordQ.setFromEuler(angles);
-    aimAt.set(0, 0, 0.44).applyQuaternion(swordQ);
-    aimAt.y += 1.2;
-    man.reach('R', aimAt, w, grip);
-    sword.position.copy(grip);
-    angles.set(0.35 - 0.2 * k, -0.15, 0);
-    sword.quaternion.setFromEuler(angles).slerp(swordQ, w);
-  }
-  animate({ yaw: 0, pitch: 0, bodyYaw: 0, lean: 0, z: 0, y: 0 }, 0, 0, 0, 0);
-  return { root, animate, flashMats: [mat] };
-}
 
 // Vằn hổ: ảnh chiếu ngang thân (u dọc thân, v theo chiều cao), dùng chung cho mọi con
 const stripes = () =>
@@ -105,9 +68,16 @@ const stripes = () =>
     return t;
   });
 
-export function makeTiger(scale = 1, furHex = 0xa9aeb6) {
+// Hổ yêu: lông sẫm, vằn rực lửa, gai xương dọc lưng, nanh dài
+export function makeTiger(scale = 1, furHex = 0x4d5570) {
   const root = new THREE.Group();
   const fur = paint({ color: furHex, map: stripes() });
+  fur.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * smoothstep(0.5, 0.95, 1.0 - sampledDiffuseColor.r) * smoothstep(0.45, 0.95, vMapUv.y) * smoothstep(0.1, 0.35, vMapUv.x) * 0.42;',
+    );
+  };
   const geo = geometry('ho');
   if (!geo.attributes.uv) {
     const p = geo.attributes.position;
@@ -118,15 +88,34 @@ export function makeTiger(scale = 1, furHex = 0xa9aeb6) {
   }
   const cat = skinned('ho', fur);
   root.add(cat.root);
+  cat.root.scale.set(1.35, 1.05, 1);
   root.scale.setScalar(scale);
+  root.updateMatrixWorld(true);
   const eyeMat = std(0xffd24a, { emissive: 0xffaa00, emissiveIntensity: 1.4 });
   const at = cat.bones.Head.getWorldPosition(new THREE.Vector3());
   for (const s of [-1, 1]) {
-    const eye = new THREE.Mesh(g('tg_eye', () => new THREE.IcosahedronGeometry(0.032, 0)), eyeMat);
+    const eye = new THREE.Mesh(g('tg_eye', () => new THREE.IcosahedronGeometry(0.045, 0)), eyeMat);
     cat.root.worldToLocal(eye.position.set(s * 0.105 * scale, at.y + 0.075 * scale, at.z + 0.045 * scale));
     cat.root.add(eye);
     cat.bones.Head.attach(eye);
   }
+  const bone = g('tg_bone', () => std(0xe8dcc4, { roughness: 0.6, flatShading: true }));
+  const spike = (name, dx, dy, dz, len, r, tilt) => {
+    const b = cat.bones[name];
+    const m = mesh(g(`tg_${len}_${r}`, () => new THREE.ConeGeometry(r, len, 5).translate(0, len / 2, 0)), bone);
+    b.getWorldPosition(m.position);
+    root.worldToLocal(m.position).add(new THREE.Vector3(dx, dy, dz));
+    m.rotation.x = tilt;
+    root.add(m);
+    m.updateMatrixWorld(true);
+    b.attach(m);
+  };
+  for (const [name, len] of [['Torso', 0.26], ['Torso2', 0.34], ['Torso3', 0.42], ['Neck1', 0.36]]) {
+    spike(name, 0, 0.1, 0, len, 0.06, -0.6);
+    for (const s of [-1, 1]) spike(name, s * 0.11, 0.06, -0.08, len * 0.6, 0.045, -0.8);
+  }
+  for (const s of [-1, 1]) spike('Head', s * 0.06, -0.03, 0.2, 0.2, 0.024, Math.PI - 0.15);
+  cat.bones.Head.scale.setScalar(1.25);
   const mixer = new THREE.AnimationMixer(cat.root);
   const act = Object.fromEntries(['dung', 'di', 'chay', 'vo'].map((n) => [n, mixer.clipAction(clip('ho', n))]));
   for (const a of Object.values(act)) a.play().setEffectiveWeight(0);
@@ -155,17 +144,24 @@ export function makeTiger(scale = 1, furHex = 0xa9aeb6) {
 export function makeTreeSpirit(scale = 1) {
   const root = new THREE.Group();
   const body = new THREE.Group();
-  const bark = paint();
-  const eyeMat = std(0x9cff9c, { emissive: 0x5aff5a, emissiveIntensity: 1.6 });
-  const eyeGeo = g('ts_eye', () => new THREE.SphereGeometry(0.095, 8, 6));
-  body.add(mesh(geometry('tinh_cay'), bark));
-  for (const s of [-1, 1]) {
-    const e = new THREE.Mesh(eyeGeo, eyeMat);
-    e.position.set(s * 0.1, 0.56, 0.19);
-    e.scale.set(1.25, 0.75, 0.8);
-    e.rotation.z = s * 0.4;
-    body.add(e);
-  }
+  const bark = paint({ side: THREE.DoubleSide });
+  const fire = g('ts_fire', () => new THREE.MeshBasicMaterial({ color: 0x7dffb0 }));
+  body.add(mesh(g('ts_body', treantBody), bark));
+  const arms = [-1, 1].map((s) => {
+    const arm = mesh(g(`ts_arm${s}`, () => treantArm(s)), bark, s * 0.42, 1.5, 0.05);
+    body.add(arm);
+    // Mắt xếch và vết nứt cháy sáng trước ngực
+    const eye = new THREE.Mesh(g('ts_eye', () => new THREE.OctahedronGeometry(0.085, 0)), fire);
+    eye.position.set(s * 0.12, 1.76, 0.69);
+    eye.scale.set(1.5, 0.55, 0.6);
+    eye.rotation.z = s * 0.5;
+    const crack = new THREE.Mesh(g('ts_crack', () => new THREE.OctahedronGeometry(0.1, 0)), fire);
+    crack.position.set(s * 0.09, 1.12, 0.42);
+    crack.scale.set(0.35, 2.1, 0.5);
+    crack.rotation.z = -s * 0.5;
+    body.add(eye, crack);
+    return arm;
+  });
   root.add(body);
   root.scale.setScalar(scale);
   let t = Math.random() * 9;
@@ -173,11 +169,16 @@ export function makeTreeSpirit(scale = 1) {
   function animate(dt, { speed, windup }) {
     t += dt * (2 + speed * 4);
     cast += ((windup > 0 ? 1 : 0) - cast) * (1 - Math.exp(-dt * 9));
-    // Đi lắc lư; gọi rễ thì ngả người ra sau, rung cành
-    body.rotation.set(-0.22 * cast + Math.sin(t * 0.7) * 0.025, Math.sin(t * 14) * 0.05 * cast, Math.sin(t) * (0.03 + 0.07 * Math.min(1, speed)));
-    body.scale.setScalar(1 + 0.08 * cast);
-    body.position.y = Math.abs(Math.sin(t)) * 0.08 * Math.min(1, speed);
+    const walk = Math.min(1, speed);
+    // Đi lắc lư nặng nề; gọi rễ thì ngửa người, giơ hai tay
+    body.rotation.set(0.08 - 0.3 * cast + Math.sin(t * 0.7) * 0.03, Math.sin(t) * 0.12 * walk, Math.sin(t) * (0.02 + 0.08 * walk));
+    body.position.y = Math.abs(Math.sin(t)) * 0.08 * walk;
+    arms.forEach((a, i) => {
+      a.rotation.x = -2 * cast + Math.sin(t + i * Math.PI) * (0.06 + 0.4 * walk) + Math.sin(t * 12) * 0.05 * cast;
+      a.rotation.z = (i ? 1 : -1) * 0.35 * cast;
+    });
   }
+  animate(0, { speed: 0, windup: 0 });
   return { root, animate, flashMats: [bark], height: 2.4 * scale };
 }
 
@@ -216,11 +217,22 @@ export function makeCoins(big) {
 export function makeBronzeMan(scale = 1) {
   const root = new THREE.Group();
   const bronze = paint({ color: 0xc2924a, roughness: 0.5, metalness: 0.25 });
+  // Vết nứt rực sáng trên thân, theo màu emissive (lúc là tượng đá thì tắt)
+  bronze.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBody;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBody = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBody;').replace(
+      '#include <emissivemap_fragment>',
+      `vec3 q = vBody * 9.0;
+      q += 0.9 * sin(q.yzx * 1.7);
+      float crack = 1.0 - smoothstep(0.03, 0.13, abs(sin(q.x + q.y * 0.6) * cos(q.z - q.y * 0.8) + 0.25 * sin(q.y * 2.1)));
+      totalEmissiveRadiance *= 1.0 + crack * 30.0;`,
+    );
+  };
   const man = new Humanoid('dong_nhan', bronze);
   const k = 1.58;
-  man.root.scale.setScalar(k);
+  man.root.scale.set(k * 1.18, k, k * 1.15);
   const metal = std(0xc2924a, { roughness: 0.45, metalness: 0.25 });
-  const sword = makeSword(1.15, metal, metal, metal);
+  const sword = makeSword(1.6, metal, metal, metal);
   man.root.add(sword);
   const eyes = new THREE.Group();
   const eyeMat = std(0xffe9a0, { emissive: 0xffc040, emissiveIntensity: 1.8 });
@@ -233,6 +245,18 @@ export function makeBronzeMan(scale = 1) {
   root.add(man.root);
   root.updateMatrixWorld(true);
   man.bones.Head.attach(eyes);
+  // Giáp vai gai đồng
+  for (const [side, s] of [['L', 1], ['R', -1]]) {
+    const b = man.bones[`UpperArm${side}`];
+    const at = b.getWorldPosition(new THREE.Vector3());
+    [[0.02, 0.5, 0], [0.14, 0.42, 0.1], [0.14, 0.42, -0.1], [0.28, 0.32, 0]].forEach(([dx, len, dz], i) => {
+      const m = mesh(g(`bm_gai${i}`, () => new THREE.ConeGeometry(0.1, len, 5).translate(0, len / 2, 0)), metal, at.x + s * dx, at.y + 0.1 - dx * 0.2, at.z + dz);
+      m.rotation.z = -s * (0.15 + dx * 2.4);
+      root.add(m);
+      m.updateMatrixWorld(true);
+      b.attach(m);
+    });
+  }
   root.scale.setScalar(scale);
   // arm: giơ kiếm (0..1), leg: nhấc chân (0..1), phase, k: nhịp và độ nhanh bước chân
   function animate(arm, leg, phase, k) {

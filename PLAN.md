@@ -78,6 +78,8 @@ Cách chia dưới đây do Claude đề xuất 2026-12-07, chờ HUY duyệt.
 | 2.4 | Làng Thát Đoài: cổng làng, cây đa, giếng, sân đình; đi từ làng vào map, hồi thành | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
 | 2.5 | Thợ rèn: tôi luyện, phân giải; Ông thủ từ: kho đồ; Bà hàng chợ phiên: mua bán | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
 | 2.5b | Thay hình khối tạm bằng model 3D CC0 (HUY chọn phương án B): nhân vật, hổ, tinh linh cây, Đồng Nhân, người làng, trâu, cây cỏ; dựng lại đình, cổng, lò rèn, quán chợ; thêm ao sen, nhà tranh, ruộng lúa | CLAUDE | 🔄 đã làm xong, chờ HUY xem và đo FPS trên iPhone |
+| 2.5c | HUY chê 2026-12-07: màu xưa cũ, chém hời hợt, nón chém nhỏ, quái như đồ chơi. Bản thử: 3 bộ màu (`src/data/looks.json`), động tác chém mới, nón 120° tầm 3,2m (`combo.json`: trial), hổ và tinh linh cây mới, camera gần hơn | CLAUDE, sau đó GEMINI làm vệt chém thật | 🔄 HUY chọn bộ A Tiên cảnh; mê cung, làng, boss đã làm trên máy; vệt chém thật (phiên 13) đã xong; chờ HUY chơi thử và duyệt |
+| 2.5d | Làm lại nhân vật chính: Tiểu tướng Đại Việt (Gemini vẽ, Meshy dựng 3D và cấp động tác), chém 3 nhịp mới, vừa chạy vừa chém, gục, đứng thủ; đòn trúng đúng lúc kiếm chạm (`combo.json`: contact) | CLAUDE | 🔄 HUY duyệt hình và động tác, đã ghép vào game, 60 FPS trên máy tính; chờ HUY chơi thử và đo iPhone |
 | 2.6 | Bộ đồ: thưởng 4 món cùng hành và bộ có tên | CLAUDE + HUY (chốt số) | ⛔ chờ HUY duyệt đề xuất bên dưới |
 | 2.7 | Chơi thử trên iPhone, cân lại số | HUY | ⬜ |
 

@@ -1,224 +1,232 @@
 // src/vfx/effects/tt_dk_attack.js
-// Hieu ung danh thuong doan kiem nhip 1 va 2: chem cheo tu tren xuong.
-// swing = -1: trai tren xuong phai duoi; swing = 1: phai tren xuong trai duoi.
-
 import * as THREE from 'three';
-import { createVetChem } from './_khoi/vet_chem.js';
-import { createToeHat } from './_khoi/toe_hat.js';
+import { createChemRongMesh } from './_khoi/chem_rong.js';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
+import { createToeHat } from './_khoi/toe_hat.js';
+import { getTiaLoeGeometry, cloneTiaLoeMaterial } from '../shaders/chem_rong_shader.js';
 
-function createGlintStarGeometry() {
-  const geo = new THREE.BufferGeometry();
-  const vertices = new Float32Array([
-    -0.5, 0, 0,   0, 0.08, 0,   0.5, 0, 0,
-    -0.5, 0, 0,   0.5, 0, 0,    0, -0.08, 0,
-    0, -0.5, 0,   0.08, 0, 0,   0, 0.5, 0,
-    0, -0.5, 0,   0, 0.5, 0,   -0.08, 0, 0,
-  ]);
-  geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
-  return geo;
-}
-
-const sharedGlintGeo = createGlintStarGeometry();
-const baseGlintMat = new THREE.MeshBasicMaterial({
-  color: 0xffffff,
-  transparent: true,
-  opacity: 0,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  side: THREE.DoubleSide,
-});
-
-const SPARK_COUNT = { low: 14, mid: 32, high: 65 };
+const DEG2RAD = Math.PI / 180;
+const SPARK_COUNTS = { low: 14, mid: 32, high: 64 };
+const tmpPos = new THREE.Vector3();
+const tmpDir = new THREE.Vector3();
 
 export default {
   id: 'tt_dk_attack',
   budget: { low: 40, mid: 100, high: 250 },
 
   create(ctx) {
-    const {
-      scene,
-      quality = 'mid',
-      palette,
-      origin,
-      direction,
-      angle = 60,
-      range = 2.5,
-      radius = range,
-      swing = -1,
-      timing,
-    } = ctx;
+    const scene = ctx.scene;
+    const palette = ctx.palette;
+    const quality = ctx.quality || 'mid';
+    const swing = ctx.swing === 1 ? 1 : -1;
+    const range = ctx.range || ctx.radius || 3.2;
+    const baseAngleDeg = ctx.angle || 120;
+    const mainAngleRad = (baseAngleDeg + 15) * DEG2RAD;
+    const groundAngleRad = baseAngleDeg * DEG2RAD;
+    const yaw = Math.atan2(ctx.direction.x, ctx.direction.z);
 
-    const slashRadius = radius || range || 2.5;
-    const dirSign = swing >= 0 ? 1 : -1;
-    const yaw = Math.atan2(direction.x, direction.z);
+    const originX = ctx.origin.x;
+    const originY = ctx.origin.y;
+    const originZ = ctx.origin.z;
 
-    // Mo rong goc ve toi da 76-80 do de duong chem cheo dai va ro hon tu camera 55 do
-    const drawAngle = Math.min(80, Math.max(angle, 76));
-    const halfDrawRad = THREE.MathUtils.degToRad(drawAngle * 0.5);
+    const centerH = 1.1;
+    const maxSafeTilt = Math.asin(Math.min(0.95, (centerH - 0.14) / Math.max(0.5, range)));
+    const tilt = -Math.min(0.32, maxSafeTilt);
+    const rotZ = tilt * swing;
 
-    // Tam vet chem o ngang nguc (~1.05 m), tilt am de dau vet cao (~1.9 m) va cuoi vet thap (~0.18 m, khong chui dat)
-    const slashHeight = 1.05;
-    const edgeOn = Math.max(0, -dirSign * Math.sin(Math.PI / 4 - yaw));
-    const mainTilt = THREE.MathUtils.lerp(-0.62, -0.28, edgeOn);
+    const mainWidth = Math.max(0.75, range * 0.38);
+    const mainSlash = createChemRongMesh(scene, {
+      angleRad: mainAngleRad,
+      radius: range,
+      width: mainWidth,
+      swing: swing,
+      taper: 0.68,
+      palette: palette,
+      edgeBoost: 1.18,
+      streakFreq: 14.0,
+      additive: false,
+      renderOrder: 12
+    });
+    mainSlash.mesh.position.set(originX, originY + centerH, originZ);
+    mainSlash.mesh.rotation.set(0, yaw, rotZ);
 
-    // 1. Lop tu luc: tia loe sang dat dung dau vet tren cao, quay thang ve camera co dinh
-    const glintMat = baseGlintMat.clone();
-    glintMat.color.copy(palette.glow);
-    const glintMesh = new THREE.Mesh(sharedGlintGeo, glintMat);
-    const startTheta = yaw - halfDrawRad * dirSign;
-    const glintRadius = slashRadius * 0.62;
-    const glintYOffset = Math.sin(halfDrawRad) * glintRadius * Math.abs(Math.sin(mainTilt)) + 0.18;
+    const groundSlash = createChemRongMesh(scene, {
+      angleRad: groundAngleRad,
+      radius: range,
+      width: Math.max(0.45, range * 0.24),
+      swing: swing,
+      taper: 0.85,
+      palette: palette,
+      edgeBoost: 0.88,
+      streakFreq: 11.0,
+      additive: true,
+      renderOrder: 8
+    });
+    groundSlash.mesh.position.set(originX, originY + 0.06, originZ);
+    groundSlash.mesh.rotation.set(0, yaw, 0);
+
+    const glintMat = cloneTiaLoeMaterial();
+    glintMat.uniforms.uColor.value.copy(palette.primary);
+    glintMat.uniforms.uGlow.value.copy(palette.glow);
+    const glintMesh = new THREE.Mesh(getTiaLoeGeometry(), glintMat);
+    glintMesh.frustumCulled = false;
+    glintMesh.renderOrder = 15;
+    glintMesh.visible = false;
+
+    const startTheta = -0.5 * mainAngleRad * swing;
+    const localX = Math.sin(startTheta) * (range * 0.72);
+    const localZ = Math.cos(startTheta) * (range * 0.72);
+    const cosZ = Math.cos(rotZ);
+    const sinZ = Math.sin(rotZ);
+    const rx = localX * cosZ;
+    const ry = localX * sinZ;
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
     glintMesh.position.set(
-      origin.x + Math.sin(startTheta) * glintRadius,
-      origin.y + slashHeight + glintYOffset,
-      origin.z + Math.cos(startTheta) * glintRadius
+      originX + rx * cosY + localZ * sinY,
+      originY + centerH + ry,
+      originZ - rx * sinY + localZ * cosY
     );
-    faceFixedCamera(glintMesh, 0);
-    glintMesh.scale.setScalar(0.01);
+    faceFixedCamera(glintMesh, 0.35 * swing);
     scene.add(glintMesh);
 
-    // 2. Lop vet chem chinh (khoi vet_chem) cheo tu tren xuong
-    const mainArc = createVetChem(scene, {
-      origin,
-      direction,
-      angle: drawAngle,
-      radius: slashRadius,
-      thickness: slashRadius * 0.44,
-      swing: dirSign,
-      height: slashHeight,
-      tilt: mainTilt,
-      trailLength: 0.85,
-      coreColor: palette.glow,
-      edgeColor: palette.primary,
-      trailColor: palette.secondary,
-      quality,
-    });
+    let sparks = null;
+    let phaseTime = 0;
+    let totalTime = 0;
+    let done = false;
+    let disposed = false;
 
-    // 3. Lop vien kiem khi phu (mid/high) tang do sac o mep ngoai, van giu mep duoi tren mat dat
-    let rimArc = null;
-    if (quality !== 'low') {
-      rimArc = createVetChem(scene, {
-        origin,
-        direction,
-        angle: Math.min(82, drawAngle + 4),
-        radius: slashRadius * 1.04,
-        thickness: slashRadius * 0.18,
-        swing: dirSign,
-        height: slashHeight + 0.04,
-        tilt: mainTilt + 0.04,
-        trailLength: 0.72,
-        coreColor: palette.primary,
-        edgeColor: palette.secondary,
-        trailColor: palette.dark,
-        quality,
+    const tCharge = Math.max(0.01, (ctx.timing.charge || 60) * 0.001);
+    const tBurst = Math.max(0.01, (ctx.timing.burst || 120) * 0.001);
+    const tFade = Math.max(0.01, (ctx.timing.fade || 200) * 0.001);
+
+    function spawnSparks() {
+      const count = SPARK_COUNTS[quality] || SPARK_COUNTS.mid;
+      const midTheta = 0.05 * mainAngleRad * swing;
+      const sx = Math.sin(midTheta) * (range * 0.72);
+      const sz = Math.cos(midTheta) * (range * 0.72);
+      tmpPos.set(
+        originX + sx * cosY + sz * sinY,
+        originY + centerH * 0.85,
+        originZ - sx * sinY + sz * cosY
+      );
+      const tangentLocalX = Math.cos(midTheta) * swing;
+      const tangentLocalZ = -Math.sin(midTheta) * swing;
+      tmpDir.set(
+        tangentLocalX * cosY + tangentLocalZ * sinY,
+        -0.18,
+        -tangentLocalX * sinY + tangentLocalZ * cosY
+      ).normalize();
+
+      const lifeMax = Math.max(0.12, (tBurst + tFade) * 0.92);
+      const lifeMin = lifeMax * 0.55;
+      sparks = createToeHat(scene, {
+        origin: tmpPos,
+        direction: tmpDir,
+        count: count,
+        spreadAngle: 42,
+        verticalSpread: 18,
+        speedMin: range * 1.4,
+        speedMax: range * 2.8,
+        gravity: 4.5,
+        drag: 3.2,
+        sizeMin: 0.05,
+        sizeMax: 0.11,
+        stretch: 3.2,
+        lifeMin: lifeMin,
+        lifeMax: lifeMax,
+        coreColor: palette.glow,
+        color: palette.primary,
+        spawnRadius: range * 0.28
       });
     }
 
-    let sparks = null;
-    let currentPhase = 'charge';
-    let elapsedMs = 0;
-
     return {
-      update(dt, phase, tMs) {
-        elapsedMs = typeof tMs === 'number' ? tMs : elapsedMs + dt * 1000;
-        const p = phase || currentPhase;
-        const chargeMs = Math.max(1, timing.charge || 60);
-        const burstMs = Math.max(1, timing.burst || 120);
-        const fadeMs = Math.max(1, timing.fade || 200);
-
-        mainArc.update(dt);
-        if (rimArc) rimArc.update(dt);
-        if (sparks) sparks.update(dt);
-
-        if (p === 'charge') {
-          const u = THREE.MathUtils.clamp(elapsedMs / chargeMs, 0, 1);
-          const ease = 1 - (1 - u) * (1 - u);
-          glintMat.opacity = ease * 0.95;
-          glintMesh.scale.setScalar(0.15 + ease * 0.78);
-          faceFixedCamera(glintMesh, u * 0.8 * dirSign);
-        } else if (p === 'burst') {
-          const u = THREE.MathUtils.clamp((elapsedMs - chargeMs) / burstMs, 0, 1);
-          const sweep = 1 - Math.pow(1 - u, 3);
-
-          glintMat.opacity = Math.max(0, 1 - u * 4) * 0.9;
-          glintMesh.scale.setScalar(0.93 * (1 - u * 0.6));
-
-          mainArc.setProgress(sweep);
-          mainArc.setOpacity(0.95);
-          if (rimArc) {
-            rimArc.setProgress(Math.max(0, sweep - 0.05));
-            rimArc.setOpacity(0.5);
-          }
-        } else if (p === 'fade') {
-          const u = THREE.MathUtils.clamp((elapsedMs - chargeMs - burstMs) / fadeMs, 0, 1);
-          const fadeOut = 1 - u * u;
-
-          glintMat.opacity = 0;
-          mainArc.setProgress(1);
-          mainArc.setOpacity(0.95 * fadeOut);
-          if (rimArc) {
-            rimArc.setProgress(1);
-            rimArc.setOpacity(0.5 * fadeOut);
-          }
+      onPhase(phase) {
+        phaseTime = 0;
+        if (phase === 'charge') {
+          glintMesh.visible = true;
+        } else if (phase === 'burst') {
+          glintMesh.visible = false;
+          mainSlash.mesh.visible = true;
+          groundSlash.mesh.visible = true;
+          spawnSparks();
+          return { shake: 0.06 };
+        } else if (phase === 'fade') {
+          glintMesh.visible = false;
         }
       },
 
-      onPhase(phase) {
-        currentPhase = phase;
-        if (phase === 'burst') {
-          // Huong hat toe vang theo chieu chem cheo xuong
-          const latX = Math.cos(yaw) * dirSign;
-          const latZ = -Math.sin(yaw) * dirSign;
-          const sparkDir = new THREE.Vector3(
-            direction.x * 0.55 + latX * 0.65,
-            -0.55,
-            direction.z * 0.55 + latZ * 0.65
-          ).normalize();
+      update(dt, phase) {
+        if (disposed) return;
+        phaseTime += dt;
+        totalTime += dt;
 
-          const sparkOrigin = new THREE.Vector3(
-            origin.x + direction.x * (slashRadius * 0.58) - latX * 0.25,
-            origin.y + slashHeight + 0.28,
-            origin.z + direction.z * (slashRadius * 0.58) - latZ * 0.25
-          );
-          const count = SPARK_COUNT[quality] ?? SPARK_COUNT.mid;
-          const totalFadeSec = ((timing.burst || 120) + (timing.fade || 200)) / 1000;
+        if (phase === 'charge') {
+          const p = Math.min(1, phaseTime / tCharge);
+          const s = 0.25 + Math.sin(p * Math.PI) * 0.55;
+          glintMesh.scale.set(s, s, 1);
+          glintMat.uniforms.uOpacity.value = Math.sin(p * Math.PI) * 0.92;
+        } else if (phase === 'burst') {
+          const p = Math.min(1, phaseTime / tBurst);
+          const easeOut = 1.0 - Math.pow(1.0 - p, 2.6);
+          const uMain = mainSlash.uniforms;
+          uMain.uTime.value = totalTime;
+          uMain.uHead.value = easeOut * 1.12;
+          uMain.uTail.value = Math.max(0, (p - 0.65) * 0.35);
+          uMain.uErode.value = 0.0;
+          uMain.uOpacity.value = Math.min(1.0, p * 4.5);
 
-          sparks = createToeHat(scene, {
-            origin: sparkOrigin,
-            direction: sparkDir,
-            count,
-            spreadAngle: angle * 0.75,
-            verticalSpread: 24,
-            speedMin: 2.0,
-            speedMax: 4.8,
-            gravity: 7.2,
-            drag: 2.6,
-            sizeMin: 0.06,
-            sizeMax: 0.13,
-            stretch: 2.4,
-            lifeMin: totalFadeSec * 0.55,
-            lifeMax: totalFadeSec * 0.95,
-            coreColor: palette.glow,
-            color: palette.primary,
-            spawnRadius: 0.28,
-          });
-          return { shake: 0.03 };
+          const uGnd = groundSlash.uniforms;
+          uGnd.uTime.value = totalTime;
+          uGnd.uHead.value = easeOut * 1.1;
+          uGnd.uTail.value = Math.max(0, (p - 0.65) * 0.32);
+          uGnd.uErode.value = 0.0;
+          uGnd.uOpacity.value = 0.34 * Math.min(1.0, p * 3.5);
+        } else if (phase === 'fade') {
+          const p = Math.min(1, phaseTime / tFade);
+          const dissolve = Math.max(0, (p - 0.35) / 0.65);
+
+          const uMain = mainSlash.uniforms;
+          uMain.uTime.value = totalTime;
+          uMain.uHead.value = 1.15;
+          uMain.uTail.value = 0.12 + dissolve * 1.05;
+          uMain.uErode.value = dissolve * 1.05;
+          uMain.uOpacity.value = Math.max(0, 1.0 - dissolve * 0.92);
+
+          const uGnd = groundSlash.uniforms;
+          uGnd.uTime.value = totalTime;
+          uGnd.uHead.value = 1.12;
+          uGnd.uTail.value = 0.11 + dissolve * 1.05;
+          uGnd.uErode.value = dissolve * 1.1;
+          uGnd.uOpacity.value = 0.34 * Math.max(0, 1.0 - dissolve);
+
+          if (p >= 1 && (!sparks || sparks.isFinished())) {
+            done = true;
+          }
         }
-        return null;
+
+        if (sparks) {
+          sparks.update(dt);
+        }
       },
 
       isDone() {
-        return false;
+        return done;
       },
 
       dispose() {
-        glintMesh.removeFromParent();
+        if (disposed) return;
+        disposed = true;
+        mainSlash.dispose();
+        groundSlash.dispose();
+        scene.remove(glintMesh);
         glintMat.dispose();
-        mainArc.dispose();
-        if (rimArc) rimArc.dispose();
-        if (sparks) sparks.dispose();
-      },
+        if (sparks) {
+          sparks.dispose();
+          sparks = null;
+        }
+      }
     };
-  },
+  }
 };

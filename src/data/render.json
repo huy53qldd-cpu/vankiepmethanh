@@ -4,7 +4,8 @@
     "fov": 40,
     "pitch": 55,
     "yaw": 45,
-    "distance": 18,
+    "distance": 14.5,
+    "bossZoom": 1.28,
     "near": 0.5,
     "far": 120,
     "followLerp": 8
@@ -26,8 +27,8 @@
     ]
   },
   "feel": {
-    "hitStopMs": 55,
-    "hitShake": 0.12,
+    "hitStopMs": 70,
+    "hitShake": 0.2,
     "hurtShake": 0.3,
     "shakeMaxOffset": 0.35,
     "damageNumberLife": 0.8

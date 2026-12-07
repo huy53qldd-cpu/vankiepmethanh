@@ -12,6 +12,8 @@ export class CameraRig {
     this.offset = new THREE.Vector3();
     this.target = null;
     this.shake = 0;
+    this.zoom = 1; // độ xa hiện tại, trượt dần tới zoomTo
+    this.zoomTo = 1;
 
     const pitch = THREE.MathUtils.degToRad(cfg.pitch);
     const yaw = THREE.MathUtils.degToRad(cfg.yaw);
@@ -40,7 +42,8 @@ export class CameraRig {
     if (!this.target) return;
     const k = 1 - Math.exp(-this.cfg.followLerp * dt);
     this.focus.lerp(this.target.position, k);
-    this.camera.position.copy(this.focus).add(this.offset);
+    this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-2.5 * dt));
+    this.camera.position.copy(this.focus).addScaledVector(this.offset, this.zoom);
     this.camera.lookAt(this.focus);
     if (this.shake > 0) {
       const s = this.shake * this.shake * this.shakeMaxOffset;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { look } from '../render/Look.js';
 
 // Mây mù (GDD 2.1): che phần map chưa khám phá. Đi tới đâu tan tới đó.
 // explored[tz*W+tx] = 0..255 (mức đã khám phá của từng ô), dùng chung cho minimap
@@ -74,13 +75,13 @@ export class Fog {
         uMask: { value: this.texture },
         uMapSize: { value: new THREE.Vector2(mapView.sizeX, mapView.sizeZ) },
         uTime: { value: 0 },
-        uColorA: { value: new THREE.Color('#1c1714') },
-        uColorB: { value: new THREE.Color('#4a4038') },
+        uColorA: { value: new THREE.Color(look.mist[0]) },
+        uColorB: { value: new THREE.Color(look.mist[1]) },
       },
     });
     this.mesh = new THREE.Mesh(geo, this.material);
     this.mesh.rotation.x = -Math.PI / 2;
-    this.mesh.position.set(mapView.sizeX / 2, mapView.wallHeight + 0.35, mapView.sizeZ / 2);
+    this.mesh.position.set(mapView.sizeX / 2, mapView.wallHeight + 0.5, mapView.sizeZ / 2);
     this.mesh.renderOrder = 50;
     this.mesh.visible = this.enabled;
     scene.add(this.mesh);
