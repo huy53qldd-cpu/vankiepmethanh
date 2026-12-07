@@ -639,3 +639,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-07 | 11.5 | Phiên VFX 2–3 làm bằng Gemini 4 Hydrogen (tư duy Cao) vì hôm đó Neon từ chối mọi yêu cầu; HUY duyệt giữ kết quả. Mặc định vẫn dùng Neon; Neon lỗi thì báo HUY trước khi đổi model. Đơn hàng VFX từ nay yêu cầu không dùng backtick trong code (shader viết bằng mảng chuỗi) |
 | 2026-12-07 | 11.5 | Duyệt VFX phiên 4 (Gemini 4 Neon). Đòn của quái (vồ, gọi rễ, gầm) dùng màu riêng của quái, không theo màu hành của map, để không lẫn với đòn người chơi |
 | 2026-12-07 | 0, 9.1 | Giữ màn hình NGANG, không làm bản dọc |
+| 2026-12-07 | 11.5 | Duyệt VFX phiên 5–10 (Gemini 4 Neon), đủ 29/29 vfxId giai đoạn 1. Hào quang quanh thân thú dùng khối `khi_than` thay `hao_quang`. Kết giới phòng boss: mỗi ấn triện làm sáng 1 trong 3 ô |

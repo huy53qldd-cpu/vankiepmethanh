@@ -3,15 +3,15 @@
 File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude đọc file này cùng với `GDD.md` và `PLAN.md` trước khi làm việc.
 
 ## 1. Đang ở đâu
-- Giai đoạn 1 (bản thử): việc 1.2–1.6 đã xong.
-- **Việc đang làm: 1.7 – VFX thật do Gemini viết.** Đã xong phiên 1, 2, 3, 4 trên 10 phiên (bảng phiên ở `docs/DonHangVFX_GD1.md` mục 5).
+- Giai đoạn 1 (bản thử): việc 1.2–1.7 đã xong.
+- **Việc 1.7 – VFX thật do Gemini viết: XONG.** HUY đã duyệt cả 10 phiên (bảng phiên ở `docs/DonHangVFX_GD1.md` mục 5).
   - Phiên 1: `tt_dk_attack` (vệt chém đoản kiếm), `tia_trung_don` (tia tóe khi trúng), cùng các khối `vet_chem`, `toe_hat`, `camera_facing`. Làm bằng Gemini 4 Neon.
   - Phiên 2: `canh_bao_tron`, `canh_bao_duong`, `canh_bao_non`, cùng khối `vong_canh_bao`. Làm bằng 4 Hydrogen vì hôm đó Neon từ chối mọi yêu cầu.
   - Phiên 3: `hieu_ung_kim` (phá giáp), `quai_chet`, cùng khối `hao_quang`. Làm bằng 4 Hydrogen.
   - Phiên 4: `ho_xam_vo`, `tinh_linh_cay_goi_re`, `ho_tinh_gam`, cùng khối `song_chan`. Làm bằng 4 Neon.
-  - HUY đã duyệt phiên 1–4. Quyết định ghi trong GDD mục 14 (2026-12-07).
-- **Việc tiếp theo: phiên 5**: `tinh_anh_cuong_bao`, `tinh_anh_phan_don`, `tinh_anh_hut_mau`, `tinh_anh_tach_doi` (dùng khối `hao_quang`). Thông số từng hiệu ứng lấy ở `docs/DonHangVFX_GD1.md` mục 4. Đơn hàng soạn theo mẫu `docs/gemini/Phien4_VFX.md`, thêm các bài học cuối file `docs/gemini/p4_traloi_1.md`.
-- Các hiệu ứng chưa làm vẫn chạy bằng hiệu ứng tạm (nhãn "tạm" trên trang VFX Lab).
+  - Quyết định ghi trong GDD mục 14 (2026-12-07).
+- **Phiên 5–10** làm bằng 4 Neon, duyệt ngày 2026-12-07. Cả 29 vfxId đều có bản thật. Kết quả từng phiên ở `docs/gemini/p5_traloi_1.md` … `p10_traloi_1.md`.
+- **Việc tiếp theo:** 1.8 – tinh anh có thuộc tính ngẫu nhiên, rơi ấn triện, mở phòng boss (ghép các hiệu ứng `tinh_anh_*`, `an_trien_roi`, `ket_gioi_phong_boss`).
 - Lỗi đang mở: Safari phóng to khi bấm Đánh nhanh, đã sửa, chờ HUY thử lại trên iPhone (`PLAN.md` mục cuối).
 
 ## 2. Cách làm VFX với Gemini (tóm tắt, chi tiết ở skill `.claude/skills/vfx-gemini/SKILL.md`)

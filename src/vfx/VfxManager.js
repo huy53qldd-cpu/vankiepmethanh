@@ -62,6 +62,8 @@ export class VfxManager {
     const capLeft = PARTICLE_CAP[this.quality] - this.particleBudgetUsed;
     if (def && budget > capLeft) return null; // hết ngân sách hạt: bỏ qua hiệu ứng này
 
+    // live: hiệu ứng BÁM đọc direction, targetPoint đang thay đổi (hào quang tinh anh), nên không clone
+    const vec = (v) => (opts.live ? v : v.clone());
     const ctx = {
       scene: this.scene,
       quality: this.quality,
@@ -69,8 +71,8 @@ export class VfxManager {
       palette: VfxManager.palette(opts.element || 'kim'),
       warningColor: warnColor,
       origin: opts.origin ? opts.origin : new THREE.Vector3(),
-      direction: opts.direction ? opts.direction.clone() : new THREE.Vector3(0, 0, 1),
-      targetPoint: opts.targetPoint ? opts.targetPoint.clone() : (opts.origin || new THREE.Vector3()).clone(),
+      direction: opts.direction ? vec(opts.direction) : new THREE.Vector3(0, 0, 1),
+      targetPoint: opts.targetPoint ? vec(opts.targetPoint) : (opts.origin || new THREE.Vector3()).clone(),
       radius: opts.radius ?? 1,
       timing,
       angle: opts.angle ?? 60,
@@ -115,6 +117,11 @@ export class VfxManager {
   // Làm mới hiệu ứng duy trì (ví dụ dính lại phá giáp)
   refresh(h) {
     if (h && h.phase !== 'fade') h.t = Math.min(h.t, h.timing.charge);
+  }
+
+  // Gọi lại nhịp burst của hiệu ứng duy trì khi có sự kiện (phản đòn bị đánh, hút máu đánh trúng, tách đôi)
+  retrigger(h) {
+    if (this.isAlive(h) && h.loop && h.phase === 'burst') this.callPhase(h, 'burst');
   }
 
   isAlive(h) {

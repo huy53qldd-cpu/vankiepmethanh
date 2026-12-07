@@ -49,6 +49,13 @@ Cách nối: **trang web Gemini (tài khoản Google AI Pro của anh Huy, model
 6. **Góp ý** nếu chưa đạt: viết `docs/gemini/pN_gopy_<lượt>.md` (hiệu ứng nào, nhịp nào, thấy gì, đã chẩn đoán gì, muốn gì; lỗi console nguyên văn) rồi gửi tiếp trong CÙNG cuộc trò chuyện. Yêu cầu Gemini chỉ gửi lại file đã sửa, đầy đủ. Tối đa 3 lượt góp ý; quá thì dừng, báo anh Huy.
 7. **Báo cáo** anh Huy theo GDD mục 13: đã xong · ảnh chụp · FPS / số hạt · cách tự xem (link vfx-lab) · việc cần quyết · lỗi đã biết · số lượt đã trao đổi với Gemini. Cập nhật PLAN (1.7: phiên nào xong). Chờ anh Huy nói đạt rồi mới commit + push.
 
+## Bài học phiên 5–10
+- Nhiều phiên chạy song song được, mỗi phiên một tab và một cuộc trò chuyện riêng. Bản nháp đồng bộ giữa các tab nên phải xóa ô nhập trước khi dán.
+- Đầu đơn hàng ghi rõ "chỉ cần mã nguồn dạng văn bản", nếu không Neon có thể từ chối vì tưởng phải tạo ảnh / video.
+- Xem nhanh: tự gọi `update` từng 10 ms rồi vẽ nhiều thời điểm vào một canvas, chụp một ảnh là thấy cả hiệu ứng. Ảnh chụp có thể trễ một khung, chụp lại đến khi đúng.
+- Gemini hay hỏng khi làm vỏ cầu hoặc tấm phẳng trùm quanh thân. Khí, khói quanh thân: bảo dùng `_khoi/khi_than.js`. Vết nứt trên thân: `nut_dong_nhan_shader.js`.
+- Vẽ 2 lượt (depth rồi màu) phải có `polygonOffset` ở lượt depth, nếu không sẽ có vệt sọc.
+
 ## Khi trang Gemini lỗi
 - Trang đòi đăng nhập / xác minh: dừng, nhờ anh Huy làm trong khung trình duyệt.
 - Không thấy "4 Neon" trong danh sách hoặc báo hết lượt dùng trong ngày: báo anh Huy, không tự đổi sang model khác.

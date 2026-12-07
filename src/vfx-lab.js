@@ -16,15 +16,15 @@ const { renderer, scene, onResize, resize } = createRenderer(container, {
 const rig = new CameraRig({ ...renderCfg.camera, distance: 14 }, renderCfg.feel.shakeMaxOffset);
 onResize((w, h) => rig.setAspect(w, h));
 
-// Sân thử: nền tối có lưới 1m
+// Sân thử: nền cùng màu gạch map thật, có lưới 1m
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(40, 40),
-  new THREE.MeshStandardMaterial({ color: 0x3a2f22, roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: 0x7a5730, roughness: 1 }),
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
-const grid = new THREE.GridHelper(40, 40, 0x6b5a40, 0x4a3d2c);
+const grid = new THREE.GridHelper(40, 40, 0x8f6c42, 0x6c4c2a);
 grid.position.y = 0.005;
 scene.add(grid);
 
@@ -34,6 +34,27 @@ const target = makeTiger(1);
 target.root.position.set(0, 0, 4);
 target.root.rotation.y = Math.PI;
 scene.add(target.root);
+// Tượng Đồng Nhân mẫu (cao 3 m) để thử hiệu ứng boss
+const boss = new THREE.Group();
+const bronze = new THREE.MeshStandardMaterial({ color: 0x9a7436, roughness: 0.45, metalness: 0.55 });
+for (const [w, h, d, x, y, z] of [
+  [0.45, 1.2, 0.5, -0.32, 0.6, 0],
+  [0.45, 1.2, 0.5, 0.32, 0.6, 0],
+  [1.2, 1.3, 0.75, 0, 1.8, 0],
+  [0.32, 1.15, 0.4, -0.78, 1.8, 0.05],
+  [0.32, 1.15, 0.4, 0.78, 1.8, 0.05],
+  [0.5, 0.52, 0.5, 0, 2.74, 0.05],
+  [0.12, 0.12, 1.7, 0.78, 1.25, 0.8],
+]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bronze);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  boss.add(m);
+}
+boss.position.set(0, 0, 4);
+boss.rotation.y = Math.PI;
+boss.visible = false;
+scene.add(boss);
 const focus = new THREE.Object3D();
 focus.position.set(0, 0, 2);
 rig.follow(focus);
@@ -41,33 +62,34 @@ rig.follow(focus);
 const HERO = new THREE.Vector3(0, 0, 0);
 const TARGET = new THREE.Vector3(0, 0, 4);
 const FWD = new THREE.Vector3(0, 0, 1);
+const BACK = new THREE.Vector3(0, 0, -1); // hướng mặt của con hổ mẫu (nhìn về nhân vật)
 
 // Tham số thử cho từng vfxId (khớp docs/DonHangVFX_GD1.md)
 const PRESET = {
   tt_dk_attack: { origin: HERO, angle: 60, range: 2.5, radius: 2.5 },
   tia_trung_don: { origin: TARGET },
   hieu_ung_kim: { origin: TARGET, radius: 0.6, range: 1.1, follow: true },
-  binh_hp: { origin: HERO, radius: 0.6 },
+  binh_hp: { origin: HERO, radius: 0.5, range: 1.7 },
   canh_bao_tron: { targetPoint: TARGET, radius: 1.5 },
   canh_bao_duong: { origin: HERO, radius: 0.6, range: 4 },
   canh_bao_non: { origin: HERO, angle: 90, range: 5, radius: 5 },
-  ho_xam_vo: { origin: TARGET, angle: 90, range: 1.2, radius: 1 },
+  ho_xam_vo: { origin: TARGET, direction: BACK, angle: 90, range: 1.2, radius: 1 },
   tinh_linh_cay_goi_re: { targetPoint: TARGET, radius: 1.5 },
   ho_tinh_gam: { origin: HERO, angle: 90, range: 5, radius: 5 },
   quai_xuat_hien: { origin: TARGET, radius: 1 },
   quai_chet: { origin: TARGET, radius: 0.6, range: 1.1 },
-  dong_nhan_thuc_tinh: { origin: TARGET, radius: 2 },
-  dong_nhan_chem: { origin: HERO, angle: 120, range: 4, radius: 4 },
-  dong_nhan_dam_dat: { origin: HERO, radius: 4 },
-  dong_nhan_doi_hanh: { origin: TARGET, radius: 2, element: 'hoa' },
-  dong_nhan_mua_dong: { targetPoint: TARGET, radius: 1.5, element: 'hoa' },
-  boss_cuong_no: { origin: TARGET, radius: 1.2 },
-  boss_chet: { origin: TARGET, radius: 2 },
-  bay_cot_kim: { origin: TARGET, radius: 1 },
-  ket_gioi_phong_boss: { origin: TARGET, radius: 2 },
-  cong_qua_map: { origin: TARGET, radius: 1.5 },
-  an_trien_roi: { origin: TARGET, radius: 1 },
-  kho_bao_mo: { origin: TARGET, radius: 1.2 },
+  dong_nhan_thuc_tinh: { origin: TARGET, direction: BACK, radius: 1, range: 3, model: 'boss' },
+  dong_nhan_chem: { origin: TARGET, direction: BACK, angle: 120, range: 4, radius: 4, model: 'boss' },
+  dong_nhan_dam_dat: { origin: TARGET, direction: BACK, radius: 4, range: 3, model: 'boss' },
+  dong_nhan_doi_hanh: { origin: TARGET, direction: BACK, radius: 1, range: 3, element: 'hoa', model: 'boss' },
+  dong_nhan_mua_dong: { targetPoint: HERO, radius: 1.5, element: 'hoa', model: 'boss' },
+  boss_cuong_no: { origin: TARGET, direction: BACK, radius: 1, range: 3, live: true, model: 'boss' },
+  boss_chet: { origin: TARGET, direction: BACK, radius: 1, range: 3, model: 'boss' },
+  bay_cot_kim: { origin: HERO, radius: 1, model: 'none' },
+  ket_gioi_phong_boss: { origin: TARGET, direction: BACK, radius: 2, range: 2.6, model: 'none' },
+  cong_qua_map: { origin: TARGET, radius: 1.5, model: 'none' },
+  an_trien_roi: { origin: TARGET, targetPoint: HERO, radius: 1, live: true, model: 'none' },
+  kho_bao_mo: { origin: TARGET, direction: BACK, radius: 1, model: 'none' },
 };
 for (const id of [
   'tinh_anh_cuong_bao',
@@ -76,7 +98,8 @@ for (const id of [
   'tinh_anh_tach_doi',
   'tinh_anh_khien_ngu_hanh',
 ])
-  PRESET[id] = { origin: TARGET, radius: 0.8 };
+  // Cỡ tinh anh Hổ thành tinh: gấp 1,5 hổ xám
+  PRESET[id] = { origin: TARGET, targetPoint: HERO, direction: BACK, radius: 0.9, range: 1.65, live: true, scale: 1.5 };
 
 const elSel = document.getElementById('element');
 const qSel = document.getElementById('quality');
@@ -99,11 +122,15 @@ function play(id) {
   for (const b of list.children) b.classList.toggle('on', b.dataset.id === id);
   const p = PRESET[id] || { origin: TARGET, radius: 1.2 };
   swing = -swing;
+  target.root.scale.setScalar(p.scale || 1);
+  target.root.visible = !p.model;
+  boss.visible = p.model === 'boss';
   handle = vfx.play(id, {
     element: p.element || elSel.value,
     origin: (p.origin || TARGET).clone(),
     targetPoint: (p.targetPoint || p.origin || TARGET).clone(),
-    direction: FWD,
+    direction: p.direction || FWD,
+    live: p.live,
     radius: p.radius,
     angle: p.angle,
     range: p.range,
@@ -155,4 +182,6 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.__lab = { vfx: () => vfx, play };
+document.getElementById('retrigger').addEventListener('click', () => vfx.retrigger(handle));
+
+window.__lab = { vfx: () => vfx, play, handle: () => handle, renderer, scene, rig, target, boss, hero };
