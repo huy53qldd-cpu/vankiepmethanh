@@ -39,20 +39,6 @@ export class Hud {
     btn.addEventListener('pointercancel', release);
     btn.addEventListener('lostpointercapture', release);
 
-    // Bình HP và ô ấn triện
-    this.onPotion = null;
-    this.potionBtn = document.getElementById('btn-potion');
-    this.potionCount = this.potionBtn.querySelector('b');
-    this.potionCd = this.potionBtn.querySelector('.cd');
-    this.potionKey = '';
-    const drink = () => {
-      if (this.onPotion?.()) navigator.vibrate?.(15);
-    };
-    this.potionBtn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      drink();
-    });
     this.sealsEl = document.getElementById('seals');
     this.sealsKey = '';
     this.toastEl = document.getElementById('toast');
@@ -73,7 +59,6 @@ export class Hud {
 
     this.keyAttack = false;
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyQ' && !e.repeat) drink();
       if (e.code === 'KeyE' && !e.repeat && !this.actBtn.hidden) this.onAct?.();
       if (e.code === 'Space' || e.code === 'KeyJ') this.keyAttack = true;
     });
@@ -87,8 +72,9 @@ export class Hud {
   }
 
   setHp(hp, max) {
-    if (hp === this.lastHp) return;
-    this.lastHp = hp;
+    const key = `${hp}/${max}`;
+    if (key === this.lastHp) return;
+    this.lastHp = key;
     const k = Math.max(0, hp / max);
     this.hpFill.style.transform = `scaleX(${k})`;
     this.hpText.textContent = `${Math.ceil(hp)} / ${max}`;
@@ -119,18 +105,6 @@ export class Hud {
     this.sealsEl.innerHTML = 'Ấn triện ' + Array.from({ length: need }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('');
   }
 
-  // count: số bình còn; cd: giây hồi chiêu còn lại; total: hồi chiêu đầy đủ
-  setPotion(count, cd, total) {
-    const left = Math.max(0, cd);
-    const key = `${count}|${left.toFixed(1)}`;
-    if (key === this.potionKey) return;
-    this.potionKey = key;
-    this.potionCount.textContent = count;
-    this.potionBtn.classList.toggle('empty', count <= 0);
-    const deg = (left / total) * 360;
-    this.potionCd.style.background = left > 0 ? `conic-gradient(rgba(0,0,0,.7) ${deg}deg, transparent ${deg}deg)` : 'none';
-  }
-
   toast(text) {
     this.toastEl.textContent = text;
     this.toastEl.classList.add('show');
@@ -153,11 +127,11 @@ export class Hud {
     this.deathEl.hidden = !show;
   }
 
-  // Số sát thương bật lên. kind: 'deal' | 'crit' | 'hurt' | 'heal'
+  // Số sát thương bật lên. kind: 'deal' | 'crit' | 'hurt' | 'heal' | 'dodge'
   damageNumber(pos, amount, kind) {
     const el = this.pool.pop() || document.createElement('div');
     el.className = `dmg ${kind}`;
-    el.textContent = (kind === 'heal' ? '+' : '') + Math.max(1, Math.round(amount));
+    el.textContent = kind === 'dodge' ? 'Né' : (kind === 'heal' ? '+' : '') + Math.max(1, Math.round(amount));
     this.numLayer.appendChild(el);
     this.numbers.push({
       el,

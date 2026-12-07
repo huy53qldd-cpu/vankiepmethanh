@@ -385,7 +385,7 @@ body {
   transform: translate(-50%, -50%);
 }
 
-/* Việc 1.8: ấn triện, bình HP, thông báo, thanh máu tinh anh */
+/* Việc 1.8: ấn triện, thông báo, thanh máu tinh anh */
 #seals {
   display: flex;
   align-items: center;
@@ -458,52 +458,6 @@ body {
   color: #ffc46a;
   text-shadow: 0 0 3px #000, 0 1px 2px #000;
   white-space: nowrap;
-}
-
-#btn-potion {
-  position: absolute;
-  right: max(50px, calc(env(safe-area-inset-right) + 38px));
-  bottom: max(136px, calc(env(safe-area-inset-bottom) + 124px));
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 2px solid var(--vang-kim);
-  background: radial-gradient(circle at 40% 35%, #5fbf6a, #1f6b34 65%, #0d3318);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-  touch-action: none;
-}
-
-#btn-potion span {
-  position: relative;
-  font: 800 12px/1 system-ui, sans-serif;
-  color: var(--chu);
-  text-shadow: 0 1px 2px #000;
-}
-
-#btn-potion b {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  min-width: 18px;
-  font: 800 12px/18px system-ui, sans-serif;
-  text-align: center;
-  border-radius: 9px;
-  background: #0b0806;
-  border: 1px solid var(--vang-kim);
-  color: #ffe7a8;
-}
-
-#btn-potion .cd {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-
-#btn-potion.empty {
-  filter: grayscale(1) brightness(0.55);
 }
 
 /* Việc 1.9–1.13: thanh máu boss, menu, câu đố, bảng thông báo */
@@ -653,4 +607,149 @@ body {
 
 .puzzle-side button {
   margin-top: 14px;
+}
+
+/* Việc 2.1: túi đồ */
+.dmg.dodge {
+  color: #a8e0ff;
+}
+
+#btn-bag {
+  width: 44px;
+  height: 40px;
+  border-radius: 6px;
+  border: 2px solid var(--vang-kim);
+  background: rgba(11, 8, 6, 0.7);
+  font: 800 13px/36px system-ui, sans-serif;
+  text-align: center;
+  color: var(--vang-kim);
+  pointer-events: auto;
+}
+
+#btn-bag.new {
+  background: var(--son-do);
+  color: #fff3c0;
+}
+
+.bag-box {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 150px minmax(0, 1fr) 210px;
+  gap: 8px 12px;
+  width: min(760px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px));
+  height: min(340px, calc(100dvh - 16px));
+  padding: 10px 14px;
+  border: 2px solid var(--vang-kim);
+  border-radius: 8px;
+  background: rgba(30, 12, 8, 0.96);
+}
+
+.bag-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+}
+
+.bag-head b {
+  font-size: 17px;
+  color: var(--vang-kim);
+}
+
+.bag-head .stats {
+  flex: 1;
+}
+
+.bag-box button {
+  min-height: 34px;
+  padding: 5px 12px;
+}
+
+.bag-box .worn,
+.bag-box .grid {
+  display: grid;
+  gap: 5px;
+  min-height: 0;
+}
+
+.bag-box .worn {
+  grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr;
+}
+
+.bag-box .grid {
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr));
+}
+
+.bag-box .cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 2px solid var(--c);
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.45);
+  font: 700 11px/1.15 system-ui, sans-serif;
+  color: var(--c);
+}
+
+.bag-box .cell.empty {
+  border: 1px dashed #5a4632;
+  color: #8a7558;
+}
+
+.bag-box .cell.on {
+  background: rgba(217, 164, 65, 0.35);
+}
+
+.bag-box .cell i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.bag-box .info {
+  min-height: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.bag-box .info b,
+.bag-box .info small {
+  display: block;
+}
+
+.bag-box .info b {
+  font-size: 14px;
+}
+
+.bag-box .info small {
+  opacity: 0.75;
+}
+
+.bag-box .affix {
+  color: #9fd0ff;
+}
+
+.bag-box .up {
+  color: #6fe07a;
+}
+
+.bag-box .down {
+  color: #ff7a6a;
+}
+
+.bag-box .row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.bag-box .main {
+  flex: 1;
+  background: var(--son-do);
 }

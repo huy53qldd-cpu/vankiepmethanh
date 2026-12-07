@@ -1,0 +1,11 @@
+{
+  "_note": "Phẩm cấp (GDD 7.3, đã duyệt). dropRate: tỷ lệ khi quái thường rơi đồ. Tiên chưa rơi vì hiệu ứng đặc biệt chưa thiết kế.",
+  "data": [
+    { "id": "pham", "name": "Phàm", "color": "#cfcfcf", "mainStatMul": 1.0, "affixes": 0, "dropRate": 0.6 },
+    { "id": "linh", "name": "Linh", "color": "#5fd16b", "mainStatMul": 1.1, "affixes": 1, "dropRate": 0.28 },
+    { "id": "huyen", "name": "Huyền", "color": "#4aa3ff", "mainStatMul": 1.2, "affixes": 2, "dropRate": 0.09 },
+    { "id": "dia", "name": "Địa", "color": "#b06bff", "mainStatMul": 1.3, "affixes": 3, "dropRate": 0.025 },
+    { "id": "thien", "name": "Thiên", "color": "#ffb43a", "mainStatMul": 1.4, "affixes": 4, "dropRate": 0.005 },
+    { "id": "tien", "name": "Tiên", "color": "#ff4a3a", "mainStatMul": 1.5, "affixes": 4, "dropRate": 0 }
+  ]
+}

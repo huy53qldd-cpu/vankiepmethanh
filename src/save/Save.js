@@ -1,7 +1,7 @@
 // Lưu game (GDD 12.1): có saveVersion và hàm chuyển đổi bản lưu cũ.
 // store chỉ cần read() / write(text) / clear(), sau này thay bằng Firebase mà không sửa chỗ khác.
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 const KEY = 'vkmt_save';
 
 const localStore = {
@@ -11,7 +11,13 @@ const localStore = {
 };
 
 // Nâng dần từng bản: MIGRATE[1] đổi bản 1 thành bản 2, v.v.
-const MIGRATE = {};
+const MIGRATE = {
+  // Bản 2: thêm trang bị (char), bỏ bình HP
+  1: (d) => {
+    if (d.map) d.map.drops = (d.map.drops || []).filter((x) => x[0] === 'seal');
+    return { ...d, char: null };
+  },
+};
 
 export class Save {
   constructor(store = localStore) {
@@ -20,7 +26,7 @@ export class Save {
   }
 
   load() {
-    const fresh = { saveVersion: SAVE_VERSION, settings: {}, mapId: null, map: null };
+    const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null };
     try {
       let d = JSON.parse(this.store.read() || 'null');
       if (!d || !d.saveVersion || d.saveVersion > SAVE_VERSION) return fresh;
@@ -45,6 +51,11 @@ export class Save {
 
   setSettings(s) {
     Object.assign(this.data.settings, s);
+    this.flush();
+  }
+
+  setChar(char) {
+    this.data.char = char;
     this.flush();
   }
 

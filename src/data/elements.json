@@ -4,6 +4,8 @@
   "generates": { "kim": "thuy", "thuy": "moc", "moc": "hoa", "hoa": "tho", "tho": "kim" },
   "overcomes": { "kim": "moc", "moc": "tho", "tho": "thuy", "thuy": "hoa", "hoa": "kim" },
   "damage": { "overcome": 1.3, "overcomed": 0.7, "neutral": 1.0 },
+  "_gearFitNote": "Đồ so với mệnh nhân vật (GDD 6): đồ sinh mệnh, đồng hành, mệnh khắc đồ, đồ khắc mệnh.",
+  "gearFit": { "itemFeedsHero": 1.2, "same": 1.1, "heroBeatsItem": 0.9, "itemBeatsHero": 0.8 },
   "palettes": {
     "kim":  { "name": "Kim",  "primary": "#f4e3a8", "secondary": "#d9a441", "glow": "#fffbe6", "dark": "#6b5320" },
     "moc":  { "name": "Mộc",  "primary": "#3fd7a0", "secondary": "#1f8f5f", "glow": "#c8ffe8", "dark": "#14432f" },

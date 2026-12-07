@@ -1,0 +1,12 @@
+{
+  "_note": "Dòng phụ ngẫu nhiên (GDD 7.2). range: giá trị 1 dòng. cap: trần tổng (GDD 7.3). Giảm hồi chiêu và MP để dành cho Tụ Khí. resist: kháng sát thương 1 hành ngẫu nhiên.",
+  "_pending": ["range", "dodge.cap", "resist.cap"],
+  "data": [
+    { "id": "critChance", "name": "Bạo kích", "range": [0.03, 0.06], "cap": 0.6 },
+    { "id": "critDamage", "name": "Sát thương bạo kích", "range": [0.06, 0.12], "cap": 0.5 },
+    { "id": "dodge", "name": "Né", "range": [0.02, 0.04], "cap": 0.3 },
+    { "id": "penetration", "name": "Xuyên phòng", "range": [0.03, 0.06], "cap": 0.4 },
+    { "id": "lifesteal", "name": "Hút máu", "range": [0.01, 0.02], "cap": 0.2 },
+    { "id": "resist", "name": "Kháng", "range": [0.04, 0.08], "cap": 0.5, "perElement": true }
+  ]
+}

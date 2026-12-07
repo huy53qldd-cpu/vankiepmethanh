@@ -67,6 +67,7 @@ const BACK = new THREE.Vector3(0, 0, -1); // hướng mặt của con hổ mẫu
 // Tham số thử cho từng vfxId (khớp docs/DonHangVFX_GD1.md)
 const PRESET = {
   tt_dk_attack: { origin: HERO, angle: 60, range: 2.5, radius: 2.5 },
+  tt_dk_attack3: { origin: HERO, angle: 75, range: 2.5, radius: 2.5, swing: -1 },
   tia_trung_don: { origin: TARGET },
   hieu_ung_kim: { origin: TARGET, radius: 0.6, range: 1.1, follow: true },
   binh_hp: { origin: HERO, radius: 0.5, range: 1.7 },
@@ -134,7 +135,7 @@ function play(id) {
     radius: p.radius,
     angle: p.angle,
     range: p.range,
-    swing,
+    swing: p.swing ?? swing,
   });
 }
 

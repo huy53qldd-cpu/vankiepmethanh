@@ -28,6 +28,7 @@
       <div id="enrage-clock">Cuồng nộ 15:00</div>
       <div id="boss-bar" hidden><div class="name"></div><div class="track"><div class="fill"></div></div></div>
       <div id="top-right">
+        <div id="btn-bag" data-ui title="Túi đồ (phím B)">Túi</div>
         <div id="btn-menu" data-ui title="Tạm dừng / menu"><i></i><i></i></div>
         <div id="compass" title="La bàn thầy địa lý: chỉ hướng phòng boss">
           <div class="needle"></div>
@@ -37,14 +38,10 @@
         <canvas id="minimap"></canvas>
       </div>
       <div id="toast"></div>
-      <div id="build-tag">bản thử 1.13</div>
+      <div id="build-tag">bản thử 2.1b</div>
     </div>
 
     <div id="controls">
-      <div id="btn-potion" data-ui title="Bình HP (phím Q)">
-        <div class="cd"></div>
-        <span>Bình</span><b>0</b>
-      </div>
       <div id="btn-act" data-ui hidden title="Phím E">Xoay trống</div>
       <div id="btn-attack" data-ui><span>Đánh</span></div>
     </div>
@@ -62,6 +59,15 @@
         <p class="panel-title">Trống đồng</p>
         <p>Chạm từng vòng để xoay,<br />ghép lại cho khớp hình chim Lạc.</p>
         <button>Để sau</button>
+      </div>
+    </div>
+
+    <div id="bag" class="overlay" hidden>
+      <div class="bag-box">
+        <div class="bag-head"><b>Túi đồ</b><span class="stats"></span><button data-do="close">Đóng</button></div>
+        <div class="worn"></div>
+        <div class="grid"></div>
+        <div class="info"></div>
       </div>
     </div>
 

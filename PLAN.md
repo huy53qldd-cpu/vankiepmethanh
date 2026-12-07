@@ -47,19 +47,19 @@
 | 1.5 | 2 loại quái thường có AI và đòn có vòng cảnh báo | CLAUDE | ✅ |
 | 1.6 | VfxManager + hiệu ứng tạm + trang thử vfx-lab.html | CLAUDE | ✅ |
 | 1.7 | VFX thật theo đơn hàng (2–4 hiệu ứng mỗi phiên); Claude điều phối Gemini trên web (skill `vfx-gemini`) | GEMINI | ✅ phiên 1 ✅ (HUY duyệt 2026-12-07); phiên 2, 3 ✅ (làm bằng Hydrogen vì Neon lỗi, HUY duyệt 2026-12-07); phiên 4 ✅ (Neon, HUY duyệt 2026-12-07); phiên 5–10 ✅ (Neon, HUY duyệt 2026-12-07); đủ 29/29 vfxId |
-| 1.8 | Tinh anh có thuộc tính ngẫu nhiên, rơi ấn triện, mở phòng boss; kèm nút Bình HP | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
-| 1.9 | Boss 2 giai đoạn, giai đoạn 2 đổi hành | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
-| 1.10 | Bẫy dạng cột, câu đố xoay vòng trống đồng, kho báu ẩn | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
-| 1.11 | Âm thanh tối thiểu (tạo bằng code, không dùng file ngoài) | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
-| 1.12 | Chết thì chơi lại map, lưu game cơ bản | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt. Chưa có tiền đồng nên chưa trừ 10% khi chết |
-| 1.13 | Ghép VFX thật, đo FPS, làm 3 mức đồ họa | CLAUDE | 🔄 code xong, chờ HUY đo FPS trên iPhone (menu → Đo FPS) |
+| 1.8 | Tinh anh có thuộc tính ngẫu nhiên, rơi ấn triện, mở phòng boss; nút Bình HP đã bỏ 2026-12-07 | CLAUDE | ✅ |
+| 1.9 | Boss 2 giai đoạn, giai đoạn 2 đổi hành | CLAUDE | ✅ |
+| 1.10 | Bẫy dạng cột, câu đố xoay vòng trống đồng, kho báu ẩn | CLAUDE | ✅ |
+| 1.11 | Âm thanh tối thiểu (tạo bằng code, không dùng file ngoài) | CLAUDE | ✅ |
+| 1.12 | Chết thì chơi lại map, lưu game cơ bản | CLAUDE | ✅. Chưa có tiền đồng nên chưa trừ 10% khi chết |
+| 1.13 | Ghép VFX thật, đo FPS, làm 3 mức đồ họa | CLAUDE | ✅ HUY đo trên iPhone, FPS ổn (2026-12-07) |
 | 1.14 | Chơi thử trên điện thoại, nhờ 2–3 người bạn chơi, ghi lỗi | HUY | ⬜ |
 
 **Chỗ GDD chưa ghi, Claude tạm chọn ở 1.9–1.13, chờ HUY duyệt (duyệt xong mới ghi vào GDD):**
 1. Rời phòng boss quá 3 giây: boss về chỗ cũ thành tượng, hồi đầy máu, về giai đoạn 1. Boss không ra khỏi phòng.
 2. Mỗi bẫy là cụm 3 cột chắn ngang hành lang, trồi lên lần lượt; dính 1 cột mất 12 máu; chỉ người chơi dính.
 3. Giải câu đố trống đồng thì lộ vị trí kho báu trên minimap.
-4. Kho báu (chưa có trang bị): +2 bình HP và +15% công tới hết map.
+4. Kho báu: từ việc 2.1 cho 1 món trang bị phẩm Huyền trở lên (đúng GDD 7.3).
 5. Qua map: chưa có map 2 nên hiện bảng "Qua map!" rồi chơi lại map 1 từ đầu.
 
 **XONG giai đoạn 1 khi:** đạt toàn bộ tiêu chí ở GDD mục 13, Giai đoạn 1.
@@ -67,7 +67,23 @@
 ---
 
 ## Giai đoạn 2 – Trang bị, ngũ hành, rơi đồ, làng Thát Đoài và NPC cơ bản
-Chia việc chi tiết khi xong giai đoạn 1.
+Cách chia dưới đây do Claude đề xuất 2026-12-07, chờ HUY duyệt.
+
+| # | Việc | Người làm | Trạng thái |
+|---|---|---|---|
+| 2.1 | Trang bị: 6 ô, phẩm cấp, dòng phụ, hợp mệnh; quái / tinh anh / boss / kho báu rơi đồ; túi đồ, mặc, tháo, so sánh | CLAUDE | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
+| 2.1b | Đánh thường 3 nhịp (GDD 5.2.1): đoản kiếm, VFX phiên 11. Vũ khí khác làm khi đưa vào game | CLAUDE + GEMINI (VFX) | 🔄 đã làm xong, chờ HUY chơi thử và duyệt |
+| 2.2 | Chọn hành nhân vật; hiệu ứng đòn của Mộc, Thủy, Hỏa, Thổ; vũ khí đủ 5 hành | CLAUDE + GEMINI (VFX) | ⬜ |
+| 2.3 | Tiền đồng: quái rơi, chết mất 10% | CLAUDE | ⬜ |
+| 2.4 | Làng Thát Đoài: cổng làng, cây đa, giếng, sân đình; đi từ làng vào map, hồi thành | CLAUDE | ⬜ |
+| 2.5 | Thợ rèn: tôi luyện, phân giải; Ông thủ từ: kho đồ; Bà hàng chợ phiên: mua bán | CLAUDE | ⬜ |
+| 2.6 | Bộ đồ: thưởng 4 món cùng hành và bộ có tên | CLAUDE + HUY (chốt số) | ⬜ |
+| 2.7 | Chơi thử trên iPhone, cân lại số | HUY | ⬜ |
+
+**Số Claude tạm chọn ở 2.1, chờ HUY duyệt:**
+1. Đủ 6 món Phàm ở map 1 cộng khoảng 110 máu và 5 công.
+2. Quái thường rơi đồ 8%; tinh anh 1 món, boss 2 món, đều từ Linh trở lên; 40% món mang hành của map.
+3. Túi 24 ô. Vũ khí tạm chỉ rơi hành Kim tới khi xong 2.2. Linh thú (Phi hành) và phẩm Tiên chưa rơi.
 
 ## Giai đoạn 3 – Map 1–10 đầy đủ, thiên kiếp lên Tụ Khí, chọn nghề
 Chia việc chi tiết khi xong giai đoạn 2.

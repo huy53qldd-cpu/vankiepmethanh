@@ -28,11 +28,19 @@ export function makeHero() {
     g('hero_blade', () => new THREE.BoxGeometry(0.06, 0.06, 0.8)),
     std(0xf2e7c4, { metalness: 0.8, roughness: 0.25 }),
     0.45,
-    0.9,
+    -0.1,
     0.35,
   );
-  root.add(body, head, hat, blade);
-  return { root, parts: { body, blade }, flashMats: [bodyMat] };
+  // rig: cả thân người; arm: trục vung kiếm ngang ngực (src/core/swingPose.js)
+  const rig = new THREE.Group();
+  rig.rotation.order = 'YXZ';
+  const arm = new THREE.Group();
+  arm.rotation.order = 'YXZ';
+  arm.position.y = 1;
+  arm.add(blade);
+  rig.add(body, head, hat, arm);
+  root.add(rig);
+  return { root, parts: { body, blade, rig, arm }, flashMats: [bodyMat] };
 }
 
 export function makeTiger(scale = 1, furHex = 0x8a8f96) {
@@ -75,16 +83,17 @@ export function makeTreeSpirit(scale = 1) {
   return { root, parts: { crown, armL, armR }, flashMats: [bark, leaf] };
 }
 
-// Bình HP vùng Khởi Nguyên: trầu cau têm cánh phượng (GDD 2.6). Model tạm: lá trầu cuốn và quả cau.
-export function makePotion() {
+// Món đồ rơi trên đất: viên sáng màu theo phẩm; phẩm cao có cột sáng mảnh để thấy từ xa
+export function makeLoot(color, tall) {
   const root = new THREE.Group();
-  const leaf = g('po_leaf_mat', () => std(0x3fa34d, { emissive: 0x1c6a2c, emissiveIntensity: 0.9 }));
-  const nut = g('po_nut_mat', () => std(0xff8a3c, { emissive: 0xc2410c, emissiveIntensity: 0.9 }));
-  const a = mesh(g('po_leaf', () => new THREE.ConeGeometry(0.2, 0.55, 8)), leaf, -0.08, 0.3, 0);
-  a.rotation.z = 0.5;
-  const b = mesh(g('po_leaf', null), leaf, 0.08, 0.3, 0);
-  b.rotation.z = -0.5;
-  root.add(a, b, mesh(g('po_nut', () => new THREE.SphereGeometry(0.15, 10, 8)), nut, 0, 0.5, 0));
+  const mat = g(`lt_${color}`, () => std(color, { emissive: color, emissiveIntensity: 0.6, roughness: 0.4 }));
+  root.add(mesh(g('lt_gem', () => new THREE.OctahedronGeometry(0.28, 0)), mat, 0, 0.45, 0));
+  if (tall) {
+    const beamMat = g(`lb_${color}`, () => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, depthWrite: false }));
+    const beam = new THREE.Mesh(g('lt_beam', () => new THREE.CylinderGeometry(0.05, 0.12, 3, 8, 1, true)), beamMat);
+    beam.position.y = 1.5;
+    root.add(beam);
+  }
   return root;
 }
 

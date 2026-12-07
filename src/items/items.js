@@ -1,0 +1,105 @@
+import rarityData from '../data/items/rarities.json';
+import baseData from '../data/items/bases.json';
+import affixData from '../data/items/affixes.json';
+import drops from '../data/items/drops.json';
+import elements from '../data/elements.json';
+
+// Trang bị (GDD 6, 7): sinh món đồ ngẫu nhiên, tính chỉ số. Món thật lưu trong save theo mẫu docs/mau-json/item.json.
+
+export const RARITIES = rarityData.data;
+export const SLOTS = baseData.slots;
+export const BAG_SIZE = drops.bag;
+export const RARITY = Object.fromEntries(RARITIES.map((r, i) => [r.id, { ...r, rank: i }]));
+export const BASES = Object.fromEntries(baseData.data.map((b) => [b.id, b]));
+const AFFIXES = Object.fromEntries(affixData.data.map((a) => [a.id, a]));
+
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+function rollRarity(min) {
+  const list = RARITIES.filter((r, i) => r.dropRate > 0 && i >= RARITY[min].rank);
+  let x = Math.random() * list.reduce((s, r) => s + r.dropRate, 0);
+  for (const r of list) if ((x -= r.dropRate) < 0) return r;
+  return list[0];
+}
+
+// level: số thứ tự map
+export function makeItem({ level = 1, min = 'pham', mapElement = 'kim' } = {}) {
+  const base = pick(baseData.data);
+  const rarity = rollRarity(min);
+  const allowed = base.elements || elements.order;
+  const element = allowed.includes(mapElement) && Math.random() < drops.elementMap ? mapElement : pick(allowed);
+  const k = rarity.mainStatMul * (1 + baseData.growth * (level - 1));
+  const mainStat = {};
+  // Chỉ số dạng % không tăng theo map
+  for (const [s, v] of Object.entries(base.mainStat)) mainStat[s] = v < 1 ? +(v * rarity.mainStatMul).toFixed(4) : +(v * k).toFixed(1);
+  const pool = affixData.data.slice();
+  const affixes = [];
+  for (let i = 0; i < rarity.affixes; i++) {
+    const a = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    const x = { stat: a.id, value: +(a.range[0] + Math.random() * (a.range[1] - a.range[0])).toFixed(3) };
+    if (a.perElement) x.element = pick(elements.order);
+    affixes.push(x);
+  }
+  const uid = `it_${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  return { uid, base: base.id, rarity: rarity.id, element, level, mainStat, affixes, upgrade: 0 };
+}
+
+// Các món rơi ra từ một nguồn: 'normal' | 'elite' | 'boss' | 'treasure'
+export function rollDrops(source, level, mapElement) {
+  const d = drops[source];
+  if (!d || Math.random() >= d.chance) return [];
+  return Array.from({ length: d.count }, () => makeItem({ level, min: d.min, mapElement }));
+}
+
+// Đồ so với mệnh nhân vật (GDD 6), chỉ áp vào chỉ số chính
+export function fitMul(itemEl, heroEl) {
+  const f = elements.gearFit;
+  if (elements.generates[itemEl] === heroEl) return f.itemFeedsHero;
+  if (itemEl === heroEl) return f.same;
+  if (elements.overcomes[heroEl] === itemEl) return f.heroBeatsItem;
+  if (elements.overcomes[itemEl] === heroEl) return f.itemBeatsHero;
+  return 1;
+}
+
+// Cộng chỉ số của các món đang mặc
+export function sumStats(equipped, heroEl) {
+  const t = { hp: 0, atk: 0, armor: 0, magicResist: 0, attackSpeed: 0, moveSpeed: 0, critChance: 0, critDamage: 0, dodge: 0, penetration: 0, lifesteal: 0, resist: {} };
+  for (const it of Object.values(equipped)) {
+    if (!it) continue;
+    const k = fitMul(it.element, heroEl);
+    for (const [s, v] of Object.entries(it.mainStat)) t[s] += v * k;
+    for (const a of it.affixes) {
+      if (a.element) t.resist[a.element] = Math.min(AFFIXES.resist.cap, (t.resist[a.element] || 0) + a.value);
+      else t[a.stat] = Math.min(AFFIXES[a.stat].cap, t[a.stat] + a.value);
+    }
+  }
+  return t;
+}
+
+const MAIN = { hp: 'Máu', atk: 'Công', armor: 'Giáp', magicResist: 'Kháng phép', attackSpeed: 'Tốc đánh', moveSpeed: 'Tốc chạy' };
+const FLAT = ['hp', 'atk', 'armor', 'magicResist'];
+const fmt = (stat, v) => (FLAT.includes(stat) ? `${Math.round(v * 10) / 10}` : `${Math.round(v * 1000) / 10}%`);
+
+export const itemName = (it) => `${BASES[it.base].name} hành ${elements.palettes[it.element].name}`;
+export const slotOf = (it) => BASES[it.base].slot;
+
+// Dòng chỉ số để hiện. diff: chênh lệch so với món đang mặc cùng ô
+export function describe(it, heroEl, worn) {
+  const k = fitMul(it.element, heroEl);
+  const kw = worn ? fitMul(worn.element, heroEl) : 1;
+  const lines = Object.entries(it.mainStat).map(([s, v]) => {
+    const d = v * k - (worn?.mainStat[s] || 0) * kw;
+    const show = worn && worn !== it && Math.abs(d) >= (FLAT.includes(s) ? 0.05 : 0.0005);
+    return { text: `${MAIN[s]} +${fmt(s, v * k)}`, diff: show ? `${d > 0 ? '▲' : '▼'}${fmt(s, Math.abs(d))}` : '', up: d > 0 };
+  });
+  for (const a of it.affixes) {
+    const name = a.element ? `Kháng hành ${elements.palettes[a.element].name}` : AFFIXES[a.stat].name;
+    lines.push({ text: `${name} +${fmt(a.stat, a.value)}`, affix: true });
+  }
+  return lines;
+}
+
+export function fitText(it, heroEl) {
+  const p = Math.round((fitMul(it.element, heroEl) - 1) * 100);
+  return p ? `${p > 0 ? 'Hợp' : 'Kỵ'} mệnh: ${p > 0 ? '+' : '−'}${Math.abs(p)}% chỉ số chính` : 'Không hợp, không kỵ mệnh';
+}

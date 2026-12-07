@@ -140,6 +140,7 @@ export class Boss extends Monster {
       for (const v of this.spots) {
         const m = g.spawnMonster(s.id, v.x, v.z);
         m.aggro = true;
+        m.summoned = true; // gọi lại được nhiều lần nên không rơi đồ
         this.minions.push(m);
       }
     }

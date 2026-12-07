@@ -36,7 +36,7 @@ export class BossRoom {
     this.down = true;
     this.portalT = 0;
     this.armed = false;
-    g.quest.dropPotions(boss.def, boss.pos);
+    g.quest.dropLoot('boss', boss.pos);
     g.ui.toast(`Đã hạ ${boss.def.name}!`);
     g.save();
   }

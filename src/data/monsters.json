@@ -108,7 +108,7 @@
           "vfxId": "ho_tinh_gam"
         }
       ],
-      "drops": { "seal": 1, "potionHp": [1, 2] },
+      "drops": { "seal": 1 },
       "exp": 40
     }
   ]

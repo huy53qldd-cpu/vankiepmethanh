@@ -1,0 +1,12 @@
+{
+  "_note": "Đánh thường 3 nhịp (GDD 5.2.1, HUY duyệt 2026-12-07). chainWindow: giây được nối nhịp, tính từ lúc đánh xong nhịp trước. finisher: hệ số nhịp 3 (hitbox, sát thương, thời gian). weapons: chuỗi nhịp từng vũ khí; swing 1 = phải sang trái, -1 = trái sang phải. Quạt lông (ps_ql) không theo luật này nên không khai báo.",
+  "chainWindow": 1,
+  "finisher": { "hitbox": 1.25, "damage": 1.25, "time": 1.15 },
+  "weapons": {
+    "tt_dk": [
+      { "pose": "cheo_trai", "swing": -1 },
+      { "pose": "cheo_phai", "swing": 1 },
+      { "pose": "ngang", "swing": -1, "finisher": true, "vfxId": "tt_dk_attack3" }
+    ]
+  }
+}

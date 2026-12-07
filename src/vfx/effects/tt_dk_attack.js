@@ -1,6 +1,6 @@
 // src/vfx/effects/tt_dk_attack.js
-// Hiệu ứng đánh thường đoản kiếm (mặc định hành Kim, đổi màu tự động theo ctx.palette).
-// Ghép từ khối vet_chem (vệt chém) + toe_hat (hạt kiếm khí rơi) + tia lóe tụ lực.
+// Hieu ung danh thuong doan kiem nhip 1 va 2: chem cheo tu tren xuong.
+// swing = -1: trai tren xuong phai duoi; swing = 1: phai tren xuong trai duoi.
 
 import * as THREE from 'three';
 import { createVetChem } from './_khoi/vet_chem.js';
@@ -45,40 +45,49 @@ export default {
       angle = 60,
       range = 2.5,
       radius = range,
-      swing = 1,
+      swing = -1,
       timing,
     } = ctx;
 
     const slashRadius = radius || range || 2.5;
-    const slashHeight = 0.9;
     const dirSign = swing >= 0 ? 1 : -1;
     const yaw = Math.atan2(direction.x, direction.z);
-    const halfAngleRad = THREE.MathUtils.degToRad(angle * 0.5);
 
-    // 1. Lớp tụ lực: tia lóe sáng ở đầu mũi đoản kiếm, quay thẳng về camera cố định
+    // Mo rong goc ve toi da 76-80 do de duong chem cheo dai va ro hon tu camera 55 do
+    const drawAngle = Math.min(80, Math.max(angle, 76));
+    const halfDrawRad = THREE.MathUtils.degToRad(drawAngle * 0.5);
+
+    // Tam vet chem o ngang nguc (~1.05 m), tilt am de dau vet cao (~1.9 m) va cuoi vet thap (~0.18 m, khong chui dat)
+    const slashHeight = 1.05;
+    const edgeOn = Math.max(0, -dirSign * Math.sin(Math.PI / 4 - yaw));
+    const mainTilt = THREE.MathUtils.lerp(-0.62, -0.28, edgeOn);
+
+    // 1. Lop tu luc: tia loe sang dat dung dau vet tren cao, quay thang ve camera co dinh
     const glintMat = baseGlintMat.clone();
     glintMat.color.copy(palette.glow);
     const glintMesh = new THREE.Mesh(sharedGlintGeo, glintMat);
-    const startTheta = yaw - halfAngleRad * dirSign;
+    const startTheta = yaw - halfDrawRad * dirSign;
+    const glintRadius = slashRadius * 0.62;
+    const glintYOffset = Math.sin(halfDrawRad) * glintRadius * Math.abs(Math.sin(mainTilt)) + 0.18;
     glintMesh.position.set(
-      origin.x + Math.sin(startTheta) * (slashRadius * 0.42),
-      origin.y + slashHeight + 0.05,
-      origin.z + Math.cos(startTheta) * (slashRadius * 0.42)
+      origin.x + Math.sin(startTheta) * glintRadius,
+      origin.y + slashHeight + glintYOffset,
+      origin.z + Math.cos(startTheta) * glintRadius
     );
     faceFixedCamera(glintMesh, 0);
     glintMesh.scale.setScalar(0.01);
     scene.add(glintMesh);
 
-    // 2. Lớp vệt chém chính (khối vet_chem)
+    // 2. Lop vet chem chinh (khoi vet_chem) cheo tu tren xuong
     const mainArc = createVetChem(scene, {
       origin,
       direction,
-      angle,
+      angle: drawAngle,
       radius: slashRadius,
       thickness: slashRadius * 0.44,
       swing: dirSign,
       height: slashHeight,
-      tilt: 0.14,
+      tilt: mainTilt,
       trailLength: 0.85,
       coreColor: palette.glow,
       edgeColor: palette.primary,
@@ -86,18 +95,18 @@ export default {
       quality,
     });
 
-    // 3. Lớp viền kiếm khí phụ (mid/high) tăng độ sắc ở mép ngoài mà vẫn gọn khi đánh 2 đòn/giây
+    // 3. Lop vien kiem khi phu (mid/high) tang do sac o mep ngoai, van giu mep duoi tren mat dat
     let rimArc = null;
     if (quality !== 'low') {
       rimArc = createVetChem(scene, {
         origin,
         direction,
-        angle: angle + 6,
-        radius: slashRadius * 1.05,
+        angle: Math.min(82, drawAngle + 4),
+        radius: slashRadius * 1.04,
         thickness: slashRadius * 0.18,
         swing: dirSign,
-        height: slashHeight + 0.05,
-        tilt: 0.08,
+        height: slashHeight + 0.04,
+        tilt: mainTilt + 0.04,
         trailLength: 0.72,
         coreColor: palette.primary,
         edgeColor: palette.secondary,
@@ -126,14 +135,14 @@ export default {
           const u = THREE.MathUtils.clamp(elapsedMs / chargeMs, 0, 1);
           const ease = 1 - (1 - u) * (1 - u);
           glintMat.opacity = ease * 0.95;
-          glintMesh.scale.setScalar(0.15 + ease * 0.75);
-          glintMesh.rotation.z = u * 0.8 * dirSign;
+          glintMesh.scale.setScalar(0.15 + ease * 0.78);
+          faceFixedCamera(glintMesh, u * 0.8 * dirSign);
         } else if (p === 'burst') {
           const u = THREE.MathUtils.clamp((elapsedMs - chargeMs) / burstMs, 0, 1);
           const sweep = 1 - Math.pow(1 - u, 3);
 
           glintMat.opacity = Math.max(0, 1 - u * 4) * 0.9;
-          glintMesh.scale.setScalar(0.9 * (1 - u * 0.6));
+          glintMesh.scale.setScalar(0.93 * (1 - u * 0.6));
 
           mainArc.setProgress(sweep);
           mainArc.setOpacity(0.95);
@@ -158,32 +167,41 @@ export default {
       onPhase(phase) {
         currentPhase = phase;
         if (phase === 'burst') {
+          // Huong hat toe vang theo chieu chem cheo xuong
+          const latX = Math.cos(yaw) * dirSign;
+          const latZ = -Math.sin(yaw) * dirSign;
+          const sparkDir = new THREE.Vector3(
+            direction.x * 0.55 + latX * 0.65,
+            -0.55,
+            direction.z * 0.55 + latZ * 0.65
+          ).normalize();
+
           const sparkOrigin = new THREE.Vector3(
-            origin.x + direction.x * (slashRadius * 0.62),
-            origin.y + slashHeight,
-            origin.z + direction.z * (slashRadius * 0.62)
+            origin.x + direction.x * (slashRadius * 0.58) - latX * 0.25,
+            origin.y + slashHeight + 0.28,
+            origin.z + direction.z * (slashRadius * 0.58) - latZ * 0.25
           );
           const count = SPARK_COUNT[quality] ?? SPARK_COUNT.mid;
           const totalFadeSec = ((timing.burst || 120) + (timing.fade || 200)) / 1000;
 
           sparks = createToeHat(scene, {
             origin: sparkOrigin,
-            direction,
+            direction: sparkDir,
             count,
-            spreadAngle: angle * 0.9,
-            verticalSpread: 30,
-            speedMin: 1.6,
-            speedMax: 4.2,
-            gravity: 6.5,
-            drag: 2.8,
+            spreadAngle: angle * 0.75,
+            verticalSpread: 24,
+            speedMin: 2.0,
+            speedMax: 4.8,
+            gravity: 7.2,
+            drag: 2.6,
             sizeMin: 0.06,
             sizeMax: 0.13,
-            stretch: 2.2,
+            stretch: 2.4,
             lifeMin: totalFadeSec * 0.55,
             lifeMax: totalFadeSec * 0.95,
             coreColor: palette.glow,
             color: palette.primary,
-            spawnRadius: 0.25,
+            spawnRadius: 0.28,
           });
           return { shake: 0.03 };
         }

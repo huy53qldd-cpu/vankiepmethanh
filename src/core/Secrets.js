@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { makeDrum, makeJar } from '../render/models.js';
-import playerCfg from '../data/player.json';
 
 // Câu đố trống đồng (GDD 2.7) và kho báu ẩn (GDD 2.1).
 // - Giải câu đố: lộ vị trí kho báu trên minimap. Chưa giải vẫn tìm được kho báu nếu tình cờ đi ngang.
-// - Kho báu: bản thử chưa có trang bị nên thưởng bình HP và tăng công tới hết map (số ở maps.json).
+// - Kho báu: chắc chắn có 1 món từ phẩm Huyền trở lên (GDD 7.3, drops.json).
 // Đã giải / đã mở thì GIỮ khi chết (GDD 2.3).
 
 const STEPS = 8;
@@ -13,9 +12,8 @@ const JAR_SEE = 5;
 const JAR_OPEN = 1.5;
 
 export class Secrets {
-  constructor(game, cfg, drumSpot, jarSpot) {
+  constructor(game, drumSpot, jarSpot) {
     this.game = game;
-    this.cfg = cfg;
     this.solved = false;
     this.opened = false;
     this.openT = -1;
@@ -61,7 +59,6 @@ export class Secrets {
     this.jar.lid.visible = !this.opened;
     this.jar.root.visible = this.opened;
     if (!this.solved) this.shuffle();
-    this.game.player.bonusPct = this.opened ? this.cfg.atkBonus : 0;
   }
 
   update(dt) {
@@ -91,9 +88,8 @@ export class Secrets {
     this.jar.root.rotation.z = 0;
     this.opened = true;
     this.jar.lid.visible = false;
-    p.potions = Math.min(playerCfg.potionHp.max, p.potions + this.cfg.potions);
-    p.bonusPct = this.cfg.atkBonus;
-    g.ui.toast(`Kho báu: +${this.cfg.potions} bình HP, +${Math.round(this.cfg.atkBonus * 100)}% công tới hết map`);
+    g.quest.dropLoot('treasure', this.jarPos);
+    g.ui.toast('Đã mở kho báu!');
     g.save();
   }
 }

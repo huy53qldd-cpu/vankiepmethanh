@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import affixData from '../data/elite_affixes.json';
 import playerCfg from '../data/player.json';
 import { NearVfx } from '../vfx/NearVfx.js';
-import { makePotion } from '../render/models.js';
+import { makeLoot } from '../render/models.js';
+import { RARITY, itemName, rollDrops } from '../items/items.js';
 
 // Vòng lặp map (GDD 1, 2.2, 2.3): hạ tinh anh → nhặt ấn triện → mở kết giới phòng boss.
 // Chết chơi lại vẫn GIỮ: ấn đã lấy, tinh anh đã hạ, đồ còn nằm trên đất, kết giới đã mở.
@@ -45,7 +46,7 @@ export class SealQuest {
       seals: this.seals,
       downed: [...this.downed],
       gateOpen: this.gateOpen || this.passT >= 0,
-      drops: this.drops.map((d) => [d.kind, +d.pos.x.toFixed(1), +d.pos.z.toFixed(1)]),
+      drops: this.drops.map((d) => [d.kind, +d.pos.x.toFixed(1), +d.pos.z.toFixed(1), d.item]),
     };
   }
 
@@ -57,7 +58,7 @@ export class SealQuest {
     this.drops = [];
     this.seals = s.seals || 0;
     this.downed = new Set(s.downed || []);
-    for (const [kind, x, z] of s.drops || []) this.addDrop(kind, x, z);
+    for (const [kind, x, z, item] of s.drops || []) this.addDrop(kind, x, z, item);
     this.gateOpen = !this.gate || !!s.gateOpen;
     this.passT = -1;
     this.lit = 0;
@@ -82,25 +83,25 @@ export class SealQuest {
     this.downed.add(group.index);
     const d = def.drops || {};
     for (let i = 0; i < (d.seal || 0); i++) this.addDrop('seal', pos.x, pos.z);
-    this.dropPotions(def, pos);
+    this.dropLoot('elite', pos);
     this.game.save();
   }
 
-  dropPotions(def, pos) {
-    const r = def.drops?.potionHp;
-    if (!r) return;
-    const n = r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1));
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      this.addDrop('potion', pos.x + Math.cos(a) * 2, pos.z + Math.sin(a) * 2);
-    }
+  // Rơi trang bị. source: 'normal' | 'elite' | 'boss' | 'treasure' (drops.json)
+  dropLoot(source, pos) {
+    const g = this.game;
+    rollDrops(source, g.mapDef.index, g.mapElement).forEach((it, i) => {
+      const a = Math.random() * Math.PI + i * Math.PI;
+      const d = source === 'normal' ? 0.3 : 2;
+      this.addDrop('item', pos.x + Math.cos(a) * d, pos.z + Math.sin(a) * d, it);
+    });
   }
 
-  addDrop(kind, x, z) {
+  addDrop(kind, x, z, item = null) {
     const g = this.game;
     const pos = new THREE.Vector3(x, 0, z);
     g.map.resolveCircle(pos, 0.5);
-    const drop = { kind, pos, t: 0 };
+    const drop = { kind, pos, t: 0, item };
     if (kind === 'seal') {
       drop.vfx = new NearVfx(g, 'an_trien_roi', {
         element: 'kim',
@@ -110,7 +111,9 @@ export class SealQuest {
         live: true,
       });
     } else {
-      drop.obj = makePotion();
+      const r = RARITY[item.rarity];
+      drop.color = r.color;
+      drop.obj = makeLoot(r.color, r.rank >= RARITY.huyen.rank);
       drop.obj.position.copy(pos);
       g.scene.add(drop.obj);
     }
@@ -140,8 +143,12 @@ export class SealQuest {
         const full = this.seals >= this.need;
         g.ui.toast(full ? `Đủ ${this.need} ấn triện! Tới phòng boss để phá kết giới` : `Nhặt được ấn triện (${this.seals}/${this.need})`);
       } else {
-        if (p.potions >= playerCfg.potionHp.max) continue; // đầy túi thì để lại trên đất
-        p.potions++;
+        if (!p.inventory.add(d.item)) {
+          if (!d.told) g.ui.toast('Túi đầy, mở túi bỏ bớt đồ');
+          d.told = true;
+          continue; // đầy túi thì để lại trên đất
+        }
+        g.ui.toast(`Nhặt được ${itemName(d.item)} (${RARITY[d.item.rarity].name})`);
         d.obj.removeFromParent();
       }
       this.drops.splice(i, 1);

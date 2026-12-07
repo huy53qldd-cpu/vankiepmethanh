@@ -11,8 +11,8 @@ export function elementMultiplier(attackEl, targetEl) {
   return elements.damage.neutral;
 }
 
-// attacker: { atk, element, bonusPct?, critChance?, critMul? }
-// target:   { armor, magicResist, element, armorMul? }
+// attacker: { atk, element, bonusPct?, critChance?, critMul?, penetration? }
+// target:   { armor, magicResist, element, armorMul?, resist?: { hành: % } }
 export function computeDamage(attacker, coef, damageType, target, rng = Math.random) {
   let dmg = attacker.atk * coef;
   dmg *= 1 + (attacker.bonusPct || 0);
@@ -22,7 +22,9 @@ export function computeDamage(attacker, coef, damageType, target, rng = Math.ran
     dmg *= attacker.critMul || 1.5;
     crit = true;
   }
-  const def = damageType === 'magic' ? target.magicResist || 0 : (target.armor || 0) * (target.armorMul ?? 1);
+  dmg *= 1 - (target.resist?.[attacker.element] || 0);
+  let def = damageType === 'magic' ? target.magicResist || 0 : (target.armor || 0) * (target.armorMul ?? 1);
+  def *= 1 - (attacker.penetration || 0);
   dmg *= 100 / (100 + Math.max(0, def));
   return { amount: Math.max(1, Math.round(dmg * 10) / 10), crit };
 }

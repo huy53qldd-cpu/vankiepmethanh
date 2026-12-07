@@ -20,6 +20,7 @@ import { Secrets } from './Secrets.js';
 import { Boss } from '../ai/Boss.js';
 import { Traps } from '../map/Traps.js';
 import { makeRng } from './rng.js';
+import { Inventory } from '../items/Inventory.js';
 import { packBits, unpackBits } from '../save/Save.js';
 
 // Ghép mọi phần của một map: mê cung, mây mù, nhân vật, quái, đánh thường, VFX.
@@ -29,8 +30,9 @@ const BOSSES = Object.fromEntries(bossesData.data.map((b) => [b.id, b]));
 const SKILLS = Object.fromEntries((mainWeapons.data || mainWeapons).map((s) => [s.id, s]));
 
 export class Game {
+  // char: trang bị đã lưu; onSaveChar(trang bị)
   // saved: tiến độ map đã lưu (hoặc null); onSave(mapId, tiến độ); onFinish(giây): bước qua cổng
-  constructor({ scene, ui, feel, mapId = 'map_01', saved = null, onSave = null, onFinish = null }) {
+  constructor({ scene, ui, feel, mapId = 'map_01', saved = null, char = null, onSaveChar = null, onSave = null, onFinish = null }) {
     this.onSave = onSave;
     this.onFinish = onFinish;
     this.scene = scene;
@@ -47,6 +49,11 @@ export class Game {
     this.fog = new Fog(scene, this.map, L);
 
     this.player = new Player(makeHero(), playerCfg);
+    this.player.inventory = new Inventory(char, () => {
+      this.player.applyGear();
+      onSaveChar?.(this.player.inventory.state());
+    });
+    this.player.applyGear();
     scene.add(this.player.obj);
     this.attack = new BasicAttack(SKILLS[playerCfg.weapon], this);
 
@@ -102,7 +109,7 @@ export class Game {
     const jar = take(ends.filter((n) => n !== drum));
     // Trống ở gần chỗ xuất phát hơn, giải xong thì kho báu nằm trên đường đi tiếp
     const [first, second] = drum.dist <= jar.dist ? [drum, jar] : [jar, drum];
-    this.secrets = new Secrets(this, this.mapDef.treasure, first, second);
+    this.secrets = new Secrets(this, first, second);
     const t = this.mapDef.traps;
     const count = rng.int(t.count[0], t.count[1]);
     const spots = [];
@@ -121,7 +128,6 @@ export class Game {
       bossDown: this.bossRoom.down,
       solved: this.secrets.solved,
       opened: this.secrets.opened,
-      potions: this.player.potions,
       explored: packBits(this.fog.explored),
     };
   }
@@ -130,7 +136,6 @@ export class Game {
     this.quest.apply(s);
     this.bossRoom.down = !!s.bossDown;
     this.secrets.apply(s);
-    this.player.potions = s.potions || 0;
     if (s.explored) {
       unpackBits(s.explored, this.fog.explored);
       this.fog.refresh();
@@ -248,7 +253,6 @@ export class Game {
     this.bossRoom.restart();
     if (!this.bossRoom.down) this.spawnBoss();
     this.traps.reset();
-    this.potionCd = 0;
     const [sx, sz] = this.maze.startRoom.center;
     this.player.reset(sx, sz);
     this.time = 0;
@@ -259,6 +263,10 @@ export class Game {
   }
 
   damagePlayer(monster, atk) {
+    if (Math.random() < (this.player.gear?.dodge || 0)) {
+      this.ui.damageNumber(this.player.pos, 0, 'dodge');
+      return;
+    }
     const { amount } = computeDamage(
       { atk: monster.stats.atk * monster.damageMul, element: monster.element },
       atk.damageCoef,
@@ -274,20 +282,6 @@ export class Game {
     this.ui.damageNumber(this.player.pos, amount, 'hurt');
     this.vfx.emitSound(this.player.dead ? 'nguoi_choi_chet' : 'trung_don', 'burst', this.player.pos);
     if (shake) this.vfx.shake(shake);
-  }
-
-  // Bình HP (GDD 2.6): hồi tức thì % máu tối đa, có hồi chiêu. Trả về true nếu uống được.
-  drinkPotion() {
-    const p = this.player;
-    const c = playerCfg.potionHp;
-    if (p.dead || p.potions <= 0 || this.potionCd > 0 || p.hp >= p.maxHp) return false;
-    p.potions--;
-    this.potionCd = c.cooldown;
-    const heal = Math.min(p.maxHp - p.hp, p.maxHp * c.heal);
-    p.hp += heal;
-    this.ui.damageNumber(p.pos, heal, 'heal');
-    this.vfx.play('binh_hp', { element: p.element, origin: p.pos, radius: 0.5, range: 1.7 });
-    return true;
   }
 
   // La bàn chỉ tới cửa kết giới; cửa mở rồi thì chỉ vào giữa phòng boss
@@ -320,7 +314,6 @@ export class Game {
     this.secrets.update(simDt);
     this.traps.update(simDt);
     if (this.benchmarking) this.keepBenchmark();
-    if (this.potionCd > 0) this.potionCd -= simDt;
 
     const target = this.player.dead ? null : this.attack.findTarget(playerCfg.targetRingRange);
     this.targetRing.visible = !!target;

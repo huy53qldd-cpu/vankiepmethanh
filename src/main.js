@@ -1,5 +1,4 @@
 import renderCfg from './data/render.json';
-import playerCfg from './data/player.json';
 import inputCfg from './data/input.json';
 import { createRenderer } from './render/Renderer.js';
 import { CameraRig } from './render/CameraRig.js';
@@ -12,6 +11,7 @@ import { Hud } from './ui/Hud.js';
 import { Minimap, Compass } from './ui/Minimap.js';
 import { Game } from './core/Game.js';
 import { Menu } from './ui/Menu.js';
+import { BagPanel } from './ui/BagPanel.js';
 import { DrumPuzzle } from './ui/DrumPuzzle.js';
 import { Quality } from './render/Quality.js';
 import { Sound } from './audio/Sound.js';
@@ -43,10 +43,11 @@ const game = new Game({
   feel: renderCfg.feel,
   mapId: MAP_ID,
   saved: save.data.mapId === MAP_ID ? save.data.map : null,
+  char: save.data.char,
+  onSaveChar: (c) => save.setChar(c),
   onSave: (id, progress) => save.setMap(id, progress),
   onFinish: (seconds) => showFinish(seconds),
 });
-hud.onPotion = () => game.drinkPotion();
 
 // Âm thanh: iPhone chỉ mở tiếng sau khi người chơi chạm
 const sound = new Sound(settings);
@@ -216,12 +217,24 @@ const menu = new Menu(
   ],
   () => sound.play('nut'),
 );
+const bag = new BagPanel(
+  document.getElementById('bag'),
+  document.getElementById('btn-bag'),
+  game.player,
+  () => sound.play('nut'),
+  () => !panelOpen(),
+);
 function panelOpen() {
-  return menu.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
+  return menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
 }
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyB') {
+    if (bag.isOpen) bag.close();
+    else if (!panelOpen()) bag.open();
+  }
   if (e.code !== 'Escape') return;
-  if (puzzle.isOpen) puzzle.close();
+  if (bag.isOpen) bag.close();
+  else if (puzzle.isOpen) puzzle.close();
   else if (menu.isOpen) menu.close();
   else if (!panelOpen()) menu.open();
 });
@@ -236,7 +249,7 @@ function frame(now) {
   const realDt = (now - last) / 1000;
   const dt = Math.min(realDt, 0.1);
   last = now;
-  const paused = menu.isOpen || puzzle.isOpen || !panel.hidden;
+  const paused = menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
   if (!orientation.isPortrait()) {
     if (!paused) game.update(dt, moveInput, rig.camera);
@@ -251,7 +264,7 @@ function frame(now) {
 
     hud.setHp(game.player.hp, game.player.maxHp);
     hud.setSeals(game.quest.seals, game.quest.need);
-    hud.setPotion(game.player.potions, game.potionCd, playerCfg.potionHp.cooldown);
+    bag.update();
     hud.setBoss(boss);
     hud.setAct(game.secrets.canUse);
     hud.setClock(game.mapDef.bossEnrage.after - game.time);
@@ -267,7 +280,7 @@ function frame(now) {
     if (!sec.solved && game.fog.isExploredAt(sec.drumPos.x, sec.drumPos.z)) markers.push({ x: sec.drumPos.x, z: sec.drumPos.z, color: '#55aaff', r: 5 });
     if (!sec.opened && sec.jarKnown) markers.push({ x: sec.jarPos.x, z: sec.jarPos.z, color: '#fff3a0', r: 6 });
     if (game.bossRoom.portalOpen) markers.push({ x: game.bossRoom.center.x, z: game.bossRoom.center.z, color: '#ffffff', r: 6 });
-    for (const d of game.quest.drops) markers.push({ x: d.pos.x, z: d.pos.z, color: d.kind === 'seal' ? '#ffd24a' : '#4fd36a', r: d.kind === 'seal' ? 5 : 3 });
+    for (const d of game.quest.drops) markers.push({ x: d.pos.x, z: d.pos.z, color: d.kind === 'seal' ? '#ffd24a' : d.color, r: d.kind === 'seal' ? 5 : 3 });
     if (!game.quest.gateOpen) {
       const [gx, gz] = game.quest.gate.center;
       if (game.fog.isExploredAt(gx, gz)) markers.push({ x: gx, z: gz, color: '#d9a441', r: 5 });
@@ -287,4 +300,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Cho phép kiểm tra từ bảng điều khiển trình duyệt khi cần
-window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle };
+window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag };

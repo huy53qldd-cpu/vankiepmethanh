@@ -44,7 +44,7 @@
 
 ### 2.2 Độ khó
 - Quái thường có chiêu có vòng cảnh báo trên đất, phải né.
-- Bình máu có hồi chiêu.
+- KHÔNG có bình máu. Ngoài giao tranh (4 giây không đánh trúng và không bị đánh) tự hồi 1% máu tối đa mỗi 5 giây (lúc đầu là 1 máu / 5 giây), cố ý chậm để người chơi phải né. Số liệu ở `src/data/player.json`.
 - Quái tinh anh có 1 thuộc tính ngẫu nhiên, bốc lại mỗi lượt chơi, các tinh anh trong map không trùng nhau (số liệu ở `src/data/elite_affixes.json`):
   - Cuồng bạo: +30% sát thương, tốc chạy, tốc đánh (không rút ngắn vòng cảnh báo).
   - Phản đòn: trả lại 10% sát thương nhận vào.
@@ -82,16 +82,16 @@
 
 ### 2.6 Đan dược theo vùng (bán ở Ông lang, rơi trong vùng tương ứng)
 
-| Vùng | Bình HP | Bình MP | Thêm ở bình vùng này | Đan / vật phẩm hỗ trợ | Nguyên liệu Đột phá đan |
-|---|---|---|---|---|---|
-| Khởi Nguyên | Trầu cau têm cánh phượng | — (chưa có MP) | Không | Mật ong rừng (tăng tốc đánh ngắn) | Nấm lim xanh |
-| Sông Nước | Cháo hành | Nước giếng Ngọc | Hồi thêm dần 1%/s trong 2s | Ngó sen Dạ Trạch (kháng Thủy) | Ngọc trai sông |
-| Biển Đảo | Yến sào | Nước dừa đảo | Hồi thêm dần 1%/s trong 3s | Rong linh hải (tăng thủ ngắn) | Ngọc trai Hạ Long |
-| Hỏa Diệm | Sâm Ngọc Linh | Trà sen | Hồi thêm dần 1%/s trong 4s | Quế Trà My (tăng công ngắn) | Lông Chu Tước (rơi từ boss) |
-| Huyền Bí | Trầm hương Kỳ Nam | Nước suối Thất Sơn | Hồi thêm dần 1%/s trong 5s, giải độc và làm chậm | Mật ong rừng U Minh (hồi máu theo thời gian) | Linh chi Thất Sơn |
+| Vùng | Bình MP | Đan / vật phẩm hỗ trợ | Nguyên liệu Đột phá đan |
+|---|---|---|---|
+| Khởi Nguyên | — (chưa có MP) | Mật ong rừng (tăng tốc đánh ngắn) | Nấm lim xanh |
+| Sông Nước | Nước giếng Ngọc | Ngó sen Dạ Trạch (kháng Thủy) | Ngọc trai sông |
+| Biển Đảo | Nước dừa đảo | Rong linh hải (tăng thủ ngắn) | Ngọc trai Hạ Long |
+| Hỏa Diệm | Trà sen | Quế Trà My (tăng công ngắn) | Lông Chu Tước (rơi từ boss) |
+| Huyền Bí | Nước suối Thất Sơn | ⚠ Mật ong rừng U Minh (trước là hồi máu theo thời gian, xem lại vì đã bỏ bình máu) | Linh chi Thất Sơn |
 
-- 2 nút riêng: Bình HP hồi tức thì 25% máu tối đa, Bình MP hồi tức thì 20% MP tối đa, cố định mọi vùng (% đã tự tăng theo cấp nên không tăng % nữa). Mỗi nút hồi chiêu 20s, riêng nhau.
-- Mang tối đa 5 bình mỗi loại vào map (mua ở Ông lang); tinh anh rơi thêm 1–2 bình (ngẫu nhiên HP hoặc MP). Hết bình thì nút tối. Nút Bình MP ẩn khi chưa có MP.
+- Bình HP đã BỎ khỏi cả game (2026-12-07). Hồi máu: xem 2.2.
+- Bình MP: hồi tức thì 20% MP tối đa, cố định mọi vùng, hồi chiêu 20s. Mang tối đa 5 bình vào map (mua ở Ông lang); tinh anh rơi thêm 1–2 bình. Hết bình thì nút tối. Nút ẩn khi chưa có MP.
 - Đột phá đan của mỗi cảnh giới cần nguyên liệu của vùng đó.
 
 ### 2.7 Câu đố trận pháp
@@ -232,7 +232,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 **Vũ khí chính (đánh thường, không hồi chiêu)**
 | Nghề | Vũ khí | Cơ chế |
 |---|---|---|
-| Đấu sĩ | Kiếm đồng | Chém dọc, nhanh, vùng nón nhỏ |
+| Đấu sĩ | Kiếm đồng | Chém 3 nhịp (5.2.1), nhanh, vùng nón nhỏ |
 | Đấu sĩ | Rìu xéo/Côn | Bổ/đập xuống, chậm, vùng nón rộng |
 | Đấu sĩ | Giáo | Đâm, nhanh, đường thẳng |
 | Xạ tiễn | Cung | 1 mũi tên, nhanh, đường thẳng dài, xuyên tối đa 5 mục tiêu |
@@ -241,6 +241,25 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Pháp sư | Chuỗi cườm | Cast 0.5s (vẫn di chuyển được), luồng năng lượng XUYÊN mọi mục tiêu thẳng hàng |
 | Pháp sư | Quạt lông | 3 quạt xoay quanh thân, bay tới địch gần nhất rồi về, trúng cả lượt đi và về; quạt về đến đâu phóng tiếp đến đó |
 | Pháp sư | Gậy thần | Cast ngắn, 1 mục tiêu, đạn bay nhanh; dạng đạn theo hành (Kim mảnh kim loại, Mộc cầu độc, Thủy mảnh băng, Hỏa hỏa cầu, Thổ gai đá trồi dưới chân – chắc chắn trúng, sát thương nhỏ) |
+
+#### 5.2.1 Đánh thường 3 nhịp (duyệt 2026-12-07; riêng Quạt lông KHÔNG theo luật này, giữ cơ chế ở bảng trên)
+- Vòng nhịp 1 → 2 → 3 → về 1. Giữ nút thì tự đánh đủ vòng. Bấm tiếp trong vòng 1 giây kể từ lúc đánh xong nhịp trước thì nối nhịp, quá 1 giây thì về nhịp 1.
+- Nhịp 3: hitbox rộng hơn 25%, sát thương hơn 25%, cả nhịp lâu hơn 15% (phần lâu hơn dồn vào lúc vận sức), tầm đánh giữ nguyên. Nhân vật dồn toàn thân vào đòn nhưng không bị dịch chỗ.
+- Đánh trượt, đổi mục tiêu, bị quái đánh trúng đều không mất nhịp.
+- Trái / phải tính theo nhân vật. Số liệu: `src/data/combo.json`.
+
+| Vũ khí | Nhịp 1 | Nhịp 2 | Nhịp 3 | Hitbox nhịp 3 |
+|---|---|---|---|---|
+| Đoản kiếm, Kiếm đồng | Chém chéo trái trên xuống phải dưới | Chém chéo phải trên xuống trái dưới | Xoay cả người chém ngang | Góc 60° → 75° |
+| Rìu xéo/Côn | Quét ngang phải sang trái | Quét ngược trái sang phải | Bật người lên, hai tay bổ xuống nứt đất | Góc 120° → 150° |
+| Giáo | Đâm thẳng ngang vai | Đâm từ dưới hông chếch lên | Hạ người lấy đà, đâm bằng sức cả thân | Bề ngang 1 → 1,25m |
+| Cung gỗ, Cung | Bắn nhanh, cung nghiêng phải | Bắn nhanh, cung nghiêng trái | Hạ gối, kéo căng hết cỡ, bắn mũi tên lớn | Mũi tên to hơn 25% |
+| Nỏ | Loạt 5 mũi, ngang hông phải | Loạt 5 mũi, ngang hông trái | Tì nỏ vào vai, chùn chân, giật lùi cả người | Góc 40° → 50°, vẫn 5 mũi, mỗi mũi to hơn 25% |
+| Phi châm | Tay phải phóng 3 châm | Tay trái phóng 3 châm | Xoay một vòng, hai tay phóng 3 châm lớn | Châm to hơn 25% |
+| Chuỗi cườm | Tay phải đẩy luồng năng lượng | Tay trái đẩy luồng năng lượng | Chuỗi xoay quanh người, hai tay đẩy luồng lớn | Bề ngang 0,8 → 1m |
+| Ngọc thô | Tay phải đẩy linh khí | Tay trái đẩy linh khí | Hai tay gom linh khí trước ngực rồi đẩy mạnh | Đạn to hơn 25% |
+| Gậy thần | Vung gậy trái sang phải | Vung gậy phải sang trái | Giơ gậy quá đầu, dồn người bổ tới | Đạn to hơn 25% |
+| Gậy thần hành Thổ | Chống gậy bên phải, gai đá trồi | Chống gậy bên trái, gai đá trồi | Hai tay nện gậy xuống đất, gai đá lớn | Gai to hơn 25% (chỉ để nhìn, đòn luôn trúng 1 quái) |
 
 **Vũ khí phụ (có hồi chiêu, mở ở Tụ Khí)**
 | Nghề | Vũ khí | Cơ chế | Hồi chiêu |
@@ -368,7 +387,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Trái: joystick ảo (xuất hiện tại chỗ ngón tay chạm trong nửa trái màn hình).
 - Phải: nút Đánh thường LỚN NHẤT ở góc dưới; Skill vũ khí phụ (từ Tụ Khí), Tuyệt chiêu (từ Ngưng Thần) xếp vòng cung quanh nút Đánh thường.
 - Nút Ultimate có vòng thanh nộ bao quanh, CHỈ hiện khi cầm vũ khí chính hiếm.
-- 2 nút nhỏ phía trên vòng cung: Bình HP và Bình MP (Bình MP hiện từ Tụ Khí). Mỗi nút có vòng hồi chiêu 20s.
+- 1 nút nhỏ phía trên vòng cung: Bình MP (hiện từ Tụ Khí), có vòng hồi chiêu 20s.
 - Nút chưa mở thì ẩn, không hiện ô khóa.
 - Góc trên bên trái: thanh máu và thanh MP (MP hiện từ Tụ Khí).
 - Góc trên: minimap, la bàn thầy địa lý, đồng hồ đếm tới lúc boss cuồng nộ (15 phút), nút tạm dừng/menu.
@@ -647,3 +666,5 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-07 | 0, 9.1 | Giữ màn hình NGANG, không làm bản dọc |
 | 2026-12-07 | 11.5 | Duyệt VFX phiên 5–10 (Gemini 4 Neon), đủ 29/29 vfxId giai đoạn 1. Hào quang quanh thân thú dùng khối `khi_than` thay `hao_quang`. Kết giới phòng boss: mỗi ấn triện làm sáng 1 trong 3 ô |
 | 2026-12-07 | 2.2, 2.6 | Chốt tác dụng 5 thuộc tính tinh anh (bộ vừa phải), bốc lại mỗi lượt chơi; đủ ấn và tới gần cửa thì kết giới phòng boss mới vỡ; làm nút Bình HP ngay trong việc 1.8 |
+| 2026-12-07 | 2.2, 2.6, 9.1 | BỎ bình HP khỏi cả game. Thay bằng tự hồi ngoài giao tranh, 1 máu mỗi 5 giây (1% máu tối đa). Bình MP giữ nguyên |
+| 2026-12-07 | 5.2, 5.2.1 | Duyệt đánh thường 3 nhịp cho mọi vũ khí chính, trừ Quạt lông giữ cơ chế cũ. Làm trước đoản kiếm; vệt chém nhịp 3 là vfxId mới `tt_dk_attack3` |

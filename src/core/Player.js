@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { SwingPose } from './swingPose.js';
 
 // Nhân vật người chơi: di chuyển theo joystick / bàn phím (hướng theo góc camera),
 // va chạm tường, máu, hướng nhìn. Model tạm lấy từ render/models.js.
@@ -18,12 +19,15 @@ export class Player {
     this.maxHp = cfg.maxHp;
     this.hp = cfg.maxHp;
     this.dead = false;
-    this.potions = 0;
-    this.bonusPct = 0; // % tăng công (kho báu)
+    this.inventory = null;
+    this.gear = null; // tổng chỉ số từ trang bị
+    this.calmT = 0; // giây kể từ lần cuối đánh trúng hoặc bị đánh
+    this.regenT = 0;
     this.velocity = new THREE.Vector3();
     this.walkPhase = 0;
     this.lockFacingT = 0;
     this.hurtT = 0;
+    this.swing = new SwingPose(model.parts);
   }
 
   get pos() {
@@ -35,7 +39,57 @@ export class Player {
   }
 
   get combat() {
-    return { atk: this.cfg.atk, bonusPct: this.bonusPct, element: this.element, armor: this.cfg.armor, magicResist: this.cfg.magicResist };
+    const s = this.gear;
+    return {
+      atk: this.atk,
+      element: this.element,
+      armor: this.armor,
+      magicResist: this.magicResist,
+      critChance: s?.critChance || 0,
+      critMul: 1.5 + (s?.critDamage || 0),
+      penetration: s?.penetration || 0,
+      resist: s?.resist,
+    };
+  }
+
+  get atk() {
+    return this.cfg.atk + (this.gear?.atk || 0);
+  }
+
+  get armor() {
+    return this.cfg.armor + (this.gear?.armor || 0);
+  }
+
+  get magicResist() {
+    return this.cfg.magicResist + (this.gear?.magicResist || 0);
+  }
+
+  get moveSpeed() {
+    return this.cfg.moveSpeed * (1 + (this.gear?.moveSpeed || 0));
+  }
+
+  // Đổi đồ: máu tối đa đổi theo, máu hiện tại không tự hồi
+  applyGear() {
+    this.gear = this.inventory.stats(this.element);
+    this.maxHp = Math.round(this.cfg.maxHp + this.gear.hp);
+    this.hp = Math.min(this.hp, this.maxHp);
+  }
+
+  // Đang giao tranh: ngắt tự hồi
+  stir() {
+    this.calmT = 0;
+    this.regenT = 0;
+  }
+
+  // Tự hồi ngoài trận, cố ý chậm (player.json: regen)
+  updateRegen(dt) {
+    const r = this.cfg.regen;
+    this.calmT += dt;
+    if (this.dead || this.calmT < r.delay || this.hp >= this.maxHp) return;
+    this.regenT += dt;
+    if (this.regenT < r.every) return;
+    this.regenT -= r.every;
+    this.hp = Math.min(this.maxHp, this.hp + this.maxHp * r.percent);
   }
 
   getFacing(out) {
@@ -50,6 +104,7 @@ export class Player {
 
   takeDamage(amount) {
     if (this.dead) return;
+    this.stir();
     this.hp = Math.max(0, this.hp - amount);
     this.hurtT = 0.15;
     if (this.hp <= 0) this.dead = true;
@@ -57,16 +112,17 @@ export class Player {
 
   reset(x, z) {
     this.hp = this.maxHp;
-    // Bản thử chưa có làng để mua: mỗi lượt có ít nhất số bình khởi đầu
-    this.potions = Math.max(this.potions, this.cfg.potionHp.start);
+    this.stir();
     this.dead = false;
     this.velocity.set(0, 0, 0);
     this.obj.position.set(x, 0, z);
     this.obj.rotation.set(0, 0, 0);
+    this.swing.stop();
   }
 
   update(dt, input, camera, map) {
     if (this.lockFacingT > 0) this.lockFacingT -= dt;
+    this.updateRegen(dt);
 
     camera.getWorldDirection(tmpFwd);
     tmpFwd.y = 0;
@@ -80,7 +136,7 @@ export class Player {
       ix /= mag;
       iy /= mag;
     }
-    wish.copy(tmpRight).multiplyScalar(ix).addScaledVector(tmpFwd, iy).multiplyScalar(this.cfg.moveSpeed);
+    wish.copy(tmpRight).multiplyScalar(ix).addScaledVector(tmpFwd, iy).multiplyScalar(this.moveSpeed);
 
     const k = 1 - Math.exp(-this.cfg.accel * dt);
     this.velocity.lerp(wish, k);
@@ -98,17 +154,9 @@ export class Player {
     // Nhún bước tạm (chưa có animation thật)
     const t = Math.min(1, speed / this.cfg.moveSpeed);
     this.walkPhase += dt * 12 * t;
-    for (const c of this.obj.children) {
-      if (c.userData.baseY === undefined) c.userData.baseY = c.position.y;
-      c.position.y = c.userData.baseY + Math.abs(Math.sin(this.walkPhase)) * 0.08 * t;
-    }
     if (this.parts.body) this.parts.body.rotation.x = 0.12 * t;
 
-    // Chém: vung kiếm nhanh khi đang khóa hướng đánh
-    if (this.parts.blade) {
-      const swingK = this.lockFacingT > 0 ? Math.sin((this.lockFacingT / 0.25) * Math.PI) : 0;
-      this.parts.blade.rotation.y = swingK * 1.2;
-    }
+    this.swing.update(dt, Math.abs(Math.sin(this.walkPhase)) * 0.08 * t);
 
     // Đỏ lên khi bị đánh; ngã xuống khi chết
     if (this.hurtT > 0) this.hurtT -= dt;

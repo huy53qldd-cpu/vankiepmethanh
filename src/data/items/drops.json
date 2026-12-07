@@ -1,0 +1,10 @@
+{
+  "_note": "Rơi đồ theo nguồn. chance: tỷ lệ rơi mỗi lần; count: số món; min: phẩm thấp nhất (kho báu ẩn từ Huyền trở lên, GDD 7.3). elementMap: tỷ lệ món mang đúng hành của map, còn lại ngẫu nhiên 5 hành. bag: số ô túi đồ.",
+  "_pending": ["normal.chance", "elite.min", "boss", "elementMap", "bag"],
+  "normal": { "chance": 0.08, "count": 1, "min": "pham" },
+  "elite": { "chance": 1, "count": 1, "min": "linh" },
+  "boss": { "chance": 1, "count": 2, "min": "linh" },
+  "treasure": { "chance": 1, "count": 1, "min": "huyen" },
+  "elementMap": 0.4,
+  "bag": 24
+}

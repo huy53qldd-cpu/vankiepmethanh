@@ -178,7 +178,9 @@ export class Monster {
     this.cancelAttack();
     if (this.armorBreakVfx) this.game.vfx.release(this.armorBreakVfx);
     if (this.aura) this.aura.release();
-    if (this.group && --this.group.alive === 0) this.game.quest.onEliteDown(this.group, this.pos, this.def);
+    if (this.group) {
+      if (--this.group.alive === 0) this.game.quest.onEliteDown(this.group, this.pos, this.def);
+    } else if (!this.summoned && !this.game.benchmarking) this.game.quest.dropLoot('normal', this.pos);
     this.game.vfx.play('quai_chet', {
       element: this.game.mapElement,
       origin: this.obj.position.clone(),
