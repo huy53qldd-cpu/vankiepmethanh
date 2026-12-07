@@ -4,12 +4,14 @@ import { createRenderer } from './render/Renderer.js';
 import { CameraRig } from './render/CameraRig.js';
 import { setupOrientationGuard } from './ui/OrientationGuard.js';
 import { FpsCounter } from './ui/FpsCounter.js';
+import { blockBrowserZoom } from './input/blockBrowserZoom.js';
 import { Joystick } from './input/Joystick.js';
 import { Keyboard } from './input/Keyboard.js';
 import { Hud } from './ui/Hud.js';
 import { Minimap, Compass } from './ui/Minimap.js';
 import { Game } from './core/Game.js';
 
+blockBrowserZoom();
 const container = document.getElementById('game');
 const { renderer, scene, sun, onResize, resize } = createRenderer(container, renderCfg);
 
