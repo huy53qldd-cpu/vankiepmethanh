@@ -7,15 +7,26 @@ import url from '../assets/nhan_vat.glb?url';
 
 // Mỗi nhịp chém là một khúc động tác. ready: giây đầu khúc lấy đà; from → to: khúc lưỡi kiếm quét; end: thu thế.
 // strike: giây thật của khúc quét; pin: giây mà hông ở đúng chỗ đứng; step: giữ bao nhiêu phần bước chân gốc.
-// turn: cả người xoay. Khi chém, lưỡi kiếm nối thẳng từ ngực qua nắm tay. rise: giữ bao nhiêu độ dốc lên xuống (nhỏ = quét ngang);
-// face: hướng mặt phẳng lưỡi kiếm, để cạnh sắc đi trước.
+// turn: cả người xoay. Khi chém, lưỡi kiếm nối thẳng từ ngực qua nắm tay. rise: giữ bao nhiêu độ dốc lên xuống (nhỏ = quét ngang).
 export const MOVES = {
-  cheo_trai: { clip: 'Triple_Combo_Attack', ready: 0.42, from: 0.56, to: 0.84, end: 0.98, strike: 0.15, pin: 0.7, step: 1, rise: 1, face: new THREE.Vector3(1, -1, 0) },
-  cheo_phai: { clip: 'Triple_Combo_Attack', ready: 1.28, from: 1.38, to: 1.67, end: 1.78, strike: 0.16, pin: 1.5, step: 1, rise: 1, face: new THREE.Vector3(1, 1, 0) },
-  ngang: { clip: 'Skill_03', ready: 0.64, from: 0.76, to: 1.25, end: 1.42, strike: 0.27, pin: 1.1, step: 0.5, rise: 0.12, face: new THREE.Vector3(0, 1, 0), turn: true },
+  cheo_trai: { clip: 'Triple_Combo_Attack', ready: 0.42, from: 0.56, to: 0.84, end: 0.98, strike: 0.15, pin: 0.7, step: 1, rise: 1 },
+  cheo_phai: { clip: 'Triple_Combo_Attack', ready: 1.28, from: 1.38, to: 1.67, end: 1.78, strike: 0.16, pin: 1.5, step: 1, rise: 1 },
+  ngang: { clip: 'Skill_03', ready: 0.64, from: 0.76, to: 1.25, end: 1.42, strike: 0.27, pin: 1.1, step: 0.5, rise: 0.12, turn: true },
 };
+const X = new THREE.Vector3(1, 0, 0);
 const SCALE = 1.12; // to hơn người thật một chút để dễ thấy trên điện thoại
-const RUN_SPEED = 4.8; // m/s khớp với nhịp chân của động tác chạy
+const RUN_SPEED = 5.6; // m/s khớp với nhịp chân của động tác chạy
+const LEAN = 0.2; // độ chúi người khi chạy (radian)
+// Hướng mũi kiếm khi không chém (x+ bên trái, y+ lên, z+ phía trước)
+const HOLD_CALM = new THREE.Vector3(-0.3, -0.75, 0.6).normalize();
+const HOLD_GUARD = new THREE.Vector3(0.2, 0.4, 0.9).normalize();
+const HOLD_RUN = new THREE.Vector3(-0.4, -0.3, -0.87).normalize();
+// Tay phải kéo kiếm ra sau khi chạy: hướng cánh tay và cẳng tay
+const RUN_ARM = new THREE.Vector3(-0.5, -0.72, -0.48).normalize();
+const RUN_FOREARM = new THREE.Vector3(-0.42, -0.72, -0.55).normalize();
+const GRIP_SHIFT = -0.015; // m, xê chuôi về phía ngón út
+const WRIST = 1.5; // cổ tay bẻ tối đa
+const SLANT = 0.65; // chuôi kiếm nằm chéo trong lòng bàn tay tối đa
 const READY = 0.07; // giây lấy đà khi đòn không vận sức
 const HOLD = 0.1;
 const BACK = 0.28;
@@ -117,44 +128,73 @@ export function makeHero() {
   }
   const loop = (name, t) => t % clips[name].duration;
 
-  // Kiếm nằm dọc theo phía ngón cái, trong lòng bàn tay phải
-  body.updateMatrixWorld(true);
-  const at = (n) => bone(n).getWorldPosition(new THREE.Vector3());
-  const hand = at('RightHand');
-  const along = at('RightHandMiddle1').sub(hand);
-  const grip = hand.clone().addScaledVector(along, 1.05);
-  along.normalize();
-  const tip = at('RightHandThumb2').sub(hand);
-  tip.addScaledVector(along, -tip.dot(along)).normalize();
-  const side = new THREE.Vector3().crossVectors(along, tip);
-  sword.position.copy(grip);
-  sword.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, along, tip));
-  root.add(sword);
+  // Nắm tay phải khép chặt lấy từ thế thủ; chuôi kiếm luồn qua giữa nắm tay, mũi về phía ngón cái
+  const bind = make();
+  const fistPose = sample('Alert', 0, make());
+  const fingers = bones.flatMap((b, i) => (/RightHand(Index|Middle|Thumb)/.test(b.name) ? [i] : []));
+  for (const i of fingers) bones[i].quaternion.copy(fistPose.q[i]);
   root.updateMatrixWorld(true);
-  bone('RightHand').attach(sword);
-  const held = sword.quaternion.clone();
   const fist = bone('RightHand');
   const chest = bone('Spine2');
-  const [vx, vy, vz] = [0, 0, 0].map(() => new THREE.Vector3());
-  const basis = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const aimQ = new THREE.Quaternion();
-  let aimW = 0;
-  let aimed = null;
-  function aimSword(dt, m, w) {
-    if (m) aimed = m;
-    aimW += (w - aimW) * (1 - Math.exp(-dt * 30));
+  const at = (n) => bone(n).getWorldPosition(new THREE.Vector3());
+  const knuckles = ['Index1', 'Index2', 'Index3', 'Middle1', 'Middle2', 'Middle3'].map((n) => at(`RightHand${n}`));
+  const tip = knuckles[0].clone().sub(knuckles[3]).normalize();
+  const along = knuckles[3].clone().sub(at('RightHand'));
+  along.addScaledVector(tip, -along.dot(tip)).normalize();
+  const middle = knuckles.reduce((s, k) => s.add(k), new THREE.Vector3()).divideScalar(6);
+  sword.position.copy(root.worldToLocal(middle.addScaledVector(tip, GRIP_SHIFT)));
+  sword.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(along, tip), along, tip));
+  root.add(sword);
+  root.updateMatrixWorld(true);
+  fist.attach(sword);
+  const held = sword.quaternion.clone();
+
+  // Tay kéo kiếm khi chạy, tính một lần từ dáng đứng gốc
+  const [v1, v2, v3] = [0, 0, 0].map(() => new THREE.Vector3());
+  const [q, q1, q2] = [0, 0, 0].map(() => new THREE.Quaternion());
+  const runArm = [];
+  for (const [from, to, dir] of [['RightArm', 'RightForeArm', RUN_ARM], ['RightForeArm', 'RightHand', RUN_FOREARM]]) {
+    const b = bone(from);
+    q.setFromUnitVectors(at(to).sub(at(from)).normalize(), dir).multiply(b.getWorldQuaternion(q1));
+    b.quaternion.copy(b.parent.getWorldQuaternion(q2).invert().multiply(q));
+    b.updateMatrixWorld(true);
+    runArm.push([bones.indexOf(b), b.quaternion.clone()]);
+  }
+  for (const n of ['RightShoulder', 'RightHand']) runArm.push([bones.indexOf(bone(n)), bone(n).quaternion.clone()]);
+  bones.forEach((b, i) => b.quaternion.copy(bind.q[i]));
+
+  // Quay mũi kiếm về hướng dir: cổ tay bẻ trước, thiếu mới để chuôi nằm chéo trong nắm tay
+  function aimSword(dir) {
     sword.quaternion.copy(held);
-    if (!aimed || aimW < 0.01) return;
     root.updateMatrixWorld(true);
-    root.worldToLocal(sword.getWorldPosition(vz)).sub(root.worldToLocal(chest.getWorldPosition(vx)));
-    vz.y *= aimed.rise;
-    vz.normalize();
-    vy.crossVectors(vz, aimed.face).normalize();
-    vx.crossVectors(vy, vz);
-    aimQ.setFromRotationMatrix(basis.makeBasis(vx, vy, vz)).premultiply(root.getWorldQuaternion(q));
-    aimQ.premultiply(fist.getWorldQuaternion(q).invert());
-    sword.quaternion.slerp(aimQ, aimW);
+    v1.set(0, 0, 1).applyQuaternion(sword.getWorldQuaternion(q));
+    v2.copy(dir).applyQuaternion(root.getWorldQuaternion(q1));
+    const angle = v1.angleTo(v2);
+    if (angle < 0.01) return;
+    v3.crossVectors(v1, v2).normalize();
+    const bend = Math.min(angle * 0.68, WRIST);
+    const turn = (o, by) => {
+      o.getWorldQuaternion(q).premultiply(q1.setFromAxisAngle(v3, by));
+      o.quaternion.copy(o.parent.getWorldQuaternion(q2).invert().multiply(q));
+      o.updateMatrixWorld(true);
+    };
+    turn(fist, bend);
+    turn(sword, Math.min(angle - bend, SLANT));
+  }
+  const point = HOLD_CALM.clone();
+  const want = new THREE.Vector3();
+  function pointSword(dt, m, w) {
+    want.copy(HOLD_GUARD).lerp(HOLD_CALM, st.calm).lerp(HOLD_RUN, smooth(clamp01(st.run))).normalize();
+    point.lerp(want, 1 - Math.exp(-dt * 14)).normalize();
+    v1.copy(point);
+    if (m && w > 0) {
+      root.updateMatrixWorld(true);
+      root.worldToLocal(sword.getWorldPosition(v2)).sub(root.worldToLocal(chest.getWorldPosition(v3)));
+      v2.y *= m.rise;
+      v1.lerp(v2.normalize(), w).normalize();
+      if (w > 0.9) point.copy(v1);
+    }
+    aimSword(want.copy(v1));
   }
 
   // Vừa chạy vừa chém: chân giữ nhịp chạy, thân trên chém
@@ -165,6 +205,7 @@ export function makeHero() {
   });
   const iHips = bones.indexOf(hips);
   const iSpine = bones.indexOf(bone('Spine'));
+  const iHead = bones.indexOf(bone('Head'));
   function keepRunning(k, spin) {
     if (k < 0.01) return;
     for (const i of legs) cut.q[i].slerp(base.q[i], k);
@@ -224,6 +265,10 @@ export function makeHero() {
         sample('Running', loop('Running', st.phase), alt);
         alt.p.x = hipY.x;
         alt.p.z = hipY.z;
+        for (const [i, aq] of runArm) alt.q[i].copy(aq);
+        alt.q[iHips].multiply(q.setFromAxisAngle(X, LEAN * 0.4));
+        alt.q[iSpine].multiply(q.setFromAxisAngle(X, LEAN * 0.8));
+        alt.q[iHead].multiply(q.setFromAxisAngle(X, -LEAN * 0.8));
         base.mix(alt, smooth(clamp01(st.run)));
       }
       cur.copy(base);
@@ -256,9 +301,11 @@ export function makeHero() {
           if (t > rest + BACK) st.move = null;
         }
       }
+      for (const i of fingers) cur.q[i].copy(fistPose.q[i]);
       bones.forEach((b, i) => b.quaternion.copy(cur.q[i]));
       hips.position.copy(cur.p);
-      aimSword(dt, m, st.w);
+      if (dead) sword.quaternion.copy(held);
+      else pointSword(dt, m, st.w);
       steel.emissive.set(glow).multiplyScalar(0.12 + st.w * 0.95);
     },
   };

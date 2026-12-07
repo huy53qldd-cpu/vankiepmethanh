@@ -33,12 +33,19 @@ const LEN = WIND.map((w) => BEAT + w);
 const TOTAL = LEN.reduce((a, b) => a + b);
 
 function view(c, x, y, w, h) {
-  const { yaw = 0.5, pitch = 0.15, dist = 5.4, at = 1 } = c;
+  const { yaw = 0.5, pitch = 0.15, dist = 5.4, at = 1, focus } = c;
   cam.aspect = w / h;
   cam.updateProjectionMatrix();
   cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist);
   cam.position.y += at;
   cam.lookAt(0, at, 0);
+  // focus: tên xương cần soi gần
+  if (focus) {
+    hero.root.updateMatrixWorld(true);
+    const b = hero.bones.find((o) => o.name.endsWith(focus)).getWorldPosition(new THREE.Vector3());
+    cam.position.add(b).sub(new THREE.Vector3(0, at, 0));
+    cam.lookAt(b);
+  }
   renderer.setViewport(x, y, w, h);
   renderer.setScissor(x, y, w, h);
   renderer.render(scene, cam);
@@ -120,4 +127,4 @@ button('Góc gần', () => (eye = { yaw: eye.yaw, pitch: 0.25, dist: 7 }));
 button('Góc trong game', () => (eye = { yaw: Math.PI / 4, pitch: (55 * Math.PI) / 180, dist: 18 }));
 document.body.append(bar);
 renderer.domElement.onpointermove = (e) => e.buttons && (eye.yaw -= e.movementX * 0.01);
-window.__nv = { bar, sheet, turn, view, advance, restart, hero, renderer, stop: () => (live = false), TOTAL };
+window.__nv = { mode: (a, r) => ((attack = a), (run = r)), W, H, bar, sheet, turn, view, advance, restart, hero, renderer, stop: () => (live = false), TOTAL };
