@@ -12,10 +12,11 @@ export default defineConfig({
     outDir: 'dist',
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
-      // 2 trang: game và trang thử VFX (GDD 11.5)
+      // 3 trang: game, trang thử VFX (GDD 11.5), phòng mẫu (việc 2.5e)
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         vfxLab: resolve(import.meta.dirname, 'vfx-lab.html'),
+        phongMau: resolve(import.meta.dirname, 'phong-mau.html'),
       },
     },
   },

@@ -1,0 +1,27 @@
+{
+  "_note": "Phòng mẫu theo hình đích bức 2 (việc 2.5e). map: # tường, . sàn, S chỗ đứng đầu; mỗi ô tile mét. posts: chỗ đặt trụ đèn [x, z]; drums: phù điêu [x, z, góc quay độ]. light: power là độ sáng ánh lửa tính sẵn lên gạch, hero là đèn theo nhân vật. bricks: màu nhuộm và số mét một tấm vân phủ. colors giống looks.json.",
+  "tile": 2,
+  "wallHeight": 2.6,
+  "camera": { "distance": 11.5 },
+  "map": [
+    "#############",
+    "######...####",
+    "######...####",
+    "##...##.##..#",
+    "#...........#",
+    "#...........#",
+    "#...........#",
+    "#.....S.....#",
+    "#...........#",
+    "#...........#",
+    "#############"
+  ],
+  "posts": [[5.5, 6.6], [12.6, 8.6], [17.4, 8.6], [2.6, 13], [2.6, 18]],
+  "drums": [[2, 15.5, 90], [21, 6, 0], [7.8, 6, 0]],
+  "light": { "color": "#ffc894", "power": 16, "gloss": 6, "distance": 10, "flicker": 0.14, "hero": 9 },
+  "bricks": { "floorTint": "#9aa09a", "wallTint": "#b8bcb4", "topTint": "#4a403a", "floorUv": 6.4, "wallUv": 4, "bump": 4 },
+  "background": "#080504",
+  "fog": [15, 27],
+  "colors": { "sky": "#848078", "earth": "#332e28", "ambient": 1.8, "sunColor": "#ffd8b0", "sun": 0.9, "rimColor": "#ffc890", "rim": 1 },
+  "hero": { "color": [1.5, 1.35, 1.25], "emissive": [0.26, 0.23, 0.21] }
+}
