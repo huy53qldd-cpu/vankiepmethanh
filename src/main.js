@@ -364,7 +364,7 @@ function drawMaps(p, now) {
   for (const m of game.monsters) {
     if (m.dead || (m.boss && !m.awake) || !game.fog.isExploredAt(m.pos.x, m.pos.z)) continue;
     if (Math.hypot(m.pos.x - p.x, m.pos.z - p.z) > game.fog.radius + 2) continue;
-    markers.push({ x: m.pos.x, z: m.pos.z, color: m.boss ? '#ff3b1f' : m.elite ? '#ff9a2e' : '#e0442a', r: m.boss ? 7 : m.elite ? 5 : 3 });
+    markers.push({ x: m.pos.x, z: m.pos.z, color: m.boss ? '#ff3b1f' : m.elite ? '#ff9a2e' : '#e0442a', r: m.boss ? 7 : m.elite ? 5 : m.leader ? 4 : 3 });
   }
   const sec = game.secrets;
   if (!sec.solved && game.fog.isExploredAt(sec.drumPos.x, sec.drumPos.z)) markers.push({ x: sec.drumPos.x, z: sec.drumPos.z, color: '#55aaff', r: 5 });

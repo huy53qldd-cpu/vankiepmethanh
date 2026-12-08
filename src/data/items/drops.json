@@ -1,7 +1,8 @@
 {
-  "_note": "Rơi đồ theo nguồn. chance: tỷ lệ rơi mỗi lần; count: số món; min: phẩm thấp nhất (kho báu ẩn từ Huyền trở lên, GDD 7.3). elementMap: tỷ lệ món mang đúng hành của map, còn lại ngẫu nhiên 5 hành. bag: số ô túi đồ.",
-  "_pending": ["normal.chance", "elite.min", "boss", "elementMap", "bag"],
-  "normal": { "chance": 0.08, "count": 1, "min": "pham" },
+  "_note": "Rơi đồ theo nguồn. Quái đông gấp 3 nên mỗi con rơi còn khoảng 1/3, thủ lĩnh 15% (HUY duyệt 2026-12-08). chance: tỷ lệ rơi mỗi lần; count: số món; min: phẩm thấp nhất (kho báu ẩn từ Huyền trở lên, GDD 7.3). elementMap: tỷ lệ món mang đúng hành của map, còn lại ngẫu nhiên 5 hành. bag: số ô túi đồ.",
+  "_pending": ["elite.min", "boss", "elementMap", "bag"],
+  "normal": { "chance": 0.03, "count": 1, "min": "pham" },
+  "leader": { "chance": 0.15, "count": 1, "min": "pham" },
   "elite": { "chance": 1, "count": 1, "min": "linh" },
   "boss": { "chance": 1, "count": 2, "min": "linh" },
   "treasure": { "chance": 1, "count": 1, "min": "huyen" },

@@ -175,18 +175,23 @@ export class Hud {
       n.el.style.opacity = a;
     }
 
-    // Thanh máu quái: chỉ hiện khi đã bị đánh và đang nhìn thấy. Tinh anh: hiện ngay khi nó phát hiện người chơi, kèm tên
+    // Thanh máu quái: chỉ hiện khi đã bị đánh và đang nhìn thấy. Tinh anh, thủ lĩnh: hiện ngay khi nó phát hiện người chơi, kèm tên
     const seen = new Set();
     for (const m of monsters) {
       if (m.boss) continue;
-      const hidden = m.elite ? !m.aggro && m.hp >= m.maxHp : m.hp >= m.maxHp;
+      const named = m.elite || m.leader;
+      const hidden = named ? !m.aggro && m.hp >= m.maxHp : m.hp >= m.maxHp;
       if (m.dead || hidden || !fog.isExploredAt(m.pos.x, m.pos.z)) continue;
       seen.add(m);
       let bar = this.bars.get(m);
       if (!bar) {
         bar = document.createElement('div');
-        bar.className = m.elite ? 'mob-bar elite' : 'mob-bar';
+        bar.className = named ? 'mob-bar elite' : 'mob-bar';
         bar.innerHTML = '<div class="fill"></div>';
+        if (m.leader) {
+          bar.innerHTML += '<div class="name"></div>';
+          bar.lastChild.textContent = m.def.name;
+        }
         if (m.elite) {
           bar.innerHTML += '<div class="shield"></div><div class="name"></div>';
           // bản tách đôi không ghi tên để 2 tên không đè lên nhau

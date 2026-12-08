@@ -12,7 +12,7 @@ export class Projectiles {
     this.list = [];
   }
 
-  // a: { pos, dir, speed, range, width, maxTargets, target, vfx, onHit(quái, hướng) }
+  // a: { pos, dir, speed, range, width, maxTargets, target, vfx, onHit(quái, hướng, có phải con đầu không) }
   add(a) {
     this.list.push({ ...a, left: a.range, hit: new Set() });
   }
@@ -52,7 +52,7 @@ export class Projectiles {
         if (m.dead || m.immune || a.hit.has(m)) continue;
         if (Math.hypot(m.pos.x - a.pos.x, m.pos.z - a.pos.z) > m.radius + a.width / 2) continue;
         a.hit.add(m);
-        a.onHit(m, a.dir);
+        a.onHit(m, a.dir, a.hit.size === 1);
         if (a.hit.size >= a.maxTargets) return false;
       }
       if (a.left <= 0) return false;

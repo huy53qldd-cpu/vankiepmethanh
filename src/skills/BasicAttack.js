@@ -176,7 +176,7 @@ export class BasicAttack {
       maxTargets: s.maxTargets,
       target: s.homing ? a.target : null,
       vfx: a.vfx,
-      onHit: (m, dir) => this.damage([m], dir, a.coef, s),
+      onHit: (m, dir, first) => this.damage([m], dir, a.coef, s, first),
     });
   }
 
@@ -208,7 +208,8 @@ export class BasicAttack {
   }
 
   // s: kỹ năng lúc ra đòn
-  damage(hits, dir, coef, s) {
+  // feel: có khựng hình và rung không (mũi tên xuyên chỉ khựng ở con đầu)
+  damage(hits, dir, coef, s, feel = true) {
     const g = this.game;
     const { player } = g;
     player.stir();
@@ -230,6 +231,7 @@ export class BasicAttack {
     const steal = player.gear?.lifesteal || 0;
     if (steal && !player.dead) player.hp = Math.min(player.maxHp, player.hp + dealt * steal);
     // Cảm giác đòn (GDD 11.2)
+    if (!feel) return;
     g.vfx.hitStop(g.feel.hitStopMs);
     g.vfx.shake(g.feel.hitShake);
   }

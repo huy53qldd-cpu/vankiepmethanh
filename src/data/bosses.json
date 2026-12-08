@@ -1,5 +1,5 @@
 {
-  "_note": "Boss (GDD 2.1, 2.2). Máu tính ngược từ 'boss map 60–120 giây' (GDD 5.5) với đánh thường khoảng 7 sát thương/giây; giai đoạn 2 hành Hỏa khắc Kim nên người chơi hệ Kim đánh yếu đi 30%. SỐ TẠM, chỉnh khi chơi thử. resetAfter: rời phòng quá số giây này thì boss về chỗ cũ, hồi đầy máu. phase: đòn chỉ dùng từ giai đoạn đó.",
+  "_note": "Boss (GDD 2.1, 2.2). Máu 600: HUY duyệt 2026-12-08; giai đoạn 2 hành Hỏa khắc Kim nên người chơi hệ Kim đánh yếu đi 30%. SỐ TẠM, chỉnh khi chơi thử. resetAfter: rời phòng quá số giây này thì boss về chỗ cũ, hồi đầy máu. phase: đòn chỉ dùng từ giai đoạn đó.",
   "_pending": ["stats", "damageCoef", "resetAfter"],
   "data": [
     {
@@ -10,7 +10,7 @@
       "model": "bronze_man",
       "scale": 1.2,
       "radius": 1.2,
-      "stats": { "hp": 270, "atk": 15, "armor": 10, "magicResist": 10, "moveSpeed": 2.8, "aggroRange": 30, "leashRange": 99 },
+      "stats": { "hp": 600, "atk": 15, "armor": 10, "magicResist": 10, "moveSpeed": 2.8, "aggroRange": 30, "leashRange": 99 },
       "ai": "boss",
       "attackGap": 0.9,
       "resetAfter": 3,

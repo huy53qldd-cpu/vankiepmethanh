@@ -65,7 +65,7 @@
       "slot": "main",
       "name": "Cung gỗ",
       "forElements": null,
-      "desc": "Bắn 1 mũi tên, dùng cơ chế Cung. Đánh xa nên yếu hơn đoản kiếm; phát 3 hơn phát thường 20% (HUY chốt 2026-12-08)",
+      "desc": "Bắn 1 mũi tên xuyên tối đa 3 con, dùng cơ chế Cung. Đánh xa nên yếu hơn đoản kiếm; phát 3 hơn phát thường 20% (HUY chốt 2026-12-08)",
       "aimType": "direction",
       "autoAimDesc": "Về phía quái gần nhất",
       "homing": true,
@@ -80,7 +80,7 @@
       "attackSpeed": 1.6,
       "hitsPerAttack": 1,
       "hitsPerTarget": 1,
-      "maxTargets": 1,
+      "maxTargets": 3,
       "projectileSpeed": 28,
       "damageType": "physical",
       "damageCoef": 0.22,
@@ -97,11 +97,12 @@
       },
       "balance": {
         "dpsSingle": 0.352,
-        "targetGroup": "single",
+        "targetGroup": "small_aoe",
         "hardCC": false,
         "hardCCDesc": null,
         "strengths": [
-          "range"
+          "range",
+          "area"
         ],
         "strengthsNote": null
       },

@@ -27,7 +27,7 @@ Không có ô trống.
 | Cột | Ô | Giá trị nháp |
 |---|---|---|
 | Mặt mạnh (tối đa 2 trong 4) | AE5 (tt_dk) | Diện tích |
-| Mặt mạnh (tối đa 2 trong 4) | AE6 (tt_cg) | Tầm |
+| Mặt mạnh (tối đa 2 trong 4) | AE6 (tt_cg) | Tầm, Diện tích |
 | Mặt mạnh (tối đa 2 trong 4) | AE7 (tt_nt) | Tầm |
 | Mặt mạnh (tối đa 2 trong 4) | AE8 (ds_kd) | Diện tích |
 | Mặt mạnh (tối đa 2 trong 4) | AE9 (ds_rx) | Diện tích |
@@ -123,7 +123,7 @@ Không có ô trống.
 | VFX – Tan biến | AA16 (ps_gt) | Mảnh vỡ tan thành hạt |
 | VFX – Tan biến | AA17 (ps_gt_t) | Gai đá vỡ vụn, chìm xuống đất |
 | Nhóm mục tiêu | AC5 (tt_dk) | Diện lớn |
-| Nhóm mục tiêu | AC6 (tt_cg) | Đơn |
+| Nhóm mục tiêu | AC6 (tt_cg) | Diện nhỏ |
 | Nhóm mục tiêu | AC7 (tt_nt) | Đơn |
 | Nhóm mục tiêu | AC8 (ds_kd) | Diện lớn |
 | Nhóm mục tiêu | AC9 (ds_rx) | Diện lớn |

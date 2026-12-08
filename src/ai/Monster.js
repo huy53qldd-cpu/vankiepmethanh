@@ -2,19 +2,24 @@ import * as THREE from 'three';
 import { makeModel } from '../render/models.js';
 import { NearVfx } from '../vfx/NearVfx.js';
 import { Status } from '../combat/Status.js';
+import { crowd as CROWD } from '../data/monsters.json';
 
 // Quái thường (GDD 2.2, 2.5). Hành vi theo trường "ai" trong monsters.json:
 // - melee_charger (Hổ xám): đuổi theo, tới gần thì dừng, hiện vòng cảnh báo đường thẳng, rồi vồ theo đường đó.
 //   Vồ trúng thì khựng lại trước mặt người chơi, có followUp thì đánh tiếp đòn đó (cào).
 // - ranged_caster (Tinh linh cây): giữ khoảng cách, đặt vòng cảnh báo tròn dưới chân người chơi, rễ trồi lên.
 // Tinh anh (rank "elite"): nhiều đòn, thêm 1 thuộc tính trong elite_affixes.json (opts.affix).
+// Quái thường đi theo bầy (opts.pack): một con phát hiện thì cả bầy lao vào, vây sát, mỗi lúc chỉ vài con ra đòn (Game.canAttack).
+// Tường chắn thì đi vòng theo lối mê cung (src/map/Nav.js).
 // Đòn chỉ trúng nếu người chơi còn đứng trong vùng cảnh báo lúc đòn đánh xuống → né bằng cách chạy ra.
 
 const tmp = new THREE.Vector3();
 const ANIMATE_RANGE = 24;
+const SLEEP_RANGE = 34; // quái đứng yên ở xa hơn thế này (ngoài khung hình) thì tạm cất đi cho nhẹ máy
+const step = new THREE.Vector3();
 
 export class Monster {
-  // opts: { affix, group } – group dùng chung cho tinh anh và bản tách đôi của nó
+  // opts: { affix, group, pack } – pack: danh sách cả bầy; group dùng chung cho tinh anh và bản tách đôi của nó
   constructor(def, element, pos, game, opts = {}) {
     this.def = def;
     this.game = game;
@@ -25,6 +30,9 @@ export class Monster {
     this.stats = def.stats;
     this.attack = def.attacks[0];
     this.elite = def.rank === 'elite';
+    this.leader = def.rank === 'leader';
+    this.common = def.rank === 'normal';
+    this.pack = opts.pack || null;
     this.affix = opts.affix || null;
     this.group = opts.group || null;
     if (this.group) this.group.alive++;
@@ -95,7 +103,7 @@ export class Monster {
   takeHit(amount, indirect = false) {
     if (this.dead) return;
     const a = this.affix;
-    this.aggro = true;
+    this.wake();
     // Khiên ngũ hành: chặn sát thương tới khi vỡ, phần dư vào máu
     if (this.shield > 0) {
       const block = Math.min(this.shield, amount);
@@ -113,6 +121,21 @@ export class Monster {
     this.flashT = 0.12;
     if (this.hp <= 0) this.die();
     else if (a?.splitAt && !this.split && this.hp <= this.maxHp * a.splitAt) this.splitInTwo();
+  }
+
+  // Phát hiện người chơi: gọi cả bầy
+  wake() {
+    if (this.aggro) return;
+    this.aggro = true;
+    if (this.pack) for (const m of this.pack) if (!m.dead) m.aggro = true;
+  }
+
+  // Đi tới (x, z); không thấy đường thẳng thì theo bảng chỉ đường
+  walk(x, z, straight, field, dt) {
+    const n = straight ? null : this.game.nav.next(field, this.pos, step);
+    if (n) this.moveTowards(n.x, n.z, this.moveSpeed, dt);
+    else this.moveTowards(x, z, this.moveSpeed, dt);
+    return n;
   }
 
   // Phản đòn: cộng dồn phần lẻ, đủ 1 điểm mới trừ máu người chơi
@@ -177,7 +200,7 @@ export class Monster {
     if (this.aura) this.aura.release();
     if (this.group) {
       if (--this.group.alive === 0) this.game.quest.onEliteDown(this.group, this.pos, this.def);
-    } else if (!this.summoned && !this.game.benchmarking) this.game.quest.dropLoot('normal', this.pos);
+    } else if (!this.summoned && !this.game.benchmarking) this.game.quest.dropLoot(this.leader ? 'leader' : 'normal', this.pos);
     this.game.vfx.play('quai_chet', {
       element: this.game.mapElement,
       origin: this.obj.position.clone(),
@@ -225,6 +248,15 @@ export class Monster {
     this.flashMats.forEach((m, i) => m.emissive.copy(this.baseEmissive[i]).lerp(WHITE, k));
   }
 
+  // Đứng yên ở xa: bỏ khỏi cảnh, không tính gì. Lại gần thì hiện lại.
+  rest() {
+    const p = this.game.player.pos;
+    const far = this.state === 'idle' && !this.aggro && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) > SLEEP_RANGE;
+    if (far && this.obj.parent) this.obj.removeFromParent();
+    else if (!far && !this.obj.parent) this.game.scene.add(this.obj);
+    return far;
+  }
+
   // Tham số thêm cho hiệu ứng đòn đánh (boss đổi chiều chém)
   strikeVfxOpts() {
     return {};
@@ -241,6 +273,7 @@ export class Monster {
     }
 
     if (this.affix) this.updateAffix(dt);
+    else if (!this.boss && this.rest()) return true;
 
     this.status.update(dt);
     if (this.dead) return true; // chết vì độc
@@ -257,11 +290,12 @@ export class Monster {
     this.velocity.multiplyScalar(Math.max(0, 1 - dt * 6));
 
     const playerAlive = !g.player.dead;
-    if (!this.aggro && playerAlive && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.aggro = true;
+    if (!this.aggro && playerAlive && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
     if (this.aggro && (!playerAlive || Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.stats.leashRange)) {
       this.aggro = false;
       this.cancelAttack();
       this.state = 'return';
+      this.homeField = g.nav.field(this.home.x, this.home.z, this.homeField);
     }
 
     const atk = this.attack;
@@ -274,20 +308,21 @@ export class Monster {
           const sees = this.canSeePlayer(dist);
           if (this.def.ai === 'ranged_caster') {
             const [near, far] = this.def.keepDistance;
-            if (!sees || dist > far) this.moveTowards(p.x, p.z, this.moveSpeed, dt);
+            if (!sees || dist > far) this.walk(p.x, p.z, sees, g.nav.toPlayer, dt);
             else if (dist < near) this.moveTowards(this.pos.x - dx, this.pos.z - dz, this.moveSpeed, dt);
           } else {
-            const near = Math.min(...this.def.attacks.map((a) => a.triggerRange)) * 0.8;
-            if (dist > near || !sees) this.moveTowards(p.x, p.z, this.moveSpeed, dt);
+            const near = this.common ? CROWD : Math.min(...this.def.attacks.map((a) => a.triggerRange)) * 0.8;
+            if (dist > near || !sees) this.walk(p.x, p.z, sees, g.nav.toPlayer, dt);
           }
-          this.faceTowards(p.x, p.z, dt);
-          if (sees && !this.status.rooted && this.pickAttack(dist)) this.startAttack(p);
+          if (sees) this.faceTowards(p.x, p.z, dt);
+          else this.faceTowards(this.pos.x + this.velocity.x, this.pos.z + this.velocity.z, dt);
+          if (sees && !this.status.rooted && this.pickAttack(dist) && (!this.common || g.canAttack(this))) this.startAttack(p);
         } else if (this.state === 'return') {
           const hd = Math.hypot(this.home.x - this.pos.x, this.home.z - this.pos.z);
           if (hd < 0.5) this.state = 'idle';
           else {
-            this.moveTowards(this.home.x, this.home.z, this.moveSpeed, dt);
-            this.faceTowards(this.home.x, this.home.z, dt);
+            const n = this.walk(this.home.x, this.home.z, g.map.hasLineOfSight(this.pos.x, this.pos.z, this.home.x, this.home.z), this.homeField, dt) || this.home;
+            this.faceTowards(n.x, n.z, dt);
           }
           this.hp = Math.min(this.maxHp, this.hp + this.maxHp * dt * 0.5);
         }

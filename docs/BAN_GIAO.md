@@ -1,8 +1,20 @@
-# Bàn giao tiến độ (cập nhật 2026-12-08)
+# Bàn giao tiến độ (cập nhật 2026-12-09)
 
 File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude đọc file này cùng với `GDD.md` và `PLAN.md` trước khi làm việc.
 
 ## 1. Đang ở đâu
+- **ĐANG LÀM DỞ: việc 2.9, đánh bầy quái, đợt đầu (bản thử 2.9 lần 1).** HUY duyệt số ngày 2026-12-08. Code đã chạy được, đã lên GitHub 2026-12-09 để HUY làm tiếp ở máy công ty, HUY CHƯA chơi thử và chưa duyệt kết quả.
+  - Đã có: 90–110 quái theo bầy 8–12 con (một con bị động là cả bầy lao vào, tối đa 3 hổ và 2 cây ra đòn cùng lúc), lối đi 10 m, 2–3 thủ lĩnh (máu gấp 6, sát thương +50%, rơi đồ 15%), tinh anh 100 máu, boss 600 máu, rơi đồ và tiền mỗi con còn khoảng 1/3. Kiếm vẫn trúng tối đa 5 con theo Excel.
+  - Code: `src/map/Nav.js` (tìm đường vòng tường), `src/ai/Monster.js`, `src/core/Game.js` (`planSpawns`, `canAttack`, `leaderOf`), số liệu `maps.json`, `monsters.json`, `bosses.json`, `drops.json`, `economy.json`. Tiến độ map 1 đã lưu sẽ chơi lại từ đầu, trang bị vẫn giữ.
+  - Số Claude tự chọn, phải báo HUY: 25% quái đánh xa mỗi bầy, 2 bầy cách nhau 15 m, thủ lĩnh to hơn 1,35 lần, quái vây sát 1,9 m, quái đuổi xa 40 m, tầm nhìn 12 m, tiền quái thường 25% và thủ lĩnh 6–12 đồng, bẫy 5 cột.
+  - Đã đo trên PC (đứng yên đánh bầy 12 con, người chơi 100 máu): kiếm hạ hết sau 12,3 giây, mất 92 máu; cung 18 giây còn 1 con, mất 222 máu; ngọc 20 giây còn 4 con, mất 280 máu. Khoảng 60 FPS.
+  - Còn phải làm: (1) hổ đang xếp hàng một phía, nên cho tỏa ra vây quanh người; (2) thử lùa quái vòng góc tường, quái bỏ về, bầy có thủ lĩnh, thời gian hạ tinh anh và boss, cổng và phòng boss, bẫy 5 cột; (3) chụp ảnh vào `docs/anh-chup/2.9_*.jpg`, cập nhật GDD 2.1, 2.2, 7.3, báo cáo HUY; (4) HUY đo FPS iPhone, giật thì giảm số con mỗi bầy.
+  - Đợt 2, CHỈ làm sau khi HUY chơi đợt đầu (mới là đề xuất): hổ bị bắn từ xa thì chạy nhanh hơn người 2 giây; tinh anh vồ 1–3 lần khó đoán, nhảy tới người đứng xa quá 2 giây; boss có cú lao, móc xích kéo người ở xa, đòn nổ vòng ngoài (đứng sát boss thì an toàn); cung và ngọc vừa chạy vừa bắn chậm hơn 30%. Cảnh báo vẫn tối thiểu 0,8 giây, VFX chiêu mới giao Gemini.
+- **Lời dặn của HUY, áp dụng trên mọi máy:**
+  - KHÔNG tự đặt số cân bằng. Trước khi sửa số sát thương phải đọc dòng vũ khí (cả cột mô tả D) và sheet "Quy tắc cân bằng" trong `docs/BangSkill.xlsx`, nêu số cũ và số mới cho HUY chọn. Đánh xa phải yếu hơn đánh gần. Phát 3 của cung và ngọc chỉ hơn phát thường 20%.
+  - Đăng nhập Google rất phiền: không đăng xuất, không xóa cookie của khung trình duyệt. Bị thoát thì đề xuất dùng Claude in Chrome.
+  - Trang hy3d.tencent.ai cấm công cụ tự động, HUY tự bấm.
+  - HUY đã bỏ qua đề xuất tăng máu tinh linh cây 10 lên 13: không đổi, không hỏi lại.
 - Giai đoạn 1 (bản thử): việc 1.1–1.7 đã xong.
 - **Việc 1.7 – VFX thật do Gemini viết: XONG.** HUY đã duyệt cả 10 phiên (bảng phiên ở `docs/DonHangVFX_GD1.md` mục 5).
   - Phiên 1: `tt_dk_attack` (vệt chém đoản kiếm), `tia_trung_don` (tia tóe khi trúng), cùng các khối `vet_chem`, `toe_hat`, `camera_facing`. Làm bằng Gemini 4 Neon.
@@ -32,6 +44,7 @@ File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude
   - HUY chê cách cầm cung, tư thế bắn và mặt méo (2026-12-08): đã sửa, HUY duyệt, đã lưu GitHub 2026-12-08. Còn lỗi: lúc nhân vật gục nằm, bàn tay cầm cung và một phần cung lún xuống đất. Ảnh `docs/anh-chup/2.8_mat_da_sua.jpg`.
   - Cung làm lại lần 4 theo tư thế chuẩn HUY tả (2026-12-08, `SHOTS` trong `cung_go.js`), mũi tên 70% (`combo.json`: `arrowScale`), nhịp 3 giữ lâu, sát thương chỉ hơn 20% (HUY chốt, cả ngọc), đuôi dài (`tt_cg_attack3`). Áo phồng khi giơ tay: sửa trong `nhan_vat_do_mac.glb` và `tools/nach_ao.py`. Ảnh `2.8_cung_tu_the_chuan.jpg`, `2.8_ao_khong_phong.jpg`, `2.8_cung_duoi_sang_dai.jpg`. HUY duyệt, đã lưu GitHub 2026-12-08.
   - Ngọc làm lại kiểu pháp sư tung chưởng (2026-12-08, bản thử 2.8 lần 7): `MOVES` trong `ngoc_tho.js`, linh khí trên tay ở `WeaponGlow.js`, khớp xương dùng chung `src/render/bodyIk.js`, VFX phiên 18. Số sát thương: vật lý vàng kim, phép tím (`style.css`). Ảnh `2.8_ngoc_chuong_1.jpg`, `2.8_ngoc_chuong_3.jpg`. HUY duyệt, đã lưu GitHub 2026-12-08.
+  - Cung gỗ xuyên 3 con (HUY chốt 2026-12-08, Excel Q6), đã lưu GitHub 2026-12-09.
   - Chờ HUY: quyết máu quái (sát thương đã chốt: kiếm 0,4, cung và ngọc 0,22; xem PLAN 2.8), đo FPS iPhone.
   - Đổi model: `node tools/nen_do_vat.mjs cung_go <file.glb>` hoặc `ngoc_tho`, ghi nguồn vào `public/assets/CREDITS.md`. Ghi chép: `docs/hinh-dich/VuKhi_CungGo.md`, `VuKhi_NgocTho.md`.
   - Code: đạn `src/skills/Projectiles.js`, ra đòn `src/skills/BasicAttack.js`, vũ khí cầm tay `src/render/weapons/*.js` (cách viết ở đầu `src/render/hero.js`), số liệu `combo.json` (`projectile`, `tt_cg`, `tt_nt`). Đổi vũ khí: menu Tạm dừng, ngoài giao tranh.

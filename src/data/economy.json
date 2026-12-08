@@ -4,7 +4,8 @@
   "growth": 0.25,
   "deathLoss": 0.1,
   "coins": {
-    "normal": { "chance": 0.75, "range": [2, 5] },
+    "normal": { "chance": 0.25, "range": [2, 5] },
+    "leader": { "chance": 1, "range": [6, 12] },
     "elite": { "chance": 1, "range": [20, 30] },
     "boss": { "chance": 1, "range": [90, 120] },
     "treasure": { "chance": 1, "range": [50, 70] }

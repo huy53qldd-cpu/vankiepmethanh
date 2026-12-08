@@ -20,6 +20,7 @@ import { BossRoom } from './BossRoom.js';
 import { Secrets } from './Secrets.js';
 import { Boss } from '../ai/Boss.js';
 import { Traps } from '../map/Traps.js';
+import { Nav } from '../map/Nav.js';
 import { makeRng } from './rng.js';
 import { Inventory } from '../items/Inventory.js';
 import { packBits, unpackBits } from '../save/Save.js';
@@ -29,6 +30,22 @@ import { packBits, unpackBits } from '../save/Save.js';
 const MONSTERS = Object.fromEntries((monstersData.data || monstersData).map((m) => [m.id, m]));
 const BOSSES = Object.fromEntries(bossesData.data.map((b) => [b.id, b]));
 const SKILLS = Object.fromEntries((mainWeapons.data || mainWeapons).map((s) => [s.id, s]));
+
+// Thủ lĩnh bầy: quái thường to hơn, nhiều máu hơn, đánh đau hơn (monsters.json: leader)
+function leaderOf(id) {
+  const def = MONSTERS[id];
+  const L = monstersData.leader;
+  const big = (v) => v && v * L.scaleMul;
+  return {
+    ...def,
+    name: `${L.prefix} ${def.name}`,
+    rank: 'leader',
+    scale: big(def.scale),
+    radius: big(def.radius),
+    front: big(def.front),
+    stats: { ...def.stats, hp: def.stats.hp * L.hpMul, atk: def.stats.atk * L.damageMul },
+  };
+}
 
 export class Game {
   // char: trang bị đã lưu; onSaveChar(trang bị)
@@ -49,6 +66,7 @@ export class Game {
     this.rng = this.maze.rng;
     this.map = new MapView(scene, this.maze, L, this.theme);
     this.fog = new Fog(scene, this.map, L, this.theme.mist);
+    this.nav = new Nav(this.map);
 
     this.player = new Player(makeHero(), playerCfg);
     this.player.inventory = new Inventory(char, () => {
@@ -88,7 +106,9 @@ export class Game {
     this.quest = new SealQuest(this);
     this.bossRoom = new BossRoom(this);
     this.placeSecrets();
-    this.applyProgress(saved || {});
+    // Bố cục map đã đổi so với lúc lưu thì chơi lại map từ đầu (trang bị vẫn giữ)
+    this.layoutKey = L.nodes.concat(L.corridorTiles).join('x');
+    this.applyProgress(saved?.layout === this.layoutKey ? saved : {});
     this.startRun();
   }
 
@@ -146,6 +166,7 @@ export class Game {
   // Tiến độ được GIỮ khi chết và khi đóng game (GDD 2.3)
   progress() {
     return {
+      layout: this.layoutKey,
       ...this.quest.state(),
       bossDown: this.bossRoom.down,
       solved: this.secrets.solved,
@@ -212,7 +233,7 @@ export class Game {
   }
 
   spawnMonster(id, x, z, opts) {
-    const def = MONSTERS[id];
+    const def = opts?.leader ? leaderOf(id) : MONSTERS[id];
     const element = def.element === 'map' ? this.mapElement : def.element;
     const m = new Monster(def, element, new THREE.Vector3(x, 0, z), this, opts);
     this.map.resolveCircle(m.pos, m.radius);
@@ -238,32 +259,56 @@ export class Game {
     return spots.slice(0, e.count).map((s) => ({ id: this.rng.pick(e.pool), x: s.c[0], z: s.c[1], room: s.room }));
   }
 
-  // Rải quái theo seed: mỗi nhóm 3–5 con, ở phòng thường và hành lang xa phòng xuất phát.
+  // Quái thường còn được ra đòn không (maps.json: attackers), để cả bầy không đánh cùng một lúc
+  canAttack(m) {
+    const kind = (x) => (x.def.ai === 'ranged_caster' ? 'ranged' : 'melee');
+    const max = this.mapDef.monsters.attackers[kind(m)];
+    let n = 0;
+    for (const o of this.monsters) if (o.common && !o.dead && (o.state === 'windup' || o.state === 'lunge') && kind(o) === kind(m)) n++;
+    return n < max;
+  }
+
+  // Rải quái theo seed: từng bầy, ở phòng thường và hành lang xa phòng xuất phát, các bầy và tinh anh cách nhau packGap.
+  // Vài bầy có thủ lĩnh.
   planSpawns() {
     const md = this.mapDef.monsters;
     const rng = this.rng;
     const total = rng.int(md.count[0], md.count[1]);
     const spots = [];
     const eliteRooms = this.elitePlan.map((e) => e.room);
-    for (const r of this.maze.rooms) if (r.kind === 'normal' && !eliteRooms.includes(r)) spots.push({ c: r.center, spread: 3.5, room: true });
+    for (const r of this.maze.rooms) if (r.kind === 'normal' && !eliteRooms.includes(r)) spots.push({ c: r.center, spread: 4.5 });
     const corridors = this.maze.corridorNodes.filter((n) => n.dist >= 3);
     rng.shuffle(corridors);
-    for (const n of corridors) spots.push({ c: n.center, spread: 1.5, room: false });
+    for (const n of corridors) spots.push({ c: n.center, spread: 3.2 });
     const plan = [];
+    const taken = this.elitePlan.map((e) => [e.x, e.z]);
+    const free = ({ c }) => taken.every(([x, z]) => Math.hypot(x - c[0], z - c[1]) >= md.packGap);
+    const far = md.pool.filter((id) => MONSTERS[id].ai === 'ranged_caster');
+    const near = md.pool.filter((id) => !far.includes(id));
+    const leaders = rng.int(md.leaders[0], md.leaders[1]);
     let left = total;
+    let pack = 0;
     for (const s of spots) {
-      if (left <= 0) break;
+      if (left < md.packSize[0]) break; // phần lẻ không đủ một bầy thì bỏ
+      if (!free(s)) continue;
+      taken.push(s.c);
       const size = Math.min(left, rng.int(md.packSize[0], md.packSize[1]));
-      const kind = rng.pick(md.pool);
+      const ranged = Math.round(size * md.ranged);
       for (let i = 0; i < size; i++) {
         const a = rng.range(0, Math.PI * 2);
         const d = rng.range(0, s.spread);
-        // nhóm trộn: phần lớn cùng loại, đôi khi lẫn loại kia
-        const id = rng.chance(0.25) ? rng.pick(md.pool) : kind;
-        plan.push({ id, x: s.c[0] + Math.cos(a) * d, z: s.c[1] + Math.sin(a) * d });
+        const id = rng.pick(i < ranged ? far : near);
+        plan.push({ id, pack, x: s.c[0] + Math.cos(a) * d, z: s.c[1] + Math.sin(a) * d });
       }
       left -= size;
+      pack++;
     }
+    // Thủ lĩnh thay một con trong bầy, lần lượt hổ rồi cây
+    const packs = rng.shuffle(Array.from({ length: pack }, (_, i) => i)).slice(0, leaders);
+    packs.forEach((n, i) => {
+      const kinds = i % 2 ? far : near;
+      plan.find((s) => s.pack === n && kinds.includes(s.id)).leader = true;
+    });
     return plan;
   }
 
@@ -274,7 +319,11 @@ export class Game {
     this.attack.reset();
     this.vfx.clear();
     this.ui.clearBars();
-    for (const s of this.spawnPlan) this.spawnMonster(s.id, s.x, s.z);
+    const packs = [];
+    for (const s of this.spawnPlan) {
+      const pack = (packs[s.pack] ||= []);
+      pack.push(this.spawnMonster(s.id, s.x, s.z, { pack, leader: s.leader }));
+    }
     const affixes = this.quest.rollAffixes(this.elitePlan.length);
     this.elitePlan.forEach((s, index) => {
       if (!this.quest.downed.has(index)) this.spawnMonster(s.id, s.x, s.z, { affix: affixes[index], group: { index, alive: 0 } });
@@ -330,6 +379,7 @@ export class Game {
 
     this.player.update(simDt, input, camera, this.map);
     this.fog.reveal(this.player.pos.x, this.player.pos.z);
+    this.nav.update(simDt, this.player.pos);
     this.attack.update(simDt, this.ui.attacking);
     this.vfx.update(dt); // sau khi nhân vật cử động, để hiệu ứng trên tay không trễ một khung
 
