@@ -1,6 +1,8 @@
 {
   "_note": "Timing (ms) cho các vfxId theo docs/DonHangVFX_GD1.md. Skill JSON có timing riêng thì ưu tiên số trong skill. loop=true: hiệu ứng DUY TRÌ.",
   "tt_dk_attack": { "charge": 60, "burst": 120, "fade": 200 },
+  "tt_cg_attack": { "charge": 150, "burst": 400, "fade": 250, "loop": true },
+  "tt_nt_attack": { "charge": 200, "burst": 400, "fade": 250, "loop": true },
   "tt_dk_attack3": { "charge": 75, "burst": 220, "fade": 260 },
   "tia_trung_don": { "charge": 20, "burst": 80, "fade": 150 },
   "hieu_ung_kim": { "charge": 150, "burst": 1650, "fade": 200, "loop": true },

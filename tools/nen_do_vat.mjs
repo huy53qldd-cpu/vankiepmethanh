@@ -2,7 +2,7 @@
 // Việc làm:
 // giảm mặt lưới, thu nhỏ ảnh, dựng đứng, chân ở y = 0, tâm ở giữa, đúng số mét.
 // Cách chạy: node tools/nen_do_vat.mjs <tên> <file gốc.glb> [--mat số mặt] [--cao số mét] [--anh cỡ ảnh] [--xoay độ quanh trục đứng]
-// Ghi ra src/assets/do-vat/<tên>.glb. Món có trong bảng MON thì không cần ghi thêm số.
+// Ghi ra src/assets/do-vat/<tên>.glb, vũ khí (muc: 'vu-khi') ra src/assets/vu-khi/<tên>.glb. Món có trong bảng MON thì không cần ghi thêm số.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -15,6 +15,8 @@ import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.mo
 const MON = {
   tru_bieu: { mat: 2500, cao: 2.8, anh: 512 },
   cong_lang: { mat: 9000, cao: 4.6, anh: 1024 },
+  cung_go: { mat: 1500, cao: 1.3, anh: 512, muc: 'vu-khi' },
+  ngoc_tho: { mat: 800, cao: 0.16, anh: 256, muc: 'vu-khi' },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -22,7 +24,7 @@ const { values, positionals } = parseArgs({
 });
 const [name, SRC] = positionals;
 if (!/^[a-z0-9_]+$/.test(name || '') || !SRC) throw new Error('Cách chạy: node tools/nen_do_vat.mjs <tên> <file gốc.glb>');
-const opt = { xoay: 0, ...MON[name], ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])) };
+const opt = { xoay: 0, muc: 'do-vat', ...MON[name], ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])) };
 for (const k of ['mat', 'cao', 'anh']) if (!(opt[k] > 0)) throw new Error(`"${name}" không có trong bảng MON, cần thêm --${k}`);
 
 const buf = fs.readFileSync(SRC);
@@ -158,7 +160,7 @@ const head = Buffer.alloc(20);
 const bh = Buffer.alloc(8);
 bh.writeUInt32LE(size, 0);
 bh.writeUInt32LE(0x004e4942, 4);
-const OUT = path.join(import.meta.dirname, '../src/assets/do-vat', `${name}.glb`);
+const OUT = path.join(import.meta.dirname, '../src/assets', opt.muc, `${name}.glb`);
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, Buffer.concat([head, json, bh, ...chunks]));
 const faces = idx.length / 3;

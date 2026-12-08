@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { computeDamage } from '../combat/damage.js';
 import comboData from '../data/combo.json';
 import VFX_TIMING from '../data/vfx_timing.json';
+import { Projectiles } from './Projectiles.js';
 
-// Đánh thường theo dữ liệu skill (GDD 5.2, 9.2). Bản thử dùng đoản kiếm Tán tu (tt_dk).
+// Đánh thường theo dữ liệu skill (GDD 5.2, 9.2): đoản kiếm chém vùng nón, cung gỗ và ngọc thô bắn đạn (Projectiles.js).
 // - Giữ nút để đánh liên tục theo tốc đánh.
 // - Tự nhắm: quái gần nhất nhìn thấy được (không bị tường chắn, không trong mây mù).
 //   Không có quái trong tầm thì chém theo hướng nhân vật đang quay.
@@ -19,12 +20,30 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 export class BasicAttack {
   constructor(skill, game) {
-    this.skill = skill;
     this.game = game;
+    this.shots = new Projectiles(game);
     this.cooldown = 0;
-    this.steps = comboData.weapons[skill.id] || PLAIN;
-    this.step = 0; // nhịp sắp đánh
     this.pending = null; // đòn đang vận sức
+    this.setSkill(skill);
+  }
+
+  // Đổi vũ khí
+  setSkill(skill) {
+    this.skill = skill;
+    this.steps = comboData.weapons[skill.id] || PLAIN;
+    this.reset();
+  }
+
+  // Bỏ đòn đang vận sức và đạn đang bay, về nhịp 1
+  reset() {
+    this.cancel();
+    this.shots.clear();
+  }
+
+  cancel() {
+    if (this.pending?.vfx) this.game.vfx.stop(this.pending.vfx);
+    this.pending = null;
+    this.step = 0; // nhịp sắp đánh
   }
 
   get interval() {
@@ -52,14 +71,11 @@ export class BasicAttack {
 
   update(dt, held) {
     this.cooldown -= dt;
-    if (this.game.player.dead) {
-      this.pending = null;
-      this.step = 0;
-      return;
-    }
+    this.shots.update(dt);
+    if (this.game.player.dead) return this.cancel();
     if (this.pending) {
       const a = this.pending;
-      a.origin.copy(this.game.player.pos); // hiệu ứng vận sức đi theo người
+      this.follow(a); // hiệu ứng vận sức đi theo người
       a.wait -= dt;
       if (a.showVfx && a.wait <= a.lead) {
         a.showVfx();
@@ -100,35 +116,72 @@ export class BasicAttack {
     } else {
       player.getFacing(tmpDir);
     }
-    player.model.play(step.pose, windup, this.cooldown, next.pose);
+    player.model.play(step.pose, windup, this.cooldown, next.pose, windup + (step.contact || 0));
 
     // dir: giữa vùng quét, có thể lệch sang bên so với hướng nhìn
+    const shoot = !!s.projectileSpeed;
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
-    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + (step.contact || 0) };
+    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + (step.contact || 0) };
     const vfxId = step.vfxId || s.vfxId;
     const timing = { ...VFX_TIMING[vfxId] };
     if (windup) timing.charge = windup * 1000;
+    if (shoot) {
+      timing.charge = a.wait * 1000;
+      player.lockFacingT = Math.max(player.lockFacingT, a.wait + 0.15);
+      this.follow(a);
+    }
     a.lead = timing.charge / 1000;
     const element = player.attackElement;
     // Lóe sáng trước, vệt chém và sát thương ra đúng lúc lưỡi kiếm quét tới (combo.json: contact)
-    const showVfx = () => g.vfx.play(vfxId, {
+    const showVfx = () => (a.vfx = g.vfx.play(vfxId, {
       element,
       origin: a.origin,
       direction: a.dir,
       angle,
       range,
-      radius: range,
+      radius: shoot ? (s.shape.width / 2) * a.size : range,
+      live: shoot,
       swing: step.swing || Math.sign(to - from),
       timing,
-    });
+    }));
     if (step.contact) a.showVfx = showVfx;
     else showVfx();
     if (a.wait > 0) this.pending = a;
     else this.strike(a);
   }
 
-  // Gây sát thương cho quái trong nón
-  strike({ dir, look, angle, range, coef }) {
+  // Đạn đang lên tay thì ở chỗ vũ khí, chém thì ở chân nhân vật
+  follow(a) {
+    const { player } = this.game;
+    if (a.shoot) player.model.muzzle(a.origin);
+    else a.origin.copy(player.pos);
+  }
+
+  launch(a) {
+    const g = this.game;
+    const s = this.skill;
+    const p = g.player.pos;
+    // Tay cầm vũ khí thò qua tường thì bắn từ chỗ đứng
+    if (!g.map.hasLineOfSight(p.x, p.z, a.origin.x, a.origin.z) || g.map.isWallAt(a.origin.x, a.origin.z)) a.origin.set(p.x, a.origin.y, p.z);
+    const aim = a.target && !a.target.dead ? a.target.pos : null;
+    if (aim) a.dir.set(aim.x - a.origin.x, 0, aim.z - a.origin.z).normalize();
+    this.shots.add({
+      pos: a.origin,
+      dir: a.dir,
+      speed: s.projectileSpeed,
+      range: a.range,
+      width: s.shape.width * a.size,
+      maxTargets: s.maxTargets,
+      target: s.homing ? a.target : null,
+      vfx: a.vfx,
+      onHit: (m, dir) => this.damage([m], dir, a.coef, s),
+    });
+  }
+
+  // Bắn đạn, hoặc gây sát thương cho quái trong nón
+  strike(a) {
+    if (a.shoot) return this.launch(a);
+    const { dir, look, angle, range, coef } = a;
     const g = this.game;
     const s = this.skill;
     const player = g.player;
@@ -149,12 +202,17 @@ export class BasicAttack {
     }
     hits.sort((a, b) => a.d - b.d);
     hits.length = Math.min(hits.length, s.maxTargets);
-    if (!hits.length) return;
+    if (hits.length) this.damage(hits.map((h) => h.m), look, coef, s);
+  }
 
+  // s: kỹ năng lúc ra đòn
+  damage(hits, dir, coef, s) {
+    const g = this.game;
+    const { player } = g;
     player.stir();
     let dealt = 0;
     const me = player.combat;
-    for (const { m } of hits) {
+    for (const m of hits) {
       if (m.dead) continue; // vừa chết vì ấn lửa nổ lan
       const { amount, crit } = computeDamage(me, coef, s.damageType, m.combat);
       m.takeHit(amount);
@@ -163,7 +221,7 @@ export class BasicAttack {
       g.vfx.play('tia_trung_don', {
         element: me.element,
         origin: new THREE.Vector3(m.pos.x, 0, m.pos.z),
-        direction: look,
+        direction: dir,
       });
       m.status.onBasicHit(me.element, me, s.elementProcChance);
     }

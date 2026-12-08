@@ -2,11 +2,23 @@
   "_note": "Đánh thường 3 nhịp (GDD 5.2.1, HUY duyệt 2026-12-07). chainWindow: giây được nối nhịp, tính từ lúc đánh xong nhịp trước. finisher: hệ số nhịp 3 (hitbox, sát thương, thời gian). weapons: chuỗi nhịp từng vũ khí; contact: giây từ lúc vung tới lúc lưỡi kiếm chạm (không làm chậm tốc đánh). arc, range: vùng trúng và vệt chém, đo theo mũi kiếm thật trong động tác (HUY yêu cầu 2026-12-08), thay góc và tầm trong Excel, nên nhịp 3 không nhân finisher.hitbox nữa. arc: góc quét [từ, tới] (độ; 0 trước mặt, dương bên trái, âm bên phải); range: hơn đầu kiếm một chút (m). Đổi kiếm hoặc động tác thì đo lại. Quạt lông (ps_ql) không theo luật này nên không khai báo.",
   "chainWindow": 1,
   "finisher": { "hitbox": 1.25, "damage": 1.25, "time": 1.15 },
+  "_projectileNote": "Đạn của cung gỗ, ngọc thô. turn: bám mục tiêu tối đa bao nhiêu độ mỗi giây; height: độ cao bay (m). SỐ TẠM, chỉnh khi chơi thử.",
+  "projectile": { "turn": 150, "height": 0.95 },
   "weapons": {
     "tt_dk": [
       { "pose": "cheo_trai", "arc": [35, -145], "range": 2.2, "contact": 0.1 },
       { "pose": "cheo_phai", "arc": [-35, 145], "range": 2.2, "contact": 0.1 },
       { "pose": "ngang", "arc": [95, -205], "range": 2.4, "contact": 0.1, "finisher": true, "vfxId": "tt_dk_attack3" }
+    ],
+    "tt_cg": [
+      { "pose": "nhip_1", "swing": -1, "contact": 0.15 },
+      { "pose": "nhip_2", "swing": 1, "contact": 0.15 },
+      { "pose": "nhip_3", "swing": -1, "contact": 0.2, "finisher": true }
+    ],
+    "tt_nt": [
+      { "pose": "nhip_1", "swing": -1, "contact": 0.2 },
+      { "pose": "nhip_2", "swing": 1, "contact": 0.2 },
+      { "pose": "nhip_3", "swing": -1, "contact": 0.2, "finisher": true }
     ]
   }
 }

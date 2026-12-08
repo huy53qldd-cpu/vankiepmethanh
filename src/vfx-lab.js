@@ -57,6 +57,9 @@ const BACK = new THREE.Vector3(0, 0, -1); // hướng mặt của con hổ mẫu
 const PRESET = {
   tt_dk_attack: { origin: HERO, angle: 180, range: 2.2, radius: 2.2 },
   tt_dk_attack3: { origin: HERO, angle: 300, range: 2.4, radius: 2.4, swing: -1 },
+  // fly: đạn bay m/s tới chỗ hổ rồi tắt; nhịp 3 trong game có radius 0.1875
+  tt_cg_attack: { origin: HERO.clone().setY(1.2), radius: 0.15, range: 11, live: true, fly: 28 },
+  tt_nt_attack: { origin: HERO.clone().setY(1.2), radius: 0.15, range: 10, live: true, fly: 25 },
   tia_trung_don: { origin: TARGET },
   hieu_ung_kim: { origin: TARGET, radius: 0.6, range: 1.1, follow: true },
   hieu_ung_moc: { element: 'moc', origin: TARGET, radius: 0.6, range: 1.1, follow: true },
@@ -115,6 +118,7 @@ let handle = null;
 let extras = []; // các bản phát kèm (preset có more)
 let loopOn = false;
 let swing = 1;
+let shot = null; // đạn đang bay (preset có fly)
 
 qSel.addEventListener('change', () => {
   vfx.clear();
@@ -131,9 +135,10 @@ function play(id) {
   target.root.scale.setScalar(p.scale || 1);
   target.root.visible = !p.model;
   boss.visible = p.model === 'boss';
+  shot = null;
   const start = (origin) => vfx.play(id, {
     element: p.element || elSel.value,
-    origin: origin.clone(),
+    origin: p.fly ? (shot = { pos: origin.clone(), fly: p.fly }).pos : origin.clone(),
     targetPoint: (p.targetPoint || origin).clone(),
     direction: p.direction || FWD,
     live: p.live,
@@ -173,6 +178,13 @@ function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   vfx.consumeHitStop(dt);
+  if (shot && handle?.phase === 'burst') {
+    shot.pos.addScaledVector(FWD, shot.fly * dt);
+    if (shot.pos.distanceTo(HERO) >= TARGET.distanceTo(HERO) - 0.6) {
+      vfx.release(handle);
+      shot = null;
+    }
+  }
   vfx.update(dt);
   if (loopOn && current && !vfx.isAlive(handle)) play(current);
   rig.shake = vfx.shakeAmount;

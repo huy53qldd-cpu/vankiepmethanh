@@ -241,6 +241,15 @@ const menu = new Menu(
       },
     },
     {
+      // Tán tu đổi qua lại 3 vũ khí ngoài giao tranh (GDD 4.2)
+      label: () => `Vũ khí: ${game.weaponName}`,
+      show: () => game.weapons.length > 1,
+      act: () => {
+        if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi vũ khí`);
+        else game.setWeapon(game.weapons[(game.weapons.indexOf(game.weapon) + 1) % game.weapons.length]);
+      },
+    },
+    {
       label: () => `Đồ họa: ${quality.label}`,
       act: () => keep({ quality: quality.next() }),
     },

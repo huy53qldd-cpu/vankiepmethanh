@@ -55,11 +55,14 @@ export class Game {
       this.player.applyGear();
       this.saveChar();
     });
-    this.saveChar = () => onSaveChar?.({ ...this.player.inventory.state(), element: this.player.element });
+    this.saveChar = () => onSaveChar?.({ ...this.player.inventory.state(), element: this.player.element, weapon: this.weapon });
     this.player.element = char?.element || playerCfg.element;
     this.player.applyGear();
     scene.add(this.player.obj);
-    this.attack = new BasicAttack(SKILLS[playerCfg.weapon], this);
+    // Vũ khí Tán tu đang cầm (GDD 4.2); món đã lưu mà chưa có model thì về đoản kiếm
+    this.weapon = this.weapons.includes(char?.weapon) ? char.weapon : playerCfg.weapon;
+    this.player.model.setWeapon(this.weapon);
+    this.attack = new BasicAttack(SKILLS[this.weapon], this);
 
     // Vòng đỏ cam dưới chân quái đang được tự nhắm (GDD 9.2)
     this.targetRing = new THREE.Mesh(
@@ -87,6 +90,21 @@ export class Game {
     this.placeSecrets();
     this.applyProgress(saved || {});
     this.startRun();
+  }
+
+  get weapons() {
+    return this.player.model.weapons;
+  }
+
+  get weaponName() {
+    return SKILLS[this.weapon].name;
+  }
+
+  setWeapon(id) {
+    this.weapon = id;
+    this.player.model.setWeapon(id);
+    this.attack.setSkill(SKILLS[id]);
+    this.saveChar();
   }
 
   // Bẫy, trống đồng, kho báu: vị trí cố định theo seed. Trống và kho báu nằm ở đường cụt.
@@ -253,6 +271,7 @@ export class Game {
   startRun() {
     for (const m of this.monsters) m.dispose();
     this.monsters = [];
+    this.attack.reset();
     this.vfx.clear();
     this.ui.clearBars();
     for (const s of this.spawnPlan) this.spawnMonster(s.id, s.x, s.z);

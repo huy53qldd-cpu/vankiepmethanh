@@ -13,6 +13,13 @@ export const MOVES = {
   cheo_phai: { clip: 'Triple_Combo_Attack', ready: 1.28, from: 1.38, to: 1.67, end: 1.78, strike: 0.16, pin: 1.5, step: 1, rise: 1 },
   ngang: { clip: 'Skill_03', ready: 0.64, from: 0.76, to: 1.25, end: 1.42, strike: 0.27, pin: 1.1, step: 0.5, rise: 0.12, turn: true },
 };
+// Vũ khí khác đoản kiếm: mỗi file trong weapons/ là một món, export default { id, load(), make(hero) }.
+// make nhận { root, bones, bone(tên xương) } và trả về:
+//   show(on): hiện hoặc giấu vũ khí
+//   update(dt, s): gọi mỗi khung SAU khi thân đã vào dáng đứng hoặc chạy, tự xoay xương tay, lưng và đặt vũ khí.
+//     s: { move: null | 'nhip_1' | 'nhip_2' | 'nhip_3', t: giây từ lúc ra đòn, release: giây đạn rời tay, until: giây hết nhịp, run 0..1, calm 0..1, dead, glow }
+//   muzzle(out): chỗ đạn rời tay (tọa độ thế giới)
+const ARMS = Object.values(import.meta.glob('./weapons/*.js', { eager: true })).map((m) => m.default);
 const X = new THREE.Vector3(1, 0, 0);
 const SCALE = 1.12; // to hơn người thật một chút để dễ thấy trên điện thoại
 const RUN_SPEED = 5.6; // m/s khớp với nhịp chân của động tác chạy
@@ -61,6 +68,7 @@ let gltf = null;
 // src: để trang duyệt xem model khác; bỏ trống là bản game đang dùng
 export async function loadHero(src = url) {
   gltf ||= await new GLTFLoader().loadAsync(src);
+  await Promise.all(ARMS.map((a) => a.load?.()));
 }
 
 class Pose {
@@ -302,6 +310,11 @@ export function makeHero() {
   const pin = make();
   const st = { move: null, next: null, t: 0, windup: 0, until: 0, w: 0, phase: 0, idle: 0, run: 0, calm: 1, dead: 0 };
 
+  const arms = Object.fromEntries(ARMS.map((a) => [a.id, a.make({ root, bones, bone })]));
+  for (const a of Object.values(arms)) a.show(false);
+  let arm = null; // vũ khí đang cầm, null là đoản kiếm
+  const shot = { move: null, t: 0, release: 0, until: 0 };
+
   // Một khúc chém ở giây t của clip, hông kéo về quanh chỗ đứng
   function cutPose(m, t, out) {
     sample(m.clip, m.pin, pin);
@@ -321,13 +334,28 @@ export function makeHero() {
     flashMats: mats,
     wear,
     slots, // các ô trang bị đã có model
-    // windup: giây vận sức; until: giây hết nhịp; next: nhịp sau, để thu kiếm thẳng vào thế lấy đà
-    play(name, windup, until, next) {
+    weapons: ['tt_dk', ...Object.keys(arms)],
+    setWeapon(id) {
+      arm?.show(false);
+      arm = arms[id] || null;
+      arm?.show(true);
+      sword.visible = !arm;
+      st.move = shot.move = null;
+    },
+    muzzle(out) {
+      root.updateMatrixWorld(true);
+      if (arm) return arm.muzzle(out);
+      return sword.getWorldPosition(out);
+    },
+    // windup: giây vận sức; until: giây hết nhịp; next: nhịp sau, để thu kiếm thẳng vào thế lấy đà; release: giây đạn rời tay
+    play(name, windup, until, next, release) {
+      if (arm) return Object.assign(shot, { move: name, t: 0, release, until });
       Object.assign(st, { move: MOVES[name], next: MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });
       snap.copy(cur);
     },
     stop() {
       Object.assign(st, { move: null, w: 0, dead: 0 });
+      shot.move = null;
     },
     // speed: m/s; run: 0..1; calm: không giao tranh; dead: đã gục; glow: màu hành trên lưỡi kiếm khi chém
     update(dt, { speed = 0, run = 0, calm = false, dead = false, glow = '#d9a441' } = {}) {
@@ -346,7 +374,7 @@ export function makeHero() {
         sample('Running', loop('Running', st.phase), alt);
         alt.p.x = hipY.x;
         alt.p.z = hipY.z;
-        for (const [i, aq] of runArm) alt.q[i].copy(aq);
+        if (!arm) for (const [i, aq] of runArm) alt.q[i].copy(aq);
         alt.q[iHips].multiply(q.setFromAxisAngle(X, LEAN * 0.4));
         alt.q[iSpine].multiply(q.setFromAxisAngle(X, LEAN * 0.8));
         alt.q[iHead].multiply(q.setFromAxisAngle(X, -LEAN * 0.8));
@@ -382,9 +410,15 @@ export function makeHero() {
           if (t > rest + BACK) st.move = null;
         }
       }
-      for (const i of fingers) cur.q[i].copy(fistPose.q[i]);
+      if (!arm) for (const i of fingers) cur.q[i].copy(fistPose.q[i]);
       bones.forEach((b, i) => b.quaternion.copy(cur.q[i]));
       hips.position.copy(cur.p);
+      if (arm) {
+        shot.t += dt;
+        if (dead || shot.t > shot.until + BACK) shot.move = null;
+        arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), calm: st.calm, dead, glow });
+        return;
+      }
       if (dead) sword.quaternion.copy(held);
       else pointSword(dt, m, st.w);
       steel.emissive.set(glow).multiplyScalar(0.12 + st.w * 0.95);
