@@ -678,3 +678,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-08 | 9.1, 11.6 | HUY: thanh máu, cần điều khiển, bản đồ, túi đồ và các bảng làm theo phong cách bức 2 (sơn mài đỏ son, viền vàng cổ, mặt trống đồng). Hình do Gemini vẽ, chờ HUY duyệt. |
 | 2026-12-08 | 11.3 | HUY: đồ mặc làm kiểu MU. Một bộ xương chung, mặc món nào hiện món đó, không làm lại cả nhân vật cho mỗi bộ. Model 3D tạo bằng Tencent HY 3D, HUY tự bấm. Thử trước thân gốc, mũ, giáp tay trong phòng mẫu, chờ HUY duyệt |
 | 2026-12-08 | 12.3 | HUY đo iPhone 13 Pro Max: Thấp 60 FPS, Trung 25–30, Cao 16. HUY chốt: độ nét Trung và Cao còn 80%, vẽ lớp phát sáng nhẹ hơn (`src/render/Bloom.js`), bóng đổ mức Cao 2048 → 1536. Chờ HUY đo lại |
+| 2026-12-08 | 11, 11.3 | HUY duyệt hình ảnh phòng mẫu ("map này ok rồi"). Theo kế hoạch 2.5e, bước tiếp là làm cả map 1 theo phong cách này |

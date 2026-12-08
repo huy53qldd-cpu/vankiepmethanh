@@ -27,11 +27,35 @@ const RUN_FOREARM = new THREE.Vector3(-0.42, -0.72, -0.55).normalize();
 const GRIP_SHIFT = -0.015; // m, xê chuôi về phía ngón út
 const WRIST = 1.5; // cổ tay bẻ tối đa
 const SLANT = 0.65; // chuôi kiếm nằm chéo trong lòng bàn tay tối đa
+// Vùng thân mà lưỡi kiếm không được chạm: hai đầu xương và bán kính (m)
+const SOLIDS = [
+  ['RightUpLeg', 'RightLeg', 0.15],
+  ['RightLeg', 'RightFoot', 0.12],
+  ['LeftUpLeg', 'LeftLeg', 0.15],
+  ['LeftLeg', 'LeftFoot', 0.12],
+  ['Hips', 'Spine2', 0.2],
+];
+// Động tác Idle có đoạn đưa tay phải ra sau lưng (giây 2 đến 3,3), đang cầm kiếm thì kiếm xuyên người.
+// Chỉ đung đưa qua lại trong khúc tay buông bên hông: giữa khúc, nửa khúc, giây mỗi vòng
+const CALM = { mid: 4.55, half: 1.05, period: 6.5 };
+const BLADE = [0.12, 0.97]; // m, gốc và mũi lưỡi tính từ nắm tay
 const READY = 0.07; // giây lấy đà khi đòn không vận sức
 const HOLD = 0.1;
 const BACK = 0.28;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
+// Góc quanh người: 0 trước mặt, 90° bên phải, 180° sau lưng. Đổi hướng kiếm theo góc này thì mũi kiếm luôn vòng
+// qua bên phải (phía tay cầm), không cắt ngang người.
+const around = (v) => {
+  const a = Math.atan2(-v.x, v.z);
+  return a < -2.4 ? a + Math.PI * 2 : a;
+};
+function swingTo(v, to, k) {
+  const az = around(v) + (around(to) - around(v)) * k;
+  const e0 = Math.asin(Math.max(-1, Math.min(1, v.y)));
+  const el = e0 + (Math.asin(Math.max(-1, Math.min(1, to.y))) - e0) * k;
+  return v.set(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+}
 
 let gltf = null;
 // src: bản thử có thân gốc và đồ mặc rời (src/assets/do-mac/, tạo bằng tools/gan_do_mac.py); bỏ trống là bản game đang dùng
@@ -192,11 +216,50 @@ export function makeHero() {
     turn(fist, bend);
     turn(sword, Math.min(angle - bend, SLANT));
   }
+  // Kiếm đang chạm thân thì đẩy mũi ra ngoài, ưu tiên sang bên phải
+  const solids = SOLIDS.map(([a, b, r]) => ({ a: bone(a), b: bone(b), r, p: new THREE.Vector3(), q: new THREE.Vector3() }));
+  const seg = new THREE.Line3();
+  const [g0, g1, c1, c2, push] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
+  const wrist = new THREE.Quaternion();
+  function aimClear(dir) {
+    wrist.copy(fist.quaternion);
+    aimSword(dir);
+    for (const s of solids) {
+      root.worldToLocal(s.a.getWorldPosition(s.p));
+      root.worldToLocal(s.b.getWorldPosition(s.q));
+    }
+    for (let n = 0; n < 8; n++) {
+      root.worldToLocal(sword.localToWorld(g0.set(0, 0, BLADE[0])));
+      root.worldToLocal(sword.localToWorld(g1.set(0, 0, BLADE[1])));
+      seg.set(g0, g1);
+      let deep = 0;
+      let reach = 1;
+      for (const s of solids) {
+        // Dò 9 điểm dọc lưỡi kiếm
+        for (let i = 0; i <= 8; i++) {
+          seg.at(i / 8, c1);
+          const t = clamp01(v1.subVectors(c1, s.p).dot(v2.subVectors(s.q, s.p)) / v2.lengthSq());
+          c2.copy(s.p).addScaledVector(v2, t);
+          const d = s.r - c1.distanceTo(c2);
+          if (d <= deep) continue;
+          deep = d;
+          reach = BLADE[0] + (i / 8) * (BLADE[1] - BLADE[0]);
+          push.subVectors(c1, c2).normalize();
+        }
+      }
+      if (deep < 0.005) return;
+      push.x -= 0.9;
+      push.addScaledVector(dir, -push.dot(dir)).normalize();
+      dir.addScaledVector(push, (deep + 0.01) / Math.max(0.3, reach)).normalize();
+      fist.quaternion.copy(wrist);
+      aimSword(dir);
+    }
+  }
   const point = HOLD_CALM.clone();
   const want = new THREE.Vector3();
   function pointSword(dt, m, w) {
-    want.copy(HOLD_GUARD).lerp(HOLD_CALM, st.calm).lerp(HOLD_RUN, smooth(clamp01(st.run))).normalize();
-    point.lerp(want, 1 - Math.exp(-dt * 14)).normalize();
+    swingTo(swingTo(want.copy(HOLD_GUARD), HOLD_CALM, st.calm), HOLD_RUN, smooth(clamp01(st.run)));
+    swingTo(point, want, 1 - Math.exp(-dt * 14));
     v1.copy(point);
     if (m && w > 0) {
       root.updateMatrixWorld(true);
@@ -205,7 +268,7 @@ export function makeHero() {
       v1.lerp(v2.normalize(), w).normalize();
       if (w > 0.9) point.copy(v1);
     }
-    aimSword(want.copy(v1));
+    aimClear(want.copy(v1));
   }
 
   // Vừa chạy vừa chém: chân giữ nhịp chạy, thân trên chém
@@ -270,7 +333,10 @@ export function makeHero() {
       st.phase += (dt * speed) / RUN_SPEED;
       st.calm += ((calm ? 1 : 0) - st.calm) * (1 - Math.exp(-dt * 5));
       sample('Alert', loop('Alert', st.idle), base);
-      if (st.calm > 0.01) base.mix(sample('Idle', loop('Idle', st.idle), alt), st.calm);
+      if (st.calm > 0.01) {
+        sample('Idle', loop('Idle', CALM.mid + CALM.half * Math.sin((st.idle / CALM.period) * Math.PI * 2)), alt);
+        base.mix(alt, st.calm);
+      }
       base.p.x = hipY.x;
       base.p.z = hipY.z;
       if (st.run > 0.01) {
