@@ -5,6 +5,7 @@ import bossesData from '../data/bosses.json';
 import mainWeapons from '../data/skills/main_weapons.json';
 import elements from '../data/elements.json';
 import playerCfg from '../data/player.json';
+import themes from '../data/themes.json';
 import { generateMaze } from '../map/MazeGen.js';
 import { MapView } from '../map/MapView.js';
 import { Fog } from '../map/Fog.js';
@@ -42,11 +43,12 @@ export class Game {
     this.mapElement = this.mapDef.element;
     this.vfx = new VfxManager(scene, { quality: 'mid' });
 
+    this.theme = themes[this.mapDef.theme];
     const L = this.mapDef.layout;
     this.maze = generateMaze(this.mapDef.seed, L);
     this.rng = this.maze.rng;
-    this.map = new MapView(scene, this.maze, L);
-    this.fog = new Fog(scene, this.map, L);
+    this.map = new MapView(scene, this.maze, L, this.theme);
+    this.fog = new Fog(scene, this.map, L, this.theme.mist);
 
     this.player = new Player(makeHero(), playerCfg);
     this.player.inventory = new Inventory(char, () => {
@@ -303,6 +305,7 @@ export class Game {
     const simDt = this.vfx.consumeHitStop(dt);
     this.vfx.update(dt);
     this.fog.update(dt);
+    this.map.update(dt, this.player.pos);
     if (simDt === 0) return;
     this.time += simDt;
 

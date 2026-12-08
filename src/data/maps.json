@@ -9,6 +9,7 @@
       "region": "khoi_nguyen",
       "realm": "dan_linh",
       "element": "kim",
+      "theme": "phe_tich",
       "seed": 10001,
       "bossEnrage": { "after": 900, "damageMul": 1.3, "defenseMul": 1.3, "moveSpeedMul": 1.3 },
       "layout": {

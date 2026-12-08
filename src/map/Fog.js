@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { look } from '../render/Look.js';
 
 // Mây mù (GDD 2.1): che phần map chưa khám phá. Đi tới đâu tan tới đó.
 // explored[tz*W+tx] = 0..255 (mức đã khám phá của từng ô), dùng chung cho minimap
@@ -37,8 +36,7 @@ const frag = /* glsl */ `
 
   void main() {
     vec2 uv = vWorld.xz / uMapSize;
-    float m = 0.0;
-    if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0) m = texture2D(uMask, uv).r;
+    float m = texture2D(uMask, uv).r; // ngoài mép map lấy theo ô ở mép
     float n = fbm(vWorld.xz * 0.09 + vec2(uTime * 0.03, uTime * 0.017));
     float edge = smoothstep(0.05, 0.95, m + (n - 0.5) * 0.35);
     float a = (1.0 - edge) * (0.9 + 0.1 * n);
@@ -49,7 +47,7 @@ const frag = /* glsl */ `
 `;
 
 export class Fog {
-  constructor(scene, mapView, layout) {
+  constructor(scene, mapView, layout, mist) {
     this.map = mapView;
     this.W = mapView.W;
     this.H = mapView.H;
@@ -71,12 +69,13 @@ export class Fog {
       fragmentShader: frag,
       transparent: true,
       depthWrite: false,
+      depthTest: false, // che cả ngọn cây cao hơn lớp mây
       uniforms: {
         uMask: { value: this.texture },
         uMapSize: { value: new THREE.Vector2(mapView.sizeX, mapView.sizeZ) },
         uTime: { value: 0 },
-        uColorA: { value: new THREE.Color(look.mist[0]) },
-        uColorB: { value: new THREE.Color(look.mist[1]) },
+        uColorA: { value: new THREE.Color(mist[0]) },
+        uColorB: { value: new THREE.Color(mist[1]) },
       },
     });
     this.mesh = new THREE.Mesh(geo, this.material);

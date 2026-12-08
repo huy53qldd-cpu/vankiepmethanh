@@ -73,11 +73,12 @@ export class Player {
     return this.cfg.moveSpeed * (1 + (this.gear?.moveSpeed || 0));
   }
 
-  // Đổi đồ: máu tối đa đổi theo, máu hiện tại không tự hồi
+  // Đổi đồ: máu tối đa đổi theo, máu hiện tại không tự hồi; món có model thì hiện trên người
   applyGear() {
     this.gear = this.inventory.stats(this.element);
     this.maxHp = Math.round(this.cfg.maxHp + this.gear.hp);
     this.hp = Math.min(this.hp, this.maxHp);
+    for (const slot of this.model.slots) this.model.wear(slot, !!this.inventory.equipped[slot]);
   }
 
   // Đang giao tranh: ngắt tự hồi

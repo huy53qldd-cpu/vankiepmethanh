@@ -1,36 +1,21 @@
 {
-  "_note": "Bộ màu toàn game (bản thử 2.5c, chờ HUY chọn). active: bộ đang dùng; xem thử bộ khác bằng ?look=tên trên địa chỉ. maze / lang: đèn và nền của mê cung / làng. rim: đèn viền sau lưng giúp nhân vật tách khỏi nền.",
+  "_note": "Bộ màu của làng (bản thử 2.5c); mê cung nay dùng themes.json. active: bộ đang dùng; xem thử bộ khác bằng ?look=tên trên địa chỉ. lang: đèn và nền của làng; maze: đèn và nền trang thử VFX. rim: đèn viền sau lưng giúp nhân vật tách khỏi nền.",
   "active": "tien_canh",
   "looks": {
     "tien_canh": {
       "name": "Tiên cảnh huyền ảo",
       "maze": { "sky": "#8fc4ff", "earth": "#1d2a52", "ambient": 1.5, "sun": 2.0, "sunColor": "#cfe4ff", "rim": 2.6, "rimColor": "#38f0d0", "background": "#0b1230" },
-      "lang": { "sky": "#b4c6ff", "earth": "#3a3f80", "ambient": 1.6, "sun": 2.3, "sunColor": "#ffd2a6", "rim": 0.9, "rimColor": "#5fd8ff", "background": "#4a63a8" },
-      "mist": ["#0a0f2a", "#22336e"],
-      "floor": ["#4c5872", "#414c66", "#5a667e", "#4a5f74"], "joint": "#141b33", "moss": "#2f9c8c",
-      "wall": ["#4a5f88", "#3d5079", "#5b7299"], "top": "#1f7f78",
-      "leaf": "#4fd6b8", "grass": ["#12615f", "#6ff0cc"],
-      "glow": ["#3df5d0", "#ffb545"]
+      "lang": { "sky": "#b4c6ff", "earth": "#3a3f80", "ambient": 1.6, "sun": 2.3, "sunColor": "#ffd2a6", "rim": 0.9, "rimColor": "#5fd8ff", "background": "#4a63a8" }
     },
     "ruc_ro": {
       "name": "Rực rỡ ban ngày",
       "maze": { "sky": "#e4f4ff", "earth": "#7a9a6a", "ambient": 1.15, "sun": 1.9, "sunColor": "#ffe6b8", "rim": 0.4, "rimColor": "#ffd9a0", "background": "#7cc8d8" },
-      "lang": { "sky": "#e4f4ff", "earth": "#7a9a6a", "ambient": 1.3, "sun": 2.5, "sunColor": "#ffe9c4", "rim": 0.4, "rimColor": "#ffd9a0", "background": "#9edcea" },
-      "mist": ["#5fb4c8", "#d4f2f0"],
-      "floor": ["#b8ab88", "#a89c7c", "#c8bc9a"], "joint": "#7fa05a", "moss": "#7cc452",
-      "wall": ["#9fb0b4", "#8c9ea6", "#b4c2c2"], "top": "#5fb548",
-      "leaf": "#b4f07a", "grass": ["#3f9a3c", "#c4f06a"],
-      "glow": ["#b0405c", "#b08a30"]
+      "lang": { "sky": "#e4f4ff", "earth": "#7a9a6a", "ambient": 1.3, "sun": 2.5, "sunColor": "#ffe9c4", "rim": 0.4, "rimColor": "#ffd9a0", "background": "#9edcea" }
     },
     "ma_vuc": {
       "name": "Ma vực hắc ám",
       "maze": { "sky": "#8f9ab8", "earth": "#2a1018", "ambient": 0.95, "sun": 1.9, "sunColor": "#c8d0e6", "rim": 3.2, "rimColor": "#ff4a22", "background": "#07070c" },
-      "lang": { "sky": "#a8a4c0", "earth": "#4a2a2e", "ambient": 1.1, "sun": 2.3, "sunColor": "#ff9a66", "rim": 0.6, "rimColor": "#ff5a2a", "background": "#5a3f4c" },
-      "mist": ["#050509", "#2a141c"],
-      "floor": ["#4a4c58", "#3c3e4a", "#585a66"], "joint": "#0c0c12", "moss": "#5a1c1c",
-      "wall": ["#3e404c", "#32343f", "#4c4e5a"], "top": "#23242c",
-      "leaf": "#8a3030", "grass": ["#241418", "#8a2c24"],
-      "glow": ["#ff4a1a", "#ff8a2a"]
+      "lang": { "sky": "#a8a4c0", "earth": "#4a2a2e", "ambient": 1.1, "sun": 2.3, "sunColor": "#ff9a66", "rim": 0.6, "rimColor": "#ff5a2a", "background": "#5a3f4c" }
     }
   }
 }

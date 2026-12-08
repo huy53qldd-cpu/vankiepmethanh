@@ -1,9 +1,11 @@
+import * as THREE from 'three';
 import renderCfg from './data/render.json';
 import inputCfg from './data/input.json';
 import { createRenderer } from './render/Renderer.js';
 import { applyLights, look } from './render/Look.js';
 import { loadModels } from './render/assets.js';
 import { loadHero } from './render/hero.js';
+import { loadBricks } from './map/FireDecor.js';
 import { CameraRig } from './render/CameraRig.js';
 import { setupOrientationGuard } from './ui/OrientationGuard.js';
 import { FpsCounter } from './ui/FpsCounter.js';
@@ -25,12 +27,15 @@ import { Save } from './save/Save.js';
 import qualityCfg from './data/quality.json';
 import elements from './data/elements.json';
 import eco from './data/economy.json';
+import maps from './data/maps.json';
+import themes from './data/themes.json';
 import './ui/uiImages.js';
 
+const MAP_ID = 'map_01'; // bản thử chỉ có 1 map
 blockBrowserZoom();
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadHero()]);
+  await Promise.all([loadModels(), loadHero(), loadBricks(themes[maps.data.find((m) => m.id === MAP_ID).theme])]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());
@@ -53,7 +58,6 @@ const save = new Save();
 const settings = { music: true, sfx: true, fps: true, quality: 'auto', ...save.data.settings };
 const keep = (s) => save.setSettings(Object.assign(settings, s));
 
-const MAP_ID = 'map_01'; // bản thử chỉ có 1 map
 const game = new Game({
   scene,
   ui: hud,
@@ -80,6 +84,8 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => game.save());
 rig.follow(game.player.obj);
+scene.background = new THREE.Color(game.theme.background);
+scene.fog = new THREE.Fog(game.theme.background, ...game.theme.fog);
 
 const joystick = new Joystick(document.getElementById('controls'), inputCfg.joystick);
 const keyboard = new Keyboard();
@@ -137,7 +143,7 @@ const movable = [game.player.obj, sun.target, ...Object.values(lights)];
 function moveTo(home) {
   village.active = home;
   (home ? village.scene : scene).add(...movable);
-  applyLights(lights, home ? look.lang : look.maze);
+  applyLights(lights, home ? look.lang : game.theme.colors);
   document.body.classList.toggle('lang', home);
   save.setPlace(home ? 'lang' : 'map');
   quality.restartMeasure();
@@ -334,6 +340,7 @@ resize();
 rig.snap();
 // Đang dở mê cung thì vào lại mê cung, còn lại bắt đầu ở làng
 if (save.data.place !== 'map') goHome();
+else applyLights(lights, game.theme.colors);
 if (!save.data.char?.element) picker.open();
 loading.remove();
 

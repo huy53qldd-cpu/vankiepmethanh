@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { WALL } from './MazeGen.js';
-import { decorate, floorTexture, topTexture, wallTexture } from './MazeDecor.js';
+import { FireDecor, placeFire } from './FireDecor.js';
 
-// Dựng hình 3D cho map (sàn + tường khối module, GDD 11.3) và cung cấp:
+// Dựng hình 3D cho map theo phong cách của map (themes.json) và cung cấp:
 // va chạm hình tròn với tường, kiểm tra tầm nhìn (tường chắn), đổi tọa độ.
 
 export class MapView {
-  constructor(scene, maze, layout) {
+  constructor(scene, maze, layout, theme) {
     this.maze = maze;
     this.W = maze.W;
     this.H = maze.H;
@@ -21,49 +21,18 @@ export class MapView {
     this.sizeX = sizeX;
     this.sizeZ = sizeZ;
 
-    // Sàn đá
-    const floorTex = floorTexture();
-    floorTex.repeat.set(this.W / 4, this.H / 4);
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(sizeX, sizeZ),
-      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.95 }),
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(sizeX / 2, 0, sizeZ / 2);
-    floor.receiveShadow = true;
-    this.group.add(floor);
-
-    // Tường: 1 InstancedMesh cho toàn bộ ô tường (1 lần vẽ)
-    let count = 0;
-    for (let i = 0; i < maze.tiles.length; i++) if (maze.tiles[i] === WALL) count++;
-    const geo = new THREE.BoxGeometry(this.ts, this.wallHeight, this.ts);
-    const side = new THREE.MeshStandardMaterial({ map: wallTexture(), roughness: 0.9 });
-    const top = new THREE.MeshStandardMaterial({ map: topTexture(), roughness: 1 });
-    const mat = [side, side, top, top, side, side];
-    const walls = new THREE.InstancedMesh(geo, mat, count);
-    walls.castShadow = true;
-    walls.receiveShadow = true;
-    const m = new THREE.Matrix4();
-    const col = new THREE.Color();
-    let k = 0;
-    const rnd = maze.rng;
-    for (let tz = 0; tz < this.H; tz++)
-      for (let tx = 0; tx < this.W; tx++) {
-        if (maze.tiles[tz * this.W + tx] !== WALL) continue;
-        m.makeTranslation((tx + 0.5) * this.ts, this.wallHeight / 2, (tz + 0.5) * this.ts);
-        walls.setMatrixAt(k, m);
-        const v = 0.85 + rnd.next() * 0.25;
-        walls.setColorAt(k, col.setRGB(v, v, v));
-        k++;
-      }
-    walls.instanceMatrix.needsUpdate = true;
-    if (walls.instanceColor) walls.instanceColor.needsUpdate = true;
-    this.group.add(walls);
-    this.walls = walls;
-    decorate(this.group, maze, this.wallHeight);
+    // Bản cũ lấy một số ngẫu nhiên cho mỗi ô tường; giữ nguyên để chỗ đứng của quái không đổi
+    for (const t of maze.tiles) if (t === WALL) maze.rng.next();
+    this.decor = new FireDecor({ map: this, height: this.wallHeight, theme, ...placeFire(this, theme) });
+    this.group.add(this.decor.group);
 
     // Mặt trống đồng ở phòng xuất phát làm mốc
     this.addDrumMark(maze.startRoom.center, 3.2, '#d9a441');
+  }
+
+  // p: chỗ nhân vật đứng
+  update(dt, p) {
+    this.decor.update(dt, p);
   }
 
   addDrumMark([x, z], radius, color) {
@@ -215,7 +184,6 @@ export class MapView {
       if (o.geometry) o.geometry.dispose();
       if (o.material) {
         for (const mt of [o.material].flat()) {
-          mt.map?.dispose();
           mt.dispose();
         }
       }

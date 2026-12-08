@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import url from '../assets/nhan_vat.glb?url';
+import url from '../assets/do-mac/nhan_vat_do_mac.glb?url';
 
-// Nhân vật chính: Tiểu tướng Đại Việt, model và động tác quay người thật từ Meshy (public/assets/CREDITS.md).
-// Nén bằng tools/nen_nhan_vat.mjs.
+// Nhân vật chính: thân áo nâu và đồ mặc rời từ Tencent HY 3D, xương và động tác từ Meshy (public/assets/CREDITS.md).
+// Ghép bằng tools/gan_do_mac.py.
 
 // Mỗi nhịp chém là một khúc động tác. ready: giây đầu khúc lấy đà; from → to: khúc lưỡi kiếm quét; end: thu thế.
 // strike: giây thật của khúc quét; pin: giây mà hông ở đúng chỗ đứng; step: giữ bao nhiêu phần bước chân gốc.
@@ -58,7 +58,7 @@ function swingTo(v, to, k) {
 }
 
 let gltf = null;
-// src: bản thử có thân gốc và đồ mặc rời (src/assets/do-mac/, tạo bằng tools/gan_do_mac.py); bỏ trống là bản game đang dùng
+// src: để trang duyệt xem model khác; bỏ trống là bản game đang dùng
 export async function loadHero(src = url) {
   gltf ||= await new GLTFLoader().loadAsync(src);
 }
@@ -120,11 +120,11 @@ export function makeHero() {
   });
   skin.frustumCulled = false;
   const mats = [...new Set([skin, ...pieces].map((o) => o.material))];
-  // Tự sáng nhẹ theo ảnh da, để nổi trên nền đá xanh tối của mê cung
+  // Tự sáng nhẹ theo ảnh da, để nổi trên nền gạch nâu của mê cung
   for (const m of mats) {
-    m.color.setRGB(1.7, 1.45, 1.3);
+    m.color.setRGB(1.7, 1.55, 1.45);
     m.emissiveMap = m.map;
-    m.emissive.setRGB(0.42, 0.36, 0.32);
+    m.emissive.setRGB(0.55, 0.5, 0.46);
   }
   // Mặc món nào hiện món đó. slot: đầu tên khối trong file model (mu, giap_tay)
   function wear(slot, on) {
@@ -132,6 +132,8 @@ export function makeHero() {
     // Đội mũ thì không vẽ búi tóc (nằm cuối danh sách mặt)
     if (slot === 'mu') skin.geometry.setDrawRange(0, on ? skin.userData.khongBuiToc : Infinity);
   }
+  const slots = ['mu', 'giap_tay'].filter((s) => pieces.some((o) => o.name.startsWith(s)));
+  for (const s of slots) wear(s, false);
   const bone = (n) => bones.find((b) => b.name === `mixamorig${n}`);
   const hips = bone('Hips');
   const hipY = hips.position.clone();
@@ -318,6 +320,7 @@ export function makeHero() {
     st,
     flashMats: mats,
     wear,
+    slots, // các ô trang bị đã có model
     // windup: giây vận sức; until: giây hết nhịp; next: nhịp sau, để thu kiếm thẳng vào thế lấy đà
     play(name, windup, until, next) {
       Object.assign(st, { move: MOVES[name], next: MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });

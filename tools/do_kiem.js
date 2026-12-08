@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 // Đếm khung hình lưỡi kiếm cắt qua thân khi đứng, đi, chạy, chém (tính trên lưới thật, trừ bàn tay và cẳng tay phải).
-// Cách chạy: mở xem-nhan-vat.html?do-mac trên máy, trong console: __nv.stop(); (await import('/tools/do_kiem.js')).measure(__nv.hero)
+// Cách chạy: mở xem-nhan-vat.html trên máy, trong console: __nv.stop(); (await import('/tools/do_kiem.js')).measure(__nv.hero)
 export function measure(hero, log = false, FPS = 60) {
   const { skin, sword, bones } = hero;
   const g = skin.geometry;
