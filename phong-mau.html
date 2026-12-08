@@ -10,6 +10,7 @@
       #thu-do { position: fixed; z-index: 20; top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 14px); display: flex; gap: 10px; }
       #thu-do button { position: relative; width: 58px; height: 58px; padding: 0; border: 2px solid #6b5730; border-radius: 10px; background: #160d09; opacity: 0.6; touch-action: none; }
       #thu-do button.on { border-color: #e8b64c; opacity: 1; }
+      #thu-do #do-hoa { width: 104px; opacity: 1; color: #f0d9a0; font: 600 14px sans-serif; }
       #thu-do .do { position: absolute; inset: 4px; width: auto; height: auto; margin: 0; }
     </style>
   </head>
@@ -18,9 +19,10 @@
     <div id="loading">Đang tải…</div>
     <div id="hud">
       <div id="top-left"><div id="fps" data-ui>-- FPS</div></div>
-      <div id="build-tag">phòng mẫu 2.5e</div>
+      <div id="build-tag">phòng mẫu 2.5e lần 2</div>
     </div>
     <div id="thu-do">
+      <button data-ui id="do-hoa" title="Đổi mức đồ họa"></button>
       <button data-ui data-do="mu" title="Đội hoặc bỏ mũ"><i class="do mu"></i></button>
       <button data-ui data-do="giap_tay" title="Đeo hoặc tháo giáp tay"><i class="do giap_tay"></i></button>
     </div>

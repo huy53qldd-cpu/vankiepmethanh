@@ -39,7 +39,7 @@ const texture = async (url, repeat) => {
 };
 const [floorMap, wallMap, drumMap] = await Promise.all([texture(floorUrl, true), texture(wallUrl, true), texture(drumUrl), loadHero(heroUrl)]);
 
-const { renderer, scene, sun, lights, onResize, resize } = createRenderer(document.getElementById('game'), renderCfg);
+const { renderer, scene, sun, lights, onResize, resize } = createRenderer(document.getElementById('game'), renderCfg, false);
 scene.background = new THREE.Color(cfg.background);
 scene.fog = new THREE.Fog(cfg.background, ...cfg.fog);
 applyLights(lights, cfg.colors);
@@ -101,7 +101,7 @@ for (const m of hero.flashMats) {
   m.emissive.setRGB(...cfg.hero.emissive);
 }
 // Thử mặc, tháo từng món (kiểu MU): mặc món nào hiện món đó
-for (const b of document.querySelectorAll('#thu-do button')) {
+for (const b of document.querySelectorAll('#thu-do [data-do]')) {
   hero.wear(b.dataset.do, false);
   b.addEventListener('pointerdown', () => hero.wear(b.dataset.do, b.classList.toggle('on')));
 }
@@ -131,6 +131,8 @@ for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener
 
 const quality = new Quality({ renderer, sun, resize, vfx });
 quality.set('auto');
+const qBtn = document.getElementById('do-hoa');
+qBtn.addEventListener('click', () => quality.next());
 const fps = new FpsCounter(document.getElementById('fps'));
 const sunOffset = sun.position.clone();
 resize();
@@ -162,10 +164,10 @@ function frame(now) {
   rig.update(dt);
   sun.position.copy(player.pos).add(sunOffset);
   sun.target.position.copy(player.pos);
-  renderer.render(scene, rig.camera);
-  quality.bloom.render();
+  quality.bloom.render(scene, rig.camera);
   fps.update(real);
   quality.measure(real);
+  if (qBtn.textContent !== quality.label) qBtn.textContent = quality.label;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

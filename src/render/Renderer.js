@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { applyLights, look } from './Look.js';
 
 // Tạo WebGLRenderer, scene, ánh sáng nền và tự co giãn theo màn hình.
-export function createRenderer(container, cfg) {
+// antialias: tắt khi cảnh vẽ qua Bloom.js (ở đó đã khử răng cưa)
+export function createRenderer(container, cfg, antialias = cfg.renderer.antialias) {
   const renderer = new THREE.WebGLRenderer({
-    antialias: cfg.renderer.antialias,
+    antialias,
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.renderer.maxPixelRatio));

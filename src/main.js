@@ -37,7 +37,7 @@ try {
   throw e;
 }
 const container = document.getElementById('game');
-const { renderer, scene, sun, lights, onResize, resize } = createRenderer(container, renderCfg);
+const { renderer, scene, sun, lights, onResize, resize } = createRenderer(container, renderCfg, false);
 
 const rig = new CameraRig(renderCfg.camera, renderCfg.feel.shakeMaxOffset);
 let viewW = window.innerWidth;
@@ -395,8 +395,7 @@ function frame(now) {
     hud.update(dt, rig.camera, viewW, viewH, home ? [] : game.monsters, game.fog);
     if (!home) drawMaps(p, now);
 
-    renderer.render(home ? village.scene : scene, rig.camera);
-    quality.bloom.render();
+    quality.bloom.render(home ? village.scene : scene, rig.camera);
     fps.update(realDt);
     if (bench && !paused) updateBench(realDt);
     else if (!paused) quality.measure(realDt);
