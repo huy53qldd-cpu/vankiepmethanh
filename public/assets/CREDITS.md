@@ -10,6 +10,11 @@
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_DoMac3D.md`). Xương và động tác vẫn của **Meshy**, CC BY 4.0, như mục Nhân vật chính.
 Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_do_mac.py`).
 
+## Hổ xám, Hổ thành tinh, Tinh linh cây
+
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_PhongMau.md`). Hổ: xương và động tác đứng, đi, chạy, vồ của **Quaternius**, CC0, như mục Các model khác; động tác cào làm thêm. Tinh linh cây: xương và động tác tự làm.
+Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_xuong_ho.py`, `tools/gan_xuong_cay.py`).
+
 ## Sàn, tường, bụi rậm, lá và cây đa của map 1
 
 Hình do **Google Gemini** vẽ ngày 2026-12-08 (`docs/hinh-dich/DonHang_PheTich.md`), ghép bằng `tools/van_phe_tich.py`. File ở `src/assets/phe-tich/`.
@@ -31,7 +36,7 @@ Tải ngày 2026-12-07 từ bản lưu https://github.com/trebeljahr/quaternius-
 |---|---|---|---|
 | Ultimate Modular Men | Beach, Casual, Suit, King, Worker | Thợ rèn, ông thủ từ, Đồng Nhân (Casual tải về nhưng chưa dùng) | https://quaternius.com/packs/ultimatemodularcharacters.html |
 | Ultimate Modular Women | Suit | Bà hàng | https://quaternius.com/packs/ultimatemodularwomen.html |
-| Ultimate Animated Animals | Wolf, Bull | Hổ xám, Hổ thành tinh, trâu | https://quaternius.com/packs/ultimateanimatedanimals.html |
+| Ultimate Animated Animals | Wolf, Bull | Xương và động tác hổ, hổ cũ ở trang thử VFX, trâu | https://quaternius.com/packs/ultimateanimatedanimals.html |
 | Ultimate Crops | Bamboo_1–4, Rice_2–3, PalmTree_4 | Lũy tre, cây dừa (mới dùng Bamboo_4, PalmTree_4) | https://quaternius.com/packs/ultimatecrops.html |
 | Ultimate Nature | CommonTree_1, 3, 5; CommonTree_Dead_1, 3; Bush_1–2; Grass; Flowers; Lilypad; Rock_1–3 | Cây, hoa, sen, đá, tinh linh cây | https://quaternius.com/packs/ultimatenature.html |
 | Medieval Village | Hay, Cart, Crate, Bag, Bench_1, Cauldron | Đồ đạc trong làng | https://quaternius.com/packs/medievalvillage.html |

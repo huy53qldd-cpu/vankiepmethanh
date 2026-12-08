@@ -5,6 +5,7 @@ import { Status } from '../combat/Status.js';
 
 // Quái thường (GDD 2.2, 2.5). Hành vi theo trường "ai" trong monsters.json:
 // - melee_charger (Hổ xám): đuổi theo, tới gần thì dừng, hiện vòng cảnh báo đường thẳng, rồi vồ theo đường đó.
+//   Vồ trúng thì khựng lại trước mặt người chơi, có followUp thì đánh tiếp đòn đó (cào).
 // - ranged_caster (Tinh linh cây): giữ khoảng cách, đặt vòng cảnh báo tròn dưới chân người chơi, rễ trồi lên.
 // Tinh anh (rank "elite"): nhiều đòn, thêm 1 thuộc tính trong elite_affixes.json (opts.affix).
 // Đòn chỉ trúng nếu người chơi còn đứng trong vùng cảnh báo lúc đòn đánh xuống → né bằng cách chạy ra.
@@ -309,6 +310,10 @@ export class Monster {
         if (t >= 1) {
           this.state = 'recover';
           this.stateT = 0;
+          if (s.hit && atk.followUp && playerAlive && !this.status.rooted) {
+            this.attack = atk.followUp;
+            this.startAttack(p);
+          }
         }
         break;
       }
@@ -327,6 +332,7 @@ export class Monster {
         speed: this.velocity.length(),
         windup: this.state === 'windup' ? Math.max(0.01, Math.min(1, this.stateT / atk.warningTime)) : 0,
         strike: this.state === 'lunge' || this.state === 'recover',
+        move: this.attack.anim,
       });
     }
     return true;
@@ -355,7 +361,8 @@ export class Monster {
     const g = this.game;
     this.state = 'windup';
     this.stateT = 0;
-    this.cooldowns[this.def.attacks.indexOf(atk)] = atk.cooldown;
+    const slot = this.def.attacks.indexOf(atk);
+    if (slot >= 0) this.cooldowns[slot] = atk.cooldown; // đòn nối tiếp không có hồi chiêu riêng
     this.gapT = atk.warningTime + (this.def.attackGap || 0);
     this.velocity.set(0, 0, 0);
     const timing = { charge: atk.warningTime * 1000, burst: 100, fade: 150 };
@@ -423,7 +430,11 @@ export class Monster {
       const along = rx * s.dir.x + rz * s.dir.z;
       const side = Math.abs(rx * s.dir.z - rz * s.dir.x);
       hit = along >= -pr && along <= s.len + this.radius + pr && side <= s.width / 2 + pr;
-      const stop = Math.max(0, s.len - this.radius * 0.5);
+      let stop = s.len - this.radius * 0.5;
+      // Trúng người thì mũi dừng ngay trước người, không lao xuyên qua
+      if (hit) stop = Math.min(stop, along - pr - (this.def.front || this.radius));
+      stop = Math.max(0, stop);
+      s.hit = hit;
       this.strike.from = this.pos.clone();
       this.strike.to = s.origin.clone().addScaledVector(s.dir, stop);
       this.state = 'lunge';
@@ -448,7 +459,7 @@ export class Monster {
         g.map.hasLineOfSight(s.origin.x, s.origin.z, p.x, p.z);
       this.state = 'recover';
       this.stateT = 0;
-      g.vfx.play(atk.vfxId, { element: this.element, origin: s.origin, direction: s.dir, angle: s.angle, range: s.range, radius: s.range, ...this.strikeVfxOpts() });
+      g.vfx.play(atk.vfxId, { element: this.element, origin: s.origin, direction: s.dir, angle: s.angle, range: s.range, radius: s.range, ...atk.vfxOpts, ...this.strikeVfxOpts() });
     } else {
       hit = Math.hypot(p.x - s.center.x, p.z - s.center.z) <= s.radius + pr * 0.5;
       this.state = 'recover';

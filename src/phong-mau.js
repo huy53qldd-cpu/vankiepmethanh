@@ -59,6 +59,7 @@ for (const b of document.querySelectorAll('#thu-do [data-do]')) {
 const player = new Player(hero, playerCfg);
 scene.add(player.obj);
 const vfx = new VfxManager(scene, { quality: 'mid' });
+const room = { player, vfx, fog: { isExploredAt: () => true } };
 const skills = mainWeapons.data || mainWeapons;
 const attack = new BasicAttack(skills.find((s) => s.id === playerCfg.weapon), { player, map, vfx, monsters: [], feel: renderCfg.feel });
 const sz = cfg.map.findIndex((r) => r.includes('S'));
@@ -99,7 +100,7 @@ function frame(now) {
   attack.update(dt, held || keyboard.has('Space', 'KeyJ'));
   vfx.consumeHitStop(dt);
   vfx.update(dt);
-  decor.update(dt, player.pos);
+  decor.update(dt, room);
   rig.shake = vfx.shakeAmount;
   rig.update(dt);
   sun.position.copy(player.pos).add(sunOffset);

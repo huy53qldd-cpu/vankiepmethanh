@@ -8,7 +8,7 @@ Bạn là chuyên gia VFX real-time cho Three.js, chuyên hiệu ứng game trê
 
 Dự án: game nhập vai web 3D tiên hiệp Việt. Three.js 0.187, Vite, JavaScript ES modules. Chơi trên điện thoại màn hình ngang (chuẩn iPhone 13 Pro Max, Safari).
 Camera hướng CỐ ĐỊNH: nằm phía +X +Z (yaw 45 độ), nhìn xuống 55 độ, cách nhân vật 11,5 m, fov 40, chỉ trượt theo nhân vật. Trụ ở gần mép trên màn hình được nhìn thoải hơn (khoảng 35–45 độ), ở mép dưới thì dốc hơn.
-Nền: phòng gạch nung, đá ong tối, không khí ấm. Game ĐÃ CÓ bloom (ngưỡng sáng 0,8): nhiều lớp additive chồng nhau cháy thành mảng trắng bệt ngay.
+Nền: có hai kiểu cảnh, phòng gạch nung tối ấm, và thành gạch cổ ngoài trời trong rừng đêm (ánh trăng xanh lạnh, lửa đèn là điểm ấm nổi bật). Lửa phải đẹp trên cả hai. Game ĐÃ CÓ bloom (ngưỡng sáng 0,8): nhiều lớp additive chồng nhau cháy thành mảng trắng bệt ngay.
 
 ## QUY TẮC ĐỊNH DẠNG CODE (bắt buộc, sai là không dùng được)
 - KHÔNG dùng dấu backtick (dấu huyền đơn) ở bất cứ đâu trong code, kể cả comment. Không dùng template literal.
@@ -20,7 +20,7 @@ Nền: phòng gạch nung, đá ong tối, không khí ấm. Game ĐÃ CÓ bloom
 2. src/vfx/effects/lua_den.js: hiệu ứng
 
 ### Bối cảnh
-Trụ biểu kiểu Bắc Bộ bằng gạch và vữa cũ, trên đỉnh có lồng đèn vuông bằng đá, 4 mặt đều có ô cửa trống (các mặt quay về +X, -X, +Z, -Z), trên là mái nhỏ chìa ra. Lửa cháy bên trong lồng đèn. Trong phòng có 5 trụ, cả 5 ngọn có thể cùng hiện.
+Trụ biểu kiểu Bắc Bộ bằng gạch và vữa cũ, trên đỉnh có lồng đèn vuông bằng đá, 4 mặt đều có ô cửa trống (các mặt quay về +X, -X, +Z, -Z), trên là mái nhỏ chìa ra. Lửa cháy bên trong lồng đèn. Phòng mẫu có 5 trụ, ngoài map có thể 8 ngọn cùng hiện trên màn hình.
 - ctx.origin = TÂM ĐÁY ô đèn (cao khoảng 1,9 m). ctx.radius = nửa bề rộng ô đèn (0,18 m). ctx.range = chiều cao ô đèn (0,36 m). Mọi kích thước tính theo radius và range, vì model trụ thật có thể to nhỏ khác.
 - Element luôn là 'hoa'.
 
@@ -35,7 +35,7 @@ Mái chìa ra khoảng 0,13 m quanh ô đèn. Camera nhìn từ trên xuống n�
 - Dáng giọt nước nhọn đầu, mép rách thành 2–3 lưỡi nhỏ, uốn và tách liên tục nhờ noise trôi lên. Cháy êm, hơi phập phồng, không nhấp nháy gắt.
 - Thỉnh thoảng có vài tàn lửa nhỏ bay lên rồi tắt.
 - Ngọn lửa trên màn hình chỉ cao khoảng 30–50 điểm ảnh: hình khối phải to, rõ, ít chi tiết vụn.
-- 5 ngọn phải lệch nhịp nhau (hạt giống lấy từ vị trí origin, không dùng chung một nhịp).
+- Các ngọn phải lệch nhịp nhau (hạt giống lấy từ vị trí origin, không dùng chung một nhịp).
 
 ### Nhịp
 - Timing 400 / 1000 / 600 ms. charge: lửa bén lên từ nhỏ tới đủ cỡ. burst: cháy liên tục KHÔNG giới hạn thời gian (vài chục phút), không giật ở mốc 1000 ms; thời gian đưa vào shader phải cuộn lại một cách liền mạch hoặc giữ đủ độ chính xác trên điện thoại. fade: lửa thấp dần, co về đáy rồi tắt, tàn lửa tắt theo; KHÔNG mờ đều cả mảng.

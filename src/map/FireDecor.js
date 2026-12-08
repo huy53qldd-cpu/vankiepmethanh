@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeRng } from '../core/rng.js';
+import { NearVfx } from '../vfx/NearVfx.js';
 import { buildBricks } from './BrickWalls.js';
 import { buildJungle } from './Jungle.js';
 import { glowPools } from './MazeDecor.js';
 
 // Phong cách gạch và ánh lửa (themes.json): gạch, trụ đèn, phù điêu trống đồng, đèn theo nhân vật.
-// Dùng chung cho mê cung và phòng mẫu. Trụ đèn và ngọn lửa đang là HÀNG TẠM, chờ model trụ biểu và lửa do Gemini làm.
+// Dùng chung cho mê cung và phòng mẫu. Ngọn lửa là hiệu ứng lua_den của Gemini. Trụ đèn đang là HÀNG TẠM, chờ model trụ biểu.
 
 const files = import.meta.glob(['../assets/phong-mau/*.jpg', '../assets/phe-tich/*'], { query: '?url', import: 'default', eager: true });
 let tex = null;
@@ -26,6 +28,9 @@ export async function loadBricks(theme) {
 }
 
 const LAMP_Y = 2.1;
+// Ô đèn: y là đáy, radius là nửa bề rộng, range là chiều cao. Đổi trụ thật thì sửa ở đây
+const BOX = { y: 1.9, radius: 0.18, range: 0.36 };
+const FLAME_RANGE = [16, 18]; // chỉ đốt ngọn gần nhân vật (m), xa hơn là ngoài màn hình
 const near = (list, x, z, d) => list.some((o) => Math.hypot(o.x - x, o.z - z) < d);
 
 // Chọn chỗ đặt trụ đèn và phù điêu cho cả mê cung, cố định theo seed.
@@ -88,14 +93,16 @@ export class FireDecor {
     const face = new THREE.MeshLambertMaterial({ map: tex.drum, color: theme.drums.color, emissive: '#e09a40', emissiveMap: tex.drum, emissiveIntensity: theme.drums.glow });
     this.group.add(instances(new THREE.CylinderGeometry(0.85, 0.9, 0.16, 32).rotateY(Math.PI / 2).rotateX(Math.PI / 2), [bronze, face, bronze], drums, height * 0.57));
 
-    // Trụ đèn tạm: thân gạch, ô đèn phát sáng
+    // Trụ đèn tạm: thân gạch, ô đèn trống có 4 cột góc, mái
     const brick = new THREE.MeshLambertMaterial({ map: tex.wall, color: '#d8ccc0', emissive: '#8a5a38', emissiveMap: tex.wall });
-    const glow = new THREE.MeshBasicMaterial({ color: '#ffb048' });
-    for (const [w, h, y, mat] of [[0.7, 0.3, 0.15, brick], [0.46, 1.6, 1.1, brick], [0.36, 0.36, 2.08, glow], [0.62, 0.14, 2.33, brick]]) {
-      const m = instances(new THREE.BoxGeometry(w, h, w), mat, posts, y);
-      m.castShadow = mat === brick;
-      this.group.add(m);
-    }
+    const box = (w, h, y, x = 0, z = 0) => new THREE.BoxGeometry(w, h, w).translate(x, y, z);
+    const c = BOX.radius - 0.03;
+    const corners = [[c, c], [c, -c], [-c, c], [-c, -c]].map(([x, z]) => box(0.06, BOX.range, BOX.y + BOX.range / 2, x, z));
+    const post = instances(mergeGeometries([box(0.7, 0.3, 0.15), box(0.46, 1.6, 1.1), box(0.62, 0.14, 2.33), ...corners]), brick, posts);
+    post.castShadow = true;
+    this.group.add(post);
+    this.posts = posts;
+    this.flames = null;
     // Một đèn thật duy nhất: đi theo nhân vật, ngả về phía ngọn lửa gần nhất, cho người và quái ăn ánh lửa
     this.near = new THREE.PointLight(L.heroColor || L.color, 0, 9, 1.4);
     this.pools = glowPools(this.lamps.map((l) => [l.x, l.z, 4.5, L.pool]));
@@ -104,7 +111,10 @@ export class FireDecor {
     this.time = 0;
   }
 
-  update(dt, p) {
+  // game: cần player, vfx, fog
+  update(dt, game) {
+    const p = game.player.pos;
+    this.burn(game);
     const L = this.light;
     this.time += dt;
     const flick = 1 + L.flicker * (Math.sin(this.time * 9) * 0.6 + Math.sin(this.time * 23) * 0.4);
@@ -121,5 +131,13 @@ export class FireDecor {
     else this.near.position.lerp(this.want, 1 - Math.exp(-dt * 6));
     this.near.intensity = L.hero * flick;
     this.pools.material.opacity = flick * 0.85;
+  }
+
+  burn(game) {
+    this.flames ||= this.posts.map(({ x, z }) => new NearVfx(game, 'lua_den', { element: 'hoa', origin: new THREE.Vector3(x, BOX.y, z), radius: BOX.radius, range: BOX.range }, FLAME_RANGE));
+    // Đổi mức đồ họa thì đốt lại cho đúng số lớp
+    const same = this.quality === game.vfx.quality;
+    this.quality = game.vfx.quality;
+    for (const f of this.flames) f.update(same);
   }
 }

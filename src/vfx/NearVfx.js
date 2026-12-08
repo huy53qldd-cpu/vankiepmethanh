@@ -1,11 +1,11 @@
 // Hiệu ứng DUY TRÌ chỉ chạy khi nhân vật ở gần và chỗ đó đã khám phá (đỡ tốn hạt, không lộ qua mây mù).
 // Gọi update(on) mỗi khung; ra xa thì tắt ngay, lại gần thì tự bật lại.
 
-const SHOW = 20;
-const HIDE = 24;
+const RANGE = [20, 24]; // [gần hơn thì bật, xa hơn thì tắt] (m)
 
 export class NearVfx {
-  constructor(game, vfxId, opts) {
+  constructor(game, vfxId, opts, range = RANGE) {
+    this.range = range;
     this.game = game;
     this.vfxId = vfxId;
     this.opts = opts;
@@ -22,11 +22,11 @@ export class NearVfx {
     const o = opts.origin;
     const d = Math.hypot(o.x - g.player.pos.x, o.z - g.player.pos.z);
     if (this.alive) {
-      if (!on || d > HIDE) this.stop();
+      if (!on || d > this.range[1]) this.stop();
       return;
     }
     this.handle = null;
-    if (!on || d > SHOW || !g.fog.isExploredAt(o.x, o.z)) return;
+    if (!on || d > this.range[0] || !g.fog.isExploredAt(o.x, o.z)) return;
     this.handle = g.vfx.play(this.vfxId, opts);
     if (this.handle) this.starts++;
   }

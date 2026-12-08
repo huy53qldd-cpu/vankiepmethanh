@@ -1,0 +1,21 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Thử đánh quái</title>
+<!-- Trang thử trên máy, không vào bản build: game thật, luôn có 3 con hổ xám quanh nhân vật (?cay: 3 tinh linh cây). Quái ở đây không rơi đồ. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+<iframe src="/" allow="autoplay; fullscreen"></iframe>
+<script type="module">
+  const id = location.search === '?cay' ? 'quai_tinh_linh_cay' : 'quai_ho_xam';
+  const frame = document.querySelector('iframe');
+  setInterval(() => {
+    const g = frame.contentWindow.__vkmt;
+    if (!g) return;
+    if (g.village.active) return g.enterMap();
+    const { game } = g;
+    if (game.player.dead || game.monsters.some((m) => m.summoned && !m.dead)) return;
+    const p = game.player.pos;
+    for (let i = 0; i < 3; i++) {
+      const a = Math.random() * 1.2 + i * 2.1;
+      game.spawnMonster(id, p.x + Math.cos(a) * 4.5, p.z + Math.sin(a) * 4.5).summoned = true;
+    }
+  }, 2000);
+  frame.addEventListener('load', () => frame.contentWindow.focus());
+</script></html>

@@ -1,5 +1,5 @@
 # Lấy ảnh màu và ảnh nổi trong GLB của Tencent HY 3D, thu nhỏ cho điện thoại. tools/nen_do_vat.mjs tự gọi file này.
-# Cách chạy riêng: python -I tools/anh_do_vat.py <file gốc.glb> <thư mục ra> <cỡ ảnh>
+# Cách chạy riêng: python -I -X utf8 tools/anh_do_vat.py <file gốc.glb> <thư mục ra> <cỡ ảnh>
 import io, json, struct, sys
 
 from PIL import Image

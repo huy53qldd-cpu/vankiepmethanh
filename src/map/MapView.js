@@ -30,9 +30,8 @@ export class MapView {
     this.addDrumMark(maze.startRoom.center, 3.2, '#d9a441');
   }
 
-  // p: chỗ nhân vật đứng
-  update(dt, p) {
-    this.decor.update(dt, p);
+  update(dt, game) {
+    this.decor.update(dt, game);
   }
 
   addDrumMark([x, z], radius, color) {

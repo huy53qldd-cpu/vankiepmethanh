@@ -4,6 +4,8 @@ import inputCfg from './data/input.json';
 import { createRenderer } from './render/Renderer.js';
 import { applyLights, look } from './render/Look.js';
 import { loadModels } from './render/assets.js';
+import { loadTiger } from './render/tiger.js';
+import { loadTreeSpirit } from './render/treeSpirit.js';
 import { loadHero } from './render/hero.js';
 import { loadBricks } from './map/FireDecor.js';
 import { CameraRig } from './render/CameraRig.js';
@@ -35,7 +37,7 @@ const MAP_ID = 'map_01'; // bản thử chỉ có 1 map
 blockBrowserZoom();
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadHero(), loadBricks(themes[maps.data.find((m) => m.id === MAP_ID).theme])]);
+  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadHero(), loadBricks(themes[maps.data.find((m) => m.id === MAP_ID).theme])]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());

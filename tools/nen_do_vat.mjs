@@ -1,4 +1,5 @@
-// Nén model đồ vật và quái (Tencent HY 3D, một khối, chưa có xương) cho điện thoại:
+// Nén model đồ vật đứng yên (Tencent HY 3D, một khối) cho điện thoại. Quái dùng gan_xuong_ho.py, gan_xuong_cay.py.
+// Việc làm:
 // giảm mặt lưới, thu nhỏ ảnh, dựng đứng, chân ở y = 0, tâm ở giữa, đúng số mét.
 // Cách chạy: node tools/nen_do_vat.mjs <tên> <file gốc.glb> [--mat số mặt] [--cao số mét] [--anh cỡ ảnh] [--xoay độ quanh trục đứng]
 // Ghi ra src/assets/do-vat/<tên>.glb. Món có trong bảng MON thì không cần ghi thêm số.
@@ -14,9 +15,6 @@ import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.mo
 const MON = {
   tru_bieu: { mat: 2500, cao: 2.8, anh: 512 },
   cong_lang: { mat: 6000, cao: 4.6, anh: 1024 },
-  re_da: { mat: 4000, cao: 2.5, anh: 512 },
-  tinh_linh_cay: { mat: 6000, cao: 2.8, anh: 1024 },
-  ho_xam: { mat: 6000, cao: 1.5, anh: 1024 },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -117,6 +115,9 @@ function acc(data, type, componentType, target, extra) {
   return accessors.push({ bufferView: view(data, target), componentType, count: data.length / SIZE[type], type, ...extra }) - 1;
 }
 const pos = pick(P, 3);
+// Giảm mặt có thể làm chân nhích lên một chút
+const foot = pos.reduce((a, v, i) => (i % 3 === 1 ? Math.min(a, v) : a), Infinity);
+for (let i = 1; i < pos.length; i += 3) pos[i] -= foot;
 const edge = (f, from) => [0, 1, 2].map((k) => pos.reduce((a, v, i) => (i % 3 === k ? f(a, v) : a), from));
 const box = { min: edge(Math.min, Infinity), max: edge(Math.max, -Infinity) };
 const primitive = {
@@ -132,10 +133,7 @@ const primitive = {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'do-vat-'));
 let files;
 try {
-  execFileSync('python', ['-I', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)], {
-    stdio: 'inherit',
-    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
-  });
+  execFileSync('python', ['-I', '-X', 'utf8', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)], { stdio: 'inherit' });
   files = ['mau.jpg', 'noi.jpg'].map((f) => path.join(tmp, f)).filter(fs.existsSync).map((f) => fs.readFileSync(f));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
@@ -151,9 +149,8 @@ const out = {
   images: files.map((f) => ({ mimeType: 'image/jpeg', bufferView: view(f) })),
   accessors,
   bufferViews,
-  buffers: [{ byteLength: 0 }],
 };
-out.buffers[0].byteLength = size;
+out.buffers = [{ byteLength: size }];
 let json = Buffer.from(JSON.stringify(out));
 json = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, 32)]);
 const head = Buffer.alloc(20);

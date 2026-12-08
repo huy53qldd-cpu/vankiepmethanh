@@ -305,7 +305,7 @@ export class Game {
     const simDt = this.vfx.consumeHitStop(dt);
     this.vfx.update(dt);
     this.fog.update(dt);
-    this.map.update(dt, this.player.pos);
+    this.map.update(dt, this);
     if (simDt === 0) return;
     this.time += simDt;
 

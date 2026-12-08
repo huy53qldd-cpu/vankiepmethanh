@@ -77,7 +77,7 @@
 | Hóa Đạo | 31–40 | Hỏa Diệm | Chảo lửa miền Trung, núi Hồng Lĩnh, chiến trường cổ | Hỏa điểu, bò cạp lửa, oan hồn chiến trường, cương thi | Bò cạp lửa chúa | Chu Tước Nam Phương |
 | Chân Tiên | 41–50 | Huyền Bí | Rừng U Minh, Thất Sơn, núi Bà Đen | Ngải tinh, trăn khổng lồ, cương thi rừng tràm, bùa ngải sống | Xà Vương Thất Sơn | Map 49: Thiên Linh Cái; map 50: Cao Biền (boss cuối game) |
 
-- Bản thử (giai đoạn 1) dùng: quái thường Hổ xám (cận chiến, lao vồ) và Tinh linh cây (đứng xa, gọi rễ cây có vòng cảnh báo); tinh anh Hổ thành tinh (chiêu: Vồ to gấp 1,5 lần Hổ xám, Gầm sóng âm hình nón 90° tầm 5m). Danh sách quái, tinh anh còn lại của bảng trên là ⚠ ĐỀ XUẤT.
+- Bản thử (giai đoạn 1) dùng: quái thường Hổ xám (cận chiến, lao vồ; vồ trúng thì dừng trước người rồi cào, cào bằng 80% cú vồ, báo trước 0,8 giây) và Tinh linh cây (đứng xa, gọi rễ cây có vòng cảnh báo); tinh anh Hổ thành tinh (chiêu: Vồ to gấp 1,5 lần Hổ xám, Gầm sóng âm hình nón 90° tầm 5m). Danh sách quái, tinh anh còn lại của bảng trên là ⚠ ĐỀ XUẤT.
 - Thiên kiếp (đột phá cảnh giới) diễn ra trên đỉnh núi cao lấy cảm hứng Fansipan / Cổng Trời Quản Bạ. Lôi Công (thần sấm) hiện bóng giữa tầng mây và giáng lôi kiếp, KHÔNG phải boss để đánh.
 
 ### 2.6 Đan dược theo vùng (bán ở Ông lang, rơi trong vùng tương ứng)
@@ -680,3 +680,6 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-08 | 12.3 | HUY đo iPhone 13 Pro Max: Thấp 60 FPS, Trung 25–30, Cao 16. HUY chốt: độ nét Trung và Cao còn 80%, vẽ lớp phát sáng nhẹ hơn (`src/render/Bloom.js`), bóng đổ mức Cao 2048 → 1536. Chờ HUY đo lại |
 | 2026-12-08 | 11, 11.3 | HUY duyệt hình ảnh phòng mẫu ("map này ok rồi"). Theo kế hoạch 2.5e, bước tiếp là làm cả map 1 theo phong cách này |
 | 2026-12-08 | 2, 11.3 | HUY thấy map 1 "Bìa rừng Cúc Phương" trông như hầm mộ. Chốt: map 1 là phế tích trong rừng (thành gạch cổ bị rừng nuốt, ngoài trời, ánh trăng xen ánh lửa). Hình đích mới `docs/hinh-dich/4_phe_tich.jpg` (Gemini vẽ), HUY duyệt cùng ngày. Kiểu hầm gạch để dùng cho map sau |
+| 2026-12-08 | 2.5, 11.3 | HUY duyệt model Hổ xám mới (Tencent HY 3D), lông trắng hơn cho dễ thấy. Hổ xám vồ trúng thì dừng trước người, vẫn gây sát thương, rồi cào bằng 80% cú vồ. Hổ thành tinh dùng chung model, to hơn và lông đỏ, chưa có cào |
+| 2026-12-08 | 11.5 | HUY duyệt VFX phiên 14: lửa trong ô đèn `lua_den` (Gemini 4 Neon) |
+| 2026-12-08 | 2.5, 11.3 | HUY duyệt model Tinh linh cây mới (Tencent HY 3D), chỉ số và đòn giữ nguyên. Rễ đa không làm 3D, dùng hình dán lên tường và sàn |
