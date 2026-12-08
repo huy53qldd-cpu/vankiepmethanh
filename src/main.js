@@ -8,6 +8,7 @@ import { loadTiger } from './render/tiger.js';
 import { loadTreeSpirit } from './render/treeSpirit.js';
 import { loadHero } from './render/hero.js';
 import { loadBricks } from './map/FireDecor.js';
+import { loadRoomModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
 import { setupOrientationGuard } from './ui/OrientationGuard.js';
 import { FpsCounter } from './ui/FpsCounter.js';
@@ -37,7 +38,7 @@ const MAP_ID = 'map_01'; // bản thử chỉ có 1 map
 blockBrowserZoom();
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadHero(), loadBricks(themes[maps.data.find((m) => m.id === MAP_ID).theme])]);
+  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadBricks(themes[maps.data.find((m) => m.id === MAP_ID).theme])]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());

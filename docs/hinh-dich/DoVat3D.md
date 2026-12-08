@@ -8,9 +8,9 @@ Cài đặt: Image-to-3D, Single Image, 3DGeneration-V3.1, Model face count 50k.
 | Món | Tên file | Số mặt | Cao (m) | Ảnh | Trạng thái |
 |---|---|---|---|---|---|
 | Tinh linh cây | tinh_linh_cay | 6.000 | 2,8 (cả sừng) | 1024 | HUY duyệt 2026-12-08 ("Đạt"), đã ghép vào map 1 |
-| Trụ biểu | tru_bieu | 2.500 | 2,8 | 512 | chờ GLB |
-| Cổng làng | cong_lang | 6.000 | 4,6 | 1024 | chờ GLB |
-| Rễ đa | không làm 3D | | | | HUY chốt 2026-12-08: dùng hình dán lên tường và sàn, Gemini đã vẽ, chờ HUY duyệt (cuối file) |
+| Trụ biểu | tru_bieu | 2.500 | 2,8 | 512 | HUY duyệt 2026-12-08 ("Đạt cả 3"), đã ghép vào game |
+| Cổng làng | cong_lang | 9.000 | 4,6 | 1024 | HUY duyệt 2026-12-08 ("Đạt cả 3"), đã ghép vào game |
+| Rễ đa | re_da.webp (hình, không 3D) | 8 | theo tường | 1024 | HUY duyệt 2026-12-08 ("Đạt cả 3"), đã ghép vào game |
 | Hổ xám | ho_xam | 5.000 | 1,5 | 1024 | HUY duyệt 2026-12-08 ("Đạt"), đã ghép vào map 1 |
 
 Số mét là đề xuất, sửa ở bảng MON trong `tools/nen_do_vat.mjs`.
@@ -57,6 +57,16 @@ http://localhost:5173/xem-do-vat.html?mon=tru_bieu (chỉ chạy trên máy, kh�
 - `emissive` thay cho ánh lửa tính sẵn trên gạch, vì model không có phần tính sẵn đó.
 - Import file này là mọi GLB trong `src/assets/do-vat/` vào bản build, nên không để file thử ở đó.
 
+### Số liệu (map 1, theme phe_tich)
+
+Đã ghép vào `FireDecor.js`, `Village.js`, màu ở `themes.json` (`posts`, `roots`). Mỗi trụ là một khối riêng để máy chỉ vẽ trụ trong khung hình (gom chung thì nặng gấp đôi). Rễ đa gọi `loadRoots()` trước; `makeRoots` không còn await.
+
+- Trụ biểu, thay "trụ đèn tạm" trong `FireDecor.js`: `placeRoomModel('tru_bieu', chỗ, { color: '#ffe0c0', emissive: '#8a5a38' })`. Trụ và lửa cùng dời ra khỏi tường thêm 0,2 m so với `posts` (hoặc tăng `posts.inset` lên 0,3). Ô đèn thông 4 phía, trống từ 1,92 đến 2,10 m, rộng khoảng 0,2 m: `BOX = { y: 1.9, radius: 0.11, range: 0.24 }`.
+- Rễ đa: `group.add(await makeRoots([{ x, z, dx, dz }], { height: map.wallHeight, color: '#ffe8d0', emissive: '#6a5844' }))`. x, z nằm đúng mặt tường. Chỉ đặt ở mặt tường quay về camera (dx = 1 hoặc dz = 1), cần khoảng 3,4 m tường trống, tránh trụ và trống đồng.
+- Cổng làng, thay `makeGate()` trong `Village.js`: `placeRoomModel('cong_lang', [{ x: 0.3, z: 14, dx: 1, dz: 0, scale: 1.15 }], { emissive: '#4a4038' })`. Màn sương thu lại `scale (0.55, 0.68)`, `y = 1.08`. Lòng cổng rộng 1,6 m, cao 2,15 m, sâu 3,3 m (chưa nhân 1,15). Vùng chặn cũ dừng ở x = 1,9, mặt cổng mới ra tới khoảng x = 2,2 nên nới thêm 0,3 m.
+
+Ảnh: `docs/anh-chup/2.5e_do_vat_tru_re_1.jpg`, `_tru_re_2.jpg`, `_cong_lang.jpg`. Chưa đo FPS trên iPhone.
+
 ## Đã thử (2026-12-08)
 
 Dùng model thân nhân vật của Tencent làm file thử, đã xóa sau khi thử: 50.004 mặt, 28 MB còn 6.000 mặt, 420 KB (2.500 mặt: 318 KB). Đặt 5 chỗ: 1 lượt vẽ. Ảnh: `docs/anh-chup/2.5e_do_vat_thu.jpg`. Chưa thử trên iPhone.
@@ -67,4 +77,4 @@ Dùng model thân nhân vật của Tencent làm file thử, đã xóa sau khi t
 
 Keep exactly the art style, colours and materials of your jungle ruin game screenshot. Generate one square 1:1 image: a game sprite sheet of 2 items, one in the top half and one in the bottom half, separate, each with a clear margin. Background: one perfectly flat pure magenta colour (#FF00FF) everywhere, also between the roots. Even neutral daylight, no cast shadows, no wall, no ground, no leaves, no text, no watermark. No pink or purple in the roots. Top half: thick twisted banyan roots flat against an invisible wall, seen straight from the front, no perspective, coming over the top edge of the wall and growing down to its foot. Bottom half: banyan roots spreading over flat ground, seen straight from above, no perspective, starting along the top side and getting thinner towards the bottom. Dark brown bark.
 
-Lần 1: phần dưới sàn giống gốc cây, không nối với phần trên tường. Lần 2 xin một tấm liền, gập ở đường giữa hình: nửa trên dán tường, nửa dưới nằm sàn. Bản xem: `docs/anh-chup/2.5e_do_vat_re_da_xem.jpg` (chụp màn hình), bản gốc 2048 x 2048 ở cuối cuộc trò chuyện. Chờ HUY duyệt rồi mới tải về và tách nền.
+Lần 1: phần dưới sàn giống gốc cây, không nối với phần trên tường. Lần 2 xin một tấm liền, gập ở đường giữa hình: nửa trên dán tường, nửa dưới nằm sàn. Bản xem: `docs/anh-chup/2.5e_do_vat_re_da_xem.jpg` (chụp màn hình), bản gốc 2048 x 2048 ở cuối cuộc trò chuyện. HUY duyệt 2026-12-08, bản tải về: `docs/anh-chup/2.5e_do_vat_re_da_goc.jpg`. Tách nền: `python -I -X utf8 tools/anh_do_vat.py re_da <hình gốc>`.

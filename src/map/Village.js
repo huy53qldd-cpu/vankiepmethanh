@@ -3,6 +3,7 @@ import data from '../data/village.json';
 import { geometry } from '../render/assets.js';
 import { look } from '../render/Look.js';
 import { glowPools } from './MazeDecor.js';
+import { placeRoomModel } from './RoomModels.js';
 import * as M from '../render/villageModels.js';
 
 // Làng Thát Đoài (GDD 8): cảnh riêng, dùng chung đèn và nhân vật với mê cung.
@@ -187,9 +188,9 @@ export class Village {
     put(forge.root, 31, 6);
     this.fire = forge.fire;
     put(M.makeStall(), 5, 24, 90);
-    const gate = M.makeGate();
-    put(gate.root, 1.2, data.gate.z, 90);
-    this.mist = gate.mist;
+    this.scene.add(placeRoomModel('cong_lang', [{ x: 0.3, z: data.gate.z, dx: 1, dz: 0, scale: 1.15 }], { emissive: '#4a4038' }));
+    this.mist = M.makeGateMist();
+    put(this.mist, 1.2, data.gate.z, 90);
     const buffalo = M.makeBuffalo();
     put(buffalo.root, 34.4, 14.5, 215);
     this.buffalo = buffalo.mixer;
@@ -203,7 +204,7 @@ export class Village {
       [13, 1, 25, 7.5],
       [28.4, 4, 33.6, 7.8],
       [3.2, 21.9, 6.8, 26.1],
-      [-9, data.gate.z - 3.5, 1.9, data.gate.z + 3.5],
+      [-9, data.gate.z - 3.5, 2.2, data.gate.z + 3.5],
       [8.5, -9, 12.7, 1.8],
       [-9, 17.5, 1.6, 21.7],
       [11, 26, 13.6, 29.4],

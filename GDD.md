@@ -250,7 +250,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 
 | Vũ khí | Nhịp 1 | Nhịp 2 | Nhịp 3 | Hitbox nhịp 3 |
 |---|---|---|---|---|
-| Đoản kiếm, Kiếm đồng | Chém chéo trái trên xuống phải dưới | Chém chéo phải trên xuống trái dưới | Xoay cả người chém ngang | Góc 60° → 75° |
+| Đoản kiếm, Kiếm đồng | Chém chéo trái trên xuống phải dưới | Chém chéo phải trên xuống trái dưới | Xoay cả người chém ngang | Đoản kiếm: bằng đúng đường kiếm, nhịp 1, 2 góc 180° tầm 2,2 m, nhịp 3 góc 300° tầm 2,4 m (`combo.json`). Kiếm đồng: đo theo động tác khi làm |
 | Rìu xéo/Côn | Quét ngang phải sang trái | Quét ngược trái sang phải | Bật người lên, hai tay bổ xuống nứt đất | Góc 120° → 150° |
 | Giáo | Đâm thẳng ngang vai | Đâm từ dưới hông chếch lên | Hạ người lấy đà, đâm bằng sức cả thân | Bề ngang 1 → 1,25m |
 | Cung gỗ, Cung | Bắn nhanh, cung nghiêng phải | Bắn nhanh, cung nghiêng trái | Hạ gối, kéo căng hết cỡ, bắn mũi tên lớn | Mũi tên to hơn 25% |
@@ -683,3 +683,5 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-08 | 2.5, 11.3 | HUY duyệt model Hổ xám mới (Tencent HY 3D), lông trắng hơn cho dễ thấy. Hổ xám vồ trúng thì dừng trước người, vẫn gây sát thương, rồi cào bằng 80% cú vồ. Hổ thành tinh dùng chung model, to hơn và lông đỏ, chưa có cào |
 | 2026-12-08 | 11.5 | HUY duyệt VFX phiên 14: lửa trong ô đèn `lua_den` (Gemini 4 Neon) |
 | 2026-12-08 | 2.5, 11.3 | HUY duyệt model Tinh linh cây mới (Tencent HY 3D), chỉ số và đòn giữ nguyên. Rễ đa không làm 3D, dùng hình dán lên tường và sàn |
+| 2026-12-08 | 5.2.1 | HUY: vùng trúng của kiếm dài gấp 1,6 lần kiếm, phải bằng hoặc hơn đầu kiếm một chút; góc vệt chém phải bằng biên độ vung kiếm. Đo mũi kiếm trong động tác: tầm 3,2 m còn 2,2 m (nhịp 3: 2,4 m), góc 120° thành 180° (nhịp 3: 150° thành 300° vì xoay cả người). Chờ HUY chơi thử |
+| 2026-12-08 | 8, 11.3 | HUY duyệt trụ biểu, cổng làng (model Tencent HY 3D) và rễ đa (hình Gemini), ghép vào map 1 và làng |

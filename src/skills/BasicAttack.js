@@ -9,17 +9,17 @@ import VFX_TIMING from '../data/vfx_timing.json';
 //   Không có quái trong tầm thì chém theo hướng nhân vật đang quay.
 // - Đánh 3 nhịp (combo.json, GDD 5.2.1): nhịp 3 phải vận sức, hitbox rộng và mạnh hơn.
 //   Quá chainWindow giây không đánh tiếp thì về nhịp 1.
-// - Vùng nón: trúng tối đa maxTargets quái gần nhất trong nón.
+// - Vùng nón: trúng tối đa maxTargets quái gần nhất trong nón. Nhịp có arc, range thì nón và vệt chém theo đúng đường kiếm.
 // - Đòn mang hành của vũ khí chính; mỗi đòn trúng có tỷ lệ gắn hiệu ứng hành (src/combat/Status.js).
 
 const PLAIN = [{ swing: -1 }, { swing: 1 }]; // vũ khí không theo luật 3 nhịp
 const FIN = comboData.finisher;
 const tmpDir = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
 
 export class BasicAttack {
   constructor(skill, game) {
-    const trial = comboData.trial?.[skill.id];
-    this.skill = trial ? { ...skill, range: trial.range, shape: { ...skill.shape, angle: trial.angle } } : skill;
+    this.skill = skill;
     this.game = game;
     this.cooldown = 0;
     this.steps = comboData.weapons[skill.id] || PLAIN;
@@ -61,7 +61,7 @@ export class BasicAttack {
       const a = this.pending;
       a.origin.copy(this.game.player.pos); // hiệu ứng vận sức đi theo người
       a.wait -= dt;
-      if (a.showVfx && a.wait <= a.windup) {
+      if (a.showVfx && a.wait <= a.lead) {
         a.showVfx();
         a.showVfx = null;
       }
@@ -82,15 +82,16 @@ export class BasicAttack {
     const s = this.skill;
     const player = g.player;
     const p = player.pos;
-    const range = s.range;
     const step = this.steps[this.step];
+    const range = step.range || s.range;
     this.step = (this.step + 1) % this.steps.length;
     const next = this.steps[this.step];
     const fin = step.finisher ? FIN : null;
     const base = this.interval;
     const windup = fin ? base * (fin.time - 1) : 0;
     this.cooldown = base + windup;
-    const angle = s.shape.angle * (fin ? fin.hitbox : 1);
+    const [from, to] = step.arc || [0, 0];
+    const angle = step.arc ? Math.abs(to - from) : s.shape.angle * (fin ? fin.hitbox : 1);
 
     const target = this.findTarget(range);
     if (target) {
@@ -101,10 +102,15 @@ export class BasicAttack {
     }
     player.model.play(step.pose, windup, this.cooldown, next.pose);
 
-    const a = { dir: tmpDir.clone(), origin: p.clone(), angle, coef: s.damageCoef * (fin ? fin.damage : 1), windup, wait: windup + (step.contact || 0) };
+    // dir: giữa vùng quét, có thể lệch sang bên so với hướng nhìn
+    const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
+    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + (step.contact || 0) };
     const vfxId = step.vfxId || s.vfxId;
+    const timing = { ...VFX_TIMING[vfxId] };
+    if (windup) timing.charge = windup * 1000;
+    a.lead = timing.charge / 1000;
     const element = player.attackElement;
-    // Vệt chém và sát thương ra lúc lưỡi kiếm quét tới (combo.json: contact)
+    // Lóe sáng trước, vệt chém và sát thương ra đúng lúc lưỡi kiếm quét tới (combo.json: contact)
     const showVfx = () => g.vfx.play(vfxId, {
       element,
       origin: a.origin,
@@ -112,8 +118,8 @@ export class BasicAttack {
       angle,
       range,
       radius: range,
-      swing: step.swing,
-      timing: windup ? { ...VFX_TIMING[vfxId], charge: windup * 1000 } : undefined,
+      swing: step.swing || Math.sign(to - from),
+      timing,
     });
     if (step.contact) a.showVfx = showVfx;
     else showVfx();
@@ -122,12 +128,11 @@ export class BasicAttack {
   }
 
   // Gây sát thương cho quái trong nón
-  strike({ dir, angle, coef }) {
+  strike({ dir, look, angle, range, coef }) {
     const g = this.game;
     const s = this.skill;
     const player = g.player;
     const p = player.pos;
-    const range = s.range;
     const half = THREE.MathUtils.degToRad(angle) / 2;
     const hits = [];
     for (const m of g.monsters) {
@@ -158,7 +163,7 @@ export class BasicAttack {
       g.vfx.play('tia_trung_don', {
         element: me.element,
         origin: new THREE.Vector3(m.pos.x, 0, m.pos.z),
-        direction: dir,
+        direction: look,
       });
       m.status.onBasicHit(me.element, me, s.elementProcChance);
     }

@@ -233,35 +233,10 @@ export function makeDinh() {
   return r;
 }
 
-// Cổng làng: trụ gạch, vòm cuốn, hai tầng mái
-export function makeGate() {
-  const root = new THREE.Group();
-  const k = new Kit();
-  const wall = 0xc4ccdc;
-  for (const s of [-1, 1]) {
-    k.box(1.2, 3.5, 1.3, wall, s * 2.05, 1.75, 0).box(1.4, 0.4, 1.5, 0x8d8270, s * 2.05, 0.2, 0).box(1.36, 0.16, 1.46, 0xe0ad4a, s * 2.05, 3.3, 0);
-    k.box(0.5, 2, 0.06, 0xa8382a, s * 2.05, 1.8, 0.67);
-    k.box(0.9, 2.2, 0.8, 0xaab6cc, s * 3, 1.1, -0.1).box(1.1, 0.14, 1, 0xe0ad4a, s * 3, 2.25, -0.1);
-    k.add(new THREE.SphereGeometry(0.26, 8, 6), wall, at(s * 3.1, 2.5, -0.1));
-    lantern(k, s * 1.2, 2.5, 0.75);
-  }
-  // Vòm cuốn
-  for (let i = 0; i <= 8; i++) {
-    const a = (i / 8) * Math.PI;
-    k.add(new THREE.BoxGeometry(0.62, 0.3, 1.1), i % 2 ? 0x6a7ca4 : 0x7d90b8, at(Math.cos(a) * 1.55, 2.55 + Math.sin(a) * 0.85, 0, 0, 0, a - Math.PI / 2));
-  }
-  k.box(5.2, 0.75, 1.1, wall, 0, 3.78, 0).box(2.6, 1, 0.9, wall, 0, 5, 0);
-  ridges(k, 6.2, 2.6, 0.9, 0.6, 4.1);
-  ridges(k, 3.8, 2, 0.8, 0.5, 5.4);
-  k.build(root);
-  roof(root, 6.2, 2.6, 0.9, 0.6, TILED, 4.1);
-  roof(root, 3.8, 2, 0.8, 0.5, TILED, 5.4);
-  sign(root, 'THÁT ĐOÀI', 2.6, 0.62, 84, 3.8, 0.58);
-  // Màn sương mê thành trong lòng cổng
-  const mist = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.2), new THREE.MeshBasicMaterial({ color: 0x3df5d0, transparent: true, opacity: 0.5, depthWrite: false }));
-  mist.position.set(0, 1.6, 0);
-  root.add(mist);
-  return { root, mist };
+// Màn sương mê thành trong lòng cổng làng
+export function makeGateMist() {
+  const geo = new THREE.PlaneGeometry(1.6, 2.18).translate(0, 1.08, 0);
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x3df5d0, transparent: true, opacity: 0.5, depthWrite: false }));
 }
 
 // Lò rèn: lều rơm, bệ lửa, ống bễ, đe, hàng đã rèn

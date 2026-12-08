@@ -19,9 +19,9 @@ export default {
     const palette = ctx.palette;
     const quality = ctx.quality || 'mid';
     const swing = ctx.swing === 1 ? 1 : -1;
-    const range = ctx.range || ctx.radius || 3.2;
-    const baseAngleDeg = ctx.angle || 150;
-    const mainAngleDeg = baseAngleDeg + 20;
+    const range = ctx.range || ctx.radius || 2.4;
+    const baseAngleDeg = ctx.angle || 300;
+    const mainAngleDeg = Math.min(350, baseAngleDeg + 20);
     const mainAngleRad = mainAngleDeg * DEG2RAD;
     const rearAngleRad = Math.max(40, 360 - mainAngleDeg + 15) * DEG2RAD;
     const groundAngleRad = baseAngleDeg * DEG2RAD;
@@ -78,14 +78,14 @@ export default {
     groundScratch.mesh.rotation.set(0, yaw, 0);
 
     const waveBlade = createChemRongMesh(scene, {
-      angleRad: baseAngleDeg * 0.78 * DEG2RAD,
+      angleRad: baseAngleDeg * DEG2RAD,
       radius: range,
-      width: Math.max(0.34, range * 0.14),
+      width: Math.max(0.2, range * 0.1),
       swing: swing,
       taper: 0.75,
       palette: palette,
-      edgeBoost: 1.24,
-      streakFreq: 12.0,
+      edgeBoost: 1.3,
+      streakFreq: 14.0,
       additive: true,
       renderOrder: 14
     });
@@ -110,10 +110,10 @@ export default {
     let disposed = false;
 
     const tCharge = Math.max(0.01, (ctx.timing.charge || 75) * 0.001);
-    const tBurst = Math.max(0.01, (ctx.timing.burst || 140) * 0.001);
+    const tBurst = Math.max(0.01, (ctx.timing.burst || 220) * 0.001);
     const tFade = Math.max(0.01, (ctx.timing.fade || 260) * 0.001);
     const waveLaunchAt = tBurst * 0.82;
-    const waveDuration = Math.max(0.08, (tBurst - waveLaunchAt) + tFade * 0.92);
+    const waveDuration = Math.max(0.08, (tBurst - waveLaunchAt) + tFade * 0.85);
 
     function syncPositionsToOrigin(pos) {
       mainSlash.mesh.position.set(pos.x, pos.y + slashH, pos.z);
@@ -136,38 +136,38 @@ export default {
     function spawnSparks() {
       const count = SPARK_COUNTS[quality] || SPARK_COUNTS.mid;
       tmpPos.set(
-        lockedOrigin.x + dirX * (range * 0.68),
+        lockedOrigin.x + dirX * (range * 0.84),
         lockedOrigin.y + slashH * 0.88,
-        lockedOrigin.z + dirZ * (range * 0.68)
+        lockedOrigin.z + dirZ * (range * 0.84)
       );
       const tangentX = swing * cosY;
       const tangentZ = -swing * sinY;
       tmpDir.set(
-        tangentX * 0.75 + dirX * 0.65,
-        0.06,
-        tangentZ * 0.75 + dirZ * 0.65
+        tangentX,
+        0.08,
+        tangentZ
       ).normalize();
 
-      const lifeMax = Math.max(0.14, (tBurst + tFade) * 0.92);
-      const lifeMin = lifeMax * 0.5;
+      const lifeMax = Math.max(0.14, (tBurst + tFade) * 0.82);
+      const lifeMin = lifeMax * 0.48;
       sparks = createToeHat(scene, {
         origin: tmpPos,
         direction: tmpDir,
         count: count,
-        spreadAngle: 55,
-        verticalSpread: 16,
-        speedMin: range * 1.8,
-        speedMax: range * 3.4,
-        gravity: 3.5,
-        drag: 2.8,
+        spreadAngle: 28,
+        verticalSpread: 14,
+        speedMin: range * 0.65,
+        speedMax: range * 1.25,
+        gravity: 5.0,
+        drag: 4.5,
         sizeMin: 0.06,
         sizeMax: 0.13,
-        stretch: 3.6,
+        stretch: 3.4,
         lifeMin: lifeMin,
         lifeMax: lifeMax,
         coreColor: palette.glow,
         color: palette.primary,
-        spawnRadius: range * 0.35
+        spawnRadius: range * 0.2
       });
     }
 
@@ -175,20 +175,12 @@ export default {
       if (!waveActive) return;
       waveAge += dt;
       const wp = Math.min(1, waveAge / waveDuration);
-      const travel = (1.0 - Math.pow(1.0 - wp, 2.0)) * 0.85;
-      const scaleXZ = 1.0 + 0.08 * wp;
-      waveBlade.mesh.position.set(
-        lockedOrigin.x + dirX * travel,
-        lockedOrigin.y + slashH,
-        lockedOrigin.z + dirZ * travel
-      );
-      waveBlade.mesh.scale.set(scaleXZ, 1.0, scaleXZ);
       const uW = waveBlade.uniforms;
       uW.uTime.value = totalTime;
       uW.uHead.value = 1.12;
-      uW.uTail.value = wp * 0.45;
-      uW.uErode.value = Math.max(0, (wp - 0.35) / 0.65);
-      uW.uOpacity.value = Math.min(1.0, wp * 6.0) * (1.0 - wp * wp);
+      uW.uTail.value = wp * 0.55;
+      uW.uErode.value = Math.max(0, (wp - 0.3) / 0.7);
+      uW.uOpacity.value = Math.min(1.0, wp * 7.0) * (1.0 - wp * wp) * 0.85;
       if (wp >= 1) {
         waveBlade.mesh.visible = false;
       }

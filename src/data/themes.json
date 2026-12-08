@@ -1,10 +1,10 @@
 {
-  "_note": "Phong cách hình ảnh của từng map (maps.json: theme). gach_lua: gạch nung và ánh lửa theo hình đích bức 2, HUY duyệt phòng mẫu 2026-12-08. light: power là độ sáng ánh lửa tính sẵn lên gạch, hero là đèn theo nhân vật, out là lửa hắt từ trước trụ bao nhiêu mét. bricks: màu nhuộm, số mét một tấm vân phủ. posts: gap là khoảng cách trụ đèn (m), inset là tâm trụ cách mặt tường (m, nhỏ để không vướng lối đi). drums: gap là khoảng cách phù điêu trống đồng, glow là độ tự sáng. fog: sương xa [bắt đầu, kín], tính từ camera. mist: màu mây mù che chỗ chưa khám phá. colors giống looks.json. phe_tich: thành gạch bị rừng nuốt, hình đích bức 4, HUY duyệt hình 2026-12-08. bricks.patch: độ đậm mảng sáng tối ánh trăng; bricks.edge: bề rộng thảm rừng ngoài map (m). jungle: size là cỡ cây [nhỏ, lớn] (m); perTile số dương xỉ mỗi ô đầu tường; tall, vine, foot, tree là tỉ lệ có cây cao, dây leo, cây chân tường, cây đa; ring là bề rộng rừng quanh map; fire là độ ăn ánh lửa.",
+  "_note": "Phong cách hình ảnh của từng map (maps.json: theme). gach_lua: gạch nung và ánh lửa theo hình đích bức 2, HUY duyệt phòng mẫu 2026-12-08. light: power là độ sáng ánh lửa tính sẵn lên gạch, hero là đèn theo nhân vật, out là lửa hắt từ trước trụ bao nhiêu mét. bricks: màu nhuộm, số mét một tấm vân phủ. posts: gap là khoảng cách trụ đèn (m), inset là tâm trụ cách mặt tường (m, nhỏ để không vướng lối đi); color, emissive là màu nhuộm và phần tự sáng. roots: rễ đa bám tường, gap là khoảng cách (m). drums: gap là khoảng cách phù điêu trống đồng, glow là độ tự sáng. fog: sương xa [bắt đầu, kín], tính từ camera. mist: màu mây mù che chỗ chưa khám phá. colors giống looks.json. phe_tich: thành gạch bị rừng nuốt, hình đích bức 4, HUY duyệt hình 2026-12-08. bricks.patch: độ đậm mảng sáng tối ánh trăng; bricks.edge: bề rộng thảm rừng ngoài map (m). jungle: size là cỡ cây [nhỏ, lớn] (m); perTile số dương xỉ mỗi ô đầu tường; tall, vine, foot, tree là tỉ lệ có cây cao, dây leo, cây chân tường, cây đa; ring là bề rộng rừng quanh map; fire là độ ăn ánh lửa.",
   "gach_lua": {
     "images": "phong-mau",
     "light": { "color": "#ffc894", "power": 16, "gloss": 6, "distance": 13, "flicker": 0.14, "hero": 9, "out": 1.1, "pool": "#4a260c" },
     "bricks": { "floorTint": "#9aa09a", "wallTint": "#b8bcb4", "topTint": "#4a403a", "floorUv": 6.4, "wallUv": 4, "bump": 4 },
-    "posts": { "gap": 8, "inset": 0.1 },
+    "posts": { "gap": 8, "inset": 0.3, "color": "#ffe0c0", "emissive": "#8a5a38" },
     "drums": { "gap": 14, "color": "#ffd890", "glow": 0.75 },
     "background": "#080504",
     "fog": [18, 32],
@@ -15,7 +15,8 @@
     "images": "phe-tich",
     "light": { "color": "#ff9a50", "heroColor": "#ffc08a", "power": 15, "gloss": 0, "distance": 8, "flicker": 0.14, "hero": 8, "out": 1.1, "pool": "#4a260c" },
     "bricks": { "floorTint": "#a8b4b0", "wallTint": "#c0bcb4", "topTint": "#c4d0c4", "floorUv": 7.2, "wallUv": 3.6, "topUv": 3.2, "wallFit": true, "bump": 0, "patch": 0.45, "moss": "#8fb878", "edge": 30 },
-    "posts": { "gap": 10, "inset": 0.1 },
+    "posts": { "gap": 10, "inset": 0.3, "color": "#ffe0c0", "emissive": "#8a5a38" },
+    "roots": { "gap": 11, "color": "#ffe8d0", "emissive": "#6a5844" },
     "drums": { "gap": 16, "color": "#b8c890", "glow": 0.25 },
     "jungle": {
       "size": { "duong_xi": [0.7, 1.2], "chuoi": [1.5, 2.1], "ray": [1, 1.5], "day_leo": [1.5, 2], "cay_da": [3.6, 5] },

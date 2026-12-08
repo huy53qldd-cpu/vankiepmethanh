@@ -10,10 +10,14 @@
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_DoMac3D.md`). Xương và động tác vẫn của **Meshy**, CC BY 4.0, như mục Nhân vật chính.
 Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_do_mac.py`).
 
-## Hổ xám, Hổ thành tinh, Tinh linh cây
+## Hổ xám, Hổ thành tinh, Tinh linh cây, trụ biểu, cổng làng
 
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_PhongMau.md`). Hổ: xương và động tác đứng, đi, chạy, vồ của **Quaternius**, CC0, như mục Các model khác; động tác cào làm thêm. Tinh linh cây: xương và động tác tự làm.
-Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_xuong_ho.py`, `tools/gan_xuong_cay.py`).
+Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_xuong_ho.py`, `tools/gan_xuong_cay.py`), nén (`tools/nen_do_vat.mjs`).
+
+## Rễ đa
+
+Hình do AI tạo: **Google Gemini** vẽ ngày 2026-12-08 (`docs/hinh-dich/DoVat3D.md`). Đã sửa: tách nền (`tools/anh_do_vat.py`).
 
 ## Sàn, tường, bụi rậm, lá và cây đa của map 1
 

@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeRng } from '../core/rng.js';
 import { NearVfx } from '../vfx/NearVfx.js';
 import { buildBricks } from './BrickWalls.js';
 import { buildJungle } from './Jungle.js';
 import { glowPools } from './MazeDecor.js';
+import { loadRoomModels, loadRoots, makeRoots, placeRoomModel } from './RoomModels.js';
 
-// Phong cách gạch và ánh lửa (themes.json): gạch, trụ đèn, phù điêu trống đồng, đèn theo nhân vật.
-// Dùng chung cho mê cung và phòng mẫu. Ngọn lửa là hiệu ứng lua_den của Gemini. Trụ đèn đang là HÀNG TẠM, chờ model trụ biểu.
+// Phong cách gạch và ánh lửa (themes.json): gạch, trụ biểu, phù điêu trống đồng, rễ đa, đèn theo nhân vật.
+// Dùng chung cho mê cung và phòng mẫu. Ngọn lửa là hiệu ứng lua_den của Gemini.
 
 const files = import.meta.glob(['../assets/phong-mau/*.jpg', '../assets/phe-tich/*'], { query: '?url', import: 'default', eager: true });
 let tex = null;
@@ -23,17 +23,19 @@ export async function loadBricks(theme) {
     return t;
   };
   const d = theme.images;
+  const models = Promise.all([loadRoomModels(['tru_bieu']), theme.roots && loadRoots()]);
   const [floor, wall, drum, top, leaf, tree] = await Promise.all([`${d}/san.jpg`, `${d}/tuong.jpg`, 'phong-mau/trong_dong.jpg', `${d}/bui_ram.jpg`, `${d}/la.webp`, `${d}/cay_da.webp`].map(load));
+  await models;
   tex = { floor, wall, drum, top, leaf, tree };
 }
 
 const LAMP_Y = 2.1;
-// Ô đèn: y là đáy, radius là nửa bề rộng, range là chiều cao. Đổi trụ thật thì sửa ở đây
-const BOX = { y: 1.9, radius: 0.18, range: 0.36 };
+// Ô đèn của trụ biểu: y là đáy, radius là nửa bề rộng, range là chiều cao
+const BOX = { y: 1.9, radius: 0.11, range: 0.24 };
 const FLAME_RANGE = [16, 18]; // chỉ đốt ngọn gần nhân vật (m), xa hơn là ngoài màn hình
 const near = (list, x, z, d) => list.some((o) => Math.hypot(o.x - x, o.z - z) < d);
 
-// Chọn chỗ đặt trụ đèn và phù điêu cho cả mê cung, cố định theo seed.
+// Chọn chỗ đặt trụ đèn, phù điêu và rễ đa cho cả mê cung, cố định theo seed.
 // Ưu tiên mặt tường quay về phía camera (+x, +z); mặt khuất chỉ thêm trụ khi chỗ đó còn tối. Trả về [{ x, z, dx, dz }], dx dz là hướng ra khỏi tường.
 export function placeFire(map, theme) {
   const { maze, ts } = map;
@@ -48,7 +50,8 @@ export function placeFire(map, theme) {
         const seen = dx + dz > 0;
         if (!solid(0)) continue;
         // Hai bên còn tường thì đẹp hơn sát góc
-        spots.push({ x: (tx + 0.5 - dx / 2) * ts, z: (tz + 0.5 - dz / 2) * ts, dx, dz, seen, wide: solid(-1) && solid(1) });
+        const open = [-1, 1].every((k) => !map.isWallTile(tx + dz * k, tz + dx * k));
+        spots.push({ x: (tx + 0.5 - dx / 2) * ts, z: (tz + 0.5 - dz / 2) * ts, dx, dz, seen, wide: solid(-1) && solid(1), open });
       }
     }
   rng.shuffle(spots).sort((a, b) => b.seen - a.seen || b.wide - a.wide);
@@ -62,7 +65,10 @@ export function placeFire(map, theme) {
   // Phù điêu nằm cạnh trụ đèn cho có ánh lửa
   const drums = [];
   for (const s of spots) if (s.seen && s.wide && !near(posts, s.x, s.z, 1.9) && near(posts, s.x, s.z, 4.1) && !near(drums, s.x, s.z, theme.drums.gap)) drums.push(s);
-  return { posts, drums };
+  // Rễ đa cần khoảng 3,4 m tường trống, không đè lên trụ và phù điêu
+  const roots = [];
+  if (theme.roots) for (const s of spots) if (s.seen && s.wide && s.open && !near(posts, s.x, s.z, 2.2) && !near(drums, s.x, s.z, 2.1) && !near(roots, s.x, s.z, theme.roots.gap)) roots.push(s);
+  return { posts, drums, roots };
 }
 
 const instances = (geo, mat, spots, y = 0) => {
@@ -79,8 +85,8 @@ const instances = (geo, mat, spots, y = 0) => {
 };
 
 export class FireDecor {
-  // map: MapView; posts, drums: [{ x, z, dx, dz }]
-  constructor({ map, height, theme, posts, drums }) {
+  // map: MapView; posts, drums, roots: [{ x, z, dx, dz }]
+  constructor({ map, height, theme, posts, drums, roots = [] }) {
     const L = (this.light = theme.light);
     this.group = new THREE.Group();
     this.lamps = posts.map((p) => ({ x: p.x + p.dx * L.out, y: LAMP_Y, z: p.z + p.dz * L.out }));
@@ -93,14 +99,17 @@ export class FireDecor {
     const face = new THREE.MeshLambertMaterial({ map: tex.drum, color: theme.drums.color, emissive: '#e09a40', emissiveMap: tex.drum, emissiveIntensity: theme.drums.glow });
     this.group.add(instances(new THREE.CylinderGeometry(0.85, 0.9, 0.16, 32).rotateY(Math.PI / 2).rotateX(Math.PI / 2), [bronze, face, bronze], drums, height * 0.57));
 
-    // Trụ đèn tạm: thân gạch, ô đèn trống có 4 cột góc, mái
-    const brick = new THREE.MeshLambertMaterial({ map: tex.wall, color: '#d8ccc0', emissive: '#8a5a38', emissiveMap: tex.wall });
-    const box = (w, h, y, x = 0, z = 0) => new THREE.BoxGeometry(w, h, w).translate(x, y, z);
-    const c = BOX.radius - 0.03;
-    const corners = [[c, c], [c, -c], [-c, c], [-c, -c]].map(([x, z]) => box(0.06, BOX.range, BOX.y + BOX.range / 2, x, z));
-    const post = instances(mergeGeometries([box(0.7, 0.3, 0.15), box(0.46, 1.6, 1.1), box(0.62, 0.14, 2.33), ...corners]), brick, posts);
-    post.castShadow = true;
-    this.group.add(post);
+    // Mỗi trụ một khối riêng (chung hình và màu), để máy chỉ vẽ trụ trong khung hình
+    const { geometry, material } = placeRoomModel('tru_bieu', [], theme.posts);
+    for (const { x, z, dx, dz } of posts) {
+      const m = new THREE.Mesh(geometry, material);
+      m.name = 'tru_bieu';
+      m.position.set(x, 0, z);
+      m.rotation.y = Math.atan2(dx, dz);
+      m.castShadow = true;
+      this.group.add(m);
+    }
+    if (roots.length) this.group.add(makeRoots(roots, { height, ...theme.roots }));
     this.posts = posts;
     this.flames = null;
     // Một đèn thật duy nhất: đi theo nhân vật, ngả về phía ngọn lửa gần nhất, cho người và quái ăn ánh lửa

@@ -14,7 +14,7 @@ import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.mo
 // cao: mét trong game, kể cả sừng hay nụ sen trên đỉnh. Trụ 2,8 m thì ô lồng đèn ở khoảng 2,1 m, khớp chỗ đặt lửa của phòng mẫu.
 const MON = {
   tru_bieu: { mat: 2500, cao: 2.8, anh: 512 },
-  cong_lang: { mat: 6000, cao: 4.6, anh: 1024 },
+  cong_lang: { mat: 9000, cao: 4.6, anh: 1024 },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,
