@@ -1,7 +1,7 @@
-# Vũ khí Ngọc thô của Tán tu (tt_nt), tab 3
+# Vũ khí Mảnh ngọc tàn phiến của Tán tu (tt_nt), tab 3
 
 HUY giao 2026-12-08. Gemini vẽ hình, HUY duyệt rồi tạo 3D trên https://hy3d.tencent.ai, gửi GLB.
-Nén: `node tools/nen_do_vat.mjs ngoc_tho <file gốc.glb>` → `src/assets/vu-khi/ngoc_tho.glb` (800 mặt, ảnh 256, cao 0,16 m).
+Nén: `node tools/nen_do_vat.mjs ngoc_tho <file gốc.glb>` → `src/assets/vu-khi/ngoc_tho.glb` (khoảng 740 mặt, ảnh 128, cao 0,08 m).
 Hiệu ứng: phiên 16, `docs/gemini/Phien16_VFX.md`.
 
 ## Đơn hình
@@ -14,10 +14,21 @@ Art style: hand-painted stylised 3D asset of a mobile action RPG set in ancient 
 
 Vẽ 1 lần, 2026-12-08: `docs/anh-chup/2.8_ngoc_hinh_mau.jpg` (chụp màn hình), bản gốc 2048 x 2048 ở https://gemini.google.com/app/0218d2d70e28318c. HUY không chọn ("Vẽ lại", 2026-12-08).
 
-Lần 2: một hình 4 kiểu, `docs/anh-chup/2.8_ngoc_4_kieu.jpg` (1 sỏi ngọc tròn, 2 mảnh ngọc vỡ góc cạnh, 3 đĩa ngọc có lỗ khắc tia mặt trời, 4 ngọc trong giỏ mây). Chờ HUY chọn số, rồi nhờ Gemini vẽ riêng kiểu đó để tạo 3D.
+Lần 2: một hình 4 kiểu, `docs/anh-chup/2.8_ngoc_4_kieu.jpg` (1 sỏi ngọc tròn, 2 mảnh ngọc vỡ góc cạnh, 3 đĩa ngọc có lỗ khắc tia mặt trời, 4 ngọc trong giỏ mây). HUY không chọn kiểu nào (2026-12-08).
+
+## Đơn hình lần 3 (HUY 2026-12-08: miếng ngọc tàn phiến, sáng nhàn nhạt, khắc một phần chim Lạc)
+
+Cuộc trò chuyện MỚI, model 4 Neon. Tin 1 để HUY duyệt (có ánh sáng):
+
+Art style: hand-painted stylised 3D asset of a mobile action RPG set in ancient Vietnam, crisp readable forms. Generate one square 1:1 image of one single object, centred, completely visible with a margin around it, on a plain dark grey background, no hand, no text, no watermark. Object: a broken fragment of an ancient Dong Son jade disc, palm-sized, a relic weapon of a wandering Vietnamese cultivator. It is one thick flat shard, about as thick as a finger, roughly a third of the original round disc: one edge is the smooth curved outer rim, the other edges are rough, jagged breaks. The carving on its face is cut off by the break, so only PART of a Lac bird remains: the long straight beak, the crested head, the neck and the front of one outstretched wing, in the flat geometric line style of the birds on Dong Son bronze drums. A narrow band of short parallel strokes follows the curved rim. The lines are wide, deep and few, readable when very small. Material: old, smooth, milky pale grey-white jade, slightly translucent, with faint veins, a few hairline cracks and a little brown weathering in the grooves. Nearly neutral colour, because the game tints it later. A faint, calm, pale light comes from inside the jade, a little stronger in the carved lines, with only a very thin soft halo: subtle, not dazzling, no rays, no particles. No metal, no gold, no cord, no dragon, no phoenix, no Chinese characters, no hole. Seen from the front, turned slightly so that the thickness shows.
+
+Tin 2, sau khi HUY duyệt (bản để tạo 3D): The same object, exactly the same shape and carving, as a clean reference for image-to-3D conversion: plain flat light grey background, soft even lighting, no glow, no halo, no cast shadow.
+
+Kết quả tin 1 (2026-12-08): `docs/anh-chup/2.8_manh_ngoc_hinh_mau.jpg` (chụp màn hình), bản gốc ở https://gemini.google.com/app/f3ea13db03a37312. HUY duyệt 2026-12-08. Tin 2 (bản tạo 3D, cuối cuộc trò chuyện đó): `docs/anh-chup/2.8_manh_ngoc_ban_3d.jpg`. HUY đã tạo 3D và gửi GLB cùng ngày.
 
 ## Trong game
 
-`src/render/weapons/ngoc_tho.js`: động tác 3 nhịp và viên ngọc. Chưa có `src/assets/vu-khi/ngoc_tho.glb` thì dùng cục đá HÀNG TẠM; có file là tự nhận. Viên ngọc lơ lửng sát lòng bàn tay, bay sang tay đang đẩy.
-Đã thử: đứng bắn, chạy bắn, trúng hổ xám mất 9,2 máu mỗi viên (máu 12), 2 viên là chết. Đoản kiếm cùng lúc đó: 3,6 mỗi nhát, 4 nhát. Số lấy từ Excel (hệ số 0,46 so với 0,2), chưa chỉnh.
-Ảnh: `docs/anh-chup/2.8_ngoc_dong_tac.jpg`, `2.8_ngoc_chay_ban.jpg`.
+`src/render/weapons/ngoc_tho.js`: động tác 3 nhịp và mảnh ngọc, model thật (37 KB), `docs/anh-chup/2.8_manh_ngoc_that.jpg`. Bản cao 0,26 m HUY chê to như cái bánh (2026-12-08), chốt: bé bằng hai ngón tay (0,08 m), lơ lửng trong lòng bàn tay, hào quang rộng khoảng 300%. Mặt khắc chim ngả về camera. Hào quang: `hao_quang_ngoc` của Gemini (phiên 17), gắn bằng `src/vfx/WeaponGlow.js`.
+Cách đánh (HUY 2026-12-08, dùng cho mọi vũ khí ngọc): tay trái giữ ngọc, linh khí từ ngọc chạy qua hai cánh tay, lòng bàn tay phải sáng rồi tung chưởng, quả cầu sao chổi rời tay là tay tắt. Nhịp 1 từ hông, nhịp 2 từ trên vai, nhịp 3 dang tay vận lâu rồi hai tay cùng đẩy. Hiệu ứng phiên 18.
+Đã thử: đứng bắn, chạy bắn, hệ Thủy và Hỏa; hổ xám mất 4,4 / 4,4 / 5,3 máu (máu 12).
+Ảnh: `docs/anh-chup/2.8_ngoc_chuong_1.jpg`, `2.8_ngoc_chuong_3.jpg`, `2.8_ngoc_chuong_3_thuy.jpg`.

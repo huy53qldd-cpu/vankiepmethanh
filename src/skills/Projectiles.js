@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { projectile as CFG } from '../data/combo.json';
 
-// Đạn của đánh thường (cung gỗ, ngọc thô): bay thẳng, bám nhẹ mục tiêu (GDD 9.2), chạm tường hoặc hết tầm thì tắt.
+// Đạn của đánh thường (cung gỗ, mảnh ngọc tàn phiến): bay thẳng, bám nhẹ mục tiêu (GDD 9.2), chạm tường hoặc hết tầm thì tắt.
 // Hiệu ứng đạn là hiệu ứng DUY TRÌ và BÁM: đọc pos và dir đang thay đổi; nhịp fade chạy khi game gọi release.
 
 const STEP = 0.3; // m, mỗi lần dò va chạm

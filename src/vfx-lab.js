@@ -59,7 +59,11 @@ const PRESET = {
   tt_dk_attack3: { origin: HERO, angle: 300, range: 2.4, radius: 2.4, swing: -1 },
   // fly: đạn bay m/s tới chỗ hổ rồi tắt; nhịp 3 trong game có radius 0.1875
   tt_cg_attack: { origin: HERO.clone().setY(1.2), radius: 0.15, range: 11, live: true, fly: 28 },
+  tt_cg_attack3: { origin: HERO.clone().setY(1.2), radius: 0.131, range: 11, live: true, fly: 28 },
   tt_nt_attack: { origin: HERO.clone().setY(1.2), radius: 0.15, range: 10, live: true, fly: 25 },
+  tt_nt_attack3: { origin: HERO.clone().setY(1.2), radius: 0.1875, range: 10, live: true, fly: 25 },
+  dan_khi: { origin: HERO.clone().setY(1.2), radius: 0.13, range: 1, live: true, fly: 3 },
+  sang_tay: { origin: HERO.clone().setY(1.2), radius: 0.14, range: 1, live: true },
   tia_trung_don: { origin: TARGET },
   hieu_ung_kim: { origin: TARGET, radius: 0.6, range: 1.1, follow: true },
   hieu_ung_moc: { element: 'moc', origin: TARGET, radius: 0.6, range: 1.1, follow: true },
@@ -88,6 +92,7 @@ const PRESET = {
   cong_qua_map: { origin: TARGET, radius: 1.5, model: 'none' },
   an_trien_roi: { origin: TARGET, targetPoint: HERO, radius: 1, live: true, model: 'none' },
   kho_bao_mo: { origin: TARGET, direction: BACK, radius: 1, model: 'none' },
+  hao_quang_ngoc: { origin: HERO.clone().setY(1.2), radius: 0.045 },
   // Lửa đèn trụ biểu: 5 ngọn cùng lúc như phòng mẫu, origin là tâm đáy ô đèn
   lua_den: {
     element: 'hoa',

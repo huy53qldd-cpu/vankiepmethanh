@@ -7,19 +7,17 @@ import {
   createManhLinhKhiMaterial
 } from '../shaders/linh_khi_shader.js';
 
-const BUDGET = { low: 6, mid: 12, high: 20 };
-const SHARD_COUNT = { low: 5, mid: 6, high: 8 };
-const TAIL_SEGS = 14;
-const MAX_PATH = 48;
+const BUDGET = { low: 8, mid: 16, high: 28 };
+const FADE_SHARD_COUNT = { low: 4, mid: 5, high: 6 };
+const TAIL_SEGS = 16;
+const MAX_PATH = 56;
 
-// Huong tu diem the gioi ve camera co dinh (+X, +Z, yaw 45 do, pitch 55 do)
 const CAM_DIR = new THREE.Vector3(
   Math.cos(CAMERA_PITCH) * Math.sin(CAMERA_YAW),
   Math.sin(CAMERA_PITCH),
   Math.cos(CAMERA_PITCH) * Math.cos(CAMERA_YAW)
 ).normalize();
 
-// Tai nguyen dung chung cap module (khong dispose khi huy tung vien)
 let _orbGeo = null;
 let _shardGeo = null;
 let _baseOrbMat = null;
@@ -30,9 +28,8 @@ function ensureShared() {
   if (_orbGeo) return;
   _orbGeo = new THREE.PlaneGeometry(2, 2);
 
-  // Hinh da dien 8 mat keo dai lam manh ngoc goc canh va hat linh khi
   const oct = new THREE.OctahedronGeometry(1, 0);
-  oct.scale(0.62, 1.15, 0.45);
+  oct.scale(0.65, 1.1, 0.48);
   _shardGeo = oct;
 
   _baseOrbMat = createVienLinhKhiMaterial();
@@ -74,7 +71,6 @@ function createTailGeometry() {
   return geo;
 }
 
-// Bien tam dung chung (khong tao object moi trong update)
 const _tmpPos = new THREE.Vector3();
 const _tmpTan = new THREE.Vector3();
 const _tmpSide = new THREE.Vector3();
@@ -90,20 +86,27 @@ export default {
   id: 'tt_nt_attack',
   budget: BUDGET,
 
-  create(ctx) {
+  create(ctx, opts) {
     ensureShared();
+
+    const cfg = opts || {};
+    const tailMul = cfg.tailMul || 14.0;
+    const orbBoost = cfg.orbBoost || 0.0;
+    const tailBoost = cfg.tailBoost || 0.0;
+    const chargeGlowPeak = cfg.chargeGlowPeak || 0.25;
+    const dustRateMul = cfg.dustRateMul || 1.0;
 
     const quality = ctx.quality || 'mid';
     const maxParticles = BUDGET[quality] || BUDGET.mid;
-    const shardNum = SHARD_COUNT[quality] || SHARD_COUNT.mid;
+    const shardNum = Math.min(FADE_SHARD_COUNT[quality] || FADE_SHARD_COUNT.mid, maxParticles);
     const radius = ctx.radius > 0 ? ctx.radius : 0.15;
-    const maxTailLen = radius * 7.2;
+    const maxTailLen = radius * tailMul;
 
-    const timing = ctx.timing || { charge: 200, burst: 400, fade: 250 };
-    const chargeDur = Math.max(timing.charge || 200, 1);
-    const fadeDur = Math.max(timing.fade || 250, 1);
+    const timing = ctx.timing || { charge: 80, burst: 400, fade: 220 };
+    const chargeDur = Math.max(timing.charge || 80, 1);
+    const fadeDur = Math.max(timing.fade || 220, 1);
 
-    // Xu ly chung theo do sang linear: neu primary qua sang (> 0.6) thi keo ve phia secondary
+    // Xu ly chung theo do sang linear: primary qua sang (> 0.6) keo ve secondary
     const pCol = ctx.palette.primary;
     const sCol = ctx.palette.secondary;
     const linearLum = 0.2126 * pCol.r + 0.7152 * pCol.g + 0.0722 * pCol.b;
@@ -116,28 +119,30 @@ export default {
     const group = new THREE.Group();
     group.frustumCulled = false;
 
-    // 1. Vien linh khi (1 draw call)
+    // 1. Qua cau sao choi (1 draw call)
     const orbMat = _baseOrbMat.clone();
     orbMat.uniforms.uPrimary.value.copy(_tmpPrimary);
     orbMat.uniforms.uSecondary.value.copy(ctx.palette.secondary);
     orbMat.uniforms.uGlow.value.copy(ctx.palette.glow);
+    orbMat.uniforms.uBoost.value = orbBoost;
     const orbMesh = new THREE.Mesh(_orbGeo, orbMat);
     orbMesh.frustumCulled = false;
     faceFixedCamera(orbMesh, 0);
     group.add(orbMesh);
 
-    // 2. Duoi sang bam duong bay (1 draw call)
+    // 2. Duoi sao choi (1 draw call)
     const tailGeo = createTailGeometry();
     const tailMat = _baseTailMat.clone();
     tailMat.uniforms.uPrimary.value.copy(_tmpPrimary);
     tailMat.uniforms.uSecondary.value.copy(ctx.palette.secondary);
     tailMat.uniforms.uGlow.value.copy(ctx.palette.glow);
+    tailMat.uniforms.uBoost.value = tailBoost;
     const tailMesh = new THREE.Mesh(tailGeo, tailMat);
     tailMesh.frustumCulled = false;
     tailMesh.visible = false;
     group.add(tailMesh);
 
-    // 3. Hat hut vao + Manh vo dung chung InstancedMesh (1 draw call)
+    // 3. Bui sang sao choi (burst) + manh vo gon (fade) (1 draw call)
     const shardMat = _baseShardMat.clone();
     shardMat.uniforms.uPrimary.value.copy(_tmpPrimary);
     shardMat.uniforms.uSecondary.value.copy(ctx.palette.secondary);
@@ -145,35 +150,35 @@ export default {
     const instMesh = new THREE.InstancedMesh(_shardGeo, shardMat, maxParticles);
     instMesh.frustumCulled = false;
     instMesh.count = 0;
+    instMesh.visible = false;
     group.add(instMesh);
 
     ctx.scene.add(group);
 
-    // Bo dem quy dao bay cho duoi (moi diem 4 float: x, y, z, cumDist)
+    // Bo dem quy dao bay cho duoi
     const pathBuf = new Float32Array(MAX_PATH * 4);
     let pathCount = 0;
     let totalDist = 0;
     let tailStarted = false;
 
-    // Du lieu hat charge (khoi tao 1 lan)
-    const chargeCount = maxParticles;
-    const chAngle = new Float32Array(chargeCount);
-    const chElev = new Float32Array(chargeCount);
-    const chDist = new Float32Array(chargeCount);
-    const chSwirl = new Float32Array(chargeCount);
-    const chDelay = new Float32Array(chargeCount);
-    const chSize = new Float32Array(chargeCount);
-
-    for (let i = 0; i < chargeCount; i++) {
-      chAngle[i] = (i / chargeCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
-      chElev[i] = (Math.random() - 0.5) * 1.1;
-      chDist[i] = radius * (3.0 + Math.random() * 1.1);
-      chSwirl[i] = (Math.random() < 0.5 ? 1 : -1) * (1.2 + Math.random() * 0.9);
-      chDelay[i] = Math.random() * 0.28;
-      chSize[i] = radius * (0.14 + Math.random() * 0.1);
+    // Kho bui sang sao choi (song 120-180 ms, gan nhu dung yen tai cho)
+    const dPx = new Float32Array(maxParticles);
+    const dPy = new Float32Array(maxParticles);
+    const dPz = new Float32Array(maxParticles);
+    const dVx = new Float32Array(maxParticles);
+    const dVy = new Float32Array(maxParticles);
+    const dVz = new Float32Array(maxParticles);
+    const dAge = new Float32Array(maxParticles);
+    const dLife = new Float32Array(maxParticles);
+    const dSize = new Float32Array(maxParticles);
+    const dRot = new Float32Array(maxParticles);
+    for (let i = 0; i < maxParticles; i++) {
+      dLife[i] = 0;
     }
+    let dustCursor = 0;
+    let dustEmitAcc = 0;
 
-    // Du lieu manh vo fade (khoi tao khi vao fade)
+    // Manh vo fade
     const shVx = new Float32Array(shardNum);
     const shVy = new Float32Array(shardNum);
     const shVz = new Float32Array(shardNum);
@@ -213,7 +218,6 @@ export default {
 
       totalDist += segLen;
       if (pathCount >= MAX_PATH) {
-        // Dich bo dem sang trai 1 buoc
         for (let i = 0; i < (MAX_PATH - 1) * 4; i++) {
           pathBuf[i] = pathBuf[i + 4];
         }
@@ -268,14 +272,13 @@ export default {
       const posAttr = tailGeo.attributes.position;
       const arr = posAttr.array;
       const headDist = pathBuf[(pathCount - 1) * 4 + 3];
-      const baseHalfW = radius * 0.88;
+      const baseHalfW = radius * 1.02;
 
       for (let i = 0; i <= TAIL_SEGS; i++) {
         const u = i / TAIL_SEGS;
         const d = headDist - u * tailLen;
         samplePathAtDist(d, _tmpPos);
 
-        // Tinh tiep tuyen tai diem i
         const dAhead = Math.min(headDist, d + 0.04);
         const dBehind = Math.max(pathBuf[3], d - 0.04);
         samplePathAtDist(dAhead, _tmpTan);
@@ -287,7 +290,6 @@ export default {
           _tmpTan.normalize();
         }
 
-        // Luon quay be rong duoi vuong goc voi tia nhin camera co dinh
         _tmpSide.crossVectors(_tmpTan, CAM_DIR);
         if (_tmpSide.lengthSq() < 0.000001) {
           _tmpSide.set(1, 0, 0);
@@ -295,8 +297,7 @@ export default {
           _tmpSide.normalize();
         }
 
-        // Thuon nhon mem ve chot duoi
-        const taper = Math.pow(Math.max(1.0 - u, 0.0), 0.72);
+        const taper = Math.pow(Math.max(1.0 - u, 0.0), 0.78);
         const halfW = baseHalfW * taper;
 
         const vIdx = i * 6;
@@ -308,6 +309,23 @@ export default {
         arr[vIdx + 5] = _tmpPos.z + _tmpSide.z * halfW;
       }
       posAttr.needsUpdate = true;
+    }
+
+    function spawnDust(ox, oy, oz) {
+      const i = dustCursor;
+      dustCursor = (dustCursor + 1) % maxParticles;
+      const spread = radius * 0.72;
+      dPx[i] = ox + (Math.random() - 0.5) * spread;
+      dPy[i] = oy + (Math.random() - 0.5) * spread;
+      dPz[i] = oz + (Math.random() - 0.5) * spread;
+      dVx[i] = (Math.random() - 0.5) * radius * 1.1;
+      dVy[i] = (Math.random() - 0.35) * radius * 1.1;
+      dVz[i] = (Math.random() - 0.5) * radius * 1.1;
+      dAge[i] = 0;
+      dLife[i] = 0.12 + Math.random() * 0.06;
+      // Bui sang to hon ~1.6 lan so voi truoc
+      dSize[i] = radius * (0.18 + Math.random() * 0.17);
+      dRot[i] = Math.random() * Math.PI * 2;
     }
 
     function initShards() {
@@ -323,11 +341,10 @@ export default {
       }
 
       for (let i = 0; i < shardNum; i++) {
-        // Vang theo huong bay va tan ra hai ben
         const spread = (i / Math.max(shardNum - 1, 1) - 0.5) * 2.0;
-        const fwdSpeed = radius * (10.0 + Math.random() * 10.0);
-        const sideSpeed = radius * (spread * 11.0 + (Math.random() - 0.5) * 4.0);
-        const upSpeed = radius * (3.5 + Math.random() * 5.5);
+        const fwdSpeed = radius * (9.0 + Math.random() * 8.5);
+        const sideSpeed = radius * (spread * 10.0 + (Math.random() - 0.5) * 3.5);
+        const upSpeed = radius * (3.0 + Math.random() * 5.0);
 
         shVx[i] = lastDir.x * fwdSpeed + _tmpRight.x * sideSpeed;
         shVy[i] = upSpeed;
@@ -339,7 +356,7 @@ export default {
         shRvx[i] = (Math.random() - 0.5) * 16.0;
         shRvy[i] = (Math.random() - 0.5) * 16.0;
         shRvz[i] = (Math.random() - 0.5) * 16.0;
-        shSize[i] = radius * (0.28 + Math.random() * 0.22);
+        shSize[i] = radius * (0.24 + Math.random() * 0.2);
       }
     }
 
@@ -350,26 +367,25 @@ export default {
           curPhase = 'charge';
           chargeElapsed = 0;
           tailMesh.visible = false;
-          instMesh.visible = true;
-          shardMat.uniforms.uMode.value = 0;
+          instMesh.visible = false;
+          instMesh.count = 0;
         } else if (phase === 'burst') {
-          // Bo qua neu da o burst hoac fade
           if (curPhase === 'burst' || curPhase === 'fade') return;
           curPhase = 'burst';
           tailStarted = false;
           pathCount = 0;
           totalDist = 0;
-          instMesh.visible = false;
-          instMesh.count = 0;
+          dustEmitAcc = 0;
+          for (let i = 0; i < maxParticles; i++) {
+            dLife[i] = 0;
+          }
+          shardMat.uniforms.uMode.value = 0;
         } else if (phase === 'fade') {
           if (curPhase === 'fade') return;
           curPhase = 'fade';
           fadeElapsed = 0;
-          // Ghi diem trung vao quy dao truoc khi thu duoi (ke ca khi burst chua update lan nao)
           pushPathPoint(ctx.origin.x, ctx.origin.y, ctx.origin.z);
           initShards();
-          instMesh.visible = true;
-          instMesh.count = shardNum;
           shardMat.uniforms.uMode.value = 1;
         }
       },
@@ -391,44 +407,17 @@ export default {
           const p = Math.min(chargeElapsed / chargeDur, 1.0);
           const easeOut = 1.0 - (1.0 - p) * (1.0 - p);
 
-          // Dom sang nho lon dan toi ~70% co
-          const orbScale = radius * (0.25 + 0.47 * easeOut) * 1.38;
+          const orbScale = radius * (0.28 + 0.72 * easeOut) * 1.38;
           orbMesh.visible = true;
           orbMesh.position.copy(ctx.origin);
           orbMesh.scale.set(orbScale, orbScale, 1);
           orbMat.uniforms.uAlpha.value = 0.25 + 0.75 * easeOut;
           orbMat.uniforms.uCharge.value = easeOut;
+          orbMat.uniforms.uBoost.value = orbBoost * 0.4 + chargeGlowPeak * (p * p);
 
-          // Vai hat linh khi cong vao tam
-          instMesh.visible = true;
-          instMesh.count = chargeCount;
-          shardMat.uniforms.uMode.value = 0;
-          shardMat.uniforms.uAlpha.value = 0.85 * Math.min(p * 3.0, 1.0);
-
-          for (let i = 0; i < chargeCount; i++) {
-            const lp = Math.max((p - chDelay[i]) / Math.max(1.0 - chDelay[i], 0.01), 0.0);
-            const clamped = Math.min(lp, 1.0);
-            const inv = 1.0 - clamped;
-            const dist = chDist[i] * inv * inv;
-            const ang = chAngle[i] + chSwirl[i] * clamped;
-            const elev = chElev[i] * inv;
-
-            _tmpPos.set(
-              ctx.origin.x + Math.cos(ang) * dist,
-              ctx.origin.y + elev * dist * 0.55,
-              ctx.origin.z + Math.sin(ang) * dist
-            );
-            const s = chSize[i] * Math.sin(clamped * Math.PI);
-            _tmpScale.set(s, s, s);
-            _tmpEuler.set(ang, timeSec * 4.0 + i, 0);
-            _tmpQuat.setFromEuler(_tmpEuler);
-            _tmpMat.compose(_tmpPos, _tmpQuat, _tmpScale);
-            instMesh.setMatrixAt(i, _tmpMat);
-          }
-          instMesh.instanceMatrix.needsUpdate = true;
           tailMesh.visible = false;
+          instMesh.visible = false;
         } else if (activePhase === 'burst') {
-          // Bat dau tinh duoi tu vi tri dau tien cua burst
           if (!tailStarted) {
             tailStarted = true;
             pathCount = 0;
@@ -438,27 +427,66 @@ export default {
             pushPathPoint(ctx.origin.x, ctx.origin.y, ctx.origin.z);
           }
 
-          // Vien linh khi tron gon, nhip tho nhe rat tinh te
-          const pulse = 1.0 + Math.sin(timeSec * 22.0) * 0.03;
+          const pulse = 1.0 + Math.sin(timeSec * 24.0) * 0.03;
           const orbScale = radius * 1.38 * pulse;
           orbMesh.visible = true;
           orbMesh.position.copy(ctx.origin);
           orbMesh.scale.set(orbScale, orbScale, 1);
           orbMat.uniforms.uAlpha.value = 1.0;
           orbMat.uniforms.uCharge.value = 1.0;
+          orbMat.uniforms.uBoost.value = orbBoost;
 
           const curTailLen = Math.min(maxTailLen, totalDist);
           updateTailRibbon(curTailLen, 1.0);
-          instMesh.visible = false;
+
+          // Phat bui sang min doc duong bay
+          const emitRate = (maxParticles / 0.16) * dustRateMul;
+          dustEmitAcc += safeDt * emitRate;
+          let toEmit = Math.floor(dustEmitAcc);
+          if (toEmit > 3) toEmit = 3;
+          dustEmitAcc -= toEmit;
+          for (let e = 0; e < toEmit; e++) {
+            spawnDust(ctx.origin.x, ctx.origin.y, ctx.origin.z);
+          }
+
+          let alive = 0;
+          for (let i = 0; i < maxParticles; i++) {
+            if (dLife[i] <= 0) continue;
+            dAge[i] += safeDt;
+            if (dAge[i] >= dLife[i]) {
+              dLife[i] = 0;
+              continue;
+            }
+            const lp = dAge[i] / dLife[i];
+            const inv = 1.0 - lp;
+            dPx[i] += dVx[i] * safeDt;
+            dPy[i] += dVy[i] * safeDt;
+            dPz[i] += dVz[i] * safeDt;
+
+            _tmpPos.set(dPx[i], dPy[i], dPz[i]);
+            _tmpEuler.set(dRot[i], dRot[i] + timeSec * 3.0, 0);
+            _tmpQuat.setFromEuler(_tmpEuler);
+            const s = dSize[i] * inv;
+            _tmpScale.set(s, s, s);
+            _tmpMat.compose(_tmpPos, _tmpQuat, _tmpScale);
+            instMesh.setMatrixAt(alive, _tmpMat);
+            alive++;
+          }
+          shardMat.uniforms.uMode.value = 0;
+          shardMat.uniforms.uAlpha.value = 0.94;
+          instMesh.count = alive;
+          instMesh.visible = alive > 0;
+          if (alive > 0) {
+            instMesh.instanceMatrix.needsUpdate = true;
+          }
         } else if (activePhase === 'fade') {
           fadeElapsed += safeDt * 1000;
           const p = Math.min(fadeElapsed / fadeDur, 1.0);
 
-          // Loi tat rat nhanh (~60 ms, co gian theo fadeDur)
-          const coreOffMs = Math.min(60, fadeDur * 0.25);
+          const coreOffMs = Math.min(55, fadeDur * 0.25);
           if (fadeElapsed < coreOffMs) {
             const cp = fadeElapsed / Math.max(coreOffMs, 1);
-            const orbScale = radius * 1.38 * (1.0 + cp * 0.18);
+            const orbScale = radius * 1.38 * (1.0 + cp * 0.16);
             orbMesh.visible = true;
             orbMesh.position.copy(fadeOrigin);
             orbMesh.scale.set(orbScale, orbScale, 1);
@@ -467,20 +495,18 @@ export default {
             orbMesh.visible = false;
           }
 
-          // Duoi thu nhanh ve diem trung, xong trong 45% nhip fade
+          // Duoi thu nhanh ve diem trung trong 45% nhip fade
           const tailFadeP = Math.min(p / 0.45, 1.0);
           const shrinkLen = Math.min(maxTailLen, totalDist) * (1.0 - tailFadeP);
           updateTailRibbon(shrinkLen, 1.0 - tailFadeP);
 
-          // Manh ngoc vang ra, roi nhe, xoay va nho dan
           const t = fadeElapsed * 0.001;
-          const gravity = radius * 28.0;
+          const gravity = radius * 26.0;
           const invP = 1.0 - p;
           shardMat.uniforms.uMode.value = 1;
           shardMat.uniforms.uAlpha.value = invP * invP;
 
-          instMesh.visible = true;
-          instMesh.count = shardNum;
+          let count = 0;
           for (let i = 0; i < shardNum; i++) {
             const drag = 1.0 - 0.35 * p;
             _tmpPos.set(
@@ -494,12 +520,37 @@ export default {
               shRz[i] + shRvz[i] * t
             );
             _tmpQuat.setFromEuler(_tmpEuler);
-            const s = shSize[i] * (0.25 + 0.75 * invP);
+            const s = shSize[i] * (0.2 + 0.8 * invP);
             _tmpScale.set(s, s, s);
             _tmpMat.compose(_tmpPos, _tmpQuat, _tmpScale);
-            instMesh.setMatrixAt(i, _tmpMat);
+            instMesh.setMatrixAt(count, _tmpMat);
+            count++;
           }
-          instMesh.instanceMatrix.needsUpdate = true;
+
+          // Bui con sot lai tat not trong fade
+          for (let i = 0; i < maxParticles && count < maxParticles; i++) {
+            if (dLife[i] <= 0) continue;
+            dAge[i] += safeDt;
+            if (dAge[i] >= dLife[i]) {
+              dLife[i] = 0;
+              continue;
+            }
+            const inv = 1.0 - dAge[i] / dLife[i];
+            _tmpPos.set(dPx[i], dPy[i], dPz[i]);
+            _tmpEuler.set(dRot[i], dRot[i], 0);
+            _tmpQuat.setFromEuler(_tmpEuler);
+            const s = dSize[i] * inv;
+            _tmpScale.set(s, s, s);
+            _tmpMat.compose(_tmpPos, _tmpQuat, _tmpScale);
+            instMesh.setMatrixAt(count, _tmpMat);
+            count++;
+          }
+
+          instMesh.count = count;
+          instMesh.visible = count > 0;
+          if (count > 0) {
+            instMesh.instanceMatrix.needsUpdate = true;
+          }
         }
       },
 

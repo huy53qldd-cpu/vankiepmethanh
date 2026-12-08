@@ -2,7 +2,7 @@
 
 > Trạng thái: **ĐÃ DUYỆT 2026-12-06** (chủ dự án chọn 1A 2A 3A ở mục 6). Gửi cho AI VFX (Gemini) theo `docs/PROMPT_VFX_GEMINI.md`, mỗi phiên 2–4 mục (xem mục 5).
 > Phạm vi bản thử (GDD 13): Tán tu hành Kim cầm đoản kiếm, 1 map Kim, Hổ xám, Tinh linh cây, tinh anh Hổ thành tinh, boss Đồng Nhân 2 giai đoạn, bẫy cột, kết giới phòng boss, kho báu.
-> Không có trong đơn này: cung gỗ, ngọc thô, vũ khí phụ, Ultimate, hiệu ứng 4 hành còn lại (làm ở giai đoạn sau).
+> Không có trong đơn này: cung gỗ, mảnh ngọc tàn phiến, vũ khí phụ, Ultimate, hiệu ứng 4 hành còn lại (làm ở giai đoạn sau).
 
 ---
 

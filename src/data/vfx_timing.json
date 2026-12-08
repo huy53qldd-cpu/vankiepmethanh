@@ -2,7 +2,11 @@
   "_note": "Timing (ms) cho các vfxId theo docs/DonHangVFX_GD1.md. Skill JSON có timing riêng thì ưu tiên số trong skill. loop=true: hiệu ứng DUY TRÌ.",
   "tt_dk_attack": { "charge": 60, "burst": 120, "fade": 200 },
   "tt_cg_attack": { "charge": 150, "burst": 400, "fade": 250, "loop": true },
+  "tt_cg_attack3": { "charge": 500, "burst": 400, "fade": 250, "loop": true },
   "tt_nt_attack": { "charge": 200, "burst": 400, "fade": 250, "loop": true },
+  "tt_nt_attack3": { "charge": 250, "burst": 400, "fade": 250, "loop": true },
+  "dan_khi": { "charge": 20, "burst": 400, "fade": 60, "loop": true },
+  "sang_tay": { "charge": 60, "burst": 300, "fade": 40, "loop": true },
   "tt_dk_attack3": { "charge": 75, "burst": 220, "fade": 260 },
   "tia_trung_don": { "charge": 20, "burst": 80, "fade": 150 },
   "hieu_ung_kim": { "charge": 150, "burst": 1650, "fade": 200, "loop": true },
@@ -37,5 +41,6 @@
   "cong_qua_map": { "charge": 800, "burst": 1000, "fade": 400, "loop": true },
   "an_trien_roi": { "charge": 400, "burst": 1000, "fade": 300, "loop": true },
   "kho_bao_mo": { "charge": 300, "burst": 400, "fade": 800 },
-  "lua_den": { "charge": 400, "burst": 1000, "fade": 600, "loop": true }
+  "lua_den": { "charge": 400, "burst": 1000, "fade": 600, "loop": true },
+  "hao_quang_ngoc": { "charge": 250, "burst": 1000, "fade": 250, "loop": true }
 }

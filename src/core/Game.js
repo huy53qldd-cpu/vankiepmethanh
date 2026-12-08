@@ -322,7 +322,7 @@ export class Game {
   update(dt, input, camera) {
     // Khựng hình: mô phỏng dừng, hiệu ứng vẫn chạy để thấy rõ đòn trúng
     const simDt = this.vfx.consumeHitStop(dt);
-    this.vfx.update(dt);
+    if (simDt === 0) this.vfx.update(dt);
     this.fog.update(dt);
     this.map.update(dt, this);
     if (simDt === 0) return;
@@ -331,6 +331,7 @@ export class Game {
     this.player.update(simDt, input, camera, this.map);
     this.fog.reveal(this.player.pos.x, this.player.pos.z);
     this.attack.update(simDt, this.ui.attacking);
+    this.vfx.update(dt); // sau khi nhân vật cử động, để hiệu ứng trên tay không trễ một khung
 
     for (let i = this.monsters.length - 1; i >= 0; i--) {
       const m = this.monsters[i];

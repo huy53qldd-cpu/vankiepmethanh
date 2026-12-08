@@ -129,11 +129,11 @@
 - Chọn giới tính: chỉ khác ngoại hình.
 
 ### 4.2 Giai đoạn Tán tu (Dẫn Linh, map 1–10)
-- Chọn 1 trong 3 vũ khí chính: cung gỗ, đoản kiếm, ngọc thô.
+- Chọn 1 trong 3 vũ khí chính: cung gỗ, đoản kiếm, mảnh ngọc tàn phiến.
 - Vũ khí Tán tu khởi đầu mang hành của nhân vật.
 - Người chơi được đổi qua lại 3 vũ khí Tán tu bất cứ lúc nào (ngoài giao tranh), để đổi nhịp chơi.
 - Chỉ dùng vũ khí chính, KHÔNG có vũ khí phụ. Skill duy nhất: Đánh thường (cộng Nội tại có sẵn từ đầu).
-- Đánh thường của cung gỗ / đoản kiếm / ngọc thô dùng lại cơ chế Cung / Kiếm đồng / Gậy thần, yếu hơn khoảng 20% (số liệu ở mục 5.4).
+- Đánh thường của cung gỗ / đoản kiếm / mảnh ngọc tàn phiến dùng lại cơ chế Cung / Kiếm đồng / Gậy thần, yếu hơn khoảng 20% (số liệu ở mục 5.4).
 
 ### 4.3 Chọn nghề (khi lên Tụ Khí)
 - Đấu sĩ: cận chiến, máu nhiều, sát thương trung bình. Vũ khí chính: Kiếm đồng, Rìu xéo/Côn, Giáo. Vũ khí phụ: Dao găm, Khiên đồng, Tù và.
@@ -244,7 +244,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 
 #### 5.2.1 Đánh thường 3 nhịp (duyệt 2026-12-07; riêng Quạt lông KHÔNG theo luật này, giữ cơ chế ở bảng trên)
 - Vòng nhịp 1 → 2 → 3 → về 1. Giữ nút thì tự đánh đủ vòng. Bấm tiếp trong vòng 1 giây kể từ lúc đánh xong nhịp trước thì nối nhịp, quá 1 giây thì về nhịp 1.
-- Nhịp 3: hitbox rộng hơn 25%, sát thương hơn 25%, cả nhịp lâu hơn 15% (phần lâu hơn dồn vào lúc vận sức), tầm đánh giữ nguyên. Nhân vật dồn toàn thân vào đòn nhưng không bị dịch chỗ.
+- Nhịp 3: hitbox rộng hơn 25%, sát thương hơn 25% (cung gỗ và mảnh ngọc tàn phiến: chỉ hơn 20%, HUY 2026-12-08), cả nhịp lâu hơn 15% (phần lâu hơn dồn vào lúc vận sức), tầm đánh giữ nguyên. Nhân vật dồn toàn thân vào đòn nhưng không bị dịch chỗ.
 - Đánh trượt, đổi mục tiêu, bị quái đánh trúng đều không mất nhịp.
 - Trái / phải tính theo nhân vật. Số liệu: `src/data/combo.json`.
 
@@ -253,11 +253,11 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Đoản kiếm, Kiếm đồng | Chém chéo trái trên xuống phải dưới | Chém chéo phải trên xuống trái dưới | Xoay cả người chém ngang | Đoản kiếm: bằng đúng đường kiếm, nhịp 1, 2 góc 180° tầm 2,2 m, nhịp 3 góc 300° tầm 2,4 m (`combo.json`). Kiếm đồng: đo theo động tác khi làm |
 | Rìu xéo/Côn | Quét ngang phải sang trái | Quét ngược trái sang phải | Bật người lên, hai tay bổ xuống nứt đất | Góc 120° → 150° |
 | Giáo | Đâm thẳng ngang vai | Đâm từ dưới hông chếch lên | Hạ người lấy đà, đâm bằng sức cả thân | Bề ngang 1 → 1,25m |
-| Cung gỗ, Cung | Bắn nhanh, cung nghiêng phải | Bắn nhanh, cung nghiêng trái | Hạ gối, kéo căng hết cỡ, bắn mũi tên lớn | Mũi tên to hơn 25% |
+| Cung gỗ, Cung | Bắn nhanh, cung nghiêng phải | Bắn nhanh, cung nghiêng trái | Hạ gối, kéo căng hết cỡ, ghì giữ rồi bắn mũi tên lớn đuôi sáng dài | Mũi tên to hơn 25%. Riêng cung gỗ: nhịp lâu hơn 60% (số tạm) |
 | Nỏ | Loạt 5 mũi, ngang hông phải | Loạt 5 mũi, ngang hông trái | Tì nỏ vào vai, chùn chân, giật lùi cả người | Góc 40° → 50°, vẫn 5 mũi, mỗi mũi to hơn 25% |
 | Phi châm | Tay phải phóng 3 châm | Tay trái phóng 3 châm | Xoay một vòng, hai tay phóng 3 châm lớn | Châm to hơn 25% |
 | Chuỗi cườm | Tay phải đẩy luồng năng lượng | Tay trái đẩy luồng năng lượng | Chuỗi xoay quanh người, hai tay đẩy luồng lớn | Bề ngang 0,8 → 1m |
-| Ngọc thô | Tay phải đẩy linh khí | Tay trái đẩy linh khí | Hai tay gom linh khí trước ngực rồi đẩy mạnh | Đạn to hơn 25% |
+| Mảnh ngọc tàn phiến và mọi vũ khí ngọc sau này | Tay trái giữ ngọc, tay phải tung chưởng từ hông | Tay phải tung chưởng từ trên vai | Vận lâu hơn, linh khí ra cả hai tay, hai tay cùng đẩy | Quả cầu sáng hơn, to hơn 25%, đuôi dài hơn |
 | Gậy thần | Vung gậy trái sang phải | Vung gậy phải sang trái | Giơ gậy quá đầu, dồn người bổ tới | Đạn to hơn 25% |
 | Gậy thần hành Thổ | Chống gậy bên phải, gai đá trồi | Chống gậy bên trái, gai đá trồi | Hai tay nện gậy xuống đất, gai đá lớn | Gai to hơn 25% (chỉ để nhìn, đòn luôn trúng 1 quái) |
 
@@ -290,6 +290,7 @@ Mỗi skill trong JSON phải có trường `aimType` thuộc 1 trong 4 loại:
 
 ### 5.5 Quy tắc cân bằng (chi tiết ở sheet "Quy tắc cân bằng" trong docs/BangSkill.xlsx)
 - Sát thương mỗi mục tiêu theo nhóm: Đơn 100% · Diện nhỏ (2–3) 60–70% · Diện lớn 35–50% · Toàn màn 20–30%. Đánh 1 con thì đơn mục tiêu thắng; từ 3 con trở lên thì diện rộng farm nhanh hơn.
+- Ngoại lệ (HUY chốt 2026-12-08): đánh gần mạnh hơn đánh xa. Đoản kiếm 40%, Cung gỗ 22%, Mảnh ngọc tàn phiến 22% công mỗi đòn.
 - Ngân sách theo hồi chiêu: 3s khoảng 150% công, 8s khoảng 300%, 20s khoảng 600–800%. Vận công cộng 20–30%.
 - Sát thương theo thời gian bằng 130–150% đòn tức thì; skill có khống chế cứng giảm 30–50% sát thương.
 - Mỗi skill chỉ mạnh tối đa 2 trong 4 mặt: Sát thương, Tầm, Diện tích, An toàn. Ngoại lệ: Ultimate (Ultimate đơn mục tiêu mạnh gấp 1.5–2 lần Ultimate diện rộng).
@@ -404,7 +405,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Đánh thường: giữ nút để đánh liên tục.
 - Quái đang bị tự nhắm làm mục tiêu có viền vòng tròn đỏ cam (outline) dưới chân.
 - Vòng cảnh báo chiêu của quái (nơi đòn sắp rơi xuống): màu TÍM, kiểu đơn giản, không trùng màu hành nào. Hiệu ứng dưới đất của người chơi luôn mờ hơn và nằm dưới vòng cảnh báo này. Ưu tiên ít rối mắt.
-- Đạn bám nhẹ mục tiêu (Cung, Phi châm, Gậy thần, Cung gỗ, Ngọc thô) để không trượt khi quái đang chạy. ⚠ Mức bám cân chỉnh khi chơi thử.
+- Đạn bám nhẹ mục tiêu (Cung, Phi châm, Gậy thần, Cung gỗ, Mảnh ngọc tàn phiến) để không trượt khi quái đang chạy. ⚠ Mức bám cân chỉnh khi chơi thử.
 - Tường và tầm nhìn: chỉ tự nhắm quái NHÌN THẤY được (không bị tường chắn, không nằm trong mây mù chưa khám phá). Đạn, tia, sóng đường thẳng chạm tường thì dừng (riêng skill ghi "xuyên" chỉ xuyên quái, không xuyên tường). Cú lao, dịch chuyển (Dao găm, Bùa, Liệt Hỏa Xung, Ultimate Phù Đổng) chạm tường thì dừng tại tường. Skill vùng chỉ đặt được ở chỗ nhìn thấy.
 - Ngắm thủ công là TÙY CHỌN trong Cài đặt, mặc định TẮT. Khi bật: giữ và kéo nút skill để chọn hướng / vị trí, thả tay để tung, kéo về giữa nút để hủy.
 - Hệ quả cần lưu ý khi thiết kế boss: phòng boss nên có quái con để tạo áp lực dọn đường; vũ khí đơn mục tiêu (Phi châm) sẽ bắn vào quái con trước khi tới được boss.
@@ -445,7 +446,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 ### 11.2 Quy chuẩn mỗi chiêu
 - 3 nhịp: tụ lực → bùng nổ → tan biến.
 - Nhiều lớp: lõi, bloom, tia, khói, dấu trên đất.
-- Cảm giác đòn: rung màn hình, khựng hình (hit-stop) khi trúng, số sát thương bật lên, quái chớp trắng khi trúng.
+- Cảm giác đòn: rung màn hình, khựng hình (hit-stop) khi trúng, số sát thương bật lên (đánh thường vật lý màu vàng kim, phép màu tím nhạt, chí mạng giữ màu và to hơn; độc Mộc xanh, Hỏa ấn cam), quái chớp trắng khi trúng.
 - Kỹ thuật: bloom, trail, dissolve, shader phù văn, GPU particles.
 - DÙNG CHUNG KHỐI HIỆU ỨNG: hiệu ứng được ghép từ các khối dùng chung, chỉ đổi màu, kích thước, số lượng. Ví dụ: sóng chấn đất (Rìu xéo, Địa Chấn Quyền, Ultimate Tản Viên); mưa tên (Hỏa Vũ Tiễn, Ultimate Liên Châu); vệt chém (mọi vũ khí cận chiến); vòng nổ tròn (Lôi châu, Mặt trống, Hỏa ấn). AI VFX làm khối trước, hiệu ứng riêng sau.
 
@@ -685,3 +686,11 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-08 | 2.5, 11.3 | HUY duyệt model Tinh linh cây mới (Tencent HY 3D), chỉ số và đòn giữ nguyên. Rễ đa không làm 3D, dùng hình dán lên tường và sàn |
 | 2026-12-08 | 5.2.1 | HUY: vùng trúng của kiếm dài gấp 1,6 lần kiếm, phải bằng hoặc hơn đầu kiếm một chút; góc vệt chém phải bằng biên độ vung kiếm. Đo mũi kiếm trong động tác: tầm 3,2 m còn 2,2 m (nhịp 3: 2,4 m), góc 120° thành 180° (nhịp 3: 150° thành 300° vì xoay cả người). Chờ HUY chơi thử |
 | 2026-12-08 | 8, 11.3 | HUY duyệt trụ biểu, cổng làng (model Tencent HY 3D) và rễ đa (hình Gemini), ghép vào map 1 và làng |
+| 2026-12-08 | 5.1, 11.3 | HUY duyệt hình cung gỗ (`docs/anh-chup/2.8_cung_hinh_mau.jpg`). Vũ khí "Ngọc thô" đổi tên thành "Mảnh ngọc tàn phiến": một miếng ngọc vỡ, khắc một phần chim Lạc, tỏa ánh sáng nhàn nhạt (HUY duyệt hình `docs/anh-chup/2.8_manh_ngoc_hinh_mau.jpg`). Mã trong code giữ `tt_nt`, `ngoc_tho` |
+| 2026-12-08 | 11.3, 11.5 | HUY chốt: mảnh ngọc tàn phiến bé bằng hai ngón tay, lơ lửng trong lòng bàn tay, hào quang rộng khoảng 300% (VFX phiên 17 `hao_quang_ngoc`, Gemini). Chờ HUY xem trong game |
+| 2026-12-08 | 11.3 | HUY yêu cầu bàn tay nắm thật vào báng cung, cung xoay theo cổ tay; mặt nhân vật không được méo khi quay đầu. Đã làm lại, chờ HUY xem |
+| 2026-12-08 | 5.2.1, 11.3 | HUY: mũi tên cung gỗ còn 70% (chỉ hình, vùng trúng giữ nguyên); động tác bắn phải có lực. Đã làm lại cả người vào lực; tên rời dây sau 0,25 giây (trước 0,15), nhịp 3 sau khoảng 0,35 giây, tốc đánh không đổi. Chờ HUY xem |
+| 2026-12-08 | 5.2.1, 11.3 | HUY: tư thế bắn cung chuẩn là tay trái duỗi căng hết cỡ, ngực trái căng, lưng thẳng tuyệt đối, trọng tâm dồn về sau. Nhịp 3 của cung gỗ kéo giữ lâu hơn, sát thương lớn hơn, mũi tên có đuôi sáng dài hơn (`tt_cg_attack3`, Gemini phiên 15b). HUY chốt: nhịp 3 của cung gỗ và mảnh ngọc chỉ mạnh hơn nhịp thường 20% (bản Claude tự đặt gấp 2 là sai, đã bỏ). Số TẠM: cả nhịp 3 của cung lâu hơn 60%. Áo không được phồng khi giơ tay. Chờ HUY xem |
+| 2026-12-08 | 5.2, 5.5 | HUY chốt: đánh gần mạnh hơn đánh xa. Hệ số mỗi đòn: Đoản kiếm 20% → 40%, Cung gỗ 52% → 22%, Mảnh ngọc tàn phiến 46% → 22%. Ngoại lệ của luật nhóm mục tiêu 5.5, đã ghi vào BangSkill.xlsx. Kiếm đồng, Cung, Gậy thần và vũ khí nghề khác tính lại khi làm tới |
+| 2026-12-08 | 5.2.1, 11.3 | HUY: mọi vũ khí ngọc đánh kiểu pháp sư thần bí tung chưởng. Tay trái giữ ngọc, linh khí chạy qua tay, lòng bàn tay phải sáng màu hành rồi quả cầu sao chổi bay ra, tay tắt sáng ngay. Nhịp 3 vận lâu hơn, ra cả hai tay (`dan_khi`, `sang_tay`, `tt_nt_attack`, `tt_nt_attack3`, Gemini phiên 18). Sát thương nhịp 3 vẫn +20%. Số TẠM: cả nhịp 3 dài gấp 1,6 như cung. HUY duyệt |
+| 2026-12-08 | 11.2 | HUY: số sát thương phép màu tím, vật lý màu vàng kim. Tím của số nhạt hơn tím vòng cảnh báo của quái |

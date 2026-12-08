@@ -16,7 +16,7 @@ const MON = {
   tru_bieu: { mat: 2500, cao: 2.8, anh: 512 },
   cong_lang: { mat: 9000, cao: 4.6, anh: 1024 },
   cung_go: { mat: 1500, cao: 1.3, anh: 512, muc: 'vu-khi' },
-  ngoc_tho: { mat: 800, cao: 0.16, anh: 256, muc: 'vu-khi' },
+  ngoc_tho: { mat: 400, cao: 0.08, anh: 128, muc: 'vu-khi' },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,

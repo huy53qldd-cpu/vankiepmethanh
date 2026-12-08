@@ -204,9 +204,17 @@ body {
   will-change: transform, opacity;
 }
 
+/* Số sát thương (HUY 2026-12-08): vật lý vàng kim, phép tím nhạt (nhạt hơn tím vòng cảnh báo của quái); chí mạng giữ màu, chữ to hơn */
+.dmg.physical {
+  color: #ffcf3f;
+}
+
+.dmg.magic {
+  color: #d09bff;
+}
+
 .dmg.crit {
-  color: #ffd24a;
-  font-size: 22px;
+  font-size: 26px;
 }
 
 .dmg.hurt {

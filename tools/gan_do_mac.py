@@ -213,8 +213,12 @@ W = np.zeros((n, len(joints)))
 for j in np.unique(best):
     W[:, jid[bones[j][0]]] += solve.solve(heat * (best == j))
 W = np.clip(W, 0, None)
+exec(open('tools/nach_ao.py', encoding='utf-8').read())  # python -I không import được file cạnh bên
+W = sleeve(V, W, [name[j] for j in joints])
 # Đầu cứng hoàn toàn từ cằm trở lên để mặt không méo và mũ không lệch
-h = np.clip((V[:, 1] - 1.64) / 0.04, 0, 1)[:, None] * (np.abs(V[:, 0]) < 0.14)[:, None]
+# Đường quai hàm: cằm (z 0,12) cao 1,57 m, lên dần tới gáy
+jaw = 1.57 + (0.12 - V[:, 2]) * 0.55
+h = np.clip((V[:, 1] - jaw + 0.035) / 0.035, 0, 1)[:, None] * (np.abs(V[:, 0]) < 0.14)[:, None]
 W = W / W.sum(1, keepdims=True) * (1 - h)
 W[:, jid['Head']] += h[:, 0]
 top = np.argsort(-W, axis=1)[:, :4]

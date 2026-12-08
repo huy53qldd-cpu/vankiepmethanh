@@ -1,3 +1,4 @@
+import { WeaponGlow } from './vfx/WeaponGlow.js';
 import * as THREE from 'three';
 import renderCfg from './data/render.json';
 import inputCfg from './data/input.json';
@@ -380,6 +381,7 @@ function drawMaps(p, now) {
 }
 
 let last = performance.now();
+const weaponGlow = new WeaponGlow(game.player);
 function frame(now) {
   const realDt = (now - last) / 1000;
   const dt = Math.min(realDt, 0.1);
@@ -394,6 +396,7 @@ function frame(now) {
         village.update(dt);
       } else game.update(dt, moveInput, rig.camera);
     }
+    if (!paused) weaponGlow.update(dt);
     puzzle.update(dt);
     const boss = home ? null : game.bossRoom.boss;
     sound.setMode(boss && boss.awake ? 'boss' : 'map');

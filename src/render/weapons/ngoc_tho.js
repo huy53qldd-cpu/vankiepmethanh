@@ -1,66 +1,72 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import url from '../../assets/vu-khi/ngoc_tho.glb?url';
+import renderCfg from '../../data/render.json';
+import { bodyIk } from '../bodyIk.js';
 
-// Ngọc thô của Tán tu (tt_nt, GDD 5.2.1). Viên ngọc lơ lửng sát lòng bàn tay và bay sang tay đang đẩy.
-// Nhịp 1 tay phải đẩy, nhịp 2 tay trái đẩy, nhịp 3 hai tay gom trước ngực rồi đẩy mạnh.
-// Chỉ xoay lưng và tay, chân giữ nguyên dáng đứng hoặc nhịp chạy của thân.
+// Mảnh ngọc tàn phiến của Tán tu (tt_nt, GDD 5.2.1). Kiểu đánh của mọi vũ khí ngọc (HUY 2026-12-08): pháp sư thần bí tung chưởng.
+// Tay trái giữ ngọc lơ lửng trên lòng bàn tay. Linh khí từ ngọc chạy qua hai cánh tay tới lòng bàn tay phải, tay sáng lên rồi tung chưởng.
+// Nhịp 1 chưởng từ hông, nhịp 2 chưởng từ trên vai, nhịp 3 vận lâu, linh khí ra cả hai tay, hai tay cùng đẩy (ngọc lơ lửng trước ngực).
+// Đang chạy thì chân giữ nhịp chạy, đứng thì xuống tấn và dồn người theo chưởng.
 
-const url = Object.values(import.meta.glob('../../assets/vu-khi/ngoc_tho.glb', { query: '?url', import: 'default', eager: true }))[0];
-const SIZE = 0.16; // m, chiều cao viên ngọc
+// Mặt khắc chim Lạc luôn ngả về phía camera (camera đứng yên một hướng) để thấy được trên điện thoại
+const FACE = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.75, THREE.MathUtils.degToRad(renderCfg.camera.yaw), 0, 'YXZ'));
+const GLOW = 0.4; // ánh sáng nhạt lúc không đánh
 let stone = null;
 
 // Một dáng. Hướng tính theo nhân vật: x+ bên trái, y+ lên, z+ phía trước.
 // R, L: [cánh tay, cẳng tay, ngón tay, lòng bàn tay hướng về đâu]; r, l: tay theo dáng này bao nhiêu phần (0 là theo thân)
-// turn: vặn lưng (dương là quay sang trái); bend: cúi tới; at: viên ngọc ở tay phải 0, tay trái 1
-const REST_R = [[-0.35, -0.85, 0.25], [0.25, 0.05, 1], [0.2, 0.25, 1], [0.1, 1, -0.1]];
-const REST_L = [[0.4, -0.85, 0.15], [-0.3, 0.1, 0.9], [-0.3, 0.5, 0.8], [-0.7, 0.2, 0.3]];
+// turn: vặn lưng (dương là quay sang trái); bend: cúi tới; at: mảnh ngọc ở lòng bàn tay trái 0, trước ngực 1
+// low: hông hạ (m); go: hông dời tới trước (m); foot: chân trước bước tới (m)
+const REST_L = [[0.35, -0.85, 0.25], [-0.25, 0.05, 1], [-0.2, 0.25, 1], [-0.1, 1, -0.1]];
+const REST_R = [[-0.4, -0.85, 0.15], [0.3, 0.1, 0.9], [0.2, 0.75, 0.6], [0.5, 0, 0.85]];
 const pose = (o) => {
-  const { R = REST_R, L = REST_L, r = 0, l = 0, turn = 0, bend = 0, at = 0, open = 0 } = o;
-  return [...R.flat(), ...L.flat(), r, l, turn, bend, at, open];
+  const { R = REST_R, L = REST_L, r = 0, l = 0, turn = 0, bend = 0, at = 0, open = 0, low = 0, go = 0, foot = 0.2 } = o;
+  return [...R.flat(), ...L.flat(), r, l, turn, bend, at, open, low, go, foot];
 };
-const CALM = pose({});
-const GUARD = pose({ r: 0.9, l: 0.35, open: 0.6 });
-const PUSH_R = [[-0.2, -0.12, 1], [0.12, 0.08, 1], [0, 1, 0.25], [0.05, -0.2, 1]];
-const PUSH_L = [[0.2, -0.12, 1], [-0.12, 0.08, 1], [0, 1, 0.25], [-0.05, -0.2, 1]];
-const PULL_R = [[-0.65, -0.65, -0.45], [0.15, 0.35, 1], [0, 1, 0.3], [0.1, 0, 1]];
-const PULL_L = [[0.65, -0.65, -0.45], [-0.15, 0.35, 1], [0, 1, 0.3], [-0.1, 0, 1]];
+const DOWN = pose({}); // gục: tay theo thân
+const CALM = pose({ l: 0.9, open: 0.6 });
+const GUARD = pose({ l: 0.9, r: 0.5, open: 0.6 });
 const both = { r: 1, l: 1, open: 1 };
-// Mỗi nhịp: [phần thời gian tới lúc đạn rời tay, dáng]
+// Tay trái nâng ngọc ngang ngực lúc vận, kéo về sát sườn lúc tung chưởng
+const LIFT = [[0.45, -0.45, 0.75], [-0.65, 0.35, 0.65], [-0.35, 0.1, 0.9], [0, 1, 0]];
+const TUCK = [[0.55, -0.7, -0.45], [-0.1, 0.15, 1], [-0.1, 0.1, 1], [-0.1, 1, 0]];
+const PALM = [[0, 1, 0.3], [0, -0.25, 1]]; // lòng bàn tay đẩy ra trước, ngón chĩa lên
+// Mỗi nhịp: gather: tới thế vận ở phần nào của lúc ra chiêu; strike: từ phần nào thì tung; pull, push: hai dáng
 const MOVES = {
-  nhip_1: [[0.5, pose({ ...both, R: PULL_R, L: PUSH_L, l: 0.5, turn: -0.5, at: 0 })], [1, pose({ ...both, R: PUSH_R, L: PULL_L, turn: 0.45, bend: 0.12, at: 0 })]],
-  nhip_2: [[0.5, pose({ ...both, R: PUSH_R, L: PULL_L, r: 0.5, turn: 0.5, at: 1 })], [1, pose({ ...both, R: PULL_R, L: PUSH_L, turn: -0.45, bend: 0.12, at: 1 })]],
-  nhip_3: [
-    [
-      0.6,
-      pose({
-        ...both,
-        R: [[-0.75, -0.55, 0.1], [0.75, 0.2, 0.75], [0.2, 0.5, 0.85], [1, 0, -0.1]],
-        L: [[0.75, -0.55, 0.1], [-0.75, 0.2, 0.75], [-0.2, 0.5, 0.85], [-1, 0, -0.1]],
-        bend: -0.22,
-        at: 0.5,
-      }),
-    ],
-    [
-      1,
-      pose({
-        ...both,
-        R: [[-0.1, -0.1, 1], [0.12, 0.05, 1], [-0.35, 1, 0.2], [0.1, -0.15, 1]],
-        L: [[0.1, -0.1, 1], [-0.12, 0.05, 1], [0.35, 1, 0.2], [-0.1, -0.15, 1]],
-        bend: 0.3,
-        at: 0.5,
-      }),
-    ],
-  ],
+  nhip_1: {
+    gather: 0.5,
+    strike: 0.66,
+    pull: pose({ ...both, R: [[-0.5, -0.65, -0.6], [0.1, 0.05, 1], [0.1, 0.1, 1], [0.15, 1, 0.1]], L: LIFT, turn: -0.75, bend: -0.06, low: 0.16, go: -0.14, foot: 0.12 }),
+    push: pose({ ...both, R: [[0.08, 0.02, 1], [0.04, 0.04, 1], ...PALM], L: TUCK, turn: 0.7, bend: 0.14, low: 0.17, go: 0.15, foot: 0.4 }),
+  },
+  nhip_2: {
+    gather: 0.5,
+    strike: 0.66,
+    pull: pose({ ...both, R: [[-0.85, 0.2, -0.5], [0.15, 0.9, 0.35], [0, 1, -0.2], [0.1, 0.2, 1]], L: LIFT, turn: -0.65, bend: -0.12, low: 0.1, go: -0.16, foot: 0.16 }),
+    push: pose({ ...both, R: [[0.12, -0.06, 1], [0.06, -0.04, 1], ...PALM], L: TUCK, turn: 0.75, bend: 0.2, low: 0.2, go: 0.17, foot: 0.4 }),
+  },
+  // Hai tay dang rộng vẽ vòng (wind), thu về ôm viên ngọc trước ngực như ôm quả cầu, rồi cùng đẩy
+  nhip_3: {
+    gather: 0.66,
+    wide: 0.34,
+    wind: pose({ ...both, R: [[-1, 0.1, 0.2], [-0.45, 0.85, 0.35], [-0.2, 1, 0.2], [0.35, 0.1, 1]], L: [[1, 0.1, 0.2], [0.45, 0.85, 0.35], [0.2, 1, 0.2], [-0.35, 0.1, 1]], bend: -0.2, at: 1, low: 0.08, go: -0.1, foot: 0.14 }),
+    strike: 0.86,
+    pull: pose({ ...both, R: [[-0.7, -0.35, 0.35], [0.65, 0.35, 0.6], [0.45, 0.25, 0.85], [0.75, -0.55, 0]], L: [[0.65, -0.6, 0.35], [-0.65, 0.1, 0.7], [-0.4, 0.1, 0.9], [-0.4, 0.9, 0]], bend: -0.14, at: 1, low: 0.2, go: -0.15, foot: 0.14 }),
+    push: pose({ ...both, R: [[0.06, 0.02, 1], [0.1, 0.04, 1], [0.25, 1, 0.3], [0, -0.2, 1]], L: [[-0.06, 0.02, 1], [-0.1, 0.04, 1], [-0.25, 1, 0.3], [0, -0.2, 1]], bend: 0.2, at: 1, low: 0.22, go: 0.18, foot: 0.44 }),
+  },
 };
-const HOLD = 0.12; // giây giữ tay sau khi đẩy
-const [IR, IL, TURN, BEND, AT, OPEN] = [24, 25, 26, 27, 28, 29];
+const FLOW = [0.04, 0.55]; // linh khí chạy từ ngọc tới lòng bàn tay trong khoảng nào của lúc ra chiêu
+const HOLD = 0.16; // giây giữ thế sau khi tung chưởng
+const [IR, IL, TURN, BEND, AT, OPEN, LOW, GO, FOOT] = [24, 25, 26, 27, 28, 29, 30, 31, 32];
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
 const mix = (out, a, b, k) => {
   for (let i = 0; i < out.length; i++) out[i] = a[i] + (b[i] - a[i]) * k;
 };
 
 async function load() {
-  if (stone || !url) return;
+  if (stone) return;
   const { scene } = await new GLTFLoader().loadAsync(url);
   scene.traverse((o) => {
     if (o.isMesh) stone = o;
@@ -68,11 +74,8 @@ async function load() {
 }
 
 function makeStone() {
-  // Chưa có model thì dùng cục đá HÀNG TẠM
-  const geo = stone ? stone.geometry.clone().center() : new THREE.DodecahedronGeometry(SIZE / 2).scale(0.8, 1, 0.8);
-  const map = stone?.material.map || null;
-  const mat = new THREE.MeshLambertMaterial({ map, normalMap: stone?.material.normalMap || null, color: map ? '#ffffff' : '#cfcabc', emissiveMap: map, flatShading: !map });
-  const m = new THREE.Mesh(geo, mat);
+  const { map, normalMap } = stone.material;
+  const m = new THREE.Mesh(stone.geometry.clone().center(), new THREE.MeshLambertMaterial({ map, normalMap, emissiveMap: map }));
   m.castShadow = true;
   return m;
 }
@@ -115,6 +118,29 @@ function make({ root, bones, bone }) {
   const open = bones.filter((o) => /Hand(Index|Middle|Thumb)/.test(o.name)).map((o) => [o, o.quaternion.clone()]);
   const spine = ['Spine', 'Spine1', 'Spine2'].map(bone).filter(Boolean);
   const head = bone('Head');
+  const hips = bone('Hips');
+  const { here, reach: limb } = bodyIk(root);
+  const legs = ['Left', 'Right'].map((n) => ['UpLeg', 'Leg', 'Foot'].map((o) => bone(n + o)));
+  const goal = new THREE.Vector3();
+  const pole = new THREE.Vector3();
+  const foot = new THREE.Quaternion();
+  let stance = 0;
+  // Đứng tấn: hông hạ và dời theo chưởng, hai bàn chân bám đất, chân trái phía trước
+  function plant(w) {
+    if (w < 0.01) return;
+    const feet = legs.map((l) => l[2].getWorldQuaternion(new THREE.Quaternion()));
+    here(hips, goal);
+    goal.y -= cur[LOW] * w;
+    goal.z += cur[GO] * w;
+    hips.position.copy(hips.parent.worldToLocal(root.localToWorld(goal)));
+    hips.updateMatrixWorld(true);
+    legs.forEach((l, i) => {
+      if (i === 0) limb(l, goal.set(0.13, 0.09, cur[FOOT]), pole.set(0.2, 0, 1).normalize(), w);
+      else limb(l, goal.set(-0.18, 0.09, -0.34), pole.set(-0.45, 0, 0.9).normalize(), w);
+      l[2].quaternion.copy(l[2].parent.getWorldQuaternion(foot).invert().multiply(feet[i]));
+      l[2].updateMatrixWorld(true);
+    });
+  }
 
   const setWorld = (o, world) => {
     o.quaternion.copy(o.parent.getWorldQuaternion(q2).invert().multiply(world));
@@ -139,9 +165,9 @@ function make({ root, bones, bone }) {
       frame(want.fromArray(cur, s.from + 6), palmWant.fromArray(cur, s.from + 9), q).premultiply(rootQ).multiply(s.grip);
       setWorld(s.hand, s.hand.getWorldQuaternion(now).slerp(q, w));
     }
-    // Chỗ viên ngọc: giữa lòng bàn tay
+    // Chỗ mảnh ngọc: lơ lửng ngay trên lòng bàn tay
     s.hand.getWorldQuaternion(q);
-    s.hand.getWorldPosition(s.spot).addScaledVector(v.copy(s.fingers).applyQuaternion(q), 0.1).addScaledVector(v.copy(s.palm).applyQuaternion(q), 0.1);
+    s.hand.getWorldPosition(s.spot).addScaledVector(v.copy(s.fingers).applyQuaternion(q), 0.1).addScaledVector(v.copy(s.palm).applyQuaternion(q), 0.13);
   }
 
   const cur = [...CALM];
@@ -150,36 +176,95 @@ function make({ root, bones, bone }) {
   let last = null;
   let lastT = 0;
   let turn = 0;
+  let clock = 0;
+  const sway = new THREE.Euler();
   const axis = new THREE.Vector3();
+  // Hào quang và linh khí trên tay (src/vfx/WeaponGlow.js). at: tâm mảnh ngọc; radius: nửa chiều cao; shots tăng mỗi lần tung chưởng.
+  // cast: đang vận chiêu thì có { id, k: 0..1 tới lúc đạn rời tay, both: ra cả hai tay }.
+  // flow(i, out): đốm linh khí thứ i (0 sang tay phải, 1 ra tay trái) đang ở đâu, chưa xuất phát thì null.
+  // palm(i, out, dir): tâm bàn tay và hướng ngón tay (0 phải, 1 trái)
+  const hands = [right, left];
+  const chest = bone('Spine2');
+  const trail = [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Vector3());
+  const glow = {
+    at: (out) => jade.getWorldPosition(out),
+    radius: 0.045,
+    shots: 0,
+    cast: null,
+    flow(i, out) {
+      let k = clamp01((glow.cast.k - FLOW[0]) / (FLOW[1] - FLOW[0]));
+      // Ra tay trái: đi từ ngực, lúc dòng kia vừa qua ngực
+      if (i === 1) k = (k - 0.5) * 2;
+      if (k < 0) return null;
+      const path = i === 1 ? [chest, left.arm, left.fore, left.hand] : [left.hand, left.fore, left.arm, right.arm, right.fore, right.hand];
+      path.forEach((o, j) => o.getWorldPosition(trail[j]));
+      let n = path.length;
+      glow.palm(i, trail[n++], null);
+      let far = 0;
+      for (let j = 1; j < n; j++) far += trail[j].distanceTo(trail[j - 1]);
+      far *= k;
+      for (let j = 1; j < n; j++) {
+        const step = trail[j].distanceTo(trail[j - 1]);
+        if (far <= step || j === n - 1) return out.lerpVectors(trail[j - 1], trail[j], Math.min(1, far / step));
+        far -= step;
+      }
+      return out;
+    },
+    palm(i, out, dir) {
+      const { hand, fingers } = hands[i];
+      v.copy(fingers).applyQuaternion(hand.getWorldQuaternion(q));
+      dir?.copy(v);
+      return hand.getWorldPosition(out).addScaledVector(v, 0.09);
+    },
+  };
+  let casts = 0;
+  let duo = false; // nhịp 3: đạn ra giữa hai lòng bàn tay
+  const spare = new THREE.Vector3();
 
   return {
     show(on) {
       jade.visible = on;
+      glow.cast = null;
     },
+    glow,
     muzzle(out) {
-      jade.getWorldPosition(out);
-      return out.addScaledVector(v.set(0, 0, 1).applyQuaternion(root.getWorldQuaternion(q)), 0.1);
+      glow.palm(0, out, null);
+      if (duo) out.lerp(glow.palm(1, spare, null), 0.5);
+      return out.addScaledVector(v.set(0, 0, 1).applyQuaternion(root.getWorldQuaternion(q)), 0.16);
     },
     update(dt, s) {
-      // Đứng thủ thì nâng ngọc trước bụng; đứng yên hoặc chạy thì tay theo thân
-      mix(rest, GUARD, CALM, s.dead ? 1 : Math.max(s.calm, s.run));
-      const keys = MOVES[s.move];
+      // Tay trái luôn ngửa ra đỡ ngọc trước bụng; tay phải chỉ giơ khi đứng thủ
+      if (s.dead) mix(rest, DOWN, DOWN, 0);
+      else mix(rest, GUARD, CALM, Math.max(s.calm, s.run));
+      const m = s.dead ? null : MOVES[s.move];
       let charge = 0;
-      if (keys && !s.dead) {
-        if (s.move !== last || s.t < lastT) for (let i = 0; i < cur.length; i++) from[i] = cur[i];
-        const [[mid, pull], [, push]] = keys;
-        const k = s.t / s.release;
-        if (k < mid) mix(cur, from, pull, smooth(k / mid));
-        else if (k < 1) mix(cur, pull, push, ((k - mid) / (1 - mid)) ** 2);
-        else if (s.t < s.release + HOLD) mix(cur, push, push, 0);
-        else mix(cur, push, rest, smooth(Math.min(1, (s.t - s.release - HOLD) / Math.max(0.15, s.until - s.release))));
+      let firm = 0;
+      glow.cast = null;
+      if (m) {
+        if (s.move !== last || s.t < lastT) {
+          for (let i = 0; i < cur.length; i++) from[i] = cur[i];
+          casts++;
+        }
+        duo = s.move === 'nhip_3';
+        const k = Math.max(0, s.t / s.release);
+        if (k >= 1 && s.t - dt < s.release) glow.shots++;
+        const wide = m.wide || 0;
+        if (k < wide) mix(cur, from, m.wind, smooth(k / wide));
+        else if (k < m.strike) mix(cur, wide ? m.wind : from, m.pull, smooth(clamp01((k - wide) / (m.gather - wide))));
+        else if (k < 1) mix(cur, m.pull, m.push, ((k - m.strike) / (1 - m.strike)) ** 1.6);
+        else if (s.t < s.release + HOLD) mix(cur, m.push, m.push, 0);
+        else mix(cur, m.push, rest, smooth(clamp01((s.t - s.release - HOLD) / Math.max(0.15, s.until - s.release))));
         charge = k < 1 ? k : Math.max(0, 1 - (s.t - s.release) / 0.2);
+        if (k < 1) glow.cast = { id: casts, k, both: duo };
+        firm = s.t < s.until ? 1 - s.run : 0;
       } else mix(cur, cur, rest, 1 - Math.exp(-dt * 10));
+      stance += (firm - stance) * (1 - Math.exp(-dt * (firm ? 22 : 9)));
       last = s.move;
       lastT = s.t;
 
       root.updateMatrixWorld(true);
       root.getWorldQuaternion(rootQ);
+      plant(stance);
       for (const o of spine) {
         spin(o, axis.set(0, 1, 0).applyQuaternion(rootQ), cur[TURN] / spine.length);
         spin(o, axis.set(1, 0, 0).applyQuaternion(rootQ), cur[BEND] / spine.length);
@@ -191,10 +276,16 @@ function make({ root, bones, bone }) {
       reach(right, cur[IR]);
       reach(left, cur[IL]);
 
-      root.worldToLocal(jade.position.lerpVectors(right.spot, left.spot, cur[AT]));
-      turn += dt * (0.6 + charge * 14);
-      jade.rotation.set(0.25, turn, 0);
-      jade.material.emissive.set(s.glow).multiplyScalar(0.18 + charge * 0.9);
+      // Trước ngực: ngay trước xương ức, hơi cao hơn hai cổ tay
+      chest.getWorldPosition(spare).addScaledVector(v.set(0, 0.12, 0.36).applyQuaternion(rootQ), 1);
+      root.worldToLocal(jade.position.lerpVectors(left.spot, spare, cur[AT]));
+      // Đánh thì xoay tròn như bánh xe, thôi đánh thì chim Lạc quay về chiều đứng; lúc nghỉ đung đưa nhẹ
+      clock += dt;
+      if (charge > 0) turn += dt * charge * 16;
+      else turn += (Math.round(turn / (Math.PI * 2)) * Math.PI * 2 - turn) * (1 - Math.exp(-dt * 8));
+      sway.set(0, Math.sin(clock * 1.3) * 0.35, -turn);
+      jade.quaternion.copy(rootQ).invert().multiply(FACE).multiply(q.setFromEuler(sway));
+      jade.material.emissive.set(s.glow).multiplyScalar(GLOW + charge * 0.4);
     },
   };
 }

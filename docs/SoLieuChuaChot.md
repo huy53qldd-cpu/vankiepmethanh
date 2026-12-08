@@ -8,10 +8,10 @@
 
 | Sheet | Ô vàng chờ xác nhận | Ô trống |
 |---|---|---|
-| Vũ khí chính | 131 | 0 |
+| Vũ khí chính | 130 | 0 |
 | Vũ khí phụ | 89 | 0 |
 | Hiệu ứng hành | 13 | 0 |
-| **Tổng** | **233** | **0** |
+| **Tổng** | **232** | **0** |
 
 ## Thông tin chưa có cột trong Excel
 
@@ -70,17 +70,9 @@ Không có ô trống.
 | Loại sát thương | S15 (ps_ql) | Phép |
 | Loại sát thương | S16 (ps_gt) | Phép |
 | Loại sát thương | S17 (ps_gt_t) | Phép |
-| Hệ số sát thương mỗi đòn (% công) | T5 (tt_dk) | 0.2 |
-| Hệ số sát thương mỗi đòn (% công) | T8 (ds_kd) | 0.25 |
-| Hệ số sát thương mỗi đòn (% công) | T9 (ds_rx) | 0.5 |
-| Hệ số sát thương mỗi đòn (% công) | T10 (ds_gi) | 0.41 |
-| Hệ số sát thương mỗi đòn (% công) | T11 (xt_cu) | 0.41 |
-| Hệ số sát thương mỗi đòn (% công) | T12 (xt_no) | 0.2 |
-| Hệ số sát thương mỗi đòn (% công) | T14 (ps_cc) | 0.65 |
-| Hệ số sát thương mỗi đòn (% công) | T15 (ps_ql) | 0.13 |
 | Animation (mô tả động tác) | X5 (tt_dk) | Chém chéo nhanh, luân phiên phải sang trái rồi trái sang ... |
 | Animation (mô tả động tác) | X6 (tt_cg) | Giương cung gỗ, buông dây nhanh |
-| Animation (mô tả động tác) | X7 (tt_nt) | Giơ viên ngọc ra trước ngực rồi phóng |
+| Animation (mô tả động tác) | X7 (tt_nt) | Giơ mảnh ngọc ra trước ngực rồi phóng |
 | Animation (mô tả động tác) | X8 (ds_kd) | Chuỗi 3 đòn: chém dọc, chém ngang, chém dọc |
 | Animation (mô tả động tác) | X9 (ds_rx) | Nâng rìu / côn qua đầu rồi bổ mạnh xuống đất |
 | Animation (mô tả động tác) | X10 (ds_gi) | Thủ thế, đâm thẳng mạnh, thu giáo về |
@@ -93,7 +85,7 @@ Không có ô trống.
 | Animation (mô tả động tác) | X17 (ps_gt_t) | Gõ gậy thần xuống đất |
 | VFX – Tụ lực | Y5 (tt_dk) | Lưỡi kiếm lóe sáng màu hành |
 | VFX – Tụ lực | Y6 (tt_cg) | Đầu mũi tên sáng màu hành |
-| VFX – Tụ lực | Y7 (tt_nt) | Ngọc thô sáng dần, vài hạt linh khí hút vào |
+| VFX – Tụ lực | Y7 (tt_nt) | Mảnh ngọc tàn phiến sáng dần, vài hạt linh khí hút vào |
 | VFX – Tụ lực | Y8 (ds_kd) | Hoa văn trống đồng sáng dọc lưỡi kiếm |
 | VFX – Tụ lực | Y9 (ds_rx) | Vũ khí rực sáng, bụi bốc quanh chân |
 | VFX – Tụ lực | Y10 (ds_gi) | Mũi giáo lóe sáng màu hành |
@@ -156,6 +148,13 @@ Không có ô trống.
 | Tốc độ đạn (m/s) | R14 (ps_cc) | Tức thì |
 | Di chuyển khi cast | M7 (tt_nt) | Có |
 | Di chuyển khi cast | M16 (ps_gt) | Có |
+| Hệ số sát thương mỗi đòn (% công) | T8 (ds_kd) | 0.25 |
+| Hệ số sát thương mỗi đòn (% công) | T9 (ds_rx) | 0.5 |
+| Hệ số sát thương mỗi đòn (% công) | T10 (ds_gi) | 0.41 |
+| Hệ số sát thương mỗi đòn (% công) | T11 (xt_cu) | 0.41 |
+| Hệ số sát thương mỗi đòn (% công) | T12 (xt_no) | 0.2 |
+| Hệ số sát thương mỗi đòn (% công) | T14 (ps_cc) | 0.65 |
+| Hệ số sát thương mỗi đòn (% công) | T15 (ps_ql) | 0.13 |
 | Cast (s) | L9 (ds_rx) | 0.35 |
 
 ## Sheet “Vũ khí phụ”

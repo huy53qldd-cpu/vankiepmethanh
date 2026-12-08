@@ -4,7 +4,7 @@ import comboData from '../data/combo.json';
 import VFX_TIMING from '../data/vfx_timing.json';
 import { Projectiles } from './Projectiles.js';
 
-// Đánh thường theo dữ liệu skill (GDD 5.2, 9.2): đoản kiếm chém vùng nón, cung gỗ và ngọc thô bắn đạn (Projectiles.js).
+// Đánh thường theo dữ liệu skill (GDD 5.2, 9.2): đoản kiếm chém vùng nón, cung gỗ và mảnh ngọc tàn phiến bắn đạn (Projectiles.js).
 // - Giữ nút để đánh liên tục theo tốc đánh.
 // - Tự nhắm: quái gần nhất nhìn thấy được (không bị tường chắn, không trong mây mù).
 //   Không có quái trong tầm thì chém theo hướng nhân vật đang quay.
@@ -102,10 +102,11 @@ export class BasicAttack {
     const range = step.range || s.range;
     this.step = (this.step + 1) % this.steps.length;
     const next = this.steps[this.step];
-    const fin = step.finisher ? FIN : null;
+    const fin = step.finisher ? { ...FIN, ...step.finisher } : null; // nhịp có số riêng thì đè lên số chung
     const base = this.interval;
     const windup = fin ? base * (fin.time - 1) : 0;
     this.cooldown = base + windup;
+    const contact = Math.min(step.contact || 0, base * 0.42); // tốc đánh cao thì ra đòn sớm theo
     const [from, to] = step.arc || [0, 0];
     const angle = step.arc ? Math.abs(to - from) : s.shape.angle * (fin ? fin.hitbox : 1);
 
@@ -116,17 +117,17 @@ export class BasicAttack {
     } else {
       player.getFacing(tmpDir);
     }
-    player.model.play(step.pose, windup, this.cooldown, next.pose, windup + (step.contact || 0));
+    player.model.play(step.pose, windup, this.cooldown, next.pose, windup + contact);
 
     // dir: giữa vùng quét, có thể lệch sang bên so với hướng nhìn
     const shoot = !!s.projectileSpeed;
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
-    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + (step.contact || 0) };
+    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake };
     const vfxId = step.vfxId || s.vfxId;
     const timing = { ...VFX_TIMING[vfxId] };
     if (windup) timing.charge = windup * 1000;
     if (shoot) {
-      timing.charge = a.wait * 1000;
+      timing.charge = a.wait * 1000 * (step.lead || 1);
       player.lockFacingT = Math.max(player.lockFacingT, a.wait + 0.15);
       this.follow(a);
     }
@@ -139,7 +140,7 @@ export class BasicAttack {
       direction: a.dir,
       angle,
       range,
-      radius: shoot ? (s.shape.width / 2) * a.size : range,
+      radius: shoot ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
       live: shoot,
       swing: step.swing || Math.sign(to - from),
       timing,
@@ -159,6 +160,7 @@ export class BasicAttack {
 
   launch(a) {
     const g = this.game;
+    if (a.shake) g.vfx.shake(a.shake);
     const s = this.skill;
     const p = g.player.pos;
     // Tay cầm vũ khí thò qua tường thì bắn từ chỗ đứng
@@ -217,7 +219,7 @@ export class BasicAttack {
       const { amount, crit } = computeDamage(me, coef, s.damageType, m.combat);
       m.takeHit(amount);
       dealt += amount;
-      g.ui.damageNumber(m.pos, amount, crit ? 'crit' : 'deal');
+      g.ui.damageNumber(m.pos, amount, `${s.damageType}${crit ? ' crit' : ''}`);
       g.vfx.play('tia_trung_don', {
         element: me.element,
         origin: new THREE.Vector3(m.pos.x, 0, m.pos.z),

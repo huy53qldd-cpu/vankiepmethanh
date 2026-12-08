@@ -254,7 +254,7 @@ export default {
   id: 'tt_cg_attack',
   budget: BUDGET,
 
-  create(ctx) {
+  create(ctx, opts = {}) {
     initShared();
 
     const quality = ctx.quality || 'mid';
@@ -262,8 +262,9 @@ export default {
     const useHalo = quality !== 'low';
     const r = ctx.radius || 0.15;
 
-    const timing = ctx.timing || { charge: 150, burst: 400, fade: 250 };
-    const chargeDur = Math.max(20, timing.charge || 150);
+    const chargeFallback = opts.chargeFallback || 150;
+    const timing = ctx.timing || { charge: chargeFallback, burst: 400, fade: 250 };
+    const chargeDur = Math.max(20, timing.charge || chargeFallback);
     const fadeDur = Math.max(50, timing.fade || 250);
 
     // Trang thai vi tri khung truoc rieng cho tung mui ten
@@ -355,8 +356,15 @@ export default {
     let disposed = false;
 
     const arrowLen = 6.0 * r;
-    const maxTrailLen = 22.0 * r;
-    const trailWidth = 1.1 * r;
+    const maxTrailLen = (opts.maxTrailMult || 22.0) * r;
+    const trailWidth = (opts.trailWidthMult || 1.1) * r;
+    const trailOpacity = opts.trailOpacity || 0.78;
+    const trailFadeRatio = opts.trailFadeRatio || 0.55;
+    const chargeHaloMax = opts.chargeHaloMax || 0.55;
+    const chargeHaloScaleMin = opts.chargeHaloScaleMin || 1.2;
+    const chargeHaloScaleSpan = opts.chargeHaloScaleSpan || 0.8;
+    const chargeTipBoost = opts.chargeTipBoost || 1.0;
+    const burstHaloOpacity = opts.burstHaloOpacity || 0.52;
     const spawnDistStep = quality === 'low' ? 1.5 : (quality === 'mid' ? 0.95 : 0.6);
 
     ctx.scene.add(group);
@@ -538,11 +546,12 @@ export default {
         if (curPhase === 'charge') {
           chargeMs += safeDt * 1000;
           const p = clamp01(chargeMs / chargeDur);
-          bodyMat.uniforms.uTipCharge.value = p;
+          const pGlow = opts.chargeEaseIn ? (p * p) : p;
+          bodyMat.uniforms.uTipCharge.value = p * chargeTipBoost;
           bodyMat.uniforms.uAlpha.value = 1.0;
           if (haloMat) {
-            haloMat.uniforms.uOpacity.value = p * 0.55;
-            haloMesh.scale.setScalar(r * (1.2 + p * 0.8));
+            haloMat.uniforms.uOpacity.value = pGlow * chargeHaloMax;
+            haloMesh.scale.setScalar(r * (chargeHaloScaleMin + pGlow * chargeHaloScaleSpan));
           }
           trailMesh.visible = false;
           prevOrigin.copy(ctx.origin);
@@ -552,17 +561,17 @@ export default {
           spawnDistAccum += stepDist;
           prevOrigin.copy(ctx.origin);
 
-          bodyMat.uniforms.uTipCharge.value = 1.0;
+          bodyMat.uniforms.uTipCharge.value = chargeTipBoost;
           bodyMat.uniforms.uAlpha.value = 1.0;
           if (haloMat) {
-            haloMat.uniforms.uOpacity.value = 0.52;
+            haloMat.uniforms.uOpacity.value = burstHaloOpacity;
             haloMesh.scale.setScalar(r * 1.9);
           }
 
-          // Vet dai toi da 22 * radius, khong dai hon quang duong da bay + chieu dai than ten
+          // Vet dai toi da maxTrailLen, khong dai hon quang duong da bay + chieu dai than ten
           const curTrailLen = Math.min(maxTrailLen, flownDist + arrowLen);
           const tailRatio = clamp01(arrowLen / Math.max(curTrailLen, 0.001));
-          trailMat.uniforms.uOpacity.value = 0.78;
+          trailMat.uniforms.uOpacity.value = trailOpacity;
           updateTrailTransform(curTrailLen, tailRatio);
 
           // Vai hat sang nho roi lai doc duong bay (3.0..4.4 diem CSS luc moi sinh)
@@ -595,15 +604,16 @@ export default {
           arrowMesh.visible = bodyAlpha > 0.01;
 
           if (haloMat) {
-            haloMat.uniforms.uOpacity.value = 0.52 * bodyAlpha;
+            haloMat.uniforms.uOpacity.value = burstHaloOpacity * bodyAlpha;
             haloMesh.visible = bodyAlpha > 0.01;
           }
 
-          // Vet co nhanh ve dau ten trong ~55% nhip fade
-          const pTrail = clamp01(fadeMs / (fadeDur * 0.55));
+          // Vet co ve dau ten va tan muot trong nhip fade
+          const pTrail = clamp01(fadeMs / (fadeDur * trailFadeRatio));
           const remainLen = trailLenAtFade * (1.0 - pTrail);
           const fadeTailRatio = clamp01((arrowLen * (1.0 - pTrail)) / Math.max(remainLen, 0.001));
-          trailMat.uniforms.uOpacity.value = 0.78 * (1.0 - pTrail);
+          const trailFadeAlpha = (1.0 - pTrail) * (1.0 - pTrail * 0.35);
+          trailMat.uniforms.uOpacity.value = trailOpacity * (opts.trailSmoothFade ? trailFadeAlpha : (1.0 - pTrail));
           updateTrailTransform(remainLen, fadeTailRatio);
 
           if (pFade >= 1.0) {

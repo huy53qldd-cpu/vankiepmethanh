@@ -342,6 +342,10 @@ export function makeHero() {
       sword.visible = !arm;
       st.move = shot.move = null;
     },
+    // Hào quang của vũ khí đang cầm, không có thì null
+    get glow() {
+      return arm?.glow || null;
+    },
     muzzle(out) {
       root.updateMatrixWorld(true);
       if (arm) return arm.muzzle(out);
