@@ -22,7 +22,8 @@ Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
 const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#a9a596' }));
 ground.receiveShadow = true;
 scene.add(sun, ground);
-await loadHero();
+// ?do-mac: xem bản thử thân gốc và đồ mặc rời
+await loadHero(location.search === '?do-mac' ? new URL('./assets/do-mac/nhan_vat_do_mac.glb', import.meta.url).href : undefined);
 const hero = makeHero();
 scene.add(hero.root);
 const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);

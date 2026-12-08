@@ -1,7 +1,7 @@
 import { BAG_SIZE, SLOTS } from '../items/items.js';
 import { STORE_SIZE } from '../items/Inventory.js';
 import { UPGRADE, buyPrice, precious, salvageValue, sellPrice, upgradeCost } from '../items/economy.js';
-import { cells, infoHtml, wornCells } from './itemView.js';
+import { cells, infoHtml, purseHtml, wornCells } from './itemView.js';
 
 // Màn của người làng (GDD 8): thợ rèn (tôi luyện, phân giải), ông thủ từ (kho), bà hàng (mua, bán).
 // Trái = đồ đang mặc / kho / hàng hôm nay, giữa = túi, phải = chi tiết và nút.
@@ -137,7 +137,7 @@ export class NpcPanel {
 
   draw() {
     const { inv, selected: it, npc } = this;
-    this.statEl.innerHTML = `${inv.coins} tiền đồng · ${inv.scrap} đồng vụn${this.note ? `<em>${this.note}</em>` : ''}`;
+    this.statEl.innerHTML = `${purseHtml(inv)}${this.note ? `<em>${this.note}</em>` : ''}`;
     if (npc.id === 'tho_ren') this.leftEl.innerHTML = wornCells(inv, it);
     else this.leftEl.innerHTML = cells(this.left, npc.id === 'thu_tu' ? STORE_SIZE : SLOTS.length, it);
     this.gridEl.innerHTML = cells(inv.bag, BAG_SIZE, it);

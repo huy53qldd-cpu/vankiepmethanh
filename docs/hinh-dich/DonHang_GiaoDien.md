@@ -1,0 +1,22 @@
+# Đơn hàng hình giao diện (việc 2.5e, HUY yêu cầu 2026-12-08)
+
+HUY: "thanh máu, joystick, map các thứ làm theo phong cách như này đi, cả các bảng đồ vật item các thứ nữa" (theo bức 2).
+Gửi trong cuộc trò chuyện của bức 2: https://gemini.google.com/app/51d1d501ddb61c5a. Model 4 Neon. Mỗi hình = phần CHUNG + dòng của hình.
+
+## CHUNG
+
+Keep exactly the art style of the interface in your game screenshot above (health bar, joystick, round minimap, red attack button, gold corner ornament): Vietnamese lacquer, antique gold metal, vermilion red, black-brown. Generate one image: a clean game UI asset sheet. Flat front view, no perspective, crisp edges, soft even lighting. Background is one perfectly flat pure green #00FF00, no gradient, no shadow, no glow on the green, and no green anywhere in the objects. Vietnamese motifs only: Dong Son bronze drum sun star and geometric bands, Lac birds, Ly dynasty curls. No text, no letters, no numbers, no Chinese characters, no watermark. Asset:
+
+## HÌNH
+
+1. thanh_mau (16:9): one single empty health bar frame, very wide and slim, spanning almost the full image width, vertically centred. Left end: a round medallion with a red lacquer centre and a gold Dong Son sun star. From it a long straight horizontal gold frame that ends in a small pointed gold tip on the right. The frame holds exactly one long straight empty channel, flat pure black, constant height, with nothing inside it.
+2. dieu_khien (1:1): a 2 by 2 grid of four separate round objects, same diameter, each centred in its quarter with a clear green margin. Top left: minimap ring, a gold ring with Dong Son geometric band, a small curl ornament inside the ring thickness at four sides, the centre is an empty hole showing flat green. Top right: joystick base, two thin concentric gold rings with four small gold arrowheads between them pointing up, down, left and right, everything else inside is an empty hole showing flat green. Bottom left: joystick knob, a domed vermilion lacquer disc with a gold rim, plain centre. Bottom right: attack button, a vermilion lacquer disc with a double gold rim and one raised gold short sword placed diagonally.
+3. khung_bang (1:1): one square window frame filling the image with a small green margin. Thin double gold border with straight plain sides, the same on all four sides, and an ornate gold Ly dynasty curl ornament in each of the four corners, each corner ornament smaller than one fifth of the width. The inside of the frame is completely filled with flat very dark black-brown lacquer #1a0d08, empty, no texture, no pattern.
+4. thanh_nut (16:9): three separate wide empty objects stacked vertically with clear green gaps, each centred. Top: boss health bar frame, symmetrical, slim, gold, small demon-mask-free sun star ornament at the left end and at the right end, one long straight empty channel of flat pure black. Middle: a wide rectangular button of plain vermilion lacquer with a thin double gold border and small cut corners, nothing on it. Bottom: the same button in plain dark black-brown lacquer with the same gold border, nothing on it.
+5. do_mac (3:2): a 3 by 2 grid of six equipment icons, each one centred in its cell with a clear green margin, same size, painted as solid shapes readable when tiny, Dai Viet officer equipment matching the hero. Top row: helmet, teal scale armour vest with bronze sun disc, dark brown trousers. Bottom row: one pair of bronze and red bracers, one pair of armoured boots, one short straight sword with gold hilt placed diagonally.
+6. bieu_tuong (3:2): a 3 by 2 grid of six interface objects, each one centred in its cell with a clear green margin, same size. Top row: round dark lacquer button with gold rim showing a gold cloth bag, round dark lacquer button with gold rim showing two vertical gold pause bars, round Vietnamese geomancer compass dial in bronze and dark lacquer without any needle and without any writing. Bottom row: one old round bronze coin with a square hole, the hole shows green and the coin has no writing, one square red seal stamp with a gold sun star, one small pile of bronze scraps.
+
+## KẾT QUẢ
+
+Gemini vẽ xong 2026-12-08, lưu ở `giao-dien/`. `2b_vong` là bản vẽ lần đầu của hình 2 (vòng bản đồ mảnh hơn, dùng cho bản đồ và cần điều khiển). Mũ ở hình 5 giống mũ samurai Nhật nên vẽ lại thành `5b_mu`: chỏm tròn, búp sen, tua đỏ, diềm vảy xanh, không sừng.
+Cắt ra từng món: `python tools/cat_giao_dien.py` → `src/assets/giao-dien/`. Ảnh trong game: `docs/anh-chup/2.5e_giao_dien.jpg`, `2.5e_tui_do.jpg`.

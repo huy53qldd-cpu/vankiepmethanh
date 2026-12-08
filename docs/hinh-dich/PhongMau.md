@@ -18,7 +18,7 @@ Giữ nhân vật chính (Meshy, HUY đã duyệt). Làm mới:
 - Mục 6.3: Tencent chuyển mọi quyền của họ đối với sản phẩm cho người dùng. Không thấy điều cấm dùng thương mại.
 - Mục 6.6: khi công bố phải ghi là do AI tạo. Mục 6.7: sản phẩm có thể bị gắn dấu AI, kể cả dấu nhìn thấy được.
 - Mục 4.4(g): cấm dùng công cụ tự động để truy cập hoặc lấy sản phẩm. Vì vậy Claude KHÔNG điều khiển trang này, HUY tự bấm.
-- Miễn phí 20 lượt mỗi ngày theo thông báo của Tencent 2025-11; chưa đăng nhập để kiểm tra hiện còn đúng không.
+- HUY thấy trên trang (2026-12-08): 4 lượt miễn phí mỗi ngày, ưu đãi có thời hạn. Model làm xong thì tải về ngay.
 - KHÔNG dùng bản mã nguồn mở Hunyuan3D 2.x: giấy phép cấm dùng và hiển thị sản phẩm ở EU, Anh, Hàn Quốc, mà game trên web thì nước nào cũng mở được.
 
 ## Tiến độ

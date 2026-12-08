@@ -1,0 +1,171 @@
+// Nén model đồ vật và quái (Tencent HY 3D, một khối, chưa có xương) cho điện thoại:
+// giảm mặt lưới, thu nhỏ ảnh, dựng đứng, chân ở y = 0, tâm ở giữa, đúng số mét.
+// Cách chạy: node tools/nen_do_vat.mjs <tên> <file gốc.glb> [--mat số mặt] [--cao số mét] [--anh cỡ ảnh] [--xoay độ quanh trục đứng]
+// Ghi ra src/assets/do-vat/<tên>.glb. Món có trong bảng MON thì không cần ghi thêm số.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { Euler, Matrix3, Matrix4, Quaternion, Vector3 } from 'three';
+import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
+
+// cao: mét trong game, kể cả sừng hay nụ sen trên đỉnh. Trụ 2,8 m thì ô lồng đèn ở khoảng 2,1 m, khớp chỗ đặt lửa của phòng mẫu.
+const MON = {
+  tru_bieu: { mat: 2500, cao: 2.8, anh: 512 },
+  cong_lang: { mat: 6000, cao: 4.6, anh: 1024 },
+  re_da: { mat: 4000, cao: 2.5, anh: 512 },
+  tinh_linh_cay: { mat: 6000, cao: 2.8, anh: 1024 },
+  ho_xam: { mat: 6000, cao: 1.5, anh: 1024 },
+};
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { mat: { type: 'string' }, cao: { type: 'string' }, anh: { type: 'string' }, xoay: { type: 'string' } },
+});
+const [name, SRC] = positionals;
+if (!/^[a-z0-9_]+$/.test(name || '') || !SRC) throw new Error('Cách chạy: node tools/nen_do_vat.mjs <tên> <file gốc.glb>');
+const opt = { xoay: 0, ...MON[name], ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])) };
+for (const k of ['mat', 'cao', 'anh']) if (!(opt[k] > 0)) throw new Error(`"${name}" không có trong bảng MON, cần thêm --${k}`);
+
+const buf = fs.readFileSync(SRC);
+if (buf.toString('latin1', 0, 4) !== 'glTF') throw new Error('Không phải file GLB');
+const jsonLen = buf.readUInt32LE(12);
+const g = JSON.parse(buf.subarray(20, 20 + jsonLen).toString());
+const bin = buf.subarray(28 + jsonLen);
+const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3 };
+const TYPE = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+function read(i) {
+  const a = g.accessors[i];
+  const v = g.bufferViews[a.bufferView];
+  const T = TYPE[a.componentType];
+  const n = a.count * SIZE[a.type] * T.BYTES_PER_ELEMENT;
+  if (v.byteStride && v.byteStride !== n / a.count) throw new Error('Dữ liệu đan xen, chưa hỗ trợ');
+  const at = (v.byteOffset || 0) + (a.byteOffset || 0);
+  return new T(Uint8Array.from(bin.subarray(at, at + n)).buffer);
+}
+
+// Tìm khối duy nhất và phép xoay của nó
+const found = [];
+(function walk(ids, parent) {
+  for (const id of ids) {
+    const n = g.nodes[id];
+    const m = n.matrix
+      ? new Matrix4().fromArray(n.matrix)
+      : new Matrix4().compose(new Vector3(...(n.translation || [0, 0, 0])), new Quaternion(...(n.rotation || [0, 0, 0, 1])), new Vector3(...(n.scale || [1, 1, 1])));
+    m.premultiply(parent);
+    if (n.mesh !== undefined) for (const prim of g.meshes[n.mesh].primitives) found.push({ prim, m });
+    walk(n.children || [], m);
+  }
+})(g.scenes[g.scene || 0].nodes, new Matrix4().makeRotationFromEuler(new Euler(0, (opt.xoay * Math.PI) / 180, 0)));
+if (found.length !== 1) throw new Error(`Cần đúng 1 khối, file có ${found.length}`);
+const { prim, m } = found[0];
+const P = read(prim.attributes.POSITION);
+const N = read(prim.attributes.NORMAL);
+const UV = read(prim.attributes.TEXCOORD_0);
+const count = P.length / 3;
+const v3 = new Vector3();
+const turn = new Matrix3().getNormalMatrix(m);
+const min = [Infinity, Infinity, Infinity];
+const max = [-Infinity, -Infinity, -Infinity];
+for (let i = 0; i < count; i++) {
+  v3.fromArray(P, i * 3).applyMatrix4(m).toArray(P, i * 3);
+  for (let k = 0; k < 3; k++) {
+    min[k] = Math.min(min[k], P[i * 3 + k]);
+    max[k] = Math.max(max[k], P[i * 3 + k]);
+  }
+  v3.fromArray(N, i * 3).applyMatrix3(turn).normalize().toArray(N, i * 3);
+}
+const scale = opt.cao / (max[1] - min[1]);
+const origin = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
+for (let i = 0; i < P.length; i++) P[i] = (P[i] - origin[i % 3]) * scale;
+
+const attr = new Float32Array(count * 5);
+for (let i = 0; i < count; i++) {
+  attr.set(N.subarray(i * 3, i * 3 + 3), i * 5);
+  attr.set(UV.subarray(i * 2, i * 2 + 2), i * 5 + 3);
+}
+await MeshoptSimplifier.ready;
+const source = new Uint32Array(read(prim.indices));
+const [idx, err] = MeshoptSimplifier.simplifyWithAttributes(source, P, 3, attr, 5, [0.4, 0.4, 0.4, 1, 1], null, opt.mat * 3, 0.1, ['Prune']);
+// Chỉ giữ đỉnh còn dùng
+const map = new Map();
+const index = new Uint16Array(idx.length);
+idx.forEach((v, i) => {
+  if (!map.has(v)) map.set(v, map.size);
+  index[i] = map.get(v);
+});
+if (map.size > 65535) throw new Error('Quá nhiều đỉnh');
+const pick = (src, n) => {
+  const out = new Float32Array(map.size * n);
+  for (const [from, to] of map) out.set(src.subarray(from * n, from * n + n), to * n);
+  return out;
+};
+
+const chunks = [];
+let size = 0;
+const bufferViews = [];
+const accessors = [];
+function view(data, target) {
+  const b = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+  const pad = Buffer.alloc((4 - (b.length % 4)) % 4);
+  bufferViews.push({ buffer: 0, byteOffset: size, byteLength: b.length, ...(target && { target }) });
+  chunks.push(b, pad);
+  size += b.length + pad.length;
+  return bufferViews.length - 1;
+}
+function acc(data, type, componentType, target, extra) {
+  return accessors.push({ bufferView: view(data, target), componentType, count: data.length / SIZE[type], type, ...extra }) - 1;
+}
+const pos = pick(P, 3);
+const edge = (f, from) => [0, 1, 2].map((k) => pos.reduce((a, v, i) => (i % 3 === k ? f(a, v) : a), from));
+const box = { min: edge(Math.min, Infinity), max: edge(Math.max, -Infinity) };
+const primitive = {
+  attributes: {
+    POSITION: acc(pos, 'VEC3', 5126, 34962, box),
+    NORMAL: acc(pick(N, 3), 'VEC3', 5126, 34962),
+    TEXCOORD_0: acc(pick(UV, 2), 'VEC2', 5126, 34962),
+  },
+  indices: acc(index, 'SCALAR', 5123, 34963),
+  material: 0,
+};
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'do-vat-'));
+let files;
+try {
+  execFileSync('python', ['-I', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)], {
+    stdio: 'inherit',
+    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+  });
+  files = ['mau.jpg', 'noi.jpg'].map((f) => path.join(tmp, f)).filter(fs.existsSync).map((f) => fs.readFileSync(f));
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+const out = {
+  asset: { version: '2.0', generator: 'nen_do_vat.mjs', copyright: 'AI-generated with Tencent HY 3D (https://hy3d.tencent.ai)' },
+  scene: 0,
+  scenes: [{ nodes: [0] }],
+  nodes: [{ name, mesh: 0 }],
+  meshes: [{ name, primitives: [primitive] }],
+  materials: [{ name, ...(files[1] && { normalTexture: { index: 1 } }), pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.8 } }],
+  textures: files.map((_, source) => ({ source })),
+  images: files.map((f) => ({ mimeType: 'image/jpeg', bufferView: view(f) })),
+  accessors,
+  bufferViews,
+  buffers: [{ byteLength: 0 }],
+};
+out.buffers[0].byteLength = size;
+let json = Buffer.from(JSON.stringify(out));
+json = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, 32)]);
+const head = Buffer.alloc(20);
+[0x46546c67, 2, 28 + json.length + size, json.length, 0x4e4f534a].forEach((v, i) => head.writeUInt32LE(v, i * 4));
+const bh = Buffer.alloc(8);
+bh.writeUInt32LE(size, 0);
+bh.writeUInt32LE(0x004e4942, 4);
+const OUT = path.join(import.meta.dirname, '../src/assets/do-vat', `${name}.glb`);
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, Buffer.concat([head, json, bh, ...chunks]));
+const faces = idx.length / 3;
+const dims = [0, 1, 2].map((k) => (box.max[k] - box.min[k]).toFixed(2));
+console.log(`${name}.glb: ${source.length / 3} -> ${faces} mặt, ${map.size} đỉnh, sai số ${err.toFixed(4)}`);
+console.log(`rộng ${dims[0]} m, cao ${dims[1]} m, sâu ${dims[2]} m, nặng ${((28 + json.length + size) / 1024).toFixed(0)} KB`);
+if (faces > opt.mat * 1.1) console.log(`CHÚ Ý: không giảm được tới ${opt.mat} mặt`);

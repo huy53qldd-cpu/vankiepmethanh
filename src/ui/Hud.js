@@ -91,7 +91,7 @@ export class Hud {
   setCoins(n) {
     if (n === this.lastCoins) return;
     this.lastCoins = n;
-    this.coinEl.textContent = `${n} tiền đồng`;
+    this.coinEl.innerHTML = `<i class="ic tien"></i>${n}`;
   }
 
   // boss: đang thức thì hiện thanh máu lớn ở trên, null thì ẩn
@@ -112,7 +112,7 @@ export class Hud {
     const key = `${have}/${need}`;
     if (key === this.sealsKey) return;
     this.sealsKey = key;
-    this.sealsEl.innerHTML = 'Ấn triện ' + Array.from({ length: need }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('');
+    this.sealsEl.innerHTML = Array.from({ length: need }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('');
   }
 
   toast(text) {

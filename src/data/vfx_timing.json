@@ -34,5 +34,6 @@
   "ket_gioi_phong_boss": { "charge": 300, "burst": 1000, "fade": 1000, "loop": true },
   "cong_qua_map": { "charge": 800, "burst": 1000, "fade": 400, "loop": true },
   "an_trien_roi": { "charge": 400, "burst": 1000, "fade": 300, "loop": true },
-  "kho_bao_mo": { "charge": 300, "burst": 400, "fade": 800 }
+  "kho_bao_mo": { "charge": 300, "burst": 400, "fade": 800 },
+  "lua_den": { "charge": 400, "burst": 1000, "fade": 600, "loop": true }
 }

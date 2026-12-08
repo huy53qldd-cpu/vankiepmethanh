@@ -25,6 +25,7 @@ import { Save } from './save/Save.js';
 import qualityCfg from './data/quality.json';
 import elements from './data/elements.json';
 import eco from './data/economy.json';
+import './ui/uiImages.js';
 
 blockBrowserZoom();
 const loading = document.getElementById('loading');

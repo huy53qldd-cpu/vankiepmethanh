@@ -1,5 +1,5 @@
 import { BAG_SIZE } from '../items/items.js';
-import { cells, infoHtml, wornCells } from './itemView.js';
+import { cells, infoHtml, purseHtml, wornCells } from './itemView.js';
 
 // Màn túi đồ: trái = đồ đang mặc, giữa = túi, phải = chi tiết món đang chọn (so với món đang mặc).
 // Game tạm dừng khi mở. Dùng pointerdown vì trang chặn cử chỉ chạm mặc định.
@@ -81,7 +81,7 @@ export class BagPanel {
     const { inv, player: p, selected: it } = this;
     this.wornEl.innerHTML = wornCells(inv, it);
     this.gridEl.innerHTML = cells(inv.bag, BAG_SIZE, it);
-    this.statEl.textContent = `Máu ${p.maxHp} · Công ${Math.round(p.atk * 10) / 10} · Giáp ${Math.round(p.armor)} · Kháng phép ${Math.round(p.magicResist)} · ${inv.coins} tiền · ${inv.scrap} đồng vụn`;
+    this.statEl.innerHTML = `Máu ${p.maxHp} · Công ${Math.round(p.atk * 10) / 10} · Giáp ${Math.round(p.armor)} · Kháng phép ${Math.round(p.magicResist)} ${purseHtml(inv)}`;
     if (!it) {
       this.infoEl.innerHTML = `<p>${inv.bag.length || Object.keys(inv.equipped).length ? 'Chạm một món để xem.' : 'Túi trống. Hạ quái để nhặt đồ.'}</p>`;
       return;

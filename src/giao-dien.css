@@ -1,0 +1,372 @@
+/* Giao diện sơn mài (việc 2.5e, HUY yêu cầu 2026-12-08), nạp sau style.css.
+   Hình do Gemini vẽ, cắt bằng tools/cat_giao_dien.py. Khung co giãn bằng border-image:
+   luôn giữ border 1px vì Safari không vẽ border-image khi viền bằng 0. */
+
+:root {
+  --nen-bang: #1a0f0a;
+}
+
+/* Khung bảng */
+.panel,
+.bag-box,
+.death-box,
+.rotate-box,
+.els button {
+  --goc: 46px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--nen-bang);
+  background-clip: padding-box;
+  border-image: url('./assets/giao-dien/khung.webp') 152 / var(--goc) stretch;
+}
+
+.panel {
+  padding: 18px 26px 20px;
+}
+
+.death-box,
+.rotate-box {
+  padding: 28px 56px;
+}
+
+.panel-title,
+.bag-head b {
+  color: #f0c869;
+  text-shadow: 0 1px 0 #5a2a10, 0 0 8px rgba(217, 120, 40, 0.45);
+}
+
+/* Nút chữ: đen là nút thường, đỏ là nút chính */
+.overlay button,
+#btn-act,
+#toast,
+#enrage-clock {
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  border-image: url('./assets/giao-dien/nut_den.webp') 44 130 fill / 14px 41px stretch;
+}
+
+.overlay .row .main,
+.overlay .menu-list button:first-child,
+#finish button,
+#btn-act {
+  background: none;
+  border-image-source: url('./assets/giao-dien/nut_do.webp');
+}
+
+.overlay button {
+  color: #ffe9b8;
+  text-shadow: 0 1px 2px #000;
+}
+
+.overlay button:active {
+  filter: brightness(1.3);
+}
+
+#toast,
+#enrage-clock {
+  border-image-width: 8px 24px;
+  padding: 9px 20px;
+}
+
+#enrage-clock.rage {
+  border-image-source: url('./assets/giao-dien/nut_do.webp');
+  color: #ffd9a0;
+}
+
+/* Thanh máu nhân vật: hình cao 128 px, hiện 48 px */
+#hp {
+  width: 236px;
+  height: 48px;
+  margin: -4px 0 -4px -6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+#hp::before {
+  content: '';
+  position: absolute;
+  inset: 16px 14px 16px 42px;
+  background: #0b0604;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+}
+
+#hp .fill {
+  inset: 16px 17px 16px 46px;
+  background: linear-gradient(180deg, #ff8a5a 0%, #d8321e 35%, #8f1710 100%);
+}
+
+#hp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: url('./assets/giao-dien/thanh_mau.webp') 0 62 0 205 fill / 0 23px 0 77px stretch;
+}
+
+#hp .text {
+  inset: 0 16px 0 46px;
+  z-index: 1;
+  font-size: 12px;
+  line-height: 48px;
+}
+
+/* Thanh máu boss: hình cao 127 px, hiện 44 px */
+#boss-bar {
+  top: calc(max(8px, env(safe-area-inset-top)) + 30px);
+  width: clamp(190px, calc(100vw - 2 * (max(12px, env(safe-area-inset-right)) + 292px)), 360px);
+}
+
+#boss-bar .track {
+  position: relative;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(#0b0604, #0b0604) 40px 15px / calc(100% - 80px) 14px no-repeat;
+  overflow: visible;
+}
+
+#boss-bar .fill {
+  position: absolute;
+  inset: 15px 42px;
+  height: auto;
+}
+
+#boss-bar .track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: url('./assets/giao-dien/thanh_boss.webp') 0 195 fill / 0 67px stretch;
+}
+
+#boss-bar.broken .track {
+  box-shadow: none;
+  filter: drop-shadow(0 0 4px #f4e3a8);
+}
+
+#boss-bar .name {
+  position: static;
+  margin-top: -8px;
+  white-space: nowrap;
+}
+
+/* Bản đồ nhỏ và la bàn */
+#minimap-box {
+  position: relative;
+  width: 154px;
+  height: 154px;
+  padding: 17px;
+  margin: -4px -4px 0 0;
+}
+
+#minimap {
+  width: 120px;
+  height: 120px;
+}
+
+#minimap-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./assets/giao-dien/vong_ban_do.webp') center / contain no-repeat;
+}
+
+#compass {
+  width: 60px;
+  height: 60px;
+  border: 0;
+  background: url('./assets/giao-dien/la_ban.webp') center / contain no-repeat;
+}
+
+#compass .needle {
+  filter: drop-shadow(0 0 2px #000);
+}
+
+body.lang #minimap-box {
+  display: none;
+}
+
+#btn-bag,
+#btn-menu {
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 50%;
+  background: url('./assets/giao-dien/tui.webp') center / contain no-repeat;
+}
+
+#btn-menu {
+  background-image: url('./assets/giao-dien/tam_dung.webp');
+}
+
+/* Có đồ mới */
+#btn-bag.new {
+  background: url('./assets/giao-dien/tui.webp') center / contain no-repeat;
+  box-shadow: 0 0 0 2px #ff5a3a, 0 0 14px 3px #ff7a3a;
+}
+
+/* Cần điều khiển và nút đánh */
+.joy-base {
+  border: 0;
+  background: url('./assets/giao-dien/can_vong.webp') center / contain no-repeat, radial-gradient(circle, rgba(11, 8, 6, 0.1) 40%, rgba(11, 8, 6, 0.42) 70%);
+}
+
+.joy-base.idle {
+  opacity: 0.6;
+}
+
+.joy-knob {
+  border: 0;
+  background: url('./assets/giao-dien/can_num.webp') center / contain no-repeat;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+#btn-attack {
+  border: 0;
+  background: url('./assets/giao-dien/nut_danh.webp') center / contain no-repeat;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* Hình nhỏ đứng cạnh số */
+.ic {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  vertical-align: -4px;
+  background: center / contain no-repeat;
+}
+
+.ic.tien {
+  background-image: url('./assets/giao-dien/tien.webp');
+}
+
+.ic.vun {
+  width: 22px;
+  margin-left: 6px;
+  background-image: url('./assets/giao-dien/dong_vun.webp');
+}
+
+#coins,
+#seals {
+  padding: 0 4px;
+  background: none;
+  font-size: 14px;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000;
+}
+
+#seals i,
+#seals i.on {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: url('./assets/giao-dien/an_trien.webp') center / contain no-repeat;
+  box-shadow: none;
+}
+
+#seals i:not(.on) {
+  filter: grayscale(1) brightness(0.5);
+}
+
+#seals i.on {
+  box-shadow: 0 0 7px #ffb43a;
+}
+
+/* Túi đồ và bảng của người làng */
+.bag-box {
+  padding: 13px 17px 16px;
+}
+
+.bag-head {
+  padding: 0 0 0 30px;
+}
+
+.bag-box .cell {
+  border-radius: 3px;
+  background: radial-gradient(circle, #5a3a26 0%, #160c08 90%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 42%, #4a2c1c) 0%, #160c08 90%);
+  box-shadow: inset 0 0 0 1px #0b0604;
+}
+
+.bag-box .cell.empty {
+  border: 1px solid #6b4a26;
+  background: #100906;
+}
+
+.bag-box .cell.on {
+  background: radial-gradient(circle, #a8741f 0%, #3a1a0c 90%);
+  box-shadow: 0 0 0 2px #ffe08a;
+}
+
+.do {
+  position: absolute;
+  inset: 7%;
+  background: center / contain no-repeat;
+}
+
+.cell.empty .do {
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+
+.bag-box .cell i,
+.bag-box .cell u {
+  z-index: 1;
+}
+
+.bag-box .cell u {
+  text-shadow: 0 0 3px #000, 0 0 2px #000;
+}
+
+.do.mu {
+  background-image: url('./assets/giao-dien/mu.webp');
+}
+
+.do.ao {
+  background-image: url('./assets/giao-dien/ao.webp');
+}
+
+.do.quan {
+  background-image: url('./assets/giao-dien/quan.webp');
+}
+
+.do.giap_tay {
+  background-image: url('./assets/giao-dien/giap_tay.webp');
+}
+
+.do.giap_chan {
+  background-image: url('./assets/giao-dien/giap_chan.webp');
+}
+
+.do.vu_khi_chinh {
+  background-image: url('./assets/giao-dien/vu_khi_chinh.webp');
+}
+
+.bag-box .row button,
+#npc .bag-box .row button {
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+
+#npc .bag-box .row button {
+  font-size: 13px;
+}
+
+/* Thẻ chọn hành */
+.els button {
+  --goc: 30px;
+  padding: 20px 14px;
+  background: linear-gradient(var(--d), #120c08) padding-box;
+  border: 1px solid transparent;
+  border-image: url('./assets/giao-dien/khung.webp') 152 / var(--goc) stretch;
+}
+
+/* Safari đang hiện thanh địa chỉ: màn hình thấp */
+@media (max-height: 350px) {
+  .panel {
+    padding: 10px 24px 12px;
+  }
+}

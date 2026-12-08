@@ -675,3 +675,5 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-07 | 0, 11.3 | Claude không tự làm hình ảnh. Mọi loại hình ảnh để Gemini 4 Neon hoặc công cụ chuyên dụng khác làm (model 3D: Meshy); Claude đặt hàng, gửi HUY duyệt và ghép vào game. Đã ghi vào CLAUDE.md |
 | 2026-12-07 | 9.1 | HUY yêu cầu phóng to mọi nút bấm: nút Đánh 96 → 136 px, joystick 120 → 168 px, nút Túi, Tạm dừng, nút hành động và nút trong các bảng to hơn. Túi và Tạm dừng xếp dọc |
 | 2026-12-08 | 11, 11.3 | HUY muốn làm lại hình ảnh từ đầu theo "hình đích". Chọn bức 2 (`docs/hinh-dich/2_son_mai.jpg`: hầm gạch nung, đá ong, đuốc ấm, chim Lạc vàng, rễ đa) làm chuẩn cho map đầu, thay bộ màu Tiên cảnh. Các map sau mỗi map một phong cách khác |
+| 2026-12-08 | 9.1, 11.6 | HUY: thanh máu, cần điều khiển, bản đồ, túi đồ và các bảng làm theo phong cách bức 2 (sơn mài đỏ son, viền vàng cổ, mặt trống đồng). Hình do Gemini vẽ, chờ HUY duyệt. |
+| 2026-12-08 | 11.3 | HUY: đồ mặc làm kiểu MU. Một bộ xương chung, mặc món nào hiện món đó, không làm lại cả nhân vật cho mỗi bộ. Model 3D tạo bằng Tencent HY 3D, HUY tự bấm. Thử trước thân gốc, mũ, giáp tay trong phòng mẫu, chờ HUY duyệt |

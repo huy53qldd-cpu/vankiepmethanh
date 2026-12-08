@@ -85,6 +85,15 @@ const PRESET = {
   cong_qua_map: { origin: TARGET, radius: 1.5, model: 'none' },
   an_trien_roi: { origin: TARGET, targetPoint: HERO, radius: 1, live: true, model: 'none' },
   kho_bao_mo: { origin: TARGET, direction: BACK, radius: 1, model: 'none' },
+  // Lửa đèn trụ biểu: 5 ngọn cùng lúc như phòng mẫu, origin là tâm đáy ô đèn
+  lua_den: {
+    element: 'hoa',
+    origin: new THREE.Vector3(0, 1.9, 4),
+    more: [[-4, 4], [-4, 0], [4, 0], [4, 4]].map(([x, z]) => new THREE.Vector3(x, 1.9, z)),
+    radius: 0.18,
+    range: 0.36,
+    model: 'none',
+  },
 };
 for (const id of [
   'tinh_anh_cuong_bao',
@@ -103,6 +112,7 @@ const stats = document.getElementById('stats');
 let vfx = new VfxManager(scene, { quality: qSel.value });
 let current = null;
 let handle = null;
+let extras = []; // các bản phát kèm (preset có more)
 let loopOn = false;
 let swing = 1;
 
@@ -110,6 +120,7 @@ qSel.addEventListener('change', () => {
   vfx.clear();
   vfx = new VfxManager(scene, { quality: qSel.value });
   handle = null;
+  extras = [];
 });
 
 function play(id) {
@@ -120,10 +131,10 @@ function play(id) {
   target.root.scale.setScalar(p.scale || 1);
   target.root.visible = !p.model;
   boss.visible = p.model === 'boss';
-  handle = vfx.play(id, {
+  const start = (origin) => vfx.play(id, {
     element: p.element || elSel.value,
-    origin: (p.origin || TARGET).clone(),
-    targetPoint: (p.targetPoint || p.origin || TARGET).clone(),
+    origin: origin.clone(),
+    targetPoint: (p.targetPoint || origin).clone(),
     direction: p.direction || FWD,
     live: p.live,
     radius: p.radius,
@@ -131,6 +142,8 @@ function play(id) {
     range: p.range,
     swing: p.swing ?? swing,
   });
+  handle = start(p.origin || TARGET);
+  extras = (p.more || []).map(start);
 }
 
 for (const id of VfxManager.listIds()) {
@@ -147,7 +160,7 @@ loopBtn.addEventListener('click', () => {
   loopOn = !loopOn;
   loopBtn.textContent = `Lặp: ${loopOn ? 'Bật' : 'Tắt'}`;
 });
-document.getElementById('release').addEventListener('click', () => vfx.release(handle));
+document.getElementById('release').addEventListener('click', () => [handle, ...extras].forEach((h) => vfx.release(h)));
 
 resize();
 rig.snap();

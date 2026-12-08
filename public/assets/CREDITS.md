@@ -5,9 +5,18 @@
 "Crimson Sun Guardian" (Tiểu tướng Đại Việt), model 3D và động tác tạo bằng **Meshy** (https://www.meshy.ai), giấy phép **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), **bắt buộc ghi nguồn**.
 Đã sửa: giảm số mặt, thu nhỏ ảnh da, tô lại mảnh vải lưng, thêm kiếm, cắt ghép động tác. Tạo ngày 2026-12-07.
 
+## Thân gốc và đồ mặc (mũ, giáp tay), đang thử trong phòng mẫu
+
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_DoMac3D.md`). Xương và động tác vẫn của **Meshy**, CC BY 4.0, như mục Nhân vật chính.
+Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_do_mac.py`).
+
 ## Vân gạch, mặt trống đồng của phòng mẫu
 
 Hình do AI tạo: **Google Gemini** vẽ ngày 2026-12-08 theo đơn hàng ở `docs/hinh-dich/DonHang_PhongMau.md`. Đã sửa: cắt từng viên gạch, xếp lại, chỉnh sáng (`tools/van_phong_mau.py`).
+
+## Hình giao diện (khung, nút, biểu tượng đồ)
+
+Hình do AI tạo: **Google Gemini** vẽ ngày 2026-12-08 theo đơn hàng ở `docs/hinh-dich/DonHang_GiaoDien.md`. Đã sửa: bỏ nền xanh, cắt rời từng món (`tools/cat_giao_dien.py`).
 
 ## Các model khác
 

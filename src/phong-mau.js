@@ -23,6 +23,8 @@ import { FpsCounter } from './ui/FpsCounter.js';
 import floorUrl from './assets/phong-mau/san.jpg?url';
 import wallUrl from './assets/phong-mau/tuong.jpg?url';
 import drumUrl from './assets/phong-mau/trong_dong.jpg?url';
+import heroUrl from './assets/do-mac/nhan_vat_do_mac.glb?url';
+import './ui/uiImages.js';
 
 // Phòng mẫu (việc 2.5e): thử không khí theo hình đích bức 2 trước khi làm cả map.
 // Trụ đèn và ngọn lửa đang là HÀNG TẠM, chờ model trụ biểu và lửa do Gemini làm.
@@ -35,7 +37,7 @@ const texture = async (url, repeat) => {
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 };
-const [floorMap, wallMap, drumMap] = await Promise.all([texture(floorUrl, true), texture(wallUrl, true), texture(drumUrl), loadHero()]);
+const [floorMap, wallMap, drumMap] = await Promise.all([texture(floorUrl, true), texture(wallUrl, true), texture(drumUrl), loadHero(heroUrl)]);
 
 const { renderer, scene, sun, lights, onResize, resize } = createRenderer(document.getElementById('game'), renderCfg);
 scene.background = new THREE.Color(cfg.background);
@@ -94,8 +96,15 @@ const pools = glowPools(lamps.map((l) => [l.x, l.z, 4.5, '#4a260c']));
 scene.add(near, pools);
 
 const hero = makeHero();
-hero.flashMats[0].color.setRGB(...cfg.hero.color);
-hero.flashMats[0].emissive.setRGB(...cfg.hero.emissive);
+for (const m of hero.flashMats) {
+  m.color.setRGB(...cfg.hero.color);
+  m.emissive.setRGB(...cfg.hero.emissive);
+}
+// Thử mặc, tháo từng món (kiểu MU): mặc món nào hiện món đó
+for (const b of document.querySelectorAll('#thu-do button')) {
+  hero.wear(b.dataset.do, false);
+  b.addEventListener('pointerdown', () => hero.wear(b.dataset.do, b.classList.toggle('on')));
+}
 const player = new Player(hero, playerCfg);
 scene.add(player.obj);
 const vfx = new VfxManager(scene, { quality: 'mid' });

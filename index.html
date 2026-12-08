@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#0b0806" />
     <title>Vạn Kiếp Mê Thành</title>
     <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/giao-dien.css" />
   </head>
   <body>
     <div id="game"></div>
@@ -28,26 +29,26 @@
         <div id="fps" data-ui title="Chạm để ẩn / hiện">-- FPS</div>
       </div>
       <div id="enrage-clock">Cuồng nộ 15:00</div>
-      <div id="boss-bar" hidden><div class="name"></div><div class="track"><div class="fill"></div></div></div>
+      <div id="boss-bar" hidden><div class="track"><div class="fill"></div></div><div class="name"></div></div>
       <div id="top-right">
         <div id="top-btns">
-          <div id="btn-bag" data-ui title="Túi đồ (phím B)">Túi</div>
-          <div id="btn-menu" data-ui title="Tạm dừng / menu"><i></i><i></i></div>
+          <div id="btn-bag" data-ui title="Túi đồ (phím B)"></div>
+          <div id="btn-menu" data-ui title="Tạm dừng / menu"></div>
         </div>
         <div id="compass" title="La bàn thầy địa lý: chỉ hướng phòng boss">
           <div class="needle"></div>
           <div class="cap">Boss</div>
           <div class="dist">--</div>
         </div>
-        <canvas id="minimap"></canvas>
+        <div id="minimap-box"><canvas id="minimap"></canvas></div>
       </div>
       <div id="toast"></div>
-      <div id="build-tag">bản thử 2.5d</div>
+      <div id="build-tag">bản thử 2.5e</div>
     </div>
 
     <div id="controls">
       <div id="btn-act" data-ui hidden title="Phím E">Xoay trống</div>
-      <div id="btn-attack" data-ui><span>Đánh</span></div>
+      <div id="btn-attack" data-ui title="Đánh (phím cách)"></div>
     </div>
 
     <div id="death" hidden>

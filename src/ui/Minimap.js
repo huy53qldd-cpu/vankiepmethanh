@@ -40,13 +40,13 @@ export class Minimap {
         continue;
       }
       if (tiles[i] === WALL) {
-        d[o] = 58;
-        d[o + 1] = 46;
-        d[o + 2] = 34;
+        d[o] = 34;
+        d[o + 1] = 20;
+        d[o + 2] = 13;
       } else {
-        d[o] = 201;
-        d[o + 1] = 176;
-        d[o + 2] = 130;
+        d[o] = 150;
+        d[o + 1] = 104;
+        d[o + 2] = 60;
       }
       d[o + 3] = Math.round(230 * e);
     }
@@ -104,13 +104,6 @@ export class Minimap {
     g.fill();
     g.stroke();
     g.restore();
-
-    // Viền vàng kim
-    g.strokeStyle = '#d9a441';
-    g.lineWidth = Math.max(2, S * 0.02);
-    g.beginPath();
-    g.arc(S / 2, S / 2, S / 2 - g.lineWidth / 2, 0, Math.PI * 2);
-    g.stroke();
   }
 }
 

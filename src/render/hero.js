@@ -34,8 +34,9 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
 
 let gltf = null;
-export async function loadHero() {
-  gltf ||= await new GLTFLoader().loadAsync(url);
+// src: bản thử có thân gốc và đồ mặc rời (src/assets/do-mac/, tạo bằng tools/gan_do_mac.py); bỏ trống là bản game đang dùng
+export async function loadHero(src = url) {
+  gltf ||= await new GLTFLoader().loadAsync(src);
 }
 
 class Pose {
@@ -86,17 +87,27 @@ export function makeHero() {
   root.add(body);
   const bones = [];
   let skin;
+  const pieces = []; // đồ mặc rời, gắn cứng vào xương
   body.traverse((o) => {
     if (o.isBone) bones.push(o);
-    if (o.isMesh) skin = o;
+    if (o.isSkinnedMesh) skin = o;
+    else if (o.isMesh) pieces.push(o);
+    if (o.isMesh) o.castShadow = true;
   });
-  skin.castShadow = true;
   skin.frustumCulled = false;
-  const mat = skin.material;
+  const mats = [...new Set([skin, ...pieces].map((o) => o.material))];
   // Tự sáng nhẹ theo ảnh da, để nổi trên nền đá xanh tối của mê cung
-  mat.color.setRGB(1.7, 1.45, 1.3);
-  mat.emissiveMap = mat.map;
-  mat.emissive.setRGB(0.42, 0.36, 0.32);
+  for (const m of mats) {
+    m.color.setRGB(1.7, 1.45, 1.3);
+    m.emissiveMap = m.map;
+    m.emissive.setRGB(0.42, 0.36, 0.32);
+  }
+  // Mặc món nào hiện món đó. slot: đầu tên khối trong file model (mu, giap_tay)
+  function wear(slot, on) {
+    for (const o of pieces) if (o.name.startsWith(slot)) o.visible = on;
+    // Đội mũ thì không vẽ búi tóc (nằm cuối danh sách mặt)
+    if (slot === 'mu') skin.geometry.setDrawRange(0, on ? skin.userData.khongBuiToc : Infinity);
+  }
   const bone = (n) => bones.find((b) => b.name === `mixamorig${n}`);
   const hips = bone('Hips');
   const hipY = hips.position.clone();
@@ -242,7 +253,8 @@ export function makeHero() {
     steel,
     bones,
     st,
-    flashMats: [mat],
+    flashMats: mats,
+    wear,
     // windup: giây vận sức; until: giây hết nhịp; next: nhịp sau, để thu kiếm thẳng vào thế lấy đà
     play(name, windup, until, next) {
       Object.assign(st, { move: MOVES[name], next: MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });
