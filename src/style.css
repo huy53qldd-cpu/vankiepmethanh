@@ -771,55 +771,6 @@ body {
   font-size: 22px;
 }
 
-/* Chọn hành */
-.els-box {
-  text-align: center;
-  padding: 0 max(12px, env(safe-area-inset-left));
-}
-
-.els {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.els button {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 132px;
-  padding: 12px 8px;
-  border: 1px solid var(--c);
-  border-radius: 8px;
-  background: linear-gradient(var(--d), #120c08);
-  color: #f0e2c4;
-  font: inherit;
-  font-size: 13px;
-}
-
-.els button.on {
-  box-shadow: 0 0 0 2px var(--c);
-}
-
-.els b {
-  color: var(--c);
-  font-size: 24px;
-}
-
-.els em {
-  font-style: normal;
-  font-weight: 700;
-}
-
-.els span {
-  flex: 1;
-}
-
-.els small {
-  opacity: 0.75;
-  font-size: 11px;
-}
-
 /* Việc 2.3–2.5: tiền đồng, làng, người làng */
 #coins {
   padding: 3px 7px;

@@ -24,12 +24,33 @@ export class Hud {
     this.attackHeld = false;
     this.lastHp = -1;
 
+    // Cảm giác lúc đánh nhau (HUY duyệt 2026-12-09): khúc máu vừa mất tụt chậm theo sau,
+    // viền đỏ chớp khi trúng đòn, viền đỏ đập như tim khi máu dưới 30%
+    this.hpEl = document.getElementById('hp');
+    this.hpTrail = document.createElement('div');
+    this.hpTrail.className = 'trail';
+    this.hpEl.insertBefore(this.hpTrail, this.hpFill);
+    this.hurtEl = document.createElement('div');
+    this.hurtEl.id = 'vien-dau';
+    this.lowEl = document.createElement('div');
+    this.lowEl.id = 'vien-nguy';
+    const hudEl = document.getElementById('hud');
+    document.body.insertBefore(this.hurtEl, hudEl);
+    document.body.insertBefore(this.lowEl, hudEl);
+    this.lastK = 1;
+    this.hurtT = 0;
+
     const btn = document.getElementById('btn-attack');
     const press = (e) => {
       e.preventDefault();
       e.stopPropagation();
       this.attackHeld = true;
       btn.classList.add('down');
+      // Vòng sáng lan ra mỗi lần bấm
+      const ring = document.createElement('i');
+      ring.className = 'gon';
+      ring.addEventListener('animationend', () => ring.remove());
+      btn.appendChild(ring);
       btn.setPointerCapture?.(e.pointerId);
     };
     const release = () => {
@@ -80,6 +101,22 @@ export class Hud {
     const k = Math.max(0, hp / max);
     this.hpFill.style.transform = `scaleX(${k})`;
     this.hpText.textContent = `${Math.ceil(hp)} / ${max}`;
+    // Được hồi máu: khúc trắng nhảy theo ngay; mất máu: CSS cho nó tụt chậm
+    this.hpTrail.classList.toggle('now', k >= this.lastK);
+    this.hpTrail.style.transform = `scaleX(${k})`;
+    const lost = this.lastK - k;
+    this.lastK = k;
+    this.lowEl.classList.toggle('on', hp > 0 && k < 0.3);
+    if (lost > 0.02 && hp > 0 && performance.now() - this.hurtT > 350) {
+      this.hurtT = performance.now();
+      this.hurtEl.style.setProperty('--a', Math.min(1, 0.45 + lost * 4));
+      this.hurtEl.classList.remove('chop');
+      void this.hurtEl.offsetWidth;
+      this.hurtEl.classList.add('chop');
+      this.hpEl.classList.remove('rung');
+      void this.hpEl.offsetWidth;
+      this.hpEl.classList.add('rung');
+    }
   }
 
   // text: chữ trên nút ngữ cảnh, rỗng thì ẩn nút
@@ -151,6 +188,8 @@ export class Hud {
       y: 2.0,
       z: pos.z + (Math.random() - 0.5) * 0.6,
       t: 0,
+      crit: kind.includes('crit'),
+      dx: (Math.random() - 0.5) * 40,
     });
   }
 
@@ -170,8 +209,11 @@ export class Hud {
       const sx = (v.x * 0.5 + 0.5) * w;
       const sy = (-v.y * 0.5 + 0.5) * h;
       const a = 1 - Math.max(0, (n.t - life * 0.6) / (life * 0.4));
-      const pop = n.t < 0.08 ? 1.4 - n.t * 5 : 1;
-      n.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${pop})`;
+      // Số bật to rồi thu lại, chí mạng bật mạnh hơn; trôi lệch sang bên một chút
+      const big = n.crit ? 1.2 : 0.5;
+      const pop = n.t < 0.12 ? 1 + big * (1 - n.t / 0.12) ** 2 : 1;
+      const drift = n.dx * Math.min(1, n.t / life);
+      n.el.style.transform = `translate(${sx + drift}px, ${sy}px) translate(-50%, -50%) scale(${pop})`;
       n.el.style.opacity = a;
     }
 
