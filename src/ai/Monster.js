@@ -64,6 +64,7 @@ export class Monster {
     this.warnVfx = null;
     this.walkT = game.rng.range(0, 10);
     this.velocity = new THREE.Vector3();
+    this.surroundAngle = null;
 
     // Thuộc tính tinh anh
     this.dir = new THREE.Vector3(0, 0, 1); // hướng mặt, hiệu ứng bám đọc trực tiếp
@@ -306,17 +307,36 @@ export class Monster {
         if (this.aggro) {
           this.state = 'chase';
           const sees = this.canSeePlayer(dist);
+          let flankDiff = 0;
+          let flanking = false;
           if (this.def.ai === 'ranged_caster') {
             const [near, far] = this.def.keepDistance;
             if (!sees || dist > far) this.walk(p.x, p.z, sees, g.nav.toPlayer, dt);
             else if (dist < near) this.moveTowards(this.pos.x - dx, this.pos.z - dz, this.moveSpeed, dt);
           } else {
-            const near = this.common ? CROWD : Math.min(...this.def.attacks.map((a) => a.triggerRange)) * 0.8;
-            if (dist > near || !sees) this.walk(p.x, p.z, sees, g.nav.toPlayer, dt);
+            const near = this.common || this.leader ? CROWD + Math.max(0, this.radius - 0.7) : Math.min(...this.def.attacks.map((a) => a.triggerRange)) * 0.8;
+            if (sees && this.surroundAngle !== null) {
+              const cur = Math.atan2(this.pos.z - p.z, this.pos.x - p.x);
+              flankDiff = Math.atan2(Math.sin(this.surroundAngle - cur), Math.cos(this.surroundAngle - cur));
+              if (dist > near + 0.15 || Math.abs(flankDiff) > 0.22) {
+                const stepA = cur + Math.max(-1.05, Math.min(1.05, flankDiff));
+                const r = Math.max(near, Math.min(dist * 0.75, near + 1.1));
+                const tx = p.x + Math.cos(stepA) * r;
+                const tz = p.z + Math.sin(stepA) * r;
+                if (!g.map.isWallAt(tx, tz)) {
+                  this.moveTowards(tx, tz, this.moveSpeed, dt);
+                  flanking = Math.abs(flankDiff) > 0.45 && this.velocity.length() > 0.8;
+                } else this.walk(p.x, p.z, sees, g.nav.toPlayer, dt);
+              }
+            } else if (dist > near || !sees) {
+              this.walk(p.x, p.z, sees, g.nav.toPlayer, dt);
+            }
           }
-          if (sees) this.faceTowards(p.x, p.z, dt);
-          else this.faceTowards(this.pos.x + this.velocity.x, this.pos.z + this.velocity.z, dt);
-          if (sees && !this.status.rooted && this.pickAttack(dist) && (!this.common || g.canAttack(this))) this.startAttack(p);
+          if (sees && !flanking) this.faceTowards(p.x, p.z, dt);
+          else if (this.velocity.lengthSq() > 0.04) this.faceTowards(this.pos.x + this.velocity.x, this.pos.z + this.velocity.z, dt);
+          else if (sees) this.faceTowards(p.x, p.z, dt);
+          const holdFlank = Math.abs(flankDiff) > 0.75 && this.velocity.length() > 1.0;
+          if (sees && !holdFlank && !this.status.rooted && this.pickAttack(dist) && (!this.common || g.canAttack(this))) this.startAttack(p);
         } else if (this.state === 'return') {
           const hd = Math.hypot(this.home.x - this.pos.x, this.home.z - this.pos.z);
           if (hd < 0.5) this.state = 'idle';
@@ -366,6 +386,7 @@ export class Monster {
       this.model.animate(dt, {
         speed: this.velocity.length(),
         windup: this.state === 'windup' ? Math.max(0.01, Math.min(1, this.stateT / atk.warningTime)) : 0,
+        lunge: this.state === 'lunge' ? Math.max(0.01, Math.min(1, this.stateT / 0.15)) : 0,
         strike: this.state === 'lunge' || this.state === 'recover',
         move: this.attack.anim,
       });

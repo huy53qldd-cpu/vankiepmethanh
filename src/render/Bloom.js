@@ -90,40 +90,40 @@ export class Bloom {
 
   render(scene, camera) {
     const r = this.renderer;
+    if (!this.cfg) {
+      r.setRenderTarget(null);
+      r.render(scene, camera);
+      return;
+    }
     const { width: w, height: h } = r.domElement;
     if (!this.image || this.size.x !== w || this.size.y !== h) this.build(w, h);
     r.setRenderTarget(this.image);
     r.render(scene, camera);
-    // Bỏ ngay phần nhớ khử răng cưa và chiều sâu, khỏi ghi ra bộ nhớ chung
-    const gl = r.getContext();
-    gl.invalidateFramebuffer(gl.DRAW_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
 
     const auto = r.autoClear;
     const shadow = r.shadowMap.autoUpdate;
     r.autoClear = false;
     r.shadowMap.autoUpdate = false;
-    const out = this.cfg ? this.join : this.copy;
+    const out = this.join;
     out.uniforms.uScene.value = this.image.texture;
-    if (this.cfg) {
-      const [a, b, c, d] = this.targets;
-      this.bright.uniforms.uTex.value = this.image.texture;
-      this.bright.uniforms.uThreshold.value = this.cfg.threshold;
-      this.pass(this.bright, a);
-      const u = this.blur.uniforms;
-      const gauss = (src, tmp, to) => {
-        u.uTex.value = src.texture;
-        u.uStep.value.set(1 / src.width, 0);
-        this.pass(this.blur, tmp);
-        u.uTex.value = tmp.texture;
-        u.uStep.value.set(0, 1 / tmp.height);
-        this.pass(this.blur, to);
-      };
-      gauss(a, b, a);
-      gauss(a, c, d);
-      out.uniforms.uTex.value = a.texture;
-      out.uniforms.uWide.value = d.texture;
-      out.uniforms.uStrength.value = this.cfg.strength;
-    }
+    const [a, b, c, d] = this.targets;
+    this.bright.uniforms.uTex.value = this.image.texture;
+    this.bright.uniforms.uThreshold.value = this.cfg.threshold;
+    this.pass(this.bright, a);
+    const u = this.blur.uniforms;
+    const gauss = (src, tmp, to) => {
+      u.uTex.value = src.texture;
+      u.uStep.value.set(1 / src.width, 0);
+      this.pass(this.blur, tmp);
+      u.uTex.value = tmp.texture;
+      u.uStep.value.set(0, 1 / tmp.height);
+      this.pass(this.blur, to);
+    };
+    gauss(a, b, a);
+    gauss(a, c, d);
+    out.uniforms.uTex.value = a.texture;
+    out.uniforms.uWide.value = d.texture;
+    out.uniforms.uStrength.value = this.cfg.strength;
     this.pass(out, null);
     r.autoClear = auto;
     r.shadowMap.autoUpdate = shadow;

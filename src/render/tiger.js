@@ -41,12 +41,15 @@ totalEmissiveRadiance += diffuseColor.rgb * ${SELF_LIGHT};`);
   const w = { dung: 1, di: 0, chay: 0, vo: 0, cao: 0 };
   let hit = 'vo'; // đòn đang đánh: vo hoặc cao
   let done = 1; // tiến độ động tác đánh
-  // windup: 0..1 khi đang lấy đà, strike: đang lao / vừa đánh xong; move: động tác của đòn (monsters.json: anim)
-  function animate(dt, { speed, windup, strike, move = 'vo' }) {
+  // windup: 0..1 khi đang lấy đà, lunge: 0..1 lúc lao tới, strike: đang lao / vừa đánh xong; move: động tác của đòn (monsters.json: anim)
+  function animate(dt, { speed, windup, lunge = 0, strike, move = 'vo' }) {
     let on = speed > 2.2 ? 'chay' : speed > 0.3 ? 'di' : 'dung';
     if (windup > 0) {
       hit = move;
       done = (hit === 'cao' ? 0.5 : 0.2) * windup;
+    } else if (lunge > 0 && hit === 'vo') {
+      // Khớp toàn bộ cú nhảy trên không với 0.15s lao tới, đáp đất ở 0.88 trước khi chuyển sang cào hoặc nghỉ
+      done = 0.2 + 0.68 * lunge;
     } else if (strike && done < 1) done = Math.min(1, done + dt * (hit === 'cao' ? 1.2 : 1.7));
     else done = 1;
     if (done < 1) on = hit;

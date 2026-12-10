@@ -142,6 +142,7 @@ export class BasicAttack {
       range,
       radius: shoot ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
       live: shoot,
+      essential: true,
       swing: step.swing || Math.sign(to - from),
       timing,
     }));

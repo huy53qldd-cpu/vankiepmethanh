@@ -36,12 +36,16 @@ export class Quality {
     this.level = level;
     const c = Q.levels[level];
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, c.maxPixelRatio) * c.renderScale);
+    const hasShadow = c.shadow > 0;
+    this.renderer.shadowMap.enabled = hasShadow;
+    this.sun.castShadow = hasShadow;
     const s = this.sun.shadow;
-    s.mapSize.set(c.shadow, c.shadow);
+    if (hasShadow) s.mapSize.set(c.shadow, c.shadow);
     if (s.map) {
       s.map.dispose();
       s.map = null;
     }
+    this.renderer.shadowMap.needsUpdate = true;
     this.bloom.setConfig(c.bloom);
     this.vfx.quality = level;
     this.resize();

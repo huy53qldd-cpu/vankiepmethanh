@@ -99,6 +99,7 @@ export class Game {
     scene.add(this.targetRing);
 
     this.monsters = [];
+    this.surroundRef = 0;
     this.time = 0;
     this.deadT = 0;
     this.elitePlan = this.planElites();
@@ -307,7 +308,8 @@ export class Game {
     const packs = rng.shuffle(Array.from({ length: pack }, (_, i) => i)).slice(0, leaders);
     packs.forEach((n, i) => {
       const kinds = i % 2 ? far : near;
-      plan.find((s) => s.pack === n && kinds.includes(s.id)).leader = true;
+      const pick = plan.find((s) => s.pack === n && kinds.includes(s.id)) || plan.find((s) => s.pack === n);
+      if (pick) pick.leader = true;
     });
     return plan;
   }
@@ -383,6 +385,7 @@ export class Game {
     this.attack.update(simDt, this.ui.attacking);
     this.vfx.update(dt); // sau khi nhân vật cử động, để hiệu ứng trên tay không trễ một khung
 
+    this.assignSurround();
     for (let i = this.monsters.length - 1; i >= 0; i--) {
       const m = this.monsters[i];
       if (!m.update(simDt)) {
@@ -410,16 +413,70 @@ export class Game {
     }
   }
 
-  // Quái không chồng lên nhau và không chồng lên nhân vật
+  // Chia góc vây quanh người chơi cho quái cận chiến đang đuổi và đã thấy mặt, để không dồn hàng một phía
+  assignSurround() {
+    const p = this.player.pos;
+    const chasers = [];
+    let sx = 0;
+    let sz = 0;
+    for (const m of this.monsters) {
+      m.surroundAngle = null;
+      if (m.dead || !m.aggro || m.boss || m.def.ai === 'ranged_caster') continue;
+      const dx = m.pos.x - p.x;
+      const dz = m.pos.z - p.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 16 || dist < 1e-3 || !this.map.hasLineOfSight(m.pos.x, m.pos.z, p.x, p.z)) continue;
+      const ang = Math.atan2(dz, dx);
+      chasers.push({ m, ang });
+      sx += dx / dist;
+      sz += dz / dist;
+    }
+    const K = chasers.length;
+    if (K < 2) return;
+    if (Math.hypot(sx, sz) / K > 0.35) this.surroundRef = Math.atan2(sz, sx);
+
+    const N = 24;
+    const R = monstersData.crowd;
+    let bx = 0;
+    let bz = 0;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 - Math.PI;
+      if (this.map.castRay(p.x, p.z, Math.cos(a), Math.sin(a), R + 0.85) < R + 0.75) {
+        bx += Math.cos(a);
+        bz += Math.sin(a);
+      }
+    }
+    const ref = Math.hypot(bx, bz) > 0.5 ? Math.atan2(-bz, -bx) : this.surroundRef;
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+    const open = [];
+    for (let i = 0; i < N; i++) {
+      const a = ref - Math.PI + ((i + 0.5) / N) * Math.PI * 2;
+      if (this.map.castRay(p.x, p.z, Math.cos(a), Math.sin(a), R + 0.85) >= R + 0.75) open.push(a);
+    }
+    if (open.length < 2) return;
+
+    chasers.sort((a, b) => wrap(a.ang - ref) - wrap(b.ang - ref));
+    for (let i = 0; i < K; i++) {
+      const u = ((i + 0.5) / K) * open.length - 0.5;
+      const lo = Math.max(0, Math.min(open.length - 1, Math.floor(u)));
+      const hi = Math.max(0, Math.min(open.length - 1, Math.ceil(u)));
+      const t = u - Math.floor(u);
+      chasers[i].m.surroundAngle = wrap(open[lo] + wrap(open[hi] - open[lo]) * t);
+    }
+  }
+
+  // Quái không chồng lên nhau, không chồng lên nhân vật và không bị đẩy lún vào tường
   separateMonsters() {
     const list = this.monsters;
     const p = this.player;
+    const moved = new Set();
     for (let i = 0; i < list.length; i++) {
       const a = list[i];
-      if (a.dead) continue;
+      if (a.dead || (!a.boss && !a.obj.parent)) continue;
       for (let j = i + 1; j < list.length; j++) {
         const b = list[j];
-        if (b.dead) continue;
+        if (b.dead || (!b.boss && !b.obj.parent)) continue;
         const dx = b.pos.x - a.pos.x;
         const dz = b.pos.z - a.pos.z;
         const min = a.radius + b.radius;
@@ -429,10 +486,16 @@ export class Game {
         // Boss nặng: không bị quái con đẩy
         const push = (min - d) / d;
         const ka = a.boss ? 0 : b.boss ? 1 : 0.5;
-        a.pos.x -= dx * push * ka;
-        a.pos.z -= dz * push * ka;
-        b.pos.x += dx * push * (1 - ka);
-        b.pos.z += dz * push * (1 - ka);
+        if (ka > 0) {
+          a.pos.x -= dx * push * ka;
+          a.pos.z -= dz * push * ka;
+          moved.add(a);
+        }
+        if (ka < 1) {
+          b.pos.x += dx * push * (1 - ka);
+          b.pos.z += dz * push * (1 - ka);
+          moved.add(b);
+        }
       }
       if (!p.dead && a.state !== 'lunge') {
         const dx = a.pos.x - p.pos.x;
@@ -446,8 +509,10 @@ export class Game {
           who.x += (dx / d) * (min - d) * k;
           who.z += (dz / d) * (min - d) * k;
           if (a.boss) this.map.resolveCircle(p.pos, p.radius);
+          else moved.add(a);
         }
       }
+      if (moved.has(a)) this.map.resolveCircle(a.pos, a.radius);
     }
   }
 }

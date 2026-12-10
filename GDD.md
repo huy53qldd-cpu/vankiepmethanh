@@ -36,14 +36,15 @@
 
 ### 2.1 Cấu trúc
 - 50 map mê cung, mỗi map khoảng 10 phút với người chơi đúng cấp.
-- Map sinh tự động theo seed cố định (cùng map thì luôn cùng bố cục). Phòng boss thiết kế tay.
+- Map sinh tự động theo seed cố định (cùng map thì luôn cùng bố cục). Phòng boss thiết kế tay. Map 1 kích thước 110x110 m (lưới 9x9 nút, hành lang rộng 10 m, ⚠ tầm nhìn mở mây mù 12 m), có 90–110 quái thường chia theo bầy 8–12 con (⚠ khoảng 25% quái đánh xa mỗi bầy, các bầy cách nhau ít nhất 15 m), trong map có 2–3 bầy có Thủ lĩnh; bẫy dạng cụm ⚠ 5 cột chắn ngang hành lang.
 - Bối cảnh mỗi map = VÙNG (theo cảnh giới, xem 2.5) + HÀNH của map. Vùng quyết định địa hình, quái, đan dược; hành quyết định bảng màu, chướng ngại, loại cột bẫy và hành của quái.
 - Mỗi vùng 10 map, chia đủ 5 hành (2 map mỗi hành). Thứ tự hành trong vùng do seed quyết định, map 10 của vùng luôn là boss cuối vùng.
 - Boss thường của map lấy từ nhóm boss theo hành: Kim – Đồng Nhân (tượng chiến binh đồng thức tỉnh, ĐÃ DUYỆT, dùng cho bản thử; chiêu: Chém kiếm đồng, Dậm đất; giai đoạn 2 đổi sang hành Hỏa – đồng nung đỏ, thêm Mưa đồng chảy và gọi 2 Hổ xám); ⚠ ĐỀ XUẤT các hành còn lại: Mộc – Tinh linh cổ thụ; Thủy – Thuồng luồng chúa; Hỏa – Hỏa Tinh; Thổ – Hồ Tinh (cáo chín đuôi). Mỗi lần xuất hiện ở vùng sau thì mạnh hơn và có biến thể ngoại hình.
 - Mỗi map có: mây mù che bản đồ, minimap, la bàn thầy địa lý chỉ hướng boss, bẫy (xem 2.4), 1 câu đố trận pháp (xem 2.7), 1 kho báu ẩn (hũ vàng chôn / kho báu trong hang) (chắc chắn có đồ hiếm HOẶC mảnh đồ bộ HOẶC sách skill).
 
 ### 2.2 Độ khó
-- Quái thường có chiêu có vòng cảnh báo trên đất, phải né.
+- Quái thường đi theo bầy 8–12 con: một con phát hiện người chơi là cả bầy cùng lao vào; quái cận chiến tỏa ra vây quanh người chơi (⚠ khoảng cách vây sát 1,9 m), bị tường chắn thì tìm đường đi vòng theo hành lang, bị dẫn đi quá xa chỗ đứng gốc (⚠ 40 m) thì bỏ về và hồi máu. Để tránh cả bầy ra đòn đè chết cùng một nhịp, ⚠ mỗi lúc chỉ tối đa 3 quái cận chiến thường và 2 quái đánh xa thường được ra đòn (thủ lĩnh, tinh anh, boss không tính vào giới hạn này). Quái thường có chiêu có vòng cảnh báo trên đất, phải né.
+- Thủ lĩnh bầy (2–3 con mỗi map): ⚠ to gấp 1,35 lần quái thường cùng loại, máu gấp 6, sát thương +50%, tỷ lệ rơi trang bị 15% (⚠ tiền rơi 6–12 đồng). Map 1: tinh anh 100 máu, boss Đồng Nhân 600 máu.
 - KHÔNG có bình máu. Ngoài giao tranh (4 giây không đánh trúng và không bị đánh) tự hồi 1% máu tối đa mỗi 5 giây (lúc đầu là 1 máu / 5 giây), cố ý chậm để người chơi phải né. Số liệu ở `src/data/player.json`.
 - Quái tinh anh có 1 thuộc tính ngẫu nhiên, bốc lại mỗi lượt chơi, các tinh anh trong map không trùng nhau (số liệu ở `src/data/elite_affixes.json`):
   - Cuồng bạo: +30% sát thương, tốc chạy, tốc đánh (không rút ngắn vòng cảnh báo).
@@ -356,6 +357,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 | Thiên | 140% | 4 | 0.5% |
 | Tiên | 150% | 4 + 1 hiệu ứng đặc biệt | Không rơi từ quái thường; chỉ từ boss cuối vùng (khoảng 3%) và kho báu ẩn (khoảng 1%) |
 - Kho báu ẩn "chắc chắn có đồ hiếm" nghĩa là từ Huyền trở lên, không phải chắc chắn có Thiên / Tiên.
+- Tỷ lệ rơi trang bị khi đánh theo bầy đông (90–110 quái/map): quái thường 3% mỗi con (giảm còn khoảng 1/3 so với lúc map 30–40 quái để tổng đồ nhặt mỗi map không lạm phát), thủ lĩnh bầy 15% mỗi con; ⚠ tiền đồng: quái thường 25% rơi 2–5 đồng, thủ lĩnh rơi 6–12 đồng.
 - Vũ khí chính hiếm có Ultimate: chỉ rơi từ map 31, ở phẩm Địa trở lên.
 - Phân giải và ghép mảnh không tạo ra được đồ Tiên.
 

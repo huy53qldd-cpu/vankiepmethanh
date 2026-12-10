@@ -1,15 +1,35 @@
-# Bàn giao tiến độ (cập nhật 2026-12-09)
+# Bàn giao tiến độ (cập nhật 2026-12-10)
 
-File này để chuyển sang máy khác hoặc mở phiên Claude mới. Claude đọc file này cùng với `GDD.md` và `PLAN.md` trước khi làm việc.
+File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
-- **ĐANG LÀM DỞ: việc 2.9, đánh bầy quái, đợt đầu (bản thử 2.9 lần 1).** HUY duyệt số ngày 2026-12-08. Code đã chạy được, đã lên GitHub 2026-12-09 để HUY làm tiếp ở máy công ty, HUY CHƯA chơi thử và chưa duyệt kết quả.
-  - Đã có: 90–110 quái theo bầy 8–12 con (một con bị động là cả bầy lao vào, tối đa 3 hổ và 2 cây ra đòn cùng lúc), lối đi 10 m, 2–3 thủ lĩnh (máu gấp 6, sát thương +50%, rơi đồ 15%), tinh anh 100 máu, boss 600 máu, rơi đồ và tiền mỗi con còn khoảng 1/3. Kiếm vẫn trúng tối đa 5 con theo Excel.
-  - Code: `src/map/Nav.js` (tìm đường vòng tường), `src/ai/Monster.js`, `src/core/Game.js` (`planSpawns`, `canAttack`, `leaderOf`), số liệu `maps.json`, `monsters.json`, `bosses.json`, `drops.json`, `economy.json`. Tiến độ map 1 đã lưu sẽ chơi lại từ đầu, trang bị vẫn giữ.
-  - Số Claude tự chọn, phải báo HUY: 25% quái đánh xa mỗi bầy, 2 bầy cách nhau 15 m, thủ lĩnh to hơn 1,35 lần, quái vây sát 1,9 m, quái đuổi xa 40 m, tầm nhìn 12 m, tiền quái thường 25% và thủ lĩnh 6–12 đồng, bẫy 5 cột.
-  - Đã đo trên PC (đứng yên đánh bầy 12 con, người chơi 100 máu): kiếm hạ hết sau 12,3 giây, mất 92 máu; cung 18 giây còn 1 con, mất 222 máu; ngọc 20 giây còn 4 con, mất 280 máu. Khoảng 60 FPS.
-  - Còn phải làm: (1) hổ đang xếp hàng một phía, nên cho tỏa ra vây quanh người; (2) thử lùa quái vòng góc tường, quái bỏ về, bầy có thủ lĩnh, thời gian hạ tinh anh và boss, cổng và phòng boss, bẫy 5 cột; (3) chụp ảnh vào `docs/anh-chup/2.9_*.jpg`, cập nhật GDD 2.1, 2.2, 7.3, báo cáo HUY; (4) HUY đo FPS iPhone, giật thì giảm số con mỗi bầy.
+- **Mới sửa xong trên máy (2026-12-10, Antigravity, nhánh `main`, chờ chốt ca hoặc HUY duyệt push):** Đã sửa 7 lỗi kỹ thuật và đã kiểm tra `npx vite build` thành công, không lỗi console:
+  1. Đòn đánh chính và mũi tên người chơi không còn bị tàng hình khi chạm trần hạt hiệu ứng (`src/vfx/VfxManager.js`, `src/skills/BasicAttack.js`).
+  2. Tách bầy quái `separateMonsters()` không còn đẩy quái xuyên vào trong tường và bỏ qua quái đang ngủ ngoài màn hình (`src/core/Game.js`).
+  3. Mức đồ họa Thấp (`Low`) vẽ thẳng ra màn hình không qua bộ đệm 4x MSAA thừa và bỏ lệnh `invalidateFramebuffer` sai thứ tự trên iOS WebGL2 (`src/render/Bloom.js`).
+  4. Chặn nguy cơ văng game khi bầy quái có thủ lĩnh nhưng không có quái đánh xa trong `planSpawns()` (`src/core/Game.js`).
+  5. Sửa lỗi #5 trong `PLAN.md`: khi nhân vật cầm cung gỗ bị gục nằm xuống, tay trái và thân cung nằm phẳng trên mặt đất, không còn lún xuyên sàn (`src/render/weapons/cung_go.js`).
+  6. Động tác hổ xám vồ (`vo`) khớp trọn 0,15 giây lao tới trước khi chuyển sang đòn cào (`src/ai/Monster.js`, `src/render/tiger.js`).
+  7. Cấu hình `shadow: 0` tắt hẳn bóng đổ an toàn thay vì tạo shadow map kích thước 0 gây lỗi WebGL (`src/render/Quality.js`).
+- **ĐÃ LÀM XONG TRÊN MÁY ĐỢT 1 VIỆC 2.9 (2026-12-10, Antigravity, nhánh `main`, chờ HUY duyệt commit/push và chơi thử trên iPhone):**
+  - Đã thêm cơ chế chia góc cho hổ xám và thủ lĩnh cận chiến tỏa ra vây tròn quanh người chơi thay vì xếp hàng dồn một phía (`assignSurround` trong `src/core/Game.js` và di chuyển tách cánh trong `src/ai/Monster.js`, tự chừa phía bị tường chắn sát lưng).
+  - Đã kiểm thử thực tế trên trình duyệt (0 lỗi console, `npx vite build` sạch) và chụp đủ 6 ảnh vào `docs/anh-chup/2.9_*.jpg`:
+    - Map 1 (seed 10001): 110x110 m, lối đi 10 m, 96 quái thường chia 9 bầy (8–12 con/bầy), 2 thủ lĩnh (`Thủ lĩnh Tinh linh cây` 60 máu, `Thủ lĩnh Hổ xám` 72 máu), 3 tinh anh (100 máu), boss Đồng Nhân (600 máu), 4 cụm bẫy x 5 cột lôi điện (dính 1 cột mất đúng 12 máu).
+    - Vây quanh: bầy 7 hổ (có Thủ lĩnh Hổ xám) tự tách hai cánh bao phủ các góc quanh người chơi (`-89°` đến `+162°`, phủ 3–4 góc phần tư tùy độ thoáng).
+    - Lùa vòng góc tường & bỏ về: bầy 10 con đi vòng qua tường khuất tầm nhìn theo `Nav.js` (0 con kẹt tường), kéo xa quá 40 m thì quay về chỗ cũ và hồi máu.
+    - Thời gian hạ Tinh anh 100 máu (nhân vật gốc 20 công hệ Kim, chưa mặc đồ, bỏ affix khiên/tách đôi): Đoản kiếm **7,6 giây**, Cung gỗ **20,2 giây**, Mảnh ngọc **18,3 giây**.
+    - Cổng kết giới & Phòng Boss Đồng Nhân 600 máu: đủ 3 ấn triện mở kết giới bình thường; rời phòng quá 3 giây boss về tượng hồi đầy 600 máu; hạ 50% máu chuyển giai đoạn 2 hành Hỏa + gọi 2 Hổ xám; hạ xong sau 2,6 giây mở cổng qua map. Thời gian hạ Boss 600 máu (nhân vật gốc 20 công hệ Kim chưa mặc đồ, giai đoạn 2 Hỏa khắc Kim giảm 30% sát thương): Đoản kiếm **58,4 giây**, Cung gỗ **145,6 giây**, Mảnh ngọc **134,4 giây**.
+    - Đứng yên một chỗ đánh bầy 12 con (9 hổ + 3 cây) sau khi hổ vây quanh: Đoản kiếm chém sạch 9 hổ áp sát (còn 3 cây đứng xa 5,5 m ngoài tầm kiếm, đứng yên 18,1 giây mất 126 máu), Cung gỗ 18,1 giây còn 1 con (mất 278 máu), Mảnh ngọc 20 giây còn 4 con (mất 311 máu).
+    - Ảnh chụp: `2.9_vay_quanh_thu_linh.jpg`, `2.9_vong_goc_tuong.jpg`, `2.9_bay_5_cot.jpg`, `2.9_tinh_anh_100_mau.jpg`, `2.9_boss_600_mau_hoa.jpg`, `2.9_cung_guc_phang.jpg`.
+  - Đã cập nhật GDD mục 2.1, 2.2, 7.3 (giữ ký hiệu ⚠ cho các số tạm Claude chọn chờ HUY duyệt: 25% quái đánh xa mỗi bầy, 2 bầy cách nhau 15 m, thủ lĩnh to 1,35 lần, quái vây sát 1,9 m, đuổi xa 40 m, tầm nhìn mở mây 12 m, tiền quái thường 25% rơi 2–5 đồng và thủ lĩnh 6–12 đồng, bẫy 5 cột, tối đa 3 quái cận chiến thường và 2 quái xa thường ra đòn cùng lúc).
+  - Việc chờ HUY: duyệt commit/push lên GitHub Pages, chơi thử đợt 1 và đo FPS trên iPhone 13 Pro Max (nếu giật thì giảm số con mỗi bầy).
   - Đợt 2, CHỈ làm sau khi HUY chơi đợt đầu (mới là đề xuất): hổ bị bắn từ xa thì chạy nhanh hơn người 2 giây; tinh anh vồ 1–3 lần khó đoán, nhảy tới người đứng xa quá 2 giây; boss có cú lao, móc xích kéo người ở xa, đòn nổ vòng ngoài (đứng sát boss thì an toàn); cung và ngọc vừa chạy vừa bắn chậm hơn 30%. Cảnh báo vẫn tối thiểu 0,8 giây, VFX chiêu mới giao Gemini.
+- **VIỆC MỚI: NHÂN VẬT NỮ (HUY yêu cầu 2026-12-10, mới ở bước hình mẫu, CHƯA có code):** HUY muốn chọn Nam / Nữ ngay lúc khởi đầu (GDD 4.1, chỉ khác ngoại hình).
+  - Kế hoạch: tạo model 3D nữ (Meshy hoặc Tencent HY 3D, HUY tự bấm), rồi CLAUDE gắn vào xương và 9 động tác của `src/assets/nhan_vat.glb` bằng `tools/gan_do_mac.py` (hiện viết riêng cho thân nam, phải chỉnh vị trí khớp cho vóc nữ), sau đó thêm lựa chọn giới tính ở `src/ui/ElementPicker.js` và lưu vào bản lưu nhân vật. Không cần Rig/Animate trên Meshy.
+  - Bản Nano Banana đầu tiên (`docs/nhan-vat/nu_0_ban_dau_nano_banana.png`) HUY đã đưa lên Meshy (Smart Topology, T3 Preview, 15000 mặt tam giác, tốn 15 credit net, vô tình chạy do lỗi thao tác của AI, đã xin lỗi) nhưng model 3D nhìn GIÀ hơn hình 2D: do bóng đổ hốc má, rãnh khóe miệng trong hình bị dựng thành rãnh thật. HUY quyết định vẽ lại.
+  - Hướng vẽ lại (đã ghi trong `docs/hinh-dich/DonHang_NhanVatNu.md`): mặt thiếu nữ 18 tuổi, ánh sáng phẳng mềm, KHÔNG bóng má, KHÔNG rãnh khóe miệng, búi tóc đối xứng giữa sau đầu có tóc mai, tư thế chữ A, chân tách rõ (không váy dài), cẳng tay để trần để mặc giáp tay.
+  - Mới có 1 mẫu: `docs/nhan-vat/nu_1_ao_canh_cham.jpg` (áo cánh chàm, yếm đỏ, quần nâu; mặt trẻ ổn nhưng vai và tay hơi to, hơi nam tính). Mẫu 2, 3, 4 chưa ra do máy chủ tạo ảnh quá tải (503). Việc tiếp: HUY dán prompt trong `DonHang_NhanVatNu.md` vào Nano Banana (kèm ảnh thân gốc nam `docs/hinh-dich/do-mac/1_than_goc_truoc.jpg`) để ra tấm 4 mẫu, chọn 1 mẫu, tách ảnh chữ A 3:4, đưa lên Meshy / Tencent (chọn Smart Topology T3, tam giác 15000, Texture 2K bật, Symmetry không có trong giao diện). Meshy còn khoảng 185 credit. Lưu ý: ĐỪNG nhấn Enter trong ô Poly Count (tự chạy Generate).
+- **Việc 2.9 đợt 1 đã được commit và push cùng lượt chốt ca 2026-12-10** (xem mục đầu của phần này).
 - **Lời dặn của HUY, áp dụng trên mọi máy:**
   - KHÔNG tự đặt số cân bằng. Trước khi sửa số sát thương phải đọc dòng vũ khí (cả cột mô tả D) và sheet "Quy tắc cân bằng" trong `docs/BangSkill.xlsx`, nêu số cũ và số mới cho HUY chọn. Đánh xa phải yếu hơn đánh gần. Phát 3 của cung và ngọc chỉ hơn phát thường 20%.
   - Đăng nhập Google rất phiền: không đăng xuất, không xóa cookie của khung trình duyệt. Bị thoát thì đề xuất dùng Claude in Chrome.

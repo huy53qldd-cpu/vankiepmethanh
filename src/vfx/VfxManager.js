@@ -61,8 +61,18 @@ export class VfxManager {
     const def = REAL[vfxId];
     const budget = def?.budget?.[this.quality] ?? 0;
     const capLeft = PARTICLE_CAP[this.quality] - this.particleBudgetUsed;
-    // Hết ngân sách hạt thì bỏ qua hiệu ứng này; vòng cảnh báo luôn phải hiện để người chơi né được
-    if (def && budget > capLeft && !vfxId.startsWith('canh_bao')) return null;
+    // Hết ngân sách hạt thì bỏ qua hiệu ứng phụ; vòng cảnh báo và đòn đánh của người chơi luôn phải hiện
+    const mustShow = opts.essential || vfxId.startsWith('canh_bao');
+    if (def && budget > capLeft) {
+      if (!mustShow) return null;
+      for (let i = 0; i < this.active.length && this.particleBudgetUsed + budget > PARTICLE_CAP[this.quality]; i++) {
+        const old = this.active[i];
+        if (old.id === 'tia_trung_don' || old.id === 'quai_chet') {
+          this.stop(old);
+          i--;
+        }
+      }
+    }
 
     // live: hiệu ứng BÁM đọc direction, targetPoint đang thay đổi (hào quang tinh anh), nên không clone
     const vec = (v) => (opts.live ? v : v.clone());

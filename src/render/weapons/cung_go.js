@@ -246,9 +246,9 @@ function make({ root, bone }) {
       size = shot.arrow;
       ease('cant', shot.cant, 22, dt);
     }
-    ease('aim', busy ? 1 : 0, busy ? 30 : 9, dt);
-    ease('kneel', shot?.kneel && s.t < s.release + 0.26 ? 1 - s.run : 0, shot?.kneel ? 16 : 10, dt);
-    ease('stance', busy ? 1 - s.run : 0, busy ? 24 : 8, dt);
+    ease('aim', busy ? 1 : 0, s.dead ? 18 : busy ? 30 : 9, dt);
+    ease('kneel', shot?.kneel && s.t < s.release + 0.26 ? 1 - s.run : 0, s.dead ? 18 : shot?.kneel ? 16 : 10, dt);
+    ease('stance', busy ? 1 - s.run : 0, s.dead ? 18 : busy ? 24 : 8, dt);
     // Móc dây, kéo nhanh tới hết cỡ rồi ghì giữ, buông thì bật về
     const go = shot ? clamp01(s.t / s.release) : 0;
     const drawT = shot ? clamp01(go / shot.full) : 0;
@@ -264,9 +264,26 @@ function make({ root, bone }) {
     ease('kick', 0, 8, dt);
 
     const w = now.aim;
-    plant();
+    if (!s.dead) plant();
     fist.close();
-    if (!s.dead) {
+    if (s.dead) {
+      // Lúc ngã xuống sàn, giữ cổ tay và các khớp ngón tay trái nằm trên mặt đất
+      here(left[2], goal);
+      if (goal.y < 0.075) {
+        here(left[1], v2).sub(here(left[0], v1));
+        pole.set(v2.x, Math.max(0.15, v2.y), v2.z).normalize();
+        goal.y = 0.075;
+        reach(left, goal, pole, 1);
+      }
+      here(fist.hand, v1);
+      v3.copy(fist.hold).applyQuaternion(q1.copy(root.getWorldQuaternion(q2)).invert().multiply(fist.hand.getWorldQuaternion(q)).multiply(fist.frame));
+      if (v1.y + v3.y < 0.045) {
+        here(left[1], v2);
+        goal.copy(v1).setY(0.075 + (0.045 - (v1.y + v3.y)));
+        pole.set(v2.x, 0.2, v2.z).normalize();
+        reach(left, goal, pole, 1);
+      }
+    } else {
       // Xách cung: tay đung đưa theo thân, bàn tay thẳng theo cẳng tay nên cung đi theo cả cánh tay
       const k = s.run + (1 - s.run) * s.calm;
       const mixed = (key) => goal.copy(READY[key]).lerp(CARRY[key], k).lerp(CARRY_RUN[key], s.run);
@@ -277,7 +294,7 @@ function make({ root, bone }) {
       thumb.addScaledVector(v3, -thumb.dot(v3));
       pose(fist, facing(thumb, v3, grasp), 1 - w);
     }
-    if (w > 0.01) {
+    if (!s.dead && w > 0.01) {
       const yaw = TWIST - 0.15 * now.kick;
       spine.forEach((o, i) => upright(o, yaw * (0.6 + 0.2 * i), w));
       q.copy(head.parent.getWorldQuaternion(q2)).invert().multiply(root.getWorldQuaternion(q1)).multiply(ahead);
@@ -312,11 +329,39 @@ function make({ root, bone }) {
       pose(hook, grasp, flying ? w * Math.max(home, Math.exp(-after * 32)) : w);
     }
 
-    // Cung gắn cứng vào nắm tay trái, kể cả khi gục
+    // Cung gắn cứng vào nắm tay trái; khi gục chạm sàn thì cánh cung xoay nằm ngang mặt đất, không lún xuống sàn
     root.getWorldQuaternion(q1).invert();
     grasp.copy(q1).multiply(fist.hand.getWorldQuaternion(q2)).multiply(fist.frame);
     bow.position.copy(here(fist.hand, v2)).add(v3.copy(fist.hold).applyQuaternion(grasp));
     bow.quaternion.copy(grasp).multiply(q.setFromAxisAngle(Y, SLIP.carry + (SLIP.aim - SLIP.carry) * smooth(w)));
+    if (s.dead) {
+      const floor = 0.062;
+      const half = HEIGHT * 0.58;
+      v1.copy(Y).applyQuaternion(bow.quaternion);
+      const maxSin = Math.max(0, Math.min(1, (bow.position.y - floor) / half));
+      if (Math.abs(v1.y) > maxSin) {
+        const horiz = Math.hypot(v1.x, v1.z);
+        const cos = Math.sqrt(Math.max(0, 1 - maxSin * maxSin));
+        if (horiz > 1e-4) v2.set((v1.x / horiz) * cos, Math.sign(v1.y) * maxSin, (v1.z / horiz) * cos);
+        else v2.set(cos, Math.sign(v1.y) * maxSin, 0);
+        bow.quaternion.premultiply(q.setFromUnitVectors(v1, v2));
+        v1.copy(v2);
+      }
+      // Lưng hoặc đầu cánh cung chúc xuống đất thì lật nghiêng mặt bên cánh cung nằm áp mặt sàn
+      const arch = Math.max(0.18, Math.abs(rest) + 0.06);
+      const maxArchSin = Math.max(0, Math.min(1, (bow.position.y - floor) / arch));
+      v3.copy(Z).applyQuaternion(bow.quaternion);
+      if (Math.abs(v3.y) > maxArchSin) {
+        // Quay quanh trục thân cung v1 để mặt phẳng cong của cung nằm ngang theo mặt sàn
+        v4.crossVectors(Y, v1);
+        if (v4.lengthSq() < 1e-6) v4.set(1, 0, 0);
+        v4.normalize();
+        v3.addScaledVector(v1, -v3.dot(v1)).normalize();
+        if (v3.dot(v4) < 0) v4.negate();
+        bow.quaternion.premultiply(q.setFromUnitVectors(v3, v4).slerp(q2.identity(), maxArchSin));
+      }
+      if (bow.position.y < floor) bow.position.y = floor;
+    }
 
     // Dây cung: thẳng khi nghỉ, kéo thì gãy khúc ở chỗ tay phải
     const drawn = now.pull > -rest && w > 0.5;

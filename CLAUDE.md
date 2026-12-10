@@ -28,9 +28,16 @@ Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, là
 ## Khi xong một việc
 1. Báo cáo theo mẫu GDD mục 13: đã xong (theo tiêu chí XONG) · ảnh chụp · FPS (nếu có) · cách tự chạy thử · việc cần chủ dự án quyết · lỗi đã biết.
 2. Cập nhật trạng thái việc trong PLAN.md; có quyết định mới thì ghi vào GDD mục 14.
-3. Khi chủ dự án xác nhận đạt: `git add`, `git commit` (thông điệp tiếng Việt ngắn gọn), `git push`.
+3. Khi chủ dự án xác nhận đạt hoặc báo chốt ca: `git add`, `git commit` (thông điệp tiếng Việt ngắn gọn), `git push origin main`.
+
+## Quy tắc luân phiên 2 tài khoản Pro và 2 máy (chốt 2026-12-10)
+- Chủ dự án dùng luân phiên 2 tài khoản Google AI Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`) và làm việc trên cả **máy công ty** lẫn **máy nhà**, cùng trên nhánh `main`.
+- **Đầu mỗi phiên mới (bắt buộc):** Chạy `git status` trước tiên. Nếu thư mục sạch (hoặc vừa chuyển từ máy kia sang), chạy ngay `git pull origin main` để kéo code và `docs/BAN_GIAO.md` mới nhất về rồi mới đọc tài liệu và sửa code (tránh xung đột Git giữa 2 máy). Nếu trên cùng máy có code đang sửa dở do tài khoản trước chạm trần 100 phần trăm bị ngắt ngang thì nhận tiếp phần dở đó.
+- Cứ xong mỗi chặng nhỏ phải cập nhật tiến độ ngay vào `docs/BAN_GIAO.md`.
+- **Cuối ca / trước khi đổi máy hoặc sắp hết lưu lượng (khi chủ dự án nhắn "chốt ca"):** Lập tức cập nhật `docs/BAN_GIAO.md`, `git add`, `git commit` và `git push origin main`.
 
 ## Repo
-- Thư mục máy: `C:\Users\PC\Desktop\VanKiepMeThanh`
+- Thư mục máy nhà: `C:\Users\PC\Desktop\VanKiepMeThanh`
+- Thư mục máy công ty (Antigravity): `C:\Users\nm010198\.gemini\antigravity\scratch\vankiepmethanh`
 - GitHub: https://github.com/huy53qldd-cpu/vankiepmethanh
 - Lần đầu (việc 0.2): thư mục chưa phải git repo. Hãy `git init`, đặt nhánh `main`, nối remote tới GitHub ở trên, commit toàn bộ tài liệu hiện có và push. Nếu GitHub hỏi đăng nhập, hướng dẫn chủ dự án từng bước.

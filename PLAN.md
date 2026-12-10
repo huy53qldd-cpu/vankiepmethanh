@@ -84,7 +84,7 @@ Cách chia dưới đây do Claude đề xuất 2026-12-07, chờ HUY duyệt.
 | 2.6 | Bộ đồ: thưởng 4 món cùng hành và bộ có tên | CLAUDE + HUY (chốt số) | ⛔ HUY cho tạm dừng (2026-12-08), làm 2.5e trước |
 | 2.7 | Chơi thử trên iPhone, cân lại số | HUY | ⬜ |
 | 2.8 | Cung gỗ và mảnh ngọc tàn phiến của Tán tu (HUY giao 2026-12-08): đạn bay, đổi vũ khí ngoài giao tranh, động tác 3 nhịp, VFX phiên 15 (`tt_cg_attack`), 16 (`tt_nt_attack`) , 17 (`hao_quang_ngoc`) và 18 (tung chưởng ngọc) | CLAUDE (code, động tác) + GEMINI (hình mẫu, VFX) + HUY (duyệt hình, tạo 3D) | 🔄 bắn được trong game, HUY duyệt hình và động tác 2026-12-08, đã lên git. Cây cung và mảnh ngọc tàn phiến thật (Gemini vẽ, HUY duyệt hình và tạo 3D 2026-12-08) đã ghép vào game. HUY chê cách cầm, tư thế bắn, bắn thiếu lực, mũi tên to: đã làm lại theo tư thế chuẩn HUY tả 2026-12-08 (mũi tên 70%, nhịp 3 hơn 20%, VFX phiên 15b), HUY duyệt. Ngọc làm lại kiểu pháp sư tung chưởng, số sát thương vật lý vàng kim, phép tím (HUY duyệt 2026-12-08). HUY chốt sát thương 2026-12-08: kiếm 0,4, cung và ngọc 0,22 (đo: hổ xám chết sau 2, 3, 3 đòn). Lệch luật Excel mục 6, chờ HUY quyết máu quái: kiếm nhịp 3 hạ tinh linh cây 1 đòn; tinh anh chết sau 5 giây (kiếm), 19 giây (cung), 10,5 giây (ngọc), luật 8–15 giây. Chưa đo iPhone |
-| 2.9 | Đánh bầy quái, đợt đầu (HUY duyệt số 2026-12-08): 90–110 quái theo bầy, lối đi 10 m, thủ lĩnh, tăng máu tinh anh và boss. Đợt 2 (chiêu mới, chống thả diều) làm sau khi HUY chơi thử | CLAUDE + HUY (chơi thử) | 🔄 code chạy được, còn thử nốt và chụp ảnh, xem `docs/BAN_GIAO.md` mục 1 |
+| 2.9 | Đánh bầy quái, đợt đầu (HUY duyệt số 2026-12-08): 90–110 quái theo bầy, lối đi 10 m, thủ lĩnh, tăng máu tinh anh và boss. Đợt 2 (chiêu mới, chống thả diều) làm sau khi HUY chơi thử | CLAUDE + HUY (chơi thử) | 🔄 đã làm xong cả hổ tỏa vây quanh, kiểm thử đủ tình huống và chụp ảnh `2.9_*.jpg`; chờ HUY duyệt push và chơi thử / đo FPS trên iPhone |
 
 **Số Claude tạm chọn ở 2.1, chờ HUY duyệt:**
 1. Đủ 6 món Phàm ở map 1 cộng khoảng 110 máu và 5 công.
@@ -128,4 +128,4 @@ Chia việc chi tiết khi xong giai đoạn 3.
 | 2 | Kiếm xuyên qua đùi khi đứng nghỉ, khi chạy rồi dừng, khi đi chậm | HUY thử 2026-12-08 | Đã sửa (`src/render/hero.js`), đo bằng `tools/do_kiem.js`, chờ HUY thử lại |
 | 3 | Mặt nhân vật méo khi quay đầu (miệng, mũi, hàm bị kéo theo cổ và vai) | HUY thử cung 2026-12-08 | Đã sửa trong `nhan_vat_do_mac.glb` và `tools/gan_do_mac.py`, ảnh `docs/anh-chup/2.8_mat_da_sua.jpg`, HUY duyệt 2026-12-08 |
 | 4 | Áo phồng như cánh dơi khi giơ tay | HUY xem cung 2026-12-08 | Đã sửa (`nhan_vat_do_mac.glb`, `tools/nach_ao.py`), HUY duyệt 2026-12-08 |
-| 5 | Nhân vật gục khi cầm cung: bàn tay và một phần cung lún xuống đất | Thử 2026-12-08 | Chưa sửa |
+| 5 | Nhân vật gục khi cầm cung: bàn tay và một phần cung lún xuống đất | Thử 2026-12-08 | Đã sửa (`src/render/weapons/cung_go.js`, đo lưới 3D `minHandY = 0.008m`, `minBowY = 0.008m`), chờ HUY thử lại |
