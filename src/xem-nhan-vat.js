@@ -22,16 +22,23 @@ Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
 const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#a9a596' }));
 ground.receiveShadow = true;
 scene.add(sun, ground);
-// ?cu: xem nhân vật cũ
+// ?cu: xem nhân vật cũ; ?nu: bắt đầu ở nhân vật nữ
 await loadHero(location.search === '?cu' ? new URL('./assets/nhan_vat.glb', import.meta.url).href : undefined);
-const hero = makeHero();
+const hero = makeHero(location.search.includes('nu') ? 'nu' : 'nam');
 scene.add(hero.root);
 const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-const CHAIN = ['cheo_trai', 'cheo_phai', 'ngang'];
+const CHAIN_SWORD = ['cheo_trai', 'cheo_phai', 'ngang'];
+const CHAIN_RANGED = ['nhip_1', 'nhip_2', 'nhip_3'];
 const BEAT = 0.5; // tốc đánh 2 nhịp mỗi giây như trong game
 const WIND = [0, 0, 0.075];
 const LEN = WIND.map((w) => BEAT + w);
 const TOTAL = LEN.reduce((a, b) => a + b);
+let curWepIdx = 0;
+const WEAPONS = [
+  { id: 'tt_dk', label: 'Đoản kiếm' },
+  { id: 'tt_cg', label: 'Cung gỗ' },
+  { id: 'tt_nt', label: 'Mảnh ngọc' },
+];
 
 function view(c, x, y, w, h) {
   const { yaw = 0.5, pitch = 0.15, dist = 5.4, at = 1, focus } = c;
@@ -60,13 +67,21 @@ let run = 0;
 function advance(dt) {
   clock += dt;
   if (attack) {
-    let t = clock % (TOTAL + 1);
+    const isSword = WEAPONS[curWepIdx].id === 'tt_dk';
+    const chain = isSword ? CHAIN_SWORD : CHAIN_RANGED;
+    const lenArr = isSword ? LEN : [0.65, 0.65, 1.04];
+    const relArr = [0.25, 0.25, 0.42];
+    const tot = lenArr.reduce((a, b) => a + b);
+    let t = clock % (tot + 1);
     let b = 0;
-    while (b < 3 && t >= LEN[b]) t -= LEN[b++];
-    if (b !== beat && b < 3) hero.play(CHAIN[b], WIND[b], LEN[b], CHAIN[b + 1]);
+    while (b < 3 && t >= lenArr[b]) t -= lenArr[b++];
+    if (b !== beat && b < 3) {
+      if (isSword) hero.play(chain[b], WIND[b], lenArr[b], chain[b + 1]);
+      else hero.play(chain[b], 0, lenArr[b], chain[b + 1], relArr[b]);
+    }
     beat = b;
   }
-  hero.update(dt, { run, speed: run * 5 });
+  hero.update(dt, { run, speed: run * 5, calm: !attack && !run && calmMode });
 }
 function restart() {
   clock = 0;
@@ -119,13 +134,128 @@ const button = (label, f) => {
   b.onclick = f;
   bar.append(b);
 };
-button('Chém', () => ((attack = true), (run = 0)));
-button('Đứng thủ', () => ((attack = false), (run = 0)));
-button('Chạy', () => ((attack = false), (run = 1)));
+let calmMode = false;
+button('Đánh', () => ((attack = true), (run = 0), (calmMode = false), restart()));
+button('Đứng nghỉ', () => ((attack = false), (run = 0), (calmMode = true), hero.stop()));
+button('Đứng thủ', () => ((attack = false), (run = 0), (calmMode = false), hero.stop()));
+button('Chạy', () => ((attack = false), (run = 1), (calmMode = false), hero.stop()));
 button('Tốc độ thật', () => (speed = 1));
 button('Chậm 4 lần', () => (speed = 0.25));
 button('Góc gần', () => (eye = { yaw: eye.yaw, pitch: 0.25, dist: 7 }));
 button('Góc trong game', () => (eye = { yaw: Math.PI / 4, pitch: (55 * Math.PI) / 180, dist: 18 }));
+button('Đổi Nam/Nữ', () => (hero.setGender(hero.gender === 'nu' ? 'nam' : 'nu'), restart()));
+button('Vũ khí: Đoản kiếm', function () {
+  curWepIdx = (curWepIdx + 1) % WEAPONS.length;
+  this.textContent = 'Vũ khí: ' + WEAPONS[curWepIdx].label;
+  hero.setWeapon(WEAPONS[curWepIdx].id);
+  restart();
+});
+let worn = false;
+button('Mặc mũ/giáp', () => {
+  worn = !worn;
+  for (const s of hero.slots) hero.wear(s, worn);
+});
 document.body.append(bar);
 renderer.domElement.onpointermove = (e) => e.buttons && (eye.yaw -= e.movementX * 0.01);
-window.__nv = { mode: (a, r) => ((attack = a), (run = r)), W, H, bar, sheet, turn, view, advance, restart, hero, renderer, stop: () => (live = false), TOTAL };
+window.__nv = {
+  mode: (a, r, c = false) => ((attack = a), (run = r), (calmMode = c), !a && hero.stop()),
+  W,
+  H,
+  bar,
+  sheet,
+  turn,
+  view,
+  advance,
+  restart,
+  hero,
+  renderer,
+  stop: () => (live = false),
+  TOTAL,
+};
+
+// Chế độ chụp bảng kiểm thử nhiều góc qua URL (?nu&bang=dung | chem | chay)
+const params = new URLSearchParams(location.search);
+const bang = params.get('bang');
+if (bang) {
+  live = false;
+  bar.style.display = 'none';
+  if (bang === 'do-kiem') {
+    const { measure } = await import('../tools/do_kiem.js');
+    const kq = measure(hero, true);
+    const box = document.createElement('pre');
+    box.id = 'kq-do-kiem';
+    box.style.cssText = 'position:fixed;inset:20px;background:#fff;color:#111;padding:16px;font:15px monospace;overflow:auto;z-index:99';
+    box.textContent = JSON.stringify(kq, null, 2);
+    document.body.append(box);
+  } else if (bang === 'goc-game') {
+    // 8 ô nhìn từ góc camera chéo trên cao trong game (pitch 52°): Hàng trên = Đứng thẳng ngực ưỡn vai (Kiếm, Ngọc, Cung, Đứng thủ); Hàng dưới = Chạy phiêu dật (Kiếm 2 góc, Ngọc, Cung)
+    const h2 = H / 2;
+    const gamePitch = (52 * Math.PI) / 180;
+    const topCases = [
+      { wep: 'tt_dk', calm: true, yaw: 0.55 },
+      { wep: 'tt_nt', calm: true, yaw: 0.45 },
+      { wep: 'tt_cg', calm: true, yaw: 0.55 },
+      { wep: 'tt_dk', calm: false, yaw: 0.55 },
+    ];
+    topCases.forEach((c, i) => {
+      hero.setWeapon(c.wep);
+      hero.stop();
+      hero.st.calm = c.calm ? 1 : 0;
+      hero.st.run = 0;
+      for (let k = 0; k < 45; k++) hero.update(1 / 60, { run: 0, speed: 0, calm: c.calm });
+      view({ yaw: c.yaw, pitch: gamePitch, dist: 5.6, at: 0.95 }, (i * W) / 4, h2, W / 4, h2);
+    });
+    const botCases = [
+      { wep: 'tt_dk', yaw: 0.55, steps: 40 },
+      { wep: 'tt_dk', yaw: 2.55, steps: 14 },
+      { wep: 'tt_nt', yaw: 0.55, steps: 40 },
+      { wep: 'tt_cg', yaw: 0.55, steps: 40 },
+    ];
+    botCases.forEach((c, i) => {
+      hero.setWeapon(c.wep);
+      hero.stop();
+      hero.st.run = 1;
+      hero.st.calm = 0;
+      for (let k = 0; k < c.steps; k++) hero.update(1 / 60, { run: 1, speed: 5.4, calm: false });
+      view({ yaw: c.yaw, pitch: gamePitch, dist: 5.8, at: 0.95 }, (i * W) / 4, 0, W / 4, h2);
+    });
+  } else if (bang === 'dung-chay') {
+    const h2 = H / 2;
+    attack = false;
+    run = 0;
+    calmMode = true;
+    hero.stop();
+    for (let i = 0; i < 45; i++) hero.update(1 / 60, { run: 0, speed: 0, calm: true });
+    [0, 0.72, 1.54, 2.55].forEach((yaw, i) => view({ yaw, pitch: 0.08, dist: 4.55, at: 0.96 }, (i * W) / 4, h2, W / 4, h2));
+    run = 1;
+    calmMode = false;
+    hero.stop();
+    for (let i = 0; i < 40; i++) hero.update(1 / 60, { run: 1, speed: 5.2, calm: false });
+    [0.45, 0.45, 2.55, 2.55].forEach((yaw, i) => {
+      for (let k = 0; k < 11; k++) hero.update(1 / 60, { run: 1, speed: 5.2, calm: false });
+      view({ yaw, pitch: 0.14, dist: 4.75, at: 0.96 }, (i * W) / 4, 0, W / 4, h2);
+    });
+  } else if (bang === 'dung') {
+    attack = false;
+    run = 0;
+    calmMode = true;
+    hero.stop();
+    for (let i = 0; i < 45; i++) hero.update(1 / 60, { run: 0, speed: 0, calm: true });
+    [0, 0.72, 1.54, 2.55].forEach((yaw, i) => view({ yaw, pitch: 0.08, dist: 4.65, at: 0.96 }, (i * W) / 4, 0, W / 4, H));
+  } else if (bang === 'chem') {
+    attack = true;
+    run = 0;
+    calmMode = false;
+    sheet([0.1, 0.21, 0.61, 0.73, 1.25, 1.4], 3, { yaw: 0.58, pitch: 0.18, dist: 5.25, at: 0.96 });
+  } else if (bang === 'chay') {
+    attack = false;
+    run = 1;
+    calmMode = false;
+    hero.stop();
+    for (let i = 0; i < 40; i++) hero.update(1 / 60, { run: 1, speed: 5.2, calm: false });
+    [0.45, 0.45, 2.55, 2.55].forEach((yaw, i) => {
+      for (let k = 0; k < 11; k++) hero.update(1 / 60, { run: 1, speed: 5.2, calm: false });
+      view({ yaw, pitch: 0.14, dist: 4.85, at: 0.96 }, (i * W) / 4, 0, W / 4, H);
+    });
+  }
+}

@@ -251,6 +251,13 @@ const menu = new Menu(
       },
     },
     {
+      label: () => `Giới tính: ${game.player.gender === 'nu' ? 'Nữ' : 'Nam'}`,
+      act: () => {
+        if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi`);
+        else game.setGender(game.player.gender === 'nu' ? 'nam' : 'nu');
+      },
+    },
+    {
       label: () => `Đồ họa: ${quality.label}`,
       act: () => keep({ quality: quality.next() }),
     },
@@ -279,7 +286,7 @@ const menu = new Menu(
       // Chỉ có ở bản thử; bản thật đổi hành bằng nhiệm vụ (GDD 4.7)
       label: () => `Đổi hành để thử: ${elements.palettes[game.player.element].name}`,
       act: () => {
-        picker.open(game.player.element);
+        picker.open(game.player.element, game.player.gender);
         return true;
       },
     },
@@ -313,9 +320,10 @@ const menu = new Menu(
 const picker = new ElementPicker(
   document.getElementById('elements'),
   () => sound.play('nut'),
-  (el) => {
+  (el, gender) => {
+    game.setGender(gender);
     game.setElement(el);
-    hud.toast(`Nhân vật hành ${elements.palettes[el].name}`);
+    hud.toast(`Nhân vật ${gender === 'nu' ? 'Nữ' : 'Nam'} · hành ${elements.palettes[el].name}`);
   },
 );
 const bag = new BagPanel(
@@ -354,7 +362,7 @@ rig.snap();
 // Đang dở mê cung thì vào lại mê cung, còn lại bắt đầu ở làng
 if (save.data.place !== 'map') goHome();
 else applyLights(lights, game.theme.colors);
-if (!save.data.char?.element) picker.open();
+if (!save.data.char?.element) picker.open(undefined, game.player.gender);
 loading.remove();
 
 const markers = [];

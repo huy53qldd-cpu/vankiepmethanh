@@ -4,7 +4,8 @@ import { createRenderer } from './render/Renderer.js';
 import { CameraRig } from './render/CameraRig.js';
 import { loadModels } from './render/assets.js';
 import { loadHero, makeHero } from './render/hero.js';
-import { makeBronzeMan, makeTiger } from './render/models.js';
+import { makeBronzeMan } from './render/models.js';
+import { loadTiger, makeGreyTiger } from './render/tiger.js';
 import { VfxManager } from './vfx/VfxManager.js';
 
 // Trang thử VFX (GDD 11.5): chọn hiệu ứng, bấm để phát, đổi hành, đổi mức đồ họa, xem FPS và số hạt.
@@ -30,11 +31,11 @@ const grid = new THREE.GridHelper(40, 40, 0x8f6c42, 0x6c4c2a);
 grid.position.y = 0.005;
 scene.add(grid);
 
-await Promise.all([loadModels(), loadHero()]);
+await Promise.all([loadModels(), loadHero(), loadTiger()]);
 const hero = makeHero();
 hero.update(0);
 scene.add(hero.root);
-const target = makeTiger(1);
+const target = makeGreyTiger(1.35);
 target.root.position.set(0, 0, 4);
 target.root.rotation.y = Math.PI;
 scene.add(target.root);
@@ -72,9 +73,11 @@ const PRESET = {
   hieu_ung_tho: { element: 'tho', origin: TARGET, radius: 0.6, range: 1.1, follow: true },
   hoa_an_no: { element: 'hoa', origin: TARGET, radius: 2.5, range: 1.1 },
   binh_hp: { origin: HERO, radius: 0.5, range: 1.7 },
-  canh_bao_tron: { targetPoint: TARGET, radius: 1.5 },
-  canh_bao_duong: { origin: HERO, radius: 0.6, range: 4 },
+  canh_bao_tron: { targetPoint: TARGET, radius: 2.2 },
+  canh_bao_duong: { origin: HERO, radius: 0.9, range: 5 },
   canh_bao_non: { origin: HERO, angle: 90, range: 5, radius: 5 },
+  canh_bao_than: { origin: TARGET, direction: FWD, faceYaw: 0.35, radius: 0.7, range: 1.485, live: true },
+  canh_bao_dat_troi: { targetPoint: new THREE.Vector3(0, 0, 2), radius: 1.5 },
   ho_xam_vo: { origin: TARGET, direction: BACK, angle: 90, range: 1.2, radius: 1 },
   tinh_linh_cay_goi_re: { targetPoint: TARGET, radius: 1.5 },
   ho_tinh_gam: { origin: HERO, angle: 90, range: 5, radius: 5 },
@@ -137,11 +140,13 @@ function play(id) {
   for (const b of list.children) b.classList.toggle('on', b.dataset.id === id);
   const p = PRESET[id] || { origin: TARGET, radius: 1.2 };
   swing = -swing;
-  target.root.scale.setScalar(p.scale || 1);
+  target.root.scale.setScalar((p.scale || 1) * 1.35);
+  target.root.rotation.y = p.faceYaw ?? Math.PI;
   target.root.visible = !p.model;
   boss.visible = p.model === 'boss';
   shot = null;
   const start = (origin) => vfx.play(id, {
+    host: p.model === 'boss' ? boss : target.root,
     element: p.element || elSel.value,
     origin: p.fly ? (shot = { pos: origin.clone(), fly: p.fly }).pos : origin.clone(),
     targetPoint: (p.targetPoint || origin).clone(),
@@ -191,6 +196,13 @@ function frame(now) {
     }
   }
   vfx.update(dt);
+  const chargingTiger = current === 'canh_bao_than' && handle?.phase === 'charge';
+  target.animate(dt, {
+    speed: 0,
+    windup: chargingTiger ? Math.min(1, (handle.t || 0) / Math.max(1, handle.timing?.charge || 800)) : 0,
+    strike: false,
+    move: 'vo',
+  });
   if (loopOn && current && !vfx.isAlive(handle)) play(current);
   rig.shake = vfx.shakeAmount;
   rig.update(dt);

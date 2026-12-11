@@ -104,7 +104,7 @@ function makeBow() {
   return { fit, tips: [tip(top), tip(low)] };
 }
 
-function make({ root, bone }) {
+function make({ root, bone, isFemale = false }) {
   const [v1, v2, v3, v4] = [0, 0, 0, 0].map(() => new THREE.Vector3());
   const [q, q1, q2] = [0, 0, 0].map(() => new THREE.Quaternion());
 
@@ -218,13 +218,16 @@ function make({ root, bone }) {
     hips.updateMatrixWorld(true);
     for (const l of legs) feet.get(l).copy(l[2].getWorldQuaternion(q2));
     upright(hips, TWIST * 0.45, w);
+    const fxL = isFemale ? 0.08 : 0.12;
+    const fxR = isFemale ? -0.12 : -0.18;
+    const fxRKneel = isFemale ? -0.095 : -0.14;
     for (const [i, l] of legs.entries()) {
       foot.copy(feet.get(l));
       if (i === 0) {
-        goal.set(0.12, 0.09 + lift * 0.6, 0.21 - lift).lerp(v4.set(0.12, 0.09, 0.34), kneel);
-        pole.set(0.25, 0.4 * kneel, 1);
+        goal.set(fxL, 0.09 + lift * 0.6, 0.21 - lift).lerp(v4.set(fxL, 0.09, 0.34), kneel);
+        pole.set(isFemale ? 0.14 : 0.25, 0.4 * kneel, 1);
       } else {
-        goal.set(-0.18, 0.09, -0.36).lerp(v4.set(-0.14, 0.13, -0.42), kneel);
+        goal.set(fxR, 0.09, -0.36).lerp(v4.set(fxRKneel, 0.13, -0.42), kneel);
         pole.set(-0.8 + 0.6 * kneel, -0.75 * kneel, 0.65);
       }
       reach(l, goal, pole.normalize(), w);
@@ -284,8 +287,9 @@ function make({ root, bone }) {
         reach(left, goal, pole, 1);
       }
     } else {
-      // Xách cung: tay đung đưa theo thân, bàn tay thẳng theo cẳng tay nên cung đi theo cả cánh tay
-      const k = s.run + (1 - s.run) * s.calm;
+      // Xách cung: tay đung đưa theo thân, bàn tay thẳng theo cẳng tay; Nữ lúc đứng Idle vẫn nâng cung ở thế sẵn sàng chiến đấu (chỉ hạ nhẹ 30%)
+      const calmHold = isFemale ? s.calm * 0.3 : s.calm;
+      const k = s.run + (1 - s.run) * calmHold;
       const mixed = (key) => goal.copy(READY[key]).lerp(CARRY[key], k).lerp(CARRY_RUN[key], s.run);
       const hold = (READY.hold + (CARRY.hold - READY.hold) * k) * (1 - s.run) + CARRY_RUN.hold * s.run;
       reach(left, mixed('wrist'), pole.set(0.6, -0.1, -0.8).normalize(), hold * (1 - w));

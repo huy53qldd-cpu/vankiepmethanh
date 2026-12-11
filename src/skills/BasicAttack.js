@@ -44,6 +44,7 @@ export class BasicAttack {
     if (this.pending?.vfx) this.game.vfx.stop(this.pending.vfx);
     this.pending = null;
     this.step = 0; // nhịp sắp đánh
+    this.game.player.castLockT = 0;
   }
 
   get interval() {
@@ -123,6 +124,8 @@ export class BasicAttack {
     const shoot = !!s.projectileSpeed;
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
     const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake };
+    // Trụ chân đứng yên tại chỗ khi vung chém, bắn tên hoặc tung chưởng (HUY chốt 2026-12-10, kiểu LMHT; trừ chiêu ghi rõ moveWhileCast)
+    if (!s.moveWhileCast) player.lockMove(a.wait + (shoot ? 0.06 : fin ? 0.14 : 0.1));
     const vfxId = step.vfxId || s.vfxId;
     const timing = { ...VFX_TIMING[vfxId] };
     if (windup) timing.charge = windup * 1000;

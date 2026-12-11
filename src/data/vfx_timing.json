@@ -19,6 +19,8 @@
   "canh_bao_tron": { "charge": 800, "burst": 100, "fade": 150 },
   "canh_bao_duong": { "charge": 800, "burst": 100, "fade": 150 },
   "canh_bao_non": { "charge": 800, "burst": 100, "fade": 150 },
+  "canh_bao_than": { "charge": 800, "burst": 100, "fade": 150 },
+  "canh_bao_dat_troi": { "charge": 1000, "burst": 100, "fade": 150 },
   "ho_xam_vo": { "charge": 50, "burst": 150, "fade": 200 },
   "tinh_linh_cay_goi_re": { "charge": 100, "burst": 400, "fade": 400 },
   "ho_tinh_gam": { "charge": 150, "burst": 300, "fade": 300 },

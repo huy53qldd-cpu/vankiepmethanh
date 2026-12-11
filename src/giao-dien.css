@@ -1156,3 +1156,37 @@ body:not(.lang):has(#btn-act:not([hidden])) #toast {
     font-size: 20px;
   }
 }
+
+/* Chọn giới tính Nam / Nữ ở màn Khởi tạo nhân vật (GDD 4.1) */
+.gt-chon {
+  display: inline-flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 8px 0 6px;
+}
+
+.gt-chon button {
+  min-width: 78px;
+  min-height: 44px;
+  padding: 6px 16px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e6d4b2;
+  opacity: 0.72;
+}
+
+.gt-chon button.on {
+  opacity: 1;
+  color: #fff8dc;
+  box-shadow: 0 0 0 2px #ffe08a, 0 0 12px rgba(255, 190, 70, 0.75);
+  filter: brightness(1.18);
+}
+
+.nh-bang .row .gt-chon {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.nh-bang .row .gt-chon button {
+  min-height: min(56px, 14vh);
+}

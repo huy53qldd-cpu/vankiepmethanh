@@ -13,6 +13,6 @@
     "hoa":  { "name": "Hỏa",  "primary": "#ff7a2e", "secondary": "#d6311b", "glow": "#fff0c8", "dark": "#5a160c" },
     "tho":  { "name": "Thổ",  "primary": "#d2a45a", "secondary": "#8c6430", "glow": "#fff1cf", "dark": "#43301a" }
   },
-  "warningColor": "#b04cff",
+  "warningColor": "#d9381e",
   "targetRingColor": "#ff6a2a"
 }

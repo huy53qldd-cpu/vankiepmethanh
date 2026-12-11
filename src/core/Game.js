@@ -68,12 +68,13 @@ export class Game {
     this.fog = new Fog(scene, this.map, L, this.theme.mist);
     this.nav = new Nav(this.map);
 
-    this.player = new Player(makeHero(), playerCfg);
+    const initGender = char?.gender === 'nu' ? 'nu' : playerCfg.gender || 'nam';
+    this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender });
     this.player.inventory = new Inventory(char, () => {
       this.player.applyGear();
       this.saveChar();
     });
-    this.saveChar = () => onSaveChar?.({ ...this.player.inventory.state(), element: this.player.element, weapon: this.weapon });
+    this.saveChar = () => onSaveChar?.({ ...this.player.inventory.state(), element: this.player.element, gender: this.player.gender, weapon: this.weapon });
     this.player.element = char?.element || playerCfg.element;
     this.player.applyGear();
     scene.add(this.player.obj);
@@ -189,6 +190,11 @@ export class Game {
   setElement(element) {
     this.player.element = element;
     this.player.applyGear();
+    this.saveChar();
+  }
+
+  setGender(gender) {
+    this.player.setGender(gender);
     this.saveChar();
   }
 

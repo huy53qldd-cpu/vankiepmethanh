@@ -27,6 +27,11 @@ const pose = (o) => {
 const DOWN = pose({}); // gục: tay theo thân
 const CALM = pose({ l: 0.9, open: 0.6 });
 const GUARD = pose({ l: 0.9, r: 0.5, open: 0.6 });
+// Nữ cầm mảnh ngọc: đứng Idle vẫn giữ thế thủ sẵn sàng tụ linh (tay phải nâng chưởng hộ thân vừa phải, còn lại thở theo Alert); khi chạy tay phải để r=0 đánh nhịp chạy tự nhiên 100%
+const REST_L_NU = [[0.28, -0.82, 0.2], [-0.22, 0.12, 0.96], [-0.16, 0.26, 0.95], [-0.08, 1, -0.08]];
+const GUARD_R_NU = [[-0.32, -0.8, 0.14], [0.26, 0.16, 0.92], [0.18, 0.74, 0.64], [0.52, 0.04, 0.85]];
+const STAND_NU = pose({ L: REST_L_NU, R: GUARD_R_NU, l: 0.9, r: 0.62, open: 0.72 });
+const RUN_NU = pose({ L: REST_L_NU, l: 0.86, r: 0, open: 0.52 });
 const both = { r: 1, l: 1, open: 1 };
 // Tay trái nâng ngọc ngang ngực lúc vận, kéo về sát sườn lúc tung chưởng
 const LIFT = [[0.45, -0.45, 0.75], [-0.65, 0.35, 0.65], [-0.35, 0.1, 0.9], [0, 1, 0]];
@@ -80,7 +85,7 @@ function makeStone() {
   return m;
 }
 
-function make({ root, bones, bone }) {
+function make({ root, bones, bone, isFemale = false }) {
   const jade = makeStone();
   root.add(jade);
   root.updateMatrixWorld(true);
@@ -134,9 +139,11 @@ function make({ root, bones, bone }) {
     goal.z += cur[GO] * w;
     hips.position.copy(hips.parent.worldToLocal(root.localToWorld(goal)));
     hips.updateMatrixWorld(true);
+    const fxL = isFemale ? 0.08 : 0.13;
+    const fxR = isFemale ? -0.12 : -0.18;
     legs.forEach((l, i) => {
-      if (i === 0) limb(l, goal.set(0.13, 0.09, cur[FOOT]), pole.set(0.2, 0, 1).normalize(), w);
-      else limb(l, goal.set(-0.18, 0.09, -0.34), pole.set(-0.45, 0, 0.9).normalize(), w);
+      if (i === 0) limb(l, goal.set(fxL, 0.09, cur[FOOT]), pole.set(isFemale ? 0.1 : 0.2, 0, 1).normalize(), w);
+      else limb(l, goal.set(fxR, 0.09, -0.34), pole.set(isFemale ? -0.32 : -0.45, 0, 0.9).normalize(), w);
       l[2].quaternion.copy(l[2].parent.getWorldQuaternion(foot).invert().multiply(feet[i]));
       l[2].updateMatrixWorld(true);
     });
@@ -235,6 +242,7 @@ function make({ root, bones, bone }) {
     update(dt, s) {
       // Tay trái luôn ngửa ra đỡ ngọc trước bụng; tay phải chỉ giơ khi đứng thủ
       if (s.dead) mix(rest, DOWN, DOWN, 0);
+      else if (isFemale) mix(rest, STAND_NU, RUN_NU, s.run);
       else mix(rest, GUARD, CALM, Math.max(s.calm, s.run));
       const m = s.dead ? null : MOVES[s.move];
       let charge = 0;

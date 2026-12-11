@@ -230,6 +230,7 @@ export class Boss extends Monster {
         this.clampToRoom(d.center, 0.5);
         d.wait = d.atk.warningTime;
         d.warn = g.vfx.play(d.atk.warningVfx, {
+          element: this.element,
           origin: d.center,
           targetPoint: d.center,
           radius: s.radius,

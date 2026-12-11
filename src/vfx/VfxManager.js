@@ -90,6 +90,7 @@ export class VfxManager {
       angle: opts.angle ?? 60,
       range: opts.range ?? 2,
       swing: opts.swing ?? 1,
+      host: opts.host || null,
     };
     const inst = def ? def.create(ctx) : createPlaceholder(vfxId, ctx);
     const h = {

@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import url from '../assets/do-mac/nhan_vat_do_mac.glb?url';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import urlNam from '../assets/do-mac/nhan_vat_do_mac.glb?url';
+import urlNu from '../assets/do-mac/nhan_vat_nu_do_mac.glb?url';
+import { bodyIk } from './bodyIk.js';
 
-// Nhân vật chính: thân áo nâu và đồ mặc rời từ Tencent HY 3D, xương và động tác từ Meshy (public/assets/CREDITS.md).
-// Ghép bằng tools/gan_do_mac.py.
+// Nhân vật chính (Nam & Nữ, GDD 4.1): thân gốc và đồ mặc rời từ Tencent HY 3D, xương và 9 động tác từ Meshy (public/assets/CREDITS.md).
+// Ghép bằng tools/gan_do_mac.py (nam) và tools/gan_nhan_vat_nu.py (nữ, kèm hạ sống mũi cho cả nam và nữ).
 
 // Mỗi nhịp chém là một khúc động tác. ready: giây đầu khúc lấy đà; from → to: khúc lưỡi kiếm quét; end: thu thế.
 // strike: giây thật của khúc quét; pin: giây mà hông ở đúng chỗ đứng; step: giữ bao nhiêu phần bước chân gốc.
@@ -14,23 +17,27 @@ export const MOVES = {
   ngang: { clip: 'Skill_03', ready: 0.64, from: 0.76, to: 1.25, end: 1.42, strike: 0.27, pin: 1.1, step: 0.5, rise: 0.12, turn: true },
 };
 // Vũ khí khác đoản kiếm: mỗi file trong weapons/ là một món, export default { id, load(), make(hero) }.
-// make nhận { root, bones, bone(tên xương) } và trả về:
-//   show(on): hiện hoặc giấu vũ khí
-//   update(dt, s): gọi mỗi khung SAU khi thân đã vào dáng đứng hoặc chạy, tự xoay xương tay, lưng và đặt vũ khí.
-//     s: { move: null | 'nhip_1' | 'nhip_2' | 'nhip_3', t: giây từ lúc ra đòn, release: giây đạn rời tay, until: giây hết nhịp, run 0..1, calm 0..1, dead, glow }
-//   muzzle(out): chỗ đạn rời tay (tọa độ thế giới)
 const ARMS = Object.values(import.meta.glob('./weapons/*.js', { eager: true })).map((m) => m.default);
 const X = new THREE.Vector3(1, 0, 0);
-const SCALE = 1.12; // to hơn người thật một chút để dễ thấy trên điện thoại
+const Y = new THREE.Vector3(0, 1, 0);
+const Z = new THREE.Vector3(0, 0, 1);
+const SCALE_BY_GENDER = { nam: 1.12, nu: 1.06 }; // to hơn người thật một chút để dễ thấy trên điện thoại; nữ thanh mảnh hơn nam ~5.5%
 const RUN_SPEED = 5.6; // m/s khớp với nhịp chân của động tác chạy
-const LEAN = 0.2; // độ chúi người khi chạy (radian)
+const LEAN = 0.2; // độ chúi người khi chạy của nam (radian)
+const LEAN_NU = 0.14; // nữ chạy linh hoạt khỏe khoắn, hơi đổ người vừa phải mà không gù lưng
 // Hướng mũi kiếm khi không chém (x+ bên trái, y+ lên, z+ phía trước)
 const HOLD_CALM = new THREE.Vector3(-0.3, -0.75, 0.6).normalize();
 const HOLD_GUARD = new THREE.Vector3(0.2, 0.4, 0.9).normalize();
 const HOLD_RUN = new THREE.Vector3(-0.4, -0.3, -0.87).normalize();
-// Tay phải kéo kiếm ra sau khi chạy: hướng cánh tay và cẳng tay
+// Nữ luôn giữ tư thái sẵn sàng chiến đấu kể cả khi đứng Idle
+const HOLD_CALM_NU = new THREE.Vector3(0.1, 0.24, 0.965).normalize();
+const HOLD_GUARD_NU = new THREE.Vector3(0.16, 0.48, 0.86).normalize();
+const HOLD_RUN_NU = new THREE.Vector3(-0.34, -0.28, -0.9).normalize();
+// Tay phải kéo kiếm ra sau khi chạy: hướng cánh tay và cẳng tay (nữ khép khuỷu sát eo thanh mảnh hơn)
 const RUN_ARM = new THREE.Vector3(-0.5, -0.72, -0.48).normalize();
 const RUN_FOREARM = new THREE.Vector3(-0.42, -0.72, -0.55).normalize();
+const RUN_ARM_NU = new THREE.Vector3(-0.38, -0.74, -0.55).normalize();
+const RUN_FOREARM_NU = new THREE.Vector3(-0.32, -0.73, -0.6).normalize();
 const GRIP_SHIFT = -0.015; // m, xê chuôi về phía ngón út
 const WRIST = 1.5; // cổ tay bẻ tối đa
 const SLANT = 0.65; // chuôi kiếm nằm chéo trong lòng bàn tay tối đa
@@ -51,8 +58,7 @@ const HOLD = 0.1;
 const BACK = 0.28;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
-// Góc quanh người: 0 trước mặt, 90° bên phải, 180° sau lưng. Đổi hướng kiếm theo góc này thì mũi kiếm luôn vòng
-// qua bên phải (phía tay cầm), không cắt ngang người.
+// Góc quanh người: 0 trước mặt, 90° bên phải, 180° sau lưng.
 const around = (v) => {
   const a = Math.atan2(-v.x, v.z);
   return a < -2.4 ? a + Math.PI * 2 : a;
@@ -64,10 +70,21 @@ function swingTo(v, to, k) {
   return v.set(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
 }
 
-let gltf = null;
-// src: để trang duyệt xem model khác; bỏ trống là bản game đang dùng
-export async function loadHero(src = url) {
-  gltf ||= await new GLTFLoader().loadAsync(src);
+const gltfs = { nam: null, nu: null };
+let customGltf = null;
+// src: để trang duyệt xem model khác; bỏ trống là tải đủ cả Nam và Nữ của game
+export async function loadHero(src) {
+  const loader = new GLTFLoader();
+  if (src) {
+    customGltf = await loader.loadAsync(src);
+  } else {
+    const [nam, nu] = await Promise.all([
+      gltfs.nam || loader.loadAsync(urlNam),
+      gltfs.nu || loader.loadAsync(urlNu),
+    ]);
+    gltfs.nam = nam;
+    gltfs.nu = nu;
+  }
   await Promise.all(ARMS.map((a) => a.load?.()));
 }
 
@@ -101,7 +118,6 @@ function makeSword() {
     root.add(m);
     return m;
   };
-  // Tiết diện hình thoi, thon về mũi
   const flat = (geo) => geo.scale(0.3, 1, 1);
   add(flat(new THREE.CylinderGeometry(0.036, 0.048, 0.72, 4)), steel, 0.46);
   add(flat(new THREE.ConeGeometry(0.036, 0.16, 4)), steel, 0.9);
@@ -111,42 +127,47 @@ function makeSword() {
   return { root, steel };
 }
 
-export function makeHero() {
+function buildRig(root, gltf, scale, isFemale = false) {
+  while (root.children.length) root.remove(root.children[0]);
+  root.scale.setScalar(scale);
   const { root: sword, steel } = makeSword();
-  const root = new THREE.Group();
-  root.scale.setScalar(SCALE);
-  const body = gltf.scene;
+  const body = cloneSkeleton(gltf.scene);
   root.add(body);
   const bones = [];
   let skin;
-  const pieces = []; // đồ mặc rời, gắn cứng vào xương
+  const pieces = [];
   body.traverse((o) => {
     if (o.isBone) bones.push(o);
-    if (o.isSkinnedMesh) skin = o;
-    else if (o.isMesh) pieces.push(o);
+    if (o.isSkinnedMesh) {
+      skin = o;
+      // Nhân bản geometry & material để drawRange (ẩn búi tóc) và morphTarget (ngực căng khi bắn cung) độc lập từng bản
+      skin.geometry = skin.geometry.clone();
+      skin.material = skin.material.clone();
+    } else if (o.isMesh) {
+      o.material = o.material.clone();
+      pieces.push(o);
+    }
     if (o.isMesh) o.castShadow = true;
   });
   skin.frustumCulled = false;
   const mats = [...new Set([skin, ...pieces].map((o) => o.material))];
-  // Tự sáng nhẹ theo ảnh da, để nổi trên nền gạch nâu của mê cung
   for (const m of mats) {
     m.color.setRGB(1.7, 1.55, 1.45);
     m.emissiveMap = m.map;
     m.emissive.setRGB(0.55, 0.5, 0.46);
   }
-  // Mặc món nào hiện món đó. slot: đầu tên khối trong file model (mu, giap_tay)
+  const wornState = {};
   function wear(slot, on) {
+    wornState[slot] = !!on;
     for (const o of pieces) if (o.name.startsWith(slot)) o.visible = on;
-    // Đội mũ thì không vẽ búi tóc (nằm cuối danh sách mặt)
     if (slot === 'mu') skin.geometry.setDrawRange(0, on ? skin.userData.khongBuiToc : Infinity);
   }
   const slots = ['mu', 'giap_tay'].filter((s) => pieces.some((o) => o.name.startsWith(s)));
   for (const s of slots) wear(s, false);
-  const bone = (n) => bones.find((b) => b.name === `mixamorig${n}`);
+  const bone = (n) => bones.find((b) => b.name === `mixamorig${n}` || b.name === `mixamorig:${n}`);
   const hips = bone('Hips');
   const hipY = hips.position.clone();
 
-  // Đọc thẳng số liệu động tác, không qua AnimationMixer, để trộn từng khúc tùy ý
   const clips = {};
   for (const c of gltf.animations) {
     const tracks = [];
@@ -173,8 +194,18 @@ export function makeHero() {
   }
   const loop = (name, t) => t % clips[name].duration;
 
-  // Nắm tay phải khép chặt lấy từ thế thủ; chuôi kiếm luồn qua giữa nắm tay, mũi về phía ngón cái
   const bind = make();
+  const [bSpine, bSpine1, bSpine2, bNeck, bHead, bLSh, bRSh] = ['Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftShoulder', 'RightShoulder'].map(bone);
+  const lArmChain = ['LeftArm', 'LeftForeArm', 'LeftHand'].map(bone);
+  const lLegChain = ['LeftUpLeg', 'LeftLeg', 'LeftFoot'].map(bone);
+  const rLegChain = ['RightUpLeg', 'RightLeg', 'RightFoot'].map(bone);
+  const ik = isFemale ? bodyIk(root) : null;
+  const openLeftFingers = isFemale
+    ? bones.flatMap((b) => (/LeftHand(Index|Middle|Thumb)/.test(b.name) ? [[b, b.quaternion.clone()]] : []))
+    : [];
+  const openRightFingers = isFemale
+    ? bones.flatMap((b) => (/RightHand(Index|Middle|Thumb)/.test(b.name) ? [[b, b.quaternion.clone()]] : []))
+    : [];
   const fistPose = sample('Alert', 0, make());
   const fingers = bones.flatMap((b, i) => (/RightHand(Index|Middle|Thumb)/.test(b.name) ? [i] : []));
   for (const i of fingers) bones[i].quaternion.copy(fistPose.q[i]);
@@ -194,11 +225,11 @@ export function makeHero() {
   fist.attach(sword);
   const held = sword.quaternion.clone();
 
-  // Tay kéo kiếm khi chạy, tính một lần từ dáng đứng gốc
   const [v1, v2, v3] = [0, 0, 0].map(() => new THREE.Vector3());
   const [q, q1, q2] = [0, 0, 0].map(() => new THREE.Quaternion());
   const runArm = [];
-  for (const [from, to, dir] of [['RightArm', 'RightForeArm', RUN_ARM], ['RightForeArm', 'RightHand', RUN_FOREARM]]) {
+  const [rArmDir, rForeDir] = isFemale ? [RUN_ARM_NU, RUN_FOREARM_NU] : [RUN_ARM, RUN_FOREARM];
+  for (const [from, to, dir] of [['RightArm', 'RightForeArm', rArmDir], ['RightForeArm', 'RightHand', rForeDir]]) {
     const b = bone(from);
     q.setFromUnitVectors(at(to).sub(at(from)).normalize(), dir).multiply(b.getWorldQuaternion(q1));
     b.quaternion.copy(b.parent.getWorldQuaternion(q2).invert().multiply(q));
@@ -208,7 +239,6 @@ export function makeHero() {
   for (const n of ['RightShoulder', 'RightHand']) runArm.push([bones.indexOf(bone(n)), bone(n).quaternion.clone()]);
   bones.forEach((b, i) => b.quaternion.copy(bind.q[i]));
 
-  // Quay mũi kiếm về hướng dir: cổ tay bẻ trước, thiếu mới để chuôi nằm chéo trong nắm tay
   function aimSword(dir) {
     sword.quaternion.copy(held);
     root.updateMatrixWorld(true);
@@ -226,8 +256,13 @@ export function makeHero() {
     turn(fist, bend);
     turn(sword, Math.min(angle - bend, SLANT));
   }
-  // Kiếm đang chạm thân thì đẩy mũi ra ngoài, ưu tiên sang bên phải
-  const solids = SOLIDS.map(([a, b, r]) => ({ a: bone(a), b: bone(b), r, p: new THREE.Vector3(), q: new THREE.Vector3() }));
+  const solids = SOLIDS.map(([a, b, r]) => ({
+    a: bone(a),
+    b: bone(b),
+    r: isFemale && a === 'Hips' ? 0.235 : r,
+    p: new THREE.Vector3(),
+    q: new THREE.Vector3(),
+  }));
   const seg = new THREE.Line3();
   const [g0, g1, c1, c2, push] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
   const wrist = new THREE.Quaternion();
@@ -245,7 +280,6 @@ export function makeHero() {
       let deep = 0;
       let reach = 1;
       for (const s of solids) {
-        // Dò 9 điểm dọc lưỡi kiếm
         for (let i = 0; i <= 8; i++) {
           seg.at(i / 8, c1);
           const t = clamp01(v1.subVectors(c1, s.p).dot(v2.subVectors(s.q, s.p)) / v2.lengthSq());
@@ -265,10 +299,13 @@ export function makeHero() {
       aimSword(dir);
     }
   }
-  const point = HOLD_CALM.clone();
+  const holdCalm = isFemale ? HOLD_CALM_NU : HOLD_CALM;
+  const holdGuard = isFemale ? HOLD_GUARD_NU : HOLD_GUARD;
+  const holdRun = isFemale ? HOLD_RUN_NU : HOLD_RUN;
+  const point = holdCalm.clone();
   const want = new THREE.Vector3();
   function pointSword(dt, m, w) {
-    swingTo(swingTo(want.copy(HOLD_GUARD), HOLD_CALM, st.calm), HOLD_RUN, smooth(clamp01(st.run)));
+    swingTo(swingTo(want.copy(holdGuard), holdCalm, st.calm), holdRun, smooth(clamp01(st.run)));
     swingTo(point, want, 1 - Math.exp(-dt * 14));
     v1.copy(point);
     if (m && w > 0) {
@@ -281,7 +318,6 @@ export function makeHero() {
     aimClear(want.copy(v1));
   }
 
-  // Vừa chạy vừa chém: chân giữ nhịp chạy, thân trên chém
   const legs = bones.flatMap((b, i) => {
     let o = b;
     while (o.isBone && !/(Left|Right)UpLeg$/.test(o.name)) o = o.parent;
@@ -295,7 +331,6 @@ export function makeHero() {
     for (const i of legs) cut.q[i].slerp(base.q[i], k);
     cut.p.lerp(base.p, k);
     if (spin) return;
-    // Hông xoay bớt về hướng chạy, sống lưng bù lại để ngực vẫn vặn đủ
     q.copy(cut.q[iHips]);
     cut.q[iHips].slerp(base.q[iHips], k * 0.5);
     cut.q[iSpine].premultiply(q).premultiply(q.copy(cut.q[iHips]).invert());
@@ -310,12 +345,151 @@ export function makeHero() {
   const pin = make();
   const st = { move: null, next: null, t: 0, windup: 0, until: 0, w: 0, phase: 0, idle: 0, run: 0, calm: 1, dead: 0 };
 
-  const arms = Object.fromEntries(ARMS.map((a) => [a.id, a.make({ root, bones, bone })]));
+  const arms = Object.fromEntries(ARMS.map((a) => [a.id, a.make({ root, bones, bone, isFemale })]));
+  const [fHip, fGoalL, fPole, fV1] = [0, 0, 0, 0].map(() => new THREE.Vector3());
+
+  // Tinh chỉnh dáng Nữ cộng thêm (additive) trên nền mocap sống động: KHÔNG khóa cứng cột sống hay tay khi chạy, giữ nguyên nhịp thở và tư thái chiến đấu
+  function applyFemaleGrace(m) {
+    root.updateMatrixWorld(true);
+    const rK = smooth(clamp01(st.run));
+    const wCut = arm ? 0 : st.w;
+    const wCast =
+      arm && shot.move
+        ? 1 - smooth(clamp01((shot.t - Math.max((shot.release || 0) + 0.2, shot.until || 0)) / BACK))
+        : 0;
+    const wAction = Math.max(wCut, wCast);
+    const wUp = 1 - wAction;
+    const wFree = (1 - rK) * wUp;
+    const wRun = rK * wUp;
+
+    // 1. ĐỨNG IDLE & ĐỨNG THỦ: Giữ nguyên nhịp thở & thế thủ sống động của clip Alert, cộng thêm góc thẳng ngực - mở vai - ngẩng đầu và chân tấn thon gọn
+    if (wFree > 0.01) {
+      ik.here(hips, fHip);
+      fHip.y += 0.022 * wFree;
+      hips.position.copy(hips.parent.worldToLocal(root.localToWorld(fHip)));
+      hips.updateMatrixWorld(true);
+
+      // Xoay nhẹ thân sang thế thủ nghiêng ~16 độ có thần thái nhà võ, mặt vẫn nhìn thẳng mục tiêu
+      const stanceYaw = -0.26 * wFree;
+      ik.turn(hips, q.setFromAxisAngle(Y, stanceYaw));
+      ik.turn(hips, q.setFromAxisAngle(X, 0.05 * wFree));
+      ik.turn(lLegChain[0], q.setFromAxisAngle(X, -0.05 * wFree));
+      ik.turn(rLegChain[0], q.setFromAxisAngle(X, -0.05 * wFree));
+
+      // Cộng thêm góc mở lồng ngực & kéo hai bả vai ra sau (vẫn giữ nguyên chuyển động thở của xương sống mocap)
+      ik.turn(bSpine, q.setFromAxisAngle(X, -0.055 * wFree));
+      ik.turn(bSpine1, q.setFromAxisAngle(X, -0.08 * wFree));
+      ik.turn(bSpine2, q.setFromAxisAngle(X, -0.075 * wFree));
+      ik.turn(bNeck, q.setFromAxisAngle(Y, -stanceYaw * 0.45));
+      ik.turn(bHead, q.setFromAxisAngle(Y, -stanceYaw * 0.55));
+      ik.turn(bHead, q.setFromAxisAngle(X, 0.04 * wFree));
+
+      ik.turn(bLSh, q.setFromAxisAngle(Y, -0.15 * wFree));
+      ik.turn(bRSh, q.setFromAxisAngle(Y, 0.15 * wFree));
+      ik.turn(bLSh, q.setFromAxisAngle(Z, -0.06 * wFree));
+      ik.turn(bRSh, q.setFromAxisAngle(Z, 0.06 * wFree));
+
+      // Thu gọn bề ngang hai đùi thế tấn cho thanh mảnh mà vẫn giữ độ chùng gối linh hoạt sẵn sàng lao vào chiến đấu
+      const standAdduct = 0.068 * wFree;
+      ik.turn(lLegChain[0], q.setFromAxisAngle(Z, -standAdduct));
+      ik.turn(rLegChain[0], q.setFromAxisAngle(Z, standAdduct));
+      ik.turn(lLegChain[2], q.setFromAxisAngle(Z, standAdduct * 0.82));
+      ik.turn(rLegChain[2], q.setFromAxisAngle(Z, -standAdduct * 0.82));
+
+      // Tay phụ ở thế hộ thủ linh hoạt (không buông thõng đơ, không khuỳnh thô)
+      if (!arm) {
+        ik.turn(lArmChain[0], q.setFromAxisAngle(Z, -0.1 * wFree));
+        ik.turn(lArmChain[1], q.setFromAxisAngle(X, -0.14 * wFree));
+        for (const [fb, openQ] of openLeftFingers) fb.quaternion.slerp(openQ, 0.72 * wFree);
+      } else if (weaponId === 'tt_cg') {
+        ik.turn( bone('RightArm'), q.setFromAxisAngle(Z, 0.1 * wFree));
+        for (const [fb, openQ] of openRightFingers) fb.quaternion.slerp(openQ, 0.68 * wFree);
+      }
+    }
+
+    // 2. CHẠY TỰ NHIÊN LINH HOẠT: Giữ 100% cử động xoay ngực, đánh tay, nhún bước sống động của clip Running; chỉ mở ngực/vai và thu gọn khuỷu/chân vừa vặn
+    if (wRun > 0.01) {
+      ik.turn(bSpine1, q.setFromAxisAngle(X, -0.055 * wRun));
+      ik.turn(bSpine2, q.setFromAxisAngle(X, -0.055 * wRun));
+      ik.turn(bHead, q.setFromAxisAngle(X, -0.03 * wRun));
+
+      ik.turn(bLSh, q.setFromAxisAngle(Y, -0.09 * wRun));
+      ik.turn(bRSh, q.setFromAxisAngle(Y, 0.09 * wRun));
+      ik.turn(bLSh, q.setFromAxisAngle(Z, -0.055 * wRun));
+      ik.turn(bRSh, q.setFromAxisAngle(Z, 0.055 * wRun));
+
+      // Chỉ thu nhẹ độ khuỳnh đùi (0.048 rad) để chạy thẳng gọn gàng, tuyệt đối không bắt chéo chân kiểu catwalk
+      const runAdduct = 0.048 * wRun;
+      ik.turn(lLegChain[0], q.setFromAxisAngle(Z, -runAdduct));
+      ik.turn(rLegChain[0], q.setFromAxisAngle(Z, runAdduct));
+      ik.turn(lLegChain[2], q.setFromAxisAngle(Z, runAdduct * 0.8));
+      ik.turn(rLegChain[2], q.setFromAxisAngle(Z, -runAdduct * 0.8));
+
+      // Tay tự do vẫn đánh nhịp chạy khỏe khoắn theo mocap, chỉ khép nhẹ khuỷu vào gần thân 12% cho gọn dáng nữ
+      if (!arm) {
+        ik.turn(lArmChain[0], q.setFromAxisAngle(Z, -0.08 * wRun));
+        for (const [fb, openQ] of openLeftFingers) fb.quaternion.slerp(openQ, 0.42 * wRun);
+      } else if (weaponId === 'tt_cg') {
+        ik.turn(bone('RightArm'), q.setFromAxisAngle(Z, 0.08 * wRun));
+        for (const [fb, openQ] of openRightFingers) fb.quaternion.slerp(openQ, 0.42 * wRun);
+      }
+    }
+
+    // 3. CHÉM KIẾM 3 NHỊP (giữ nguyên động tác kiếm vũ có lực ông đã duyệt)
+    if (!arm && wCut > 0.01) {
+      const shDrop = 0.065 * wCut;
+      ik.turn(bLSh, q.setFromAxisAngle(Z, -shDrop));
+      ik.turn(bRSh, q.setFromAxisAngle(Z, shDrop));
+      const pTilt = 0.07 * wCut;
+      ik.turn(hips, q.setFromAxisAngle(X, pTilt));
+      ik.turn(lLegChain[0], q.setFromAxisAngle(X, -pTilt));
+      ik.turn(rLegChain[0], q.setFromAxisAngle(X, -pTilt));
+      ik.turn(bSpine, q.setFromAxisAngle(X, -0.055 * wCut));
+      ik.turn(bSpine1, q.setFromAxisAngle(X, -0.05 * wCut));
+      if (m) {
+        const prog = smooth(clamp01((st.t - st.windup * 0.35) / Math.max(0.08, m.strike)));
+        const dirSign = m === MOVES.cheo_trai ? 1 : m === MOVES.cheo_phai ? -1 : 0;
+        if (dirSign !== 0) {
+          const whipYaw = dirSign * (0.1 - 0.24 * prog) * wCut;
+          const sideCurve = -dirSign * 0.075 * prog * wCut;
+          ik.turn(bSpine, q.setFromAxisAngle(Y, whipYaw * 0.55));
+          ik.turn(bSpine1, q.setFromAxisAngle(Y, whipYaw * 0.45));
+          ik.turn(bSpine, q.setFromAxisAngle(Z, sideCurve * 0.6));
+          ik.turn(bSpine1, q.setFromAxisAngle(Z, sideCurve * 0.4));
+          ik.turn(bHead, q.setFromAxisAngle(Y, -whipYaw * 0.45));
+        } else {
+          ik.turn(bSpine1, q.setFromAxisAngle(X, -0.055 * wCut));
+          ik.turn(bSpine1, q.setFromAxisAngle(Z, 0.055 * Math.sin(prog * Math.PI) * wCut));
+        }
+        const cutAdduct = 0.085 * wCut * (1 - rK);
+        ik.turn(lLegChain[0], q.setFromAxisAngle(Z, -cutAdduct));
+        ik.turn(rLegChain[0], q.setFromAxisAngle(Z, cutAdduct));
+        ik.turn(lLegChain[2], q.setFromAxisAngle(Z, cutAdduct * 0.75));
+        ik.turn(rLegChain[2], q.setFromAxisAngle(Z, -cutAdduct * 0.75));
+
+        const progArm = smooth(clamp01((st.t - st.windup * 0.25) / Math.max(0.08, m.strike)));
+        if (m === MOVES.cheo_trai) {
+          fGoalL.set(0.11, 1.24, 0.23).lerp(fV1.set(0.43, 1.38, -0.17), progArm);
+          fPole.set(0.35, -0.45, -0.82).normalize();
+        } else if (m === MOVES.cheo_phai) {
+          fGoalL.set(0.26, 1.13, 0.16).lerp(fV1.set(0.38, 1.44, -0.1), progArm);
+          fPole.set(0.4, -0.35, -0.84).normalize();
+        } else {
+          const wing = Math.sin(clamp01(st.t / Math.max(0.2, st.windup + m.strike + HOLD)) * Math.PI);
+          fGoalL.set(0.18 + 0.28 * wing, 1.24 + 0.15 * wing, 0.18 - 0.28 * wing);
+          fPole.set(0.32, -0.42, -0.85).normalize();
+        }
+        ik.reach(lArmChain, fGoalL, fPole, 0.88 * wCut);
+        ik.turn(lArmChain[2], q.setFromAxisAngle(X, -0.16 * wCut));
+      }
+      for (const [fb, openQ] of openLeftFingers) fb.quaternion.slerp(openQ, 0.85 * wCut);
+    }
+  }
   for (const a of Object.values(arms)) a.show(false);
-  let arm = null; // vũ khí đang cầm, null là đoản kiếm
+  let arm = null;
+  let weaponId = 'tt_dk';
   const shot = { move: null, t: 0, release: 0, until: 0 };
 
-  // Một khúc chém ở giây t của clip, hông kéo về quanh chỗ đứng
   function cutPose(m, t, out) {
     sample(m.clip, m.pin, pin);
     sample(m.clip, t, out);
@@ -325,24 +499,27 @@ export function makeHero() {
   }
 
   return {
-    root,
     skin,
     sword,
     steel,
     bones,
     st,
     flashMats: mats,
+    wornState,
     wear,
-    slots, // các ô trang bị đã có model
+    slots,
     weapons: ['tt_dk', ...Object.keys(arms)],
+    get weaponId() {
+      return weaponId;
+    },
     setWeapon(id) {
+      weaponId = id || 'tt_dk';
       arm?.show(false);
-      arm = arms[id] || null;
+      arm = arms[weaponId] || null;
       arm?.show(true);
       sword.visible = !arm;
       st.move = shot.move = null;
     },
-    // Hào quang của vũ khí đang cầm, không có thì null
     get glow() {
       return arm?.glow || null;
     },
@@ -351,7 +528,6 @@ export function makeHero() {
       if (arm) return arm.muzzle(out);
       return sword.getWorldPosition(out);
     },
-    // windup: giây vận sức; until: giây hết nhịp; next: nhịp sau, để thu kiếm thẳng vào thế lấy đà; release: giây đạn rời tay
     play(name, windup, until, next, release) {
       if (arm) return Object.assign(shot, { move: name, t: 0, release, until });
       Object.assign(st, { move: MOVES[name], next: MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });
@@ -361,16 +537,16 @@ export function makeHero() {
       Object.assign(st, { move: null, w: 0, dead: 0 });
       shot.move = null;
     },
-    // speed: m/s; run: 0..1; calm: không giao tranh; dead: đã gục; glow: màu hành trên lưỡi kiếm khi chém
     update(dt, { speed = 0, run = 0, calm = false, dead = false, glow = '#d9a441' } = {}) {
       st.idle += dt;
-      st.run += (run - st.run) * (1 - Math.exp(-dt * 12));
+      st.run += (run - st.run) * (1 - Math.exp(-dt * 14));
       st.phase += (dt * speed) / RUN_SPEED;
       st.calm += ((calm ? 1 : 0) - st.calm) * (1 - Math.exp(-dt * 5));
       sample('Alert', loop('Alert', st.idle), base);
       if (st.calm > 0.01) {
         sample('Idle', loop('Idle', CALM.mid + CALM.half * Math.sin((st.idle / CALM.period) * Math.PI * 2)), alt);
-        base.mix(alt, st.calm);
+        // Nữ giữ 72% nền thế thủ sống động của Alert ngay cả khi đứng Idle để luôn có tư thái sẵn sàng chiến đấu
+        base.mix(alt, st.calm * (isFemale ? 0.28 : 1));
       }
       base.p.x = hipY.x;
       base.p.z = hipY.z;
@@ -379,9 +555,10 @@ export function makeHero() {
         alt.p.x = hipY.x;
         alt.p.z = hipY.z;
         if (!arm) for (const [i, aq] of runArm) alt.q[i].copy(aq);
-        alt.q[iHips].multiply(q.setFromAxisAngle(X, LEAN * 0.4));
-        alt.q[iSpine].multiply(q.setFromAxisAngle(X, LEAN * 0.8));
-        alt.q[iHead].multiply(q.setFromAxisAngle(X, -LEAN * 0.8));
+        const lean = isFemale ? LEAN_NU : LEAN;
+        alt.q[iHips].multiply(q.setFromAxisAngle(X, lean * 0.4));
+        alt.q[iSpine].multiply(q.setFromAxisAngle(X, lean * (isFemale ? 0.55 : 0.8)));
+        alt.q[iHead].multiply(q.setFromAxisAngle(X, -lean * (isFemale ? 0.65 : 0.8)));
         base.mix(alt, smooth(clamp01(st.run)));
       }
       cur.copy(base);
@@ -398,7 +575,7 @@ export function makeHero() {
         const rest = Math.max(hit + HOLD, st.until);
         let c;
         if (t < st.windup) c = m.ready + (m.from - m.ready) * (t / st.windup);
-        else if (t < hit) c = m.from + (m.to - m.from) * (1 - (1 - (t - st.windup) / m.strike) ** 1.7);
+        else if (t < hit) c = m.from + (m.to - m.from) * (1 - (1 - (t - st.windup) / m.strike) ** (isFemale ? 2.25 : 1.7));
         else c = m.to + (m.end - m.to) * smooth(clamp01((t - hit) / (rest - hit)));
         cutPose(m, c, cut);
         if (st.next && t > hit + HOLD) cut.mix(cutPose(st.next, st.next.ready, ahead), 0.7 * smooth(clamp01((t - hit - HOLD) / (rest - hit - HOLD))));
@@ -417,6 +594,7 @@ export function makeHero() {
       if (!arm) for (const i of fingers) cur.q[i].copy(fistPose.q[i]);
       bones.forEach((b, i) => b.quaternion.copy(cur.q[i]));
       hips.position.copy(cur.p);
+      if (isFemale && !dead) applyFemaleGrace(m);
       if (arm) {
         shot.t += dt;
         if (dead || shot.t > shot.until + BACK) shot.move = null;
@@ -427,5 +605,62 @@ export function makeHero() {
       else pointSword(dt, m, st.w);
       steel.emissive.set(glow).multiplyScalar(0.12 + st.w * 0.95);
     },
+  };
+}
+
+export function makeHero(initialGender = 'nam') {
+  const root = new THREE.Group();
+  let gender = initialGender === 'nu' ? 'nu' : 'nam';
+  const pickGltf = (g) => customGltf || gltfs[g] || gltfs.nam;
+  let rig = buildRig(root, pickGltf(gender), SCALE_BY_GENDER[gender], gender === 'nu');
+
+  return {
+    root,
+    get gender() {
+      return gender;
+    },
+    setGender(next) {
+      const g = next === 'nu' ? 'nu' : 'nam';
+      if (g === gender && rig) return;
+      const prevWeapon = rig.weaponId;
+      const prevWorn = { ...rig.wornState };
+      gender = g;
+      rig = buildRig(root, pickGltf(gender), SCALE_BY_GENDER[gender], gender === 'nu');
+      rig.setWeapon(prevWeapon);
+      for (const s of rig.slots) rig.wear(s, !!prevWorn[s]);
+    },
+    get skin() {
+      return rig.skin;
+    },
+    get sword() {
+      return rig.sword;
+    },
+    get steel() {
+      return rig.steel;
+    },
+    get bones() {
+      return rig.bones;
+    },
+    get st() {
+      return rig.st;
+    },
+    get flashMats() {
+      return rig.flashMats;
+    },
+    get slots() {
+      return rig.slots;
+    },
+    get weapons() {
+      return rig.weapons;
+    },
+    get glow() {
+      return rig.glow;
+    },
+    wear: (slot, on) => rig.wear(slot, on),
+    setWeapon: (id) => rig.setWeapon(id),
+    muzzle: (out) => rig.muzzle(out),
+    play: (...args) => rig.play(...args),
+    stop: () => rig.stop(),
+    update: (dt, opts) => rig.update(dt, opts),
   };
 }

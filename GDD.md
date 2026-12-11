@@ -127,7 +127,7 @@
 
 ### 4.1 Tạo nhân vật
 - Chọn hành: Kim, Mộc, Thủy, Hỏa, Thổ.
-- Chọn giới tính: chỉ khác ngoại hình.
+- Chọn giới tính (Nam / Nữ): ngay tại màn khởi tạo nhân vật cùng bảng chọn hành (bản thử cho đổi lại ngoài giao tranh trong menu Tạm dừng); chỉ khác ngoại hình, dùng chung bộ xương, 9 động tác, 3 vũ khí Tán tu và đồ mặc kiểu MU.
 
 ### 4.2 Giai đoạn Tán tu (Dẫn Linh, map 1–10)
 - Chọn 1 trong 3 vũ khí chính: cung gỗ, đoản kiếm, mảnh ngọc tàn phiến.
@@ -246,6 +246,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 #### 5.2.1 Đánh thường 3 nhịp (duyệt 2026-12-07; riêng Quạt lông KHÔNG theo luật này, giữ cơ chế ở bảng trên)
 - Vòng nhịp 1 → 2 → 3 → về 1. Giữ nút thì tự đánh đủ vòng. Bấm tiếp trong vòng 1 giây kể từ lúc đánh xong nhịp trước thì nối nhịp, quá 1 giây thì về nhịp 1.
 - Nhịp 3: hitbox rộng hơn 25%, sát thương hơn 25% (cung gỗ và mảnh ngọc tàn phiến: chỉ hơn 20%, HUY 2026-12-08), cả nhịp lâu hơn 15% (phần lâu hơn dồn vào lúc vận sức), tầm đánh giữ nguyên. Nhân vật dồn toàn thân vào đòn nhưng không bị dịch chỗ.
+- Trụ chân khi ra đòn (kiểu Liên Minh Huyền Thoại, HUY chốt 2026-12-10): khi chém, giương cung bắn tên, tung chưởng ngọc hoặc dùng skill có thời gian ra đòn, nhân vật đứng trụ yên tại chỗ từ lúc bắt đầu vung/vận tới khi đòn phát ra xong nhịp đánh (chỉ ngoại lệ những vũ khí ghi rõ vừa di chuyển vừa cast như Chuỗi cườm). Nhả nút đánh hoặc qua điểm ra đòn là bước đi tiếp được ngay để né vòng cảnh báo.
 - Đánh trượt, đổi mục tiêu, bị quái đánh trúng đều không mất nhịp.
 - Trái / phải tính theo nhân vật. Số liệu: `src/data/combo.json`.
 
@@ -406,7 +407,10 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
   - Skill quanh thân (`self`): không cần ngắm.
 - Đánh thường: giữ nút để đánh liên tục.
 - Quái đang bị tự nhắm làm mục tiêu có viền vòng tròn đỏ cam (outline) dưới chân.
-- Vòng cảnh báo chiêu của quái (nơi đòn sắp rơi xuống): màu TÍM, kiểu đơn giản, không trùng màu hành nào. Hiệu ứng dưới đất của người chơi luôn mờ hơn và nằm dưới vòng cảnh báo này. Ưu tiên ít rối mắt.
+- Cảnh báo chiêu của quái và boss chia 3 tầng theo mức nguy hiểm (bỏ hoàn toàn mảng/viền màu tím dày gây rối mặt sàn đá cổ):
+  - **Tầng 1 – Báo trên thân (`canh_bao_than`)**: dùng cho đòn cận chiến thường có hướng thân quái đã rõ (như Hổ xám vồ, cào). Không vẽ ô chữ nhật hay hình nón dưới đất, không dùng đốm flare lơ lửng; hổ thu thấp người nén lò xo, hai nhãn cầu 3D gắn trực tiếp vào hốc mắt xương `Head` rực sáng đỏ hổ phách (`depthTest: true` nên quay lưng tự khuất sau sọ) và 4 bàn chân bới sỏi đất 3D + bụi ngược về sau.
+  - **Tầng 2 – Đất phồng rung sắp nứt (`canh_bao_dat_troi`)**: dùng cho chiêu nổ tại điểm từ dưới đất lên hoặc trên trời rơi xuống (như Tinh linh cây gọi rễ, Đồng Nhân mưa đồng). Tuyệt đối không có vòng tròn hay viền đứt nét bao quanh; tại chỗ sắp nổ, cụm mảng đất đá 3D phồng rộp lên, rung bần bật, sỏi đá nảy lăn tăn và khe nứt tối toác dần tự nhiên (kèm tàn đồng nóng rơi từ trên cao với hệ Hỏa).
+  - **Tầng 3 – Viền rạn chu sa mảnh (`canh_bao_tron`, `canh_bao_duong`, `canh_bao_non`)**: chỉ dành cho đòn diện rộng sát thương lớn của Tinh anh và Boss. Viền chu sa – than hồng (`#d9381e`) mảnh 4–6 cm có bóng sơn đen tương phản, lòng trong suốt 95% giữ nguyên vân gạch đá, có sóng nhiệt mảnh quét từ gốc chạm mép đúng khoảnh khắc ra đòn.
 - Đạn bám nhẹ mục tiêu (Cung, Phi châm, Gậy thần, Cung gỗ, Mảnh ngọc tàn phiến) để không trượt khi quái đang chạy. ⚠ Mức bám cân chỉnh khi chơi thử.
 - Tường và tầm nhìn: chỉ tự nhắm quái NHÌN THẤY được (không bị tường chắn, không nằm trong mây mù chưa khám phá). Đạn, tia, sóng đường thẳng chạm tường thì dừng (riêng skill ghi "xuyên" chỉ xuyên quái, không xuyên tường). Cú lao, dịch chuyển (Dao găm, Bùa, Liệt Hỏa Xung, Ultimate Phù Đổng) chạm tường thì dừng tại tường. Skill vùng chỉ đặt được ở chỗ nhìn thấy.
 - Ngắm thủ công là TÙY CHỌN trong Cài đặt, mặc định TẮT. Khi bật: giữ và kéo nút skill để chọn hướng / vị trí, thả tay để tung, kéo về giữa nút để hủy.
@@ -698,3 +702,7 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-08 | 11.2 | HUY: số sát thương phép màu tím, vật lý màu vàng kim. Tím của số nhạt hơn tím vòng cảnh báo của quái |
 | 2026-12-08 | 5.2, 5.5 | HUY chốt: mũi tên Cung gỗ xuyên tối đa 3 con (trước 1), sát thương mỗi con giữ 22%. Cung của Xạ tiễn vẫn 5 con, mảnh ngọc vẫn 1 con |
 | 2026-12-08 | 2.1, 2.2, 7.3 | HUY duyệt đợt đầu đánh bầy quái: map 1 lối đi 10 m (khoảng 110 m), 90–110 quái theo bầy 8–12 con, 2–3 thủ lĩnh (máu gấp 6, sát thương +50%, rơi đồ 15%), tinh anh 65 → 100 máu, boss 270 → 600 máu, rơi đồ và tiền mỗi quái thường còn khoảng 1/3. Thay mức 98 m, lối 6 m, 30–40 quái ngày 2026-12-07. Chờ HUY chơi thử |
+| 2026-12-10 | 4.1, 11.3 | Thêm nhân vật Nữ ngay từ màn khởi tạo nhân vật (chọn Nam / Nữ cùng chọn Ngũ hành): hình mẫu `docs/nhan-vat/nu_1_ao_canh_cham.jpg` (áo cánh chàm, yếm đỏ, quần nâu chân đất), dựng 3D bằng Tencent HY 3D, gắn chung bộ xương + 9 động tác + mũ và giáp tay kiểu MU (`tools/gan_nhan_vat_nu.py` → `src/assets/do-mac/nhan_vat_nu_do_mac.glb`). Đồng thời nắn hạ sống mũi và chóp mũi trên lưới 3D của cả nhân vật Nam lẫn Nữ cho đúng dáng mũi người Việt |
+| 2026-12-10 | 5.2, 5.2.1, 9 | HUY chốt Phương án A (kiểu Liên Minh Huyền Thoại): khi chém, bắn tên, tung chưởng hay cast chiêu đều khóa chân đứng trụ yên tại chỗ trong khoảng thời gian ra đòn (trừ chiêu ghi ngoại lệ rõ như Chuỗi cườm), bỏ kiểu vừa chạy hết tốc độ vừa bắn/chém |
+| 2026-12-11 | 4.1, 11.3 | HUY yêu cầu nhân vật Nữ giữ lực chém sắc bén nhưng vóc dáng và hoạt cảnh phải mảnh mai, thướt tha, tôn đường cong chữ S phụ nữ Việt Nam trên chính file GLB cũ: đã nắn dáng chữ S trên lưới thân Nữ (eo thắt đáy lưng ong, tôn ngực và đường cong hông/vòng 3) và tách riêng lớp hoạt cảnh Nữ (đứng contrapposto cao ráo khép chân, chạy khép bước lắc hông uyển chuyển, chém 3 nhịp kiểu kiếm vũ uốn eo quất lực kèm tay trái mở đối trọng mềm mại; Nam giữ nguyên) |
+| 2026-12-11 | 9.2, 11.5 | HUY bỏ vòng cảnh báo màu tím viền to; chốt cảnh báo chiêu quái/boss 3 tầng: (1) cận chiến thường báo trên thân quái (`canh_bao_than`: hổ nén thấp người, 2 nhãn cầu 3D gắn khớp hốc mắt xương `Head` sáng đỏ hổ phách có `depthTest`, 4 bàn chân bới sỏi 3D & bụi, không đốm flare lơ lửng, không vẽ ô dưới đất); (2) chiêu rễ cây / trồi từ đất không có bất kỳ vòng vèo nào, thay bằng mảng đất đá 3D tại chỗ phồng lên, rung bần bật, khe nứt tối và sỏi đá nảy lăn tăn (`canh_bao_dat_troi`); (3) đòn diện rộng nguy hiểm của Tinh anh & Boss dùng viền rạn chu sa `#d9381e` mảnh 4–6 cm, lòng trong suốt 95% và sóng nhiệt mảnh quét ra mép |

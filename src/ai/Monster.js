@@ -434,31 +434,54 @@ export class Monster {
         len,
         width: atk.shape.width,
       };
-      this.warnVfx = g.vfx.play(atk.warningVfx, {
-        origin: this.pos.clone(),
-        direction: dir,
-        radius: atk.shape.width / 2,
-        range: len + this.radius,
-        timing,
-      });
+      this.warnVfx =
+        atk.warningVfx === 'canh_bao_than'
+          ? g.vfx.play('canh_bao_than', {
+              host: this.obj,
+              origin: this.pos,
+              direction: dir,
+              radius: this.radius,
+              range: this.height,
+              timing,
+              live: true,
+            })
+          : g.vfx.play(atk.warningVfx, {
+              origin: this.pos.clone(),
+              direction: dir,
+              radius: atk.shape.width / 2,
+              range: len + this.radius,
+              timing,
+            });
     } else if (atk.shape.type === 'cone') {
       const dir = new THREE.Vector3(p.x - this.pos.x, 0, p.z - this.pos.z).normalize();
       this.obj.rotation.y = Math.atan2(dir.x, dir.z);
       this.strike = { kind: 'cone', origin: this.pos.clone(), dir, angle: atk.shape.angle, range: atk.range };
-      this.warnVfx = g.vfx.play(atk.warningVfx, {
-        origin: this.pos.clone(),
-        direction: dir,
-        angle: atk.shape.angle,
-        range: atk.range,
-        radius: atk.range,
-        timing,
-      });
+      this.warnVfx =
+        atk.warningVfx === 'canh_bao_than'
+          ? g.vfx.play('canh_bao_than', {
+              host: this.obj,
+              origin: this.pos,
+              direction: dir,
+              radius: this.radius,
+              range: this.height,
+              timing,
+              live: true,
+            })
+          : g.vfx.play(atk.warningVfx, {
+              origin: this.pos.clone(),
+              direction: dir,
+              angle: atk.shape.angle,
+              range: atk.range,
+              radius: atk.range,
+              timing,
+            });
     } else {
       // center "self": vòng quanh chính nó (Dậm đất); mặc định đặt dưới chân người chơi
       const at = atk.shape.center === 'self' ? this.pos : p;
       const center = new THREE.Vector3(at.x, 0, at.z);
       this.strike = { kind: 'circle', center, radius: atk.shape.radius };
       this.warnVfx = g.vfx.play(atk.warningVfx, {
+        element: this.def.id === 'quai_tinh_linh_cay' ? 'moc' : this.element,
         targetPoint: center,
         origin: center,
         radius: atk.shape.radius,

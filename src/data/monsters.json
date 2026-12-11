@@ -29,7 +29,7 @@
           "recover": 0.5,
           "damageType": "physical",
           "damageCoef": 1.0,
-          "warningVfx": "canh_bao_duong",
+          "warningVfx": "canh_bao_than",
           "vfxId": "ho_xam_vo",
           "followUp": {
             "id": "ho_xam_cao",
@@ -42,7 +42,7 @@
             "recover": 0.5,
             "damageType": "physical",
             "damageCoef": 0.8,
-            "warningVfx": "canh_bao_non",
+            "warningVfx": "canh_bao_than",
             "vfxId": "ho_xam_vo",
             "vfxOpts": { "angle": 90, "range": 1.62, "radius": 1.35 }
           }
@@ -75,7 +75,7 @@
           "recover": 0.6,
           "damageType": "magic",
           "damageCoef": 1.2,
-          "warningVfx": "canh_bao_tron",
+          "warningVfx": "canh_bao_dat_troi",
           "vfxId": "tinh_linh_cay_goi_re"
         }
       ],

@@ -64,7 +64,7 @@
           "recover": 0.4,
           "damageType": "magic",
           "damageCoef": 0.7,
-          "warningVfx": "canh_bao_tron",
+          "warningVfx": "canh_bao_dat_troi",
           "vfxId": "dong_nhan_mua_dong"
         }
       ],

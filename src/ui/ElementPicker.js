@@ -1,6 +1,6 @@
 import elements from '../data/elements.json';
 
-// Màn chọn hành nhân vật (GDD 4.1): ngôi sao tương sinh, tương khắc (hình Gemini vẽ).
+// Màn tạo nhân vật / chọn hành & giới tính (GDD 4.1): ngôi sao tương sinh, tương khắc (hình Gemini vẽ) + chọn Nam / Nữ.
 // Chạm một hành: ô tròn sáng lên, phóng vào giữa, bảng giải thích hiện bên dưới. Bấm "Chọn" mới nhận, chạm ra ngoài bảng thì về lại ngôi sao.
 // Hiện lần đầu vào game; bản thử cho đổi lại trong menu.
 // Lời giới thiệu HUY duyệt 2026-12-09
@@ -22,13 +22,21 @@ export class ElementPicker {
     this.el = el;
     this.zoomed = null;
     this.zoomAt = 0;
+    this.gender = 'nam';
     const spots = elements.order
       .map((id) => {
         const [x, y] = SPOT[id];
         return `<div class="hanh" data-el="${id}" style="--x:${x};--y:${y};--c:${elements.palettes[id].primary}"><b>${nameOf(id)}</b></div>`;
       })
       .join('');
-    el.innerHTML = `<div class="nh-chu trai"><p class="panel-title">Chọn hành cho nhân vật</p><p>Chạm một hành để xem</p></div>
+    el.innerHTML = `<div class="nh-chu trai">
+        <p class="panel-title">Khởi tạo nhân vật</p>
+        <div class="gt-chon" role="group" aria-label="Chọn giới tính">
+          <button type="button" data-gt="nam" class="on">Nam</button>
+          <button type="button" data-gt="nu">Nữ</button>
+        </div>
+        <p>Chạm một hành để xem</p>
+      </div>
       <div class="sao"><div class="sao-hinh"></div>${spots}</div>
       <div class="nh-chu phai"><p class="sinh">Mũi tên vàng: tương sinh</p><p class="khac">Mũi tên đỏ: tương khắc</p></div>
       <div class="panel nh-bang"></div>`;
@@ -37,7 +45,12 @@ export class ElementPicker {
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       e.preventDefault();
-      // Vừa phóng vào thì bỏ qua cú chạm thứ hai, tránh chọn nhầm
+      const gtBtn = e.target.closest('[data-gt]');
+      if (gtBtn) {
+        onClick();
+        this.setGender(gtBtn.dataset.gt);
+        return;
+      }
       if (this.zoomed && performance.now() - this.zoomAt < 350) return;
       if (!this.zoomed) {
         const spot = e.target.closest('[data-el]');
@@ -53,12 +66,19 @@ export class ElementPicker {
       this.zoom(null);
       if (act !== 'pick') return;
       this.el.hidden = true;
-      onPick(id);
+      onPick(id, this.gender);
     });
   }
 
   get isOpen() {
     return !this.el.hidden;
+  }
+
+  setGender(g) {
+    this.gender = g === 'nu' ? 'nu' : 'nam';
+    for (const b of this.el.querySelectorAll('[data-gt]')) {
+      b.classList.toggle('on', b.dataset.gt === this.gender);
+    }
   }
 
   // id: hành đang xem, null thì về lại cả ngôi sao
@@ -73,10 +93,17 @@ export class ElementPicker {
     this.star.style.setProperty('--py', y);
     this.info.style.setProperty('--c', elements.palettes[id].primary);
     this.info.innerHTML = `<p class="panel-title">${nameOf(id)}</p><p class="nh-ta">${TEXT[id]}</p>
-      <div class="row"><button data-do="pick" class="main">Chọn ${nameOf(id)}</button></div>`;
+      <div class="row">
+        <div class="gt-chon">
+          <button type="button" data-gt="nam" class="${this.gender === 'nam' ? 'on' : ''}">Nam</button>
+          <button type="button" data-gt="nu" class="${this.gender === 'nu' ? 'on' : ''}">Nữ</button>
+        </div>
+        <button data-do="pick" class="main">Chọn ${nameOf(id)}</button>
+      </div>`;
   }
 
-  open(current) {
+  open(current, gender = 'nam') {
+    this.setGender(gender);
     this.zoom(null);
     for (const b of this.el.querySelectorAll('.hanh')) b.classList.toggle('on', b.dataset.el === current);
     this.el.hidden = false;

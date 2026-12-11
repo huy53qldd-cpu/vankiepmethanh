@@ -5,6 +5,7 @@
   "turnSpeed": 14,
   "accel": 30,
   "radius": 0.45,
+  "gender": "nam",
   "element": "kim",
   "weapon": "tt_dk",
   "maxHp": 100,

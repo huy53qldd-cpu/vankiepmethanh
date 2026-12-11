@@ -47,11 +47,18 @@ totalEmissiveRadiance += diffuseColor.rgb * ${SELF_LIGHT};`);
     if (windup > 0) {
       hit = move;
       done = (hit === 'cao' ? 0.5 : 0.2) * windup;
-    } else if (lunge > 0 && hit === 'vo') {
-      // Khớp toàn bộ cú nhảy trên không với 0.15s lao tới, đáp đất ở 0.88 trước khi chuyển sang cào hoặc nghỉ
-      done = 0.2 + 0.68 * lunge;
-    } else if (strike && done < 1) done = Math.min(1, done + dt * (hit === 'cao' ? 1.2 : 1.7));
-    else done = 1;
+      // Khi lấy đà vồ, hổ thu thấp trọng tâm, lùi nén người như lò xo và rung gân cơ trước khi bật nhảy
+      const coil = hit === 'vo' ? Math.sin(Math.min(1, windup * 1.25) * Math.PI * 0.5) : 0;
+      const tremor = windup > 0.4 ? Math.sin(windup * 96) * 0.011 * (windup - 0.4) : 0;
+      body.position.set(tremor, -0.075 * coil, -0.16 * coil);
+    } else {
+      body.position.multiplyScalar(Math.exp(-dt * 20));
+      if (lunge > 0 && hit === 'vo') {
+        // Khớp toàn bộ cú nhảy trên không với 0.15s lao tới, đáp đất ở 0.88 trước khi chuyển sang cào hoặc nghỉ
+        done = 0.2 + 0.68 * lunge;
+      } else if (strike && done < 1) done = Math.min(1, done + dt * (hit === 'cao' ? 1.2 : 1.7));
+      else done = 1;
+    }
     if (done < 1) on = hit;
     const k = 1 - Math.exp(-dt * 14);
     for (const n in w) act[n].setEffectiveWeight((w[n] += ((n === on ? 1 : 0) - w[n]) * k));

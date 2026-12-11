@@ -37,7 +37,7 @@ const BASE_WARNING_MAT = new THREE.ShaderMaterial({
   fragmentShader: CANH_BAO_FRAG,
   uniforms: {
     uShape: { value: 0 },
-    uColor: { value: new THREE.Color(0xb04cff) },
+    uColor: { value: new THREE.Color(0xd9381e) },
     uDim1: { value: 2.0 },
     uDim2: { value: 4.0 },
     uAngleRad: { value: Math.PI * 0.5 },
@@ -145,7 +145,7 @@ export function createVongCanhBao(ctx, config) {
   const burstMs = Math.max(1, timing.burst ?? 100);
   const fadeMs = Math.max(1, timing.fade ?? 150);
 
-  const color = new THREE.Color(warningColor ?? 0xb04cff);
+  const color = new THREE.Color(warningColor ?? 0xd9381e);
   const mat = BASE_WARNING_MAT.clone();
   mat.uniforms.uColor.value.copy(color);
 
@@ -275,14 +275,14 @@ export function createVongCanhBao(ctx, config) {
       p.vz = Math.sin(a) * spd;
       p.size = 0.16 + Math.random() * 0.08;
       p.life = 0.18 + Math.random() * 0.08;
-      _tmpColor.copy(color).lerp(new THREE.Color(0xf7e8ff), 0.65);
+      _tmpColor.copy(color).lerp(new THREE.Color(0xffe8b8), 0.65);
     } else {
       p.vx = (Math.random() - 0.5) * 0.25;
       p.vy = 0.7 + Math.random() * 0.7;
       p.vz = (Math.random() - 0.5) * 0.25;
-      p.size = 0.12 + Math.random() * 0.06;
+      p.size = 0.10 + Math.random() * 0.05;
       p.life = 0.22 + Math.random() * 0.10;
-      _tmpColor.copy(color).lerp(new THREE.Color(0xe5c4ff), 0.35);
+      _tmpColor.copy(color).lerp(new THREE.Color(0xffb86c), 0.42);
     }
 
     const idx = (spawnCursor + maxParticles - 1) % maxParticles;

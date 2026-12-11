@@ -16,6 +16,7 @@ export class Player {
     this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
     this.cfg = cfg;
     this.radius = cfg.radius;
+    this.gender = cfg.gender || 'nam';
     this.element = cfg.element;
     this.maxHp = cfg.maxHp;
     this.hp = cfg.maxHp;
@@ -26,7 +27,20 @@ export class Player {
     this.regenT = 0;
     this.velocity = new THREE.Vector3();
     this.lockFacingT = 0;
+    this.castLockT = 0; // giây đứng trụ chân khi vung đòn / bắn / cast (GDD 5.2, 9 - kiểu LMHT)
     this.hurtT = 0;
+  }
+
+  setGender(gender) {
+    this.gender = gender === 'nu' ? 'nu' : 'nam';
+    this.model.setGender(this.gender);
+    this.flashMats = this.model.flashMats;
+    this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
+    this.applyGear();
+  }
+
+  lockMove(sec) {
+    this.castLockT = Math.max(this.castLockT, sec);
   }
 
   get pos() {
@@ -120,6 +134,7 @@ export class Player {
     this.hp = this.maxHp;
     this.stir();
     this.dead = false;
+    this.castLockT = 0;
     this.velocity.set(0, 0, 0);
     this.obj.position.set(x, 0, z);
     this.obj.rotation.set(0, 0, 0);
@@ -128,6 +143,7 @@ export class Player {
 
   update(dt, input, camera, map) {
     if (this.lockFacingT > 0) this.lockFacingT -= dt;
+    if (this.castLockT > 0) this.castLockT -= dt;
     this.updateRegen(dt);
 
     camera.getWorldDirection(tmpFwd);
@@ -135,8 +151,9 @@ export class Player {
     tmpFwd.normalize();
     tmpRight.crossVectors(tmpFwd, THREE.Object3D.DEFAULT_UP).normalize();
 
-    let ix = this.dead ? 0 : input.x;
-    let iy = this.dead ? 0 : input.y;
+    const planted = this.dead || this.castLockT > 0;
+    let ix = planted ? 0 : input.x;
+    let iy = planted ? 0 : input.y;
     const mag = Math.hypot(ix, iy);
     if (mag > 1) {
       ix /= mag;
@@ -144,7 +161,7 @@ export class Player {
     }
     wish.copy(tmpRight).multiplyScalar(ix).addScaledVector(tmpFwd, iy).multiplyScalar(this.moveSpeed);
 
-    const k = 1 - Math.exp(-this.cfg.accel * dt);
+    const k = 1 - Math.exp(-(planted ? 36 : this.cfg.accel) * dt);
     this.velocity.lerp(wish, k);
     this.obj.position.addScaledVector(this.velocity, dt);
     if (map) map.resolveCircle(this.obj.position, this.radius);
