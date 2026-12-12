@@ -14,6 +14,8 @@ export class Inventory {
     for (const [slot, it] of Object.entries(saved?.equipped || {})) if (it && BASES[it.base]) this.equipped[slot] = it;
     this.coins = saved?.coins || 0;
     this.scrap = saved?.scrap || 0;
+    // Đan dược, nguyên liệu (việc 3.7): { id: số lượng }
+    this.pills = { ...(saved?.pills || {}) };
     this.shop = { day: saved?.shop?.day || '', items: valid(saved?.shop?.items) };
     this.onChange = onChange;
     this.unseen = false; // có món mới chưa xem
@@ -28,8 +30,8 @@ export class Inventory {
   }
 
   state() {
-    const { bag, equipped, coins, scrap, store, shop } = this;
-    return { bag, equipped, coins, scrap, store, shop };
+    const { bag, equipped, coins, scrap, store, shop, pills } = this;
+    return { bag, equipped, coins, scrap, store, shop, pills };
   }
 
   stats(heroEl) {
@@ -150,6 +152,39 @@ export class Inventory {
     this.coins -= price;
     this.bag.push(it);
     this.onChange();
+    return true;
+  }
+
+  // Số đan / nguyên liệu đang có
+  count(id) {
+    return this.pills[id] || 0;
+  }
+
+  addPill(id, n = 1) {
+    this.pills[id] = Math.max(0, this.count(id) + n);
+    this.onChange?.();
+  }
+
+  // Mua ở Ông lang: đủ tiền và chưa mang tối đa
+  buyPill(def, id) {
+    if (this.coins < def.price || this.count(id) >= def.carry) return false;
+    this.coins -= def.price;
+    this.addPill(id);
+    return true;
+  }
+
+  // Luyện theo công thức { nguyên liệu: số, coins: tiền }
+  canBrew(recipe) {
+    return Object.entries(recipe).every(([k, n]) => (k === 'coins' ? this.coins : this.count(k)) >= n);
+  }
+
+  brew(recipe, id) {
+    if (!this.canBrew(recipe)) return false;
+    for (const [k, n] of Object.entries(recipe)) {
+      if (k === 'coins') this.coins -= n;
+      else this.pills[k] -= n;
+    }
+    this.addPill(id);
     return true;
   }
 }

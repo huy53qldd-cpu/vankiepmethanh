@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import elements from '../data/elements.json';
+import classes from '../data/classes.json';
 
 // Nhân vật người chơi: di chuyển theo joystick / bàn phím (hướng theo góc camera),
 // va chạm tường, máu, hướng nhìn. Model và động tác ở render/hero.js.
@@ -29,6 +30,31 @@ export class Player {
     this.lockFacingT = 0;
     this.castLockT = 0; // giây đứng trụ chân khi vung đòn / bắn / cast (GDD 5.2, 9 - kiểu LMHT)
     this.hurtT = 0;
+    this.buffSpeed = 0; // tốc đánh cộng thêm từ đan (việc 3.7)
+    this.job = null; // nghề chọn khi lên Tụ Khí (việc 3.9, classes.json)
+    this.mp = 0;
+  }
+
+  // Cấp = cảnh giới x 10 + tầng (Tụ Khí tầng 1 = cấp 11)
+  get level() {
+    return this.realm ? this.realm.realm * 10 + this.realm.tier : 1;
+  }
+
+  // MP tối đa và hồi MP mỗi giây theo nghề, cấp (GDD 4.6); chưa có nghề hoặc dưới cấp 11 thì 0
+  get maxMp() {
+    if (!this.job || this.level < classes.mp.fromLevel) return 0;
+    return Math.round(this.job.mp.max + this.job.mp.maxPerLevel * (this.level - classes.mp.fromLevel));
+  }
+
+  get mpRegen() {
+    if (!this.maxMp) return 0;
+    const r = this.job.mp.regen + this.job.mp.regenPerLevel * (this.level - classes.mp.fromLevel);
+    return this.calmT >= classes.mp.calmDelay ? r * classes.mp.outOfCombatMul : r;
+  }
+
+  updateMp(dt) {
+    const max = this.maxMp;
+    this.mp = Math.min(max, this.mp + this.mpRegen * dt);
   }
 
   setGender(gender) {
@@ -72,11 +98,12 @@ export class Player {
   }
 
   get atk() {
-    return this.cfg.atk + (this.gear?.atk || 0);
+    return this.cfg.atk + (this.gear?.atk || 0) + (this.realm?.stat('atk') || 0);
   }
 
   get armor() {
-    return this.cfg.armor + (this.gear?.armor || 0);
+    const a = this.cfg.armor + (this.gear?.armor || 0) + (this.realm?.stat('armor') || 0);
+    return this.guard ? a * (1 + this.guard.armor) : a; // Khiên đồng, Tù và (việc 3.11)
   }
 
   get magicResist() {
@@ -84,13 +111,13 @@ export class Player {
   }
 
   get moveSpeed() {
-    return this.cfg.moveSpeed * (1 + (this.gear?.moveSpeed || 0));
+    return this.cfg.moveSpeed * (1 + (this.gear?.moveSpeed || 0) + (this.hidden ? this.hiddenSpeed || 0 : 0));
   }
 
   // Đổi đồ: máu tối đa đổi theo, máu hiện tại không tự hồi; món có model thì hiện trên người
   applyGear() {
     this.gear = this.inventory.stats(this.element);
-    this.maxHp = Math.round(this.cfg.maxHp + this.gear.hp);
+    this.maxHp = Math.round(this.cfg.maxHp + this.gear.hp + (this.realm?.stat('maxHp') || 0));
     this.hp = Math.min(this.hp, this.maxHp);
     for (const slot of this.model.slots) this.model.wear(slot, !!this.inventory.equipped[slot]);
   }

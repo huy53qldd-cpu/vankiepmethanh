@@ -118,6 +118,11 @@ export class VfxManager {
     this.emitSound(h.id, phase, h.at);
   }
 
+  // Đã có hiệu ứng thật của AI VFX chưa
+  hasReal(vfxId) {
+    return !!REAL[vfxId];
+  }
+
   emitSound(id, phase, at) {
     if (this.onSound) this.onSound(id, phase, at);
   }

@@ -8,6 +8,8 @@
   "npcs": [
     { "id": "thu_tu", "name": "Ông thủ từ", "role": "Kho đồ", "x": 14.5, "z": 10.2, "face": 25, "use": 2.6, "action": "Mở kho", "hello": "Đồ gửi ở đình, già giữ cho." },
     { "id": "tho_ren", "name": "Thợ rèn Đa Sỹ", "role": "Tôi luyện, phân giải", "x": 29.5, "z": 10, "face": 10, "use": 2.6, "action": "Rèn đồ", "hello": "Lửa đang đượm, đưa đồ đây ta tôi lại cho." },
+    { "id": "thay_dia_ly", "name": "Thầy địa lý", "role": "Đưa vào tầng đã mở", "x": 6.2, "z": 10.6, "face": 60, "use": 2.6, "action": "Chọn tầng", "hello": "Long mạch đã mở tới đâu, ta đưa con tới đó." },
+    { "id": "ong_lang", "model": "thu_tu", "name": "Ông lang", "role": "Đan dược", "x": 24.6, "z": 16.8, "face": -40, "use": 2.6, "action": "Bốc thuốc", "hello": "Nam dược trị Nam nhân. Cần gì cứ hỏi lão." },
     { "id": "ba_hang", "name": "Bà hàng chợ phiên", "role": "Mua bán", "x": 8.2, "z": 24, "face": 70, "use": 2.6, "action": "Mua bán", "hello": "Mỗi ngày một phiên, mai là hàng khác đấy." }
   ]
 }

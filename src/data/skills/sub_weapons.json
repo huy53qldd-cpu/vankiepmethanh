@@ -513,9 +513,9 @@
       "id": "ps_mt",
       "class": "phap_su",
       "slot": "sub",
-      "name": "Mặt trống",
+      "name": "Hình nhân thế mạng",
       "forElements": null,
-      "desc": "Hãm tĩnh thuật: đặt bẫy, kẻ địch bước vào thì nổ. Kẻ địch bay vẫn kích nổ; lướt cắt ngang thì không nổ",
+      "desc": "Hãm tĩnh thuật: đặt hình nhân thế mạng dưới chân làm bẫy, MỌI kẻ địch đều không nhìn thấy (không né, không nhắm vào), bước vào thì nổ. Kẻ địch bay vẫn kích nổ; lướt cắt ngang thì không nổ",
       "aimType": "area",
       "autoAimDesc": "Đặt dưới chân nhân vật",
       "cooldown": 8,
@@ -543,9 +543,9 @@
       "vfxId": "ps_mt_skill",
       "timing": null,
       "vfxDesc": {
-        "charge": "Mặt trống đồng hiện dưới chân, hoa văn xoay chậm",
-        "burst": "Khi kích: mặt trống rung, cột sáng màu hành bắn lên, sóng nổ tròn",
-        "fade": "Mặt trống mờ dần rồi biến mất"
+        "charge": "Hình nhân rơm buộc dây đỏ dán bùa cắm dưới chân, người chơi thấy mờ mờ, kẻ địch không thấy",
+        "burst": "Khi kích: hình nhân bốc cháy màu hành, nổ tung thành sóng nổ tròn, rơm cháy bay tứ tung",
+        "fade": "Hết giờ: hình nhân cháy thành tro rồi biến mất"
       },
       "balance": {
         "mpCostBase": 20,

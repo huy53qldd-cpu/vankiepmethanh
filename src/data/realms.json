@@ -1,0 +1,122 @@
+{
+  "_note": "Cảnh giới và EXP (GDD 3, việc 3.2). Số lấy từ docs/CanBangEXP_v2.xlsx (sheet Theo cấp, Tham số, Theo map), làm tròn. tierExp[i]: EXP cần để lên từ tầng i+1 lên tầng i+2; tầng 10 lên cảnh giới sau cần Đột phá đan + thiên kiếp (việc 3.8), không cần EXP.",
+  "_pending": [
+    "tierStats",
+    "exp.leaderMul",
+    "exp.treasure"
+  ],
+  "realms": [
+    {
+      "id": "dan_linh",
+      "name": "Dẫn Linh",
+      "maps": [
+        1,
+        10
+      ],
+      "tierExp": [
+        350,
+        350,
+        448,
+        694,
+        1075,
+        1665,
+        2579,
+        3996,
+        6190
+      ]
+    },
+    {
+      "id": "tu_khi",
+      "name": "Tụ Khí",
+      "maps": [
+        11,
+        20
+      ],
+      "tierExp": [
+        711,
+        898,
+        1134,
+        1432,
+        1809,
+        2285,
+        2887,
+        3647,
+        4606
+      ]
+    },
+    {
+      "id": "ngung_than",
+      "name": "Ngưng Thần",
+      "maps": [
+        21,
+        30
+      ],
+      "tierExp": [
+        1185,
+        1397,
+        1647,
+        1941,
+        2288,
+        2698,
+        3180,
+        3749,
+        4419
+      ]
+    },
+    {
+      "id": "hoa_dao",
+      "name": "Hóa Đạo",
+      "maps": [
+        31,
+        40
+      ],
+      "tierExp": [
+        1777,
+        1980,
+        2205,
+        2457,
+        2737,
+        3049,
+        3396,
+        3783,
+        4214
+      ]
+    },
+    {
+      "id": "chan_tien",
+      "name": "Chân Tiên",
+      "maps": [
+        41,
+        50
+      ],
+      "tierExp": [
+        2581,
+        2715,
+        2856,
+        3005,
+        3161,
+        3325,
+        3498,
+        3680,
+        3872
+      ]
+    }
+  ],
+  "_expNote": "EXP mỗi quái thường = base x (1 + growth)^(số thứ tự map trong vùng - 1). Bảng tính theo tableNormalCount quái thường mỗi map; map thật có nhiều quái hơn thì EXP mỗi con chia đều để clear 1 map vẫn ra đúng số của bảng (map 1: 700). Tinh anh = eliteMul, boss = bossMul lần quái thường (không chia). Quái thuộc cảnh giới thấp hơn cảnh giới người chơi: lowerRealmMul.",
+  "exp": {
+    "base": 10,
+    "growth": 0.1,
+    "tableNormalCount": 35,
+    "eliteMul": 5,
+    "bossMul": 20,
+    "leaderMul": 1,
+    "treasure": 0,
+    "lowerRealmMul": 0.1
+  },
+  "_tierStatsNote": "Chỉ số cộng thêm mỗi tầng (tầng 1 cộng 0). CHƯA CHỐT: để 0 chờ HUY chọn số (PLAN 3.2).",
+  "tierStats": {
+    "maxHp": 0,
+    "atk": 0,
+    "armor": 0
+  }
+}

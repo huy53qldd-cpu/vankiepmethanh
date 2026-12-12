@@ -139,7 +139,7 @@
 ### 4.3 Chọn nghề (khi lên Tụ Khí)
 - Đấu sĩ: cận chiến, máu nhiều, sát thương trung bình. Vũ khí chính: Kiếm đồng, Rìu xéo/Côn, Giáo. Vũ khí phụ: Dao găm, Khiên đồng, Tù và.
 - Xạ tiễn: đánh xa. Vũ khí chính: Cung, Nỏ, Phi châm. Vũ khí phụ: Phi tiễn, Lôi châu, Áo tơi lá.
-- Pháp sư: phép. Vũ khí chính: Chuỗi cườm, Quạt lông, Gậy thần. Vũ khí phụ: Quả bầu, Bùa, Mặt trống.
+- Pháp sư: phép. Vũ khí chính: Chuỗi cườm, Quạt lông, Gậy thần. Vũ khí phụ: Quả bầu, Bùa, Hình nhân thế mạng.
 - Tên vũ khí đã Việt hóa (tên cũ ghi ở mục 14). Vũ khí hiếm và Ultimate: xem 4.5.
 
 ### 4.4 Bộ skill và mốc mở
@@ -274,7 +274,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Xạ tiễn | Áo tơi lá | Tàng hình 3s: quái mất mục tiêu, +30% tốc chạy; tấn công thì lộ diện, đòn đầu +50% sát thương; boss chỉ mất mục tiêu 1.5s. Kích hoạt thì tự dừng đánh thường cho tới khi người chơi chạm lại nút đánh | 15s |
 | Pháp sư | Quả bầu | Mở quả bầu, hút quái con về phía bản thân; tới nơi quái bị choáng 1s và chịu sát thương nhẹ (30% công); không áp dụng tinh anh, boss | 10s |
 | Pháp sư | Bùa | Dịch chuyển tức thời theo hướng joystick, sát thương nhỏ tại điểm đến. Game không có nút Lướt nên đây là kỹ năng dịch chuyển tức thời duy nhất. Không đi qua được bẫy | 5s |
-| Pháp sư | Mặt trống | Hãm tĩnh thuật: đặt bẫy tại điểm chỉ định, mọi kẻ địch (cả tinh anh, boss) bước vào thì nổ, sát thương lớn diện rộng; tồn tại 15s, tối đa 2 bẫy. Kẻ địch bay (phi hành) KHÔNG vượt qua được, vẫn kích nổ. Kẻ địch lướt: đường lướt chỉ cắt ngang qua bẫy thì không nổ; điểm dừng của cú lướt nằm trong bẫy thì dừng lại và kích nổ | 8s |
+| Pháp sư | Hình nhân thế mạng | Hãm tĩnh thuật: đặt hình nhân rơm (bẫy) tại điểm chỉ định; bẫy VÔ HÌNH với mọi kẻ địch (không né, không nhắm vào), mọi kẻ địch (cả tinh anh, boss) bước vào thì nổ, sát thương lớn diện rộng; tồn tại 15s, tối đa 2 bẫy. Kẻ địch bay (phi hành) KHÔNG vượt qua được, vẫn kích nổ. Kẻ địch lướt: đường lướt chỉ cắt ngang qua bẫy thì không nổ; điểm dừng của cú lướt nằm trong bẫy thì dừng lại và kích nổ | 8s |
 
 - Quả bầu triệu hồi linh thú theo hành (vong linh, đại thụ, băng hậu, hỏa phụng, tòa thành) tạm GÁC LẠI vì tốn tài nguyên; có thể dùng sau (ví dụ làm Tuyệt chiêu hoặc Ultimate) hoặc bỏ hẳn.
 
@@ -282,7 +282,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 Mỗi skill trong JSON phải có trường `aimType` thuộc 1 trong 4 loại:
 - `self` – quanh thân, không cần ngắm (ví dụ Khiên đồng, Quả bầu, Tù và, Áo tơi lá).
 - `direction` – theo hướng / đường thẳng / hình nón (ví dụ Giáo, Nỏ, Chuỗi cườm).
-- `area` – đặt vùng tại một điểm (ví dụ Lôi châu, Mặt trống).
+- `area` – đặt vùng tại một điểm (ví dụ Lôi châu, Hình nhân thế mạng).
 - `dash` – lao tới / dịch chuyển (ví dụ Dao găm, Bùa).
 
 ### 5.4 Số liệu ban đầu
@@ -402,7 +402,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - KHÔNG có khóa mục tiêu, KHÔNG ưu tiên tinh anh / boss: muốn đánh boss thì phải dọn quái con cản đường trước (chủ ý thiết kế).
 - Cách tự nhắm theo loại skill:
   - Đánh thường, skill đường thẳng / hình nón (`direction`): bắn về phía mục tiêu.
-  - Skill vùng (`area`, ví dụ Lôi châu, Ultimate vùng): đặt vào vị trí mục tiêu. Riêng Mặt trống (bẫy): đặt ngay dưới chân nhân vật.
+  - Skill vùng (`area`, ví dụ Lôi châu, Ultimate vùng): đặt vào vị trí mục tiêu. Riêng Hình nhân thế mạng (bẫy): đặt ngay dưới chân nhân vật.
   - Dao găm (`dash`): lao vào mục tiêu. Bùa (`dash`): theo hướng joystick đang giữ; không giữ joystick thì theo hướng nhân vật đang quay.
   - Skill quanh thân (`self`): không cần ngắm.
 - Đánh thường: giữ nút để đánh liên tục.
@@ -706,3 +706,5 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-10 | 5.2, 5.2.1, 9 | HUY chốt Phương án A (kiểu Liên Minh Huyền Thoại): khi chém, bắn tên, tung chưởng hay cast chiêu đều khóa chân đứng trụ yên tại chỗ trong khoảng thời gian ra đòn (trừ chiêu ghi ngoại lệ rõ như Chuỗi cườm), bỏ kiểu vừa chạy hết tốc độ vừa bắn/chém |
 | 2026-12-11 | 4.1, 11.3 | HUY yêu cầu nhân vật Nữ giữ lực chém sắc bén nhưng vóc dáng và hoạt cảnh phải mảnh mai, thướt tha, tôn đường cong chữ S phụ nữ Việt Nam trên chính file GLB cũ: đã nắn dáng chữ S trên lưới thân Nữ (eo thắt đáy lưng ong, tôn ngực và đường cong hông/vòng 3) và tách riêng lớp hoạt cảnh Nữ (đứng contrapposto cao ráo khép chân, chạy khép bước lắc hông uyển chuyển, chém 3 nhịp kiểu kiếm vũ uốn eo quất lực kèm tay trái mở đối trọng mềm mại; Nam giữ nguyên) |
 | 2026-12-11 | 9.2, 11.5 | HUY bỏ vòng cảnh báo màu tím viền to; chốt cảnh báo chiêu quái/boss 3 tầng: (1) cận chiến thường báo trên thân quái (`canh_bao_than`: hổ nén thấp người, 2 nhãn cầu 3D gắn khớp hốc mắt xương `Head` sáng đỏ hổ phách có `depthTest`, 4 bàn chân bới sỏi 3D & bụi, không đốm flare lơ lửng, không vẽ ô dưới đất); (2) chiêu rễ cây / trồi từ đất không có bất kỳ vòng vèo nào, thay bằng mảng đất đá 3D tại chỗ phồng lên, rung bần bật, khe nứt tối và sỏi đá nảy lăn tăn (`canh_bao_dat_troi`); (3) đòn diện rộng nguy hiểm của Tinh anh & Boss dùng viền rạn chu sa `#d9381e` mảnh 4–6 cm, lòng trong suốt 95% và sóng nhiệt mảnh quét ra mép |
+| 2026-12-12 | 4.4, 5.2, 9.1 | Claude gắn 3 Đặc tính nghề theo đúng số GDD 4.4 (không ⚠); mỗi nghề cầm 1 vũ khí phụ (ô trang bị riêng) nên chỉ 1 nút skill cạnh nút Đánh, đổi món trong menu; boss không bị kéo/choáng/trói từ skill vũ khí phụ. Giá Bình MP tạm 40, chờ HUY (G14). |
+| 2026-12-12 | 4.3, 5.2 | HUY đổi vũ khí phụ Pháp sư Mặt trống thành **Hình nhân thế mạng** (hình nhân rơm dán bùa, đặt làm bẫy); bẫy VÔ HÌNH với mọi kẻ địch. Cách chơi giữ nguyên (đặt dưới chân, nổ khi bước vào, 15 s, tối đa 2). Mặt trống đồng vẫn dùng cho Ultimate Quạt lông. id dữ liệu giữ `ps_mt`. |

@@ -1,0 +1,112 @@
+{
+  "_note": "Nghề chọn khi lên Tụ Khí (GDD 4.3, 4.6; việc 3.9). mp: số đã duyệt ở sheet MP trong docs/BangSkill.xlsx (MP tối đa và hồi MP ở cấp 11, cộng thêm mỗi cấp; ngoài giao tranh calmDelay giây thì hồi gấp outOfCombatMul). Cấp = cảnh giới x 10 + tầng (Tụ Khí tầng 1 = cấp 11). trait: Đặc tính nghề (GDD 4.4, sheet Đặc tính nghề): lifesteal phần sát thương gây ra hồi thành máu; farBonus sát thương cộng khi mục tiêu xa hơn farRange m; shield phần sát thương MP đỡ theo cảnh giới [Dẫn Linh, Tụ Khí, ...], mpPerDamage MP tốn cho 1 sát thương được đỡ, offBelow tắt khi MP dưới tỉ lệ này. stats: hệ số chỉ số gốc theo nghề, CHƯA CHỐT (đang 1).",
+  "_pending": [
+    "stats"
+  ],
+  "mp": {
+    "fromLevel": 11,
+    "calmDelay": 3,
+    "outOfCombatMul": 5
+  },
+  "data": [
+    {
+      "id": "dau_si",
+      "name": "Đấu sĩ",
+      "desc": "Cận chiến, máu nhiều, sát thương trung bình.",
+      "main": [
+        "Kiếm đồng",
+        "Rìu xéo/Côn",
+        "Giáo"
+      ],
+      "sub": [
+        "Dao găm",
+        "Khiên đồng",
+        "Tù và"
+      ],
+      "mp": {
+        "max": 70,
+        "maxPerLevel": 4,
+        "regen": 1.2,
+        "regenPerLevel": 0.03
+      },
+      "trait": {
+        "name": "Chiến ý",
+        "desc": "Hồi máu bằng 2% sát thương gây ra",
+        "lifesteal": 0.02
+      },
+      "stats": {
+        "hpMul": 1,
+        "atkMul": 1
+      }
+    },
+    {
+      "id": "xa_tien",
+      "name": "Xạ tiễn",
+      "desc": "Đánh xa.",
+      "main": [
+        "Cung",
+        "Nỏ",
+        "Phi châm"
+      ],
+      "sub": [
+        "Phi tiễn",
+        "Lôi châu",
+        "Áo tơi lá"
+      ],
+      "mp": {
+        "max": 90,
+        "maxPerLevel": 5,
+        "regen": 1.5,
+        "regenPerLevel": 0.035
+      },
+      "trait": {
+        "name": "Bách bộ xuyên dương",
+        "desc": "Mục tiêu cách xa trên 8 m thì sát thương +15%",
+        "farBonus": 0.15,
+        "farRange": 8
+      },
+      "stats": {
+        "hpMul": 1,
+        "atkMul": 1
+      }
+    },
+    {
+      "id": "phap_su",
+      "name": "Pháp sư",
+      "desc": "Đánh phép.",
+      "main": [
+        "Chuỗi cườm",
+        "Quạt lông",
+        "Gậy thần"
+      ],
+      "sub": [
+        "Quả bầu",
+        "Bùa",
+        "Hình nhân thế mạng"
+      ],
+      "mp": {
+        "max": 120,
+        "maxPerLevel": 8,
+        "regen": 1.8,
+        "regenPerLevel": 0.05
+      },
+      "trait": {
+        "name": "Linh lực hộ thể",
+        "desc": "Một phần sát thương nhận vào được MP đỡ thay máu",
+        "shield": [
+          0,
+          0.01,
+          0.04,
+          0.07,
+          0.1
+        ],
+        "mpPerDamage": 0.3333333333333333,
+        "offBelow": 0.25
+      },
+      "stats": {
+        "hpMul": 1,
+        "atkMul": 1
+      }
+    }
+  ]
+}

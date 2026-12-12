@@ -75,6 +75,33 @@ export class Hud {
       e.stopPropagation();
       this.onAct?.();
     });
+    // Nút skill vũ khí phụ và bình MP (việc 3.11)
+    this.onSkill = null;
+    this.onMpot = null;
+    for (const [id, key, cb] of [['btn-skill', 'KeyF', 'onSkill'], ['btn-mpot', 'KeyR', 'onMpot']]) {
+      const el = document.getElementById(id);
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this[cb]?.();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.code === key && !e.repeat && !el.hidden) this[cb]?.();
+      });
+    }
+    this.skillBtn = document.getElementById('btn-skill');
+    this.mpotBtn = document.getElementById('btn-mpot');
+    // Nút uống đan (việc 3.7): hiện khi có Mật ong rừng
+    this.onPill = null;
+    this.pillBtn = document.getElementById('btn-pill');
+    this.pillBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.onPill?.();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyQ' && !e.repeat && !this.pillBtn.hidden) this.onPill?.();
+    });
     this.bossEl = document.getElementById('boss-bar');
     this.bossFill = this.bossEl.querySelector('.fill');
     this.bossName = this.bossEl.querySelector('.name');
@@ -92,6 +119,74 @@ export class Hud {
 
   get attacking() {
     return this.attackHeld || this.keyAttack || this.autoAttack;
+  }
+
+  // Thanh tu vi (GDD 3.1): hiện % là chính, số EXP nhỏ bên cạnh
+  // ready: đủ điều kiện vượt thiên kiếp, chạm thanh để vào (việc 3.8)
+  setRealm(r, ready = false) {
+    if (!this.tuviEl) {
+      this.tuviEl = document.getElementById('tuvi');
+      this.tuviEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.onRealm?.();
+      });
+    }
+    const pct = Math.floor(r.fill * 1000) / 10;
+    const key = `${r.name}|${pct}|${ready}`;
+    if (key === this.lastRealm) return;
+    this.lastRealm = key;
+    this.tuviEl.querySelector('.fill').style.transform = `scaleX(${r.fill})`;
+    const need = r.need;
+    this.tuviEl.classList.toggle('ready', ready);
+    this.tuviEl.querySelector('.text').innerHTML = need
+      ? `${r.name} · ${pct}% <small>${Math.floor(r.exp)}/${need}</small>`
+      : ready
+        ? `${r.name} · <b>Chạm để đột phá</b>`
+        : `${r.name} · <small>chờ đột phá</small>`;
+  }
+
+  // Thanh MP (việc 3.9): ẩn khi chưa có MP (Tán tu)
+  setMp(mp, max) {
+    this.mpEl ||= document.getElementById('mp');
+    const key = `${Math.floor(mp)}/${max}`;
+    if (key === this.lastMp) return;
+    this.lastMp = key;
+    this.mpEl.hidden = !max;
+    if (!max) return;
+    this.mpEl.querySelector('.fill').style.transform = `scaleX(${mp / max})`;
+    this.mpEl.querySelector('.text').textContent = `MP ${Math.floor(mp)} / ${max}`;
+  }
+
+  // s: skill vũ khí phụ (null thì ẩn); cost MP; wait giây hồi; ok đủ MP
+  setSkill(s, cost, wait, ok) {
+    const key = s ? `${s.id}|${cost}|${Math.ceil(Math.max(wait, 0))}|${ok}` : '';
+    if (key === this.lastSkill) return;
+    this.lastSkill = key;
+    this.skillBtn.hidden = !s;
+    if (!s) return;
+    this.skillBtn.classList.toggle('wait', wait > 0 || !ok);
+    this.skillBtn.innerHTML = `${s.name}<small>${wait > 0 ? `${Math.ceil(wait)}s` : `${cost} MP`}</small>`;
+  }
+
+  setMpot(n, wait, show) {
+    const key = `${n}|${Math.ceil(Math.max(wait, 0))}|${show}`;
+    if (key === this.lastMpot) return;
+    this.lastMpot = key;
+    this.mpotBtn.hidden = !show;
+    this.mpotBtn.classList.toggle('wait', wait > 0 || n <= 0);
+    this.mpotBtn.innerHTML = `Bình MP <b>×${n}</b>${wait > 0 ? `<small>${Math.ceil(wait)}s</small>` : ''}`;
+  }
+
+  // n: số Mật ong đang có; wait: giây hồi còn lại; on: giây hiệu lực còn lại
+  setPill(n, wait, on) {
+    const key = `${n}|${Math.ceil(wait)}|${on > 0}`;
+    if (key === this.lastPill) return;
+    this.lastPill = key;
+    this.pillBtn.hidden = n <= 0 && on <= 0;
+    this.pillBtn.classList.toggle('wait', wait > 0);
+    this.pillBtn.classList.toggle('on', on > 0);
+    this.pillBtn.innerHTML = `Mật ong <b>×${n}</b>${wait > 0 ? `<small>${Math.ceil(wait)}s</small>` : ''}`;
   }
 
   setHp(hp, max) {
@@ -158,7 +253,13 @@ export class Hud {
     this.toastT = 2.6;
   }
 
-  setClock(secondsLeft) {
+  // label: chữ thay đồng hồ (thiên kiếp, việc 3.8)
+  setClock(secondsLeft, label = null) {
+    if (label) {
+      this.clock.textContent = label;
+      this.clock.classList.add('rage');
+      return;
+    }
     if (secondsLeft <= 0) {
       this.clock.textContent = 'Boss cuồng nộ!';
       this.clock.classList.add('rage');

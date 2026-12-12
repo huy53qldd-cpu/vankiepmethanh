@@ -279,6 +279,26 @@ export class Monster {
     this.status.update(dt);
     if (this.dead) return true; // chết vì độc
     this.tickFlash(dt);
+    // Khống chế từ skill vũ khí phụ (việc 3.11): bị kéo về một điểm, rồi choáng / trói
+    if (this.pull) {
+      const q = this.pull;
+      const left = Math.hypot(q.x - this.pos.x, q.z - this.pos.z);
+      if (left > q.stop && (q.t -= dt) > 0) {
+        if (this.state === 'windup') this.cancelAttack();
+        this.moveTowards(q.x, q.z, q.speed, dt);
+        g.map.resolveCircle(this.pos, this.radius);
+        this.obj.position.copy(this.pos);
+        return true;
+      }
+      if (q.stun) this.ccT = Math.max(this.ccT || 0, q.stun);
+      q.done?.(this);
+      this.pull = null;
+    }
+    if (this.ccT > 0) {
+      this.ccT -= dt;
+      if (this.state === 'windup') this.cancelAttack();
+      return true;
+    }
     const atkSpeed = this.attackSpeed * this.status.attackMul;
 
     const p = g.player.pos;
@@ -291,8 +311,8 @@ export class Monster {
     this.velocity.multiplyScalar(Math.max(0, 1 - dt * 6));
 
     const playerAlive = !g.player.dead;
-    if (!this.aggro && playerAlive && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
-    if (this.aggro && (!playerAlive || Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.stats.leashRange)) {
+    if (!this.aggro && playerAlive && !g.player.hidden && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
+    if (this.aggro && (!playerAlive || g.player.hidden || Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.stats.leashRange)) {
       this.aggro = false;
       this.cancelAttack();
       this.state = 'return';
@@ -559,6 +579,8 @@ export class Monster {
     this.obj.removeFromParent();
     this.obj.traverse((o) => {
       if (o.material) o.material.dispose();
+      // Mỗi con có bộ xương riêng (SkeletonUtils.clone), bộ xương giữ một ảnh trên GPU: phải trả lại
+      o.skeleton?.dispose();
     });
   }
 }

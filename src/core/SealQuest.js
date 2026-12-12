@@ -92,6 +92,8 @@ export class SealQuest {
   // Rơi trang bị và tiền đồng. source: 'normal' | 'leader' | 'elite' | 'boss' | 'treasure' (drops.json)
   dropLoot(source, pos) {
     const g = this.game;
+    g.gainExp(source);
+    g.dropMaterials(source);
     const coins = rollCoins(source, g.mapDef.index);
     if (coins) this.addDrop('coin', pos.x + (Math.random() - 0.5), pos.z + (Math.random() - 0.5), coins);
     rollDrops(source, g.mapDef.index, g.mapElement).forEach((it, i) => {

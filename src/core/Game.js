@@ -23,12 +23,29 @@ import { Traps } from '../map/Traps.js';
 import { Nav } from '../map/Nav.js';
 import { makeRng } from './rng.js';
 import { Inventory } from '../items/Inventory.js';
+import { Realm } from './Realm.js';
+import pills from '../data/items/pills.json';
+import classes from '../data/classes.json';
+import comboData from '../data/combo.json';
+import { SubSkill, SUBS } from '../skills/SubSkill.js';
 import { packBits, unpackBits } from '../save/Save.js';
+import { disposeTree } from '../render/disposeTree.js';
+
+// Theme của map, đè màu tạm theo hành (themes.json: _byElement, việc 3.3)
+export function themeFor(def) {
+  const base = themes[def.theme];
+  const over = themes._byElement?.[def.element];
+  if (!over) return base;
+  const out = { ...base };
+  for (const [k, v] of Object.entries(over)) out[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...base[k], ...v } : v;
+  return out;
+}
 
 // Ghép mọi phần của một map: mê cung, mây mù, nhân vật, quái, đánh thường, VFX.
 
 const MONSTERS = Object.fromEntries((monstersData.data || monstersData).map((m) => [m.id, m]));
 const BOSSES = Object.fromEntries(bossesData.data.map((b) => [b.id, b]));
+const BORROW = comboData.borrow || {};
 const SKILLS = Object.fromEntries((mainWeapons.data || mainWeapons).map((s) => [s.id, s]));
 
 // Thủ lĩnh bầy: quái thường to hơn, nhiều máu hơn, đánh đau hơn (monsters.json: leader)
@@ -53,35 +70,37 @@ export class Game {
   constructor({ scene, ui, feel, mapId = 'map_01', saved = null, char = null, onSaveChar = null, onSave = null, onFinish = null }) {
     this.onSave = onSave;
     this.onFinish = onFinish;
-    this.scene = scene;
+    // root: cảnh chính, giữ nhân vật, VFX, vòng nhắm (dùng suốt game).
+    // scene: nhóm riêng của map đang chơi; đổi map thì bỏ cả nhóm (loadMap, unloadMap).
+    this.root = scene;
     this.ui = ui;
     this.feel = feel;
-    this.mapDef = (mapsData.data || mapsData).find((m) => m.id === mapId);
-    this.mapElement = this.mapDef.element;
     this.vfx = new VfxManager(scene, { quality: 'mid' });
-
-    this.theme = themes[this.mapDef.theme];
-    const L = this.mapDef.layout;
-    this.maze = generateMaze(this.mapDef.seed, L);
-    this.rng = this.maze.rng;
-    this.map = new MapView(scene, this.maze, L, this.theme);
-    this.fog = new Fog(scene, this.map, L, this.theme.mist);
-    this.nav = new Nav(this.map);
 
     const initGender = char?.gender === 'nu' ? 'nu' : playerCfg.gender || 'nam';
     this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender });
+    // Cảnh giới, tu vi (việc 3.2): chỉ số cộng theo tầng nên phải có trước applyGear
+    this.realm = this.player.realm = new Realm(char?.realm);
     this.player.inventory = new Inventory(char, () => {
       this.player.applyGear();
       this.saveChar();
     });
-    this.saveChar = () => onSaveChar?.({ ...this.player.inventory.state(), element: this.player.element, gender: this.player.gender, weapon: this.weapon });
+    this.saveChar = () => {
+      this.realmDirty = false;
+      onSaveChar?.({ ...this.player.inventory.state(), element: this.player.element, gender: this.player.gender, weapon: this.weapon, realm: this.realm.state(), job: this.player.job?.id || null, sub: this.sub });
+    };
     this.player.element = char?.element || playerCfg.element;
+    this.player.job = classes.data.find((c) => c.id === char?.job) || null;
+    this.player.mp = this.player.maxMp;
     this.player.applyGear();
     scene.add(this.player.obj);
     // Vũ khí Tán tu đang cầm (GDD 4.2); món đã lưu mà chưa có model thì về đoản kiếm
     this.weapon = this.weapons.includes(char?.weapon) ? char.weapon : playerCfg.weapon;
-    this.player.model.setWeapon(this.weapon);
-    this.attack = new BasicAttack(SKILLS[this.weapon], this);
+    this.player.model.setWeapon(BORROW[this.weapon] || this.weapon);
+    this.attack = new BasicAttack(this.skillFor(this.weapon), this);
+    // Vũ khí phụ (việc 3.11): 1 món của nghề, đổi trong menu
+    this.sub = SUBS[char?.sub]?.class === this.player.job?.id ? char.sub : this.subs[0] || null;
+    this.subSkill = new SubSkill(this);
 
     // Vòng đỏ cam dưới chân quái đang được tự nhắm (GDD 9.2)
     this.targetRing = new THREE.Mesh(
@@ -100,9 +119,34 @@ export class Game {
     scene.add(this.targetRing);
 
     this.monsters = [];
+    this.loadMap(mapId, saved);
+  }
+
+  // Dựng một map (GDD 2.1): mê cung, mây mù, quái, ấn triện, phòng boss, bẫy, kho báu.
+  // Ảnh tường và sàn của theme phải nạp trước (loadBricks).
+  loadMap(mapId, saved = null) {
+    if (this.world) this.unloadMap();
+    this.mapDef = (mapsData.data || mapsData).find((m) => m.id === mapId);
+    if (!this.mapDef) throw new Error(`Không có map ${mapId} trong maps.json`);
+    this.mapElement = this.mapDef.element;
+    this.theme = themeFor(this.mapDef);
+    this.world = new THREE.Group();
+    this.world.name = mapId;
+    this.root.add(this.world);
+    this.scene = this.world;
+
+    const L = this.mapDef.layout;
+    this.maze = generateMaze(this.mapDef.seed, L);
+    this.rng = this.maze.rng;
+    this.map = new MapView(this.world, this.maze, L, this.theme);
+    this.fog = new Fog(this.world, this.map, L, this.theme.mist);
+    this.nav = new Nav(this.map);
+
+    this.monsters = [];
     this.surroundRef = 0;
     this.time = 0;
     this.deadT = 0;
+    this.finished = false;
     this.elitePlan = this.planElites();
     this.spawnPlan = this.planSpawns();
     this.quest = new SealQuest(this);
@@ -114,8 +158,51 @@ export class Game {
     this.startRun();
   }
 
+  // Bỏ map đang chơi, trả lại hết bộ nhớ GPU của nó (trước khi sang map khác)
+  unloadMap() {
+    this.save();
+    for (const m of this.monsters) m.dispose();
+    this.monsters = [];
+    this.attack.reset();
+    this.subSkill?.reset();
+    this.vfx.clear();
+    this.ui.clearBars();
+    this.targetRing.visible = false;
+    this.fog.dispose();
+    this.map.dispose();
+    this.root.remove(this.world);
+    disposeTree(this.world);
+    this.world = null;
+  }
+
+  // Tán tu: 3 vũ khí có model; đã có nghề: 3 vũ khí chính của nghề (việc 3.10, model mượn tạm theo combo.json borrow)
   get weapons() {
-    return this.player.model.weapons;
+    const job = this.player.job;
+    if (!job) return this.player.model.weapons.filter((id) => SKILLS[id]?.class === 'tan_tu');
+    return Object.values(SKILLS).filter((s) => s.class === job.id && s.shape.type !== 'ground_instant').map((s) => s.id);
+  }
+
+  get subs() {
+    const job = this.player.job;
+    return job ? Object.values(SUBS).filter((s) => s.class === job.id).map((s) => s.id) : [];
+  }
+
+  setSub(id) {
+    this.sub = id;
+    this.subSkill.reset();
+    this.saveChar();
+  }
+
+  // Nút skill vũ khí phụ; moveDir: hướng joystick (Bùa)
+  useSub(moveDir) {
+    if (this.player.dead || this.finished) return false;
+    return this.subSkill.use(moveDir);
+  }
+
+  // Gậy thần của mệnh Thổ là gai đá trồi dưới chân (GDD 5.2)
+  skillFor(id) {
+    if (id === 'ps_gt' && this.player.attackElement === 'tho' && SKILLS.ps_gt_t) return SKILLS.ps_gt_t;
+    return SKILLS[id];
   }
 
   get weaponName() {
@@ -124,8 +211,8 @@ export class Game {
 
   setWeapon(id) {
     this.weapon = id;
-    this.player.model.setWeapon(id);
-    this.attack.setSkill(SKILLS[id]);
+    this.player.model.setWeapon(BORROW[id] || id);
+    this.attack.setSkill(this.skillFor(id));
     this.saveChar();
   }
 
@@ -190,6 +277,7 @@ export class Game {
   setElement(element) {
     this.player.element = element;
     this.player.applyGear();
+    this.attack.setSkill(this.skillFor(this.weapon)); // Gậy thần đổi dạng theo hành
     this.saveChar();
   }
 
@@ -199,6 +287,7 @@ export class Game {
   }
 
   save() {
+    if (this.realmDirty) this.saveChar();
     if (this.onSave && this.secrets && !this.finished) this.onSave(this.mapDef.id, this.progress());
   }
 
@@ -234,13 +323,91 @@ export class Game {
     }
   }
 
+  // Cộng tu vi khi hạ quái, tinh anh, boss (gọi từ SealQuest.dropLoot). Lưu khi lên tầng, còn lại lưu cùng tiến độ map
+  gainExp(source) {
+    const v = this.realm.expFor(source, this.mapDef.index, this.spawnPlan.length);
+    if (!v) return;
+    const up = this.realm.gain(v);
+    this.ui.setRealm(this.realm);
+    this.realmDirty = true;
+    if (!up) return;
+    this.player.applyGear();
+    this.player.hp = this.player.maxHp; // lên tầng thì hồi đầy máu
+    this.ui.toast(`Tu vi tăng: ${this.realm.name}`);
+    this.vfx.emitSound('len_tang', 'burst', this.player.pos);
+    this.saveChar();
+  }
+
+  // Uống Mật ong rừng (việc 3.7, pills.json): tăng tốc đánh một lúc, có hồi
+  usePill(id = 'mat_ong_rung') {
+    const def = pills[id];
+    const inv = this.player.inventory;
+    if (this.player.dead || this.pillWait > 0 || inv.count(id) <= 0) return false;
+    inv.addPill(id, -1);
+    this.pillWait = def.cooldown;
+    this.pillOn = def.buff.seconds;
+    this.player.buffSpeed = def.buff.attackSpeed;
+    this.ui.toast(`${def.name}: tốc đánh +${Math.round(def.buff.attackSpeed * 100)}% trong ${def.buff.seconds} giây`);
+    this.vfx.emitSound('nhat_do', 'burst', this.player.pos);
+    return true;
+  }
+
+  // Bình MP (việc 3.11): hồi tức thì % MP tối đa, có hồi chiêu
+  useMpot(id = 'nuoc_gieng_ngoc') {
+    const def = pills[id];
+    const p = this.player;
+    if (p.dead || !p.maxMp || this.mpotWait > 0 || p.inventory.count(id) <= 0) return false;
+    p.inventory.addPill(id, -1);
+    p.mp = Math.min(p.maxMp, p.mp + p.maxMp * def.restore);
+    this.mpotWait = def.cooldown;
+    this.vfx.emitSound('nhat_do', 'burst', p.pos);
+    return true;
+  }
+
+  updatePills(dt) {
+    if (this.mpotWait > 0) this.mpotWait -= dt;
+    const sk = this.subSkill;
+    this.ui.setSkill(sk.skill, sk.cost, sk.cd, this.player.mp >= sk.cost);
+    this.ui.setMpot(this.player.inventory.count('nuoc_gieng_ngoc'), this.mpotWait || 0, this.player.maxMp > 0);
+    if (this.pillWait > 0) this.pillWait -= dt;
+    if (this.pillOn > 0 && (this.pillOn -= dt) <= 0) this.player.buffSpeed = 0;
+    this.ui.setPill(this.player.inventory.count('mat_ong_rung'), this.pillWait || 0, this.pillOn || 0);
+    this.player.updateMp(dt);
+  }
+
+  // Nguyên liệu vùng rơi từ tinh anh, boss (pills.json: drop); bỏ vào túi luôn
+  dropMaterials(source) {
+    for (const [id, def] of Object.entries(pills)) {
+      if (def.kind !== 'material' || def.region !== this.mapDef.region) continue;
+      if (Math.random() >= (def.drop?.[source] || 0)) continue;
+      this.player.inventory.addPill(id);
+      this.ui.toast(`Nhặt được ${def.name} (có ${this.player.inventory.count(id)})`);
+    }
+  }
+
+  // Chọn nghề khi lên Tụ Khí (việc 3.9): đầy MP ngay
+  setJob(id) {
+    this.player.job = classes.data.find((c) => c.id === id) || null;
+    this.player.mp = this.player.maxMp;
+    this.player.applyGear();
+    this.sub = this.subs[0] || null;
+    this.setWeapon(this.weapons[0]);
+  }
+
   finishMap() {
     this.finished = true;
     if (this.onFinish) this.onFinish(this.time);
   }
 
+  // Độ khó tăng dần theo map (maps.json: difficulty, việc 3.6): nhân máu và công của quái, boss
+  harder(def) {
+    const d = this.mapDef.difficulty;
+    if (!d || (d.hp === 1 && d.atk === 1)) return def;
+    return { ...def, stats: { ...def.stats, hp: Math.round(def.stats.hp * d.hp), atk: def.stats.atk * d.atk } };
+  }
+
   spawnMonster(id, x, z, opts) {
-    const def = opts?.leader ? leaderOf(id) : MONSTERS[id];
+    const def = this.harder(opts?.leader ? leaderOf(id) : MONSTERS[id]);
     const element = def.element === 'map' ? this.mapElement : def.element;
     const m = new Monster(def, element, new THREE.Vector3(x, 0, z), this, opts);
     this.map.resolveCircle(m.pos, m.radius);
@@ -251,7 +418,7 @@ export class Game {
 
   spawnBoss() {
     const r = this.bossRoom;
-    const def = BOSSES[this.mapDef.boss];
+    const def = this.harder(BOSSES[this.mapDef.boss]);
     const element = def.element === 'map' ? this.mapElement : def.element;
     r.boss = new Boss(def, element, r.center.clone(), this, r.rect, r.faceDir);
     this.monsters.push(r.boss);
@@ -325,6 +492,7 @@ export class Game {
     for (const m of this.monsters) m.dispose();
     this.monsters = [];
     this.attack.reset();
+    this.subSkill?.reset();
     this.vfx.clear();
     this.ui.clearBars();
     const packs = [];
@@ -359,11 +527,20 @@ export class Game {
       atk.damageType,
       { ...this.player.combat, element: this.player.element }, // bị đánh thì tính theo mệnh nhân vật
     );
+    // Khiên đồng: quái đánh trúng bị phản hiệu ứng hành (việc 3.11)
+    if (this.player.guard?.reflect && !monster.dead) monster.status.apply(this.player.attackElement, this.player.combat);
     this.hurtPlayer(amount, this.feel.hurtShake);
   }
 
   hurtPlayer(amount, shake) {
     if (this.player.dead || this.benchmarking) return;
+    // Pháp sư "Linh lực hộ thể" (GDD 4.4): MP đỡ một phần sát thương, tắt khi MP dưới 25%
+    const t = this.player.job?.trait;
+    if (t?.shield && this.player.mp >= this.player.maxMp * t.offBelow) {
+      const cover = Math.min(amount * (t.shield[this.realm.realm] || 0), this.player.mp / t.mpPerDamage);
+      this.player.mp -= cover * t.mpPerDamage;
+      amount -= cover;
+    }
     this.player.takeDamage(amount);
     this.ui.damageNumber(this.player.pos, amount, 'hurt');
     this.vfx.emitSound(this.player.dead ? 'nguoi_choi_chet' : 'trung_don', 'burst', this.player.pos);
@@ -386,9 +563,11 @@ export class Game {
     this.time += simDt;
 
     this.player.update(simDt, input, camera, this.map);
+    this.updatePills(simDt);
     this.fog.reveal(this.player.pos.x, this.player.pos.z);
     this.nav.update(simDt, this.player.pos);
     this.attack.update(simDt, this.ui.attacking);
+    this.subSkill.update(simDt);
     this.vfx.update(dt); // sau khi nhân vật cử động, để hiệu ứng trên tay không trễ một khung
 
     this.assignSurround();

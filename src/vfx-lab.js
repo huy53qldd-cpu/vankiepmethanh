@@ -96,6 +96,13 @@ const PRESET = {
   an_trien_roi: { origin: TARGET, targetPoint: HERO, radius: 1, live: true, model: 'none' },
   kho_bao_mo: { origin: TARGET, direction: BACK, radius: 1, model: 'none' },
   hao_quang_ngoc: { origin: HERO.clone().setY(1.2), radius: 0.045 },
+  // Vũ khí Đấu sĩ (phiên 19)
+  ds_kd_attack: { origin: HERO, angle: 60, range: 2.5, radius: 2.5 },
+  ds_rx_attack: { origin: HERO, angle: 120, range: 3.5, radius: 3.5 },
+  ds_gi_attack: { origin: HERO, range: 4, radius: 4 },
+  ds_dg_skill: { origin: TARGET, direction: FWD, radius: 1.2, range: 1.2 },
+  ds_kh_skill: { origin: HERO, radius: 1.2, range: 1.2, live: true },
+  ds_tv_skill: { origin: HERO, radius: 9, range: 9 },
   // Lửa đèn trụ biểu: 5 ngọn cùng lúc như phòng mẫu, origin là tâm đáy ô đèn
   lua_den: {
     element: 'hoa',

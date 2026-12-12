@@ -206,7 +206,7 @@ Không có ô trống.
 | VFX – Tụ lực | W10 (xt_at) | Lá cọ xào xạc bay quanh người |
 | VFX – Tụ lực | W11 (ps_qb) | Xoáy gió nhỏ ở miệng bầu |
 | VFX – Tụ lực | W12 (ps_bu) | Lá bùa cháy sáng chữ Nôm |
-| VFX – Tụ lực | W13 (ps_mt) | Mặt trống đồng hiện dưới chân, hoa văn xoay chậm |
+| VFX – Tụ lực | W13 (ps_mt) | Hình nhân rơm buộc dây đỏ dán bùa cắm dưới chân, người ch... |
 | VFX – Bùng nổ | X5 (ds_dg) | 2 vệt đâm chéo màu hành |
 | VFX – Bùng nổ | X6 (ds_kh) | 3 tấm khiên đồng bán trong suốt xoay quanh thân; quái đán... |
 | VFX – Bùng nổ | X7 (ds_tv) | Sóng âm vòng tròn lan rộng, quái bị kéo về để vệt bụi |
@@ -215,7 +215,7 @@ Không có ô trống.
 | VFX – Bùng nổ | X10 (xt_at) | Nhân vật mờ thành bóng xanh trong suốt |
 | VFX – Bùng nổ | X11 (ps_qb) | Xoáy lớn kéo quái về, vệt khí hút |
 | VFX – Bùng nổ | X12 (ps_bu) | Tan thành khói, hiện ra ở điểm đến kèm nổ nhỏ |
-| VFX – Bùng nổ | X13 (ps_mt) | Khi kích: mặt trống rung, cột sáng màu hành bắn lên, sóng... |
+| VFX – Bùng nổ | X13 (ps_mt) | Khi kích: hình nhân bốc cháy màu hành, nổ tung thành sóng... |
 | VFX – Tan biến | Y5 (ds_dg) | Bóng mờ tan dần |
 | VFX – Tan biến | Y6 (ds_kh) | Khiên vỡ thành mảnh đồng rồi tan |
 | VFX – Tan biến | Y7 (ds_tv) | Vòng sóng nhạt dần |
@@ -224,7 +224,7 @@ Không có ô trống.
 | VFX – Tan biến | Y10 (xt_at) | Lá rơi xuống khi lộ diện |
 | VFX – Tan biến | Y11 (ps_qb) | Xoáy thu nhỏ chui vào bầu, đậy nắp |
 | VFX – Tan biến | Y12 (ps_bu) | Tàn giấy bùa bay lả tả |
-| VFX – Tan biến | Y13 (ps_mt) | Mặt trống mờ dần rồi biến mất |
+| VFX – Tan biến | Y13 (ps_mt) | Hết giờ: hình nhân cháy thành tro rồi biến mất |
 | MP tốn (gốc, tại Tụ Khí) | AD5 (ds_dg) | 8 |
 | MP tốn (gốc, tại Tụ Khí) | AD6 (ds_kh) | 12 |
 | MP tốn (gốc, tại Tụ Khí) | AD7 (ds_tv) | 12 |

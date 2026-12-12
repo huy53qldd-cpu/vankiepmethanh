@@ -24,6 +24,8 @@
     <div id="hud">
       <div id="top-left">
         <div id="hp"><div class="fill"></div><div class="text">100 / 100</div></div>
+        <div id="mp" hidden><div class="fill"></div><div class="text"></div></div>
+        <div id="tuvi" data-ui title="Tu vi: phần trăm lên tầng sau"><div class="fill"></div><div class="text"></div></div>
         <div id="coins"></div>
         <div id="seals"></div>
         <div id="fps" data-ui title="Chạm để ẩn / hiện">-- FPS</div>
@@ -48,6 +50,9 @@
 
     <div id="controls">
       <div id="btn-act" data-ui hidden title="Phím E">Xoay trống</div>
+      <div id="btn-skill" data-ui hidden title="Skill vũ khí phụ (phím F)"></div>
+      <div id="btn-mpot" data-ui hidden title="Bình MP (phím R)"></div>
+      <div id="btn-pill" data-ui hidden title="Uống Mật ong rừng (phím Q)"></div>
       <div id="btn-attack" data-ui title="Đánh (phím cách)"></div>
     </div>
 
@@ -98,6 +103,16 @@
         <p class="panel-title">Tạm dừng</p>
         <div class="menu-list"></div>
         <p style="margin: 8px 0 0; font-size: 11px; opacity: 0.6">Nhân vật chính: Meshy (meshy.ai), CC BY 4.0, đã chỉnh sửa</p>
+      </div>
+    </div>
+
+    <div id="ong-lang" class="overlay" hidden><div class="panel"><p class="panel-title">Ông lang</p><p class="panel-note"></p><div class="menu-list"></div></div></div>
+    <div id="nghe" class="overlay" hidden><div class="panel"><p class="panel-title">Chọn nghề</p><p class="panel-note">Đã lên Tụ Khí. Chọn con đường tu luyện (đổi nghề sau này cần vật phẩm hiếm).</p><div class="menu-list"></div></div></div>
+    <div id="kiep" class="overlay" hidden><div class="panel"><p class="panel-title">Thiên kiếp</p><p class="panel-note"></p><div class="menu-list"></div></div></div>
+    <div id="maps" class="overlay" hidden>
+      <div class="panel">
+        <p class="panel-title">Vào mê thành</p>
+        <div class="menu-list"></div>
       </div>
     </div>
 

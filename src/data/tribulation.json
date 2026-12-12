@@ -1,0 +1,58 @@
+{
+  "_note": "Thiên kiếp (GDD 2.5, 3; việc 3.8): đột phá từ tầng 10 lên cảnh giới sau, cần 1 Đột phá đan của cảnh giới đang ở. Sống sót 3 đợt lôi kiếp. Sát thương tính theo % máu tối đa để công bằng với mọi trang bị. SỐ TẠM do Claude đề xuất, CHƯA CHỐT (docs/CauHoiCanQuyet.md câu G9, G10). arena: bán kính đỉnh núi (m). waves: strikes số tia, every giây giữa 2 tia, warning giây báo trước (tối thiểu 0,8 theo GDD 9.3), radius bán kính vùng sét (m), damage % máu tối đa, aimed phần tia nhắm thẳng chỗ người đang đứng. rest: giây nghỉ giữa 2 đợt. keepPillOnFail: thua thì còn đan.",
+  "_pending": [
+    "waves",
+    "rest",
+    "keepPillOnFail"
+  ],
+  "arena": 9,
+  "intro": 3,
+  "rest": 2.5,
+  "keepPillOnFail": true,
+  "waves": [
+    {
+      "strikes": 8,
+      "every": 0.7,
+      "warning": 1.3,
+      "radius": 1.6,
+      "damage": 0.22,
+      "aimed": 0.3
+    },
+    {
+      "strikes": 12,
+      "every": 0.5,
+      "warning": 1.1,
+      "radius": 1.8,
+      "damage": 0.25,
+      "aimed": 0.4
+    },
+    {
+      "strikes": 16,
+      "every": 0.38,
+      "warning": 1.0,
+      "radius": 2.0,
+      "damage": 0.28,
+      "aimed": 0.5
+    }
+  ],
+  "pills": {
+    "dan_linh": "dot_pha_dan_dan_linh"
+  },
+  "_lookNote": "Màu cảnh đỉnh núi tạm (chờ hình đích Gemini): giống themes.json colors.",
+  "look": {
+    "background": "#141826",
+    "fog": [
+      30,
+      80
+    ],
+    "colors": {
+      "sky": "#8a90b8",
+      "earth": "#2a2c38",
+      "ambient": 1.6,
+      "sunColor": "#c8d0ff",
+      "sun": 1.4,
+      "rimColor": "#a0b0ff",
+      "rim": 1.2
+    }
+  }
+}

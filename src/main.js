@@ -8,6 +8,7 @@ import { loadModels } from './render/assets.js';
 import { loadTiger } from './render/tiger.js';
 import { loadTreeSpirit } from './render/treeSpirit.js';
 import { loadHero } from './render/hero.js';
+import { loadGeomancer } from './render/geomancer.js';
 import { loadBricks } from './map/FireDecor.js';
 import { loadRoomModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
@@ -33,13 +34,25 @@ import elements from './data/elements.json';
 import eco from './data/economy.json';
 import maps from './data/maps.json';
 import themes from './data/themes.json';
+import pills from './data/items/pills.json';
+import kiepCfg from './data/tribulation.json';
+import classes from './data/classes.json';
+import { SUBS } from './skills/SubSkill.js';
+import { Tribulation, canBreak, pillFor } from './core/Tribulation.js';
 import './ui/uiImages.js';
 
-const MAP_ID = 'map_01'; // bản thử chỉ có 1 map
 blockBrowserZoom();
+const save = new Save();
+// Các map theo thứ tự tầng. Map mở khi là map đầu hoặc map ngay trước đã qua (việc 3.1)
+const MAPS = [...maps.data].sort((a, b) => a.index - b.index);
+const mapById = (id) => MAPS.find((m) => m.id === id);
+const unlocked = (def) => !!def && (MAPS.indexOf(def) === 0 || save.data.cleared.includes(MAPS[MAPS.indexOf(def) - 1].id));
+// Map sẽ vào khi bước qua cổng làng: map đang chơi dở, nếu không có thì map đầu
+const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId : MAPS[0].id);
+const startId = currentMapId();
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadBricks(themes[maps.data.find((m) => m.id === MAP_ID).theme])]);
+  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadGeomancer(), loadBricks(themes[mapById(startId).theme])]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());
@@ -58,7 +71,6 @@ onResize((w, h) => {
 });
 
 const hud = new Hud(renderCfg.feel);
-const save = new Save();
 const settings = { music: true, sfx: true, fps: true, quality: 'auto', ...save.data.settings };
 const keep = (s) => save.setSettings(Object.assign(settings, s));
 
@@ -66,13 +78,15 @@ const game = new Game({
   scene,
   ui: hud,
   feel: renderCfg.feel,
-  mapId: MAP_ID,
-  saved: save.data.mapId === MAP_ID ? save.data.map : null,
+  mapId: startId,
+  saved: save.mapProgress(startId),
   char: save.data.char,
   onSaveChar: (c) => save.setChar(c),
   onSave: (id, progress) => save.setMap(id, progress),
   onFinish: (seconds) => showFinish(seconds),
 });
+
+hud.setRealm(game.realm);
 
 // Âm thanh: iPhone chỉ mở tiếng sau khi người chơi chạm
 const sound = new Sound(settings);
@@ -88,8 +102,12 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => game.save());
 rig.follow(game.player.obj);
-scene.background = new THREE.Color(game.theme.background);
-scene.fog = new THREE.Fog(game.theme.background, ...game.theme.fog);
+// Màu trời và sương theo theme của map đang chơi
+function applyTheme() {
+  scene.background = new THREE.Color(game.theme.background);
+  scene.fog = new THREE.Fog(game.theme.background, ...game.theme.fog);
+}
+applyTheme();
 
 const joystick = new Joystick(document.getElementById('controls'), inputCfg.joystick);
 const keyboard = new Keyboard();
@@ -128,6 +146,9 @@ const quality = new Quality({ renderer, sun, resize, vfx: game.vfx });
 quality.set(settings.quality);
 
 const puzzle = new DrumPuzzle(document.getElementById('puzzle'), sound);
+hud.onPill = () => game.usePill();
+hud.onSkill = () => game.useSub();
+hud.onMpot = () => game.useMpot();
 hud.onAct = () => {
   if (panelOpen()) return;
   if (!village.active) {
@@ -137,7 +158,15 @@ hud.onAct = () => {
   const spot = village.near(game.player.pos);
   if (!spot) return;
   sound.play('nut');
-  if (spot.id === 'gate') enterMap();
+  // Cổng làng: vào tầng đang đi dở (hoặc tầng mới mở). Thầy địa lý: chọn tầng bất kỳ đã mở (GDD 8, việc 3.1)
+  if (spot.id === 'gate') enterMap(currentMapId());
+  else if (spot.id === 'ong_lang') {
+    langNote.textContent = spot.hello;
+    pillMenu.open();
+  } else if (spot.id === 'thay_dia_ly') {
+    if (MAPS.filter(unlocked).length > 1) mapMenu.open();
+    else hud.toast('Mới mở tầng 1, qua tầng 1 rồi ta đưa con đi tầng khác');
+  }
   else npcPanel.open(spot);
 };
 
@@ -153,6 +182,11 @@ function moveTo(home) {
   quality.restartMeasure();
 }
 function goHome() {
+  if (trib.active) {
+    trib.stop();
+    document.body.classList.remove('kiep');
+    applyTheme();
+  }
   game.vfx.clear();
   hud.clearBars();
   game.save();
@@ -161,10 +195,28 @@ function goHome() {
   rig.snap();
   hud.toast(village.name);
 }
-// Vào mê cung: đi lại từ đầu, giữ tiến độ như khi chết (GDD 2.3)
-function enterMap() {
+// Vào mê cung: đi lại từ đầu, giữ tiến độ như khi chết (GDD 2.3).
+// Map khác map đang dựng (hoặc map vừa qua) thì bỏ map cũ, dựng map mới (việc 3.1).
+let switching = false;
+async function enterMap(id) {
+  const def = mapById(id);
+  if (switching || !unlocked(def)) return;
+  if (id !== game.mapDef.id || game.finished) {
+    switching = true;
+    try {
+      if (def.theme !== game.mapDef.theme) await loadBricks(themes[def.theme]);
+      game.loadMap(id, save.mapProgress(id)); // tự bắt đầu lượt chơi
+    } catch (e) {
+      hud.toast('Không mở được map này, thử lại sau');
+      console.error(e);
+      return;
+    } finally {
+      switching = false;
+    }
+    minimap.setMap(game.map, game.fog);
+    applyTheme();
+  } else game.startRun();
   moveTo(false);
-  game.startRun();
   rig.snap();
   hud.toast(`Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
 }
@@ -188,10 +240,12 @@ panel.querySelector('button').addEventListener('pointerdown', () => {
 function showFinish(seconds) {
   const m = Math.floor(seconds / 60);
   const s = String(Math.floor(seconds % 60)).padStart(2, '0');
-  showPanel('Qua map!', `${game.mapDef.name} · lượt này ${m} phút ${s} giây. Map sau chưa có trong bản thử.`, 'Về làng', () => {
-    game.resetProgress(); // chưa có map 2 nên mở lại map này từ đầu
-    goHome();
-  });
+  // Ghi đã qua, mở map sau; vào lại map này để cày thì đi từ đầu (GDD 2.3)
+  save.clearMap(game.mapDef.id);
+  const next = MAPS[MAPS.indexOf(game.mapDef) + 1];
+  if (next) save.setCurrent(next.id);
+  const opened = next ? `Đã mở tầng ${next.index}: ${next.name}.` : 'Map sau chưa có trong bản thử.';
+  showPanel('Qua map!', `${game.mapDef.name} · lượt này ${m} phút ${s} giây. ${opened}`, 'Về làng', () => goHome());
 }
 
 // Đo FPS với 15 quái (GDD 13)
@@ -248,6 +302,15 @@ const menu = new Menu(
       act: () => {
         if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi vũ khí`);
         else game.setWeapon(game.weapons[(game.weapons.indexOf(game.weapon) + 1) % game.weapons.length]);
+      },
+    },
+    {
+      // Vũ khí phụ của nghề (việc 3.11)
+      label: () => `Vũ khí phụ: ${SUBS[game.sub]?.name || ''}`,
+      show: () => game.subs.length > 1,
+      act: () => {
+        if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi vũ khí`);
+        else game.setSub(game.subs[(game.subs.indexOf(game.sub) + 1) % game.subs.length]);
       },
     },
     {
@@ -339,8 +402,128 @@ const npcPanel = new NpcPanel(
   (id) => sound.play(id),
   () => game.mapDef.index,
 );
+// Chọn map ở cổng làng: chỉ hiện map đã mở (việc 3.1)
+// Ông lang (việc 3.7): mua Mật ong rừng, luyện Đột phá đan. Số ở src/data/items/pills.json
+const langNote = document.querySelector('#ong-lang .panel-note');
+const inv = () => game.player.inventory;
+const HONEY = pills.mat_ong_rung;
+const DAN = pills.dot_pha_dan_dan_linh;
+const MPOT = pills.nuoc_gieng_ngoc;
+const recipeText = (r) => Object.entries(r).map(([k, n]) => (k === 'coins' ? `${n} tiền` : `${n} ${pills[k].name} (có ${inv().count(k)})`)).join(' + ');
+const pillMenu = new Menu(
+  document.getElementById('ong-lang'),
+  null,
+  [
+    {
+      label: () => `Mua ${HONEY.name}: ${HONEY.price} tiền · có ${inv().count('mat_ong_rung')}/${HONEY.carry}`,
+      act: () => {
+        const ok = inv().buyPill(HONEY, 'mat_ong_rung');
+        langNote.textContent = ok ? `Uống trong mê thành: tốc đánh +${Math.round(HONEY.buff.attackSpeed * 100)}% trong ${HONEY.buff.seconds} giây.` : inv().count('mat_ong_rung') >= HONEY.carry ? `Mang tối đa ${HONEY.carry} lọ thôi.` : 'Chưa đủ tiền đồng.';
+        if (ok) sound.play('nhat_tien');
+        return false;
+      },
+    },
+    {
+      label: () => `Luyện ${DAN.name}: ${recipeText(DAN.recipe)} · có ${inv().count('dot_pha_dan_dan_linh')}`,
+      act: () => {
+        const ok = inv().brew(DAN.recipe, 'dot_pha_dan_dan_linh');
+        langNote.textContent = ok ? 'Đan đã thành. Tu tới Dẫn Linh tầng 10 rồi vượt thiên kiếp.' : 'Chưa đủ nguyên liệu. Nấm lim xanh rơi từ tinh anh và boss vùng Khởi Nguyên.';
+        if (ok) sound.play('ren');
+        return false;
+      },
+    },
+    {
+      label: () => `Mua ${MPOT.name} (bình MP): ${MPOT.price} tiền · có ${inv().count('nuoc_gieng_ngoc')}/${MPOT.carry}`,
+      show: () => game.player.maxMp > 0,
+      act: () => {
+        const ok = inv().buyPill(MPOT, 'nuoc_gieng_ngoc');
+        langNote.textContent = ok ? `Hồi ngay ${Math.round(MPOT.restore * 100)}% MP, hồi chiêu ${MPOT.cooldown} giây.` : inv().count('nuoc_gieng_ngoc') >= MPOT.carry ? `Mang tối đa ${MPOT.carry} bình thôi.` : 'Chưa đủ tiền đồng.';
+        if (ok) sound.play('nhat_tien');
+        return false;
+      },
+    },
+    { label: () => 'Để sau', act: () => true },
+  ],
+  () => sound.play('nut'),
+);
+
+// Thiên kiếp (việc 3.8): ở làng, tầng 10, có Đột phá đan thì chạm thanh tu vi để vào
+const trib = new Tribulation(game, (ok) => {
+  goHome();
+  hud.toast(ok ? `Đột phá thành công: ${game.realm.name}!` : 'Thiên kiếp thất bại. Hồi sức rồi thử lại');
+  game.player.hp = game.player.maxHp;
+});
+function startTrib() {
+  village.active = false;
+  scene.add(...movable);
+  document.body.classList.remove('lang');
+  document.body.classList.add('kiep');
+  scene.background = new THREE.Color(kiepCfg.look.background);
+  scene.fog = new THREE.Fog(kiepCfg.look.background, ...kiepCfg.look.fog);
+  applyLights(lights, kiepCfg.look.colors);
+  trib.start();
+  rig.snap();
+}
+const kiepNote = document.querySelector('#kiep .panel-note');
+const kiepMenu = new Menu(
+  document.getElementById('kiep'),
+  null,
+  [
+    {
+      label: () => 'Vượt thiên kiếp',
+      act: () => {
+        startTrib();
+        return true;
+      },
+    },
+    { label: () => 'Để sau', act: () => true },
+  ],
+  () => sound.play('nut'),
+);
+hud.onRealm = () => {
+  if (!canBreak(game.realm, game.player.inventory)) {
+    if (game.realm.need === null) hud.toast('Cần Đột phá đan (luyện ở Ông lang) để vượt thiên kiếp');
+    return;
+  }
+  if (!village.active) return hud.toast('Về làng rồi mới vượt thiên kiếp');
+  kiepNote.textContent = `Lên đỉnh núi đón 3 đợt lôi kiếp. Sống sót thì lên ${game.realm.realm + 1 < 5 ? 'cảnh giới mới' : ''}, mất 1 ${pills[pillFor(game.realm)].name}. Thua thì giữ đan, về làng.`;
+  kiepMenu.open();
+};
+
+// Chọn nghề (việc 3.9): bắt buộc khi đã lên Tụ Khí mà chưa có nghề, hiện ở làng
+const jobMenu = new Menu(
+  document.getElementById('nghe'),
+  null,
+  classes.data.map((c) => ({
+    label: () => `${c.name}: ${c.desc} Vũ khí: ${c.main.join(', ')}`,
+    act: () => {
+      game.setJob(c.id);
+      hud.toast(`Đã chọn nghề ${c.name}. Vũ khí nghề sẽ mở ở bản sau (việc 3.10)`);
+      return true;
+    },
+  })),
+  () => sound.play('nut'),
+);
+const needJob = () => game.realm.realm >= 1 && !game.player.job;
+
+const mapMenu = new Menu(
+  document.getElementById('maps'),
+  null,
+  [
+    ...MAPS.map((def) => ({
+      label: () => `Tầng ${def.index}: ${def.name}${save.data.cleared.includes(def.id) ? ' · đã qua' : ''}`,
+      show: () => unlocked(def),
+      act: () => {
+        enterMap(def.id);
+        return true;
+      },
+    })),
+    { label: () => 'Để sau', act: () => true },
+  ],
+  () => sound.play('nut'),
+);
 function panelOpen() {
-  return npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
+  return jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
 }
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') {
@@ -348,7 +531,10 @@ window.addEventListener('keydown', (e) => {
     else if (!panelOpen()) bag.open();
   }
   if (e.code !== 'Escape') return;
-  if (npcPanel.isOpen) npcPanel.close();
+  if (mapMenu.isOpen) mapMenu.close();
+  else if (kiepMenu.isOpen) kiepMenu.close();
+  else if (pillMenu.isOpen) pillMenu.close();
+  else if (npcPanel.isOpen) npcPanel.close();
   else if (bag.isOpen) bag.close();
   else if (puzzle.isOpen) puzzle.close();
   else if (menu.isOpen) menu.close();
@@ -394,21 +580,28 @@ function frame(now) {
   const realDt = (now - last) / 1000;
   const dt = Math.min(realDt, 0.1);
   last = now;
-  const paused = npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
+  const paused = jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
   if (!orientation.isPortrait()) {
     const home = village.active;
     if (!paused) {
-      if (home) {
+      if (trib.active) {
+        game.player.update(dt, moveInput, rig.camera, trib);
+        trib.update(dt);
+        game.vfx.update(dt);
+      } else if (home) {
         game.player.update(dt, moveInput, rig.camera, village);
+        game.player.updateMp(dt);
+        if (needJob() && !panelOpen()) jobMenu.open();
         village.update(dt);
       } else game.update(dt, moveInput, rig.camera);
     }
     if (!paused) weaponGlow.update(dt);
     puzzle.update(dt);
-    const boss = home ? null : game.bossRoom.boss;
+    const boss = home || trib.active ? null : game.bossRoom.boss;
     sound.setMode(boss && boss.awake ? 'boss' : 'map');
     rig.shake = paused || home ? 0 : game.vfx.shakeAmount;
+    hud.setRealm(game.realm, canBreak(game.realm, game.player.inventory));
     rig.zoomTo = boss && boss.awake ? renderCfg.camera.bossZoom : 1;
     rig.update(dt);
     const p = game.player.pos;
@@ -416,14 +609,15 @@ function frame(now) {
     sun.target.position.copy(p);
 
     hud.setHp(game.player.hp, game.player.maxHp);
+    hud.setMp(game.player.mp, game.player.maxMp);
     hud.setSeals(game.quest.seals, game.quest.need);
     hud.setCoins(game.player.inventory.coins);
     bag.update();
     hud.setBoss(boss);
-    hud.setAct(home ? village.near(p)?.action : game.secrets.canUse ? 'Xoay trống' : '');
-    hud.setClock(game.mapDef.bossEnrage.after - game.time);
-    hud.update(dt, rig.camera, viewW, viewH, home ? [] : game.monsters, game.fog);
-    if (!home) drawMaps(p, now);
+    hud.setAct(trib.active ? '' : home ? village.near(p)?.action : game.secrets.canUse ? 'Xoay trống' : '');
+    hud.setClock(trib.active ? null : game.mapDef.bossEnrage.after - game.time, trib.active ? trib.label : null);
+    hud.update(dt, rig.camera, viewW, viewH, home || trib.active ? [] : game.monsters, game.fog);
+    if (!home && !trib.active) drawMaps(p, now);
 
     quality.bloom.render(home ? village.scene : scene, rig.camera);
     fps.update(realDt);
@@ -435,4 +629,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Cho phép kiểm tra từ bảng điều khiển trình duyệt khi cần
-window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, goHome, enterMap };
+window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, trib, goHome, enterMap };

@@ -1,8 +1,29 @@
-# Bàn giao tiến độ (cập nhật 2026-12-11)
+# Bàn giao tiến độ (cập nhật 2026-12-12)
 
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **CHỐT CA 2026-12-12 (máy công ty → máy nhà). ĐỌC MỤC NÀY TRƯỚC.** Đã commit + push toàn bộ việc 3.1–3.11 (trừ 3.4, 3.5) cùng các mục dưới.
+  - **Vũ khí nghề, file gốc HUY làm:** `nguon-hinh/vu-khi-nghe/` (18 ảnh Gemini + 7 GLB Tencent, bảng đối chiếu tên file ↔ id trong `README.md` của thư mục). HUY về nhà làm tiếp 11 GLB còn thiếu (kiếm đồng, rìu, khiên, tù và, nỏ, phi châm, phi tiễn, lôi châu, quạt, quả bầu, hình nhân). Làm xong bỏ vào cùng thư mục. Hỏi HUY: `truong.glb` có phải Gậy thần (ảnh `gay phep.png`) không.
+  - **Việc tiếp của AI với GLB:** nén từng món bằng `tools/nen_do_vat.mjs` (thêm vào bảng MON, `muc: 'vu-khi'`, cao theo món), ra `src/assets/vu-khi/`, gắn vào tay nhân vật thay vũ khí mượn (`combo.json` borrow / `BORROW` trong `Game.js`), ghi `public/assets/CREDITS.md`, chụp ảnh. Chưa làm món nào.
+  - **Biểu tượng 12 nút:** HUY duyệt tấm 12 nút + nút Dao găm vẽ lại (cuộc trò chuyện Gemini https://gemini.google.com/app/b4f075aa8d59e232, 2 ảnh cuối). Ảnh gốc CHƯA tải: HUY tải về, AI cắt nền xanh (kiểu `tools/cat_giao_dien.py`) ra `src/assets/giao-dien/`, gắn vào `#btn-skill`, `#btn-mpot`, `#btn-pill` (đang là vòng tròn CSS). Ô đầu tấm 12 nút thay bằng nút Dao găm riêng. Bản xem: `docs/hinh-dich/nut_skill_12_bieu_tuong.jpg`, `nut_dao_gam.jpg`.
+  - **VFX vũ khí nghề:** phiên 19 Đấu sĩ XONG (6 hiệu ứng ds_kd/rx/gi_attack, ds_dg/kh/tv_skill, cuộc trò chuyện https://gemini.google.com/app/f3dcf7a40e882ba3, nhật ký cuối `docs/gemini/Phien19_VFX.md`, ảnh `docs/anh-chup/vfx19/`), CHỜ HUY XEM. Tiếp: phiên 20 Xạ tiễn (xt_cu/no/pc_attack, xt_pt/lc/at_skill), phiên 21 Pháp sư (ps_cc/ql/gt_attack, ps_gt_t_attack, ps_qb/bu/mt_skill), soạn theo mẫu Phien19 (chép hợp đồng giao diện, bảng màu, khối dùng chung; đánh cận chiến thì dùng khối `chem_rong` như `tt_dk_attack.js`, KHÔNG dùng `vet_chem`; nhắc `toe_hat` nhận góc bằng ĐỘ). Thêm timing vào `src/data/vfx_timing.json` và preset vào `src/vfx-lab.js`. Game tự dùng hiệu ứng thật khi có file (`BasicAttack.baseVfx`).
+  - **Cách lấy code Gemini về máy (mới):** trong tab Gemini chạy JS trả về `JSON.stringify(các khối code)`; kết quả quá dài nên công cụ tự lưu ra file trong tool-results, dùng Python đọc file đó và tách theo dòng đầu `// src/...`. Gửi localhost và clipboard đều bị Gemini chặn.
+  - **Đang chờ HUY:** xem VFX Đấu sĩ; 3.4 (G8 duyệt quái); 3.5 boss ⚠ chưa duyệt; câu G1–G14 `docs/CauHoiCanQuyet.md` Phần 4 (G14 giá bình MP tạm 40). Còn tạm: Quạt lông chưa bay đi về, Lôi châu chưa nảy 2 lần.
+
+- 2026-12-12 (khuya): xong thêm trên máy (chưa commit): 3.8 thiên kiếp tạm, 3.9 chọn nghề + thanh MP, 3.10 đánh thường 9 vũ khí nghề (VFX mượn của vũ khí Tán tu, `combo.json` borrow), 3.11 skill vũ khí phụ (`src/skills/SubSkill.js`, nút F) + Bình MP (nút R, mua ở Ông lang) + 3 đặc tính nghề. 3.5 boss chưa làm (boss chưa duyệt, chờ HUY). Câu hỏi G1–G14 ở `docs/CauHoiCanQuyet.md` Phần 4.
+
+- 2026-12-12 (tối): HUY bảo làm liên tục 3.2 trở đi, để 3.5 cuối, đẩy sau. Xong trên máy (chưa commit): 3.2 cảnh giới/EXP, 3.3 phần tạm (màu theo hành, cột bẫy tạm, đơn Gemini), 3.6 map 2–10, 3.7 Ông lang + đan dược. 3.4 chờ HUY duyệt quái. Câu hỏi gom ở `docs/CauHoiCanQuyet.md` Phần 4 (G1–G8).
+
+- 2026-12-12 (chiều): ghép NPC Thầy địa lý (model Tencent HUY tạo, gắn xương bằng `tools/gan_thay_dia_ly.py`, `src/render/geomancer.js`). Ông đứng cạnh cổng làng, nói chuyện mở bảng chọn tầng; cổng làng vào thẳng tầng đang đi. Chưa commit, chờ HUY thử.
+- **Giai đoạn 3 bắt đầu (HUY duyệt bảng chia việc 2026-12-12, xem PLAN.md).** Rà soát toàn bộ logic và giao diện 2026-12-12: 22 lỗi và 8 đề xuất ghi ở PLAN.md mục "Lỗi đang mở" (HUY sẽ sửa sau, trừ lỗi 6 và 12 đã sửa trong 3.1).
+- **Việc 3.1 (nền nhiều map): làm xong trên máy công ty 2026-12-12, CHƯA commit, chờ HUY thử.**
+  - `Game.loadMap(id, tiến độ)` / `unloadMap()` (`src/core/Game.js`): mọi thứ của một map nằm trong nhóm `game.world`; đổi map thì bỏ cả nhóm và trả lại GPU (`src/render/disposeTree.js`). Nhân vật, VFX, vòng nhắm vẫn ở cảnh chính (`game.root`).
+  - Lỗi 6: quái trả lại bộ xương khi bị bỏ (`Monster.dispose`). Đo: trước đây mỗi lần chơi lại thêm 100 ảnh GPU, nay đứng yên. `MapView.dispose` trả cả ảnh và bộ xương rễ đa.
+  - Bản lưu (`src/save/Save.js`): thêm `maps` (tiến độ từng map) và `cleared` (map đã qua); vẫn giữ `mapId` + `map` như cũ nên bản game cũ trên máy kia đọc được, không cần đổi `saveVersion`.
+  - `src/main.js`: map mở khi map ngay trước đã qua; qua map thì mở map sau; cổng làng có từ 2 map trở lên thì hiện bảng chọn (`#maps`, dùng lại `Menu`); đổi theme thì nạp ảnh tường mới (`loadBricks`). `Minimap.setMap` để bản đồ nhỏ theo map mới.
+  - `src/data/maps.json`: `map_02` là map TẠM (chép map 1, seed 10002) chỉ để thử chuyển map; nội dung thật làm ở 3.6.
+  - Chờ HUY: chọn cách làm Trận pháp sư (hiện bảng chọn map nằm ở cổng làng), có giữ map 2 tạm khi đưa lên mạng không.
 - **Mới sửa xong trên máy (2026-12-10, Antigravity, nhánh `main`, chờ chốt ca hoặc HUY duyệt push):** Đã sửa 7 lỗi kỹ thuật và đã kiểm tra `npx vite build` thành công, không lỗi console:
   1. Đòn đánh chính và mũi tên người chơi không còn bị tàng hình khi chạm trần hạt hiệu ứng (`src/vfx/VfxManager.js`, `src/skills/BasicAttack.js`).
   2. Tách bầy quái `separateMonsters()` không còn đẩy quái xuyên vào trong tường và bỏ qua quái đang ngủ ngoài màn hình (`src/core/Game.js`).

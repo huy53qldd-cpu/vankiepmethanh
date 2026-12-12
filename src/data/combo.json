@@ -1,4 +1,6 @@
 {
+  "_borrowNote": "Vũ khí nghề (việc 3.10) chưa có model, động tác và VFX riêng: mượn model và nhịp của vũ khí Tán tu cùng kiểu. Có model thật thì bỏ dòng tương ứng.",
+  "borrow": { "ds_kd": "tt_dk", "ds_rx": "tt_dk", "ds_gi": "tt_dk", "xt_cu": "tt_cg", "xt_no": "tt_cg", "xt_pc": "tt_cg", "ps_cc": "tt_nt", "ps_ql": "tt_nt", "ps_gt": "tt_nt", "ps_gt_t": "tt_nt" },
   "_note": "Đánh thường 3 nhịp (GDD 5.2.1, HUY duyệt 2026-12-07). chainWindow: giây được nối nhịp, tính từ lúc đánh xong nhịp trước. finisher: hệ số nhịp 3 (hitbox, sát thương, thời gian). weapons: chuỗi nhịp từng vũ khí; contact: giây từ lúc vung tới lúc lưỡi kiếm chạm (không làm chậm tốc đánh). arc, range: vùng trúng và vệt chém, đo theo mũi kiếm thật trong động tác (HUY yêu cầu 2026-12-08), thay góc và tầm trong Excel, nên nhịp 3 không nhân finisher.hitbox nữa. arc: góc quét [từ, tới] (độ; 0 trước mặt, dương bên trái, âm bên phải); range: hơn đầu kiếm một chút (m). Đổi kiếm hoặc động tác thì đo lại. Quạt lông (ps_ql) không theo luật này nên không khai báo.",
   "chainWindow": 1,
   "finisher": { "hitbox": 1.25, "damage": 1.25, "time": 1.15 },

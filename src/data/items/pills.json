@@ -1,0 +1,52 @@
+{
+  "_note": "Đan dược, nguyên liệu vùng Khởi Nguyên (GDD 2.6, việc 3.7). Bán ở Ông lang, nguyên liệu rơi trong vùng. SỐ TẠM do Claude đề xuất, CHƯA CHỐT (docs/SoLieuChuaChot.md): giá, thời gian, % tăng, tỉ lệ rơi, công thức.",
+  "_pending": [
+    "mat_ong_rung.price",
+    "mat_ong_rung.carry",
+    "mat_ong_rung.buff",
+    "mat_ong_rung.cooldown",
+    "nam_lim_xanh.drop",
+    "dot_pha_dan_dan_linh.recipe",
+    "nuoc_gieng_ngoc.price"
+  ],
+  "mat_ong_rung": {
+    "name": "Mật ong rừng",
+    "region": "khoi_nguyen",
+    "kind": "buff",
+    "price": 30,
+    "carry": 5,
+    "buff": {
+      "attackSpeed": 0.2,
+      "seconds": 15
+    },
+    "cooldown": 30
+  },
+  "nam_lim_xanh": {
+    "name": "Nấm lim xanh",
+    "region": "khoi_nguyen",
+    "kind": "material",
+    "drop": {
+      "elite": 0.25,
+      "boss": 1
+    }
+  },
+  "dot_pha_dan_dan_linh": {
+    "name": "Đột phá đan Dẫn Linh",
+    "realm": "dan_linh",
+    "kind": "breakthrough",
+    "recipe": {
+      "nam_lim_xanh": 5,
+      "coins": 200
+    }
+  },
+  "nuoc_gieng_ngoc": {
+    "name": "Nước giếng Ngọc",
+    "region": "song_nuoc",
+    "kind": "mp",
+    "price": 40,
+    "carry": 5,
+    "restore": 0.2,
+    "cooldown": 20
+  },
+  "_mpNote": "Bình MP (GDD 2.6, việc 3.11): hồi tức thì restore x MP tối đa, hồi chiêu cooldown giây, mang tối đa carry (đã duyệt trong GDD); giá CHƯA CHỐT. Bán ở Ông lang khi đã có nghề."
+}

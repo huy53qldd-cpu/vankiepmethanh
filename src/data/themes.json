@@ -1,4 +1,11 @@
 {
+  "_byElementNote": "Màu TẠM theo hành của map (việc 3.3, GDD 11.1), đè lên theme của map; Kim giữ nguyên. Chờ Gemini vẽ hình đích từng hành (docs/hinh-dich/DonHang_MapTheoHanh.md) rồi thay. Mục nào là object thì đè từng khóa bên trong.",
+  "_byElement": {
+    "moc": { "background": "#06180f", "mist": ["#061410", "#123a26"], "light": { "color": "#c8ff9a", "heroColor": "#d8ffb8" }, "colors": { "sky": "#7cc896", "earth": "#233e2a", "sunColor": "#b8f0a0", "rimColor": "#9ff0b0" } },
+    "thuy": { "background": "#04101e", "mist": ["#050e1a", "#123050"], "light": { "color": "#9ad4ff", "heroColor": "#c0e4ff" }, "colors": { "sky": "#6a9ad8", "earth": "#1c2c44", "sunColor": "#a0c8ff", "rimColor": "#80c0ff" } },
+    "hoa": { "background": "#1a0804", "mist": ["#160604", "#401a0c"], "light": { "color": "#ff8040", "heroColor": "#ffb080" }, "colors": { "sky": "#c87858", "earth": "#402418", "sunColor": "#ffb080", "rimColor": "#ff9050" } },
+    "tho": { "background": "#161004", "mist": ["#120d04", "#3a2c12"], "light": { "color": "#ffd080", "heroColor": "#ffe0a8" }, "colors": { "sky": "#b8a070", "earth": "#3e3020", "sunColor": "#ffe0a0", "rimColor": "#f0c070" } }
+  },
   "_note": "Phong cách hình ảnh của từng map (maps.json: theme). gach_lua: gạch nung và ánh lửa theo hình đích bức 2, HUY duyệt phòng mẫu 2026-12-08. light: power là độ sáng ánh lửa tính sẵn lên gạch, hero là đèn theo nhân vật, out là lửa hắt từ trước trụ bao nhiêu mét. bricks: màu nhuộm, số mét một tấm vân phủ. posts: gap là khoảng cách trụ đèn (m), inset là tâm trụ cách mặt tường (m, nhỏ để không vướng lối đi); color, emissive là màu nhuộm và phần tự sáng. roots: rễ đa bám tường, gap là khoảng cách (m). drums: gap là khoảng cách phù điêu trống đồng, glow là độ tự sáng. fog: sương xa [bắt đầu, kín], tính từ camera. mist: màu mây mù che chỗ chưa khám phá. colors giống looks.json. phe_tich: thành gạch bị rừng nuốt, hình đích bức 4, HUY duyệt hình 2026-12-08. bricks.patch: độ đậm mảng sáng tối ánh trăng; bricks.edge: bề rộng thảm rừng ngoài map (m). jungle: size là cỡ cây [nhỏ, lớn] (m); perTile số dương xỉ mỗi ô đầu tường; tall, vine, foot, tree là tỉ lệ có cây cao, dây leo, cây chân tường, cây đa; ring là bề rộng rừng quanh map; fire là độ ăn ánh lửa.",
   "gach_lua": {
     "images": "phong-mau",

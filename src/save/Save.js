@@ -26,7 +26,9 @@ export class Save {
   }
 
   load() {
-    const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null, place: null };
+    // mapId, map: map đang chơi và tiến độ của nó (giữ như bản cũ để máy chạy bản game cũ vẫn đọc được).
+    // maps: tiến độ từng map; cleared: các map đã qua (mở khóa map sau, việc 3.1)
+    const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null, maps: {}, cleared: [], place: null };
     try {
       let d = JSON.parse(this.store.read() || 'null');
       if (!d || !d.saveVersion || d.saveVersion > SAVE_VERSION) return fresh;
@@ -35,7 +37,11 @@ export class Save {
         d = MIGRATE[v](d);
         d.saveVersion = v + 1;
       }
-      return { ...fresh, ...d };
+      const out = { ...fresh, ...d };
+      out.maps = { ...(d.maps || {}) };
+      if (d.mapId && d.map && !out.maps[d.mapId]) out.maps[d.mapId] = d.map;
+      out.cleared = Array.isArray(d.cleared) ? d.cleared : [];
+      return out;
     } catch {
       return fresh; // bản lưu hỏng hoặc trình duyệt chặn lưu (chế độ riêng tư): chơi từ đầu
     }
@@ -68,6 +74,27 @@ export class Save {
   setMap(mapId, map) {
     this.data.mapId = mapId;
     this.data.map = map;
+    this.data.maps[mapId] = map;
+    this.flush();
+  }
+
+  // Chọn map sẽ vào khi bước qua cổng làng
+  setCurrent(mapId) {
+    this.data.mapId = mapId;
+    this.data.map = this.data.maps[mapId] || null;
+    this.flush();
+  }
+
+  // Tiến độ đã lưu của một map (null nếu chưa vào)
+  mapProgress(mapId) {
+    return this.data.maps[mapId] || null;
+  }
+
+  // Qua map: ghi nhận đã qua, xóa tiến độ cũ (vào lại để cày thì đi từ đầu)
+  clearMap(mapId) {
+    if (!this.data.cleared.includes(mapId)) this.data.cleared.push(mapId);
+    delete this.data.maps[mapId];
+    if (this.data.mapId === mapId) this.data.map = null;
     this.flush();
   }
 }

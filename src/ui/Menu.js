@@ -18,7 +18,7 @@ export class Menu {
       this.buttons.push([b, it]);
     }
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
-    openBtn.addEventListener('pointerdown', (e) => {
+    openBtn?.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
       onClick();

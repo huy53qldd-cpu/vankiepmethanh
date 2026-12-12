@@ -15,6 +15,11 @@ Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ng�
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_PhongMau.md`). Hổ: xương và động tác đứng, đi, chạy, vồ của **Quaternius**, CC0, như mục Các model khác; động tác cào làm thêm. Tinh linh cây: xương và động tác tự làm.
 Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_xuong_ho.py`, `tools/gan_xuong_cay.py`), nén (`tools/nen_do_vat.mjs`).
 
+## Thầy địa lý (người làng chọn tầng)
+
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-12 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_ThayDiaLy.md`, mẫu 4). Xương và động tác đứng (Idle) của **Meshy**, CC BY 4.0, như mục Nhân vật chính; chân nắn thẳng hơn bằng code.
+Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_thay_dia_ly.py`).
+
 ## Cung gỗ, Mảnh ngọc tàn phiến
 
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/VuKhi_CungGo.md`, `VuKhi_NgocTho.md`). Đã sửa: giảm số mặt, thu nhỏ ảnh (`tools/nen_do_vat.mjs`). Dây cung vẽ bằng code.

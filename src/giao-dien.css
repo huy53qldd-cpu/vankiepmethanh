@@ -1190,3 +1190,124 @@ body:not(.lang):has(#btn-act:not([hidden])) #toast {
 .nh-bang .row .gt-chon button {
   min-height: min(56px, 14vh);
 }
+
+/* Chọn map ở cổng làng (việc 3.1): mỗi map một hàng, nút nào cũng như nhau */
+#maps .menu-list {
+  grid-template-columns: 1fr;
+  width: min(480px, 70vw);
+}
+
+#maps .menu-list button:first-child {
+  grid-column: auto;
+  border-image-source: url('./assets/giao-dien/nut_den.webp');
+}
+
+/* Thanh tu vi dưới thanh máu (việc 3.2), tạm vẽ bằng CSS */
+#tuvi {
+  position: relative;
+  width: 186px;
+  height: 16px;
+  margin: 0 0 4px 40px;
+  background: #0b0604cc;
+  border: 1px solid #b08a4a;
+  border-radius: 7px;
+  overflow: hidden;
+}
+#tuvi .fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(180deg, #d8f4c0 0%, #78b858 45%, #34602a 100%);
+  transition: transform 0.3s;
+}
+#tuvi .text {
+  position: absolute;
+  inset: 0;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+  color: #fff3d6;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+}
+#tuvi small {
+  font-size: 9px;
+  opacity: 0.75;
+}
+
+/* Nút uống Mật ong rừng (việc 3.7), tạm vẽ bằng CSS */
+#btn-pill {
+  position: absolute;
+  right: max(170px, calc(env(safe-area-inset-right) + 158px));
+  bottom: max(150px, calc(env(safe-area-inset-bottom) + 138px));
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 2px solid #d8a040;
+  background: rgba(70, 40, 8, 0.9);
+  font: 700 13px/1.1 system-ui, sans-serif;
+  color: #ffe7a8;
+  pointer-events: auto;
+  text-align: center;
+}
+#btn-pill small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.8;
+}
+#btn-pill.wait {
+  filter: grayscale(0.7) brightness(0.7);
+}
+#btn-pill.on {
+  box-shadow: 0 0 12px #ffc040;
+}
+body.lang #btn-pill {
+  display: none;
+}
+
+#ong-lang .menu-list {
+  grid-template-columns: 1fr;
+  width: min(560px, 80vw);
+}
+#ong-lang .menu-list button:first-child {
+  grid-column: auto;
+}
+#ong-lang .panel-note {
+  max-width: min(560px, 80vw);
+  margin: 0 auto 8px;
+  color: #ffe7a8;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Thanh tu vi khi đủ điều kiện đột phá (việc 3.8) */
+#tuvi { pointer-events: auto; }
+#tuvi.ready { border-color: #ffe08a; box-shadow: 0 0 10px #ffd060; animation: tuvi-ready 1.2s ease-in-out infinite alternate; }
+#tuvi.ready .fill { background: linear-gradient(180deg, #fff6c0 0%, #f0c040 50%, #a87010 100%); }
+@keyframes tuvi-ready { to { box-shadow: 0 0 18px #ffe080; } }
+/* Cảnh thiên kiếp: ẩn ấn, bản đồ, la bàn, nút túi */
+body.kiep #seals, body.kiep #minimap-box, body.kiep #compass, body.kiep #btn-bag, body.kiep #btn-pill { display: none; }
+#kiep .menu-list { grid-template-columns: 1fr; width: min(480px, 75vw); }
+#kiep .menu-list button:first-child { grid-column: auto; }
+#kiep .panel-note { max-width: min(520px, 80vw); margin: 0 auto 8px; color: #ffe7a8; font-size: 14px; text-align: center; }
+
+/* Thanh MP (việc 3.9), tạm vẽ bằng CSS */
+#mp { position: relative; width: 186px; height: 14px; margin: 0 0 3px 40px; background: #0b0604cc; border: 1px solid #6a8ad8; border-radius: 7px; overflow: hidden; }
+#mp[hidden] { display: none; }
+#mp .fill { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(180deg, #b8d8ff 0%, #3a78e0 45%, #1a3c8a 100%); }
+#mp .text { position: absolute; inset: 0; font-size: 10px; line-height: 13px; text-align: center; color: #eef4ff; text-shadow: 0 1px 2px #000; }
+
+#nghe .menu-list { grid-template-columns: 1fr; width: min(620px, 86vw); }
+#nghe .menu-list button { font-size: 14px; line-height: 1.3; padding: 8px 12px; }
+#nghe .menu-list button:first-child { grid-column: auto; }
+#nghe .panel-note { max-width: min(600px, 86vw); margin: 0 auto 8px; color: #ffe7a8; font-size: 13px; text-align: center; }
+
+/* Nút skill vũ khí phụ và bình MP (việc 3.11), tạm vẽ bằng CSS; vòng cung quanh nút Đánh */
+#btn-skill, #btn-mpot { position: absolute; border-radius: 50%; border: 2px solid #d8a040; background: rgba(58, 26, 18, 0.92); color: #ffe7a8; pointer-events: auto; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 12px/1.1 system-ui, sans-serif; }
+#btn-skill { width: 74px; height: 74px; right: max(168px, calc(env(safe-area-inset-right) + 156px)); bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px)); }
+#btn-mpot { width: 58px; height: 58px; right: max(150px, calc(env(safe-area-inset-right) + 138px)); bottom: max(126px, calc(env(safe-area-inset-bottom) + 114px)); border-color: #6a8ad8; font-size: 10px; }
+#btn-skill[hidden], #btn-mpot[hidden] { display: none; }
+#btn-skill small, #btn-mpot small { display: block; font-size: 10px; opacity: 0.85; }
+#btn-skill.wait, #btn-mpot.wait { filter: grayscale(0.8) brightness(0.6); }
+body.lang #btn-skill, body.lang #btn-mpot, body.kiep #btn-skill, body.kiep #btn-mpot { display: none; }
+#btn-pill { bottom: max(200px, calc(env(safe-area-inset-bottom) + 188px)); }

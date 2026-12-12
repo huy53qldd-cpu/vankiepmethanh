@@ -4,6 +4,7 @@ import { geometry } from '../render/assets.js';
 import { look } from '../render/Look.js';
 import { glowPools } from './MazeDecor.js';
 import { placeRoomModel } from './RoomModels.js';
+import { makeGeomancer } from '../render/geomancer.js';
 import * as M from '../render/villageModels.js';
 
 // Làng Thát Đoài (GDD 8): cảnh riêng, dùng chung đèn và nhân vật với mê cung.
@@ -221,7 +222,9 @@ export class Village {
     };
     label('Cổng làng', 'Đường vào mê thành', data.gate.x, 1.6, data.gate.z);
     for (const n of data.npcs) {
-      const npc = M.makeNpc(n.id);
+      // Thầy địa lý là model Tencent có xương riêng (việc 3.1), người làng khác dựng bằng code
+      // model: mượn tạm model người khác khi chưa có model riêng (Ông lang, việc 3.7)
+      const npc = n.id === 'thay_dia_ly' ? makeGeomancer() : M.makeNpc(n.model || n.id);
       put(npc.root, n.x, n.z, n.face);
       this.people.push(npc);
       label(n.name, n.role, n.x, 2.75, n.z);

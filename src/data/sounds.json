@@ -36,6 +36,8 @@
   "nhat_tien:burst": [{ "k": "tone", "w": "triangle", "f": [1760, 1760], "d": 0.07, "g": 0.1 }, { "k": "tone", "w": "triangle", "f": [2350, 2350], "d": 0.14, "g": 0.1, "at": 0.05 }],
   "ren:burst": [{ "k": "gong", "f": 520, "d": 0.6, "g": 0.2 }, { "k": "noise", "type": "highpass", "f": [3000, 1500], "d": 0.08, "g": 0.2 }],
   "ren_hong:burst": [{ "k": "drum", "f": [200, 70], "d": 0.2, "g": 0.4 }],
+  "loi_kiep:burst": [{ "k": "noise", "type": "lowpass", "f": [2400, 120], "d": 0.7, "g": 0.35 }, { "k": "noise", "type": "bandpass", "f": [5000, 1500], "d": 0.12, "g": 0.25 }],
+  "len_tang:burst": [{ "k": "tone", "w": "triangle", "f": [523, 523], "d": 0.18, "g": 0.14 }, { "k": "tone", "w": "triangle", "f": [659, 659], "d": 0.18, "g": 0.14, "at": 0.12 }, { "k": "tone", "w": "triangle", "f": [784, 784], "d": 0.22, "g": 0.14, "at": 0.24 }, { "k": "tone", "w": "triangle", "f": [1047, 1047], "d": 0.5, "g": 0.16, "at": 0.36 }],
   "nhat_do:burst": [{ "k": "tone", "w": "triangle", "f": [880, 880], "d": 0.12, "g": 0.14 }, { "k": "tone", "w": "triangle", "f": [1320, 1320], "d": 0.2, "g": 0.14, "at": 0.07 }],
   "trung_don:burst": [{ "k": "drum", "f": [140, 60], "d": 0.16, "g": 0.5 }, { "k": "noise", "type": "lowpass", "f": [900, 200], "d": 0.12, "g": 0.3 }],
   "nguoi_choi_chet:burst": [{ "k": "gong", "f": 110, "d": 3, "g": 0.4 }, { "k": "string", "f": 220, "d": 2, "g": 0.2, "at": 0.2 }],

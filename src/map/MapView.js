@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { WALL } from './MazeGen.js';
+import { disposeTree } from '../render/disposeTree.js';
 import { FireDecor, placeFire } from './FireDecor.js';
 
 // Dựng hình 3D cho map theo phong cách của map (themes.json) và cung cấp:
@@ -178,15 +179,9 @@ export class MapView {
     return dist;
   }
 
+  // Trả lại cả hình khối, vật liệu, ảnh và bộ xương (rễ đa) khi bỏ map (việc 3.1)
   dispose() {
-    this.group.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
-      if (o.material) {
-        for (const mt of [o.material].flat()) {
-          mt.dispose();
-        }
-      }
-    });
+    disposeTree(this.group);
     this.group.removeFromParent();
   }
 }

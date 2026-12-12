@@ -13,6 +13,8 @@ import { Projectiles } from './Projectiles.js';
 // - Vùng nón: trúng tối đa maxTargets quái gần nhất trong nón. Nhịp có arc, range thì nón và vệt chém theo đúng đường kiếm.
 // - Đòn mang hành của vũ khí chính; mỗi đòn trúng có tỷ lệ gắn hiệu ứng hành (src/combat/Status.js).
 
+// Vũ khí nghề có hiệu ứng tạm riêng (đường đâm, luồng xuyên, gai đá) thì không mượn
+const PLACEHOLDER_OWN = new Set(['ds_gi_attack', 'ps_cc_attack', 'ps_gt_t_attack']);
 const PLAIN = [{ swing: -1 }, { swing: 1 }]; // vũ khí không theo luật 3 nhịp
 const FIN = comboData.finisher;
 const tmpDir = new THREE.Vector3();
@@ -30,7 +32,11 @@ export class BasicAttack {
   // Đổi vũ khí
   setSkill(skill) {
     this.skill = skill;
-    this.steps = comboData.weapons[skill.id] || PLAIN;
+    // Vũ khí nghề chưa có nhịp riêng thì mượn nhịp của vũ khí Tán tu cùng kiểu (việc 3.10, combo.json: borrow)
+    const lend = comboData.borrow?.[skill.id];
+    this.steps = comboData.weapons[skill.id] || comboData.weapons[lend] || PLAIN;
+    // Chưa có VFX thật của vũ khí nghề thì mượn VFX của vũ khí Tán tu cùng kiểu
+    this.baseVfx = lend && !this.game.vfx.hasReal(skill.vfxId) && !PLACEHOLDER_OWN.has(skill.vfxId) ? `${lend}_attack` : skill.vfxId;
     this.reset();
   }
 
@@ -49,7 +55,7 @@ export class BasicAttack {
 
   get interval() {
     // Trần tốc đánh 3 lần/giây (GDD 7.3)
-    return 1 / Math.min(3, this.skill.attackSpeed * (1 + (this.game.player.gear?.attackSpeed || 0)));
+    return 1 / Math.min(3, this.skill.attackSpeed * (1 + (this.game.player.gear?.attackSpeed || 0) + this.game.player.buffSpeed));
   }
 
   // Quái được nhắm (dùng cho cả vòng đỏ cam dưới chân)
@@ -121,12 +127,12 @@ export class BasicAttack {
     player.model.play(step.pose, windup, this.cooldown, next.pose, windup + contact);
 
     // dir: giữa vùng quét, có thể lệch sang bên so với hướng nhìn
-    const shoot = !!s.projectileSpeed;
+    const shoot = typeof s.projectileSpeed === 'number'; // 'instant': luồng xuyên ra ngay, không bay
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
     const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake };
     // Trụ chân đứng yên tại chỗ khi vung chém, bắn tên hoặc tung chưởng (HUY chốt 2026-12-10, kiểu LMHT; trừ chiêu ghi rõ moveWhileCast)
     if (!s.moveWhileCast) player.lockMove(a.wait + (shoot ? 0.06 : fin ? 0.14 : 0.1));
-    const vfxId = step.vfxId || s.vfxId;
+    const vfxId = step.vfxId || this.baseVfx;
     const timing = { ...VFX_TIMING[vfxId] };
     if (windup) timing.charge = windup * 1000;
     if (shoot) {
@@ -182,11 +188,33 @@ export class BasicAttack {
       vfx: a.vfx,
       onHit: (m, dir, first) => this.damage([m], dir, a.coef, s, first),
     });
+    // Nỏ: thêm mũi tên toả hình nón; Phi châm: thêm phi châm nối đuôi (GDD 5.2, việc 3.10)
+    const n = s.hitsPerAttack || 1;
+    for (let i = 1; i < n; i++) {
+      const dir = a.dir.clone();
+      const pos = a.origin.clone();
+      if (s.shape.type === 'cone_volley') dir.applyAxisAngle(UP, THREE.MathUtils.degToRad(s.shape.angle) * ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) / (n - 1));
+      else pos.addScaledVector(dir, -0.8 * i);
+      this.shots.add({
+        pos,
+        dir,
+        speed: s.projectileSpeed,
+        range: a.range + (s.shape.type === 'cone_volley' ? 0 : 0.8 * i),
+        width: s.shape.width ?? 0.3,
+        maxTargets: s.maxTargets,
+        target: s.homing && s.shape.type !== 'cone_volley' ? a.target : null,
+        vfx: g.vfx.play(this.baseVfx, { element: g.player.attackElement, origin: pos, direction: dir, radius: (s.shape.width ?? 0.3) / 2, live: true, timing: { charge: 0, burst: 100, fade: 150 } }),
+        onHit: (m, d) => this.damage([m], d, a.coef, s, false),
+      });
+    }
   }
 
   // Bắn đạn, hoặc gây sát thương cho quái trong nón
   strike(a) {
     if (a.shoot) return this.launch(a);
+    const type = this.skill.shape.type;
+    if (type === 'line' || type === 'line_pierce') return this.strikeLine(a);
+    if (type === 'ground_instant') return a.target && !a.target.dead && this.damage([a.target], a.look, a.coef, this.skill);
     const { dir, look, angle, range, coef } = a;
     const g = this.game;
     const s = this.skill;
@@ -211,6 +239,30 @@ export class BasicAttack {
     if (hits.length) this.damage(hits.map((h) => h.m), look, coef, s);
   }
 
+  // Giáo đâm thẳng, Chuỗi cườm luồng năng lượng xuyên mọi mục tiêu thẳng hàng (GDD 5.2)
+  strikeLine(a) {
+    const g = this.game;
+    const s = this.skill;
+    const p = g.player.pos;
+    const dir = a.target && !a.target.dead ? tmpDir.set(a.target.pos.x - p.x, 0, a.target.pos.z - p.z).normalize() : a.look;
+    const half = ((s.shape.width || 1) * a.size) / 2;
+    const most = s.maxTargets === 'all' ? Infinity : s.maxTargets;
+    const hits = [];
+    for (const m of g.monsters) {
+      if (m.dead || m.immune) continue;
+      const dx = m.pos.x - p.x;
+      const dz = m.pos.z - p.z;
+      const along = dx * dir.x + dz * dir.z;
+      if (along < -m.radius || along > a.range + m.radius) continue;
+      if (Math.abs(dx * dir.z - dz * dir.x) > half + m.radius) continue;
+      if (!g.map.hasLineOfSight(p.x, p.z, m.pos.x, m.pos.z)) continue;
+      hits.push({ m, d: along });
+    }
+    hits.sort((x, y) => x.d - y.d);
+    hits.length = Math.min(hits.length, most);
+    if (hits.length) this.damage(hits.map((h) => h.m), dir.clone(), a.coef, s);
+  }
+
   // s: kỹ năng lúc ra đòn
   // feel: có khựng hình và rung không (mũi tên xuyên chỉ khựng ở con đầu)
   damage(hits, dir, coef, s, feel = true) {
@@ -219,9 +271,16 @@ export class BasicAttack {
     player.stir();
     let dealt = 0;
     const me = player.combat;
+    // Áo tơi lá: đánh thì lộ diện, đòn đầu mạnh hơn (việc 3.11)
+    const ambush = player.ambush ? 1 + player.ambush : 1;
+    player.hidden = 0;
+    player.ambush = 0;
+    const trait = player.job?.trait;
     for (const m of hits) {
       if (m.dead) continue; // vừa chết vì ấn lửa nổ lan
-      const { amount, crit } = computeDamage(me, coef, s.damageType, m.combat);
+      // Xạ tiễn "Bách bộ xuyên dương" (GDD 4.4): mục tiêu xa thì sát thương cộng thêm
+      const far = trait?.farBonus && Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) > trait.farRange ? 1 + trait.farBonus : 1;
+      const { amount, crit } = computeDamage(me, coef * ambush * far, s.damageType, m.combat);
       m.takeHit(amount);
       dealt += amount;
       g.ui.damageNumber(m.pos, amount, `${s.damageType}${crit ? ' crit' : ''}`);
@@ -232,7 +291,7 @@ export class BasicAttack {
       });
       m.status.onBasicHit(me.element, me, s.elementProcChance);
     }
-    const steal = player.gear?.lifesteal || 0;
+    const steal = (player.gear?.lifesteal || 0) + (trait?.lifesteal || 0); // Đấu sĩ "Chiến ý" (GDD 4.4)
     if (steal && !player.dead) player.hp = Math.min(player.maxHp, player.hp + dealt * steal);
     // Cảm giác đòn (GDD 11.2)
     if (!feel) return;

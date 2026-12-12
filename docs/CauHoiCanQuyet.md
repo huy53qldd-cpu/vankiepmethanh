@@ -130,3 +130,57 @@ Nhật ký ngày 2026-12-04 đã chốt hướng làm; số liệu vẫn ⚠.
 
 - Mức đạn bám mục tiêu (GDD 9.2): chỉnh khi chơi thử bản thử.
 - Tuyệt chiêu (GDD 4.4): anh đang thiết kế, mở ở Ngưng Thần nên chưa cần.
+
+---
+
+## Phần 4 – Giai đoạn 3 (Claude soạn 2026-12-12, chờ HUY trả lời)
+
+> Gõ nhanh ví dụ `G1A G2B ...`. Phương án **đề xuất** là A.
+
+**G1. Chỉ số cộng mỗi tầng cảnh giới** (việc 3.2, `src/data/realms.json`: tierStats, đang 0)
+- **A (đề xuất):** mỗi tầng +10 máu, +2 công, +1 giáp (tầng 10 Dẫn Linh: 190 máu, 38 công). Lý do: lên tầng thấy rõ mạnh hơn, đồ vẫn là nguồn chính.
+- B: mỗi tầng +5 máu, +1 công (nhẹ, đồ quyết định).
+- C: theo %: mỗi tầng +8% máu và công gốc.
+
+**G2. EXP khi map có nhiều quái hơn bảng** (việc 3.2). Bảng `CanBangEXP_v2.xlsx` tính 35 quái thường mỗi map, map thật có 90–110.
+- **A (đề xuất, đang dùng):** chia đều để clear 1 map vẫn ra đúng số của bảng (map 1: 700 EXP, mỗi quái thường khoảng 3,6). Lý do: giữ đúng mục tiêu tầng 9 sau 10 map.
+- B: mỗi quái 10 EXP như bảng (clear map 1 khoảng 1.340 EXP, tầng 9 tới sớm ở map 6–7).
+
+**G3. Thủ lĩnh bầy cho bao nhiêu EXP** (realms.json: leaderMul, đang 1)
+- **A (đề xuất):** gấp 3 quái thường. B: như quái thường.
+
+**G4. Độ khó tăng theo map** (việc 3.6, `maps.json`: difficulty, đang 1 ở mọi map)
+- **A (đề xuất):** máu và công quái +12% mỗi map (map 10: gấp 2,8), khớp với chỉ số người chơi tăng theo G1A.
+- B: +8% mỗi map. C: giữ nguyên, chỉ tăng số quái.
+
+**G5. Tên map 2–10** (maps.json): Rừng chò ngàn năm, Suối Ngọc, Thác Ao Vua, Hang Con Moong, Đồi đá ong, Động Người Xưa, Đền Thượng Ba Vì, Lò than núi Ba Vì, Đỉnh Tản Viên.
+- **A (đề xuất):** dùng như trên. B: anh đặt tên khác.
+
+**G6. Đan dược vùng Khởi Nguyên** (việc 3.7, `src/data/items/pills.json`, số đang dùng là đề xuất A)
+- **A (đề xuất):** Mật ong rừng 30 tiền, tốc đánh +20% trong 15 giây, hồi 30 giây, mang tối đa 5. Nấm lim xanh: tinh anh rơi 25%, boss rơi chắc 1. Đột phá đan: 5 Nấm lim xanh + 200 tiền.
+- B: Mật ong rẻ hơn (15 tiền) nhưng chỉ 10 giây.
+
+**G7. Model Ông lang** (việc 3.7). Đang mượn tạm model ông thủ từ.
+- **A (đề xuất):** đặt Gemini vẽ 4 mẫu như Thầy địa lý, anh dựng Tencent. B: giữ model mượn, đổi màu áo.
+
+**G8. Quái mới rắn hổ mang chúa, khỉ đá** (việc 3.4, GDD 2.5 còn ⚠)
+- **A (đề xuất):** duyệt cả hai: rắn đánh xa (phun độc thành vệt, vòng cảnh báo đường thẳng), khỉ đá cận chiến nhảy bổ (vòng tròn). Claude soạn đơn Gemini vẽ, anh dựng Tencent.
+- B: chỉ làm rắn trước. C: chưa thêm quái, giữ hổ và tinh linh cây cho vùng 1.
+
+**G9. Lôi kiếp mạnh cỡ nào** (việc 3.8, `src/data/tribulation.json`)
+- **A (đề xuất, đang dùng):** 3 đợt 8 / 12 / 16 tia, báo trước 1,3 / 1,1 / 1,0 giây, mỗi tia trúng mất 22–28% máu tối đa (trúng 4 tia là thua). Lý do: thử kỹ năng né, không phụ thuộc đồ.
+- B: nhẹ hơn: 6 / 9 / 12 tia, mất 15–20% máu.
+
+**G10. Thua thiên kiếp** (tribulation.json: keepPillOnFail)
+- **A (đề xuất, đang dùng):** giữ đan, về làng, không mất tiền. B: mất đan (khó, phải cày lại nấm).
+
+**G11. Chỗ bắt đầu thiên kiếp.** Đang là: ở làng, chạm thanh tu vi khi nó sáng vàng.
+- **A (đề xuất):** giữ như vậy. B: nói chuyện với Thầy địa lý (ông đưa lên núi).
+
+**G12. Đặc tính nghề** (việc 3.9, 3.11): GDD 4.4 đã ghi đủ số, không có ⚠, nên đã gắn vào game: Đấu sĩ hồi máu 2% sát thương gây ra, Xạ tiễn +15% sát thương khi mục tiêu xa trên 8 m, Pháp sư MP đỡ một phần sát thương (1 MP đỡ 3, tắt dưới 25% MP). Anh chỉ cần báo nếu muốn đổi.
+
+**G14. Giá Bình MP (Nước giếng Ngọc)** (việc 3.11): đang tạm 40 tiền đồng một bình.
+- **A (đề xuất):** 40 (gấp rưỡi Mật ong 30, vì MP quý hơn khi có skill). B: 30 như Mật ong. C: 60.
+
+**G13. Chỉ số gốc theo nghề** (`classes.json` stats, đang 1)
+- **A (đề xuất):** Đấu sĩ máu x1,3, công x1,0; Xạ tiễn máu x1,0, công x1,1; Pháp sư máu x0,85, công x1,15. B: như nhau, chỉ khác vũ khí.

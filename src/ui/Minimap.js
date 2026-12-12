@@ -6,18 +6,23 @@ export class Minimap {
   constructor(canvas, mapView, fog, { yawDeg, viewRadius = 26 }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
-    this.map = mapView;
-    this.fog = fog;
     this.yaw = (yawDeg * Math.PI) / 180;
     this.viewRadius = viewRadius;
     this.base = document.createElement('canvas');
+    this.baseCtx = this.base.getContext('2d');
+    this.setMap(mapView, fog);
+    this.resize();
+  }
+
+  // Sang map khác (việc 3.1)
+  setMap(mapView, fog) {
+    this.map = mapView;
+    this.fog = fog;
     this.base.width = mapView.W;
     this.base.height = mapView.H;
-    this.baseCtx = this.base.getContext('2d');
     this.image = this.baseCtx.createImageData(mapView.W, mapView.H);
     this.drawnVersion = -1;
     this.lastBaseDraw = 0;
-    this.resize();
   }
 
   resize() {
