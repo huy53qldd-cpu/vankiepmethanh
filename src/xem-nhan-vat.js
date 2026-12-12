@@ -39,7 +39,7 @@ const WEAPONS = [
   { id: 'tt_cg', label: 'Cung gỗ' },
   { id: 'tt_nt', label: 'Mảnh ngọc' },
   { id: 'tt_dk', look: 'ds_gi', label: 'Giáo' },
-  { id: 'tt_dk', look: 'ps_gt', label: 'Gậy thần' },
+  { id: 'tt_nt', look: 'ps_gt', label: 'Gậy thần' },
   { id: 'tt_cg', look: 'xt_cu', label: 'Cung đỏ' },
 ];
 

@@ -3,8 +3,6 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import urlNam from '../assets/do-mac/nhan_vat_do_mac.glb?url';
 import urlNu from '../assets/do-mac/nhan_vat_nu_do_mac.glb?url';
-import urlGiao from '../assets/vu-khi/ds_gi.glb?url';
-import urlGay from '../assets/vu-khi/ps_gt.glb?url';
 import { bodyIk } from './bodyIk.js';
 
 // Nhân vật chính (Nam & Nữ, GDD 4.1): thân gốc và đồ mặc rời từ Tencent HY 3D, xương và 9 động tác từ Meshy (public/assets/CREDITS.md).
@@ -20,13 +18,6 @@ export const MOVES = {
 };
 // Vũ khí khác đoản kiếm: mỗi file trong weapons/ là một món, export default { id, load(), make(hero) }.
 const ARMS = Object.values(import.meta.glob('./weapons/*.js', { eager: true })).flatMap((m) => [m.default].flat());
-// Vũ khí nghề cầm một tay như đoản kiếm (nhịp chém mượn của đoản kiếm, combo.json: borrow), chỉ đổi hình.
-// grip: chỗ nắm tính từ chân cán, theo phần của chiều dài; model dựng đứng, mũi hướng +Y.
-const HELD = {
-  ds_gi: { url: urlGiao, grip: 0.36 },
-  ps_gt: { url: urlGay, grip: 0.4 },
-};
-const heldScenes = {};
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
 const Z = new THREE.Vector3(0, 0, 1);
@@ -94,10 +85,7 @@ export async function loadHero(src) {
     gltfs.nam = nam;
     gltfs.nu = nu;
   }
-  await Promise.all([
-    ...ARMS.map((a) => a.load?.()),
-    ...Object.entries(HELD).map(async ([id, h]) => (heldScenes[id] ||= (await new GLTFLoader().loadAsync(h.url)).scene)),
-  ]);
+  await Promise.all(ARMS.map((a) => a.load?.()));
 }
 
 class Pose {
@@ -143,26 +131,6 @@ function buildRig(root, gltf, scale, isFemale = false) {
   while (root.children.length) root.remove(root.children[0]);
   root.scale.setScalar(scale);
   const { root: sword, steel } = makeSword();
-  const swordParts = [...sword.children];
-  const helds = {};
-  for (const [id, h] of Object.entries(HELD)) {
-    const g = new THREE.Group();
-    const m = heldScenes[id].clone();
-    m.traverse((o) => {
-      if (!o.isMesh) return;
-      o.castShadow = true;
-      const mat = (o.material = o.material.clone());
-      mat.emissiveMap = mat.map;
-      mat.emissive.setRGB(0.55, 0.5, 0.46); // tự sáng nhẹ như thân nhân vật
-    });
-    const box = new THREE.Box3().setFromObject(m);
-    m.position.y -= box.min.y + (box.max.y - box.min.y) * h.grip;
-    g.add(m);
-    g.rotation.x = Math.PI / 2; // dựng đứng (+Y) thành dọc +Z như lưỡi kiếm
-    g.visible = false;
-    sword.add(g);
-    helds[id] = g;
-  }
   const body = cloneSkeleton(gltf.scene);
   root.add(body);
   const bones = [];
@@ -556,9 +524,6 @@ function buildRig(root, gltf, scale, isFemale = false) {
       arm = arms[look] || arms[weaponId] || null;
       arm?.show(true);
       sword.visible = !arm;
-      const held = !arm && helds[look];
-      for (const p of swordParts) p.visible = !held;
-      for (const g of Object.values(helds)) g.visible = g === held;
       st.move = shot.move = null;
     },
     get glow() {
