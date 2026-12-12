@@ -345,7 +345,19 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const pin = make();
   const st = { move: null, next: null, t: 0, windup: 0, until: 0, w: 0, phase: 0, idle: 0, run: 0, calm: 1, dead: 0 };
 
-  const arms = Object.fromEntries(ARMS.map((a) => [a.id, a.make({ root, bones, bone, isFemale })]));
+  // Mỗi vũ khí khi dựng có bóp thử ngón tay để đo nắm tay. Trả xương về dáng cũ sau mỗi món, nếu không ngón bị bóp chồng lên nhau và món sau (ngọc) lưu bàn tay méo làm dáng mở
+  const arms = Object.fromEntries(
+    ARMS.map((a) => {
+      const saved = bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
+      const made = a.make({ root, bones, bone, isFemale });
+      bones.forEach((b, i) => {
+        b.position.copy(saved[i][0]);
+        b.quaternion.copy(saved[i][1]);
+      });
+      root.updateMatrixWorld(true);
+      return [a.id, made];
+    }),
+  );
   const [fHip, fGoalL, fPole, fV1] = [0, 0, 0, 0].map(() => new THREE.Vector3());
 
   // Tinh chỉnh dáng Nữ cộng thêm (additive) trên nền mocap sống động: KHÔNG khóa cứng cột sống hay tay khi chạy, giữ nguyên nhịp thở và tư thái chiến đấu

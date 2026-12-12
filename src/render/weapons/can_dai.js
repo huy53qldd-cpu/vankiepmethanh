@@ -19,27 +19,28 @@ const Y = new THREE.Vector3(0, 1, 0);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
 
-// r: 3 số, d: 3 số, span, yaw, bend → một mảng để pha trộn
-const P = (r, d, span = 0, yaw = 0, bend = 0) => [...r, ...d, span, yaw, bend];
-const [RX, DX, SPAN, YAW, BEND] = [0, 3, 6, 7, 8];
+// r: 3 số, d: 3 số, span, yaw, bend, low (hông hạ, m), go (hông lao tới trước, m), foot (chân trước bước tới, m) → một mảng để pha trộn
+const P = (r, d, span = 0, yaw = 0, bend = 0, low = 0, go = 0, foot = 0.2) => [...r, ...d, span, yaw, bend, low, go, foot];
+const [RX, DX, SPAN, YAW, BEND, LOW, GO, FOOT] = [0, 3, 6, 7, 8, 9, 10, 11];
 const REACH = 0.54; // m, tay với tới từ vai
 const HOLD = 0.16; // giây giữ thế sau khi ra đòn
 
-// Giáo: tay phải giữ cuối cán, tay trái dẫn phía trước; đâm thẳng
+// Giáo: tay phải giữ cuối cán, tay trái dẫn phía trước. Đòn 1 đâm lên cao, đòn 2 đâm xuống thấp, đòn 3 đâm giữa, lao cả người, mạnh nhất.
+// Hông dời tới trước (go) và hạ xuống (low) để tay với xa hơn vai, người dồn trọng lượng vào mũi giáo.
 const SPEAR = {
-  calm: P([-0.2, 0.95, 0.15], [0.2, 0.45, 0.85], 0.4, 0, 0),
+  calm: P([-0.2, 0.95, 0.15], [0.2, 0.45, 0.85], 0.4),
   guard: P([-0.15, 1.0, 0.2], [0.08, 0.2, 1], 0.45, 0.1, 0.02),
   run: P([-0.25, 0.98, 0.03], [0.1, 0.8, 0.6], 0.4, 0, 0.05),
   beats: {
-    cheo_trai: { gather: 0.62, pull: P([-0.22, 1.12, -0.2], [0.08, 0.12, 1], 0.6, -0.45, 0.04), push: P([-0.1, 1.18, 0.5], [0.02, 0.05, 1], 0.6, 0.3, 0.1) },
-    cheo_phai: { gather: 0.62, pull: P([-0.22, 1.22, -0.18], [0.05, 0.32, 1], 0.6, -0.4, 0), push: P([-0.08, 1.3, 0.5], [0.02, 0.22, 1], 0.6, 0.3, 0.06) },
-    ngang: { gather: 0.7, pull: P([-0.28, 1.05, -0.32], [0.2, 0.1, 1], 0.55, -0.65, 0.12), push: P([-0.08, 1.2, 0.5], [0, 0.04, 1], 0.5, 0.45, 0.22) },
+    cheo_trai: { gather: 0.62, pull: P([-0.22, 1.2, -0.12], [0.05, 0.05, 1], 0.4, -0.25, 0, 0.12, -0.12, 0.1), push: P([-0.04, 1.5, 0.5], [0.02, 0.2, 1], 0.4, 0.25, 0.12, 0.14, 0.28, 0.42), power: 0.6 },
+    cheo_phai: { gather: 0.62, pull: P([-0.22, 1.18, -0.1], [0.05, 0.05, 1], 0.4, -0.25, 0, 0.14, -0.1, 0.1), push: P([-0.06, 0.85, 0.5], [0.02, -0.2, 1], 0.4, 0.25, 0.3, 0.3, 0.3, 0.44), power: 0.6 },
+    ngang: { gather: 0.72, pull: P([-0.3, 1.1, -0.3], [0.12, 0.05, 1], 0.4, -0.35, 0.04, 0.18, -0.2, 0.08), push: P([-0.02, 1.2, 0.55], [0, 0.04, 1], 0.4, 0.3, 0.28, 0.2, 0.42, 0.5), power: 1 },
   },
 };
 // Gậy thần: tay phải cầm giữa cán, tay trái buông; cast ngắn. Nhịp 3 hai tay nâng quá đầu rồi bổ xuống
 const STAFF = {
-  calm: P([-0.3, 0.95, 0.15], [0.05, 1, 0.2], 0, 0, 0),
-  guard: P([-0.28, 1.1, 0.2], [0.05, 1, 0.3], 0, 0.1, 0),
+  calm: P([-0.3, 0.95, 0.15], [0.05, 1, 0.2]),
+  guard: P([-0.28, 1.1, 0.2], [0.05, 1, 0.3], 0, 0.1),
   run: P([-0.3, 0.98, 0.04], [0.05, 1, -0.1], 0, 0, 0.04),
   beats: {
     nhip_1: { gather: 0.6, pull: P([-0.25, 1.38, 0.05], [-0.2, 0.9, -0.4], 0, -0.4, -0.04), push: P([-0.15, 1.3, 0.46], [0, 0.25, 1], 0, 0.3, 0.08) },
@@ -47,11 +48,27 @@ const STAFF = {
     nhip_3: { gather: 0.7, pull: P([-0.15, 1.7, 0.05], [0, 1, -0.3], 0.4, -0.2, -0.12), push: P([-0.08, 1.38, 0.55], [0, 0.1, 1], 0.4, 0.2, 0.2) },
   },
 };
+SPEAR.stance = true; // đứng tấn, dồn người theo đòn
+SPEAR.sparkle = true; // mũi giáo sáng theo màu hệ khi đâm, kèm vệt xé gió (hiệu ứng tạm, bản thật do Gemini)
 const SETS = { ds_gi: SPEAR, ps_gt: STAFF };
 
 const scenes = {};
 async function load(id) {
   scenes[id] ||= (await new GLTFLoader().loadAsync(MODELS[id].url)).scene;
+}
+
+// Vệt mờ dần từ mũi giáo ra phía trước
+function fadeTexture() {
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 64, 0, 0);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 64);
+  return new THREE.CanvasTexture(c);
 }
 
 function facing(up, out, q, basis, bx, by, bz) {
@@ -85,8 +102,44 @@ function make(id, { root, bones, bone, isFemale = false }) {
   rod.add(model);
   root.add(rod);
   const tipAt = length * (1 - cfg.grip); // từ chỗ tay phải nắm tới mũi (m)
+  // Mũi giáo sáng và vệt xé gió phía trước mũi (cộng sáng, màu theo hệ). Hiệu ứng tạm, bản thật giao Gemini.
+  const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const spark = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), sparkMat);
+  spark.scale.set(0.09, 0.26, 0.09);
+  spark.position.y = tipAt - 0.16;
+  const streakMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, map: fadeTexture() });
+  const streaks = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1).translate(0, 0.5, 0), streakMat);
+    m.rotation.y = (i * Math.PI) / 3;
+    streaks.add(m);
+  }
+  streaks.position.y = tipAt;
+  if (set.sparkle) rod.add(spark, streaks);
+  const tint = new THREE.Color();
 
   const { here, turn, reach } = bodyIk(root);
+  const hips = bone('Hips');
+  const legs = ['Left', 'Right'].map((n) => ['UpLeg', 'Leg', 'Foot'].map((o) => bone(n + o)));
+  const foot = new THREE.Quaternion();
+  // Đứng tấn: hông hạ và lao tới theo đòn, hai bàn chân bám đất, chân trái bước lên trước
+  function plant(w) {
+    if (w < 0.01) return;
+    const feet = legs.map((l) => l[2].getWorldQuaternion(new THREE.Quaternion()));
+    here(hips, goal);
+    goal.y -= cur[LOW] * w;
+    goal.z += cur[GO] * w;
+    hips.position.copy(hips.parent.worldToLocal(root.localToWorld(goal)));
+    hips.updateMatrixWorld(true);
+    const fxL = isFemale ? 0.08 : 0.13;
+    const fxR = isFemale ? -0.12 : -0.18;
+    legs.forEach((l, i) => {
+      if (i === 0) reach(l, goal.set(fxL, 0.09, cur[FOOT]), pole.set(isFemale ? 0.1 : 0.2, 0, 1).normalize(), w);
+      else reach(l, goal.set(fxR, 0.09, -0.34), pole.set(isFemale ? -0.32 : -0.45, 0, 0.9).normalize(), w);
+      l[2].quaternion.copy(l[2].parent.getWorldQuaternion(foot).invert().multiply(feet[i]));
+      l[2].updateMatrixWorld(true);
+    });
+  }
   const spine = ['Spine', 'Spine1', 'Spine2'].map(bone).filter(Boolean);
   root.updateMatrixWorld(true);
 
@@ -204,6 +257,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
     if (!s.dead && cur[SPAN] > 0.01) left.close();
     holding += ((!s.dead && cur[SPAN] > 0.01 ? 1 : 0) - holding) * (1 - Math.exp(-dt * 14));
 
+    if (w && set.stance) plant(busyW);
     if (w) {
       // Lưng xoay, cúi theo đòn
       for (const o of spine) {
@@ -232,6 +286,31 @@ function make(id, { root, bones, bone, isFemale = false }) {
         at.addScaledVector(dir, best);
         grip(left, at, dir, -1, v1.set(0.6, -0.4, -0.7), holding);
       }
+    }
+
+    // Mũi giáo sáng dần lúc vận sức, bùng lên khi đâm rồi tắt; vệt xé gió bay về phía trước. Đòn 3 (power 1) dài và sáng hơn.
+    if (set.sparkle) {
+      let glowK = 0;
+      let wind = 0;
+      if (beat && !s.dead) {
+        const k = s.t / release;
+        const power = beat.power;
+        if (k < 1) glowK = smooth(clamp01((k - beat.gather) / (1 - beat.gather))) * 0.45 * power;
+        else {
+          const f = Math.max(0, 1 - (s.t - release) / 0.3);
+          glowK = Math.max(glowK, (0.35 + 0.65 * power) * f);
+          wind = power * f;
+        }
+        tint.set(s.glow || '#d9a441');
+        sparkMat.color.copy(tint);
+        streakMat.color.copy(tint);
+        streaks.scale.set(1, 0.9 + 0.9 * power, 1);
+        spark.scale.set(0.09 + 0.05 * power, 0.26 + 0.14 * power, 0.09 + 0.05 * power);
+      }
+      sparkMat.opacity = glowK * 0.8;
+      streakMat.opacity = wind;
+      spark.visible = glowK > 0.01;
+      streaks.visible = wind > 0.01;
     }
 
     // Cán gắn cứng vào nắm tay phải; chạm sàn khi gục thì không lún xuống
