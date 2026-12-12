@@ -3,14 +3,18 @@ import * as THREE from 'three';
 import { createToeHat } from './_khoi/toe_hat.js';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
 
-var sharedLanceGeo = null;
-var sharedLanceMat = null;
-var sharedSpiralGeo = null;
-var sharedSpiralMat = null;
+var Z_AXIS = new THREE.Vector3(0, 0, 1);
+
+var sharedTipGeo = null;
+var sharedTipMat = null;
+var sharedWindGeo = null;
+var sharedWindMat = null;
+var sharedRingGeo = null;
+var sharedRingMat = null;
 var sharedGlintGeo = null;
 var sharedGlintMat = null;
 
-var LANCE_VERT = [
+var SIMPLE_VERT = [
   'varying vec2 vUv;',
   'void main() {',
   '  vUv = uv;',
@@ -18,7 +22,26 @@ var LANCE_VERT = [
   '}'
 ].join('\n');
 
-var LANCE_FRAG = [
+var TIP_FRAG = [
+  'uniform vec3 uPrimary;',
+  'uniform vec3 uSecondary;',
+  'uniform vec3 uGlow;',
+  'uniform float uOpacity;',
+  'uniform float uHot;',
+  'varying vec2 vUv;',
+  'void main() {',
+  '  float baseFade = smoothstep(0.0, 0.3, vUv.y);',
+  '  float tipCore = smoothstep(0.45, 0.96, vUv.y);',
+  '  float streak = 0.78 + 0.22 * sin(vUv.x * 18.8495);',
+  '  float alpha = baseFade * streak * uOpacity;',
+  '  vec3 col = mix(uSecondary, uPrimary, 0.45 + 0.55 * vUv.y);',
+  '  col = mix(col, uGlow, tipCore * (0.45 + 0.35 * uHot));',
+  '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
+var WIND_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uSecondary;',
   'uniform vec3 uGlow;',
@@ -26,47 +49,34 @@ var LANCE_FRAG = [
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'void main() {',
-  '  float streak = 0.65 + 0.35 * sin(vUv.x * 18.0 - uTime * 22.0);',
-  '  float tipBright = smoothstep(0.55, 0.98, vUv.y);',
-  '  float tailFade = smoothstep(0.0, 0.22, vUv.y);',
-  '  float alpha = tailFade * streak * uOpacity;',
-  '  vec3 col = mix(uSecondary, uPrimary, 0.55 + 0.45 * vUv.y);',
-  '  col = mix(col, uGlow, tipBright * 0.65);',
+  '  float s1 = sin(vUv.x * 31.4159 + vUv.y * 4.0 - uTime * 28.0);',
+  '  float s2 = sin(vUv.x * 50.2654 - vUv.y * 6.0 - uTime * 36.0);',
+  '  float ribbon = smoothstep(0.2, 0.92, s1 * 0.65 + s2 * 0.35);',
+  '  float tailFade = smoothstep(0.0, 0.18, vUv.y);',
+  '  float headFade = 1.0 - smoothstep(0.82, 1.0, vUv.y);',
+  '  float coreLine = smoothstep(0.55, 0.98, ribbon) * smoothstep(0.35, 0.9, vUv.y);',
+  '  float alpha = (0.18 + 0.82 * ribbon) * tailFade * headFade * uOpacity;',
+  '  vec3 col = mix(uSecondary, uPrimary, 0.4 + 0.6 * ribbon);',
+  '  col = mix(col, uGlow, coreLine * 0.55);',
   '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
-var SPIRAL_VERT = [
-  'varying vec2 vUv;',
-  'void main() {',
-  '  vUv = uv;',
-  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
-  '}'
-].join('\n');
-
-var SPIRAL_FRAG = [
+var RING_FRAG = [
   'uniform vec3 uPrimary;',
+  'uniform vec3 uSecondary;',
   'uniform vec3 uGlow;',
-  'uniform float uTime;',
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'void main() {',
-  '  float helix = fract(vUv.x * 2.0 + vUv.y * 2.5 - uTime * 4.5);',
-  '  float band = 1.0 - smoothstep(0.0, 0.22, abs(helix - 0.5));',
-  '  float ends = smoothstep(0.0, 0.15, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y));',
-  '  float alpha = band * ends * uOpacity * 0.85;',
-  '  vec3 col = mix(uPrimary, uGlow, band * 0.4);',
+  '  float band = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));',
+  '  float rim = smoothstep(0.18, 0.42, vUv.y) * (1.0 - smoothstep(0.42, 0.72, vUv.y));',
+  '  float alpha = band * uOpacity;',
+  '  vec3 col = mix(uSecondary, uPrimary, band);',
+  '  col = mix(col, uGlow, rim * 0.5);',
   '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
-  '}'
-].join('\n');
-
-var GLINT_VERT = [
-  'varying vec2 vUv;',
-  'void main() {',
-  '  vUv = uv;',
-  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
   '}'
 ].join('\n');
 
@@ -78,32 +88,44 @@ var GLINT_FRAG = [
   'void main() {',
   '  vec2 p = vUv - 0.5;',
   '  float d = length(p);',
-  '  float crossX = (1.0 - smoothstep(0.0, 0.08, abs(p.y))) * (1.0 - smoothstep(0.0, 0.48, abs(p.x)));',
-  '  float crossY = (1.0 - smoothstep(0.0, 0.08, abs(p.x))) * (1.0 - smoothstep(0.0, 0.48, abs(p.y)));',
-  '  float core = 1.0 - smoothstep(0.0, 0.22, d);',
+  '  float crossX = (1.0 - smoothstep(0.0, 0.07, abs(p.y))) * (1.0 - smoothstep(0.0, 0.48, abs(p.x)));',
+  '  float crossY = (1.0 - smoothstep(0.0, 0.07, abs(p.x))) * (1.0 - smoothstep(0.0, 0.48, abs(p.y)));',
+  '  float core = 1.0 - smoothstep(0.0, 0.2, d);',
   '  float alpha = clamp(core + max(crossX, crossY) * 0.85, 0.0, 1.0) * uOpacity;',
-  '  vec3 col = mix(uPrimary, uGlow, core * 0.7);',
+  '  vec3 col = mix(uPrimary, uGlow, core * 0.6);',
   '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
-function getLanceGeometry() {
-  if (sharedLanceGeo) return sharedLanceGeo;
-  var geo = new THREE.ConeGeometry(0.28, 1.0, 12, 1, true);
+function getTipGeometry() {
+  if (sharedTipGeo) return sharedTipGeo;
+  // Boc luoi giao dai 0.32m phia sau mui giao (z = 0 la mui giao)
+  var geo = new THREE.CylinderGeometry(0.014, 0.095, 0.32, 10, 1, true);
   geo.rotateX(Math.PI / 2);
-  geo.translate(0, 0, 0.5);
-  sharedLanceGeo = geo;
-  return sharedLanceGeo;
+  geo.translate(0, 0, -0.16);
+  sharedTipGeo = geo;
+  return sharedTipGeo;
 }
 
-function getSpiralGeometry() {
-  if (sharedSpiralGeo) return sharedSpiralGeo;
-  var geo = new THREE.CylinderGeometry(0.14, 0.45, 1.0, 16, 1, true);
+function getWindGeometry() {
+  if (sharedWindGeo) return sharedWindGeo;
+  // Vet xe gio thon nhon tu z = 0 den z = 1 (scale theo range)
+  var geo = new THREE.CylinderGeometry(0.04, 0.44, 1.0, 16, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
-  sharedSpiralGeo = geo;
-  return sharedSpiralGeo;
+  sharedWindGeo = geo;
+  return sharedWindGeo;
+}
+
+function getRingGeometry() {
+  if (sharedRingGeo) return sharedRingGeo;
+  // Vong song khi hinh non mong quanh mui giao
+  var geo = new THREE.CylinderGeometry(0.16, 0.48, 0.26, 18, 1, true);
+  geo.rotateX(Math.PI / 2);
+  geo.translate(0, 0, 0.13);
+  sharedRingGeo = geo;
+  return sharedRingGeo;
 }
 
 function getGlintGeometry() {
@@ -112,11 +134,31 @@ function getGlintGeometry() {
   return sharedGlintGeo;
 }
 
-function getLanceBaseMaterial() {
-  if (sharedLanceMat) return sharedLanceMat;
-  sharedLanceMat = new THREE.ShaderMaterial({
-    vertexShader: LANCE_VERT,
-    fragmentShader: LANCE_FRAG,
+function getTipBaseMaterial() {
+  if (sharedTipMat) return sharedTipMat;
+  sharedTipMat = new THREE.ShaderMaterial({
+    vertexShader: SIMPLE_VERT,
+    fragmentShader: TIP_FRAG,
+    uniforms: {
+      uPrimary: { value: new THREE.Color() },
+      uSecondary: { value: new THREE.Color() },
+      uGlow: { value: new THREE.Color() },
+      uOpacity: { value: 0 },
+      uHot: { value: 0 }
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending
+  });
+  return sharedTipMat;
+}
+
+function getWindBaseMaterial() {
+  if (sharedWindMat) return sharedWindMat;
+  sharedWindMat = new THREE.ShaderMaterial({
+    vertexShader: SIMPLE_VERT,
+    fragmentShader: WIND_FRAG,
     uniforms: {
       uPrimary: { value: new THREE.Color() },
       uSecondary: { value: new THREE.Color() },
@@ -129,18 +171,18 @@ function getLanceBaseMaterial() {
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending
   });
-  return sharedLanceMat;
+  return sharedWindMat;
 }
 
-function getSpiralBaseMaterial() {
-  if (sharedSpiralMat) return sharedSpiralMat;
-  sharedSpiralMat = new THREE.ShaderMaterial({
-    vertexShader: SPIRAL_VERT,
-    fragmentShader: SPIRAL_FRAG,
+function getRingBaseMaterial() {
+  if (sharedRingMat) return sharedRingMat;
+  sharedRingMat = new THREE.ShaderMaterial({
+    vertexShader: SIMPLE_VERT,
+    fragmentShader: RING_FRAG,
     uniforms: {
       uPrimary: { value: new THREE.Color() },
+      uSecondary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
-      uTime: { value: 0 },
       uOpacity: { value: 0 }
     },
     transparent: true,
@@ -148,13 +190,13 @@ function getSpiralBaseMaterial() {
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending
   });
-  return sharedSpiralMat;
+  return sharedRingMat;
 }
 
 function getGlintBaseMaterial() {
   if (sharedGlintMat) return sharedGlintMat;
   sharedGlintMat = new THREE.ShaderMaterial({
-    vertexShader: GLINT_VERT,
+    vertexShader: SIMPLE_VERT,
     fragmentShader: GLINT_FRAG,
     uniforms: {
       uPrimary: { value: new THREE.Color() },
@@ -176,55 +218,62 @@ export default {
     var scene = ctx.scene;
     var quality = ctx.quality || 'mid';
     var palette = ctx.palette;
-    var origin = ctx.origin.clone();
+    var liveOrigin = ctx.origin;
     var direction = ctx.direction.clone().normalize();
     var range = ctx.range || ctx.radius || 4.0;
     var timing = ctx.timing || { charge: 60, burst: 120, fade: 200 };
 
-    var yaw = Math.atan2(direction.x, direction.z);
-    var thrustY = 1.1;
+    var alignQuat = new THREE.Quaternion().setFromUnitVectors(Z_AXIS, direction);
+    var burstOrigin = liveOrigin.clone();
+    var tmpVec = new THREE.Vector3();
 
-    var root = new THREE.Group();
-    root.position.set(origin.x, origin.y + thrustY, origin.z);
-    root.rotation.y = yaw;
-    scene.add(root);
-
-    var chargeGlintMat = getGlintBaseMaterial().clone();
-    chargeGlintMat.uniforms = {
+    // Lop 1: Diem sang boc luoi giao, bam ctx.origin song moi khung
+    var tipMat = getTipBaseMaterial().clone();
+    tipMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
+      uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
-      uOpacity: { value: 0 }
+      uOpacity: { value: 0 },
+      uHot: { value: 0 }
     };
-    var chargeGlint = new THREE.Mesh(getGlintGeometry(), chargeGlintMat);
-    chargeGlint.position.copy(origin).addScaledVector(direction, 0.6);
-    chargeGlint.position.y += thrustY;
-    faceFixedCamera(chargeGlint, 0);
-    chargeGlint.visible = false;
-    scene.add(chargeGlint);
+    var tipMesh = new THREE.Mesh(getTipGeometry(), tipMat);
+    tipMesh.position.copy(liveOrigin);
+    tipMesh.quaternion.copy(alignQuat);
+    tipMesh.visible = false;
+    scene.add(tipMesh);
 
-    var lanceMat = getLanceBaseMaterial().clone();
-    lanceMat.uniforms = {
+    // Goc cho vet xe gio va vong song khi (neo tai vi tri bung no)
+    var thrustRoot = new THREE.Group();
+    thrustRoot.position.copy(liveOrigin);
+    thrustRoot.quaternion.copy(alignQuat);
+    scene.add(thrustRoot);
+
+    // Lop 2: Vet xe gio chay doc truc 3D
+    var windMat = getWindBaseMaterial().clone();
+    windMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
       uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
       uTime: { value: 0 },
       uOpacity: { value: 0 }
     };
-    var lanceMesh = new THREE.Mesh(getLanceGeometry(), lanceMat);
-    lanceMesh.visible = false;
-    root.add(lanceMesh);
+    var windMesh = new THREE.Mesh(getWindGeometry(), windMat);
+    windMesh.visible = false;
+    thrustRoot.add(windMesh);
 
-    var spiralMat = getSpiralBaseMaterial().clone();
-    spiralMat.uniforms = {
+    // Lop 3: Vong song khi hinh non bat ra quanh mui giao
+    var ringMat = getRingBaseMaterial().clone();
+    ringMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
+      uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
-      uTime: { value: 0 },
       uOpacity: { value: 0 }
     };
-    var spiralMesh = new THREE.Mesh(getSpiralGeometry(), spiralMat);
-    spiralMesh.visible = false;
-    root.add(spiralMesh);
+    var ringMesh = new THREE.Mesh(getRingGeometry(), ringMat);
+    ringMesh.visible = false;
+    thrustRoot.add(ringMesh);
 
+    // Lop 4: Chop nho cuoi duong dam
     var endGlintMat = getGlintBaseMaterial().clone();
     endGlintMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
@@ -232,39 +281,37 @@ export default {
       uOpacity: { value: 0 }
     };
     var endGlint = new THREE.Mesh(getGlintGeometry(), endGlintMat);
-    endGlint.position.copy(origin).addScaledVector(direction, range);
-    endGlint.position.y += thrustY;
     faceFixedCamera(endGlint, 0.785);
     endGlint.visible = false;
     scene.add(endGlint);
 
+    // Lop 5: Tia toe theo huong dam
     var sparks = null;
-    var sparkCounts = { low: 10, mid: 28, high: 65 };
+    var sparkCounts = { low: 10, mid: 26, high: 60 };
     var phaseElapsed = 0;
     var totalTime = 0;
     var done = false;
 
     function spawnSparks() {
-      var spOrigin = origin.clone().addScaledVector(direction, 1.0);
-      spOrigin.y += thrustY;
+      tmpVec.copy(burstOrigin).addScaledVector(direction, range * 0.72);
       sparks = createToeHat(scene, {
-        origin: spOrigin,
+        origin: tmpVec.clone(),
         direction: direction,
-        count: sparkCounts[quality] || 28,
-        spreadAngle: 16,
-        verticalSpread: 12,
-        speedMin: 6.0,
-        speedMax: 13.0,
-        gravity: 2.0,
-        drag: 2.8,
+        count: sparkCounts[quality] || 26,
+        spreadAngle: 18,
+        verticalSpread: 14,
+        speedMin: 5.5,
+        speedMax: 12.0,
+        gravity: 1.8,
+        drag: 3.0,
         sizeMin: 0.03,
-        sizeMax: 0.08,
-        stretch: 3.2,
+        sizeMax: 0.075,
+        stretch: 3.0,
         lifeMin: 0.12,
-        lifeMax: 0.26,
+        lifeMax: 0.24,
         coreColor: palette.glow,
         color: palette.primary,
-        spawnRadius: 0.22
+        spawnRadius: 0.18
       });
     }
 
@@ -272,15 +319,20 @@ export default {
       onPhase: function (phase) {
         phaseElapsed = 0;
         if (phase === 'charge') {
-          chargeGlint.visible = true;
+          tipMesh.visible = true;
+          tipMesh.position.copy(liveOrigin);
         } else if (phase === 'burst') {
-          chargeGlint.visible = false;
-          lanceMesh.visible = true;
-          spiralMesh.visible = true;
+          burstOrigin.copy(liveOrigin);
+          thrustRoot.position.copy(burstOrigin);
+          endGlint.position.copy(burstOrigin).addScaledVector(direction, range);
+
+          tipMesh.visible = true;
+          windMesh.visible = true;
+          ringMesh.visible = true;
           endGlint.visible = true;
           spawnSparks();
         } else if (phase === 'fade') {
-          chargeGlint.visible = false;
+          ringMesh.visible = false;
         }
       },
 
@@ -289,48 +341,66 @@ export default {
         phaseElapsed += dt * 1000;
         totalTime += dt;
 
-        lanceMat.uniforms.uTime.value = totalTime;
-        spiralMat.uniforms.uTime.value = totalTime;
+        // Luon cap nhat mui giao theo ctx.origin song
+        tipMesh.position.copy(liveOrigin);
+        windMat.uniforms.uTime.value = totalTime;
 
         if (phase === 'charge') {
           var cDur = Math.max(1, timing.charge);
           var ct = Math.min(1, phaseElapsed / cDur);
-          chargeGlintMat.uniforms.uOpacity.value = Math.sin(ct * Math.PI) * 0.95;
-          var cs = 0.5 + ct * 0.6;
-          chargeGlint.scale.set(cs, cs, 1);
+          tipMat.uniforms.uOpacity.value = 0.25 + ct * 0.65;
+          tipMat.uniforms.uHot.value = ct * 0.5;
+          var ts = 0.75 + ct * 0.35;
+          tipMesh.scale.set(ts, ts, 0.85 + ct * 0.25);
         } else if (phase === 'burst') {
           var bDur = Math.max(1, timing.burst);
           var bt = Math.min(1, phaseElapsed / bDur);
+
+          // Mui giao bung sang manh luc dau roi diu nhe
+          var tipFlare = 1.0 - bt * 0.35;
+          tipMat.uniforms.uOpacity.value = 0.95 * tipFlare;
+          tipMat.uniforms.uHot.value = 1.0 - bt * 0.4;
+          var tScale = 1.35 - bt * 0.25;
+          tipMesh.scale.set(tScale, tScale, 1.2);
+
+          // Vet xe gio phong nhanh het 4m
           var reach = 1.0 - Math.pow(1.0 - bt, 3.0);
-          var len = Math.max(0.2, range * reach);
-          lanceMesh.position.z = 0;
-          lanceMesh.scale.set(1, 1, len);
-          lanceMat.uniforms.uOpacity.value = 0.95;
+          var len = Math.max(0.25, range * reach);
+          windMesh.position.z = 0;
+          windMesh.scale.set(1.0, 1.0, len);
+          windMesh.rotation.z = totalTime * 10.0;
+          windMat.uniforms.uOpacity.value = 0.9;
 
-          spiralMesh.position.z = 0;
-          spiralMesh.scale.set(1, 1, len);
-          spiralMesh.rotation.z = totalTime * 14.0;
-          spiralMat.uniforms.uOpacity.value = 0.8;
+          // Vong song khi mo rong nhanh roi tat
+          var rt = Math.min(1, bt * 1.45);
+          var rScale = 0.45 + rt * 1.35;
+          ringMesh.position.z = 0.15 + rt * 0.95;
+          ringMesh.scale.set(rScale, rScale, 1.0 - rt * 0.35);
+          ringMat.uniforms.uOpacity.value = (1.0 - rt) * 0.85;
 
-          var endT = Math.max(0, (bt - 0.5) * 2.0);
-          endGlintMat.uniforms.uOpacity.value = Math.sin(endT * Math.PI) * 0.9;
-          var es = 0.4 + endT * 0.8;
+          // Chop nho cuoi duong dam
+          var endT = Math.max(0, (bt - 0.45) / 0.55);
+          endGlintMat.uniforms.uOpacity.value = Math.sin(endT * Math.PI) * 0.85;
+          var es = 0.35 + endT * 0.75;
           endGlint.scale.set(es, es, 1);
         } else if (phase === 'fade') {
           var fDur = Math.max(1, timing.fade);
           var ft = Math.min(1, phaseElapsed / fDur);
-          var remain = Math.max(0.05, 1.0 - ft * 0.75);
+
+          // Mui giao tat dan
+          tipMat.uniforms.uOpacity.value = (1.0 - ft) * 0.6;
+          tipMat.uniforms.uHot.value = 0;
+          tipMesh.scale.set(1.0 - ft * 0.3, 1.0 - ft * 0.3, 1.0);
+
+          // Vet gio mo dan va co ve phia dau duong dam
+          var remain = Math.max(0.06, 1.0 - ft * 0.8);
           var offsetZ = range * (1.0 - remain);
-          lanceMesh.position.z = offsetZ;
-          lanceMesh.scale.set(1.0 - ft * 0.4, 1.0 - ft * 0.4, range * remain);
-          lanceMat.uniforms.uOpacity.value = (1.0 - ft) * 0.95;
+          windMesh.position.z = offsetZ;
+          windMesh.scale.set(1.0 - ft * 0.45, 1.0 - ft * 0.45, range * remain);
+          windMesh.rotation.z = totalTime * 10.0;
+          windMat.uniforms.uOpacity.value = (1.0 - ft) * 0.85;
 
-          spiralMesh.position.z = offsetZ;
-          spiralMesh.scale.set(1.0 - ft * 0.3, 1.0 - ft * 0.3, range * remain);
-          spiralMesh.rotation.z = totalTime * 14.0;
-          spiralMat.uniforms.uOpacity.value = (1.0 - ft) * 0.75;
-
-          endGlintMat.uniforms.uOpacity.value = (1.0 - ft) * 0.5;
+          endGlintMat.uniforms.uOpacity.value = (1.0 - ft) * 0.4;
           if (ft >= 1.0) {
             done = true;
           }
@@ -344,12 +414,12 @@ export default {
       },
 
       dispose: function () {
-        scene.remove(root);
-        scene.remove(chargeGlint);
+        scene.remove(tipMesh);
+        scene.remove(thrustRoot);
         scene.remove(endGlint);
-        chargeGlintMat.dispose();
-        lanceMat.dispose();
-        spiralMat.dispose();
+        tipMat.dispose();
+        windMat.dispose();
+        ringMat.dispose();
         endGlintMat.dispose();
         if (sparks && sparks.dispose) sparks.dispose();
       }

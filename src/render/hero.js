@@ -546,6 +546,10 @@ function buildRig(root, gltf, scale, isFemale = false) {
       if (arm) return arm.muzzle(out);
       return sword.getWorldPosition(out);
     },
+    // Góc chếch lên (radian) của mũi vũ khí đâm ở nhịp name; vũ khí không đâm thì null
+    thrust(name) {
+      return arm?.thrust ? arm.thrust(name) : null;
+    },
     play(name, windup, until, next, release) {
       if (arm) return Object.assign(shot, { move: name, t: 0, release, until });
       Object.assign(st, { move: MOVES[name], next: MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });
@@ -678,6 +682,7 @@ export function makeHero(initialGender = 'nam') {
     wear: (slot, on) => rig.wear(slot, on),
     setWeapon: (id, look) => rig.setWeapon(id, look),
     muzzle: (out) => rig.muzzle(out),
+    thrust: (name) => rig.thrust(name),
     play: (...args) => rig.play(...args),
     stop: () => rig.stop(),
     update: (dt, opts) => rig.update(dt, opts),

@@ -48,27 +48,12 @@ const STAFF = {
     nhip_3: { gather: 0.7, pull: P([-0.15, 1.7, 0.05], [0, 1, -0.3], 0.4, -0.2, -0.12), push: P([-0.08, 1.38, 0.55], [0, 0.1, 1], 0.4, 0.2, 0.2) },
   },
 };
-SPEAR.stance = true; // đứng tấn, dồn người theo đòn
-SPEAR.sparkle = true; // mũi giáo sáng theo màu hệ khi đâm, kèm vệt xé gió (hiệu ứng tạm, bản thật do Gemini)
+SPEAR.stance = true; // đứng tấn, dồn người theo đòn. Mũi giáo sáng, vệt xé gió: VFX ds_gi_attack(3), BasicAttack phát
 const SETS = { ds_gi: SPEAR, ps_gt: STAFF };
 
 const scenes = {};
 async function load(id) {
   scenes[id] ||= (await new GLTFLoader().loadAsync(MODELS[id].url)).scene;
-}
-
-// Vệt mờ dần từ mũi giáo ra phía trước
-function fadeTexture() {
-  const c = document.createElement('canvas');
-  c.width = 4;
-  c.height = 64;
-  const g = c.getContext('2d');
-  const grad = g.createLinearGradient(0, 64, 0, 0);
-  grad.addColorStop(0, 'rgba(255,255,255,1)');
-  grad.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 4, 64);
-  return new THREE.CanvasTexture(c);
 }
 
 function facing(up, out, q, basis, bx, by, bz) {
@@ -102,21 +87,6 @@ function make(id, { root, bones, bone, isFemale = false }) {
   rod.add(model);
   root.add(rod);
   const tipAt = length * (1 - cfg.grip); // từ chỗ tay phải nắm tới mũi (m)
-  // Mũi giáo sáng và vệt xé gió phía trước mũi (cộng sáng, màu theo hệ). Hiệu ứng tạm, bản thật giao Gemini.
-  const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-  const spark = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), sparkMat);
-  spark.scale.set(0.09, 0.26, 0.09);
-  spark.position.y = tipAt - 0.16;
-  const streakMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, map: fadeTexture() });
-  const streaks = new THREE.Group();
-  for (let i = 0; i < 3; i++) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1).translate(0, 0.5, 0), streakMat);
-    m.rotation.y = (i * Math.PI) / 3;
-    streaks.add(m);
-  }
-  streaks.position.y = tipAt;
-  if (set.sparkle) rod.add(spark, streaks);
-  const tint = new THREE.Color();
 
   const { here, turn, reach } = bodyIk(root);
   const hips = bone('Hips');
@@ -288,31 +258,6 @@ function make(id, { root, bones, bone, isFemale = false }) {
       }
     }
 
-    // Mũi giáo sáng dần lúc vận sức, bùng lên khi đâm rồi tắt; vệt xé gió bay về phía trước. Đòn 3 (power 1) dài và sáng hơn.
-    if (set.sparkle) {
-      let glowK = 0;
-      let wind = 0;
-      if (beat && !s.dead) {
-        const k = s.t / release;
-        const power = beat.power;
-        if (k < 1) glowK = smooth(clamp01((k - beat.gather) / (1 - beat.gather))) * 0.45 * power;
-        else {
-          const f = Math.max(0, 1 - (s.t - release) / 0.3);
-          glowK = Math.max(glowK, (0.35 + 0.65 * power) * f);
-          wind = power * f;
-        }
-        tint.set(s.glow || '#d9a441');
-        sparkMat.color.copy(tint);
-        streakMat.color.copy(tint);
-        streaks.scale.set(1, 0.9 + 0.9 * power, 1);
-        spark.scale.set(0.09 + 0.05 * power, 0.26 + 0.14 * power, 0.09 + 0.05 * power);
-      }
-      sparkMat.opacity = glowK * 0.8;
-      streakMat.opacity = wind;
-      spark.visible = glowK > 0.01;
-      streaks.visible = wind > 0.01;
-    }
-
     // Cán gắn cứng vào nắm tay phải; chạm sàn khi gục thì không lún xuống
     root.getWorldQuaternion(q1).invert();
     frameNow.copy(q1).multiply(right.hand.getWorldQuaternion(q2)).multiply(right.frame);
@@ -336,6 +281,13 @@ function make(id, { root, bones, bone, isFemale = false }) {
       rod.updateMatrixWorld(true);
       return rod.localToWorld(out.set(0, tipAt, 0));
     },
+    // Giáo: góc chếch của cán lúc đâm hết (đòn 1 lên, đòn 2 xuống, đòn 3 ngang), để VFX ds_gi_attack bay đúng hướng
+    thrust: set.stance
+      ? (move) => {
+          const b = set.beats[move];
+          return b ? Math.atan2(b.push[DX + 1], b.push[DX + 2]) : null;
+        }
+      : undefined,
   };
 }
 

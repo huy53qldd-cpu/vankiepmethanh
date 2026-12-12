@@ -49,6 +49,7 @@ export class BasicAttack {
   cancel() {
     if (this.pending?.vfx) this.game.vfx.stop(this.pending.vfx);
     this.pending = null;
+    this.tip = null;
     this.step = 0; // nhịp sắp đánh
     this.game.player.castLockT = 0;
   }
@@ -79,6 +80,11 @@ export class BasicAttack {
   update(dt, held) {
     this.cooldown -= dt;
     this.shots.update(dt);
+    // Mũi giáo sáng bám theo giáo cả lúc đâm ra và thu về, tới khi hiệu ứng tắt
+    if (this.tip) {
+      if (this.tip.vfx && !this.game.vfx.isAlive(this.tip.vfx)) this.tip = null;
+      else this.game.player.model.muzzle(this.tip.tip);
+    }
     if (this.game.player.dead) return this.cancel();
     if (this.pending) {
       const a = this.pending;
@@ -130,6 +136,12 @@ export class BasicAttack {
     const shoot = typeof s.projectileSpeed === 'number'; // 'instant': luồng xuyên ra ngay, không bay
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
     const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake };
+    // Giáo: hiệu ứng mọc ra từ mũi giáo thật (bám theo từng khung), hướng chếch lên/xuống theo động tác đâm (phiên 19b)
+    const lean = shoot ? null : player.model.thrust?.(step.pose);
+    if (typeof lean === 'number') {
+      a.tip = player.model.muzzle(new THREE.Vector3());
+      a.aim = dir.clone().multiplyScalar(Math.cos(lean)).setY(Math.sin(lean));
+    }
     // Trụ chân đứng yên tại chỗ khi vung chém, bắn tên hoặc tung chưởng (HUY chốt 2026-12-10, kiểu LMHT; trừ chiêu ghi rõ moveWhileCast)
     if (!s.moveWhileCast) player.lockMove(a.wait + (shoot ? 0.06 : fin ? 0.14 : 0.1));
     const vfxId = step.vfxId || this.baseVfx;
@@ -145,8 +157,8 @@ export class BasicAttack {
     // Lóe sáng trước, vệt chém và sát thương ra đúng lúc lưỡi kiếm quét tới (combo.json: contact)
     const showVfx = () => (a.vfx = g.vfx.play(vfxId, {
       element,
-      origin: a.origin,
-      direction: a.dir,
+      origin: a.tip || a.origin,
+      direction: a.aim || a.dir,
       angle,
       range,
       radius: shoot ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
@@ -157,6 +169,7 @@ export class BasicAttack {
     }));
     if (step.contact) a.showVfx = showVfx;
     else showVfx();
+    if (a.tip) this.tip = a;
     if (a.wait > 0) this.pending = a;
     else this.strike(a);
   }

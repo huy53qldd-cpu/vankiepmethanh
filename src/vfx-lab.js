@@ -99,7 +99,9 @@ const PRESET = {
   // Vũ khí Đấu sĩ (phiên 19)
   ds_kd_attack: { origin: HERO, angle: 60, range: 2.5, radius: 2.5 },
   ds_rx_attack: { origin: HERO, angle: 120, range: 3.5, radius: 3.5 },
-  ds_gi_attack: { origin: HERO, range: 4, radius: 4 },
+  // Giáo (phiên 19b): origin là mũi giáo, đòn 1 chếch lên 11°, đòn 3 ngang
+  ds_gi_attack: { origin: new THREE.Vector3(0, 1.5, 0.9), direction: new THREE.Vector3(0, 0.19, 0.98).normalize(), range: 4, radius: 4 },
+  ds_gi_attack3: { origin: new THREE.Vector3(0, 1.2, 0.9), direction: FWD, range: 5, radius: 5 },
   ds_dg_skill: { origin: TARGET, direction: FWD, radius: 1.2, range: 1.2 },
   ds_kh_skill: { origin: HERO, radius: 1.2, range: 1.2, live: true },
   ds_tv_skill: { origin: HERO, radius: 9, range: 9 },

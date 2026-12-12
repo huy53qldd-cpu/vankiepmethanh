@@ -3,6 +3,16 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-13 (máy nhà):**
+  - Đã commit + push:
+    - sửa lỗi 8 và lỗi 10; lỗi 7 là tính năng;
+    - gắn giáo, gậy thần và cung đỏ (GLB) vào tay;
+    - động tác giáo (đâm trên, dưới, giữa) và gậy;
+    - sửa tay méo khi cầm ngọc.
+  - **Phiên 19b VFX giáo** (đơn `docs/gemini/Phien19b_VFX.md`, cuộc trò chuyện https://gemini.google.com/app/82c2f7defb7d74b8):
+    - Gemini đã làm lại `ds_gi_attack.js` và làm mới `ds_gi_attack3.js`. Có 1 lượt góp ý (thiếu dispose InstancedMesh), đã sửa.
+    - HUY duyệt và đã gắn vào game: `combo.json` có chuỗi `ds_gi` riêng (tầm 4 m, nhịp 3 tầm 5 m, phát `ds_gi_attack3`). `BasicAttack.js` cho VFX mọc từ mũi giáo thật (`model.muzzle`, bám theo tới khi hiệu ứng tắt) và chếch theo góc đâm (`model.thrust`, lấy từ dáng push trong `can_dai.js`). Đã bỏ VFX tạm trong `can_dai.js`.
+    - Ảnh: `docs/anh-chup/1.7_p19b_*.png` (vfx-lab) và `1.7_p19b_trong_game*.jpg`. Đã commit + push.
 - **CHỐT CA 2026-12-12 (máy công ty → máy nhà). ĐỌC MỤC NÀY TRƯỚC.** Đã commit + push toàn bộ việc 3.1–3.11 (trừ 3.4, 3.5) cùng các mục dưới.
   - **Vũ khí nghề, file gốc HUY làm:** `nguon-hinh/vu-khi-nghe/` (18 ảnh Gemini + 7 GLB Tencent, bảng đối chiếu tên file ↔ id trong `README.md` của thư mục). HUY về nhà làm tiếp 11 GLB còn thiếu (kiếm đồng, rìu, khiên, tù và, nỏ, phi châm, phi tiễn, lôi châu, quạt, quả bầu, hình nhân). Làm xong bỏ vào cùng thư mục. Hỏi HUY: `truong.glb` có phải Gậy thần (ảnh `gay phep.png`) không.
   - **Việc tiếp của AI với GLB:** nén từng món bằng `tools/nen_do_vat.mjs` (thêm vào bảng MON, `muc: 'vu-khi'`, cao theo món), ra `src/assets/vu-khi/`, gắn vào tay nhân vật thay vũ khí mượn (`combo.json` borrow / `BORROW` trong `Game.js`), ghi `public/assets/CREDITS.md`, chụp ảnh. Chưa làm món nào.

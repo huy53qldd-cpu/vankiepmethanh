@@ -12,6 +12,7 @@
   "ds_kd_attack": { "charge": 60, "burst": 120, "fade": 200 },
   "ds_rx_attack": { "charge": 80, "burst": 150, "fade": 500 },
   "ds_gi_attack": { "charge": 60, "burst": 120, "fade": 200 },
+  "ds_gi_attack3": { "charge": 75, "burst": 220, "fade": 260 },
   "ds_dg_skill": { "charge": 40, "burst": 300, "fade": 250 },
   "ds_kh_skill": { "charge": 100, "burst": 5000, "fade": 200 },
   "ds_tv_skill": { "charge": 300, "burst": 900, "fade": 400 },
