@@ -8,7 +8,7 @@ Khi ghép: nén bằng `node tools/nen_do_vat.mjs <id> "nguon-hinh/vu-khi-nghe/<
 | kiem dong.png | Kiếm đồng (đại kiếm) | ds_kd | chưa |
 | riu.png | Rìu xéo | ds_rx | chưa |
 | giao.png | Giáo | ds_gi | giao.glb ✔ |
-| dao gam.png | Dao găm | ds_dg | dao gam.glb ✔ |
+| dao gam.png | Dao găm | ds_dg | truong.glb ✔ (tên file bị đổi chỗ với gậy, Claude phát hiện khi xem model 2026-12-13) |
 | khien.png | Khiên đồng (khiên tròn) | ds_kh | chưa |
 | tu va.png | Tù và | ds_tv | chưa |
 | cung.png | Cung (sơn đỏ, đầu chim Lạc) | xt_cu | cung.glb ✔ |
@@ -19,7 +19,7 @@ Khi ghép: nén bằng `node tools/nen_do_vat.mjs <id> "nguon-hinh/vu-khi-nghe/<
 | ao toi.png | Áo tơi lá | xt_at | ao toi.glb ✔ |
 | chuoi cuom.png | Chuỗi cườm | ps_cc | chuoi cuom.glb ✔ |
 | quat.png | Quạt lông | ps_ql | chưa |
-| gay phep.png | Gậy thần | ps_gt | truong.glb ✔ (cần HUY xác nhận truong.glb là Gậy thần) |
+| gay phep.png | Gậy thần | ps_gt | dao gam.glb ✔ (hình gậy chim Lạc) |
 | ho lo.png | Quả bầu | ps_qb | chưa |
 | bua chu.png | Bùa | ps_bu | bua.glb ✔ |
 | hinh nhan.png | Hình nhân thế mạng | ps_mt | chưa |
