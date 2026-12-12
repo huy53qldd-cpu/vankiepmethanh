@@ -174,6 +174,16 @@ export class Boss extends Monster {
     g.bossRoom.onBossDown(this);
   }
 
+  // Lỗi 8: đánh từ ngoài phòng (bắn cung, ném ngọc qua cửa) thì boss không nhận sát thương,
+  // nên không thể thả diều rồi bước vào / ra để đặt lại đồng hồ rời phòng.
+  get immune() {
+    return this._immune || (this.state !== 'sleep' && this.playerOutside === true);
+  }
+
+  set immune(v) {
+    this._immune = v;
+  }
+
   inRoom(p, margin = 0) {
     const r = this.room;
     return p.x > r.x0 + margin && p.x < r.x1 - margin && p.z > r.z0 + margin && p.z < r.z1 - margin;
@@ -271,6 +281,7 @@ export class Boss extends Monster {
     const p = g.player.pos;
     const dist = Math.hypot(p.x - this.pos.x, p.z - this.pos.z);
     const inside = !g.player.dead && this.inRoom(p);
+    this.playerOutside = !this.inRoom(p);
 
     if (this.state === 'sleep') {
       if (inside && this.inRoom(p, 0.8)) this.wake();

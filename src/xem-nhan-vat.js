@@ -38,6 +38,9 @@ const WEAPONS = [
   { id: 'tt_dk', label: 'Đoản kiếm' },
   { id: 'tt_cg', label: 'Cung gỗ' },
   { id: 'tt_nt', label: 'Mảnh ngọc' },
+  { id: 'tt_dk', look: 'ds_gi', label: 'Giáo' },
+  { id: 'tt_dk', look: 'ps_gt', label: 'Gậy thần' },
+  { id: 'tt_cg', look: 'xt_cu', label: 'Cung đỏ' },
 ];
 
 function view(c, x, y, w, h) {
@@ -147,7 +150,7 @@ button('Đổi Nam/Nữ', () => (hero.setGender(hero.gender === 'nu' ? 'nam' : '
 button('Vũ khí: Đoản kiếm', function () {
   curWepIdx = (curWepIdx + 1) % WEAPONS.length;
   this.textContent = 'Vũ khí: ' + WEAPONS[curWepIdx].label;
-  hero.setWeapon(WEAPONS[curWepIdx].id);
+  hero.setWeapon(WEAPONS[curWepIdx].id, WEAPONS[curWepIdx].look);
   restart();
 });
 let worn = false;

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import url from '../../assets/vu-khi/cung_go.glb?url';
+import urlDo from '../../assets/vu-khi/xt_cu.glb?url';
 import { bodyIk } from '../bodyIk.js';
 import { arrowScale } from '../../data/combo.json';
 
@@ -53,13 +54,15 @@ function facing(up, out, q) {
   return q.setFromRotationMatrix(basis.makeBasis(bx, by, bz.crossVectors(bx, by)));
 }
 
-let model = null;
-async function load() {
-  model ||= (await new GLTFLoader().loadAsync(url)).scene;
-}
+// Hai cây cung dùng chung một bộ dáng bắn: cung gỗ của Tán tu (tt_cg) và cung sơn đỏ đầu chim Lạc của Xạ tiễn (xt_cu)
+const MODELS = { tt_cg: { url, scene: null }, xt_cu: { url: urlDo, scene: null } };
+const load = (id) => async () => {
+  const m = MODELS[id];
+  m.scene ||= (await new GLTFLoader().loadAsync(m.url)).scene;
+};
 
 // Đưa model về: báng cung ở gốc, ngọn cung +Y, lưng cung +Z. Tự dò theo hình nên model quay hướng nào quanh trục đứng cũng được.
-function makeBow() {
+function makeBow(model) {
   const src = model.clone();
   src.updateMatrixWorld(true);
   const pts = [];
@@ -104,12 +107,12 @@ function makeBow() {
   return { fit, tips: [tip(top), tip(low)] };
 }
 
-function make({ root, bone, isFemale = false }) {
+function make(id, { root, bone, isFemale = false }) {
   const [v1, v2, v3, v4] = [0, 0, 0, 0].map(() => new THREE.Vector3());
   const [q, q1, q2] = [0, 0, 0].map(() => new THREE.Quaternion());
 
   const bow = new THREE.Group();
-  const { fit, tips } = makeBow();
+  const { fit, tips } = makeBow(MODELS[id].scene);
   const limbs = new THREE.Group(); // co giãn khi kéo dây, giả cánh cung uốn
   limbs.add(fit);
   bow.add(limbs);
@@ -399,4 +402,4 @@ function make({ root, bone, isFemale = false }) {
   };
 }
 
-export default { id: 'tt_cg', load, make };
+export default Object.keys(MODELS).map((id) => ({ id, load: load(id), make: (a) => make(id, a) }));

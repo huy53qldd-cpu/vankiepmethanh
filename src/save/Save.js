@@ -3,11 +3,13 @@
 
 export const SAVE_VERSION = 2;
 const KEY = 'vkmt_save';
+const BACKUP_KEY = 'vkmt_save_backup';
 
 const localStore = {
   read: () => localStorage.getItem(KEY),
   write: (text) => localStorage.setItem(KEY, text),
   clear: () => localStorage.removeItem(KEY),
+  backup: (text) => localStorage.setItem(BACKUP_KEY, text),
 };
 
 // Nâng dần từng bản: MIGRATE[1] đổi bản 1 thành bản 2, v.v.
@@ -22,6 +24,8 @@ const MIGRATE = {
 export class Save {
   constructor(store = localStore) {
     this.store = store;
+    // locked: bản lưu mới hơn bản game này (hoặc hỏng): không ghi đè, để máy chạy bản mới đọc lại được (lỗi 10)
+    this.locked = false;
     this.data = this.load();
   }
 
@@ -30,8 +34,23 @@ export class Save {
     // maps: tiến độ từng map; cleared: các map đã qua (mở khóa map sau, việc 3.1)
     const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null, maps: {}, cleared: [], place: null };
     try {
-      let d = JSON.parse(this.store.read() || 'null');
-      if (!d || !d.saveVersion || d.saveVersion > SAVE_VERSION) return fresh;
+      const raw = this.store.read();
+      let d;
+      try {
+        d = JSON.parse(raw || 'null');
+      } catch {
+        this.keepBackup(raw); // hỏng: giữ bản sao trước khi chơi bản trắng
+        return fresh;
+      }
+      if (!d) return fresh;
+      if (!d.saveVersion) {
+        this.keepBackup(raw);
+        return fresh;
+      }
+      if (d.saveVersion > SAVE_VERSION) {
+        this.locked = true; // đừng ghi đè: bản lưu của bản game mới hơn
+        return fresh;
+      }
       while (d.saveVersion < SAVE_VERSION) {
         const v = d.saveVersion;
         d = MIGRATE[v](d);
@@ -47,7 +66,16 @@ export class Save {
     }
   }
 
+  keepBackup(raw) {
+    try {
+      if (raw && this.store.backup) this.store.backup(raw);
+    } catch {
+      // bỏ qua
+    }
+  }
+
   flush() {
+    if (this.locked) return;
     try {
       this.store.write(JSON.stringify(this.data));
     } catch {

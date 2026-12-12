@@ -17,6 +17,14 @@ const MON = {
   cong_lang: { mat: 9000, cao: 4.6, anh: 1024 },
   cung_go: { mat: 1500, cao: 1.3, anh: 512, muc: 'vu-khi' },
   ngoc_tho: { mat: 400, cao: 0.08, anh: 128, muc: 'vu-khi' },
+  // Vũ khí nghề (file gốc ở nguon-hinh/vu-khi-nghe/, bảng id trong README.md của thư mục)
+  ds_gi: { mat: 2500, cao: 2.0, anh: 512, muc: 'vu-khi' },
+  ds_dg: { mat: 1500, cao: 0.4, anh: 512, muc: 'vu-khi' },
+  xt_cu: { mat: 3000, cao: 1.3, anh: 512, muc: 'vu-khi' },
+  xt_at: { mat: 3000, cao: 1.0, anh: 512, muc: 'vu-khi' },
+  ps_cc: { mat: 2500, cao: 0.7, anh: 512, muc: 'vu-khi' },
+  ps_gt: { mat: 2500, cao: 1.5, anh: 512, muc: 'vu-khi' },
+  ps_bu: { mat: 1200, cao: 0.3, anh: 512, muc: 'vu-khi' },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,

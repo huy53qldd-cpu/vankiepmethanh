@@ -96,10 +96,10 @@ export class Game {
     scene.add(this.player.obj);
     // Vũ khí Tán tu đang cầm (GDD 4.2); món đã lưu mà chưa có model thì về đoản kiếm
     this.weapon = this.weapons.includes(char?.weapon) ? char.weapon : playerCfg.weapon;
-    this.player.model.setWeapon(BORROW[this.weapon] || this.weapon);
+    this.player.model.setWeapon(BORROW[this.weapon] || this.weapon, this.weapon);
     this.attack = new BasicAttack(this.skillFor(this.weapon), this);
     // Vũ khí phụ (việc 3.11): 1 món của nghề, đổi trong menu
-    this.sub = SUBS[char?.sub]?.class === this.player.job?.id ? char.sub : this.subs[0] || null;
+    this.sub = SUBS[char?.sub] && SUBS[char.sub].class === this.player.job?.id ? char.sub : this.subs[0] || null;
     this.subSkill = new SubSkill(this);
 
     // Vòng đỏ cam dưới chân quái đang được tự nhắm (GDD 9.2)
@@ -211,7 +211,7 @@ export class Game {
 
   setWeapon(id) {
     this.weapon = id;
-    this.player.model.setWeapon(BORROW[id] || id);
+    this.player.model.setWeapon(BORROW[id] || id, id);
     this.attack.setSkill(this.skillFor(id));
     this.saveChar();
   }
