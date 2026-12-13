@@ -3,6 +3,12 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-13 (tối, máy nhà) — Cung đỏ (Xạ tiễn), đo theo quy tắc vàng — đã commit theo lệnh HUY:**
+  - Cung đỏ dùng chung bộ 3 nhịp bắn HUY đã duyệt của Cung gỗ (không làm động tác mới). Sửa trong `src/render/weapons/cung_go.js`, áp cho cả hai cây cung.
+  - Sửa 1: phát đầu dây kéo trước khi tay phải tới (lệch 7,7 cm trong 3 khung) → đang kéo thì dây gãy đúng ở ngón tay.
+  - Sửa 2: giữa hai phát cổ tay trái gập 62° → khuỷu nâng ngang vai khi thu cung, còn tối đa 47°.
+  - Đo (đứng, chạy 4 hướng, vừa chạy vừa bắn, 400 khung bắn đứng): tay trái cách tim cán 1,6 cm; tay phải lúc kéo cách dây ~0 cm; cổ tay trái nghỉ/chạy 1°, bắn tối đa 47°; cổ tay phải lúc kéo 5–54°.
+  - Ảnh: `3.10_cung_do_dong_tac.jpg`, `3.10_cung_do_can_tay.jpg`, `3.10_cung_do_nhip3_quy.jpg`.
 - **2026-12-13 (chiều, máy nhà – Tổng nâng cấp & hoàn thiện toàn bộ 83/83 VFX thật, HUY đã duyệt, đã commit + push):**
   - **Còn treo (HUY nhờ 17:11, Antigravity hết quota, CHƯA làm):** làm nốt VFX còn thiếu rồi tự soát; làm lại hiệu ứng Thiên Kiếp thành 3D (bản hiện tại HUY thấy như 2D).
   - **Sửa nền tảng đồ họa, màu sắc, đồng hồ VFX & bộ nhớ GPU:**

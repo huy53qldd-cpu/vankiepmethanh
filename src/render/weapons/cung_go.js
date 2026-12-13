@@ -319,7 +319,8 @@ function make(id, { root, bone, isFemale = false }) {
       }
       aimed.setFromAxisAngle(Z, now.cant).multiply(q.setFromAxisAngle(v1.set(1, 0, 0), now.kick * 0.5));
       grasp.copy(aimed).multiply(q.setFromAxisAngle(Y, -SLIP.aim));
-      reach(left, goal.copy(grip).sub(v3.copy(fist.hold).applyQuaternion(grasp)), pole.set(0.6, -0.75, 0).normalize(), w, 0.9995);
+      // Tay cung thu về gần ngực (near) thì khuỷu nâng ngang vai, không chĩa xuống: cổ tay trái từ gập 62° còn 43° (đo 2026-12-13)
+      reach(left, goal.copy(grip).sub(v3.copy(fist.hold).applyQuaternion(grasp)), pole.set(0.6, -0.75 * (1 - near), 0).normalize(), w, 0.9995);
       pose(fist, grasp, w);
       // Dây và tay phải tính từ chỗ nắm tay tới được thật
       here(fist.hand, grip).add(v3.copy(fist.hold).applyQuaternion(grasp));
@@ -386,6 +387,18 @@ function make(id, { root, bone, isFemale = false }) {
     });
     // Đuôi tên ở dây, đầu tên ở phía trước
     bow.updateMatrix();
+    // Đang kéo: dây gãy đúng ở ngón tay phải, kể cả lúc tay chưa kịp tới chỗ ngắm (quy tắc vàng: tay không rời vũ khí)
+    if (drawn && !flying) {
+      nock.copy(here(hook.hand, v3)).add(v4.copy(hook.hold).applyQuaternion(root.getWorldQuaternion(q1).invert().multiply(hook.hand.getWorldQuaternion(q2)).multiply(hook.frame)));
+      nock.sub(bow.position).applyQuaternion(q.copy(bow.quaternion).invert());
+      strings.forEach((m, i) => {
+        v1.copy(tips[i]).multiply(limbs.scale);
+        v2.subVectors(v1, nock);
+        m.scale.y = v2.length();
+        m.position.copy(nock).addScaledVector(v2, 0.5);
+        m.quaternion.setFromUnitVectors(Y, v2.normalize());
+      });
+    }
     muzzle.copy(nock).applyMatrix4(bow.matrix);
     // Kéo căng hơn mũi tên thì đầu tên dừng ở nắm tay, không tụt ra sau
     muzzle.z = Math.max(muzzle.z + ARROW * size, drawn ? bow.position.z : -9);
