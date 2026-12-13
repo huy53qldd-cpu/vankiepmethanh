@@ -1,8 +1,21 @@
-# Bàn giao tiến độ (cập nhật 2026-12-12)
+# Bàn giao tiến độ (cập nhật 2026-12-13)
 
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-13 (đêm, máy nhà) — sửa gậy thần, thiết kế rìu, 50 map đã duyệt, số liệu rìu và thứ tự map đã vào game:**
+  - **Đã sửa:** Gậy thần chọn hệ nào cũng ra Thổ. Nguyên nhân: `Player.attackElement` lấy hành của món ở ô vũ khí, mà hiện chỉ có Đoản kiếm rơi ra; mặc kiếm Thổ thì mọi vũ khí nghề và skill phụ đều ra Thổ. Nay có nghề mà món đang mặc là đồ Tán tu (`weaponSkill` bắt đầu `tt_`) thì theo hệ nhân vật. Tán tu giữ luật cũ. Đổi vũ khí khác hành cũng cập nhật dạng đòn gậy (`Game.js`). Ảnh `3.10_gay_than_dung_5_he.jpg`.
+  - **Khi làm đồ rơi cho vũ khí nghề:** đặt `weaponSkill` là id nghề (ví dụ `ps_gt`) thì hành của món đó tự có tác dụng.
+  - **HUY chốt hướng vũ khí Đấu sĩ:** giáo đánh dọc nhanh ít mục tiêu; rìu/bổng vung vòng cung dọn bầy, chậm hơn kiếm khoảng 10%; kiếm ở giữa. Đo cân bằng trong game bằng `tools/do_can_bang.js` (dùng lại được cho vũ khí khác).
+  - **HUY duyệt hết** thiết kế rìu, cốt truyện 50 map, hình ảnh map. Đã vào game: số liệu và vùng trúng 3 nhịp của rìu, Giáo 30% công, thứ tự và tên 10 map đầu. `BangSkill.xlsx` đã bổ sung phần thiên thạch của Gậy thần (trước đó chỉ sửa trong JSON, chạy lại công cụ là mất).
+  - **Rìu xéo đã xong trên máy, CHỜ HUY XEM:**
+    - Model HUY dựng: `nguon-hinh/vu-khi-nghe/riu.glb` → `src/assets/vu-khi/ds_rx.glb` (1,45 m, 262 KB). Cán gốc dày 12 cm nên tay không ôm được; `can_dai.js` (`slimShaft`) nắn thẳng và thon cán còn khoảng 5 cm, đầu rìu giữ nguyên.
+    - Động tác (`can_dai.js`: `AXE`): nhịp 1 xoay người 300°, nhịp 2 xoay ngược, nhịp 3 nhảy 0,75 m rồi đập. Lưỡi rìu luôn hướng theo chiều vung.
+    - Trúng đòn (`BasicAttack.js`, `combo.json` `sweep`, `ripple`): quái trúng lần lượt lúc lưỡi rìu quét tới; nhịp 3 lan từ gần ra xa trong 0,12 giây. Hết lóe trắng cả bầy ở nhịp 1, 2.
+    - Đo quy tắc vàng, từng khung, nam và nữ: đứng nghỉ, thủ, chạy, đứng đánh: hai tay cách tâm cán tối đa 1,6 cm; vừa chạy vừa đánh tối đa 2,5 cm. Cổ tay: nghỉ và chạy dưới 25°, đứng đánh tối đa 40°, vừa chạy vừa đánh tối đa 51°. Công cụ: `tools/do_tay_can.js` (đo, dùng lại được cho vũ khí cán dài khác), `tools/do_the_riu.js` (dò thế tay).
+    - Sát thương mỗi giây với 1/3/5/10 quái: 7,3/21/33/67; dọn 10 hổ 3,8 giây: khớp số đã duyệt.
+    - VFX phiên 22 (Gemini, đã dùng 2 trong 3 lượt góp ý): xem `docs/gemini/p22_traloi_2.md`. Hệ Kim, Thủy ở cú đập còn hơi nhạt.
+  - **Việc tiếp theo:** (1) HUY xem rìu trong game. (2) HUY duyệt tấm tổng 10 map `docs/hinh-dich/10_map_tam_tong.jpg` rồi mới gửi đơn 2, 3 trong `docs/hinh-dich/DonHang_10Map.md` (Suối Ngọc, Hang Con Moong). Gemini chỉ có 4 Hydrogen và 4 Neon, không có Carbon.
 - **2026-12-13 (tối, máy nhà) — Cung đỏ (Xạ tiễn), đo theo quy tắc vàng — đã commit theo lệnh HUY:**
   - Cung đỏ dùng chung bộ 3 nhịp bắn HUY đã duyệt của Cung gỗ (không làm động tác mới). Sửa trong `src/render/weapons/cung_go.js`, áp cho cả hai cây cung.
   - Sửa 1: phát đầu dây kéo trước khi tay phải tới (lệch 7,7 cm trong 3 khung) → đang kéo thì dây gãy đúng ở ngón tay.

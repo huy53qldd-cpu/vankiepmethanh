@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import elements from '../data/elements.json';
 import classes from '../data/classes.json';
+import { BASES } from '../items/items.js';
 
 // Nhân vật người chơi: di chuyển theo joystick / bàn phím (hướng theo góc camera),
 // va chạm tường, máu, hướng nhìn. Model và động tác ở render/hero.js.
@@ -77,9 +78,12 @@ export class Player {
     return this.obj.rotation.y;
   }
 
-  // Đánh thường mang hành vũ khí chính; chưa có vũ khí thì theo hành nhân vật (GDD 4.2, 6)
+  // Đánh thường mang hành vũ khí chính; chưa có vũ khí thì theo hành nhân vật (GDD 4.2, 6).
+  // Đã có nghề mà ô vũ khí còn là món Tán tu (đoản kiếm) thì món đó không phải vũ khí đang cầm: theo hành nhân vật
   get attackElement() {
-    return this.inventory?.equipped.vu_khi_chinh?.element || this.element;
+    const it = this.inventory?.equipped.vu_khi_chinh;
+    const held = it && !(this.job && BASES[it.base].weaponSkill.startsWith('tt_'));
+    return held ? it.element : this.element;
   }
 
   // element: hành của đòn đánh ra

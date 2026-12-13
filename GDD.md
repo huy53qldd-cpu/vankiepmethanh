@@ -234,7 +234,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Nghề | Vũ khí | Cơ chế |
 |---|---|---|
 | Đấu sĩ | Kiếm đồng | Chém 3 nhịp (5.2.1), nhanh, vùng nón nhỏ |
-| Đấu sĩ | Rìu xéo/Côn | Bổ/đập xuống, chậm, vùng nón rộng |
+| Đấu sĩ | Rìu xéo/Côn | Vung vòng cung 300° quanh người, nhịp 3 nhảy đập vỡ đất; dọn bầy, chậm hơn kiếm 10% |
 | Đấu sĩ | Giáo | Đâm, nhanh, đường thẳng |
 | Xạ tiễn | Cung | 1 mũi tên, nhanh, đường thẳng dài, xuyên tối đa 5 mục tiêu |
 | Xạ tiễn | Nỏ | Loạt 5 mũi tên hình nón, không nổ, sát thương mỗi mũi nhỏ |
@@ -253,7 +253,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Vũ khí | Nhịp 1 | Nhịp 2 | Nhịp 3 | Hitbox nhịp 3 |
 |---|---|---|---|---|
 | Đoản kiếm, Kiếm đồng | Chém chéo trái trên xuống phải dưới | Chém chéo phải trên xuống trái dưới | Xoay cả người chém ngang | Đoản kiếm: bằng đúng đường kiếm, nhịp 1, 2 góc 180° tầm 2,2 m, nhịp 3 góc 300° tầm 2,4 m (`combo.json`). Kiếm đồng: đo theo động tác khi làm |
-| Rìu xéo/Côn | Quét ngang phải sang trái | Quét ngược trái sang phải | Bật người lên, hai tay bổ xuống nứt đất | Góc 120° → 150° |
+| Rìu xéo/Côn | Xoay người vung 300° | Xoay ngược lại, vung 300° | Nhảy lên, hai tay đập mạnh xuống vỡ đất | Vòng 300° 2,6 m → tròn 3,2 m; riêng rìu nhịp 3 mạnh gấp 2, lâu hơn 40% |
 | Giáo | Đâm thẳng ngang vai | Đâm từ dưới hông chếch lên | Hạ người lấy đà, đâm bằng sức cả thân | Bề ngang 1 → 1,25m |
 | Cung gỗ, Cung | Bắn nhanh, cung nghiêng phải | Bắn nhanh, cung nghiêng trái | Hạ gối, kéo căng hết cỡ, ghì giữ rồi bắn mũi tên lớn đuôi sáng dài | Mũi tên to hơn 25%. Riêng cung gỗ: nhịp lâu hơn 60% (số tạm) |
 | Nỏ | Loạt 5 mũi, ngang hông phải | Loạt 5 mũi, ngang hông trái | Tì nỏ vào vai, chùn chân, giật lùi cả người | Góc 40° → 50°, vẫn 5 mũi, mỗi mũi to hơn 25% |
@@ -424,6 +424,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 
 ## 10. CỐT TRUYỆN
 
+- Chi tiết từng map: `docs/CotTruyen_50Map.md` (HUY duyệt 2026-12-13).
 - Bối cảnh: Ngũ hành đại trận bị phá, mê thành 50 tầng trồi lên. Nhân vật là đệ tử cuối cùng của tông môn bị diệt, mang ngọc bội chứa tàn hồn sư phụ.
 - 5 hồi theo cảnh giới: báo thù diệt môn → gặp đồng đạo → sự thật về phong ấn ma tôn → bị phản bội → đối mặt ma tôn và bí mật của sư phụ.
 - Kẻ đứng sau mê thành là tàn hồn Cao Biền, theo truyền thuyết dân gian về thuật trấn yểm long mạch đất Việt. Ngũ hành đại trận bị phá làm các bùa trấn yểm cổ thức tỉnh, mê thành 50 tầng trồi lên. Thiên Linh Cái (map 49) là tà vật do hắn luyện. "Ma tôn" trong 5 hồi chính là Cao Biền. Thiên kiếp: Lôi Công hiện giữa mây, mặt trống đồng khổng lồ trên trời.
@@ -714,3 +715,6 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-13 | 5.2 | Dáng giáo làm lại (HUY chê dáng cũ quái, hai tay giơ quá đầu): thế thương đứng nghiêng, vai trái và chân trái ở trước, cán ngang hông. Mỗi đòn giật cán về ngắn rồi đâm thẳng, hông lao tới. Đòn 1 ngang ngực (mũi ngẩng khoảng 5°), đòn 2 ngang bụng (chúc khoảng 5°), đòn 3 lao người xa nhất. Tay không cao quá vai; cán không xuyên người. |
 | 2026-12-13 | 5.2, 11.5 | Gậy thần làm lại (thay bản lao người đâm gậy): đánh thường là thiên thạch xả chéo 45° từ trời xuống mục tiêu, bám mục tiêu, quái đang lướt/vồ thì né được; riêng hành Thổ là gai đất trồi lên. Cast: giơ gậy chéo 45° lên trời về phía địch; nhịp 3 hai tay giơ ngang gậy lên trời (chiêu to). Làm lại toàn bộ VFX Gậy thần (chỉ Gậy thần). Quy tắc vàng bổ sung: mọi vũ khí chuyển động theo hướng cầm của tay, cổ tay không bẻ góc dị dạng. |
 | 2026-12-13 | 5.2 | HUY duyệt động tác cast Gậy thần lần 3: toàn thân cùng động, thần bí. Nhịp 1, 2 thu người (hạ trụ, khom, cúi đầu, tay trái quắp hút khí) rồi bung ra (ưỡn ngực, ngửa đầu, gậy chéo 45° về phía địch, tay trái hất xòe). Nhịp 3 khom sâu ôm gậy ngang rồi hai tay thẳng giơ gậy ngang lên trời, lưng ưỡn, đầu ngửa như chỉ huy ngũ hành. |
+| 2026-12-13 | 5.2 | HUY chốt hướng 3 vũ khí Đấu sĩ: Giáo đánh hàng dọc phía trước, nhanh, ít mục tiêu; Rìu/Bổng dọn bầy, vung vòng cung (nhịp 1 xoay 300°, nhịp 2 xoay ngược, nhịp 3 nhảy đập vỡ đất), chậm hơn kiếm khoảng 10%; Kiếm là trung bình của hai loại. HUY duyệt số liệu cùng ngày (`docs/ThietKe_Riu.md`): rìu 1,8 đòn/giây, 22% công, tối đa 10 quái, nhịp 3 gấp 2 sát thương và lâu hơn 40% (ngoại lệ của luật 25%); Giáo tăng từ 25% lên 30% công. Rìu và bổng chung một lối đánh |
+| 2026-12-13 | 10, 2.5 | HUY duyệt cốt truyện xuyên suốt 50 map (`docs/CotTruyen_50Map.md`): đất Việt là con rồng ngủ bị Cao Biền đóng 50 cây cọc, mỗi map nhổ một cây. Kết: cọc thứ 50 là ngọc bội, đập ngọc và mất sư phụ. Bạn đồng hành: cô lái đò Lam, sư huynh Khải (phản bội ở hồi 4). Sau map 50 mở rộng theo nhánh long mạch mới, mỗi nhánh 10 map |
+| 2026-12-13 | 2.5, 11 | HUY duyệt hướng hình ảnh map (`docs/ThietKe_HinhAnhMap.md`): Long Mạch nối các map, mỗi map có sàn, tường, mốc khổng lồ, thứ chuyển động riêng. Đổi thứ tự 10 map đầu (Kim, Mộc, Thủy, Thổ, Hỏa, Thổ, Thủy, Hỏa, Kim, Mộc). Làm thử 2 map trước (Suối Ngọc, Hang Con Moong). Đặc thù chỉ để nhìn, không đổi lối chơi |

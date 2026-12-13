@@ -121,6 +121,7 @@ SHAPE = {
     "Đạn 1 mục tiêu": "projectile_single",
     "Đường bay đi – về": "boomerang",
     "Tức thì dưới chân": "ground_instant",
+    "Thiên thạch": "meteor",
 }
 PROC_PER = {"Mỗi đòn": "hit", "Mỗi lần trúng": "hit", "Mỗi loạt (tối đa 1 lần)": "volley_once"}
 TARGET_GROUP = {"Đơn": "single", "Diện nhỏ": "small_aoe", "Diện lớn": "large_aoe", "Toàn màn": "screen"}

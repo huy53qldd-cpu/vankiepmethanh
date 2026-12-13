@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import urlGiao from '../../assets/vu-khi/ds_gi.glb?url';
 import urlGay from '../../assets/vu-khi/ps_gt.glb?url';
+import urlRiu from '../../assets/vu-khi/ds_rx.glb?url';
+import comboData from '../../data/combo.json';
 import { bodyIk } from '../bodyIk.js';
 
-// Vũ khí cán dài của nghề: Giáo (ds_gi, Đấu sĩ) và Gậy thần (ps_gt, Pháp sư). Cùng một bộ máy, khác dáng.
+// Vũ khí cán dài của nghề: Giáo (ds_gi), Rìu xéo (ds_rx) của Đấu sĩ và Gậy thần (ps_gt) của Pháp sư. Cùng một bộ máy, khác dáng.
 // Mỗi dáng cho: tay phải nắm ở đâu (r), cán chĩa hướng nào (d), tay trái cũng nắm cán cách tay phải bao xa (span, 0 là tay trái buông),
 // cùng vặn lưng (yaw) và cúi (bend). Cán đi qua hai nắm tay nên luôn nằm trong tay, không lệch.
 // Tọa độ theo nhân vật, chưa nhân SCALE của hero.js: x+ bên trái, y+ lên, z+ phía trước.
@@ -13,6 +15,7 @@ import { bodyIk } from '../bodyIk.js';
 const MODELS = {
   ds_gi: { url: urlGiao, grip: 0.3, tint: 0.55 }, // grip: chỗ tay phải nắm, tính từ chân cán theo phần chiều dài
   ps_gt: { url: urlGay, grip: 0.4, tint: 0.55 },
+  ds_rx: { url: urlRiu, grip: 0.17, tint: 0.45, slim: true },
 };
 const FIST = { fingers: [1.05, 1.3, 0.9], thumb: 0.5, back: -0.014 }; // ngón tay gập ở 3 khớp (radian), ngón cái
 const Y = new THREE.Vector3(0, 1, 0);
@@ -24,9 +27,9 @@ const smooth = (x) => x * x * (3 - 2 * x);
 // l (chỗ cổ tay trái khi tay trái buông cán), claw (ngón tay trái co bao nhiêu: 0 xòe thẳng, 1 nắm)
 const LEFT0 = [0.08, 1.15, 0.2];
 const P = (r, d, span = 0, yaw = 0, bend = 0, low = 0, go = 0, foot = 0.2, x = {}) => [
-  ...r, ...d, span, yaw, bend, low, go, foot, x.roll || 0, x.head || 0, x.shrug || 0, ...(x.l || LEFT0), x.claw ?? 0.55,
+  ...r, ...d, span, yaw, bend, low, go, foot, x.roll || 0, x.head || 0, x.shrug || 0, ...(x.l || LEFT0), x.claw ?? 0.55, x.spin || 0,
 ];
-const [RX, DX, SPAN, YAW, BEND, LOW, GO, FOOT, ROLL, HEAD, SHRUG, LX, CLAW] = [0, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18];
+const [RX, DX, SPAN, YAW, BEND, LOW, GO, FOOT, ROLL, HEAD, SHRUG, LX, CLAW, SPIN] = [0, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19];
 const REACH = 0.54; // m, tay với tới từ vai
 const HOLD = 0.16; // giây giữ thế sau khi ra đòn
 // Lúc nghỉ, chạy: vũ khí đi theo tay của hoạt ảnh (quy tắc vàng bổ sung, HUY 2026-12-13: chạy mà gậy đứng cứng là sai).
@@ -90,11 +93,63 @@ STAFF.stance = true;
 // Đổi thế cao thấp (hông ↔ quá đầu): nắm tay đi vòng cung ra trước người, không đi thẳng sát vai (khuỷu gập còn 14°, cổ tay bẻ
 // tới 157° ở khung chuyển, đo 2026-12-13). arc: m ra trước cho mỗi m tay đổi độ cao
 STAFF.arc = 0.35;
-const SETS = { ds_gi: SPEAR, ps_gt: STAFF };
+// Rìu xéo / Bổng (HUY duyệt 2026-12-13): nhịp 1 xoay người vung 300° từ trái sang phải, nhịp 2 xoay ngược lại, nhịp 3 nhảy lên đập xuống đất.
+// spin: cả người (hông, chân, tay, rìu) xoay quanh trục đứng (radian, + sang trái), làm sau cùng nên tay không rời cán.
+// Nhịp có sweep (combo.json): lấy đà tới lúc chạm (release), quét trong sweep giây rồi giữ thế tới nhịp sau.
+// edge: lưỡi rìu hướng về đâu: 'trai' | 'phai' theo chiều quét, không ghi là bổ xuống / hướng ra trước.
+// Số đo dò bằng máy (tools/do_the_riu.js) cho cổ tay gập ít nhất mà vẫn đủ góc quét: hướng cán + spin = ±150°.
+const AXE_L = P([-0.27, 0.85, 0.28], [0.92, 0.25, 0.22], 0.24, 0.8, 0.08, 0.14, 0, 0.3, { spin: 1.28, roll: -0.04 }); // rìu ở bên trái, ra sau
+const AXE_R = P([-0.06, 1.05, 0.28], [-0.3, 0.25, 1], 0.24, -0.8, 0.1, 0.16, 0, 0.3, { spin: -2.33, roll: -0.07 }); // rìu ở bên phải, ra sau
+const AXE = {
+  calm: P([-0.17, 0.93, 0.2], [0.42, 0.8, 0.35], 0.4),
+  guard: P([-0.19, 0.93, 0.14], [0.3, 0.6, 0.75], 0.4, -0.1, 0.04, 0.08),
+  run: P([-0.17, 0.95, 0.22], [0.45, 0.75, 0.4], 0.4, 0, 0.05),
+  beats: {
+    cheo_trai: { edge: 'phai', pull: AXE_L, push: AXE_R },
+    cheo_phai: { edge: 'trai', pull: AXE_R, push: AXE_L },
+    ngang: { gather: 0.62, jump: 0.75, pull: P([0.04, 1.4, 0.2], [-0.02, 1, -0.3], 0.25, -0.14, -0.2, 0.16, 0, 0.2, { shrug: 0.15, head: 0.1 }), push: P([0.02, 0.55, 0.35], [0.15, -0.4, 1], 0.4, -0.6, 0.59, 0.32, 0.1, 0.45, { head: -0.2 }) },
+  },
+  stance: true,
+  arc: 0.35,
+};
+export const SETS = { ds_gi: SPEAR, ps_gt: STAFF, ds_rx: AXE };
+const SWEEP = Object.fromEntries(Object.entries(comboData.weapons).map(([id, steps]) => [id, Object.fromEntries(steps.map((s) => [s.pose, s.sweep || 0]))]));
+export const SWEEP_EASE = 0.82; // lưỡi rìu, vệt sáng (ds_rx_attack) và thứ tự trúng đòn cùng một nhịp quét
+
+// Cán rìu HUY dựng dày ~12 cm, tay không ôm được: nắn thẳng và thon phần cán còn ~5 cm, đầu rìu giữ nguyên.
+// Số đo theo phần chiều dài model; tâm cán ở từng độ cao đo trên lưới 2026-12-13.
+const SHAFT = [[0, 0.049], [0.075, 0.056], [0.125, 0.069], [0.175, 0.077], [0.25, 0.084], [1, 0.084]];
+function slimShaft(scene) {
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const at = o.geometry.attributes.position;
+    o.geometry.computeBoundingBox();
+    const { min, max } = o.geometry.boundingBox;
+    const L = max.y - min.y;
+    for (let i = 0; i < at.count; i++) {
+      const h = (at.getY(i) - min.y) / L;
+      const n = Math.max(1, SHAFT.findIndex(([y]) => y >= h));
+      const [[y0, c0], [y1, c1]] = [SHAFT[n - 1], SHAFT[n]];
+      const x = at.getX(i) - (c0 + ((c1 - c0) * (h - y0)) / (y1 - y0)) * L;
+      const z = at.getZ(i);
+      const r = Math.hypot(x, z);
+      const keep = smooth(clamp01((h - 0.6) / 0.09)); // từ đai đồng trở lên giữ nguyên
+      const R = 0.055 * L;
+      const slim = r <= R ? r * 0.36 : r - R * 0.64; // dải khăn đỏ ngoài cán chỉ dời vào
+      const k = r > 1e-5 ? (slim + (r - slim) * keep) / r : 1;
+      at.setX(i, x * k);
+      at.setZ(i, z * k);
+    }
+    o.geometry.computeVertexNormals();
+  });
+}
 
 const scenes = {};
 async function load(id) {
-  scenes[id] ||= (await new GLTFLoader().loadAsync(MODELS[id].url)).scene;
+  if (scenes[id]) return;
+  const { scene } = await new GLTFLoader().loadAsync(MODELS[id].url);
+  if (MODELS[id].slim) slimShaft(scene);
+  scenes[id] = scene;
 }
 
 function facing(up, out, q, basis, bx, by, bz) {
@@ -125,7 +180,10 @@ function make(id, { root, bones, bone, isFemale = false }) {
   const box = new THREE.Box3().setFromObject(model);
   const length = box.max.y - box.min.y;
   model.position.y -= box.min.y + length * cfg.grip;
-  rod.add(model);
+  const blade = new THREE.Group(); // xoay quanh cán để lưỡi rìu hướng theo chiều vung
+  blade.add(model);
+  rod.add(blade);
+  rod.name = `can_${id}`;
   root.add(rod);
   const tipAt = length * (1 - cfg.grip); // từ chỗ tay phải nắm tới mũi (m)
 
@@ -281,6 +339,38 @@ function make(id, { root, bones, bone, isFemale = false }) {
   // Cán gắn vào nắm tay phải: đi qua tâm nắm tay, theo hướng dáng muốn (rodDir) vì bàn tay có thể nắm chéo cán
   const rodDir = new THREE.Vector3();
   let aim = false;
+  // Lưỡi rìu: edgeNow (theo nhân vật, chưa tính spin) xoay êm quanh cán tới hướng cần, rồi đổi ra góc của blade
+  const edgeNow = new THREE.Vector3(0, 0, 1);
+  const edgeTo = new THREE.Vector3();
+  const axis = new THREE.Vector3();
+  function turnBlade(dt, side) {
+    axis.set(0, 1, 0).applyQuaternion(rod.quaternion);
+    if (side) edgeTo.crossVectors(Y, axis).multiplyScalar(side === 'trai' ? 1 : -1);
+    else edgeTo.crossVectors(v1.set(1, 0, 0), axis);
+    if (edgeTo.lengthSq() < 0.01) return;
+    edgeTo.normalize();
+    edgeNow.addScaledVector(axis, -edgeNow.dot(axis));
+    if (edgeNow.lengthSq() < 1e-4) edgeNow.copy(edgeTo);
+    edgeNow.normalize();
+    const angle = Math.atan2(v1.crossVectors(edgeNow, edgeTo).dot(axis), edgeNow.dot(edgeTo));
+    edgeNow.applyAxisAngle(axis, angle * (1 - Math.exp(-dt * 28)));
+    v1.copy(edgeNow).applyQuaternion(q.copy(rod.quaternion).invert());
+    blade.rotation.y = Math.atan2(v1.z, -v1.x);
+  }
+  // Xoay cả người và rìu quanh trục đứng, nhấc lên khi nhảy. Làm sau khi tay đã nắm cán nên tay không lệch
+  function whirl(angle, up) {
+    if (Math.abs(angle) < 1e-4 && up < 1e-4) return;
+    const spinQ = new THREE.Quaternion().setFromAxisAngle(Y, angle);
+    here(hips, goal).applyQuaternion(spinQ);
+    goal.y += up;
+    turn(hips, spinQ);
+    hips.position.copy(hips.parent.worldToLocal(root.localToWorld(goal)));
+    hips.updateMatrixWorld(true);
+    rod.position.applyQuaternion(spinQ);
+    rod.position.y += up;
+    rod.quaternion.premultiply(spinQ);
+  }
+  let faceYaw = null; // hướng nhân vật khung trước: quay sang quái khác giữa chuỗi thì người xoay tiếp từ chỗ cũ, không giật
   function placeRod() {
     root.getWorldQuaternion(q1).invert();
     frameNow.copy(q1).multiply(right.hand.getWorldQuaternion(q2)).multiply(right.frame);
@@ -300,6 +390,10 @@ function make(id, { root, bones, bone, isFemale = false }) {
     }
     let busy = 0;
     let twist = 0;
+    let jump = 0;
+    let edge = null;
+    root.getWorldDirection(v1);
+    const yawNow = Math.atan2(v1.x, v1.z);
     let bulge = 0; // nắm tay đi vòng ra trước (m) lúc đổi thế
     const arc = set.arc || 0;
     // Chỉ khi đường thẳng đi ngang tầm vai (một đầu quá đầu, một đầu dưới ngực)
@@ -309,9 +403,23 @@ function make(id, { root, bones, bone, isFemale = false }) {
       if (s.move !== last || s.t < lastT) {
         for (let i = 0; i < cur.length; i++) from[i] = cur[i];
         from[RX + 2] += bulgeNow; // nắm tay đang đi vòng ra trước: nối tiếp từ đó, không giật về
+        if (faceYaw !== null && set === AXE) {
+          const d = from[SPIN] - (yawNow - faceYaw) - beat.pull[SPIN];
+          from[SPIN] = beat.pull[SPIN] + Math.atan2(Math.sin(d), Math.cos(d));
+        }
       }
       const k = Math.max(0, s.t / release);
-      if (k < 1) {
+      const sweep = Math.min(SWEEP[id]?.[s.move] || 0, s.until * 0.42);
+      edge = beat.edge || null;
+      if (beat.jump && k < 1) jump = beat.jump * Math.sin(Math.PI * clamp01((k - 0.1) / 0.9));
+      if (sweep) {
+        // Rìu: lấy đà, quét vòng, giữ thế tới nhịp sau; chạy đi thì về thế chạy ngay
+        const t = s.t - release;
+        if (t < 0) mix(cur, from, beat.pull, smooth(k));
+        else if (t < sweep) mix(cur, beat.pull, beat.push, (t / sweep) ** SWEEP_EASE);
+        else if (s.run > 0.3 || s.t > s.until) mix(cur, cur, rest, 1 - Math.exp(-dt * 10));
+        else mix(cur, cur, beat.push, 1 - Math.exp(-dt * 30));
+      } else if (k < 1) {
         const g = clamp01(k / beat.gather);
         const hit = k < beat.gather ? 0 : ((k - beat.gather) / (1 - beat.gather)) ** 1.6;
         mix(cur, from, beat.pull, smooth(g));
@@ -328,6 +436,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
     } else mix(cur, cur, rest, 1 - Math.exp(-dt * 10));
     last = s.move;
     lastT = s.t;
+    faceYaw = yawNow;
     busyW += (busy - busyW) * (1 - Math.exp(-dt * 14));
     twistW += (twist - twistW) * (1 - Math.exp(-dt * 30));
 
@@ -425,6 +534,10 @@ function make(id, { root, bones, bone, isFemale = false }) {
         pose(left, wantQ, twistW);
         left.claw(cur[CLAW], twistW);
       }
+      if (set === AXE) {
+        turnBlade(dt, edge);
+        whirl(cur[SPIN], jump);
+      }
     } else {
       aim = false;
       placeRod();
@@ -459,4 +572,4 @@ function make(id, { root, bones, bone, isFemale = false }) {
   };
 }
 
-export default ['ds_gi', 'ps_gt'].map((id) => ({ id, load: () => load(id), make: (a) => make(id, a) }));
+export default ['ds_gi', 'ps_gt', 'ds_rx'].map((id) => ({ id, load: () => load(id), make: (a) => make(id, a) }));

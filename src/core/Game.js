@@ -83,6 +83,9 @@ export class Game {
     this.realm = this.player.realm = new Realm(char?.realm);
     this.player.inventory = new Inventory(char, () => {
       this.player.applyGear();
+      // Đổi vũ khí khác hành: Gậy thần đổi dạng đòn theo (thiên thạch / gai đất)
+      const skill = this.skillFor(this.weapon);
+      if (this.attack.skill !== skill) this.attack.setSkill(skill);
       this.saveChar();
     });
     this.saveChar = () => {

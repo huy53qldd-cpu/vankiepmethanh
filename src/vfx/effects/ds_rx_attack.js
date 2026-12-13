@@ -1,356 +1,283 @@
 // src/vfx/effects/ds_rx_attack.js
+// Hieu ung vung vong Riu xeo / Bong (nhip 1 va nhip 2)
+
 import * as THREE from 'three';
-import { createChemRongMesh } from './_khoi/chem_rong.js';
-import { createSongChan } from './_khoi/song_chan.js';
 import { createToeHat } from './_khoi/toe_hat.js';
-import { createKhiThan } from './_khoi/khi_than.js';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
+import { SLASH_VERT, SLASH_FRAG, DUST_ARC_FRAG, GLINT_FRAG } from '../shaders/ds_rx_shaders.js';
 
-var sharedCrackGeo = null;
-var sharedCrackMat = null;
-var sharedFlashGeo = null;
-var sharedFlashMat = null;
+var _sharedArcGeo = null;
+var _sharedDustArcGeo = null;
+var _sharedQuadGeo = null;
 
-var CRACK_VERT = [
-  'varying vec2 vUv;',
-  'void main() {',
-  '  vUv = uv;',
-  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
-  '}'
-].join('\n');
-
-var CRACK_FRAG = [
-  'uniform vec3 uPrimary;',
-  'uniform vec3 uGlow;',
-  'uniform vec3 uDark;',
-  'uniform float uGrow;',
-  'uniform float uOpacity;',
-  'varying vec2 vUv;',
-  'void main() {',
-  '  float r = vUv.y;',
-  '  float a = vUv.x;',
-  '  float radialMask = 1.0 - smoothstep(uGrow - 0.15, uGrow, r);',
-  '  float innerMask = smoothstep(0.04, 0.12, r);',
-  '  float sideMask = smoothstep(0.0, 0.08, a) * (1.0 - smoothstep(0.92, 1.0, a));',
-  '  float zig = sin(r * 26.0 + floor(a * 5.0) * 2.1) * 0.025;',
-  '  float linePos = fract(a * 5.0 + zig);',
-  '  float distLine = abs(linePos - 0.5) * 2.0;',
-  '  float crackCore = 1.0 - smoothstep(0.0, 0.14, distLine);',
-  '  float crackEdge = 1.0 - smoothstep(0.10, 0.32, distLine);',
-  '  float alpha = crackEdge * radialMask * innerMask * sideMask * uOpacity;',
-  '  vec3 col = mix(uDark, uPrimary, crackCore * 0.85);',
-  '  col = mix(col, uGlow, crackCore * crackCore * 0.45);',
-  '  gl_FragColor = vec4(col, alpha);',
-  '  #include <colorspace_fragment>',
-  '}'
-].join('\n');
-
-var FLASH_VERT = [
-  'varying vec2 vUv;',
-  'void main() {',
-  '  vUv = uv;',
-  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
-  '}'
-].join('\n');
-
-var FLASH_FRAG = [
-  'uniform vec3 uPrimary;',
-  'uniform vec3 uGlow;',
-  'uniform float uOpacity;',
-  'varying vec2 vUv;',
-  'void main() {',
-  '  vec2 p = vUv - 0.5;',
-  '  float d = length(p);',
-  '  float star = max(1.0 - abs(p.x) * 8.0, 1.0 - abs(p.y) * 8.0);',
-  '  star = clamp(star, 0.0, 1.0) * (1.0 - smoothstep(0.0, 0.5, d));',
-  '  float core = 1.0 - smoothstep(0.0, 0.25, d);',
-  '  float alpha = clamp(core + star * 0.7, 0.0, 1.0) * uOpacity;',
-  '  vec3 col = mix(uPrimary, uGlow, core * 0.7);',
-  '  gl_FragColor = vec4(col, alpha);',
-  '  #include <colorspace_fragment>',
-  '}'
-].join('\n');
-
-function getCrackGeometry() {
-  if (sharedCrackGeo) return sharedCrackGeo;
-  var segsA = 20;
-  var segsR = 6;
-  var halfAngle = (120 * Math.PI) / 360;
+function buildArcRibbonGeo(segArc, innerR, outerR, yStart, yEnd) {
   var positions = [];
   var uvs = [];
   var indices = [];
-
-  for (var ir = 0; ir <= segsR; ir++) {
-    var r = ir / segsR;
-    for (var ia = 0; ia <= segsA; ia++) {
-      var u = ia / segsA;
-      var ang = -halfAngle + u * halfAngle * 2;
-      positions.push(Math.sin(ang) * r, 0, Math.cos(ang) * r);
-      uvs.push(u, r);
-    }
+  for (var i = 0; i <= segArc; i++) {
+    var t = i / segArc;
+    var y = yStart + (yEnd - yStart) * Math.sin(t * Math.PI);
+    var angle = (t - 0.5) * (300 * Math.PI / 180);
+    var s = Math.sin(angle);
+    var c = Math.cos(angle);
+    positions.push(s * innerR, y - 0.06, c * innerR);
+    uvs.push(t, 0.0);
+    positions.push(s * outerR, y, c * outerR);
+    uvs.push(t, 1.0);
   }
-  var row = segsA + 1;
-  for (var j = 0; j < segsR; j++) {
-    for (var i = 0; i < segsA; i++) {
-      var a = j * row + i;
-      var b = a + 1;
-      var c = a + row;
-      var d = c + 1;
-      indices.push(a, c, b);
-      indices.push(b, c, d);
-    }
+  for (var j = 0; j < segArc; j++) {
+    var a = j * 2;
+    var b = a + 1;
+    var c2 = a + 2;
+    var d = a + 3;
+    indices.push(a, b, c2);
+    indices.push(b, d, c2);
   }
-  sharedCrackGeo = new THREE.BufferGeometry();
-  sharedCrackGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  sharedCrackGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  sharedCrackGeo.setIndex(indices);
-  return sharedCrackGeo;
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
 }
 
-function getCrackBaseMaterial() {
-  if (sharedCrackMat) return sharedCrackMat;
-  sharedCrackMat = new THREE.ShaderMaterial({
-    vertexShader: CRACK_VERT,
-    fragmentShader: CRACK_FRAG,
-    uniforms: {
-      uPrimary: { value: new THREE.Color() },
-      uGlow: { value: new THREE.Color() },
-      uDark: { value: new THREE.Color() },
-      uGrow: { value: 0 },
-      uOpacity: { value: 0 }
-    },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-  return sharedCrackMat;
-}
-
-function getFlashGeometry() {
-  if (sharedFlashGeo) return sharedFlashGeo;
-  sharedFlashGeo = new THREE.PlaneGeometry(1.1, 1.1);
-  return sharedFlashGeo;
-}
-
-function getFlashBaseMaterial() {
-  if (sharedFlashMat) return sharedFlashMat;
-  sharedFlashMat = new THREE.ShaderMaterial({
-    vertexShader: FLASH_VERT,
-    fragmentShader: FLASH_FRAG,
-    uniforms: {
-      uPrimary: { value: new THREE.Color() },
-      uGlow: { value: new THREE.Color() },
-      uOpacity: { value: 0 }
-    },
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  });
-  return sharedFlashMat;
+function getSharedGeos() {
+  if (!_sharedArcGeo) {
+    _sharedArcGeo = buildArcRibbonGeo(48, 0.48, 1.0, 0.84, 0.98);
+    _sharedDustArcGeo = buildArcRibbonGeo(36, 0.68, 1.02, 0.03, 0.05);
+    _sharedQuadGeo = new THREE.PlaneGeometry(1, 1);
+  }
+  return {
+    arc: _sharedArcGeo,
+    dust: _sharedDustArcGeo,
+    quad: _sharedQuadGeo
+  };
 }
 
 export default {
   id: 'ds_rx_attack',
-  budget: { low: 40, mid: 90, high: 200 },
+  budget: { low: 16, mid: 40, high: 90 },
 
-  create: function (ctx) {
+  create(ctx) {
     var scene = ctx.scene;
-    var quality = ctx.quality || 'mid';
     var palette = ctx.palette;
     var origin = ctx.origin.clone();
-    var direction = ctx.direction.clone().normalize();
-    var range = ctx.range || ctx.radius || 3.5;
-    var angleDeg = ctx.angle || 120;
-    var swing = ctx.swing === -1 ? -1 : 1;
-    var timing = ctx.timing || { charge: 80, burst: 150, fade: 500 };
+    var dir = ctx.direction.clone();
+    dir.y = 0;
+    if (dir.lengthSq() < 0.0001) {
+      dir.set(0, 0, 1);
+    } else {
+      dir.normalize();
+    }
 
-    var yaw = Math.atan2(direction.x, direction.z);
+    var radius = ctx.radius || ctx.range || 2.6;
+    var angleRad = 300 * Math.PI / 180;
+    var swing = ctx.swing === 1 ? 1 : -1;
+    var baseYaw = Math.atan2(dir.x, dir.z);
 
-    // Cung bổ nặng tầm thấp của lưỡi Rìu xéo / Côn (lót nền tối + sống sáng dày có trọng lượng)
-    var axeArcRad = ((angleDeg + 14) * Math.PI) / 180;
-    var heavySlash = createChemRongMesh(scene, {
-      angleRad: axeArcRad,
-      radius: range * 0.96,
-      width: Math.max(1.45, range * 0.54),
-      swing: swing,
-      taper: 0.5,
-      palette: palette,
-      edgeBoost: 1.32,
-      streakFreq: 8.5,
-      additive: false,
-      renderOrder: 13
+    var chargeMs = (ctx.timing && ctx.timing.charge) ? ctx.timing.charge : 80;
+    var burstMs = (ctx.timing && ctx.timing.burst) ? ctx.timing.burst : 170;
+    var fadeMs = (ctx.timing && ctx.timing.fade) ? ctx.timing.fade : 220;
+
+    var sparkCount = ctx.quality === 'high' ? 76 : (ctx.quality === 'mid' ? 34 : 14);
+    var geos = getSharedGeos();
+
+    var root = new THREE.Group();
+    root.position.copy(origin);
+    root.rotation.y = baseYaw;
+    scene.add(root);
+
+    // 1. Chop tu luc o dau cung
+    var startAngle = -swing * (angleRad * 0.5);
+    var glintMat = new THREE.ShaderMaterial({
+      vertexShader: SLASH_VERT,
+      fragmentShader: GLINT_FRAG,
+      uniforms: {
+        uPrimary: { value: palette.primary.clone() },
+        uGlow: { value: palette.glow.clone() },
+        uOpacity: { value: 0.0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
     });
-    heavySlash.mesh.position.set(origin.x, origin.y + 0.72, origin.z);
-    heavySlash.mesh.rotation.set(0, yaw, -0.34 * swing);
+    var glintMesh = new THREE.Mesh(geos.quad, glintMat);
+    var glintR = radius * 0.88;
+    glintMesh.position.set(Math.sin(startAngle) * glintR, 0.9, Math.cos(startAngle) * glintR);
+    glintMesh.scale.set(0.55, 0.55, 1);
+    faceFixedCamera(glintMesh, 0);
+    root.add(glintMesh);
 
-    var flashMat = getFlashBaseMaterial().clone();
-    flashMat.uniforms = {
-      uPrimary: { value: palette.primary.clone() },
-      uGlow: { value: palette.glow.clone() },
-      uOpacity: { value: 0 }
-    };
-    var flashMesh = new THREE.Mesh(getFlashGeometry(), flashMat);
-    flashMesh.position.copy(origin).addScaledVector(direction, 0.7);
-    flashMesh.position.y += 1.55;
-    faceFixedCamera(flashMesh, 0.35);
-    flashMesh.visible = false;
-    scene.add(flashMesh);
-
-    var chargeDustCount = { low: 6, mid: 14, high: 26 };
-    var chargeDust = createKhiThan(scene, {
-      origin: origin,
-      direction: direction,
-      radius: 0.75,
-      height: 0.9,
-      mode: 'smoke',
-      maxParticles: chargeDustCount[quality] || 14,
-      riseSpeed: 1.4,
-      particleSize: 0.28,
-      opacity: 0.45,
-      color: palette.secondary,
-      coreColor: palette.primary
+    // 2. Vet quet chinh
+    var slashMat = new THREE.ShaderMaterial({
+      vertexShader: SLASH_VERT,
+      fragmentShader: SLASH_FRAG,
+      uniforms: {
+        uPrimary: { value: palette.primary.clone() },
+        uSecondary: { value: palette.secondary.clone() },
+        uGlow: { value: palette.glow.clone() },
+        uHead: { value: 0.0 },
+        uTail: { value: 0.0 },
+        uOpacity: { value: 0.0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
     });
+    var slashMesh = new THREE.Mesh(geos.arc, slashMat);
+    slashMesh.scale.set(radius * swing, 1.0, radius);
+    slashMesh.visible = false;
+    root.add(slashMesh);
 
-    var crackMat = getCrackBaseMaterial().clone();
-    crackMat.uniforms = {
-      uPrimary: { value: palette.primary.clone() },
-      uGlow: { value: palette.glow.clone() },
-      uDark: { value: palette.dark.clone() },
-      uGrow: { value: 0 },
-      uOpacity: { value: 0 }
-    };
-    var crackMesh = new THREE.Mesh(getCrackGeometry(), crackMat);
-    crackMesh.position.set(origin.x, origin.y + 0.03, origin.z);
-    crackMesh.rotation.y = yaw;
-    crackMesh.scale.set(range, 1, range);
-    crackMesh.renderOrder = 4;
-    crackMesh.visible = false;
-    scene.add(crackMesh);
+    // 3. Vet bui mong duoi dat
+    var dustMat = new THREE.ShaderMaterial({
+      vertexShader: SLASH_VERT,
+      fragmentShader: DUST_ARC_FRAG,
+      uniforms: {
+        uColor: { value: palette.secondary.clone() },
+        uDark: { value: palette.dark.clone() },
+        uHead: { value: 0.0 },
+        uTail: { value: 0.0 },
+        uOpacity: { value: 0.0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.NormalBlending
+    });
+    var dustMesh = new THREE.Mesh(geos.dust, dustMat);
+    dustMesh.scale.set(radius * swing, 1.0, radius);
+    dustMesh.visible = false;
+    root.add(dustMesh);
 
-    var songChan = null;
-    var impactSparks = null;
+    // 4. Tia vang tai dung dau vet luc sinh
+    var sparks = null;
+    var sparksSpawned = false;
+
     var phaseElapsed = 0;
     var done = false;
 
-    var sparkCounts = { low: 12, mid: 28, high: 60 };
+    function spawnTangentialSparks(headProgress) {
+      if (sparksSpawned) return;
+      sparksSpawned = true;
+      var headLocalAngle = swing * (headProgress - 0.5) * angleRad;
+      var headWorldAngle = baseYaw + headLocalAngle;
+      var spawnPos = new THREE.Vector3(
+        origin.x + Math.sin(headWorldAngle) * (radius * 0.9),
+        origin.y + 0.9,
+        origin.z + Math.cos(headWorldAngle) * (radius * 0.9)
+      );
+      var tangent = new THREE.Vector3(
+        Math.cos(headWorldAngle) * swing,
+        0.18,
+        -Math.sin(headWorldAngle) * swing
+      ).normalize();
 
-    function triggerBurst() {
-      flashMesh.visible = false;
-      crackMesh.visible = true;
-      heavySlash.mesh.visible = true;
-
-      songChan = createSongChan(scene, {
-        origin: origin,
-        direction: direction,
-        angle: angleDeg,
-        maxRadius: range,
-        waveHeight: 0.55,
-        waveCount: quality === 'low' ? 1 : 2,
-        quality: quality,
-        yOffset: 0.04,
-        debrisMode: 'up',
-        debrisShape: 'rock',
-        edgeLine: true,
-        particleLife: Math.max(0.35, timing.fade / 1000),
-        waveColor: palette.primary,
-        additive: true
-      });
-
-      var hitPoint = origin.clone().addScaledVector(direction, range * 0.42);
-      hitPoint.y += 0.15;
-      impactSparks = createToeHat(scene, {
-        origin: hitPoint,
-        direction: new THREE.Vector3(direction.x * 0.5, 0.85, direction.z * 0.5).normalize(),
-        count: sparkCounts[quality] || 28,
-        spreadAngle: 65,
-        verticalSpread: 35,
-        speedMin: 3.0,
-        speedMax: 7.5,
-        gravity: 13.0,
-        drag: 1.8,
-        sizeMin: 0.05,
-        sizeMax: 0.13,
-        stretch: 2.0,
-        lifeMin: 0.22,
-        lifeMax: 0.48,
+      sparks = createToeHat(scene, {
+        origin: spawnPos,
+        direction: tangent,
+        count: sparkCount,
+        spreadAngle: 42,
+        verticalSpread: 18,
+        speedMin: 4.5,
+        speedMax: 9.5,
+        gravity: 9.0,
+        drag: 2.2,
+        sizeMin: 0.04,
+        sizeMax: 0.09,
+        stretch: 3.4,
+        lifeMin: 0.14,
+        lifeMax: 0.28,
         coreColor: palette.glow,
         color: palette.primary,
-        spawnRadius: 0.5
+        spawnRadius: 0.25
       });
     }
 
     return {
-      onPhase: function (phase) {
+      onPhase(phase) {
         phaseElapsed = 0;
-        if (phase === 'charge') {
-          flashMesh.visible = true;
-        } else if (phase === 'burst') {
-          triggerBurst();
-          return { shake: 0.25 };
-        } else if (phase === 'fade') {
-          flashMesh.visible = false;
+        if (phase === 'burst') {
+          slashMesh.visible = true;
+          dustMesh.visible = true;
+          return { shake: 0.06 };
+        }
+        if (phase === 'fade') {
+          glintMesh.visible = false;
         }
       },
 
-      update: function (dt, phase) {
+      update(dt, phase, tMs) {
         if (done) return;
         phaseElapsed += dt * 1000;
 
         if (phase === 'charge') {
-          var cDur = Math.max(1, timing.charge);
-          var ct = Math.min(1, phaseElapsed / cDur);
-          flashMat.uniforms.uOpacity.value = Math.sin(ct * Math.PI) * 0.9;
-          var s = 0.6 + ct * 0.7;
-          flashMesh.scale.set(s, s, 1);
-          if (chargeDust && chargeDust.update) chargeDust.update(dt);
+          var pC = Math.min(1.0, phaseElapsed / Math.max(1, chargeMs));
+          var pulse = Math.sin(pC * Math.PI);
+          glintMesh.visible = true;
+          glintMat.uniforms.uOpacity.value = 0.85 * pulse;
+          var sG = 0.35 + 0.45 * pC;
+          glintMesh.scale.set(sG, sG, 1);
+          faceFixedCamera(glintMesh, pC * 0.6 * swing);
         } else if (phase === 'burst') {
-          var bDur = Math.max(1, timing.burst);
-          var bt = Math.min(1, phaseElapsed / bDur);
-          var eased = 1.0 - Math.pow(1.0 - bt, 2.5);
-          crackMat.uniforms.uGrow.value = eased;
-          crackMat.uniforms.uOpacity.value = 0.9;
+          var pB = Math.min(1.0, phaseElapsed / Math.max(1, burstMs));
+          if (pB < 0.25) {
+            glintMat.uniforms.uOpacity.value = 0.7 * (1.0 - pB / 0.25);
+          } else {
+            glintMesh.visible = false;
+          }
 
-          var uSlash = heavySlash.uniforms;
-          uSlash.uTime.value = phaseElapsed * 0.001;
-          uSlash.uHead.value = eased * 1.15;
-          uSlash.uTail.value = Math.max(0, (bt - 0.55) * 0.42);
-          uSlash.uErode.value = 0.0;
-          uSlash.uOpacity.value = Math.min(1.0, bt * 4.8);
+          var head = Math.min(1.0, Math.pow(pB, 0.82));
+          var tail = Math.max(0.0, head - 0.52);
+
+          slashMat.uniforms.uHead.value = head;
+          slashMat.uniforms.uTail.value = tail;
+          slashMat.uniforms.uOpacity.value = 0.95;
+
+          dustMat.uniforms.uHead.value = head;
+          dustMat.uniforms.uTail.value = Math.max(0.0, head - 0.45);
+          dustMat.uniforms.uOpacity.value = 0.48 * Math.sin(Math.min(1.0, pB * 1.15) * Math.PI * 0.5);
+
+          if (pB >= 0.35 && !sparksSpawned) {
+            spawnTangentialSparks(head);
+          }
         } else if (phase === 'fade') {
-          var fDur = Math.max(1, timing.fade);
-          var ft = Math.min(1, phaseElapsed / fDur);
-          crackMat.uniforms.uGrow.value = 1.0;
-          crackMat.uniforms.uOpacity.value = (1.0 - ft) * 0.9;
+          var pF = Math.min(1.0, phaseElapsed / Math.max(1, fadeMs));
+          var tailF = 0.48 + 0.52 * Math.pow(pF, 0.85);
+          slashMat.uniforms.uHead.value = 1.0;
+          slashMat.uniforms.uTail.value = Math.min(0.995, tailF);
+          slashMat.uniforms.uOpacity.value = 0.95 * (1.0 - Math.pow(pF, 1.8));
 
-          var sDis = Math.min(1.0, ft * 2.1);
-          var uSlashF = heavySlash.uniforms;
-          uSlashF.uTime.value = (timing.burst + phaseElapsed) * 0.001;
-          uSlashF.uHead.value = 1.15;
-          uSlashF.uTail.value = 0.16 + sDis * 1.02;
-          uSlashF.uErode.value = sDis * 1.08;
-          uSlashF.uOpacity.value = Math.max(0, 1.0 - sDis);
-          if (ft >= 1.0) {
+          var dustTailF = 0.55 + 0.45 * pF;
+          dustMat.uniforms.uHead.value = 1.0;
+          dustMat.uniforms.uTail.value = Math.min(0.995, dustTailF);
+          dustMat.uniforms.uOpacity.value = 0.45 * (1.0 - pF);
+
+          if (pF >= 1.0) {
+            slashMesh.visible = false;
+            dustMesh.visible = false;
             done = true;
           }
         }
 
-        if (songChan && songChan.update) songChan.update(dt);
-        if (impactSparks && impactSparks.update) impactSparks.update(dt);
+        if (sparks) {
+          sparks.update(dt);
+        }
       },
 
-      isDone: function () {
-        return done;
+      isDone() {
+        return done && (!sparks || sparks.isFinished());
       },
 
-      dispose: function () {
-        heavySlash.dispose();
-        scene.remove(flashMesh);
-        scene.remove(crackMesh);
-        flashMat.dispose();
-        crackMat.dispose();
-        if (chargeDust && chargeDust.dispose) chargeDust.dispose();
-        if (songChan && songChan.dispose) songChan.dispose();
-        if (impactSparks && impactSparks.dispose) impactSparks.dispose();
+      dispose() {
+        scene.remove(root);
+        glintMat.dispose();
+        slashMat.dispose();
+        dustMat.dispose();
+        if (sparks) {
+          sparks.dispose();
+          sparks = null;
+        }
       }
     };
   }

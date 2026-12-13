@@ -24,6 +24,10 @@ Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ng�
 
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/VuKhi_CungGo.md`, `VuKhi_NgocTho.md`). Đã sửa: giảm số mặt, thu nhỏ ảnh (`tools/nen_do_vat.mjs`). Dây cung vẽ bằng code.
 
+## Vũ khí nghề (Giáo, Rìu xéo, Cung đỏ, Gậy thần)
+
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-12 và 2026-12-13 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_VuKhiNghe.md`). Đã sửa: giảm số mặt, thu nhỏ ảnh (`tools/nen_do_vat.mjs`); cán rìu thon lại bằng code.
+
 ## Rễ đa
 
 Hình do AI tạo: **Google Gemini** vẽ ngày 2026-12-08 (`docs/hinh-dich/DoVat3D.md`). Đã sửa: tách nền (`tools/anh_do_vat.py`).

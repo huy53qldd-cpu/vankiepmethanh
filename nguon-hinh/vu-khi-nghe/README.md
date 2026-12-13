@@ -6,7 +6,7 @@ Khi ghép: nén bằng `node tools/nen_do_vat.mjs <id> "nguon-hinh/vu-khi-nghe/<
 | File ảnh | Món | id trong game | GLB |
 |---|---|---|---|
 | kiem dong.png | Kiếm đồng (đại kiếm) | ds_kd | chưa |
-| riu.png | Rìu xéo | ds_rx | chưa |
+| riu.png | Rìu xéo | ds_rx | riu.glb ✔ (HUY gửi 2026-12-13) |
 | giao.png | Giáo | ds_gi | giao.glb ✔ |
 | dao gam.png | Dao găm | ds_dg | truong.glb ✔ (tên file bị đổi chỗ với gậy, Claude phát hiện khi xem model 2026-12-13) |
 | khien.png | Khiên đồng (khiên tròn) | ds_kh | chưa |
@@ -24,4 +24,4 @@ Khi ghép: nén bằng `node tools/nen_do_vat.mjs <id> "nguon-hinh/vu-khi-nghe/<
 | bua chu.png | Bùa | ps_bu | bua.glb ✔ |
 | hinh nhan.png | Hình nhân thế mạng | ps_mt | chưa |
 
-Đủ 18 ảnh, 7/18 GLB (2026-12-12). File GLB gốc 25–45 MB mỗi file.
+Đủ 18 ảnh, 8/18 GLB (2026-12-13). File GLB gốc 25–45 MB mỗi file.

@@ -4,7 +4,6 @@
     "difficulty",
     "monsters.packGap",
     "monsters.ranged",
-    "name (map 2–10 là tên đề xuất)",
     "traps.damage"
   ],
   "data": [
@@ -299,108 +298,12 @@
     {
       "id": "map_04",
       "index": 4,
-      "name": "Thác Ao Vua",
-      "region": "khoi_nguyen",
-      "realm": "dan_linh",
-      "element": "thuy",
-      "theme": "phe_tich",
-      "seed": 10004,
-      "bossEnrage": {
-        "after": 900,
-        "damageMul": 1.3,
-        "defenseMul": 1.3,
-        "moveSpeedMul": 1.3
-      },
-      "layout": {
-        "generator": "maze_rooms",
-        "nodes": [
-          9,
-          9
-        ],
-        "corridorTiles": 5,
-        "wallTiles": 1,
-        "tileSize": 2,
-        "wallHeight": 2.2,
-        "rooms": [
-          6,
-          8
-        ],
-        "roomNodes": [
-          2,
-          2
-        ],
-        "loopChance": 0.12,
-        "fog": true,
-        "revealRadius": 12
-      },
-      "monsters": {
-        "pool": [
-          "quai_ho_xam",
-          "quai_tinh_linh_cay"
-        ],
-        "count": [
-          90,
-          110
-        ],
-        "packSize": [
-          8,
-          12
-        ],
-        "ranged": 0.25,
-        "packGap": 15,
-        "leaders": [
-          2,
-          3
-        ],
-        "attackers": {
-          "melee": 3,
-          "ranged": 2
-        }
-      },
-      "elites": {
-        "count": 3,
-        "pool": [
-          "tinh_anh_ho_thanh_tinh"
-        ],
-        "sealsToOpenBoss": 3,
-        "gateOpenRange": 6
-      },
-      "boss": "boss_dong_nhan",
-      "traps": {
-        "types": [
-          "cot_nuoc"
-        ],
-        "count": [
-          3,
-          5
-        ],
-        "vfxId": "bay_cot_thuy",
-        "columns": 5,
-        "spacing": 2.1,
-        "stagger": 0.8,
-        "radius": 1,
-        "warningTime": 1.0,
-        "upTime": 0.5,
-        "rest": 0.9,
-        "damage": 12,
-        "activeRange": 12
-      },
-      "puzzle": "xoay_vong_trong_dong",
-      "nextMap": "map_05",
-      "difficulty": {
-        "hp": 1,
-        "atk": 1
-      }
-    },
-    {
-      "id": "map_05",
-      "index": 5,
       "name": "Hang Con Moong",
       "region": "khoi_nguyen",
       "realm": "dan_linh",
       "element": "tho",
       "theme": "phe_tich",
-      "seed": 10005,
+      "seed": 10004,
       "bossEnrage": {
         "after": 900,
         "damageMul": 1.3,
@@ -471,6 +374,102 @@
           5
         ],
         "vfxId": "bay_cot_tho",
+        "columns": 5,
+        "spacing": 2.1,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 12,
+        "activeRange": 12
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_05",
+      "difficulty": {
+        "hp": 1,
+        "atk": 1
+      }
+    },
+    {
+      "id": "map_05",
+      "index": 5,
+      "name": "Động Người Xưa",
+      "region": "khoi_nguyen",
+      "realm": "dan_linh",
+      "element": "hoa",
+      "theme": "phe_tich",
+      "seed": 10005,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "maze_rooms",
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 5,
+        "wallTiles": 1,
+        "tileSize": 2,
+        "wallHeight": 2.2,
+        "rooms": [
+          6,
+          8
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.12,
+        "fog": true,
+        "revealRadius": 12
+      },
+      "monsters": {
+        "pool": [
+          "quai_ho_xam",
+          "quai_tinh_linh_cay"
+        ],
+        "count": [
+          90,
+          110
+        ],
+        "packSize": [
+          8,
+          12
+        ],
+        "ranged": 0.25,
+        "packGap": 15,
+        "leaders": [
+          2,
+          3
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_ho_thanh_tinh"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 6
+      },
+      "boss": "boss_dong_nhan",
+      "traps": {
+        "types": [
+          "cot_lua"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_hoa",
         "columns": 5,
         "spacing": 2.1,
         "stagger": 0.8,
@@ -587,12 +586,108 @@
     {
       "id": "map_07",
       "index": 7,
-      "name": "Động Người Xưa",
+      "name": "Thác Ao Vua",
+      "region": "khoi_nguyen",
+      "realm": "dan_linh",
+      "element": "thuy",
+      "theme": "phe_tich",
+      "seed": 10007,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "maze_rooms",
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 5,
+        "wallTiles": 1,
+        "tileSize": 2,
+        "wallHeight": 2.2,
+        "rooms": [
+          6,
+          8
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.12,
+        "fog": true,
+        "revealRadius": 12
+      },
+      "monsters": {
+        "pool": [
+          "quai_ho_xam",
+          "quai_tinh_linh_cay"
+        ],
+        "count": [
+          90,
+          110
+        ],
+        "packSize": [
+          8,
+          12
+        ],
+        "ranged": 0.25,
+        "packGap": 15,
+        "leaders": [
+          2,
+          3
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_ho_thanh_tinh"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 6
+      },
+      "boss": "boss_dong_nhan",
+      "traps": {
+        "types": [
+          "cot_nuoc"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_thuy",
+        "columns": 5,
+        "spacing": 2.1,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 12,
+        "activeRange": 12
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_08",
+      "difficulty": {
+        "hp": 1,
+        "atk": 1
+      }
+    },
+    {
+      "id": "map_08",
+      "index": 8,
+      "name": "Lò than núi Ba Vì",
       "region": "khoi_nguyen",
       "realm": "dan_linh",
       "element": "hoa",
       "theme": "phe_tich",
-      "seed": 10007,
+      "seed": 10008,
       "bossEnrage": {
         "after": 900,
         "damageMul": 1.3,
@@ -674,21 +769,21 @@
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
-      "nextMap": "map_08",
+      "nextMap": "map_09",
       "difficulty": {
         "hp": 1,
         "atk": 1
       }
     },
     {
-      "id": "map_08",
-      "index": 8,
-      "name": "Đền Thượng Ba Vì",
+      "id": "map_09",
+      "index": 9,
+      "name": "Đền Thượng",
       "region": "khoi_nguyen",
       "realm": "dan_linh",
       "element": "kim",
       "theme": "phe_tich",
-      "seed": 10008,
+      "seed": 10009,
       "bossEnrage": {
         "after": 900,
         "damageMul": 1.3,
@@ -759,102 +854,6 @@
           5
         ],
         "vfxId": "bay_cot_kim",
-        "columns": 5,
-        "spacing": 2.1,
-        "stagger": 0.8,
-        "radius": 1,
-        "warningTime": 1.0,
-        "upTime": 0.5,
-        "rest": 0.9,
-        "damage": 12,
-        "activeRange": 12
-      },
-      "puzzle": "xoay_vong_trong_dong",
-      "nextMap": "map_09",
-      "difficulty": {
-        "hp": 1,
-        "atk": 1
-      }
-    },
-    {
-      "id": "map_09",
-      "index": 9,
-      "name": "Lò than núi Ba Vì",
-      "region": "khoi_nguyen",
-      "realm": "dan_linh",
-      "element": "hoa",
-      "theme": "phe_tich",
-      "seed": 10009,
-      "bossEnrage": {
-        "after": 900,
-        "damageMul": 1.3,
-        "defenseMul": 1.3,
-        "moveSpeedMul": 1.3
-      },
-      "layout": {
-        "generator": "maze_rooms",
-        "nodes": [
-          9,
-          9
-        ],
-        "corridorTiles": 5,
-        "wallTiles": 1,
-        "tileSize": 2,
-        "wallHeight": 2.2,
-        "rooms": [
-          6,
-          8
-        ],
-        "roomNodes": [
-          2,
-          2
-        ],
-        "loopChance": 0.12,
-        "fog": true,
-        "revealRadius": 12
-      },
-      "monsters": {
-        "pool": [
-          "quai_ho_xam",
-          "quai_tinh_linh_cay"
-        ],
-        "count": [
-          90,
-          110
-        ],
-        "packSize": [
-          8,
-          12
-        ],
-        "ranged": 0.25,
-        "packGap": 15,
-        "leaders": [
-          2,
-          3
-        ],
-        "attackers": {
-          "melee": 3,
-          "ranged": 2
-        }
-      },
-      "elites": {
-        "count": 3,
-        "pool": [
-          "tinh_anh_ho_thanh_tinh"
-        ],
-        "sealsToOpenBoss": 3,
-        "gateOpenRange": 6
-      },
-      "boss": "boss_dong_nhan",
-      "traps": {
-        "types": [
-          "cot_lua"
-        ],
-        "count": [
-          3,
-          5
-        ],
-        "vfxId": "bay_cot_hoa",
         "columns": 5,
         "spacing": 2.1,
         "stagger": 0.8,
@@ -970,5 +969,5 @@
       "_boss": "Boss cuối vùng Mộc Tinh làm ở việc 3.5; tạm dùng Đồng Nhân"
     }
   ],
-  "_note3_6": "Map 2–10 (việc 3.6): mỗi vùng đủ 5 hành, 2 map mỗi hành; thứ tự xáo theo seed 10000 (map 1 Kim giữ nguyên, map 10 Mộc vì boss cuối vùng Mộc Tinh). difficulty: nhân máu và công của quái, boss trong map; đang 1 chờ HUY chốt. Bố cục, số quái, bẫy chép map 1, chỉ đổi seed và hành."
+  "_note3_6": "Map 2–10 (việc 3.6): mỗi vùng đủ 5 hành, 2 map mỗi hành. Thứ tự và tên HUY duyệt 2026-12-13 (docs/CotTruyen_50Map.md): đi một mạch từ rừng lên đỉnh Tản Viên, không hai map liền nhau cùng hành; map 10 Mộc vì boss cuối vùng Mộc Tinh. difficulty: nhân máu và công của quái, boss trong map; đang 1 chờ HUY chốt. Bố cục, số quái, bẫy chép map 1, chỉ đổi seed và hành."
 }

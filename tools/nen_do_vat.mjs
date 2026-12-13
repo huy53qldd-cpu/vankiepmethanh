@@ -19,6 +19,7 @@ const MON = {
   ngoc_tho: { mat: 400, cao: 0.08, anh: 128, muc: 'vu-khi' },
   // Vũ khí nghề (file gốc ở nguon-hinh/vu-khi-nghe/, bảng id trong README.md của thư mục)
   ds_gi: { mat: 2500, cao: 2.0, anh: 512, muc: 'vu-khi' },
+  ds_rx: { mat: 3000, cao: 1.45, anh: 512, muc: 'vu-khi' },
   ds_dg: { mat: 1500, cao: 0.4, anh: 512, muc: 'vu-khi' },
   xt_cu: { mat: 3000, cao: 1.3, anh: 512, muc: 'vu-khi' },
   xt_at: { mat: 3000, cao: 1.0, anh: 512, muc: 'vu-khi' },

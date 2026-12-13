@@ -3,6 +3,7 @@ import { computeDamage } from '../combat/damage.js';
 import comboData from '../data/combo.json';
 import VFX_TIMING from '../data/vfx_timing.json';
 import { Projectiles } from './Projectiles.js';
+import { SWEEP_EASE } from '../render/weapons/can_dai.js';
 
 // Đánh thường theo dữ liệu skill (GDD 5.2, 9.2): đoản kiếm chém vùng nón, cung gỗ và mảnh ngọc tàn phiến bắn đạn (Projectiles.js).
 // - Giữ nút để đánh liên tục theo tốc đánh.
@@ -28,6 +29,7 @@ export class BasicAttack {
     this.cooldown = 0;
     this.pending = null; // đòn đang vận sức
     this.falls = []; // thiên thạch đang rơi (Gậy thần)
+    this.swept = []; // quái chờ lưỡi rìu quét tới
     this.setSkill(skill);
   }
 
@@ -53,6 +55,7 @@ export class BasicAttack {
   cancel() {
     if (this.pending?.vfx) this.game.vfx.stop(this.pending.vfx);
     this.pending = null;
+    this.swept.length = 0;
     this.tip = null;
     this.step = 0; // nhịp sắp đánh
     this.game.player.castLockT = 0;
@@ -94,6 +97,7 @@ export class BasicAttack {
       }
     }
     if (this.game.player.dead) return this.cancel();
+    this.updateSwept(dt);
     if (this.pending) {
       const a = this.pending;
       this.follow(a); // hiệu ứng vận sức đi theo người
@@ -129,6 +133,7 @@ export class BasicAttack {
     this.cooldown = base + windup;
     const contact = Math.min(step.contact || 0, base * 0.42); // tốc đánh cao thì ra đòn sớm theo
     const [from, to] = step.arc || [0, 0];
+    const sweep = Math.min(step.sweep || 0, this.cooldown * 0.42); // rìu: lưỡi quét hết cung trong bao lâu
     const angle = step.arc ? Math.abs(to - from) : s.shape.angle * (fin ? fin.hitbox : 1);
 
     const target = this.findTarget(range);
@@ -144,7 +149,7 @@ export class BasicAttack {
     const shoot = typeof s.projectileSpeed === 'number'; // 'instant': luồng xuyên ra ngay, không bay
     const meteor = s.shape.type === 'meteor';
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
-    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake, vfxId: null };
+    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake, vfxId: null, sweep, ripple: step.ripple || 0, arc: step.arc };
     // Giáo: hiệu ứng mọc ra từ mũi giáo thật (bám theo từng khung), hướng chếch lên/xuống theo động tác đâm (phiên 19b)
     if (meteor) this.aimMeteor(a, true);
     // Gậy thần hành Thổ: gai đất trồi dưới chân quái (bám theo quái tới lúc trồi), đầu gậy sáng lúc cast
@@ -162,12 +167,13 @@ export class BasicAttack {
       this.tipEnd(a);
     }
     // Trụ chân đứng yên tại chỗ khi vung chém, bắn tên hoặc tung chưởng (HUY chốt 2026-12-10, kiểu LMHT; trừ chiêu ghi rõ moveWhileCast)
-    if (!s.moveWhileCast) player.lockMove(a.wait + (shoot ? 0.06 : fin ? 0.14 : 0.1));
+    if (!s.moveWhileCast) player.lockMove(a.wait + (shoot ? 0.06 : fin ? 0.14 : 0.1) + sweep);
     // Nhịp 3 có VFX riêng nhưng chưa có bản thật thì dùng VFX đang mượn
     const vfxId = step.vfxId && (g.vfx.hasReal(step.vfxId) || this.baseVfx === s.vfxId) ? step.vfxId : this.baseVfx;
     a.vfxId = vfxId;
     const timing = { ...VFX_TIMING[vfxId] };
     if (windup) timing.charge = windup * 1000;
+    if (sweep) timing.burst = sweep * 1000;
     if (meteor) {
       timing.charge = a.wait * 1000;
       timing.burst = METEOR.fall * 1000;
@@ -339,7 +345,26 @@ export class BasicAttack {
     }
     hits.sort((a, b) => a.d - b.d);
     hits.length = Math.min(hits.length, s.maxTargets);
-    if (hits.length) this.damage(hits.map((h) => h.m), look, coef, s);
+    if (hits.length && (a.sweep || a.ripple)) {
+      // Rìu: quái trúng lần lượt lúc lưỡi rìu quét tới (hoặc chấn động lan tới), chỉ con đầu khựng hình
+      const [from, to] = a.arc.map(THREE.MathUtils.degToRad);
+      const list = hits.map(({ m, d }) => {
+        if (!a.sweep) return { m, t: (Math.min(d, range) / range) * a.ripple, dir: look, coef, s, feel: false };
+        const dx = m.pos.x - p.x;
+        const dz = m.pos.z - p.z;
+        const at = Math.atan2(dx * look.z - dz * look.x, dx * look.x + dz * look.z);
+        return { m, t: Math.max(0, Math.min(1, (at - from) / (to - from))) ** (1 / SWEEP_EASE) * a.sweep, dir: look, coef, s, feel: false };
+      });
+      list.sort((x, y) => x.t - y.t)[0].feel = true;
+      this.swept.push(...list);
+      this.updateSwept(0);
+    } else if (hits.length) this.damage(hits.map((h) => h.m), look, coef, s);
+  }
+
+  updateSwept(dt) {
+    for (const h of this.swept) h.t -= dt;
+    for (const h of this.swept.filter((x) => x.t <= 0)) if (!h.m.dead && !h.m.immune) this.damage([h.m], h.dir, h.coef, h.s, h.feel);
+    if (this.swept.length) this.swept = this.swept.filter((x) => x.t > 0);
   }
 
   // Giáo đâm thẳng, Chuỗi cườm luồng năng lượng xuyên mọi mục tiêu thẳng hàng (GDD 5.2)

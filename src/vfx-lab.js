@@ -117,8 +117,8 @@ const PRESET = {
   // Vũ khí Đấu sĩ (phiên 19 + nhịp 3)
   ds_kd_attack: { origin: HERO, angle: 180, range: 2.2, radius: 2.2 },
   ds_kd_attack3: { origin: HERO, angle: 300, range: 2.4, radius: 2.4, swing: -1 },
-  ds_rx_attack: { origin: HERO, angle: 120, range: 3.5, radius: 3.5 },
-  ds_rx_attack3: { origin: HERO, angle: 150, range: 4.2, radius: 4.2, swing: -1 },
+  ds_rx_attack: { origin: HERO, angle: 300, range: 2.6, radius: 2.6, swing: -1 },
+  ds_rx_attack3: { origin: HERO, angle: 360, range: 3.2, radius: 3.2, swing: -1 },
   // Vũ khí Xạ tiễn (phiên 20)
   xt_cu_attack: { origin: HERO.clone().setY(1.2), radius: 0.15, range: 12, live: true, fly: 32 },
   xt_cu_attack3: { origin: HERO.clone().setY(1.2), radius: 0.18, range: 12, live: true, fly: 32 },

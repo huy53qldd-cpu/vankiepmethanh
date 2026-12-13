@@ -1,287 +1,962 @@
 // src/vfx/effects/ds_rx_attack3.js
-// Rìu xéo / Côn nhịp 3 (Đấu sĩ): bổ chấn địa 150°, 2 lớp cung lực siêu dày + sóng chấn kép đẩy đá hộc + rạn nứt trống đồng rực sáng.
+// Hieu ung nhay len dap vo dat Riu xeo / Bong (nhip 3, don manh nhat)
 
 import * as THREE from 'three';
-import { createChemRongMesh } from './_khoi/chem_rong.js';
-import { createSongChan } from './_khoi/song_chan.js';
 import { createToeHat } from './_khoi/toe_hat.js';
-import { createVongNo } from './_khoi/vong_no.js';
+import { faceFixedCamera } from './_khoi/camera_facing.js';
+import { SLASH_VERT, GLINT_FRAG, RING_FRAG, CRACK_MESH_VERT, CRACK_MESH_FRAG } from '../shaders/ds_rx_shaders.js';
 
-let sharedCraterGeo = null;
-let sharedCraterMat = null;
+var _sharedGeos = null;
+var _crackNodes = null;
 
-const CRATER_VERT = [
-  'varying vec2 vUv;',
-  'void main() {',
-  '  vUv = uv;',
-  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
-  '}'
-].join('\n');
+function createSeededRng(seed) {
+  var s = seed >>> 0;
+  return function () {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
 
-const CRATER_FRAG = [
-  'uniform vec3 uPrimary;',
-  'uniform vec3 uSecondary;',
-  'uniform vec3 uGlow;',
-  'uniform vec3 uDark;',
-  'uniform float uGrow;',
-  'uniform float uOpacity;',
-  'varying vec2 vUv;',
-  'void main() {',
-  '  float r = vUv.y;',
-  '  float a = vUv.x;',
-  '  float radialMask = 1.0 - smoothstep(uGrow - 0.14, uGrow, r);',
-  '  float innerMask = smoothstep(0.03, 0.10, r);',
-  '  float sideMask = smoothstep(0.0, 0.08, a) * (1.0 - smoothstep(0.92, 1.0, a));',
-  '  float zig = sin(r * 28.0 + floor(a * 7.0) * 2.3) * 0.03;',
-  '  float distLine = abs(fract(a * 7.0 + zig) - 0.5) * 2.0;',
-  '  float crackCore = 1.0 - smoothstep(0.0, 0.16, distLine);',
-  '  float crackEdge = 1.0 - smoothstep(0.10, 0.36, distLine);',
-  '  float rimArc = smoothstep(0.84, 0.90, r) * (1.0 - smoothstep(0.92, 0.98, r)) * (0.6 + 0.4 * sin(a * 36.0));',
-  '  float mask = clamp(crackEdge + rimArc * 0.85, 0.0, 1.0) * radialMask * innerMask * sideMask;',
-  '  float alpha = mask * uOpacity;',
-  '  if (alpha < 0.01) discard;',
-  '  vec3 col = mix(uDark, uSecondary, 0.35);',
-  '  col = mix(col, uPrimary, clamp(crackCore + rimArc * 0.7, 0.0, 1.0));',
-  '  col = mix(col, uGlow, crackCore * crackCore * 0.6);',
-  '  gl_FragColor = vec4(col, alpha);',
-  '  #include <colorspace_fragment>',
-  '}'
-].join('\n');
+function buildCrackGeometryAndNodes() {
+  var rng = createSeededRng(22031987);
+  var maxRefR = 3.2;
+  var positions = [];
+  var uvs = [];
+  var dists = [];
+  var indices = [];
+  var nodes = [];
+  var vCount = 0;
 
-function ensureCraterResources() {
-  if (sharedCraterGeo) return;
-  const segsA = 26;
-  const segsR = 8;
-  const halfAngle = (150 * Math.PI) / 360;
-  const positions = [];
-  const uvs = [];
-  const indices = [];
-  for (let ir = 0; ir <= segsR; ir++) {
-    const r = ir / segsR;
-    for (let ia = 0; ia <= segsA; ia++) {
-      const u = ia / segsA;
-      const ang = -halfAngle + u * halfAngle * 2;
-      positions.push(Math.sin(ang) * r, 0, Math.cos(ang) * r);
-      uvs.push(u, r);
+  function addQuadRibbon(pts, widths, isPit) {
+    if (pts.length < 2) return;
+    var startV = vCount;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      var dx = 0;
+      var dz = 0;
+      if (i === 0) {
+        dx = pts[1].x - p.x;
+        dz = pts[1].z - p.z;
+      } else if (i === pts.length - 1) {
+        dx = p.x - pts[i - 1].x;
+        dz = p.z - pts[i - 1].z;
+      } else {
+        dx = pts[i + 1].x - pts[i - 1].x;
+        dz = pts[i + 1].z - pts[i - 1].z;
+      }
+      var len = Math.sqrt(dx * dx + dz * dz) || 1.0;
+      var nx = -dz / len;
+      var nz = dx / len;
+      var hw = widths[i] * 0.5;
+      var nd = Math.min(1.0, Math.sqrt(p.x * p.x + p.z * p.z) / maxRefR);
+
+      positions.push(p.x - nx * hw, 0.0, p.z - nz * hw);
+      uvs.push(isPit ? 1.0 : 0.0, -1.0);
+      dists.push(nd);
+
+      positions.push(p.x, 0.0, p.z);
+      uvs.push(isPit ? 1.0 : 0.0, 0.0);
+      dists.push(nd);
+
+      positions.push(p.x + nx * hw, 0.0, p.z + nz * hw);
+      uvs.push(isPit ? 1.0 : 0.0, 1.0);
+      dists.push(nd);
+
+      vCount += 3;
+    }
+    for (var j = 0; j < pts.length - 1; j++) {
+      var row0 = startV + j * 3;
+      var row1 = startV + (j + 1) * 3;
+      indices.push(row0, row1, row0 + 1);
+      indices.push(row0 + 1, row1, row1 + 1);
+      indices.push(row0 + 1, row1 + 1, row0 + 2);
+      indices.push(row0 + 2, row1 + 1, row1 + 2);
     }
   }
-  const row = segsA + 1;
-  for (let j = 0; j < segsR; j++) {
-    for (let i = 0; i < segsA; i++) {
-      const a = j * row + i;
-      const b = a + 1;
-      const c = a + row;
-      const d = c + 1;
-      indices.push(a, c, b, b, c, d);
+
+  // 1. Ho vo toi o tam, mep lom chom, ban kinh ~0.45 m
+  var pitSegs = 14;
+  var centerIdx = vCount;
+  positions.push(0.0, 0.0, 0.0);
+  uvs.push(1.0, 0.0);
+  dists.push(0.0);
+  vCount += 1;
+
+  for (var pIdx = 0; pIdx < pitSegs; pIdx++) {
+    var pa = (pIdx / pitSegs) * Math.PI * 2;
+    var pr = 0.34 + rng() * 0.19;
+    positions.push(Math.cos(pa) * pr, 0.0, Math.sin(pa) * pr);
+    uvs.push(1.0, 0.98);
+    dists.push(pr / maxRefR);
+    vCount += 1;
+  }
+  for (var pTri = 0; pTri < pitSegs; pTri++) {
+    var a1 = centerIdx + 1 + pTri;
+    var a2 = centerIdx + 1 + ((pTri + 1) % pitSegs);
+    indices.push(centerIdx, a2, a1);
+  }
+
+  // 2. 9 duong khe chinh gap khuc
+  var mainCount = 9;
+  var mainLines = [];
+  for (var m = 0; m < mainCount; m++) {
+    var baseAng = (m / mainCount) * Math.PI * 2 + (rng() - 0.5) * 0.24;
+    var curAng = baseAng;
+    var segCount = 5 + Math.floor(rng() * 3);
+    var totalLen = 2.25 + rng() * 0.85;
+    var stepLen = (totalLen - 0.32) / segCount;
+
+    var pts = [];
+    var widths = [];
+    var cx = Math.cos(baseAng) * 0.30;
+    var cz = Math.sin(baseAng) * 0.30;
+    pts.push({ x: cx, z: cz });
+    widths.push(0.18 + rng() * 0.04);
+
+    var sign = rng() < 0.5 ? 1 : -1;
+    for (var s = 1; s <= segCount; s++) {
+      var bend = (15 + rng() * 30) * Math.PI / 180 * sign;
+      if (rng() < 0.72) sign = -sign;
+      curAng += bend;
+      var diffFromBase = Math.atan2(Math.sin(curAng - baseAng), Math.cos(curAng - baseAng));
+      if (Math.abs(diffFromBase) > 0.75) {
+        curAng = baseAng + (diffFromBase > 0 ? 0.55 : -0.55);
+      }
+      var segL = stepLen * (0.78 + rng() * 0.44);
+      cx += Math.cos(curAng) * segL;
+      cz += Math.sin(curAng) * segL;
+      pts.push({ x: cx, z: cz });
+
+      var t = s / segCount;
+      var w = s === segCount ? 0.015 : (0.06 + rng() * 0.16) * (1.0 - t * 0.62);
+      widths.push(w);
+
+      if (s >= 1 && s <= segCount - 1) {
+        var rDist = Math.sqrt(cx * cx + cz * cz);
+        nodes.push({
+          x: cx,
+          z: cz,
+          dirX: Math.cos(curAng),
+          dirZ: Math.sin(curAng),
+          dist: rDist
+        });
+      }
+    }
+
+    addQuadRibbon(pts, widths, false);
+    mainLines.push(pts);
+
+    // 3. 2..3 nhanh con moi duong chinh
+    var subCount = 2 + (m % 2);
+    for (var b = 0; b < subCount; b++) {
+      var anchorIdx = 1 + Math.floor(rng() * (pts.length - 2));
+      var ap = pts[anchorIdx];
+      var subSign = b % 2 === 0 ? 1 : -1;
+      var subAng = baseAng + subSign * (28 + rng() * 32) * Math.PI / 180;
+      var subSegs = 2 + Math.floor(rng() * 2);
+      var subPts = [{ x: ap.x, z: ap.z }];
+      var subW = [0.09 + rng() * 0.04];
+      var sx = ap.x;
+      var sz = ap.z;
+      for (var bs = 1; bs <= subSegs; bs++) {
+        subAng += (rng() < 0.5 ? 1 : -1) * (15 + rng() * 22) * Math.PI / 180;
+        var sl = 0.28 + rng() * 0.26;
+        sx += Math.cos(subAng) * sl;
+        sz += Math.sin(subAng) * sl;
+        subPts.push({ x: sx, z: sz });
+        subW.push(bs === subSegs ? 0.012 : (0.045 + rng() * 0.055));
+      }
+      addQuadRibbon(subPts, subW, false);
     }
   }
-  sharedCraterGeo = new THREE.BufferGeometry();
-  sharedCraterGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  sharedCraterGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  sharedCraterGeo.setIndex(indices);
 
-  sharedCraterMat = new THREE.ShaderMaterial({
-    vertexShader: CRATER_VERT,
-    fragmentShader: CRATER_FRAG,
-    uniforms: {
-      uPrimary: { value: new THREE.Color() },
-      uSecondary: { value: new THREE.Color() },
-      uGlow: { value: new THREE.Color() },
-      uDark: { value: new THREE.Color() },
-      uGrow: { value: 0 },
-      uOpacity: { value: 0 }
-    },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
+  // 4. Duong noi ngang 2 khe ke nhau
+  for (var c = 0; c < mainCount; c += 2) {
+    var lineA = mainLines[c];
+    var lineB = mainLines[(c + 1) % mainCount];
+    var idxA = 2;
+    var idxB = Math.min(3, lineB.length - 2);
+    var pA = lineA[idxA];
+    var pB = lineB[idxB];
+    var midX = (pA.x + pB.x) * 0.5 + (rng() - 0.5) * 0.22;
+    var midZ = (pA.z + pB.z) * 0.5 + (rng() - 0.5) * 0.22;
+    addQuadRibbon(
+      [pA, { x: midX, z: midZ }, pB],
+      [0.06, 0.075, 0.055],
+      false
+    );
+  }
+
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('aDist', new THREE.Float32BufferAttribute(dists, 1));
+  geo.setIndex(indices);
+  return { geo: geo, nodes: nodes };
+}
+
+// KIM: luoi dong hep (rong 0.22 m), dai nhon nhu la lua, mat sang/mat toi ro rang
+function buildBronzeBladeGeo() {
+  var verts = new Float32Array([
+    // Mat phai truoc (sang)
+    0.0, 0.0, 0.055,   0.11, 0.34, 0.0,   0.0, 1.0, 0.0,
+    // Mat trai truoc (toi)
+    0.0, 0.0, 0.055,   0.0, 1.0, 0.0,    -0.11, 0.34, 0.0,
+    // Mat phai sau (toi)
+    0.0, 0.0, -0.055,  0.0, 1.0, 0.0,     0.11, 0.34, 0.0,
+    // Mat trai sau (sang)
+    0.0, 0.0, -0.055, -0.11, 0.34, 0.0,   0.0, 1.0, 0.0,
+    // Day
+    0.0, 0.0, 0.055,   0.11, 0.34, 0.0,   0.0, 0.0, -0.055,
+    0.0, 0.0, 0.055,   0.0, 0.0, -0.055, -0.11, 0.34, 0.0
+  ]);
+  // Mat sang dung he so 1.0 (primary sang), mat toi giam xuong ~0.72/0.58/0.35 (huong ve secondary)
+  var cols = new Float32Array([
+    1.0, 1.0, 1.0,    1.0, 1.0, 1.0,    1.0, 1.0, 1.0,
+    0.82, 0.66, 0.36, 0.82, 0.66, 0.36, 0.82, 0.66, 0.36,
+    0.82, 0.66, 0.36, 0.82, 0.66, 0.36, 0.82, 0.66, 0.36,
+    1.0, 1.0, 1.0,    1.0, 1.0, 1.0,    1.0, 1.0, 1.0,
+    0.75, 0.60, 0.32, 0.75, 0.60, 0.32, 0.75, 0.60, 0.32,
+    0.75, 0.60, 0.32, 0.75, 0.60, 0.32, 0.75, 0.60, 0.32
+  ]);
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// MOC: re to, cong hinh moc, goc day, quat ra ngoai
+function buildCurvedRootGeo() {
+  var pts = [
+    [0.0, 0.0, 0.0, 0.22],
+    [0.0, 0.25, 0.12, 0.18],
+    [0.0, 0.56, 0.32, 0.14],
+    [0.0, 0.84, 0.50, 0.09],
+    [0.0, 1.00, 0.42, 0.045],
+    [0.0, 0.92, 0.24, 0.015]
+  ];
+  var sides = 6;
+  var positions = [];
+  var indices = [];
+  for (var i = 0; i < pts.length; i++) {
+    var cx = pts[i][0];
+    var cy = pts[i][1];
+    var cz = pts[i][2];
+    var r = pts[i][3];
+    for (var s = 0; s < sides; s++) {
+      var ang = (s / sides) * Math.PI * 2;
+      positions.push(cx + Math.cos(ang) * r, cy, cz + Math.sin(ang) * r);
+    }
+  }
+  for (var j = 0; j < pts.length - 1; j++) {
+    for (var k = 0; k < sides; k++) {
+      var kNext = (k + 1) % sides;
+      var a = j * sides + k;
+      var b = j * sides + kNext;
+      var c = (j + 1) * sides + k;
+      var d = (j + 1) * sides + kNext;
+      indices.push(a, c, b);
+      indices.push(b, c, d);
+    }
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// THUY: cot nuoc phun hinh loa hep (ngon rong toi da 0.45 m -> r <= 0.22 m), mep ngon rach, goc primary -> ngon glow
+function buildWaterJetGeo() {
+  var segs = 12;
+  var rings = 5;
+  var positions = [];
+  var colors = [];
+  var indices = [];
+  for (var r = 0; r <= rings; r++) {
+    var t = r / rings;
+    // Goc hep 0.065, ngon xoe toi da 0.215 (duong kinh <= 0.43 m)
+    var rad = 0.065 + 0.15 * Math.pow(t, 1.5);
+    // Gradient mau tu goc (primary khi nhan voi glow) len ngon (glow 1.0)
+    var cr = 0.42 + 0.58 * Math.pow(t, 1.2);
+    var cg = 0.72 + 0.28 * Math.pow(t, 1.1);
+    var cb = 1.0;
+    for (var s = 0; s < segs; s++) {
+      var ang = (s / segs) * Math.PI * 2;
+      var jag = r === rings ? ((s % 2 === 0 ? 0.11 : -0.07) + Math.sin(s * 2.3) * 0.04) : 0.0;
+      var y = t * 0.90 + jag;
+      var wobble = 1.0 + 0.09 * Math.sin(s * 3.0 + t * 4.0);
+      positions.push(Math.cos(ang) * rad * wobble, Math.max(0.0, y), Math.sin(ang) * rad * wobble);
+      colors.push(cr, cg, cb);
+    }
+  }
+  for (var ri = 0; ri < rings; ri++) {
+    for (var si = 0; si < segs; si++) {
+      var sNext = (si + 1) % segs;
+      var a = ri * segs + si;
+      var b = ri * segs + sNext;
+      var c = (ri + 1) * segs + si;
+      var d = (ri + 1) * segs + sNext;
+      indices.push(a, c, b);
+      indices.push(b, c, d);
+    }
+  }
+
+  // 3 giot nuoc nho roi o phia tren ngon
+  var drops = [
+    [0.14, 1.05, 0.09, 0.045],
+    [-0.13, 1.11, 0.10, 0.04],
+    [0.02, 1.16, -0.14, 0.042]
+  ];
+  var baseV = positions.length / 3;
+  for (var di = 0; di < drops.length; di++) {
+    var dx = drops[di][0];
+    var dy = drops[di][1];
+    var dz = drops[di][2];
+    var dr = drops[di][3];
+    var topIdx = baseV;
+    positions.push(dx, dy + dr * 1.4, dz);
+    positions.push(dx + dr, dy, dz);
+    positions.push(dx, dy, dz + dr);
+    positions.push(dx - dr, dy, dz);
+    positions.push(dx, dy, dz - dr);
+    positions.push(dx, dy - dr * 1.1, dz);
+    for (var cv = 0; cv < 6; cv++) {
+      colors.push(0.95, 0.98, 1.0);
+    }
+    var botIdx = baseV + 5;
+    for (var f = 0; f < 4; f++) {
+      var p1 = baseV + 1 + f;
+      var p2 = baseV + 1 + ((f + 1) % 4);
+      indices.push(topIdx, p2, p1);
+      indices.push(botIdx, p1, p2);
+    }
+    baseV += 6;
+  }
+
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// HOA: 3 luoi dung nham nhon chum goc, goc sang ngon toi
+function buildLavaTonguesGeo() {
+  var positions = [];
+  var colors = [];
+  var indices = [];
+  var vOff = 0;
+
+  var tongues = [
+    { leanX: 0.0, leanZ: 0.16, h: 1.0, w: 0.22 },
+    { leanX: 0.24, leanZ: -0.10, h: 0.78, w: 0.18 },
+    { leanX: -0.22, leanZ: -0.12, h: 0.72, w: 0.17 }
+  ];
+
+  for (var t = 0; t < tongues.length; t++) {
+    var tg = tongues[t];
+    var b0 = vOff;
+    positions.push(tg.w, 0.0, 0.0);
+    colors.push(1.0, 0.95, 0.85);
+    positions.push(0.0, 0.0, tg.w);
+    colors.push(1.0, 0.95, 0.85);
+    positions.push(-tg.w, 0.0, 0.0);
+    colors.push(1.0, 0.95, 0.85);
+    positions.push(0.0, 0.0, -tg.w);
+    colors.push(1.0, 0.95, 0.85);
+
+    var midH = tg.h * 0.45;
+    var mw = tg.w * 0.55;
+    var mx = tg.leanX * 0.45;
+    var mz = tg.leanZ * 0.45;
+    positions.push(mx + mw, midH, mz);
+    colors.push(0.75, 0.45, 0.35);
+    positions.push(mx, midH, mz + mw);
+    colors.push(0.75, 0.45, 0.35);
+    positions.push(mx - mw, midH, mz);
+    colors.push(0.75, 0.45, 0.35);
+    positions.push(mx, midH, mz - mw);
+    colors.push(0.75, 0.45, 0.35);
+
+    positions.push(tg.leanX, tg.h, tg.leanZ);
+    colors.push(0.18, 0.08, 0.06);
+
+    var tip = b0 + 8;
+    for (var s = 0; s < 4; s++) {
+      var sN = (s + 1) % 4;
+      indices.push(b0 + s, b0 + 4 + s, b0 + sN);
+      indices.push(b0 + sN, b0 + 4 + s, b0 + 4 + sN);
+      indices.push(b0 + 4 + s, tip, b0 + 4 + sN);
+    }
+    vOff += 9;
+  }
+
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// THO: khoi da ong giam con 70% co
+function buildLateriteBlockGeo() {
+  var geo = new THREE.BoxGeometry(0.39, 1.0, 0.34);
+  geo.translate(0, 0.5, 0);
+  return geo;
+}
+
+// Phien dat vo mong det, dai nhat ~0.48 m (thu con ~45% co cu)
+function buildEarthSlabGeo() {
+  var geo = new THREE.DodecahedronGeometry(0.175, 0);
+  geo.scale(1.38, 0.22, 0.86);
+  return geo;
+}
+
+function getSharedGeos() {
+  if (!_sharedGeos) {
+    var disc = new THREE.PlaneGeometry(2, 2);
+    disc.rotateX(-Math.PI * 0.5);
+    var built = buildCrackGeometryAndNodes();
+    _crackNodes = built.nodes;
+    _sharedGeos = {
+      disc: disc,
+      quad: new THREE.PlaneGeometry(1, 1),
+      crack: built.geo,
+      slab: buildEarthSlabGeo(),
+      dust: new THREE.OctahedronGeometry(0.06, 0),
+      kim: buildBronzeBladeGeo(),
+      moc: buildCurvedRootGeo(),
+      thuy: buildWaterJetGeo(),
+      hoa: buildLavaTonguesGeo(),
+      tho: buildLateriteBlockGeo()
+    };
+  }
+  return _sharedGeos;
 }
 
 export default {
   id: 'ds_rx_attack3',
-  budget: { low: 55, mid: 130, high: 280 },
+  budget: { low: 40, mid: 100, high: 220 },
 
   create(ctx) {
-    ensureCraterResources();
-    const scene = ctx.scene;
-    const quality = ctx.quality || 'mid';
-    const palette = ctx.palette;
-    const origin = ctx.origin.clone();
-    const dir = ctx.direction.clone().normalize();
-    const range = ctx.range || ctx.radius || 4.2;
-    const angleDeg = Math.max(135, ctx.angle || 150);
-    const swing = ctx.swing === -1 ? -1 : 1;
-    const timing = ctx.timing || { charge: 110, burst: 200, fade: 550 };
-    const yaw = Math.atan2(dir.x, dir.z);
+    var scene = ctx.scene;
+    var palette = ctx.palette;
+    var element = ctx.element || 'tho';
+    var origin = ctx.origin.clone();
+    var dir = ctx.direction.clone();
+    dir.y = 0;
+    if (dir.lengthSq() < 0.0001) {
+      dir.set(0, 0, 1);
+    } else {
+      dir.normalize();
+    }
 
-    const arcRad = ((angleDeg + 16) * Math.PI) / 180;
-    const mainCleave = createChemRongMesh(scene, {
-      angleRad: arcRad,
-      radius: range,
-      width: Math.max(1.75, range * 0.58),
-      swing,
-      taper: 0.46,
-      palette,
-      edgeBoost: 1.42,
-      streakFreq: 7.5,
-      additive: false,
-      renderOrder: 14
+    var radius = ctx.radius || ctx.range || 3.2;
+    var impactDist = 1.1;
+    var impactPoint = origin.clone().addScaledVector(dir, impactDist);
+    var playerClearR = 0.9;
+
+    var chargeMs = (ctx.timing && ctx.timing.charge) ? ctx.timing.charge : 220;
+    var burstMs = (ctx.timing && ctx.timing.burst) ? ctx.timing.burst : 260;
+    var fadeMs = (ctx.timing && ctx.timing.fade) ? ctx.timing.fade : 650;
+
+    var isHigh = ctx.quality === 'high';
+    var isMid = ctx.quality === 'mid';
+    var isWater = element === 'thuy';
+
+    var dustCount = isHigh ? 14 : (isMid ? 8 : 4);
+    var slabCount = isHigh ? 14 : (isMid ? 10 : 6);
+    var elemCount = isWater
+      ? (isHigh ? 6 : (isMid ? 6 : 5))
+      : (isHigh ? 21 : (isMid ? 15 : 9));
+    // Can doi hat toe_hat de luon nam trong budget { low: 40, mid: 100, high: 220 }
+    var maxBudget = isHigh ? 220 : (isMid ? 100 : 40);
+    var sparkCount = Math.max(10, maxBudget - dustCount - slabCount - elemCount - 2);
+
+    var geos = getSharedGeos();
+    var dummy = new THREE.Object3D();
+
+    var crackYaw = Math.random() * Math.PI * 2;
+    var cosY = Math.cos(crackYaw);
+    var sinY = Math.sin(crackYaw);
+    var crackScale = radius / 3.2;
+
+    var root = new THREE.Group();
+    root.position.copy(origin);
+    scene.add(root);
+
+    // 1. Khe nut gap khuc + ho tam (1 DC)
+    var crackMat = new THREE.ShaderMaterial({
+      vertexShader: CRACK_MESH_VERT,
+      fragmentShader: CRACK_MESH_FRAG,
+      uniforms: {
+        uPrimary: { value: palette.primary.clone() },
+        uSecondary: { value: palette.secondary.clone() },
+        uDark: { value: palette.dark.clone() },
+        uSpread: { value: 0.0 },
+        uFadeInward: { value: 0.0 },
+        uOpacity: { value: 0.0 },
+        uTime: { value: 0.0 },
+        uSmolder: { value: element === 'hoa' ? 1.0 : 0.0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.NormalBlending
     });
-    mainCleave.mesh.position.set(origin.x, origin.y + 0.78, origin.z);
-    mainCleave.mesh.rotation.set(0, yaw, -0.38 * swing);
+    var crackMesh = new THREE.Mesh(geos.crack, crackMat);
+    crackMesh.position.set(dir.x * impactDist, 0.035, dir.z * impactDist);
+    crackMesh.rotation.y = crackYaw;
+    crackMesh.scale.set(crackScale, 1.0, crackScale);
+    crackMesh.visible = false;
+    root.add(crackMesh);
 
-    const hotCleave = createChemRongMesh(scene, {
-      angleRad: arcRad * 0.94,
-      radius: range * 1.03,
-      width: Math.max(1.0, range * 0.34),
-      swing,
-      taper: 0.65,
-      palette,
-      edgeBoost: 1.25,
-      streakFreq: 12.0,
-      additive: true,
-      renderOrder: 15
+    // 2. Vong sang tu luc -> song chan khi bung no (1 DC)
+    var ringMat = new THREE.ShaderMaterial({
+      vertexShader: SLASH_VERT,
+      fragmentShader: RING_FRAG,
+      uniforms: {
+        uPrimary: { value: palette.primary.clone() },
+        uGlow: { value: palette.glow.clone() },
+        uInner: { value: 0.972 },
+        uOpacity: { value: 0.0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
     });
-    hotCleave.mesh.position.set(origin.x, origin.y + 0.22, origin.z);
-    hotCleave.mesh.rotation.set(0, yaw, 0);
+    var ringMesh = new THREE.Mesh(geos.disc, ringMat);
+    ringMesh.position.y = 0.05;
+    ringMesh.scale.set(radius, 1, radius);
+    root.add(ringMesh);
 
-    const craterMat = sharedCraterMat.clone();
-    craterMat.uniforms.uPrimary.value.copy(palette.primary);
-    craterMat.uniforms.uSecondary.value.copy(palette.secondary);
-    craterMat.uniforms.uGlow.value.copy(palette.glow);
-    craterMat.uniforms.uDark.value.copy(palette.dark);
-    const craterMesh = new THREE.Mesh(sharedCraterGeo, craterMat);
-    craterMesh.position.set(origin.x, origin.y + 0.035, origin.z);
-    craterMesh.rotation.y = yaw;
-    craterMesh.scale.set(range * 1.04, 1, range * 1.04);
-    craterMesh.renderOrder = 5;
-    craterMesh.visible = false;
-    scene.add(craterMesh);
+    // 3. Chop trang ngan 80 ms tai diem cam riu (1 DC)
+    var flashMat = new THREE.ShaderMaterial({
+      vertexShader: SLASH_VERT,
+      fragmentShader: GLINT_FRAG,
+      uniforms: {
+        uPrimary: { value: palette.primary.clone() },
+        uGlow: { value: palette.glow.clone() },
+        uOpacity: { value: 0.0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    var flashMesh = new THREE.Mesh(geos.quad, flashMat);
+    flashMesh.position.set(dir.x * impactDist, 0.35, dir.z * impactDist);
+    flashMesh.scale.set(1.7, 1.7, 1);
+    faceFixedCamera(flashMesh, 0);
+    flashMesh.visible = false;
+    root.add(flashMesh);
 
-    let songChan = null;
-    let slamBurst = null;
-    let sparks = null;
-    let phaseElapsed = 0;
-    let done = false;
+    // 4. Hat bui bay len khi tu luc (1 DC)
+    var dustMat = new THREE.MeshBasicMaterial({
+      color: palette.secondary.clone(),
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false
+    });
+    var chargeDustMesh = new THREE.InstancedMesh(geos.dust, dustMat, dustCount);
+    chargeDustMesh.frustumCulled = false;
+    var dustData = [];
+    for (var i = 0; i < dustCount; i++) {
+      var angD = (i / dustCount) * Math.PI * 2 + (i % 3) * 0.4;
+      var radD = radius * (0.35 + ((i * 37) % 100) / 160);
+      dustData.push({
+        x: Math.cos(angD) * radD,
+        z: Math.sin(angD) * radD,
+        speed: 0.65 + ((i * 19) % 10) * 0.08,
+        scale: 0.6 + ((i * 13) % 10) * 0.06
+      });
+    }
+    root.add(chargeDustMesh);
 
-    const sparkCounts = { low: 20, mid: 46, high: 96 };
+    // Loc diem gay khe: nam trong vung trung va NGOAI vong 0.9 m quanh nhan vat
+    var worldNodes = [];
+    for (var nIdx = 0; nIdx < _crackNodes.length; nIdx++) {
+      var nd = _crackNodes[nIdx];
+      var lx = (nd.x * cosY + nd.z * sinY) * crackScale;
+      var lz = (-nd.x * sinY + nd.z * cosY) * crackScale;
+      var rx = dir.x * impactDist + lx;
+      var rz = dir.z * impactDist + lz;
+      var rSq = rx * rx + rz * rz;
+      if (rSq >= playerClearR * playerClearR && rSq <= (radius - 0.15) * (radius - 0.15)) {
+        var rdx = nd.dirX * cosY + nd.dirZ * sinY;
+        var rdz = -nd.dirX * sinY + nd.dirZ * cosY;
+        worldNodes.push({
+          x: rx,
+          z: rz,
+          dirX: rdx,
+          dirZ: rdz,
+          dist: nd.dist * crackScale
+        });
+      }
+    }
+    if (worldNodes.length === 0) {
+      worldNodes.push({ x: dir.x * 1.4, z: dir.z * 1.4, dirX: dir.x, dirZ: dir.z, dist: 0.6 });
+    }
+
+    function pushOutsidePlayer(px, pz) {
+      var dSq = px * px + pz * pz;
+      if (dSq < (playerClearR + 0.05) * (playerClearR + 0.05)) {
+        var d = Math.sqrt(dSq) || 0.001;
+        var scaleOut = (playerClearR + 0.08) / d;
+        return { x: px * scaleOut, z: pz * scaleOut };
+      }
+      return { x: px, z: pz };
+    }
+
+    // 5. Phien dat vo (mau dat nau xam toi, pha ~12% secondary, khong de len khe) (1 DC)
+    var slabColor = new THREE.Color(0x3a322a).lerp(palette.secondary, 0.12);
+    var slabMat = new THREE.MeshStandardMaterial({
+      color: slabColor,
+      roughness: 0.92,
+      metalness: 0.04,
+      flatShading: true
+    });
+    var slabMesh = new THREE.InstancedMesh(geos.slab, slabMat, slabCount);
+    slabMesh.frustumCulled = false;
+    slabMesh.visible = false;
+    var slabData = [];
+    for (var s = 0; s < slabCount; s++) {
+      var sn = worldNodes[(s * 3) % worldNodes.length];
+      var sideSign = s % 2 === 0 ? 1 : -1;
+      var perpX = -sn.dirZ * sideSign;
+      var perpZ = sn.dirX * sideSign;
+      // Dat lech ra ngoai mep khe (0.28..0.38 m) de khong che duong khe
+      var offset = 0.28 + ((s * 17) % 10) * 0.011;
+      var posS = pushOutsidePlayer(sn.x + perpX * offset, sn.z + perpZ * offset);
+      slabData.push({
+        x: posS.x,
+        z: posS.z,
+        yaw: Math.atan2(perpX, perpZ),
+        tilt: 0.58 + ((s * 23) % 10) * 0.036,
+        scale: 0.85 + ((s * 19) % 10) * 0.03,
+        delay: Math.min(0.38, sn.dist / (radius * 1.35))
+      });
+    }
+    root.add(slabMesh);
+
+    // 6. Khoi troi theo he (1 DC)
+    var elemGeo = geos[element] || geos.tho;
+    var useVertCol = element === 'hoa' || element === 'kim' || isWater;
+    var elemColor = palette.primary.clone();
+    if (isWater) {
+      elemColor.copy(palette.glow);
+    } else if (element === 'tho') {
+      // Mau dat do nau ong: tron primary voi dark 35%
+      elemColor.lerp(palette.dark, 0.35);
+    }
+
+    var elemMat = new THREE.MeshStandardMaterial({
+      color: elemColor,
+      emissive: isWater ? palette.primary.clone() : palette.secondary.clone(),
+      emissiveIntensity: element === 'hoa' ? 0.62 : (element === 'kim' ? 0.28 : (isWater ? 0.14 : (element === 'tho' ? 0.08 : 0.16))),
+      roughness: isWater ? 0.18 : (element === 'kim' ? 0.24 : 0.78),
+      metalness: element === 'kim' ? 0.72 : 0.06,
+      flatShading: !isWater,
+      vertexColors: useVertCol,
+      transparent: isWater,
+      opacity: isWater ? 0.55 : 1.0,
+      depthWrite: true,
+      side: THREE.FrontSide
+    });
+
+    var elemMesh = new THREE.InstancedMesh(elemGeo, elemMat, elemCount);
+    elemMesh.frustumCulled = false;
+    elemMesh.visible = false;
+    var elemData = [];
+
+    if (isWater) {
+      // He Thuy: 5..6 cot doc lap, moi diem 1 cot, khong chum
+      for (var wIdx = 0; wIdx < elemCount; wIdx++) {
+        var wn = worldNodes[Math.floor((wIdx / elemCount) * worldNodes.length) % worldNodes.length];
+        var posW = pushOutsidePlayer(wn.x, wn.z);
+        var wYaw = Math.atan2(posW.x - dir.x * impactDist, posW.z - dir.z * impactDist);
+        elemData.push({
+          x: posW.x,
+          z: posW.z,
+          yaw: wYaw,
+          height: 1.12 + ((wIdx * 23) % 10) * 0.018,
+          width: 0.92 + ((wIdx * 11) % 10) * 0.012,
+          delay: Math.min(0.28, wn.dist / (radius * 1.5))
+        });
+      }
+    } else {
+      var clusterPoints = Math.max(3, Math.floor(elemCount / 3));
+      for (var e = 0; e < elemCount; e++) {
+        var cIdx = Math.floor(e / 3) % clusterPoints;
+        var member = e % 3;
+        var en = worldNodes[(cIdx * 5 + 1) % worldNodes.length];
+
+        var memAng = (member / 3) * Math.PI * 2 + cIdx * 0.9;
+        var memOff = member === 0 ? 0.0 : (0.18 + member * 0.09);
+        var posE = pushOutsidePlayer(en.x + Math.cos(memAng) * memOff, en.z + Math.sin(memAng) * memOff);
+        var outYaw = Math.atan2(posE.x - dir.x * impactDist, posE.z - dir.z * impactDist) + (member - 1) * 0.24;
+
+        var sizeFactor = member === 0 ? 1.0 : (member === 1 ? 0.80 : 0.68);
+        var baseH = 0.95 + ((cIdx * 29 + member * 17) % 10) * 0.05;
+        if (element === 'kim') {
+          // Luoi dong cao 1.1..1.4 m
+          baseH = 1.15 + ((cIdx * 29 + member * 17) % 10) * 0.028;
+          sizeFactor = member === 0 ? 1.0 : (member === 1 ? 0.92 : 0.84);
+        } else if (element === 'tho') {
+          // Da ong giam con ~70% co
+          baseH = 0.72 + ((cIdx * 29 + member * 17) % 10) * 0.035;
+        }
+
+        elemData.push({
+          x: posE.x,
+          z: posE.z,
+          yaw: outYaw,
+          height: baseH * sizeFactor,
+          width: (0.95 + ((e * 13) % 10) * 0.03) * sizeFactor,
+          delay: Math.min(0.32, en.dist / (radius * 1.45)) + member * 0.04
+        });
+      }
+    }
+    root.add(elemMesh);
+
+    // 7. Hat no / giot nuoc / manh vo (1 DC)
+    var sparks = null;
+
+    var phaseElapsed = 0;
+    var totalSec = 0;
+    var done = false;
+
+    function updateSlabs(burstP, fadeP, isFade) {
+      for (var i = 0; i < slabCount; i++) {
+        var sd = slabData[i];
+        var rise = 0;
+        if (!isFade) {
+          var local = Math.max(0, (burstP - sd.delay) / Math.max(0.1, 1.0 - sd.delay));
+          rise = Math.min(1.0, Math.pow(local, 0.42));
+        } else {
+          var sink = Math.max(0, Math.min(1.0, (fadeP - 0.18) / 0.52));
+          rise = 1.0 - sink * sink;
+        }
+        dummy.position.set(sd.x, -0.02 + 0.16 * rise, sd.z);
+        dummy.rotation.set(sd.tilt * rise, sd.yaw, 0);
+        var sc = sd.scale * (0.25 + 0.75 * rise);
+        dummy.scale.set(sc, sc, sc);
+        dummy.updateMatrix();
+        slabMesh.setMatrixAt(i, dummy.matrix);
+      }
+      slabMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    function updateElementals(burstP, fadeP, isFade) {
+      for (var i = 0; i < elemCount; i++) {
+        var ed = elemData[i];
+        var prog = 0;
+        var tiltX = 0;
+        var scaleY = 0;
+        var scaleXZ = ed.width;
+
+        if (!isFade) {
+          var local = Math.max(0, (burstP - ed.delay) / Math.max(0.1, 1.0 - ed.delay));
+          prog = Math.min(1.0, Math.pow(local, 0.48));
+          scaleY = ed.height * prog;
+          if (element === 'kim') {
+            // Nghieng ra ngoai 20..25 do (0.35..0.44 rad)
+            tiltX = 0.35 + (i % 3) * 0.042;
+          } else if (element === 'moc') {
+            tiltX = -0.25 + 0.42 * prog;
+          } else if (isWater) {
+            scaleY = ed.height * Math.sin(Math.min(1.0, prog * 1.15) * Math.PI * 0.5);
+          } else if (element === 'hoa') {
+            scaleY = ed.height * Math.sin(Math.min(1.0, prog * 1.2) * Math.PI * 0.5);
+          } else {
+            tiltX = 0.18 + (i % 3) * 0.06;
+          }
+        } else {
+          var out = Math.min(1.0, fadeP / 0.48);
+          var remain = 1.0 - out;
+          if (element === 'kim') {
+            scaleY = ed.height * Math.pow(remain, 1.8);
+            scaleXZ = ed.width * remain;
+            tiltX = 0.40 + out * 0.22;
+          } else if (element === 'moc') {
+            scaleY = ed.height * remain;
+            tiltX = 0.17 + out * 0.85;
+          } else if (isWater) {
+            scaleY = ed.height * Math.pow(remain, 1.6);
+            scaleXZ = ed.width * (1.0 - out * 0.2);
+          } else if (element === 'hoa') {
+            var outH = Math.min(1.0, fadeP / 0.32);
+            scaleY = ed.height * (1.0 - outH);
+            scaleXZ = ed.width * (1.0 - outH * 0.45);
+          } else {
+            scaleY = ed.height * (1.0 - out * out);
+            tiltX = 0.22;
+          }
+        }
+
+        if (scaleY < 0.01) {
+          dummy.scale.set(0.0001, 0.0001, 0.0001);
+        } else {
+          dummy.position.set(ed.x, 0.0, ed.z);
+          dummy.rotation.set(tiltX, ed.yaw, 0);
+          dummy.scale.set(scaleXZ, scaleY, scaleXZ);
+        }
+        dummy.updateMatrix();
+        elemMesh.setMatrixAt(i, dummy.matrix);
+      }
+      elemMesh.instanceMatrix.needsUpdate = true;
+    }
 
     return {
       onPhase(phase) {
         phaseElapsed = 0;
         if (phase === 'burst') {
-          craterMesh.visible = true;
-          mainCleave.mesh.visible = true;
-          hotCleave.mesh.visible = true;
+          chargeDustMesh.visible = false;
+          crackMesh.visible = true;
+          flashMesh.visible = true;
+          slabMesh.visible = true;
+          elemMesh.visible = true;
 
-          songChan = createSongChan(scene, {
-            origin,
-            direction: dir,
-            angle: angleDeg,
-            maxRadius: range * 1.05,
-            waveHeight: 0.78,
-            waveCount: quality === 'low' ? 2 : 3,
-            quality,
-            yOffset: 0.045,
-            debrisMode: 'up',
-            debrisShape: 'rock',
-            edgeLine: true,
-            particleLife: Math.max(0.45, timing.fade / 1000),
-            waveColor: palette.primary,
-            additive: true
-          });
+          ringMesh.position.set(dir.x * impactDist, 0.06, dir.z * impactDist);
 
-          const hitCenter = origin.clone().addScaledVector(dir, range * 0.46);
-          slamBurst = createVongNo(scene, {
-            origin: hitCenter,
-            radius: range * 0.55,
-            color: palette.primary,
-            coreColor: palette.glow,
-            rayCount: quality === 'low' ? 6 : 10,
-            flashSize: 1.7,
-            ground: true,
-            maxParticles: quality === 'low' ? 8 : quality === 'mid' ? 18 : 36,
-            particleLife: Math.max(0.35, (timing.fade / 1000) * 0.8),
-            gravity: 11,
-            quality
-          });
-
-          hitCenter.y += 0.2;
           sparks = createToeHat(scene, {
-            origin: hitCenter,
-            direction: new THREE.Vector3(dir.x * 0.55, 0.85, dir.z * 0.55).normalize(),
-            count: sparkCounts[quality] || 46,
-            spreadAngle: 110,
-            verticalSpread: 45,
-            speedMin: 3.8,
-            speedMax: 9.2,
-            gravity: 14.0,
-            drag: 1.7,
-            sizeMin: 0.07,
-            sizeMax: 0.17,
-            stretch: 2.5,
-            lifeMin: 0.26,
-            lifeMax: 0.56,
+            origin: new THREE.Vector3(impactPoint.x, 0.15, impactPoint.z),
+            direction: new THREE.Vector3(0, 1, 0),
+            count: sparkCount,
+            spreadAngle: 78,
+            verticalSpread: 38,
+            speedMin: isWater ? 3.8 : 4.2,
+            speedMax: isWater ? 8.2 : 9.8,
+            gravity: isWater ? 14.0 : 12.5,
+            drag: 1.6,
+            sizeMin: 0.045,
+            sizeMax: 0.11,
+            stretch: isWater ? 2.8 : 2.2,
+            lifeMin: 0.22,
+            lifeMax: 0.48,
             coreColor: palette.glow,
             color: palette.primary,
-            spawnRadius: 0.7
+            spawnRadius: 0.45
           });
 
-          return { shake: 0.36 };
+          return { shake: 0.4 };
         }
-        return null;
+        if (phase === 'fade') {
+          flashMesh.visible = false;
+          ringMesh.visible = false;
+        }
       },
 
-      update(dt, phase) {
+      update(dt, phase, tMs) {
         if (done) return;
         phaseElapsed += dt * 1000;
+        totalSec += dt;
+        crackMat.uniforms.uTime.value = totalSec;
 
-        if (phase === 'burst') {
-          const bt = Math.min(1, phaseElapsed / Math.max(1, timing.burst));
-          const ease = 1.0 - Math.pow(1.0 - bt, 2.6);
-          craterMat.uniforms.uGrow.value = ease;
-          craterMat.uniforms.uOpacity.value = 0.96;
+        if (phase === 'charge') {
+          var pC = Math.min(1.0, phaseElapsed / Math.max(1, chargeMs));
+          var rScale = radius * (1.0 - 0.08 * pC);
+          ringMesh.scale.set(rScale, 1, rScale);
+          ringMat.uniforms.uInner.value = 0.972;
+          ringMat.uniforms.uOpacity.value = 0.25 * Math.sin(pC * Math.PI * 0.85);
 
-          for (const [sl, op] of [[mainCleave, 1.0], [hotCleave, 0.78]]) {
-            sl.uniforms.uTime.value = phaseElapsed * 0.001;
-            sl.uniforms.uHead.value = ease * 1.16;
-            sl.uniforms.uTail.value = Math.max(0, (bt - 0.52) * 0.44);
-            sl.uniforms.uErode.value = 0;
-            sl.uniforms.uOpacity.value = op * Math.min(1, bt * 5.0);
+          for (var i = 0; i < dustCount; i++) {
+            var dd = dustData[i];
+            dummy.position.set(dd.x, 0.05 + dd.speed * pC * 0.55, dd.z);
+            dummy.rotation.set(totalSec * 2.0 + i, totalSec * 1.5, 0);
+            var sD = dd.scale * Math.sin(pC * Math.PI);
+            dummy.scale.set(sD, sD, sD);
+            dummy.updateMatrix();
+            chargeDustMesh.setMatrixAt(i, dummy.matrix);
           }
+          chargeDustMesh.instanceMatrix.needsUpdate = true;
+        } else if (phase === 'burst') {
+          var pB = Math.min(1.0, phaseElapsed / Math.max(1, burstMs));
+          var spreadP = Math.min(1.0, phaseElapsed / 90.0);
+          crackMat.uniforms.uSpread.value = spreadP;
+          crackMat.uniforms.uFadeInward.value = 0.0;
+          crackMat.uniforms.uOpacity.value = 0.96;
+
+          if (phaseElapsed < 80) {
+            var fP = phaseElapsed / 80;
+            flashMat.uniforms.uOpacity.value = 0.9 * (1.0 - fP);
+            var fS = 1.2 + 1.0 * fP;
+            flashMesh.scale.set(fS, fS, 1);
+            faceFixedCamera(flashMesh, 0);
+          } else {
+            flashMesh.visible = false;
+          }
+
+          var waveR = 0.4 + (radius * 1.05) * Math.pow(pB, 0.65);
+          ringMesh.scale.set(waveR, 1, waveR);
+          ringMat.uniforms.uInner.value = 0.89 + 0.07 * pB;
+          ringMat.uniforms.uOpacity.value = 0.72 * (1.0 - pB);
+
+          if (element === 'kim') {
+            elemMat.emissiveIntensity = 0.55 * (1.0 - pB * 0.5);
+          }
+
+          updateSlabs(pB, 0, false);
+          updateElementals(pB, 0, false);
         } else if (phase === 'fade') {
-          const ft = Math.min(1, phaseElapsed / Math.max(1, timing.fade));
-          craterMat.uniforms.uGrow.value = 1.0;
-          craterMat.uniforms.uOpacity.value = (1.0 - ft * ft) * 0.96;
+          var pF = Math.min(1.0, phaseElapsed / Math.max(1, fadeMs));
 
-          const dis = Math.min(1.0, ft * 1.9);
-          for (const [sl, op] of [[mainCleave, 1.0], [hotCleave, 0.78]]) {
-            sl.uniforms.uTime.value = (timing.burst + phaseElapsed) * 0.001;
-            sl.uniforms.uHead.value = 1.16;
-            sl.uniforms.uTail.value = 0.16 + dis * 1.04;
-            sl.uniforms.uErode.value = dis * 1.08;
-            sl.uniforms.uOpacity.value = op * Math.max(0, 1.0 - dis);
+          if (isWater) {
+            // Giam dan opacity va emissive ngay dau fade de tranh chay sang trang xanh
+            var wOut = Math.min(1.0, pF / 0.45);
+            elemMat.opacity = 0.55 * (1.0 - wOut);
+            elemMat.emissiveIntensity = 0.14 * (1.0 - wOut);
           }
-          if (ft >= 1.0) done = true;
+
+          updateElementals(1.0, pF, true);
+          updateSlabs(1.0, pF, true);
+
+          if (pF > 0.5) {
+            elemMesh.visible = false;
+          }
+          if (pF > 0.72) {
+            slabMesh.visible = false;
+          }
+
+          var startCrackFade = element === 'hoa' ? 0.52 : 0.34;
+          var cFade = Math.max(0.0, (pF - startCrackFade) / (1.0 - startCrackFade));
+          crackMat.uniforms.uSpread.value = 1.0;
+          crackMat.uniforms.uFadeInward.value = Math.pow(cFade, 0.9);
+          crackMat.uniforms.uOpacity.value = 0.96 * (1.0 - Math.pow(cFade, 2.2));
+
+          if (pF >= 1.0) {
+            crackMesh.visible = false;
+            done = true;
+          }
         }
 
-        if (songChan) songChan.update(dt);
-        if (slamBurst) slamBurst.update(dt);
-        if (sparks) sparks.update(dt);
+        if (sparks) {
+          sparks.update(dt);
+        }
       },
 
       isDone() {
-        return done;
+        return done && (!sparks || sparks.isFinished());
       },
 
       dispose() {
-        mainCleave.dispose();
-        hotCleave.dispose();
-        scene.remove(craterMesh);
-        craterMat.dispose();
-        if (songChan) songChan.dispose();
-        if (slamBurst) slamBurst.dispose();
-        if (sparks) sparks.dispose();
+        scene.remove(root);
+        crackMat.dispose();
+        ringMat.dispose();
+        flashMat.dispose();
+        dustMat.dispose();
+        slabMat.dispose();
+        elemMat.dispose();
+        chargeDustMesh.dispose();
+        slabMesh.dispose();
+        elemMesh.dispose();
+        if (sparks) {
+          sparks.dispose();
+          sparks = null;
+        }
       }
     };
   }

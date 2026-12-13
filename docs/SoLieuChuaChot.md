@@ -54,7 +54,7 @@ Không có ô trống.
 | Khống chế cứng | AD17 (ps_gt_t) | Không |
 | Số mục tiêu tối đa mỗi đòn | Q5 (tt_dk) | 5 |
 | Số mục tiêu tối đa mỗi đòn | Q8 (ds_kd) | 5 |
-| Số mục tiêu tối đa mỗi đòn | Q9 (ds_rx) | 5 |
+| Số mục tiêu tối đa mỗi đòn | Q9 (ds_rx) | 10 |
 | Số mục tiêu tối đa mỗi đòn | Q10 (ds_gi) | 3 |
 | Số mục tiêu tối đa mỗi đòn | Q11 (xt_cu) | 5 |
 | Loại sát thương | S5 (tt_dk) | Vật lý |
@@ -74,14 +74,14 @@ Không có ô trống.
 | Animation (mô tả động tác) | X6 (tt_cg) | Giương cung gỗ, buông dây nhanh |
 | Animation (mô tả động tác) | X7 (tt_nt) | Giơ mảnh ngọc ra trước ngực rồi phóng |
 | Animation (mô tả động tác) | X8 (ds_kd) | Chuỗi 3 đòn: chém dọc, chém ngang, chém dọc |
-| Animation (mô tả động tác) | X9 (ds_rx) | Nâng rìu / côn qua đầu rồi bổ mạnh xuống đất |
+| Animation (mô tả động tác) | X9 (ds_rx) | Nhịp 1 xoay người vung 300°, nhịp 2 xoay ngược 300°, nhịp... |
 | Animation (mô tả động tác) | X10 (ds_gi) | Thủ thế, đâm xiên liên tục, thu giáo về nhanh |
 | Animation (mô tả động tác) | X11 (xt_cu) | Kéo căng cung, bắn |
 | Animation (mô tả động tác) | X12 (xt_no) | Nâng nỏ ngang hông, bóp lẫy, giật nhẹ người |
 | Animation (mô tả động tác) | X13 (xt_pc) | Vẩy tay phóng liên tiếp 3 lần |
 | Animation (mô tả động tác) | X14 (ps_cc) | Lần chuỗi cườm, đưa tay ra trước (vẫn bước đi được) |
 | Animation (mô tả động tác) | X15 (ps_ql) | Phẩy quạt, quạt lông rời tay bay ra |
-| Animation (mô tả động tác) | X16 (ps_gt) | Chỉ gậy thần về phía trước |
+| Animation (mô tả động tác) | X16 (ps_gt) | Giơ gậy chéo 45° lên trời hướng về địch; nhịp 3 hai tay g... |
 | Animation (mô tả động tác) | X17 (ps_gt_t) | Gõ gậy thần xuống đất |
 | VFX – Tụ lực | Y5 (tt_dk) | Lưỡi kiếm lóe sáng màu hành |
 | VFX – Tụ lực | Y6 (tt_cg) | Đầu mũi tên sáng màu hành |
@@ -94,7 +94,7 @@ Không có ô trống.
 | VFX – Tụ lực | Y13 (xt_pc) | Kim sáng lóe giữa các ngón tay |
 | VFX – Tụ lực | Y14 (ps_cc) | Hạt cườm lần lượt sáng, vòng năng lượng tụ trước tay tron... |
 | VFX – Tụ lực | Y15 (ps_ql) | 3 quạt lông xoay quanh thân, lông vũ phát sáng |
-| VFX – Tụ lực | Y16 (ps_gt) | Đầu gậy tụ đạn theo hành (kim loại, độc, băng, lửa) |
+| VFX – Tụ lực | Y16 (ps_gt) | Đầu gậy sáng theo hành, trên trời phía sau mục tiêu hiện ... |
 | VFX – Tụ lực | Y17 (ps_gt_t) | Vòng nứt nhỏ hiện dưới chân quái trong 0.2s |
 | VFX – Bùng nổ | Z5 (tt_dk) | Vệt chém hình cung màu hành, tóe tia nhỏ khi trúng |
 | VFX – Bùng nổ | Z6 (tt_cg) | Mũi tên bay để vệt sáng mảnh, trúng thì tóe hạt |
@@ -107,7 +107,7 @@ Không có ô trống.
 | VFX – Bùng nổ | Z13 (xt_pc) | 3 tia kim mảnh, trúng thì lóe điểm sáng |
 | VFX – Bùng nổ | Z14 (ps_cc) | Luồng sáng thẳng xuyên qua quái, dày ở gốc mỏng ở ngọn |
 | VFX – Bùng nổ | Z15 (ps_ql) | Quạt xoay tròn bay đi về, để lại vệt lông vũ |
-| VFX – Bùng nổ | Z16 (ps_gt) | Đạn bay nhanh có đuôi, trúng thì vỡ theo chất liệu |
+| VFX – Bùng nổ | Z16 (ps_gt) | Thiên thạch xả chéo 45° xuống mục tiêu, có đuôi theo hành |
 | VFX – Bùng nổ | Z17 (ps_gt_t) | Gai đá trồi lên đâm mục tiêu |
 | VFX – Tan biến | AA5 (tt_dk) | Vệt chém mờ dần trong 0.2s |
 | VFX – Tan biến | AA6 (tt_cg) | Hạt sáng rơi xuống đất rồi tắt |
@@ -120,7 +120,7 @@ Không có ô trống.
 | VFX – Tan biến | AA13 (xt_pc) | Điểm sáng tắt nhanh |
 | VFX – Tan biến | AA14 (ps_cc) | Luồng co lại thành sợi mảnh rồi tắt |
 | VFX – Tan biến | AA15 (ps_ql) | Lông vũ rơi lả tả rồi tan |
-| VFX – Tan biến | AA16 (ps_gt) | Mảnh vỡ tan thành hạt |
+| VFX – Tan biến | AA16 (ps_gt) | Chạm đất nổ theo chất liệu, mảnh vỡ tan thành hạt |
 | VFX – Tan biến | AA17 (ps_gt_t) | Gai đá vỡ vụn, chìm xuống đất |
 | Nhóm mục tiêu | AC5 (tt_dk) | Diện lớn |
 | Nhóm mục tiêu | AC6 (tt_cg) | Diện nhỏ |
@@ -149,8 +149,8 @@ Không có ô trống.
 | Di chuyển khi cast | M7 (tt_nt) | Có |
 | Di chuyển khi cast | M16 (ps_gt) | Có |
 | Hệ số sát thương mỗi đòn (% công) | T8 (ds_kd) | 0.25 |
-| Hệ số sát thương mỗi đòn (% công) | T9 (ds_rx) | 0.5 |
-| Hệ số sát thương mỗi đòn (% công) | T10 (ds_gi) | 0.25 |
+| Hệ số sát thương mỗi đòn (% công) | T9 (ds_rx) | 0.22 |
+| Hệ số sát thương mỗi đòn (% công) | T10 (ds_gi) | 0.3 |
 | Hệ số sát thương mỗi đòn (% công) | T11 (xt_cu) | 0.41 |
 | Hệ số sát thương mỗi đòn (% công) | T12 (xt_no) | 0.2 |
 | Hệ số sát thương mỗi đòn (% công) | T14 (ps_cc) | 0.65 |
