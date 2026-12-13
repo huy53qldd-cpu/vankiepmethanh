@@ -1,13 +1,15 @@
 {
   "_borrowNote": "Vũ khí nghề (việc 3.10) chưa có model, động tác và VFX riêng: mượn model và nhịp của vũ khí Tán tu cùng kiểu. Có model thật thì bỏ dòng tương ứng.",
   "borrow": { "ds_kd": "tt_dk", "ds_rx": "tt_dk", "ds_gi": "tt_dk", "xt_cu": "tt_cg", "xt_no": "tt_cg", "xt_pc": "tt_cg", "ps_cc": "tt_nt", "ps_ql": "tt_nt", "ps_gt": "tt_nt", "ps_gt_t": "tt_nt" },
-  "_note": "Đánh thường 3 nhịp (GDD 5.2.1, HUY duyệt 2026-12-07). chainWindow: giây được nối nhịp, tính từ lúc đánh xong nhịp trước. finisher: hệ số nhịp 3 (hitbox, sát thương, thời gian). weapons: chuỗi nhịp từng vũ khí; contact: giây từ lúc vung tới lúc lưỡi kiếm chạm (không làm chậm tốc đánh). arc, range: vùng trúng và vệt chém, đo theo mũi kiếm thật trong động tác (HUY yêu cầu 2026-12-08), thay góc và tầm trong Excel, nên nhịp 3 không nhân finisher.hitbox nữa. arc: góc quét [từ, tới] (độ; 0 trước mặt, dương bên trái, âm bên phải); range: hơn đầu kiếm một chút (m). Đổi kiếm hoặc động tác thì đo lại. Quạt lông (ps_ql) không theo luật này nên không khai báo. Giáo (ds_gi, HUY duyệt VFX 2026-12-13): đâm thẳng, không arc; nhịp 1, 2 dài theo skill (4 m), nhịp 3 range 5 = 4 × finisher.hitbox, khớp đơn VFX phiên 19b.",
+  "_note": "Đánh thường 3 nhịp (GDD 5.2.1, HUY duyệt 2026-12-07). chainWindow: giây được nối nhịp, tính từ lúc đánh xong nhịp trước. finisher: hệ số nhịp 3 (hitbox, sát thương, thời gian). weapons: chuỗi nhịp từng vũ khí; contact: giây từ lúc vung tới lúc lưỡi kiếm chạm (không làm chậm tốc đánh). arc, range: vùng trúng và vệt chém, đo theo mũi kiếm thật trong động tác (HUY yêu cầu 2026-12-08), thay góc và tầm trong Excel, nên nhịp 3 không nhân finisher.hitbox nữa. arc: góc quét [từ, tới] (độ; 0 trước mặt, dương bên trái, âm bên phải); range: hơn đầu kiếm một chút (m). Đổi kiếm hoặc động tác thì đo lại. Quạt lông (ps_ql) không theo luật này nên không khai báo. Giáo (ds_gi, HUY 2026-12-13): đâm gần, xiên liên tục, không arc; nhịp 1, 2 dài theo skill (2,5 m), nhịp 3 range 3,1 = 2,5 × finisher.hitbox.",
   "chainWindow": 1,
   "finisher": { "hitbox": 1.25, "damage": 1.25, "time": 1.15 },
   "_projectileNote": "Đạn của cung gỗ, mảnh ngọc tàn phiến. turn: bám mục tiêu tối đa bao nhiêu độ mỗi giây; height: độ cao bay (m). SỐ TẠM, chỉnh khi chơi thử.",
   "projectile": { "turn": 150, "height": 0.95 },
   "_arrowNote": "arrowScale: cỡ HÌNH mũi tên cung gỗ (HUY 2026-12-08: 70%), vùng trúng giữ nguyên. lead: mũi tên hiện ra ở phần cuối nào của lúc kéo dây. shake: rung màn hình khi buông dây. Nhịp 3 của cung và ngọc chỉ hơn nhịp thường 20% sát thương (HUY 2026-12-08, KHÔNG tự tăng); riêng cung kéo giữ lâu hơn (time, số TẠM).",
   "arrowScale": 0.7,
+  "_meteorNote": "Thiên thạch của Gậy thần (HUY 2026-12-13): xả chéo 45° từ trời xuống mục tiêu, bám theo mục tiêu, quái đang lướt/vồ thì thôi bám (né được). fall: giây rơi; height: độ cao bắt đầu rơi (m); noTarget: không có quái thì rơi trước mặt bao xa (m). SỐ TẠM, chỉnh khi chơi thử. Gậy thần có chuỗi nhịp riêng (cùng số với tt_nt) để nhịp 3 dùng VFX riêng.",
+  "meteor": { "fall": 0.3, "height": 5, "noTarget": 5 },
   "weapons": {
     "tt_dk": [
       { "pose": "cheo_trai", "arc": [35, -145], "range": 2.2, "contact": 0.1 },
@@ -17,7 +19,7 @@
     "ds_gi": [
       { "pose": "cheo_trai", "contact": 0.1 },
       { "pose": "cheo_phai", "contact": 0.1 },
-      { "pose": "ngang", "range": 5, "contact": 0.1, "finisher": true, "vfxId": "ds_gi_attack3" }
+      { "pose": "ngang", "range": 3.1, "contact": 0.1, "finisher": true, "vfxId": "ds_gi_attack3" }
     ],
     "tt_cg": [
       { "pose": "nhip_1", "swing": -1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },
@@ -28,6 +30,16 @@
       { "pose": "nhip_1", "swing": -1, "contact": 0.23, "lead": 0.2, "shake": 0.03 },
       { "pose": "nhip_2", "swing": 1, "contact": 0.23, "lead": 0.2, "shake": 0.03 },
       { "pose": "nhip_3", "swing": -1, "contact": 0.23, "lead": 0.25, "shake": 0.09, "finisher": { "damage": 1.2, "time": 1.6 }, "vfxId": "tt_nt_attack3" }
+    ],
+    "ps_gt": [
+      { "pose": "nhip_1", "swing": -1, "contact": 0.23, "lead": 0.2, "shake": 0.03 },
+      { "pose": "nhip_2", "swing": 1, "contact": 0.23, "lead": 0.2, "shake": 0.03 },
+      { "pose": "nhip_3", "swing": -1, "contact": 0.23, "lead": 0.25, "shake": 0.09, "finisher": { "damage": 1.2, "time": 1.6 }, "vfxId": "ps_gt_attack3" }
+    ],
+    "ps_gt_t": [
+      { "pose": "nhip_1", "swing": -1, "contact": 0.23, "lead": 0.2, "shake": 0.03 },
+      { "pose": "nhip_2", "swing": 1, "contact": 0.23, "lead": 0.2, "shake": 0.03 },
+      { "pose": "nhip_3", "swing": -1, "contact": 0.23, "lead": 0.25, "shake": 0.09, "finisher": { "damage": 1.2, "time": 1.6 }, "vfxId": "ps_gt_t_attack3" }
     ]
   }
 }

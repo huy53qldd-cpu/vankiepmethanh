@@ -31,7 +31,7 @@ Không có ô trống.
 | Mặt mạnh (tối đa 2 trong 4) | AE7 (tt_nt) | Tầm |
 | Mặt mạnh (tối đa 2 trong 4) | AE8 (ds_kd) | Diện tích |
 | Mặt mạnh (tối đa 2 trong 4) | AE9 (ds_rx) | Diện tích |
-| Mặt mạnh (tối đa 2 trong 4) | AE10 (ds_gi) | Diện tích, Tầm (so với cận chiến) |
+| Mặt mạnh (tối đa 2 trong 4) | AE10 (ds_gi) | Sát thương (đánh nhanh), Diện tích (xuyên 3) |
 | Mặt mạnh (tối đa 2 trong 4) | AE11 (xt_cu) | Tầm, Diện tích |
 | Mặt mạnh (tối đa 2 trong 4) | AE12 (xt_no) | Diện tích |
 | Mặt mạnh (tối đa 2 trong 4) | AE13 (xt_pc) | Sát thương, Tầm |
@@ -55,7 +55,7 @@ Không có ô trống.
 | Số mục tiêu tối đa mỗi đòn | Q5 (tt_dk) | 5 |
 | Số mục tiêu tối đa mỗi đòn | Q8 (ds_kd) | 5 |
 | Số mục tiêu tối đa mỗi đòn | Q9 (ds_rx) | 5 |
-| Số mục tiêu tối đa mỗi đòn | Q10 (ds_gi) | Tất cả trên đường |
+| Số mục tiêu tối đa mỗi đòn | Q10 (ds_gi) | 3 |
 | Số mục tiêu tối đa mỗi đòn | Q11 (xt_cu) | 5 |
 | Loại sát thương | S5 (tt_dk) | Vật lý |
 | Loại sát thương | S6 (tt_cg) | Vật lý |
@@ -75,7 +75,7 @@ Không có ô trống.
 | Animation (mô tả động tác) | X7 (tt_nt) | Giơ mảnh ngọc ra trước ngực rồi phóng |
 | Animation (mô tả động tác) | X8 (ds_kd) | Chuỗi 3 đòn: chém dọc, chém ngang, chém dọc |
 | Animation (mô tả động tác) | X9 (ds_rx) | Nâng rìu / côn qua đầu rồi bổ mạnh xuống đất |
-| Animation (mô tả động tác) | X10 (ds_gi) | Thủ thế, đâm thẳng mạnh, thu giáo về |
+| Animation (mô tả động tác) | X10 (ds_gi) | Thủ thế, đâm xiên liên tục, thu giáo về nhanh |
 | Animation (mô tả động tác) | X11 (xt_cu) | Kéo căng cung, bắn |
 | Animation (mô tả động tác) | X12 (xt_no) | Nâng nỏ ngang hông, bóp lẫy, giật nhẹ người |
 | Animation (mô tả động tác) | X13 (xt_pc) | Vẩy tay phóng liên tiếp 3 lần |
@@ -88,7 +88,7 @@ Không có ô trống.
 | VFX – Tụ lực | Y7 (tt_nt) | Mảnh ngọc tàn phiến sáng dần, vài hạt linh khí hút vào |
 | VFX – Tụ lực | Y8 (ds_kd) | Hoa văn trống đồng sáng dọc lưỡi kiếm |
 | VFX – Tụ lực | Y9 (ds_rx) | Vũ khí rực sáng, bụi bốc quanh chân |
-| VFX – Tụ lực | Y10 (ds_gi) | Mũi giáo lóe sáng màu hành |
+| VFX – Tụ lực | Y10 (ds_gi) | Mũi giáo bừng sáng màu hành |
 | VFX – Tụ lực | Y11 (xt_cu) | Hạt màu hành hút về đầu mũi tên |
 | VFX – Tụ lực | Y12 (xt_no) | Lẫy nỏ phát sáng màu hành |
 | VFX – Tụ lực | Y13 (xt_pc) | Kim sáng lóe giữa các ngón tay |
@@ -101,7 +101,7 @@ Không có ô trống.
 | VFX – Bùng nổ | Z7 (tt_nt) | Viên linh khí bay có đuôi sáng, trúng thì vỡ vụn |
 | VFX – Bùng nổ | Z8 (ds_kd) | Vệt chém hình nón màu hành, khựng hình nhẹ khi trúng |
 | VFX – Bùng nổ | Z9 (ds_rx) | Sóng chấn hình quạt trên mặt đất, vết nứt, rung màn hình vừa |
-| VFX – Bùng nổ | Z10 (ds_gi) | Luồng kình đâm xuyên dạng đường thẳng, quái trúng bị đẩy nhẹ |
+| VFX – Bùng nổ | Z10 (ds_gi) | Vệt xé gió ngắn đâm thẳng, chớp sáng chỗ đâm |
 | VFX – Bùng nổ | Z11 (xt_cu) | Mũi tên để vệt dài, trúng thì nổ tia nhỏ |
 | VFX – Bùng nổ | Z12 (xt_no) | 5 mũi tên tỏa hình quạt, vệt ngắn |
 | VFX – Bùng nổ | Z13 (xt_pc) | 3 tia kim mảnh, trúng thì lóe điểm sáng |
@@ -114,7 +114,7 @@ Không có ô trống.
 | VFX – Tan biến | AA7 (tt_nt) | Mảnh vỡ sáng mờ dần |
 | VFX – Tan biến | AA8 (ds_kd) | Vệt chém tan thành hạt sáng |
 | VFX – Tan biến | AA9 (ds_rx) | Bụi đất và vết nứt mờ dần trong 0.5s |
-| VFX – Tan biến | AA10 (ds_gi) | Vệt thẳng mờ dần |
+| VFX – Tan biến | AA10 (ds_gi) | Tắt nhanh |
 | VFX – Tan biến | AA11 (xt_cu) | Đuôi vệt tan dần |
 | VFX – Tan biến | AA12 (xt_no) | Mũi tên cắm xuống đất rồi mờ dần |
 | VFX – Tan biến | AA13 (xt_pc) | Điểm sáng tắt nhanh |
@@ -150,7 +150,7 @@ Không có ô trống.
 | Di chuyển khi cast | M16 (ps_gt) | Có |
 | Hệ số sát thương mỗi đòn (% công) | T8 (ds_kd) | 0.25 |
 | Hệ số sát thương mỗi đòn (% công) | T9 (ds_rx) | 0.5 |
-| Hệ số sát thương mỗi đòn (% công) | T10 (ds_gi) | 0.41 |
+| Hệ số sát thương mỗi đòn (% công) | T10 (ds_gi) | 0.25 |
 | Hệ số sát thương mỗi đòn (% công) | T11 (xt_cu) | 0.41 |
 | Hệ số sát thương mỗi đòn (% công) | T12 (xt_no) | 0.2 |
 | Hệ số sát thương mỗi đòn (% công) | T14 (ps_cc) | 0.65 |

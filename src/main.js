@@ -354,6 +354,15 @@ const menu = new Menu(
       },
     },
     {
+      // Chỉ có ở bản thử: đổi nghề nhanh để xem vũ khí nghề (giáo, cung, gậy...)
+      label: () => `Đổi nghề để thử: ${game.player.job?.name || 'Chưa có'}`,
+      act: () => {
+        if (game.player.calmT < eco.townCalm) return hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi`);
+        const ids = [null, ...classes.data.map((c) => c.id)];
+        game.setJob(ids[(ids.indexOf(game.player.job?.id || null) + 1) % ids.length]);
+      },
+    },
+    {
       label: () => 'Đo FPS (15 quái)',
       show: () => !village.active,
       act: () => {

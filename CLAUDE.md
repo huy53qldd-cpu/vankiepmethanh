@@ -23,6 +23,8 @@ Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, là
 - Thư mục `src/vfx/effects/` và `src/vfx/shaders/` thuộc AI VFX (Gemini). Không tự viết VFX chi tiết ở đó; chỉ làm hiệu ứng tạm và ghép theo giao diện GDD mục 11.5.
 - Claude KHÔNG tự làm hình ảnh (HUY chốt 2026-12-07, vì Claude không giỏi phần này). Mọi loại hình ảnh đều để Gemini 4 Neon hoặc công cụ chuyên dụng khác (ví dụ Meshy cho model 3D) làm. Claude chỉ đặt hàng, gửi HUY duyệt, rồi ghép vào game. Công cụ mới: báo HUY giá và giấy phép trước.
 - Chưa chạy thử thì chưa tính là xong: mỗi việc phải chạy được và có ảnh chụp màn hình game làm bằng chứng.
+- **QUY TẮC VÀNG (HUY chốt 2026-12-13, bất di bất dịch):** tay nhân vật luôn phải NẮM VÀO vũ khí, trong mọi động tác và mọi khung hình. Thêm hoặc sửa vũ khí, động tác thì phải đo khoảng cách lòng bàn tay (cả tay phụ nếu cầm hai tay) tới cán ở nhiều thời điểm của mỗi nhịp, có số đo và ảnh cận tay rồi mới báo xong.
+  - Bổ sung (HUY chốt 2026-12-13): mọi vũ khí phải chuyển động theo hướng cầm của bàn tay (tay vung, cổ tay xoay thì vũ khí lắc lư theo, không đứng cứng một hướng), và cổ tay không được bẻ góc dị dạng. Đo thêm góc gập cổ tay (giữa cẳng tay và bàn tay) ở mọi trạng thái: nghỉ, chạy các hướng, từng nhịp đánh.
 - Không lưu mật khẩu, khóa API hay file bí mật vào repo.
 
 ## Khi xong một việc

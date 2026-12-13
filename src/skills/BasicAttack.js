@@ -14,9 +14,10 @@ import { Projectiles } from './Projectiles.js';
 // - Đòn mang hành của vũ khí chính; mỗi đòn trúng có tỷ lệ gắn hiệu ứng hành (src/combat/Status.js).
 
 // Vũ khí nghề có hiệu ứng tạm riêng (đường đâm, luồng xuyên, gai đá) thì không mượn
-const PLACEHOLDER_OWN = new Set(['ds_gi_attack', 'ps_cc_attack', 'ps_gt_t_attack']);
+const PLACEHOLDER_OWN = new Set(['ds_gi_attack', 'ps_cc_attack', 'ps_gt_t_attack', 'ps_gt_t_attack3']);
 const PLAIN = [{ swing: -1 }, { swing: 1 }]; // vũ khí không theo luật 3 nhịp
 const FIN = comboData.finisher;
+const METEOR = comboData.meteor;
 const tmpDir = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -26,6 +27,7 @@ export class BasicAttack {
     this.shots = new Projectiles(game);
     this.cooldown = 0;
     this.pending = null; // đòn đang vận sức
+    this.falls = []; // thiên thạch đang rơi (Gậy thần)
     this.setSkill(skill);
   }
 
@@ -44,6 +46,8 @@ export class BasicAttack {
   reset() {
     this.cancel();
     this.shots.clear();
+    for (const f of this.falls) this.game.vfx.stop(f.vfx);
+    this.falls.length = 0;
   }
 
   cancel() {
@@ -80,10 +84,14 @@ export class BasicAttack {
   update(dt, held) {
     this.cooldown -= dt;
     this.shots.update(dt);
+    this.updateFalls(dt);
     // Mũi giáo sáng bám theo giáo cả lúc đâm ra và thu về, tới khi hiệu ứng tắt
     if (this.tip) {
       if (this.tip.vfx && !this.game.vfx.isAlive(this.tip.vfx)) this.tip = null;
-      else this.game.player.model.muzzle(this.tip.tip);
+      else {
+        this.game.player.model.muzzle(this.tip.tip);
+        this.tipEnd(this.tip);
+      }
     }
     if (this.game.player.dead) return this.cancel();
     if (this.pending) {
@@ -134,19 +142,36 @@ export class BasicAttack {
 
     // dir: giữa vùng quét, có thể lệch sang bên so với hướng nhìn
     const shoot = typeof s.projectileSpeed === 'number'; // 'instant': luồng xuyên ra ngay, không bay
+    const meteor = s.shape.type === 'meteor';
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
     const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake };
     // Giáo: hiệu ứng mọc ra từ mũi giáo thật (bám theo từng khung), hướng chếch lên/xuống theo động tác đâm (phiên 19b)
-    const lean = shoot ? null : player.model.thrust?.(step.pose);
+    if (meteor) this.aimMeteor(a, true);
+    // Gậy thần hành Thổ: gai đất trồi dưới chân quái (bám theo quái tới lúc trồi), đầu gậy sáng lúc cast
+    if (s.shape.type === 'ground_instant') {
+      a.ground = true;
+      a.staff = player.model.muzzle(new THREE.Vector3());
+      a.end = target ? new THREE.Vector3(target.pos.x, 0, target.pos.z) : new THREE.Vector3(p.x + tmpDir.x * METEOR.noTarget, 0, p.z + tmpDir.z * METEOR.noTarget);
+    }
+    const lean = shoot || meteor ? null : player.model.thrust?.(step.pose);
     if (typeof lean === 'number') {
       a.tip = player.model.muzzle(new THREE.Vector3());
       a.aim = dir.clone().multiplyScalar(Math.cos(lean)).setY(Math.sin(lean));
+      // Điểm cuối đường đâm, đi theo mũi giáo thật mỗi khung (tipEnd); VFX đọc lúc bung (phiên 19c)
+      a.end = new THREE.Vector3();
+      this.tipEnd(a);
     }
     // Trụ chân đứng yên tại chỗ khi vung chém, bắn tên hoặc tung chưởng (HUY chốt 2026-12-10, kiểu LMHT; trừ chiêu ghi rõ moveWhileCast)
     if (!s.moveWhileCast) player.lockMove(a.wait + (shoot ? 0.06 : fin ? 0.14 : 0.1));
-    const vfxId = step.vfxId || this.baseVfx;
+    // Nhịp 3 có VFX riêng nhưng chưa có bản thật thì dùng VFX đang mượn
+    const vfxId = step.vfxId && (g.vfx.hasReal(step.vfxId) || this.baseVfx === s.vfxId) ? step.vfxId : this.baseVfx;
     const timing = { ...VFX_TIMING[vfxId] };
     if (windup) timing.charge = windup * 1000;
+    if (meteor) {
+      timing.charge = a.wait * 1000;
+      timing.burst = METEOR.fall * 1000;
+      player.lockFacingT = Math.max(player.lockFacingT, a.wait + 0.15);
+    }
     if (shoot) {
       timing.charge = a.wait * 1000 * (step.lead || 1);
       player.lockFacingT = Math.max(player.lockFacingT, a.wait + 0.15);
@@ -157,12 +182,15 @@ export class BasicAttack {
     // Lóe sáng trước, vệt chém và sát thương ra đúng lúc lưỡi kiếm quét tới (combo.json: contact)
     const showVfx = () => (a.vfx = g.vfx.play(vfxId, {
       element,
-      origin: a.tip || a.origin,
-      direction: a.aim || a.dir,
+      origin: a.sky || (a.ground && a.end) || a.tip || a.origin,
+      direction: a.fallDir || a.aim || a.dir,
+      ...(a.end && { targetPoint: a.end }), // giáo: vệt gió dài từ mũi giáo tới hết tầm đâm (live bên dưới: không chép)
+      ...(a.staff && { tip: a.staff }), // Gậy thần: đầu gậy (sáng lúc cast)
       angle,
       range,
-      radius: shoot ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
-      live: shoot,
+      radius: shoot || meteor ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
+      live: shoot || !!a.end,
+      size: a.size, // nhịp 3: 1,25 (finisher.hitbox)
       essential: true,
       swing: step.swing || Math.sign(to - from),
       timing,
@@ -174,9 +202,65 @@ export class BasicAttack {
     else this.strike(a);
   }
 
+  // Điểm cuối đường đâm của giáo: từ mũi giáo thật đi tiếp theo hướng đâm tới hết tầm (tầm tính từ chân), ít nhất 0,6 m
+  tipEnd(a) {
+    const p = this.game.player.pos;
+    const left = Math.max(0.6, a.range - Math.hypot(a.tip.x - p.x, a.tip.z - p.z));
+    a.end.copy(a.tip).addScaledVector(a.aim, left);
+  }
+
+  // Thiên thạch (Gậy thần): điểm rơi bám mục tiêu, chỗ bắt đầu rơi ở trên trời, lùi về phía người chơi để rơi chéo 45°.
+  // Mục tiêu đang lướt / vồ thì thôi bám: giữ điểm rơi cũ, nên né được (HUY 2026-12-13)
+  aimMeteor(a, first = false) {
+    const p = this.game.player.pos;
+    const t = a.target;
+    if (first) {
+      a.end = new THREE.Vector3();
+      a.sky = new THREE.Vector3();
+      a.fallDir = new THREE.Vector3();
+      a.staff = this.game.player.model.muzzle(new THREE.Vector3());
+      a.locked = false;
+      if (t) a.end.set(t.pos.x, 0, t.pos.z);
+      else a.end.set(p.x + a.look.x * METEOR.noTarget, 0, p.z + a.look.z * METEOR.noTarget);
+    }
+    if (t && !t.dead && !a.locked) {
+      if (t.state === 'lunge') a.locked = true;
+      else a.end.set(t.pos.x, 0, t.pos.z);
+    }
+    if (first || !a.falling) {
+      // Hướng rơi theo hướng từ người tới điểm rơi (rơi về phía địch, xa người chơi)
+      tmpDir.set(a.end.x - p.x, 0, a.end.z - p.z);
+      if (tmpDir.lengthSq() < 0.01) tmpDir.copy(a.look);
+      a.fallDir.copy(tmpDir.normalize()).setY(-1).normalize();
+    }
+    a.top = a.top || new THREE.Vector3();
+    a.top.copy(a.end).addScaledVector(a.fallDir, -METEOR.height / -a.fallDir.y);
+    if (!a.falling) a.sky.copy(a.top);
+  }
+
+  updateFalls(dt) {
+    for (let i = this.falls.length - 1; i >= 0; i--) {
+      const a = this.falls[i];
+      a.t += dt;
+      this.aimMeteor(a);
+      const k = Math.min(1, a.t / METEOR.fall);
+      a.sky.copy(a.top).lerp(a.end, k);
+      if (k < 1) continue;
+      this.falls.splice(i, 1);
+      if (a.vfx) this.game.vfx.release(a.vfx);
+      if (a.shake) this.game.vfx.shake(a.shake);
+      const m = a.target;
+      const r = (this.skill.shape.width || 0.3) * a.size * 0.5;
+      if (m && !m.dead && !m.immune && Math.hypot(m.pos.x - a.end.x, m.pos.z - a.end.z) <= m.radius + r) this.damage([m], a.fallDir.clone().setY(0).normalize(), a.coef, this.skill);
+    }
+  }
+
   // Đạn đang lên tay thì ở chỗ vũ khí, chém thì ở chân nhân vật
   follow(a) {
     const { player } = this.game;
+    if (a.staff) player.model.muzzle(a.staff);
+    if (a.sky) this.aimMeteor(a);
+    if (a.ground && a.target && !a.target.dead) a.end.set(a.target.pos.x, 0, a.target.pos.z);
     if (a.shoot) player.model.muzzle(a.origin);
     else a.origin.copy(player.pos);
   }
@@ -225,6 +309,11 @@ export class BasicAttack {
   // Bắn đạn, hoặc gây sát thương cho quái trong nón
   strike(a) {
     if (a.shoot) return this.launch(a);
+    if (a.sky) {
+      a.falling = true;
+      a.t = 0;
+      return this.falls.push(a);
+    }
     const type = this.skill.shape.type;
     if (type === 'line' || type === 'line_pierce') return this.strikeLine(a);
     if (type === 'ground_instant') return a.target && !a.target.dead && this.damage([a.target], a.look, a.coef, this.skill);

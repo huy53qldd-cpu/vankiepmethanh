@@ -100,18 +100,18 @@ var GLINT_FRAG = [
 
 function getTipGeometry() {
   if (sharedTipGeo) return sharedTipGeo;
-  // Boc luoi giao dai 0.32m phia sau mui giao (z = 0 la mui giao)
-  var geo = new THREE.CylinderGeometry(0.014, 0.095, 0.32, 10, 1, true);
+  // Boc luoi giao 19b * 0.8 (dai 0.256m phia sau mui giao)
+  var geo = new THREE.CylinderGeometry(0.0112, 0.076, 0.256, 10, 1, true);
   geo.rotateX(Math.PI / 2);
-  geo.translate(0, 0, -0.16);
+  geo.translate(0, 0, -0.128);
   sharedTipGeo = geo;
   return sharedTipGeo;
 }
 
 function getWindGeometry() {
   if (sharedWindGeo) return sharedWindGeo;
-  // Vet xe gio thon nhon tu z = 0 den z = 1 (scale theo range)
-  var geo = new THREE.CylinderGeometry(0.04, 0.44, 1.0, 16, 1, true);
+  // Ban kinh vet xe gio 19b * 0.8 (scale chieu dai theo streakLen)
+  var geo = new THREE.CylinderGeometry(0.032, 0.352, 1.0, 16, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
   sharedWindGeo = geo;
@@ -120,17 +120,18 @@ function getWindGeometry() {
 
 function getRingGeometry() {
   if (sharedRingGeo) return sharedRingGeo;
-  // Vong song khi hinh non mong quanh mui giao
-  var geo = new THREE.CylinderGeometry(0.16, 0.48, 0.26, 18, 1, true);
+  // Vong song khi 19b * 0.8
+  var geo = new THREE.CylinderGeometry(0.128, 0.384, 0.208, 18, 1, true);
   geo.rotateX(Math.PI / 2);
-  geo.translate(0, 0, 0.13);
+  geo.translate(0, 0, 0.104);
   sharedRingGeo = geo;
   return sharedRingGeo;
 }
 
 function getGlintGeometry() {
   if (sharedGlintGeo) return sharedGlintGeo;
-  sharedGlintGeo = new THREE.PlaneGeometry(0.9, 0.9);
+  // Chop cuoi 19b * 0.8
+  sharedGlintGeo = new THREE.PlaneGeometry(0.72, 0.72);
   return sharedGlintGeo;
 }
 
@@ -220,12 +221,13 @@ export default {
     var palette = ctx.palette;
     var liveOrigin = ctx.origin;
     var direction = ctx.direction.clone().normalize();
-    var range = ctx.range || ctx.radius || 4.0;
-    var timing = ctx.timing || { charge: 60, burst: 120, fade: 200 };
+    var targetPoint = ctx.targetPoint || null;
+    var timing = ctx.timing || { charge: 45, burst: 100, fade: 155 };
 
     var alignQuat = new THREE.Quaternion().setFromUnitVectors(Z_AXIS, direction);
     var burstOrigin = liveOrigin.clone();
-    var tmpVec = new THREE.Vector3();
+    var endPos = new THREE.Vector3();
+    var streakLen = 0.8;
 
     // Lop 1: Diem sang boc luoi giao, bam ctx.origin song moi khung
     var tipMat = getTipBaseMaterial().clone();
@@ -273,7 +275,7 @@ export default {
     ringMesh.visible = false;
     thrustRoot.add(ringMesh);
 
-    // Lop 4: Chop nho cuoi duong dam
+    // Lop 4: Chop nho cuoi duong dam (dat tai ctx.targetPoint)
     var endGlintMat = getGlintBaseMaterial().clone();
     endGlintMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
@@ -285,7 +287,7 @@ export default {
     endGlint.visible = false;
     scene.add(endGlint);
 
-    // Lop 5: Tia toe theo huong dam
+    // Lop 5: Tia toe theo huong dam (dat tai ctx.targetPoint)
     var sparks = null;
     var sparkCounts = { low: 10, mid: 26, high: 60 };
     var phaseElapsed = 0;
@@ -293,25 +295,24 @@ export default {
     var done = false;
 
     function spawnSparks() {
-      tmpVec.copy(burstOrigin).addScaledVector(direction, range * 0.72);
       sparks = createToeHat(scene, {
-        origin: tmpVec.clone(),
+        origin: endPos.clone(),
         direction: direction,
         count: sparkCounts[quality] || 26,
         spreadAngle: 18,
         verticalSpread: 14,
-        speedMin: 5.5,
-        speedMax: 12.0,
+        speedMin: 4.4,
+        speedMax: 9.6,
         gravity: 1.8,
         drag: 3.0,
-        sizeMin: 0.03,
-        sizeMax: 0.075,
+        sizeMin: 0.024,
+        sizeMax: 0.06,
         stretch: 3.0,
-        lifeMin: 0.12,
-        lifeMax: 0.24,
+        lifeMin: 0.1,
+        lifeMax: 0.2,
         coreColor: palette.glow,
         color: palette.primary,
-        spawnRadius: 0.18
+        spawnRadius: 0.144
       });
     }
 
@@ -323,8 +324,17 @@ export default {
           tipMesh.position.copy(liveOrigin);
         } else if (phase === 'burst') {
           burstOrigin.copy(liveOrigin);
+          if (targetPoint) {
+            var dist = burstOrigin.distanceTo(targetPoint);
+            streakLen = Math.max(0.6, dist);
+            endPos.copy(targetPoint);
+          } else {
+            streakLen = 0.8;
+            endPos.copy(burstOrigin).addScaledVector(direction, streakLen);
+          }
+
           thrustRoot.position.copy(burstOrigin);
-          endGlint.position.copy(burstOrigin).addScaledVector(direction, range);
+          endGlint.position.copy(endPos);
 
           tipMesh.visible = true;
           windMesh.visible = true;
@@ -356,25 +366,24 @@ export default {
           var bDur = Math.max(1, timing.burst);
           var bt = Math.min(1, phaseElapsed / bDur);
 
-          // Mui giao bung sang manh luc dau roi diu nhe
           var tipFlare = 1.0 - bt * 0.35;
           tipMat.uniforms.uOpacity.value = 0.95 * tipFlare;
           tipMat.uniforms.uHot.value = 1.0 - bt * 0.4;
           var tScale = 1.35 - bt * 0.25;
           tipMesh.scale.set(tScale, tScale, 1.2);
 
-          // Vet xe gio phong nhanh het 4m
+          // Vet xe gio phong nhanh het streakLen
           var reach = 1.0 - Math.pow(1.0 - bt, 3.0);
-          var len = Math.max(0.25, range * reach);
+          var len = Math.max(0.2, streakLen * reach);
           windMesh.position.z = 0;
           windMesh.scale.set(1.0, 1.0, len);
           windMesh.rotation.z = totalTime * 10.0;
           windMat.uniforms.uOpacity.value = 0.9;
 
-          // Vong song khi mo rong nhanh roi tat
+          // Vong song khi mo rong nhanh roi tat (quang bay ra * 0.8)
           var rt = Math.min(1, bt * 1.45);
           var rScale = 0.45 + rt * 1.35;
-          ringMesh.position.z = 0.15 + rt * 0.95;
+          ringMesh.position.z = 0.12 + rt * 0.76;
           ringMesh.scale.set(rScale, rScale, 1.0 - rt * 0.35);
           ringMat.uniforms.uOpacity.value = (1.0 - rt) * 0.85;
 
@@ -386,22 +395,25 @@ export default {
         } else if (phase === 'fade') {
           var fDur = Math.max(1, timing.fade);
           var ft = Math.min(1, phaseElapsed / fDur);
+          var inv = 1.0 - ft;
 
-          // Mui giao tat dan
-          tipMat.uniforms.uOpacity.value = (1.0 - ft) * 0.6;
+          tipMat.uniforms.uOpacity.value = inv * 0.6;
           tipMat.uniforms.uHot.value = 0;
           tipMesh.scale.set(1.0 - ft * 0.3, 1.0 - ft * 0.3, 1.0);
 
-          // Vet gio mo dan va co ve phia dau duong dam
+          // Vet gio mo dan va co ve phia dau duong dam (streakLen)
           var remain = Math.max(0.06, 1.0 - ft * 0.8);
-          var offsetZ = range * (1.0 - remain);
+          var offsetZ = streakLen * (1.0 - remain);
           windMesh.position.z = offsetZ;
-          windMesh.scale.set(1.0 - ft * 0.45, 1.0 - ft * 0.45, range * remain);
+          windMesh.scale.set(1.0 - ft * 0.45, 1.0 - ft * 0.45, streakLen * remain);
           windMesh.rotation.z = totalTime * 10.0;
-          windMat.uniforms.uOpacity.value = (1.0 - ft) * 0.85;
+          windMat.uniforms.uOpacity.value = inv * 0.85;
 
-          endGlintMat.uniforms.uOpacity.value = (1.0 - ft) * 0.4;
+          endGlintMat.uniforms.uOpacity.value = inv * 0.4;
           if (ft >= 1.0) {
+            tipMesh.visible = false;
+            windMesh.visible = false;
+            endGlint.visible = false;
             done = true;
           }
         }

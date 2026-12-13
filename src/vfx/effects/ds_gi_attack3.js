@@ -129,23 +129,25 @@ var END_BURST_FRAG = [
 
 function getTipGeometry() {
   if (sharedTipGeo) return sharedTipGeo;
-  var geo = new THREE.CylinderGeometry(0.018, 0.125, 0.36, 12, 1, true);
+  // Boc luoi giao 19b * 0.8
+  var geo = new THREE.CylinderGeometry(0.0144, 0.1, 0.288, 12, 1, true);
   geo.rotateX(Math.PI / 2);
-  geo.translate(0, 0, -0.18);
+  geo.translate(0, 0, -0.144);
   sharedTipGeo = geo;
   return sharedTipGeo;
 }
 
 function getChargeDotGeometry() {
   if (sharedChargeDotGeo) return sharedChargeDotGeo;
-  sharedChargeDotGeo = new THREE.PlaneGeometry(0.11, 0.11);
+  // Co hat gom luc 19b * 0.8
+  sharedChargeDotGeo = new THREE.PlaneGeometry(0.088, 0.088);
   return sharedChargeDotGeo;
 }
 
 function getWindGeometry() {
   if (sharedWindGeo) return sharedWindGeo;
-  // Day hon don 1, 2 (ban kinh day 0.62m -> rong ~1.25m)
-  var geo = new THREE.CylinderGeometry(0.07, 0.62, 1.0, 18, 1, true);
+  // Ban kinh vet xe gio 19b * 0.8
+  var geo = new THREE.CylinderGeometry(0.056, 0.496, 1.0, 18, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
   sharedWindGeo = geo;
@@ -154,16 +156,18 @@ function getWindGeometry() {
 
 function getRingGeometry() {
   if (sharedRingGeo) return sharedRingGeo;
-  var geo = new THREE.CylinderGeometry(0.2, 0.58, 0.3, 18, 1, true);
+  // Vong song khi 19b * 0.8
+  var geo = new THREE.CylinderGeometry(0.16, 0.464, 0.24, 18, 1, true);
   geo.rotateX(Math.PI / 2);
-  geo.translate(0, 0, 0.15);
+  geo.translate(0, 0, 0.12);
   sharedRingGeo = geo;
   return sharedRingGeo;
 }
 
 function getEndBurstGeometry() {
   if (sharedEndBurstGeo) return sharedEndBurstGeo;
-  sharedEndBurstGeo = new THREE.PlaneGeometry(2.1, 2.1);
+  // Chop cuoi 19b * 0.8
+  sharedEndBurstGeo = new THREE.PlaneGeometry(1.68, 1.68);
   return sharedEndBurstGeo;
 }
 
@@ -272,13 +276,14 @@ export default {
     var palette = ctx.palette;
     var liveOrigin = ctx.origin;
     var direction = ctx.direction.clone().normalize();
-    var range = ctx.range || ctx.radius || 5.0;
-    var timing = ctx.timing || { charge: 75, burst: 220, fade: 260 };
+    var targetPoint = ctx.targetPoint || null;
+    var timing = ctx.timing || { charge: 60, burst: 160, fade: 200 };
 
     var alignQuat = new THREE.Quaternion().setFromUnitVectors(Z_AXIS, direction);
     var burstOrigin = liveOrigin.clone();
+    var endPos = new THREE.Vector3();
+    var streakLen = 1.2;
     var tmpObj = new THREE.Object3D();
-    var tmpVec = new THREE.Vector3();
 
     // Lop 1: Diem sang boc luoi giao ruc hon, bam ctx.origin song
     var tipMat = getTipBaseMaterial().clone();
@@ -295,7 +300,7 @@ export default {
     tipMesh.visible = false;
     scene.add(tipMesh);
 
-    // Lop 2 (chi hien luc charge): Hat sang bi hut vao mui giao
+    // Lop 2 (chi hien luc charge): Hat sang bi hut vao mui giao (quy dao * 0.8)
     var chargeCounts = { low: 6, mid: 12, high: 20 };
     var chargeCount = chargeCounts[quality] || 12;
     var chargeDotMat = getChargeDotBaseMaterial().clone();
@@ -312,8 +317,8 @@ export default {
     var chargeSeeds = [];
     for (var i = 0; i < chargeCount; i++) {
       var a = (i / chargeCount) * Math.PI * 2.0 + Math.random() * 0.5;
-      var r = 0.55 + Math.random() * 0.5;
-      var zOff = (Math.random() - 0.5) * 0.5;
+      var r = 0.44 + Math.random() * 0.4;
+      var zOff = (Math.random() - 0.5) * 0.4;
       chargeSeeds.push({
         dx: Math.cos(a) * r,
         dy: Math.sin(a) * r,
@@ -332,7 +337,7 @@ export default {
     thrustRoot.quaternion.copy(alignQuat);
     scene.add(thrustRoot);
 
-    // Lop 3: Vet xe gio day va dai 5m, co loi sang doc truc
+    // Lop 3: Vet xe gio day, co loi sang doc truc
     var windMat = getWindBaseMaterial().clone();
     windMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
@@ -360,12 +365,12 @@ export default {
     thrustRoot.add(ringsInstanced);
 
     var ringConfigs = [
-      { zStart: 0.5, zTravel: 0.45, baseScale: 0.85, delay: 0.0 },
-      { zStart: 1.7, zTravel: 0.55, baseScale: 1.18, delay: 0.14 },
-      { zStart: 2.9, zTravel: 0.65, baseScale: 1.52, delay: 0.28 }
+      { zFrac: 0.1, zTravel: 0.36, baseScale: 0.85, delay: 0.0 },
+      { zFrac: 0.34, zTravel: 0.44, baseScale: 1.18, delay: 0.14 },
+      { zFrac: 0.58, zTravel: 0.52, baseScale: 1.52, delay: 0.28 }
     ];
 
-    // Lop 5: Chop no ro cuoi duong dam (5m)
+    // Lop 5: Chop no ro cuoi duong dam (dat tai ctx.targetPoint)
     var endBurstMat = getEndBurstBaseMaterial().clone();
     endBurstMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
@@ -379,7 +384,7 @@ export default {
     endBurstMesh.visible = false;
     scene.add(endBurstMesh);
 
-    // Lop 6 (thay cho chargeDots tu burst tro di): Tia toe & hat sang troi theo huong dam
+    // Lop 6: Tia toe & hat sang troi theo huong dam (dat tai ctx.targetPoint)
     var sparks = null;
     var sparkCounts = { low: 20, mid: 52, high: 125 };
     var phaseElapsed = 0;
@@ -387,25 +392,24 @@ export default {
     var done = false;
 
     function spawnSparks() {
-      tmpVec.copy(burstOrigin).addScaledVector(direction, range * 0.55);
       sparks = createToeHat(scene, {
-        origin: tmpVec.clone(),
+        origin: endPos.clone(),
         direction: direction,
         count: sparkCounts[quality] || 52,
         spreadAngle: 22,
         verticalSpread: 16,
-        speedMin: 4.5,
-        speedMax: 13.5,
+        speedMin: 3.6,
+        speedMax: 10.8,
         gravity: 1.4,
         drag: 2.4,
-        sizeMin: 0.035,
-        sizeMax: 0.095,
+        sizeMin: 0.028,
+        sizeMax: 0.076,
         stretch: 3.4,
-        lifeMin: 0.22,
-        lifeMax: 0.46,
+        lifeMin: 0.16,
+        lifeMax: 0.32,
         coreColor: palette.glow,
         color: palette.primary,
-        spawnRadius: 0.38
+        spawnRadius: 0.304
       });
     }
 
@@ -413,15 +417,16 @@ export default {
       for (var k = 0; k < ringCount; k++) {
         var cfg = ringConfigs[k];
         var localT = (bt - cfg.delay) / (1.0 - cfg.delay);
+        var zStart = cfg.zFrac * streakLen;
         if (localT <= 0) {
-          tmpObj.position.set(0, 0, cfg.zStart);
+          tmpObj.position.set(0, 0, zStart);
           tmpObj.rotation.set(0, 0, 0);
           tmpObj.scale.set(0.001, 0.001, 0.001);
         } else {
           var cl = Math.min(1, localT);
           var ease = 1.0 - Math.pow(1.0 - cl, 2.0);
           var s = cfg.baseScale * (0.4 + ease * 0.95);
-          tmpObj.position.set(0, 0, cfg.zStart + ease * cfg.zTravel);
+          tmpObj.position.set(0, 0, zStart + ease * cfg.zTravel);
           tmpObj.rotation.set(0, 0, 0);
           tmpObj.scale.set(s, s, 1.0 - ease * 0.3);
         }
@@ -441,8 +446,17 @@ export default {
         } else if (phase === 'burst') {
           chargeDots.visible = false;
           burstOrigin.copy(liveOrigin);
+          if (targetPoint) {
+            var dist = burstOrigin.distanceTo(targetPoint);
+            streakLen = Math.max(0.6, dist);
+            endPos.copy(targetPoint);
+          } else {
+            streakLen = 1.2;
+            endPos.copy(burstOrigin).addScaledVector(direction, streakLen);
+          }
+
           thrustRoot.position.copy(burstOrigin);
-          endBurstMesh.position.copy(burstOrigin).addScaledVector(direction, range);
+          endBurstMesh.position.copy(endPos);
 
           tipMesh.visible = true;
           windMesh.visible = true;
@@ -492,16 +506,15 @@ export default {
           var bDur = Math.max(1, timing.burst);
           var bt = Math.min(1, phaseElapsed / bDur);
 
-          // Mui giao chop sang lon
           var tipFlare = 1.0 - bt * 0.3;
           tipMat.uniforms.uOpacity.value = 1.0 * tipFlare;
           tipMat.uniforms.uHot.value = 1.0 - bt * 0.25;
           var tScale = 1.65 - bt * 0.3;
           tipMesh.scale.set(tScale, tScale, 1.35);
 
-          // Vet xe gio day va dai 5m
+          // Vet xe gio day phong nhanh het streakLen
           var reach = 1.0 - Math.pow(1.0 - bt, 3.0);
-          var len = Math.max(0.35, range * reach);
+          var len = Math.max(0.25, streakLen * reach);
           windMesh.position.z = 0;
           windMesh.scale.set(1.0, 1.0, len);
           windMesh.rotation.z = totalTime * 12.0;
@@ -520,24 +533,29 @@ export default {
         } else if (phase === 'fade') {
           var fDur = Math.max(1, timing.fade);
           var ft = Math.min(1, phaseElapsed / fDur);
+          var inv = 1.0 - ft;
 
-          tipMat.uniforms.uOpacity.value = (1.0 - ft) * 0.65;
-          tipMat.uniforms.uHot.value = (1.0 - ft) * 0.4;
+          tipMat.uniforms.uOpacity.value = inv * 0.65;
+          tipMat.uniforms.uHot.value = inv * 0.4;
           tipMesh.scale.set(1.2 - ft * 0.4, 1.2 - ft * 0.4, 1.1);
 
-          // Vet gio co nhe ve phia truoc va tan dan
+          // Vet gio co nhe ve phia truoc (streakLen) va tan dan
           var remain = Math.max(0.08, 1.0 - ft * 0.72);
-          var offsetZ = range * (1.0 - remain);
+          var offsetZ = streakLen * (1.0 - remain);
           windMesh.position.z = offsetZ;
-          windMesh.scale.set(1.0 - ft * 0.4, 1.0 - ft * 0.4, range * remain);
+          windMesh.scale.set(1.0 - ft * 0.4, 1.0 - ft * 0.4, streakLen * remain);
           windMesh.rotation.z = totalTime * 12.0;
-          windMat.uniforms.uOpacity.value = (1.0 - ft) * 0.9;
+          windMat.uniforms.uOpacity.value = inv * 0.9;
 
-          ringMat.uniforms.uOpacity.value = (1.0 - ft) * 0.4;
+          ringMat.uniforms.uOpacity.value = inv * 0.4;
           endBurstMat.uniforms.uProgress.value = 1.0;
-          endBurstMat.uniforms.uOpacity.value = (1.0 - ft) * 0.45;
+          endBurstMat.uniforms.uOpacity.value = inv * 0.45;
 
           if (ft >= 1.0) {
+            tipMesh.visible = false;
+            windMesh.visible = false;
+            ringsInstanced.visible = false;
+            endBurstMesh.visible = false;
             done = true;
           }
         }

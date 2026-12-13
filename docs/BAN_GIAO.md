@@ -13,6 +13,58 @@ File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gm
     - Gemini đã làm lại `ds_gi_attack.js` và làm mới `ds_gi_attack3.js`. Có 1 lượt góp ý (thiếu dispose InstancedMesh), đã sửa.
     - HUY duyệt và đã gắn vào game: `combo.json` có chuỗi `ds_gi` riêng (tầm 4 m, nhịp 3 tầm 5 m, phát `ds_gi_attack3`). `BasicAttack.js` cho VFX mọc từ mũi giáo thật (`model.muzzle`, bám theo tới khi hiệu ứng tắt) và chếch theo góc đâm (`model.thrust`, lấy từ dáng push trong `can_dai.js`). Đã bỏ VFX tạm trong `can_dai.js`.
     - Ảnh: `docs/anh-chup/1.7_p19b_*.png` (vfx-lab) và `1.7_p19b_trong_game*.jpg`. Đã commit + push.
+  - **QUY TẮC VÀNG (HUY chốt, ghi ở CLAUDE.md và GDD 14):** tay nhân vật luôn nắm vào vũ khí trong mọi khung hình. Phải đo tay–cán trước khi báo xong.
+  - **Giáo làm lại (CHƯA commit, chờ HUY xem):**
+    - Số liệu, phương án A:
+      - tầm 2,5 m, nhịp 3 là 3,1 m;
+      - 2,4 đòn/giây, mỗi đòn 25% công, xuyên 3 quái;
+      - sửa thẳng XML dòng 10 trong Excel (openpyxl làm mất số cache), chạy lại `tools/excel_sang_json.py`.
+    - **Sửa tay trái không nắm cán** (`can_dai.js`):
+      - Nguyên nhân: lúc đâm hết tầm, tay phải vươn không tới nên cán thật lệch khỏi đích; tay trái lại nắm theo đích nên lệch 20–26 cm.
+      - Cách sửa: `placeRod()` đặt cán ngay sau tay phải, tay trái nắm theo cán thật; tay trái lấy hướng bàn tay cố định từ vai (`steady`).
+      - Đo trong game 300 khung (11 đòn): tay trái lệch trung bình 1,6 cm, lớn nhất 3 cm; tay phải 1,6 cm. Gậy thần nhịp 3: 1–3 cm.
+      - Ảnh cận tay ở cả 3 đòn: `docs/anh-chup/1.7_p19c_giao_vfx_va_tay.jpg`.
+    - **VFX phiên 19c** (cùng cuộc trò chuyện 82c2f7defb7d74b8, 3 lượt):
+      - Lượt 1 (ngắn gọn, glow đậm): HUY chê quá bé, đã bỏ.
+      - Lượt 2 (`p19c_gopy_1.md`): quay về bản 19b, mọi kích thước nhân 0,8, vệt dài tới điểm cuối đường đâm, timing 45/100/155 và 60/160/200.
+      - Lượt 3 (`p19c_gopy_2.md`): đọc `ctx.targetPoint` lúc vào burst. Game truyền targetPoint dạng live (`BasicAttack.tipEnd` cập nhật mỗi khung theo mũi giáo thật).
+      - Checksum cuối: `ds_gi_attack` 2d82e75b:14291, `ds_gi_attack3` 498a3a84:19386.
+      - Đo trong game: vệt 0,6 m (đòn 1, 2) và 0,92 m (đòn 3); chớp cuối lệch đường đâm 0 cm; điểm cuối cách chân 2,65–2,72 m (đòn 3: 3,1 m).
+      - Ảnh: `docs/anh-chup/1.7_p19c_giao_vfx_va_tay.jpg`, `1.7_p19c_giao_9_khung.jpg`.
+      - CHỜ HUY xem. Đạt thì commit + push.
+    - **Dáng giáo làm lại** (HUY chê dáng cũ: hai tay giơ quá đầu, quái):
+      - Bảng `SPEAR` trong `can_dai.js`: thế đứng nghiêng (yaw âm, vai trái trước), cán ngang hông, giật về rồi đâm thẳng, hông lao tới.
+      - Hai tay đều dùng cách nắm "steady" (hướng bàn tay tính từ vai).
+      - Bài học: vặn vai phải lên trước kiểu đấm thì vai trái lùi xa cán 0,8 m, tay trái không nắm được.
+      - Đo 200 khung: tay trái cách cán 1,4 cm; tay phải tới đúng đích; cán cách xương sống ít nhất 14 cm; tay thấp hơn vai ít nhất 9,6 cm.
+      - Ảnh: `docs/anh-chup/3.10_giao_dang_moi_nhin_ngang.jpg`, `3.10_giao_dang_moi_camera_game.jpg`.
+    - **Tay trái lúc nghỉ, chạy** (HUY chê: trượt lên xuống khi đứng, khuất hoặc lòi sau lưng khi chạy):
+      - Nghỉ và chạy giờ cầm giáo chéo trước người: tay phải ở hông phải, tay trái nắm cán trước ngực.
+      - Chỗ nắm của tay trái trượt êm (biến `slide`), không còn nhảy theo từng khung; hụt tầm với thì theo ngay.
+      - Menu tạm dừng có thêm nút "Đổi nghề để thử" (main.js), để chưa có nghề vẫn xem được giáo.
+      - Đo: tay trái cách tâm cán 1,4 cm ở mọi khung (nghỉ, chạy 4 hướng, đánh 240 khung); nắm tay ở trước ngực 33–35 cm.
+      - Ảnh: `docs/anh-chup/3.10_giao_nghi_va_chay.jpg`.
+    - **Cổ tay lỏng lẻo** (HUY: cổ tay trái loẻo khoẻo, ngón phải hướng lên):
+      - `grip` steady: sau lượt đặt đầu, 2 lượt nữa lấy hướng bàn tay theo cẳng tay vừa đặt, nghiêng nửa đường theo cẳng tay (cán đi chéo qua lòng bàn tay như tay thật).
+      - `placeRod`: cán đi qua tâm nắm tay phải theo hướng dáng muốn (`rodDir`), không theo trục bàn tay nữa.
+      - Dáng đâm: giật về ở hông (y 0,87–0,9), đâm hết tay phải z 0,62–0,8, vặn lưng -0,8 (âm = vai trái lên trước, đã đo). Vặn lưng dùng `twistW` riêng, lên nhanh, đủ cả khi vừa chạy vừa đánh.
+      - Đo: cổ tay trái gập 5–32° (trước 55–71°), tay phải 3–49° (trước tới 157°); tay trái trên cán qua 1.200 khung đánh (lệch tối đa 1,4 cm, một lượt đo khác có 1 khung 3,6 cm).
+      - Ảnh: `3.10_giao_tay_ca_dong_tac.jpg`, `3.10_giao_can_tay_nghi_chay.jpg`. CHỜ HUY xem.
+    - **Gậy thần làm lại lần 2** (HUY chê lần 1: không bắn đạn từ gậy; chạy mà gậy đứng cứng):
+      - Đòn đánh thành THIÊN THẠCH (`main_weapons.json` ps_gt shape `meteor`, `combo.json` meteor {fall 0,3 s, height 5 m, noTarget 5 m} SỐ TẠM): rơi chéo 45° từ trời xuống, bám mục tiêu, quái đang vồ (state `lunge`) thì thôi bám nên né được (HUY chọn). `BasicAttack.aimMeteor/updateFalls`. Đã thử: trúng đúng chân quái (lệch 0–2 cm); ép quái vồ giữa lúc rơi thì trượt. Hành Thổ (ps_gt_t, ground_instant) giữ gai đất, giờ truyền targetPoint chân quái + tip đầu gậy.
+      - `combo.json` thêm chuỗi nhịp riêng ps_gt, ps_gt_t (cùng số tt_nt) để nhịp 3 dùng VFX riêng; borrow vẫn giữ (để mượn hoạt ảnh). VfxManager ctx thêm `tip` (đầu vũ khí, sống) và `size`. `vfx_timing.json` thêm 4 id ps_gt_*. vfx-lab thêm preset (meteor tự dời origin như game).
+      - Dáng (`can_dai.js` STAFF): nhịp 1, 2 giơ gậy chéo 45° lên trời về phía địch; nhịp 3 hai tay nắm ngang gậy rồi giơ ngang lên trời. Tay trái nhịp 1, 2 tụ khí trước ngực.
+      - Vũ khí đi theo tay (quy tắc vàng bổ sung, đã ghi CLAUDE.md): lúc nghỉ/chạy nắm tay đưa theo dao động cổ tay hoạt ảnh (SWAY), cầm một tay thì cán theo hướng nắm tay thẳng cổ tay (NAT), cầm hai tay thì cán quay theo cẳng tay (TILT). `grip` sửa lỗi dùng vector cũ khi cẳng tay gần song song cán.
+      - Đo (1.200 khung đánh + nghỉ + chạy 4 hướng): tay phải cách tâm gậy 1,0–1,4 cm; nhịp 3 tay trái 1,3–2 cm; cổ tay phải nghỉ 4–6°, chạy 6–26°, đánh phần lớn dưới 30° (vài khung chuyển đòn 56–67°); cổ tay trái 0–34°. Gậy lắc khi chạy 18–40° theo nhịp tay.
+      - Ảnh: `3.10_gay_than_nghi_chay_lac_theo_tay.jpg`, `3.10_gay_than_cast_3_nhip.jpg` (mảng xanh trong ảnh là hiệu ứng tạm bị phóng to theo tầm 11 m, ĐÃ sửa sau khi chụp).
+      - **Động tác cast làm lại lần 3 (2026-12-13, HUY chê lần 2 "sai hoàn toàn": phải thần bí, tà dị, toàn thân động; nhịp 3 tay thẳng, lưng ưỡn, khí thế chỉ huy ngũ hành) — HUY DUYỆT 2026-12-13:**
+        - Bộ dáng `P()` trong `can_dai.js` thêm thông số toàn thân (tùy chọn, vũ khí khác không đổi): nghiêng sườn (roll), cúi/ngửa đầu (head, xương Neck+Head), nhún vai (shrug, xương xương đòn), chỗ tay trái và độ co ngón tay trái theo từng nhịp.
+        - Mỗi nhịp 1, 2: thu người (hạ trụ 11–14 cm, khom lưng, cúi đầu, vặn lưng, tay trái quắp như hút khí) rồi bung ra (đứng dậy, ưỡn ngực, ngửa đầu nhìn trời, gậy chéo 45° về phía địch, tay trái hất ra sau/xòe ngón). Nhịp 2 ngược chiều vặn với nhịp 1.
+        - Nhịp 3: khom sâu (hạ trụ 22 cm, cúi đầu) ôm gậy ngang trước bụng, rồi hai tay giơ thẳng gậy ngang lên trời (khuỷu 169°), lưng ưỡn, hông đẩy tới, đầu ngửa, vai nhún.
+        - Đổi thế từ quá đầu xuống thấp (và ngược lại): nắm tay đi vòng cung ra trước người (`STAFF.arc`), không kéo thẳng sát vai (trước đó cổ tay bẻ tới 157° ở khung chuyển).
+        - Đo (500 khung đánh liên tục, từng khung): tay phải cách tâm gậy 1,2–1,4 cm; nhịp 3 tay trái 1,2–1,4 cm (2–3 khung đầu nhịp 3 tay trái đang vươn tới nắm); cổ tay phải 1–39°, cổ tay trái 0–28°. Nghỉ: cổ tay phải 5–8°; chạy: 6–24°, gậy lắc 19–40° theo tay.
+        - Ảnh: `3.10_gay_than_cast_toan_than.jpg` (6 thế × 2 góc), `3.10_gay_than_cast_can_tay.jpg` (cận tay), `3.10_gay_than_cast_camera_game.jpg`.
+      - VFX phiên 21a (Gemini, https://gemini.google.com/app/7f3af49468e9be12): XONG, CHỜ HUY DUYỆT. 5 file (`shaders/ps_gt_shaders.js` + ps_gt_attack, ps_gt_attack3, ps_gt_t_attack, ps_gt_t_attack3), khớp checksum, build được, nhãn THẬT trên vfx-lab, chạy trong game (hỏa: thiên thạch rơi trúng quái, nổ có vòng sáng; nhịp 3 hiện vòng trống đồng trên trời; thổ: gai đất trồi sáng rõ giữa đàn quái). 1 lượt góp ý (`p21a_gopy_1.md`: chỗ nổ bị quái che, gai đất bị chôn, mức Thấp vượt budget), Gemini sửa đạt. Ảnh `docs/anh-chup/1.7_p21a_*_l1.jpg` (trước sửa), `*_l2.jpg` (sau sửa). Hiệu ứng mượn tạm tt_nt_attack cho Gậy thần không còn dùng (đã có VFX thật).
 - **CHỐT CA 2026-12-12 (máy công ty → máy nhà). ĐỌC MỤC NÀY TRƯỚC.** Đã commit + push toàn bộ việc 3.1–3.11 (trừ 3.4, 3.5) cùng các mục dưới.
   - **Vũ khí nghề, file gốc HUY làm:** `nguon-hinh/vu-khi-nghe/` (18 ảnh Gemini + 7 GLB Tencent, bảng đối chiếu tên file ↔ id trong `README.md` của thư mục). HUY về nhà làm tiếp 11 GLB còn thiếu (kiếm đồng, rìu, khiên, tù và, nỏ, phi châm, phi tiễn, lôi châu, quạt, quả bầu, hình nhân). Làm xong bỏ vào cùng thư mục. Hỏi HUY: `truong.glb` có phải Gậy thần (ảnh `gay phep.png`) không.
   - **Việc tiếp của AI với GLB:** nén từng món bằng `tools/nen_do_vat.mjs` (thêm vào bảng MON, `muc: 'vu-khi'`, cao theo món), ra `src/assets/vu-khi/`, gắn vào tay nhân vật thay vũ khí mượn (`combo.json` borrow / `BORROW` trong `Game.js`), ghi `public/assets/CREDITS.md`, chụp ảnh. Chưa làm món nào.

@@ -303,7 +303,7 @@
       "slot": "main",
       "name": "Giáo",
       "forElements": null,
-      "desc": "Đâm, nhanh, đường thẳng, xuyên",
+      "desc": "Đâm gần, rất nhanh, xiên xọc liên tục, xuyên tối đa 3 quái (HUY 2026-12-13)",
       "aimType": "direction",
       "autoAimDesc": "Về phía quái gần nhất",
       "homing": false,
@@ -312,37 +312,37 @@
         "angle": null,
         "width": 1
       },
-      "range": 4,
+      "range": 2.5,
       "castTime": 0,
       "moveWhileCasting": false,
-      "attackSpeed": 1.6,
+      "attackSpeed": 2.4,
       "hitsPerAttack": 1,
       "hitsPerTarget": 1,
-      "maxTargets": "all",
+      "maxTargets": 3,
       "projectileSpeed": null,
       "damageType": "physical",
-      "damageCoef": 0.41,
+      "damageCoef": 0.25,
       "elementProcChance": 0.2,
       "elementProcPer": "hit",
       "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
-      "animDesc": "Thủ thế, đâm thẳng mạnh, thu giáo về",
+      "animDesc": "Thủ thế, đâm xiên liên tục, thu giáo về nhanh",
       "vfxId": "ds_gi_attack",
       "timing": null,
       "vfxDesc": {
-        "charge": "Mũi giáo lóe sáng màu hành",
-        "burst": "Luồng kình đâm xuyên dạng đường thẳng, quái trúng bị đẩy nhẹ",
-        "fade": "Vệt thẳng mờ dần"
+        "charge": "Mũi giáo bừng sáng màu hành",
+        "burst": "Vệt xé gió ngắn đâm thẳng, chớp sáng chỗ đâm",
+        "fade": "Tắt nhanh"
       },
       "balance": {
-        "dpsSingle": 0.656,
+        "dpsSingle": 0.6,
         "targetGroup": "small_aoe",
         "hardCC": false,
         "hardCCDesc": null,
         "strengths": [
-          "area",
-          "range"
+          "damage",
+          "area"
         ],
-        "strengthsNote": "so với cận chiến"
+        "strengthsNote": "đánh nhanh; xuyên 3"
       },
       "_pending": [
         "animDesc",
@@ -669,12 +669,12 @@
         "thuy",
         "hoa"
       ],
-      "desc": "Cast ngắn, bắn 1 đạn bay nhanh vào 1 mục tiêu",
+      "desc": "Cast ngắn, gọi 1 thiên thạch xả chéo xuống 1 mục tiêu, bám theo nên chắc trúng (quái lướt, vồ thì né được)",
       "aimType": "direction",
       "autoAimDesc": "Về phía quái gần nhất",
       "homing": true,
       "shape": {
-        "type": "projectile_single",
+        "type": "meteor",
         "angle": null,
         "width": 0.3
       },
@@ -685,19 +685,19 @@
       "hitsPerAttack": 1,
       "hitsPerTarget": 1,
       "maxTargets": 1,
-      "projectileSpeed": 25,
+      "projectileSpeed": null,
       "damageType": "magic",
       "damageCoef": 0.58,
       "elementProcChance": 0.2,
       "elementProcPer": "hit",
-      "elementVariantDesc": "Kim: mảnh kim loại; Mộc: cầu độc; Thủy: mảnh băng; Hỏa: hỏa cầu",
-      "animDesc": "Chỉ gậy thần về phía trước",
+      "elementVariantDesc": "Thiên thạch theo hành. Kim: khối kim loại; Mộc: khối gỗ, độc; Thủy: khối băng; Hỏa: hỏa thạch",
+      "animDesc": "Giơ gậy chéo 45° lên trời hướng về địch; nhịp 3 hai tay giơ ngang gậy lên trời",
       "vfxId": "ps_gt_attack",
       "timing": null,
       "vfxDesc": {
-        "charge": "Đầu gậy tụ đạn theo hành (kim loại, độc, băng, lửa)",
-        "burst": "Đạn bay nhanh có đuôi, trúng thì vỡ theo chất liệu",
-        "fade": "Mảnh vỡ tan thành hạt"
+        "charge": "Đầu gậy sáng theo hành, trên trời phía sau mục tiêu hiện thiên thạch",
+        "burst": "Thiên thạch xả chéo 45° xuống mục tiêu, có đuôi theo hành",
+        "fade": "Chạm đất nổ theo chất liệu, mảnh vỡ tan thành hạt"
       },
       "balance": {
         "dpsSingle": 1.044,

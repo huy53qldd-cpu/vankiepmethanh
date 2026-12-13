@@ -53,7 +53,7 @@ export class VfxManager {
     return palettes[element] || palettes.kim;
   }
 
-  // opts: { element, origin, direction, targetPoint, radius, timing, angle, range, swing, loop }
+  // opts: { element, origin, direction, targetPoint, radius, timing, angle, range, swing, loop, tip, size }
   play(vfxId, opts = {}) {
     const t = opts.timing || timingTable[vfxId] || { charge: 100, burst: 200, fade: 200 };
     const timing = { charge: t.charge, burst: t.burst, fade: t.fade };
@@ -91,6 +91,8 @@ export class VfxManager {
       range: opts.range ?? 2,
       swing: opts.swing ?? 1,
       host: opts.host || null,
+      tip: opts.tip || null, // đầu vũ khí (Vector3 sống, game cập nhật mỗi khung), ví dụ đầu Gậy thần lúc cast
+      size: opts.size ?? 1, // nhịp 3 to hơn (finisher.hitbox)
     };
     const inst = def ? def.create(ctx) : createPlaceholder(vfxId, ctx);
     const h = {

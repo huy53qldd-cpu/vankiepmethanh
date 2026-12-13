@@ -100,8 +100,14 @@ const PRESET = {
   ds_kd_attack: { origin: HERO, angle: 60, range: 2.5, radius: 2.5 },
   ds_rx_attack: { origin: HERO, angle: 120, range: 3.5, radius: 3.5 },
   // Giáo (phiên 19b): origin là mũi giáo, đòn 1 chếch lên 11°, đòn 3 ngang
-  ds_gi_attack: { origin: new THREE.Vector3(0, 1.5, 0.9), direction: new THREE.Vector3(0, 0.19, 0.98).normalize(), range: 4, radius: 4 },
-  ds_gi_attack3: { origin: new THREE.Vector3(0, 1.2, 0.9), direction: FWD, range: 5, radius: 5 },
+  // 19c: tầm 2,5 m (đòn 3 là 3,1 m) tính từ chân; targetPoint là điểm cuối đường đâm, cách mũi giáo 0,6 m (đòn 3: 1,1 m)
+  ds_gi_attack: { origin: new THREE.Vector3(0, 1.5, 1.9), targetPoint: new THREE.Vector3(0, 1.62, 2.49), direction: new THREE.Vector3(0, 0.19, 0.98).normalize(), range: 2.5, radius: 2.5 },
+  // Gậy thần: thiên thạch rơi chéo 45° từ trời xuống hổ (meteor: lab tự dời origin như game), tip: đầu gậy giơ chéo
+  ps_gt_attack: { meteor: true, targetPoint: TARGET, radius: 0.15, range: 11, size: 1, tip: new THREE.Vector3(-0.25, 2.3, 0.9) },
+  ps_gt_attack3: { meteor: true, targetPoint: TARGET, radius: 0.1875, range: 11, size: 1.25, tip: new THREE.Vector3(0.6, 2.05, 0.15) },
+  ps_gt_t_attack: { origin: TARGET, targetPoint: TARGET, radius: 0.15, range: 11, size: 1, tip: new THREE.Vector3(-0.25, 2.3, 0.9) },
+  ps_gt_t_attack3: { origin: TARGET, targetPoint: TARGET, radius: 0.1875, range: 11, size: 1.25, tip: new THREE.Vector3(0.6, 2.05, 0.15) },
+  ds_gi_attack3: { origin: new THREE.Vector3(0, 1.2, 2), targetPoint: new THREE.Vector3(0, 1.2, 3.1), direction: FWD, range: 3.1, radius: 3.1 },
   ds_dg_skill: { origin: TARGET, direction: FWD, radius: 1.2, range: 1.2 },
   ds_kh_skill: { origin: HERO, radius: 1.2, range: 1.2, live: true },
   ds_tv_skill: { origin: HERO, radius: 9, range: 9 },
@@ -136,6 +142,10 @@ let extras = []; // các bản phát kèm (preset có more)
 let loopOn = false;
 let swing = 1;
 let shot = null; // đạn đang bay (preset có fly)
+let fall = null; // thiên thạch đang rơi (preset có meteor)
+const METEOR_H = 5; // khớp combo.json meteor.height
+const FALL_DIR = new THREE.Vector3(FWD.x, -1, FWD.z).normalize();
+const SKY = TARGET.clone().addScaledVector(FALL_DIR, -METEOR_H / -FALL_DIR.y);
 
 qSel.addEventListener('change', () => {
   vfx.clear();
@@ -154,12 +164,15 @@ function play(id) {
   target.root.visible = !p.model;
   boss.visible = p.model === 'boss';
   shot = null;
+  fall = p.meteor ? { pos: SKY.clone() } : null;
   const start = (origin) => vfx.play(id, {
     host: p.model === 'boss' ? boss : target.root,
     element: p.element || elSel.value,
-    origin: p.fly ? (shot = { pos: origin.clone(), fly: p.fly }).pos : origin.clone(),
+    origin: fall ? fall.pos : p.fly ? (shot = { pos: origin.clone(), fly: p.fly }).pos : origin.clone(),
     targetPoint: (p.targetPoint || origin).clone(),
-    direction: p.direction || FWD,
+    direction: p.meteor ? FALL_DIR : p.direction || FWD,
+    ...(p.tip && { tip: p.tip.clone() }),
+    ...(p.size && { size: p.size }),
     live: p.live,
     radius: p.radius,
     angle: p.angle,
@@ -203,6 +216,10 @@ function frame(now) {
       vfx.release(handle);
       shot = null;
     }
+  }
+  if (fall && handle?.phase === 'burst') {
+    const k = Math.min(1, (handle.t - handle.timing.charge) / handle.timing.burst);
+    fall.pos.copy(SKY).lerp(TARGET, k);
   }
   vfx.update(dt);
   const chargingTiger = current === 'canh_bao_than' && handle?.phase === 'charge';
