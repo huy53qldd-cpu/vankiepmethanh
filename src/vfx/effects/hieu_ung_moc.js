@@ -37,6 +37,7 @@ const BUBBLE_FRAG = [
   '  col = mix(col, uGlow, shell * 0.85 + spec * 0.9);',
   '  float a = clamp(body + shell * 0.9 + spec * 0.85, 0.0, 1.0) * uOpacity * vColor.r;',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -55,6 +56,7 @@ const WISP_FRAG = [
   '  vec3 col = mix(uDark, uPrimary, soft * 0.75);',
   '  float a = soft * soft * 0.52 * uOpacity * vColor.r;',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

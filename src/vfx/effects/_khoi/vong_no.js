@@ -361,7 +361,7 @@ export function createVongNo(scene, opts) {
     dispose() {
       if (disposed) return;
       disposed = true;
-      scene.remove(root);
+      scene.remove(root); if (particlesMesh) particlesMesh.dispose(); if (raysMesh) raysMesh.dispose();
       flashMat.dispose();
       if (airRingMat) airRingMat.dispose();
       if (groundRingMat) groundRingMat.dispose();

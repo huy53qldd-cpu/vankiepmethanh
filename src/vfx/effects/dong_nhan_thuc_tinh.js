@@ -30,6 +30,7 @@ const EYE_FRAG = [
   '  float a = clamp(halo * 0.55 + core * 0.85 + flare * 0.5, 0.0, 1.0) * uOpacity;',
   '  vec3 col = mix(uPrimary, uGlowColor, clamp(core + flare * 0.45, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -54,6 +55,7 @@ const DUST_FRAG = [
   '  float a = (1.0 - smoothstep(0.15, 1.0, d)) * vAlpha;',
   '  if (a <= 0.005) discard;',
   '  gl_FragColor = vec4(uColor, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -78,6 +80,7 @@ const CHUNK_FRAG = [
   '  vec3 col = mix(uDarkCol, uMidCol, smoothstep(0.12, 0.58, lit));',
   '  col = mix(col, uLightCol, smoothstep(0.58, 0.96, lit));',
   '  gl_FragColor = vec4(col, uOpacity);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -574,12 +577,12 @@ export default {
       dispose() {
         scene.remove(shellMesh);
         shellMat.dispose();
-        scene.remove(eyeMesh);
+        scene.remove(eyeMesh); eyeMesh.dispose();
         eyeMat.dispose();
-        scene.remove(dustMesh);
+        scene.remove(dustMesh); dustMesh.dispose();
         dustGeo.dispose();
         dustMat.dispose();
-        scene.remove(chunkMesh);
+        scene.remove(chunkMesh); chunkMesh.dispose();
         chunkMat.dispose();
         dauDat.dispose();
         if (songChan) {

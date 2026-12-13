@@ -31,6 +31,7 @@ const DROP_FRAG = [
   '  if (alpha < 0.01) discard;',
   '  vec3 col = mix(uPrimary, uGlow, clamp(head + coreLine * 0.75, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -72,6 +73,7 @@ const PUDDLE_FRAG = [
   '  col += vec3(1.0, 0.88, 0.65) * sheen;',
   '  float alpha = edgeMask * uOpacity;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -101,6 +103,7 @@ const SPLASH_FRAG = [
   '  float alpha = clamp(core + (1.0 - smoothstep(0.0, 1.0, r)) * 0.5, 0.0, 1.0) * uOpacity;',
   '  vec3 col = mix(vColor, vec3(1.0, 0.95, 0.8), core * 0.7);',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -390,7 +393,7 @@ export default {
       dispose() {
         if (disposed) return;
         disposed = true;
-        scene.remove(root);
+        scene.remove(root); if (splashMesh) splashMesh.dispose();
         dropMat.dispose();
         puddleMat.dispose();
         splashMat.dispose();

@@ -408,7 +408,14 @@ const bag = new BagPanel(
 const npcPanel = new NpcPanel(
   document.getElementById('npc'),
   game.player,
-  (id) => sound.play(id),
+  (id) => {
+    sound.play(id);
+    if ((id === 'ren' || id === 'ren_hong') && weaponGlow.vfx) {
+      const spot = village.near(game.player.pos);
+      const pos = spot ? new THREE.Vector3(spot.x, 0, spot.z) : game.player.pos;
+      weaponGlow.vfx.play('tho_ren_dap_de', { origin: pos, kind: id === 'ren_hong' ? 'fail' : 'ok', unscaled: true });
+    }
+  },
   () => game.mapDef.index,
 );
 // Chọn map ở cổng làng: chỉ hiện map đã mở (việc 3.1)
@@ -437,7 +444,11 @@ const pillMenu = new Menu(
       act: () => {
         const ok = inv().brew(DAN.recipe, 'dot_pha_dan_dan_linh');
         langNote.textContent = ok ? 'Đan đã thành. Tu tới Dẫn Linh tầng 10 rồi vượt thiên kiếp.' : 'Chưa đủ nguyên liệu. Nấm lim xanh rơi từ tinh anh và boss vùng Khởi Nguyên.';
-        if (ok) sound.play('ren');
+        if (ok) {
+          sound.play('ren');
+          const spot = village.near(game.player.pos);
+          weaponGlow.vfx?.play('len_tang', { origin: spot ? new THREE.Vector3(spot.x, 0, spot.z) : game.player.pos, element: 'hoa', radius: 1.1, unscaled: true });
+        }
         return false;
       },
     },
@@ -597,7 +608,7 @@ function frame(now) {
       if (trib.active) {
         game.player.update(dt, moveInput, rig.camera, trib);
         trib.update(dt);
-        game.vfx.update(dt);
+        game.vfx.update(dt, realDt);
       } else if (home) {
         game.player.update(dt, moveInput, rig.camera, village);
         game.player.updateMp(dt);
@@ -606,6 +617,7 @@ function frame(now) {
       } else game.update(dt, moveInput, rig.camera);
     }
     if (!paused) weaponGlow.update(dt);
+    else if (village.active && weaponGlow.vfx) weaponGlow.vfx.update(0, dt);
     puzzle.update(dt);
     const boss = home || trib.active ? null : game.bossRoom.boss;
     sound.setMode(boss && boss.awake ? 'boss' : 'map');

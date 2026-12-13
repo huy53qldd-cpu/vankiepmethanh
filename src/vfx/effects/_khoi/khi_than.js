@@ -231,7 +231,7 @@ export function createKhiThan(scene, opts) {
   function dispose() {
     if (disposed) return;
     disposed = true;
-    scene.remove(mesh);
+    scene.remove(mesh); mesh.dispose();
     geo.dispose();
     mat.dispose();
   }

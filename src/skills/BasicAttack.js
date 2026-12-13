@@ -144,7 +144,7 @@ export class BasicAttack {
     const shoot = typeof s.projectileSpeed === 'number'; // 'instant': luồng xuyên ra ngay, không bay
     const meteor = s.shape.type === 'meteor';
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
-    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake };
+    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake, vfxId: null };
     // Giáo: hiệu ứng mọc ra từ mũi giáo thật (bám theo từng khung), hướng chếch lên/xuống theo động tác đâm (phiên 19b)
     if (meteor) this.aimMeteor(a, true);
     // Gậy thần hành Thổ: gai đất trồi dưới chân quái (bám theo quái tới lúc trồi), đầu gậy sáng lúc cast
@@ -165,6 +165,7 @@ export class BasicAttack {
     if (!s.moveWhileCast) player.lockMove(a.wait + (shoot ? 0.06 : fin ? 0.14 : 0.1));
     // Nhịp 3 có VFX riêng nhưng chưa có bản thật thì dùng VFX đang mượn
     const vfxId = step.vfxId && (g.vfx.hasReal(step.vfxId) || this.baseVfx === s.vfxId) ? step.vfxId : this.baseVfx;
+    a.vfxId = vfxId;
     const timing = { ...VFX_TIMING[vfxId] };
     if (windup) timing.charge = windup * 1000;
     if (meteor) {
@@ -189,7 +190,7 @@ export class BasicAttack {
       angle,
       range,
       radius: shoot || meteor ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
-      live: shoot || !!a.end,
+      live: shoot || !!a.end || s.shape.type === 'line_pierce',
       size: a.size, // nhịp 3: 1,25 (finisher.hitbox)
       essential: true,
       swing: step.swing || Math.sign(to - from),
@@ -300,7 +301,7 @@ export class BasicAttack {
         width: s.shape.width ?? 0.3,
         maxTargets: s.maxTargets,
         target: s.homing && s.shape.type !== 'cone_volley' ? a.target : null,
-        vfx: g.vfx.play(this.baseVfx, { element: g.player.attackElement, origin: pos, direction: dir, radius: (s.shape.width ?? 0.3) / 2, live: true, timing: { charge: 0, burst: 100, fade: 150 } }),
+        vfx: g.vfx.play(a.vfxId || this.baseVfx, { element: g.player.attackElement, origin: pos, direction: dir, radius: (s.shape.width ?? 0.3) / 2, live: true, loop: true, timing: { charge: 0, burst: 400, fade: 200 } }),
         onHit: (m, d) => this.damage([m], d, a.coef, s, false),
       });
     }
@@ -373,8 +374,12 @@ export class BasicAttack {
     player.stir();
     let dealt = 0;
     const me = player.combat;
-    // Áo tơi lá: đánh thì lộ diện, đòn đầu mạnh hơn (việc 3.11)
+    // Áo tơi lá: đánh thì lộ diện, lá rừng bung tán loạn, đòn đầu mạnh hơn (việc 3.11)
     const ambush = player.ambush ? 1 + player.ambush : 1;
+    if (player.hiddenVfx) {
+      g.vfx.release(player.hiddenVfx);
+      player.hiddenVfx = null;
+    }
     player.hidden = 0;
     player.ambush = 0;
     const trait = player.job?.trait;
@@ -386,10 +391,20 @@ export class BasicAttack {
       m.takeHit(amount);
       dealt += amount;
       g.ui.damageNumber(m.pos, amount, `${s.damageType}${crit ? ' crit' : ''}`);
+      const hitKind =
+        s.damageType === 'magic'
+          ? 'magic'
+          : s.id === 'ds_rx'
+            ? 'blunt'
+            : s.id === 'ds_gi' || s.id === 'xt_cu' || s.id === 'xt_no' || s.id === 'xt_pc' || s.id === 'tt_cg'
+              ? 'pierce'
+              : 'slash';
+      const hitY = Math.min(1.85, Math.max(0.62, (m.radius || 0.6) * (m.boss ? 1.15 : 1.05)));
       g.vfx.play('tia_trung_don', {
         element: me.element,
-        origin: new THREE.Vector3(m.pos.x, 0, m.pos.z),
+        origin: new THREE.Vector3(m.pos.x, hitY, m.pos.z),
         direction: dir,
+        kind: hitKind,
       });
       m.status.onBasicHit(me.element, me, s.elementProcChance);
     }

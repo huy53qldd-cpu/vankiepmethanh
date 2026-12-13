@@ -43,6 +43,7 @@ export const KHI_THAN_SMOKE_FRAG = [
   '  float alpha = soft * vAlpha * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -62,6 +63,7 @@ export const KHI_THAN_GLOW_FRAG = [
   '  float alpha = halo * halo * vAlpha * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -98,6 +100,7 @@ export const AURA_FLAME_FRAG = [
   '  float alpha = mask * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -126,6 +129,7 @@ export const EYE_GLOW_FRAG = [
   '  float alpha = mask * uOpacity * (0.85 + 0.15 * uPulse);',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -174,6 +178,7 @@ export const SPIKE_FRAG = [
   '  alpha = clamp(alpha + uFlash * 0.18, 0.0, 1.0);',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -201,6 +206,7 @@ export const SHELL_GLOW_FRAG = [
   '  float alpha = mix(0.14, 0.85, rim) * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -231,6 +237,7 @@ export const RIBBON_FRAG = [
   '  float alpha = clamp(body + edge * 0.4, 0.0, 1.0) * along * shimmer * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -294,6 +301,7 @@ export const BOX_CLONE_FRAG = [
   '  alpha = clamp(alpha, 0.0, 0.95) * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -322,5 +330,6 @@ export const SPLIT_SLASH_FRAG = [
   '  float alpha = blade * cutMask * endFade * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');

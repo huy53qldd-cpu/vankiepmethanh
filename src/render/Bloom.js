@@ -29,8 +29,14 @@ const joinFrag = /* glsl */ `
   uniform sampler2D uScene; uniform sampler2D uTex; uniform sampler2D uWide; uniform float uStrength; varying vec2 vUv;
   void main() {
     vec3 c = texture2D(uScene, vUv).rgb;
-    c += (texture2D(uTex, vUv).rgb + texture2D(uWide, vUv).rgb) * uStrength;
-    gl_FragColor = vec4(c, 1.0);
+    vec3 b = (texture2D(uTex, vUv).rgb + texture2D(uWide, vUv).rgb) * uStrength;
+    vec3 sum = c + b;
+    // Nén mềm vùng sáng vượt ngưỡng 0.82 để giữ sắc màu ngũ hành ở quầng sáng, chỉ lõi cực mạnh mới trắng rực
+    vec3 over = max(vec3(0.0), sum - vec3(0.82));
+    vec3 mapped = sum / (vec3(1.0) + over * 0.52);
+    float peak = max(sum.r, max(sum.g, sum.b));
+    vec3 outCol = mix(mapped, vec3(1.0), smoothstep(1.45, 2.35, peak) * 0.32);
+    gl_FragColor = vec4(outCol, 1.0);
   }
 `;
 const copyFrag = /* glsl */ `

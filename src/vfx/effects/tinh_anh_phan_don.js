@@ -426,9 +426,9 @@ export default {
     function dispose() {
       if (disposed) return;
       disposed = true;
-      scene.remove(spikeMesh);
+      scene.remove(spikeMesh); spikeMesh.dispose();
       scene.remove(shellMesh);
-      scene.remove(sparkMesh);
+      scene.remove(sparkMesh); sparkMesh.dispose();
       spikeGeo.dispose();
       spikeMat.dispose();
       shellMat.dispose();

@@ -92,6 +92,7 @@ export const SONG_CHAN_FRAG = [
   '  if (totalAlpha < 0.01) discard;',
   '  vec3 col = mix(uWaveColor, uCoreColor, clamp(coreMix, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, totalAlpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

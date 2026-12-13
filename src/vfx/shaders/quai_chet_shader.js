@@ -5,8 +5,12 @@ export const QUAI_CHET_SHELL_VERT = [
   '',
   'void main() {',
   '  vUv = uv;',
-  '  vNormalView = normalize(normalMatrix * normal);',
-  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+  '  // Bo thon hai dau thanh ken linh hon mem om than quai, bo dang ong tru cung',
+  '  float silhouette = sin(clamp(uv.y, 0.0, 1.0) * 3.14159265);',
+  '  float radiusProfile = mix(0.38, 1.06, pow(max(0.0, silhouette), 0.52));',
+  '  vec3 pos = vec3(position.x * radiusProfile, position.y, position.z * radiusProfile);',
+  '  vNormalView = normalize(normalMatrix * normalize(vec3(normal.x, normal.y * 0.45, normal.z)));',
+  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);',
   '}',
 ].join('\n');
 
@@ -56,7 +60,7 @@ export const QUAI_CHET_SHELL_FRAG = [
   '  float rim = 1.0 - viewFacing;',
   '  float silhouette = mix(0.42, 1.0, smoothstep(0.1, 0.85, rim));',
   '',
-  '  float topBot = smoothstep(0.0, 0.08, vUv.y) * smoothstep(0.0, 0.12, 1.0 - vUv.y);',
+  '  float topBot = smoothstep(0.0, 0.16, vUv.y) * smoothstep(0.0, 0.22, 1.0 - vUv.y);',
   '  float energy = (bodyMask * (0.45 + 0.75 * uFlash) + dissolveEdge * 1.35) * silhouette * topBot;',
   '',
   '  vec3 col = mix(uColor, uCoreColor, clamp(uFlash * 0.75 + dissolveEdge * 0.85, 0.0, 1.0));',
@@ -64,6 +68,7 @@ export const QUAI_CHET_SHELL_FRAG = [
   '',
   '  if (alpha < 0.005) discard;',
   '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.96));',
+  '  #include <colorspace_fragment>',
   '}',
 ].join('\n');
 
@@ -103,5 +108,6 @@ export const QUAI_CHET_RING_FRAG = [
   '',
   '  if (alpha < 0.004) discard;',
   '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));',
+  '  #include <colorspace_fragment>',
   '}',
 ].join('\n');

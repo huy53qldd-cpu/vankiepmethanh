@@ -33,6 +33,7 @@ const ROCK_FRAG = [
   '  float crevice = (1.0 - smoothstep(0.06, 0.36, vY)) * uCrack;',
   '  vec3 col = mix(rock, uGlow, clamp(crevice * 0.92, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, uOpacity);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -63,6 +64,7 @@ const DUST_FRAG = [
   '  float m = 1.0 - smoothstep(0.12, 1.0, r);',
   '  vec3 col = mix(uPrimary, uGlow, 0.35 + m * 0.3);',
   '  gl_FragColor = vec4(col, m * m * 0.62 * uOpacity * vColor.r);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

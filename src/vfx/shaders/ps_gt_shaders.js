@@ -281,7 +281,7 @@ export var TRAIL_FRAG = [
   '}'
 ].join('\n');
 
-// Gai dat: da tho cung voi vien canh va dinh sang ro de noi bat khoi nen toi
+// Gai dat: than da ong/bazan toi co khoi canh ro, chi khe nut chan da va chop nhon phat sang (khong chay trang)
 export var SPIKE_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uSecondary;',
@@ -292,15 +292,19 @@ export var SPIKE_FRAG = [
   'varying vec3 vPos;',
   'varying vec3 vViewDir;',
   'void main() {',
-  '  float light = clamp(dot(normalize(vNormal), normalize(vec3(0.45, 0.8, 0.35))) * 0.5 + 0.5, 0.0, 1.0);',
-  '  float fresnel = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0), 1.6);',
-  '  float tipGlow = smoothstep(0.50, 0.98, vPos.y);',
-  '  float ridge = smoothstep(0.45, 0.85, abs(sin(atan(vPos.z, vPos.x) * 3.0)));',
-  '  float baseVein = (1.0 - smoothstep(0.0, 0.35, vPos.y)) * smoothstep(0.2, 0.7, sin(vPos.x * 22.0 + vPos.z * 22.0));',
-  '  vec3 col = mix(uDark, uSecondary, light * 0.8);',
-  '  col = mix(col, uPrimary, clamp(tipGlow * 0.75 + fresnel * 0.75 + ridge * 0.35 + baseVein * 0.5, 0.0, 1.0));',
-  '  col = mix(col, uGlow, clamp(tipGlow * 0.55 + fresnel * tipGlow * 0.5, 0.0, 0.85));',
-  '  gl_FragColor = vec4(col, uAlpha);',
+  '  vec3 n = normalize(vNormal);',
+  '  vec3 v = normalize(vViewDir);',
+  '  float light = clamp(dot(n, normalize(vec3(0.45, 0.82, 0.35))) * 0.5 + 0.5, 0.0, 1.0);',
+  '  float fresnel = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.4);',
+  '  float tipGlow = smoothstep(0.74, 0.99, vPos.y);',
+  '  float ridge = smoothstep(0.68, 0.96, abs(sin(atan(vPos.z, vPos.x) * 3.0)));',
+  '  float baseVein = (1.0 - smoothstep(0.0, 0.28, vPos.y)) * smoothstep(0.38, 0.85, sin(vPos.x * 24.0 + vPos.z * 24.0));',
+  '  vec3 rockBody = mix(uDark * 0.55, uSecondary * 0.68, pow(light, 1.15));',
+  '  float veinMask = clamp(tipGlow * 0.68 + fresnel * 0.38 + ridge * 0.22 + baseVein * 0.65, 0.0, 1.0);',
+  '  vec3 col = mix(rockBody, uPrimary * 0.92, veinMask);',
+  '  col = mix(col, uGlow, clamp(tipGlow * 0.42 + baseVein * 0.25, 0.0, 0.55));',
+  '  float groundSoft = smoothstep(0.0, 0.06, vPos.y);',
+  '  gl_FragColor = vec4(col, uAlpha * groundSoft);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');

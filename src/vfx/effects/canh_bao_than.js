@@ -65,6 +65,7 @@ const DUST_FRAG = [
   '  float alpha = soft * vAlpha;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(vColor, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

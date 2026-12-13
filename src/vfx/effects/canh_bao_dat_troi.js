@@ -45,6 +45,7 @@ const FISSURE_FRAG = [
   '  if (alpha < 0.015) discard;',
   '  vec3 col = mix(uLipColor, uCreviceColor, clamp(crack * 1.15 + centerDark, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -74,6 +75,7 @@ const DUST_FRAG = [
   '  float alpha = soft * vAlpha;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(vColor, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

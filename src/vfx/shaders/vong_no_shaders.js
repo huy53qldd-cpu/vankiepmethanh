@@ -25,6 +25,7 @@ export const VONG_NO_FLASH_FRAG = [
   '  float alpha = clamp(core + halo + star, 0.0, 1.0) * uOpacity;',
   '  vec3 col = mix(uColor, uCoreColor, clamp(core + star * 0.6, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -60,6 +61,7 @@ export const VONG_NO_RING_FRAG = [
   '  if (alpha < 0.008) discard;',
   '  vec3 col = mix(uColor, uCoreColor, clamp(sharpRim * 0.9, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -86,6 +88,7 @@ export const VONG_NO_RAY_FRAG = [
   '  if (alpha < 0.01) discard;',
   '  vec3 col = mix(uColor, uCoreColor, smoothstep(0.3, 0.9, widthMask) * (1.0 - y * 0.5));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -116,5 +119,6 @@ export const VONG_NO_PARTICLE_FRAG = [
   '  float alpha = clamp(glow * 0.75 + core * 0.5, 0.0, 1.0) * uOpacity;',
   '  vec3 col = mix(vColor, vec3(1.0), core * 0.65);',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');

@@ -334,6 +334,7 @@ export class Game {
     this.player.applyGear();
     this.player.hp = this.player.maxHp; // lên tầng thì hồi đầy máu
     this.ui.toast(`Tu vi tăng: ${this.realm.name}`);
+    this.vfx.play('len_tang', { element: this.player.element, origin: this.player.pos, radius: 1.45, live: true });
     this.vfx.emitSound('len_tang', 'burst', this.player.pos);
     this.saveChar();
   }
@@ -348,6 +349,13 @@ export class Game {
     this.pillOn = def.buff.seconds;
     this.player.buffSpeed = def.buff.attackSpeed;
     this.ui.toast(`${def.name}: tốc đánh +${Math.round(def.buff.attackSpeed * 100)}% trong ${def.buff.seconds} giây`);
+    if (this.pillVfx) this.vfx.release(this.pillVfx);
+    this.pillVfx = this.vfx.play('uong_mat_ong', {
+      element: this.player.element,
+      origin: this.player.pos,
+      live: true,
+      timing: { charge: 120, burst: def.buff.seconds * 1000, fade: 260 },
+    });
     this.vfx.emitSound('nhat_do', 'burst', this.player.pos);
     return true;
   }
@@ -360,6 +368,7 @@ export class Game {
     p.inventory.addPill(id, -1);
     p.mp = Math.min(p.maxMp, p.mp + p.maxMp * def.restore);
     this.mpotWait = def.cooldown;
+    this.vfx.play('hoi_linh_luc', { element: 'thuy', origin: p.pos, live: true });
     this.vfx.emitSound('nhat_do', 'burst', p.pos);
     return true;
   }
@@ -370,7 +379,13 @@ export class Game {
     this.ui.setSkill(sk.skill, sk.cost, sk.cd, this.player.mp >= sk.cost);
     this.ui.setMpot(this.player.inventory.count('nuoc_gieng_ngoc'), this.mpotWait || 0, this.player.maxMp > 0);
     if (this.pillWait > 0) this.pillWait -= dt;
-    if (this.pillOn > 0 && (this.pillOn -= dt) <= 0) this.player.buffSpeed = 0;
+    if (this.pillOn > 0 && (this.pillOn -= dt) <= 0) {
+      this.player.buffSpeed = 0;
+      if (this.pillVfx) {
+        this.vfx.release(this.pillVfx);
+        this.pillVfx = null;
+      }
+    }
     this.ui.setPill(this.player.inventory.count('mat_ong_rung'), this.pillWait || 0, this.pillOn || 0);
     this.player.updateMp(dt);
   }
@@ -527,8 +542,11 @@ export class Game {
       atk.damageType,
       { ...this.player.combat, element: this.player.element }, // bị đánh thì tính theo mệnh nhân vật
     );
-    // Khiên đồng: quái đánh trúng bị phản hiệu ứng hành (việc 3.11)
-    if (this.player.guard?.reflect && !monster.dead) monster.status.apply(this.player.attackElement, this.player.combat);
+    // Khiên đồng: quái đánh trúng bị phản hiệu ứng hành và khiên lóe sóng đồng (việc 3.11)
+    if (this.player.guard?.reflect && !monster.dead) {
+      monster.status.apply(this.player.attackElement, this.player.combat);
+      if (this.player.guard.vfx) this.vfx.retrigger(this.player.guard.vfx);
+    }
     this.hurtPlayer(amount, this.feel.hurtShake);
   }
 
@@ -554,9 +572,9 @@ export class Game {
   }
 
   update(dt, input, camera) {
-    // Khựng hình: mô phỏng dừng, hiệu ứng vẫn chạy để thấy rõ đòn trúng
+    // Khựng hình: mô phỏng dừng, chỉ tia trúng đòn / quái chết / rung màn hình vẫn chạy; cảnh báo quái dừng theo quái
     const simDt = this.vfx.consumeHitStop(dt);
-    if (simDt === 0) this.vfx.update(dt);
+    if (simDt === 0) this.vfx.update(0, dt);
     this.fog.update(dt);
     this.map.update(dt, this);
     if (simDt === 0) return;
@@ -568,7 +586,7 @@ export class Game {
     this.nav.update(simDt, this.player.pos);
     this.attack.update(simDt, this.ui.attacking);
     this.subSkill.update(simDt);
-    this.vfx.update(dt); // sau khi nhân vật cử động, để hiệu ứng trên tay không trễ một khung
+    this.vfx.update(simDt, dt); // sau khi nhân vật cử động, để hiệu ứng trên tay không trễ một khung
 
     this.assignSurround();
     for (let i = this.monsters.length - 1; i >= 0; i--) {

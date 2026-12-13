@@ -70,6 +70,7 @@ export const NUT_THAN_FRAG = [
   '  float rim = 1.0 - abs(vNormalView.z);',
   '  col += uPrimary * rim * 0.25 * uGlow;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -151,5 +152,6 @@ export const NUT_DAT_FRAG = [
   '  vec3 cooledEdge = mix(uDark * 0.55, hotEdge, clamp(uHeat, 0.0, 1.0));',
   '  vec3 col = mix(cooledEdge, deepDark, clamp(darkMask * 1.15, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');

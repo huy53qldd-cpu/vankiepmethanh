@@ -6,28 +6,36 @@ import { loadModels } from './render/assets.js';
 import { loadHero, makeHero } from './render/hero.js';
 import { makeBronzeMan } from './render/models.js';
 import { loadTiger, makeGreyTiger } from './render/tiger.js';
+import { Quality } from './render/Quality.js';
 import { VfxManager } from './vfx/VfxManager.js';
 
 // Trang thử VFX (GDD 11.5): chọn hiệu ứng, bấm để phát, đổi hành, đổi mức đồ họa, xem FPS và số hạt.
-// Chỗ AI VFX thử hiệu ứng mà không cần chơi game.
+// Chỗ AI VFX thử hiệu ứng mà không cần chơi game — dùng chung Bloom.js và nền phế tích tối như map thật.
 
 const container = document.getElementById('view');
-const { renderer, scene, onResize, resize } = createRenderer(container, {
-  ...renderCfg,
-  renderer: { ...renderCfg.renderer, fogNear: 200, fogFar: 400 },
-});
+const { renderer, scene, sun, onResize, resize } = createRenderer(
+  container,
+  {
+    ...renderCfg,
+    renderer: { ...renderCfg.renderer, fogNear: 200, fogFar: 400 },
+  },
+  false,
+);
+renderer.domElement.style.width = '100%';
+renderer.domElement.style.height = '100%';
+renderer.domElement.style.display = 'block';
 const rig = new CameraRig({ ...renderCfg.camera, distance: 14 }, renderCfg.feel.shakeMaxOffset);
 onResize((w, h) => rig.setAspect(w, h));
 
-// Sân thử: nền cùng màu gạch map thật, có lưới 1m
+// Sân thử: tông nền đá phế tích tối sát map 1 để căn Bloom và độ tương phản chuẩn với trong game
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(40, 40),
-  new THREE.MeshStandardMaterial({ color: 0x7a5730, roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: 0x42382c, roughness: 0.95 }),
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
-const grid = new THREE.GridHelper(40, 40, 0x8f6c42, 0x6c4c2a);
+const grid = new THREE.GridHelper(40, 40, 0x5c4d3c, 0x332b22);
 grid.position.y = 0.005;
 scene.add(grid);
 
@@ -72,7 +80,6 @@ const PRESET = {
   hieu_ung_hoa: { element: 'hoa', origin: TARGET, radius: 0.6, range: 1.1, follow: true },
   hieu_ung_tho: { element: 'tho', origin: TARGET, radius: 0.6, range: 1.1, follow: true },
   hoa_an_no: { element: 'hoa', origin: TARGET, radius: 2.5, range: 1.1 },
-  binh_hp: { origin: HERO, radius: 0.5, range: 1.7 },
   canh_bao_tron: { targetPoint: TARGET, radius: 2.2 },
   canh_bao_duong: { origin: HERO, radius: 0.9, range: 5 },
   canh_bao_non: { origin: HERO, angle: 90, range: 5, radius: 5 },
@@ -91,14 +98,44 @@ const PRESET = {
   boss_cuong_no: { origin: TARGET, direction: BACK, radius: 1, range: 3, live: true, model: 'boss' },
   boss_chet: { origin: TARGET, direction: BACK, radius: 1, range: 3, model: 'boss' },
   bay_cot_kim: { origin: HERO, radius: 1, model: 'none' },
+  bay_cot_moc: { element: 'moc', origin: HERO, radius: 1, model: 'none' },
+  bay_cot_thuy: { element: 'thuy', origin: HERO, radius: 1, model: 'none' },
+  bay_cot_hoa: { element: 'hoa', origin: HERO, radius: 1, model: 'none' },
+  bay_cot_tho: { element: 'tho', origin: HERO, radius: 1, model: 'none' },
+  loi_kiep_giang: { element: 'kim', origin: TARGET, radius: 1.65 },
   ket_gioi_phong_boss: { origin: TARGET, direction: BACK, radius: 2, range: 2.6, model: 'none' },
   cong_qua_map: { origin: TARGET, radius: 1.5, model: 'none' },
   an_trien_roi: { origin: TARGET, targetPoint: HERO, radius: 1, live: true, model: 'none' },
+  cot_sang_do_quy: { origin: TARGET, kind: '#b56bff', model: 'none' },
   kho_bao_mo: { origin: TARGET, direction: BACK, radius: 1, model: 'none' },
   hao_quang_ngoc: { origin: HERO.clone().setY(1.2), radius: 0.045 },
-  // Vũ khí Đấu sĩ (phiên 19)
-  ds_kd_attack: { origin: HERO, angle: 60, range: 2.5, radius: 2.5 },
+  len_tang: { origin: HERO, radius: 1.45, live: true },
+  uong_mat_ong: { origin: HERO, live: true },
+  hoi_linh_luc: { element: 'thuy', origin: HERO, live: true },
+  nhat_tien: { origin: TARGET },
+  tho_ren_dap_de: { origin: TARGET },
+  // Vũ khí Đấu sĩ (phiên 19 + nhịp 3)
+  ds_kd_attack: { origin: HERO, angle: 180, range: 2.2, radius: 2.2 },
+  ds_kd_attack3: { origin: HERO, angle: 300, range: 2.4, radius: 2.4, swing: -1 },
   ds_rx_attack: { origin: HERO, angle: 120, range: 3.5, radius: 3.5 },
+  ds_rx_attack3: { origin: HERO, angle: 150, range: 4.2, radius: 4.2, swing: -1 },
+  // Vũ khí Xạ tiễn (phiên 20)
+  xt_cu_attack: { origin: HERO.clone().setY(1.2), radius: 0.15, range: 12, live: true, fly: 32 },
+  xt_cu_attack3: { origin: HERO.clone().setY(1.2), radius: 0.18, range: 12, live: true, fly: 32 },
+  xt_no_attack: { origin: HERO.clone().setY(1.1), radius: 0.14, range: 8, live: true, fly: 26 },
+  xt_no_attack3: { origin: HERO.clone().setY(1.1), radius: 0.17, range: 8, live: true, fly: 26 },
+  xt_pc_attack: { origin: HERO.clone().setY(1.2), radius: 0.12, range: 10, live: true, fly: 35 },
+  xt_pc_attack3: { origin: HERO.clone().setY(1.2), radius: 0.15, range: 10, live: true, fly: 35 },
+  xt_pt_skill: { origin: TARGET, radius: 4.8 },
+  xt_lc_skill: { origin: HERO, targetPoint: TARGET, radius: 3.0 },
+  xt_at_skill: { origin: HERO, radius: 1, live: true },
+  // Vũ khí Pháp sư (phiên 21a + 21b)
+  ps_cc_attack: { origin: HERO, direction: FWD, range: 10, radius: 0.4, size: 1, live: true },
+  ps_cc_attack3: { origin: HERO, direction: FWD, range: 10, radius: 0.5, size: 1.25, live: true },
+  ps_ql_attack: { origin: HERO.clone().setY(1.0), radius: 0.4, range: 7, live: true, fly: 14 },
+  ps_qb_skill: { origin: HERO, direction: FWD, radius: 7 },
+  ps_bu_skill: { origin: HERO, radius: 2.0 },
+  ps_mt_skill: { origin: TARGET, radius: 3.0 },
   // Giáo (phiên 19b): origin là mũi giáo, đòn 1 chếch lên 11°, đòn 3 ngang
   // 19c: tầm 2,5 m (đòn 3 là 3,1 m) tính từ chân; targetPoint là điểm cuối đường đâm, cách mũi giáo 0,6 m (đòn 3: 1,1 m)
   ds_gi_attack: { origin: new THREE.Vector3(0, 1.5, 1.9), targetPoint: new THREE.Vector3(0, 1.62, 2.49), direction: new THREE.Vector3(0, 0.19, 0.98).normalize(), range: 2.5, radius: 2.5 },
@@ -136,6 +173,8 @@ const qSel = document.getElementById('quality');
 const list = document.getElementById('list');
 const stats = document.getElementById('stats');
 let vfx = new VfxManager(scene, { quality: qSel.value });
+const quality = new Quality({ renderer, sun, resize, vfx });
+quality.set(qSel.value);
 let current = null;
 let handle = null;
 let extras = []; // các bản phát kèm (preset có more)
@@ -150,6 +189,8 @@ const SKY = TARGET.clone().addScaledVector(FALL_DIR, -METEOR_H / -FALL_DIR.y);
 qSel.addEventListener('change', () => {
   vfx.clear();
   vfx = new VfxManager(scene, { quality: qSel.value });
+  quality.vfx = vfx;
+  quality.set(qSel.value);
   handle = null;
   extras = [];
 });
@@ -173,6 +214,7 @@ function play(id) {
     direction: p.meteor ? FALL_DIR : p.direction || FWD,
     ...(p.tip && { tip: p.tip.clone() }),
     ...(p.size && { size: p.size }),
+    ...(p.kind && { kind: p.kind }),
     live: p.live,
     radius: p.radius,
     angle: p.angle,
@@ -209,21 +251,21 @@ let fps = 0;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
-  vfx.consumeHitStop(dt);
-  if (shot && handle?.phase === 'burst') {
-    shot.pos.addScaledVector(FWD, shot.fly * dt);
+  const simDt = vfx.consumeHitStop(dt);
+  if (shot && handle?.phase === 'burst' && simDt > 0) {
+    shot.pos.addScaledVector(FWD, shot.fly * simDt);
     if (shot.pos.distanceTo(HERO) >= TARGET.distanceTo(HERO) - 0.6) {
       vfx.release(handle);
       shot = null;
     }
   }
-  if (fall && handle?.phase === 'burst') {
+  if (fall && handle?.phase === 'burst' && simDt > 0) {
     const k = Math.min(1, (handle.t - handle.timing.charge) / handle.timing.burst);
     fall.pos.copy(SKY).lerp(TARGET, k);
   }
-  vfx.update(dt);
+  vfx.update(simDt, dt);
   const chargingTiger = current === 'canh_bao_than' && handle?.phase === 'charge';
-  target.animate(dt, {
+  target.animate(simDt, {
     speed: 0,
     windup: chargingTiger ? Math.min(1, (handle.t || 0) / Math.max(1, handle.timing?.charge || 800)) : 0,
     strike: false,
@@ -232,7 +274,7 @@ function frame(now) {
   if (loopOn && current && !vfx.isAlive(handle)) play(current);
   rig.shake = vfx.shakeAmount;
   rig.update(dt);
-  renderer.render(scene, rig.camera);
+  quality.bloom.render(scene, rig.camera);
   frames++;
   acc += dt;
   if (acc >= 0.5) {

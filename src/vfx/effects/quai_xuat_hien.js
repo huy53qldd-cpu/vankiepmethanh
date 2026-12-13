@@ -81,6 +81,7 @@ function initShared() {
       '  float a = body * (0.45 + 0.55 * uDensity) * uOpacity * 0.85;',
       '  if (a < 0.01) discard;',
       '  gl_FragColor = vec4(col, a);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n')
   });
@@ -117,6 +118,7 @@ function initShared() {
       '  vec3 col = mix(uGhostColor, uCoreColor, inner * 0.9);',
       '  float a = (outer * outer * 0.7 + inner * 0.5) * uOpacity;',
       '  gl_FragColor = vec4(col, a);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n')
   });
@@ -189,6 +191,7 @@ function initShared() {
       '  float a = cloud * vAlpha;',
       '  if (a < 0.005) discard;',
       '  gl_FragColor = vec4(col, a);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n')
   });
@@ -227,6 +230,7 @@ function initShared() {
       '  float a = mask * mask * vAlpha;',
       '  if (a < 0.01) discard;',
       '  gl_FragColor = vec4(col, a);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n')
   });
@@ -640,7 +644,7 @@ export default {
       },
 
       dispose() {
-        scene.remove(root);
+        scene.remove(root); if (sparkMesh) sparkMesh.dispose(); if (puffMesh) puffMesh.dispose();
         groundMat.dispose();
         coreMat.dispose();
         puffMat.dispose();

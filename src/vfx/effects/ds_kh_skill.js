@@ -25,23 +25,34 @@ var SHIELD_FRAG = [
   'uniform vec3 uGlow;',
   'uniform float uTime;',
   'uniform float uOpacity;',
+  'uniform float uHitPulse;',
   'varying vec2 vUv;',
   'varying vec3 vWorldNormal;',
   'void main() {',
   '  vec3 camDir = normalize(vec3(0.5736, 0.8192, 0.5736));',
   '  float facing = max(0.0, dot(normalize(vWorldNormal), camDir));',
-  '  float rim = pow(1.0 - facing, 1.85);',
-  '  float frontClear = mix(0.95, 0.14, smoothstep(0.15, 0.85, facing));',
-  '  float uScroll = vUv.x + uTime * 0.05;',
-  '  float band1 = smoothstep(0.45, 0.55, sin(uScroll * 62.8318));',
-  '  float rowMask = smoothstep(0.12, 0.22, vUv.y) * (1.0 - smoothstep(0.78, 0.88, vUv.y));',
-  '  float ringTop = smoothstep(0.86, 0.98, vUv.y);',
-  '  float ringBot = 1.0 - smoothstep(0.02, 0.14, vUv.y);',
-  '  float pattern = band1 * rowMask * 0.35 + (ringTop + ringBot) * 0.65;',
+  '  float rim = pow(1.0 - facing, 2.2);',
+  '  float frontClear = mix(0.92, 0.07, smoothstep(0.12, 0.82, facing));',
+  '  float ang = vUv.x * 6.2831853 + uTime * 0.28;',
+  '  // Hoa van luc giac va van trong dong Dong Son an hien tren suon khien',
+  '  float hexA = abs(sin(ang * 6.0 + vUv.y * 10.0));',
+  '  float hexB = abs(sin(ang * 6.0 - vUv.y * 10.0));',
+  '  float lattice = smoothstep(0.84, 0.98, max(hexA, hexB));',
+  '  float sunTeeth = step(0.15, sin(ang * 18.0)) * smoothstep(0.16, 0.22, vUv.y) * (1.0 - smoothstep(0.26, 0.32, vUv.y));',
+  '  float rowMask = smoothstep(0.10, 0.22, vUv.y) * (1.0 - smoothstep(0.76, 0.92, vUv.y));',
+  '  float ringTop = smoothstep(0.84, 0.94, vUv.y) * (1.0 - smoothstep(0.95, 1.0, vUv.y));',
+  '  float ringBot = smoothstep(0.02, 0.09, vUv.y) * (1.0 - smoothstep(0.10, 0.18, vUv.y));',
+  '  float rippleWave = 0.0;',
+  '  if (uHitPulse > 0.01) {',
+  '    float waveY = 1.0 - uHitPulse;',
+  '    rippleWave = (1.0 - smoothstep(0.0, 0.16, abs(vUv.y - waveY))) * uHitPulse;',
+  '  }',
+  '  float pattern = (lattice * 0.34 + sunTeeth * 0.42) * rowMask + (ringTop + ringBot) * 0.72 + rippleWave * 1.15;',
   '  float breathe = 0.88 + 0.12 * sin(uTime * 2.4);',
-  '  float alpha = (rim * 0.55 + pattern * 0.45) * frontClear * breathe * uOpacity;',
-  '  vec3 col = mix(uSecondary, uPrimary, 0.55 + rim * 0.45);',
-  '  col = mix(col, uGlow, (ringTop + ringBot) * 0.4);',
+  '  float groundSoft = smoothstep(0.0, 0.08, vUv.y);',
+  '  float alpha = (rim * 0.48 + pattern * 0.52) * mix(frontClear, 0.75, rippleWave * 0.6) * breathe * groundSoft * uOpacity;',
+  '  vec3 col = mix(uSecondary, uPrimary, 0.45 + rim * 0.45 + lattice * 0.25);',
+  '  col = mix(col, uGlow, clamp((ringTop + ringBot) * 0.38 + rippleWave * 0.85, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.85));',
   '  #include <colorspace_fragment>',
   '}'
@@ -145,7 +156,8 @@ function getCylinderBaseMaterial() {
       uSecondary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
       uTime: { value: 0 },
-      uOpacity: { value: 0 }
+      uOpacity: { value: 0 },
+      uHitPulse: { value: 0 }
     },
     transparent: true,
     depthWrite: false,
@@ -216,7 +228,8 @@ export default {
       uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
       uTime: { value: 0 },
-      uOpacity: { value: 0 }
+      uOpacity: { value: 0 },
+      uHitPulse: { value: 0 }
     };
     var cylMesh = new THREE.Mesh(getCylinderGeometry(), cylMat);
     cylMesh.scale.set(radius, 1, radius);
@@ -259,12 +272,14 @@ export default {
 
     var totalTime = 0;
     var phaseElapsed = 0;
+    var hitPulse = 0;
+    var burstEntered = false;
     var done = false;
 
     function updateShards(phase, tNorm) {
       for (var i = 0; i < shardCount; i++) {
-        var baseAng = shardAngles[i] + totalTime * 0.55;
-        var r = radius * 1.03;
+        var baseAng = shardAngles[i] + totalTime * (0.65 + hitPulse * 1.4);
+        var r = radius * (1.03 + hitPulse * 0.14);
         var y = shardHeights[i] + Math.sin(totalTime * 2.2 + i) * 0.06;
         var rotX = 0;
         var rotZ = 0;
@@ -295,7 +310,13 @@ export default {
         phaseElapsed = 0;
         if (phase === 'burst') {
           done = false;
+          if (burstEntered) {
+            hitPulse = 1.0;
+            return { shake: 0.08 };
+          }
+          burstEntered = true;
         }
+        return null;
       },
 
       update: function (dt, phase) {
@@ -304,7 +325,9 @@ export default {
 
         totalTime += dt;
         phaseElapsed += dt * 1000;
+        hitPulse = Math.max(0, hitPulse - dt * 2.8);
         cylMat.uniforms.uTime.value = totalTime;
+        cylMat.uniforms.uHitPulse.value = hitPulse;
         gndMat.uniforms.uTime.value = totalTime;
 
         if (phase === 'charge') {
@@ -338,7 +361,7 @@ export default {
       },
 
       dispose: function () {
-        scene.remove(root);
+        scene.remove(root); if (shardMesh) shardMesh.dispose();
         cylMat.dispose();
         gndMat.dispose();
         shardMat.dispose();

@@ -156,7 +156,8 @@ export default {
     const ringMat = _baseRingMat.clone();
     ringMat.uniforms.uColor.value.copy(primaryCol);
     ringMat.uniforms.uCoreColor.value.copy(secondaryCol);
-    ringMat.uniforms.uDirAngle.value = Math.atan2(dir.z, dir.x);
+    // PlaneGeometry xoay -PI/2 quanh truc X nen truc +Y cua UV tro ve -Z the gioi
+    ringMat.uniforms.uDirAngle.value = Math.atan2(-dir.z, dir.x);
 
     const ringMesh = new THREE.Mesh(_sharedRingGeo, ringMat);
     ringMesh.position.set(origin.x, origin.y + 0.055, origin.z);

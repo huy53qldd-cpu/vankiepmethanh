@@ -98,6 +98,7 @@ export const PHA_GIAP_CRACK_FRAG = [
   '  if (alpha < 0.005) discard;',
   '',
   '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.96));',
+  '  #include <colorspace_fragment>',
   '}',
 ].join('\n');
 
@@ -171,5 +172,6 @@ export const PHA_GIAP_SHIELD_FRAG = [
   '  if (alpha < 0.005) discard;',
   '',
   '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.98));',
+  '  #include <colorspace_fragment>',
   '}',
 ].join('\n');

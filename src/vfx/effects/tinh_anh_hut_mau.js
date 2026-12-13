@@ -504,7 +504,7 @@ export default {
         tendrils[i].geo.dispose();
       }
       tendrilMat.dispose();
-      scene.remove(orbMesh);
+      scene.remove(orbMesh); orbMesh.dispose();
       orbGeo.dispose();
       orbMat.dispose();
     }

@@ -1,7 +1,7 @@
 // src/vfx/effects/dong_nhan_chem.js
 import * as THREE from 'three';
 import { CAMERA_YAW, CAMERA_PITCH, faceFixedCamera } from './_khoi/camera_facing.js';
-import { createVetChem } from './_khoi/vet_chem.js';
+import { createChemRongMesh } from './_khoi/chem_rong.js';
 
 const BUDGET = { low: 30, mid: 80, high: 200 };
 
@@ -28,6 +28,7 @@ const GLINT_FRAG = [
   '  float a = clamp(core * 0.95 + max(hRay, vRay) * 0.75, 0.0, 1.0) * uOpacity;',
   '  vec3 col = mix(uPrimary, uGlowColor, clamp(core + 0.35, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -55,6 +56,7 @@ const DARK_SLASH_FRAG = [
   '  float a = inArc * radMask * 0.35 * uOpacity;',
   '  if (a <= 0.005) discard;',
   '  gl_FragColor = vec4(uBronze, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -76,6 +78,7 @@ const FAN_SWEEP_FRAG = [
   '  if (a <= 0.005) discard;',
   '  vec3 col = mix(uPrimary, uGlowColor, edgeBoost);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -101,6 +104,7 @@ const GOUGE_FRAG = [
   '  vec3 hot = mix(uPrimary, uGlowColor, clamp(uHeat * 0.85, 0.0, 1.0));',
   '  vec3 col = mix(uDark * 0.35, hot, clamp(ember * (0.35 + 0.65 * uHeat), 0.0, 1.0));',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -128,6 +132,7 @@ const SPARK_FRAG = [
   '  if (a <= 0.005) discard;',
   '  vec3 col = mix(uTailColor, uHeadColor, smoothstep(0.25, 0.88, vUv.x));',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -312,23 +317,23 @@ export default {
     glintMesh.renderOrder = 26;
     scene.add(glintMesh);
 
-    // 2. Vet chem chinh (khoi vet_chem): day ~1.6 m o giua, phu 2.2..4.0 m
-    const vetChem = createVetChem(scene, {
-      origin: origin,
-      direction: dir,
-      angle: angleDeg,
+    // 2. Vet chem chinh (nang cap len khoi chem_rong sac net co vien sang va duoi rach)
+    const slashYaw = Math.atan2(dir.x, dir.z);
+    const vetChem = createChemRongMesh(scene, {
+      angleRad: angleRad,
       radius: range,
-      thickness: 1.75,
+      width: 1.85,
       swing: swing,
-      height: 1.0,
-      tilt: 0.06 * swing,
-      trailLength: 0.88,
-      coreColor: glowCol,
-      edgeColor: primaryCol,
-      trailColor: secondaryCol,
-      quality: quality
+      taper: 0.56,
+      palette: { primary: primaryCol, secondary: secondaryCol, glow: glowCol, dark: darkCol },
+      edgeBoost: 1.32,
+      streakFreq: 11.0,
+      additive: false,
+      renderOrder: 22
     });
-    vetChem.setOpacity(0);
+    vetChem.mesh.position.set(origin.x, origin.y + 1.0, origin.z);
+    vetChem.mesh.rotation.set(0, slashYaw, -0.06 * swing);
+    vetChem.mesh.visible = true;
 
     // 3. Dai sang mo quet kin hinh quat tu 1.0 m ra toi mep (opacity 0.25, chi trong nhip burst)
     const fanGeo = buildSectorGeo(1.0, range, angleRad, 28);
@@ -429,7 +434,7 @@ export default {
           glintMesh.visible = true;
           glintMat.uniforms.uOpacity.value = cp;
           glintMesh.scale.setScalar(0.5 + cp * 0.9);
-          vetChem.setOpacity(0);
+          vetChem.uniforms.uOpacity.value = 0;
           fanMat.uniforms.uOpacity.value = 0;
           darkSlashMat.uniforms.uOpacity.value = 0;
           gougeMat.uniforms.uOpacity.value = 0;
@@ -440,8 +445,11 @@ export default {
           glintMesh.visible = glintFade > 0.01;
           glintMat.uniforms.uOpacity.value = glintFade;
 
-          vetChem.setProgress(bp);
-          vetChem.setOpacity(Math.min(1, bp * 5.0));
+          const easeOut = 1.0 - Math.pow(1.0 - bp, 2.3);
+          vetChem.uniforms.uHead.value = easeOut * 1.14;
+          vetChem.uniforms.uTail.value = Math.max(0, (bp - 0.62) * 0.35);
+          vetChem.uniforms.uErode.value = 0;
+          vetChem.uniforms.uOpacity.value = Math.min(1, bp * 5.0);
 
           fanMesh.visible = true;
           fanMat.uniforms.uProgress.value = bp;
@@ -461,8 +469,10 @@ export default {
           glintMesh.visible = false;
           fanMesh.visible = false;
 
-          vetChem.setProgress(1.0);
-          vetChem.setOpacity(inv * inv);
+          vetChem.uniforms.uHead.value = 1.15;
+          vetChem.uniforms.uTail.value = 0.14 + fp * 1.02;
+          vetChem.uniforms.uErode.value = fp * 1.05;
+          vetChem.uniforms.uOpacity.value = inv * inv;
 
           darkSlashMat.uniforms.uProgress.value = 1.0;
           darkSlashMat.uniforms.uOpacity.value = inv;
@@ -476,7 +486,7 @@ export default {
           }
         }
 
-        vetChem.update(safeDt);
+        vetChem.uniforms.uTime.value += safeDt;
 
         const sparkAttr = sparkGeo.getAttribute('aAlpha');
         const gravity = 10.5;
@@ -543,7 +553,7 @@ export default {
         scene.remove(gougeMesh);
         gougeGeo.dispose();
         gougeMat.dispose();
-        scene.remove(sparkMesh);
+        scene.remove(sparkMesh); sparkMesh.dispose();
         sparkGeo.dispose();
         sparkMat.dispose();
       }

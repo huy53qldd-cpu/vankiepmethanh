@@ -17,6 +17,17 @@ for (const [path, mod] of Object.entries(realEffects)) {
 }
 
 const PARTICLE_CAP = { low: 600, mid: 1500, high: 4000 };
+// Nhóm hiệu ứng phản hồi tức thì vẫn chạy xuyên qua lúc khựng hình (hit-stop) để thấy lực đòn;
+// còn cảnh báo quái và chiêu gắn theo động tác nhân vật/quái phải dừng cùng mô phỏng để không lệch nhịp.
+const UNSCALED_IDS = new Set([
+  'tia_trung_don',
+  'quai_chet',
+  'boss_chet',
+  'nhat_tien',
+  'len_tang',
+  'hoi_linh_luc',
+  'tho_ren_dap_de',
+]);
 
 const palettes = {};
 for (const [k, p] of Object.entries(elements.palettes)) {
@@ -93,6 +104,7 @@ export class VfxManager {
       host: opts.host || null,
       tip: opts.tip || null, // đầu vũ khí (Vector3 sống, game cập nhật mỗi khung), ví dụ đầu Gậy thần lúc cast
       size: opts.size ?? 1, // nhịp 3 to hơn (finisher.hitbox)
+      kind: opts.kind || null, // phân loại chất liệu đòn trúng / biến thể hiệu ứng
     };
     const inst = def ? def.create(ctx) : createPlaceholder(vfxId, ctx);
     const h = {
@@ -105,6 +117,7 @@ export class VfxManager {
       released: false,
       budget,
       real: !!def,
+      unscaled: opts.unscaled ?? UNSCALED_IDS.has(vfxId),
       at: opts.targetPoint && !opts.live ? ctx.targetPoint : ctx.origin,
     };
     this.particleBudgetUsed += budget;
@@ -180,10 +193,12 @@ export class VfxManager {
     return dt;
   }
 
-  update(dt) {
-    const ms = dt * 1000;
+  update(dt, realDt = dt) {
     for (let i = this.active.length - 1; i >= 0; i--) {
       const h = this.active[i];
+      const stepDt = h.unscaled ? realDt : dt;
+      if (stepDt <= 0) continue;
+      const ms = stepDt * 1000;
       h.t += ms;
       const { charge, burst, fade } = h.timing;
       if (h.phase === 'charge' && h.t >= charge) this.callPhase(h, 'burst');
@@ -195,7 +210,7 @@ export class VfxManager {
           }
         } else if (h.t >= charge + burst) this.callPhase(h, 'fade');
       }
-      h.inst.update(dt, h.phase, h.t);
+      h.inst.update(stepDt, h.phase, h.t);
       const end = h.loop ? h.phase === 'fade' && h.t >= charge + burst + fade : h.t >= charge + burst + fade;
       if (end || (h.inst.isDone && h.inst.isDone())) {
         h.inst.dispose();
@@ -203,7 +218,7 @@ export class VfxManager {
         this.active.splice(i, 1);
       }
     }
-    this.shakeAmount = Math.max(0, this.shakeAmount - dt * 3);
+    this.shakeAmount = Math.max(0, this.shakeAmount - realDt * 3);
     this.stats.active = this.active.length;
     this.stats.particles = this.particleBudgetUsed;
   }

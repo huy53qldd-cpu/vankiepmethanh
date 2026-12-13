@@ -78,6 +78,7 @@ var CURTAIN_FRAG = [
   '  vec3 hot = vec3(1.0, 0.98, 0.86);',
   '  vec3 col = mix(gold, hot, clamp(drum * 0.55 + botStrip * 0.5 + ripWave * 0.65 + splitEdge * 0.7 + uFlash * 0.75, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -110,6 +111,7 @@ var SLOT_FRAG = [
   '  float a = clamp(inner * mix(0.85, 0.96, uFilled) + border, 0.0, 1.0) * uOpacity;',
   '  if (a < 0.005) discard;',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -135,6 +137,7 @@ var PART_FRAG = [
   '  if (a < 0.005) discard;',
   '  vec3 col = mix(vec3(1.0, 0.80, 0.30), vec3(1.0, 0.98, 0.86), 1.0 - r);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -448,7 +451,7 @@ export default {
       },
       dispose: function () {
         ctx.scene.remove(root);
-        ctx.scene.remove(partMesh);
+        ctx.scene.remove(partMesh); partMesh.dispose();
         darkMat.dispose();
         curtainMat.dispose();
         for (var i = 0; i < slotMats.length; i++) {

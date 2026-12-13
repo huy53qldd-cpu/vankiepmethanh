@@ -16,10 +16,40 @@
       { "pose": "cheo_phai", "arc": [-35, 145], "range": 2.2, "contact": 0.1 },
       { "pose": "ngang", "arc": [95, -205], "range": 2.4, "contact": 0.1, "finisher": true, "vfxId": "tt_dk_attack3" }
     ],
+    "ds_kd": [
+      { "pose": "cheo_trai", "arc": [35, -145], "range": 2.2, "contact": 0.1 },
+      { "pose": "cheo_phai", "arc": [-35, 145], "range": 2.2, "contact": 0.1 },
+      { "pose": "ngang", "arc": [95, -205], "range": 2.4, "contact": 0.1, "finisher": true, "vfxId": "ds_kd_attack3" }
+    ],
+    "ds_rx": [
+      { "pose": "cheo_trai", "contact": 0.12 },
+      { "pose": "cheo_phai", "contact": 0.12 },
+      { "pose": "ngang", "contact": 0.14, "finisher": true, "vfxId": "ds_rx_attack3" }
+    ],
     "ds_gi": [
       { "pose": "cheo_trai", "contact": 0.1 },
       { "pose": "cheo_phai", "contact": 0.1 },
       { "pose": "ngang", "range": 3.1, "contact": 0.1, "finisher": true, "vfxId": "ds_gi_attack3" }
+    ],
+    "xt_cu": [
+      { "pose": "nhip_1", "swing": -1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },
+      { "pose": "nhip_2", "swing": 1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },
+      { "pose": "nhip_3", "swing": -1, "contact": 0.26, "lead": 0.8, "shake": 0.09, "finisher": { "damage": 1.2, "time": 1.6 }, "vfxId": "xt_cu_attack3" }
+    ],
+    "xt_no": [
+      { "pose": "nhip_1", "swing": -1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },
+      { "pose": "nhip_2", "swing": 1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },
+      { "pose": "nhip_3", "swing": -1, "contact": 0.26, "lead": 0.8, "shake": 0.09, "finisher": { "damage": 1.2, "time": 1.6 }, "vfxId": "xt_no_attack3" }
+    ],
+    "xt_pc": [
+      { "pose": "nhip_1", "swing": -1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },
+      { "pose": "nhip_2", "swing": 1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },
+      { "pose": "nhip_3", "swing": -1, "contact": 0.26, "lead": 0.8, "shake": 0.09, "finisher": { "damage": 1.2, "time": 1.6 }, "vfxId": "xt_pc_attack3" }
+    ],
+    "ps_cc": [
+      { "pose": "nhip_1", "swing": -1, "contact": 0.23, "lead": 0.2, "shake": 0.03 },
+      { "pose": "nhip_2", "swing": 1, "contact": 0.23, "lead": 0.2, "shake": 0.03 },
+      { "pose": "nhip_3", "swing": -1, "contact": 0.23, "lead": 0.25, "shake": 0.09, "finisher": { "damage": 1.2, "time": 1.6 }, "vfxId": "ps_cc_attack3" }
     ],
     "tt_cg": [
       { "pose": "nhip_1", "swing": -1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },

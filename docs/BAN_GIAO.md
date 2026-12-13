@@ -3,6 +3,28 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-13 (chiều, máy nhà – Tổng nâng cấp & hoàn thiện toàn bộ 83/83 VFX thật, HUY đã duyệt, đã commit + push):**
+  - **Còn treo (HUY nhờ 17:11, Antigravity hết quota, CHƯA làm):** làm nốt VFX còn thiếu rồi tự soát; làm lại hiệu ứng Thiên Kiếp thành 3D (bản hiện tại HUY thấy như 2D).
+  - **Sửa nền tảng đồ họa, màu sắc, đồng hồ VFX & bộ nhớ GPU:**
+    - Chuẩn hóa `#include <colorspace_fragment>` cho toàn bộ 34 file shader/hiệu ứng cũ (riêng `chem_rong_shader.js` chuyển sRGB trước rồi mới nhân `alpha` ở nhánh Premultiplied Alpha nên không bị viền xám), giúp vệt chém, vòng nổ, sóng chấn, quái chết và tia hạt `toe_hat` đồng nhất đúng bảng màu Ngũ Hành.
+    - Nén mềm vùng sáng cao (`> 0.82`) trong `src/render/Bloom.js` để giữ màu hành rực ở quầng sáng, chỉ tâm cực mạnh mới trắng rực, khắc phục hiện tượng cháy trắng lóa.
+    - Gắn `Quality` + `Bloom.js` + nền đá phế tích tối + khung canvas 100% vào `src/vfx-lab.js` để xem trên `vfx-lab.html` giống hệt trong game.
+    - Tách đồng hồ `VfxManager.update(simDt, realDt)` trong `VfxManager.js`, `Game.js`, `main.js`: khi `hitStop` (70ms), chỉ nhóm phản hồi tức thời (`tia_trung_don`, `quai_chet`, `boss_chet`, rung camera...) vẫn chạy, còn vòng cảnh báo quái (`canh_bao_*`) và đòn đánh dừng khớp 100% với AI quái.
+    - Vá toàn bộ **19 file** thiếu `InstancedMesh.dispose()` (gồm cả 2 khối dùng chung `_khoi/vong_no.js` và `_khoi/khi_than.js`); chuyển `_khoi/toe_hat.js` và `tia_trung_don.js` sang **Pool dùng chung** không tạo/xóa VBO liên tục; nâng `tia_trung_don.js` thành 4 biến thể chất liệu đòn (`slash`, `pierce`, `blunt`, `magic`) nổ đúng tầm ngực quái/boss; cất `binh_hp.js` → `_binh_hp.js`.
+  - **Nâng chất 6 VFX cũ & thêm nhịp 3 Đấu sĩ:**
+    - Giảm chói thân gai đá Thổ (`ps_gt_shaders.js` `SPIKE_FRAG`), giữ khối đá tối và chỉ sáng khe nứt/đỉnh nhọn.
+    - Sửa kén linh hồn bo thon tự nhiên + sửa góc sáng vòng đất `Math.atan2(-dir.z, dir.x)` cho `quai_chet.js`; nâng `ho_xam_vo.js` và `dong_nhan_chem.js` từ `vet_chem` cũ lên `chem_rong`.
+    - Làm lại Tù và `ds_tv_skill.js` (sóng âm trống đồng co xoáy hút ngược từ 9m vào tâm), thêm gợn sóng đồng lục giác khi đỡ đòn (`retrigger`) cho Khiên đồng `ds_kh_skill.js`, thêm cung bổ dày nặng cho Rìu xéo `ds_rx_attack.js`.
+    - Thêm mới 2 VFX nhịp 3 Đấu sĩ: `ds_kd_attack3.js` (Kiếm đồng quét 300° kiếm khí kép + ấn mặt trời) và `ds_rx_attack3.js` (Rìu xéo bổ chấn địa 150°).
+  - **Làm mới trọn bộ VFX Xạ tiễn (Phiên 20 – 9 hiệu ứng + `xa_tien_shaders.js`):**
+    - `xt_cu_attack.js`, `xt_cu_attack3.js` (Cung đỏ xoáy gió xuyên dương); `xt_no_attack.js`, `xt_no_attack3.js` (Nỏ liên châu 5 mũi cắm đất); `xt_pc_attack.js`, `xt_pc_attack3.js` (Phi châm kim ảnh điểm huyệt); `xt_pt_skill.js` (Phi tiễn cắm khóa + 6 dây sáng kéo quái); `xt_lc_skill.js` (Lôi châu nảy 2 lần tóe lửa rồi nổ vòm cầu sét 3m); `xt_at_skill.js` (Áo tơi lá lốc lá rừng ẩn thân, bung lá khi đánh đòn đầu). Sửa luôn lỗi đạn phụ của Nỏ/Phi châm thiếu `loop: true` trong `BasicAttack.js`.
+  - **Làm mới trọn bộ VFX Pháp sư còn lại (Phiên 21b – 6 hiệu ứng + `phap_su_shaders.js`):**
+    - `ps_cc_attack.js`, `ps_cc_attack3.js` (Chuỗi cườm 9–12 hạt xoay sáng lần lượt → luồng linh quang xuyên 10m → co thành sợi chỉ sáng); `ps_ql_attack.js` (Quạt lông chim Lạc xoay boomerang rải lông vũ); `ps_qb_skill.js` (Quả bầu hồ lô 3D nghiêng miệng hút xoáy 7m + nổ choáng); `ps_bu_skill.js` (Bùa giấy dó chữ phù văn bốc cháy dịch chuyển); `ps_mt_skill.js` (Hình nhân thế mạng rơm 3D buộc dây đỏ dán bùa ẩn hiện 15s + bốc hỏa nổ 3m khi quái dẫm).
+  - **Làm cảnh Thiên Kiếp & 4 Bẫy cột Ngũ Hành + 6 VFX Gia vị ARPG:**
+    - Nâng cấp `src/core/Tribulation.js` (biển mây giông cuộn chớp sáng, mặt Trống Đồng Đông Sơn khổng lồ xoay trên mây, bóng Lôi Công ẩn hiện) + `loi_kiep_giang.js` (dải thiên lôi đa nhánh cao 15m giật 45Hz + hố rạn cổ ngữ).
+    - Khối `_khoi/cot_bay_ngu_hanh.js` + `bay_cot_moc.js`, `bay_cot_thuy.js`, `bay_cot_hoa.js`, `bay_cot_tho.js` (đế trống đồng rõ nét 1.0s, thân cột bán trong suốt chống overdraw).
+    - 6 VFX phản hồi ARPG: `len_tang.js` (lên tầng/đột phá), `uong_mat_ong.js` (dải gió mật ong tốc đánh 15s), `hoi_linh_luc.js` (suối linh tuyền hồi MP), `cot_sang_do_quy.js` (cột sáng đồ rơi phẩm Huyền trở lên qua `NearVfx`), `nhat_tien.js` (kim quang nhặt tiền/đồ), `tho_ren_dap_de.js` (tia lửa đập đe / khói xám khi tôi hỏng ở làng).
+  - **Kiểm thử:** `vite build` sạch (`273 modules`, `478ms`), kiểm thử tự động trên `vfx-lab.html` đủ **83 / 83 hiệu ứng `THẬT` (0 `tạm`)**, **0 lỗi console / WebGL**, đạt **57–60 FPS** trên máy tính; ảnh chụp: `docs/anh-chup/vfx_83_chuoi_cuom_moc.png`, `docs/anh-chup/vfx_83_loi_kiep_giang.png`.
 - **2026-12-13 (máy nhà):**
   - Đã commit + push:
     - sửa lỗi 8 và lỗi 10; lỗi 7 là tính năng;

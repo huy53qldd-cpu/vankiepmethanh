@@ -68,6 +68,7 @@ export const HAO_QUANG_SHELL_FRAG = [
   '',
   '  if (alpha < 0.004) discard;',
   '  gl_FragColor = vec4(finalColor, clamp(alpha, 0.0, 0.95));',
+  '  #include <colorspace_fragment>',
   '}',
 ].join('\n');
 
@@ -112,6 +113,7 @@ export const HAO_QUANG_RING_FRAG = [
   '',
   '  if (alpha < 0.004) discard;',
   '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.9));',
+  '  #include <colorspace_fragment>',
   '}',
 ].join('\n');
 
@@ -149,5 +151,6 @@ export const HAO_QUANG_PARTICLE_FRAG = [
   '',
   '  if (alpha < 0.004) discard;',
   '  gl_FragColor = vec4(vColor, alpha);',
+  '  #include <colorspace_fragment>',
   '}',
 ].join('\n');

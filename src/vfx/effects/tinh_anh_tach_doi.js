@@ -591,7 +591,7 @@ export default {
         scene.remove(eyesR[i]);
       }
       scene.remove(slashMesh);
-      scene.remove(sparkMesh);
+      scene.remove(sparkMesh); sparkMesh.dispose();
       cloneMatL.dispose();
       cloneMatR.dispose();
       eyeMatL.dispose();

@@ -55,7 +55,8 @@ export class SealQuest {
   apply(s) {
     for (const d of this.drops) {
       if (d.vfx) d.vfx.stop();
-      else d.obj.removeFromParent();
+      if (d.beamVfx) d.beamVfx.stop();
+      if (d.obj) d.obj.removeFromParent();
     }
     this.drops = [];
     this.seals = s.seals || 0;
@@ -124,9 +125,18 @@ export class SealQuest {
     } else {
       const r = RARITY[item.rarity];
       drop.color = r.color;
-      drop.obj = makeLoot(r.color, r.rank >= RARITY.huyen.rank);
+      const isRare = r.rank >= RARITY.huyen.rank;
+      drop.obj = makeLoot(r.color, isRare);
       drop.obj.position.copy(pos);
       g.scene.add(drop.obj);
+      if (isRare) {
+        drop.beamVfx = new NearVfx(g, 'cot_sang_do_quy', {
+          element: item.element || g.mapElement,
+          origin: pos,
+          kind: r.color,
+          loop: true,
+        });
+      }
     }
     this.drops.push(drop);
   }
@@ -145,6 +155,7 @@ export class SealQuest {
       if (d.obj) {
         d.obj.position.y = 0.15 + Math.sin(d.t * 3) * 0.08;
         d.obj.rotation.y += dt * 1.5;
+        if (d.beamVfx) d.beamVfx.update(true);
       } else d.vfx.update(true);
       if (p.dead || d.t < 0.6) continue;
       if (Math.hypot(d.pos.x - p.pos.x, d.pos.z - p.pos.z) > (d.kind === 'coin' ? eco.coinRadius : playerCfg.pickupRadius)) continue;
@@ -157,6 +168,7 @@ export class SealQuest {
         p.inventory.addCoins(d.item);
         g.ui.damageNumber(p.pos, d.item, 'coin');
         d.obj.removeFromParent();
+        g.vfx.play('nhat_tien', { origin: d.pos, element: 'kim' });
       } else {
         if (!p.inventory.add(d.item)) {
           if (!d.told) g.ui.toast('Túi đầy, mở túi bỏ bớt đồ');
@@ -164,7 +176,9 @@ export class SealQuest {
           continue; // đầy túi thì để lại trên đất
         }
         g.ui.toast(`Nhặt được ${itemName(d.item)} (${RARITY[d.item.rarity].name})`);
+        if (d.beamVfx) d.beamVfx.release();
         d.obj.removeFromParent();
+        g.vfx.play('nhat_tien', { origin: d.pos, element: d.item.element || 'kim' });
       }
       this.drops.splice(i, 1);
       g.vfx.emitSound(d.kind === 'coin' ? 'nhat_tien' : 'nhat_do', 'burst', d.pos);

@@ -29,6 +29,7 @@ const CHARGE_DUST_FRAG = [
   '  float a = (1.0 - smoothstep(0.15, 1.0, d)) * vAlpha;',
   '  if (a <= 0.005) discard;',
   '  gl_FragColor = vec4(uColor, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -295,7 +296,7 @@ export default {
       },
 
       dispose() {
-        scene.remove(dustMesh);
+        scene.remove(dustMesh); dustMesh.dispose();
         dustGeo.dispose();
         dustMat.dispose();
         scene.remove(crackMesh);

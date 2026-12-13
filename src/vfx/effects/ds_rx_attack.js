@@ -1,5 +1,6 @@
 // src/vfx/effects/ds_rx_attack.js
 import * as THREE from 'three';
+import { createChemRongMesh } from './_khoi/chem_rong.js';
 import { createSongChan } from './_khoi/song_chan.js';
 import { createToeHat } from './_khoi/toe_hat.js';
 import { createKhiThan } from './_khoi/khi_than.js';
@@ -160,9 +161,27 @@ export default {
     var direction = ctx.direction.clone().normalize();
     var range = ctx.range || ctx.radius || 3.5;
     var angleDeg = ctx.angle || 120;
+    var swing = ctx.swing === -1 ? -1 : 1;
     var timing = ctx.timing || { charge: 80, burst: 150, fade: 500 };
 
     var yaw = Math.atan2(direction.x, direction.z);
+
+    // Cung bổ nặng tầm thấp của lưỡi Rìu xéo / Côn (lót nền tối + sống sáng dày có trọng lượng)
+    var axeArcRad = ((angleDeg + 14) * Math.PI) / 180;
+    var heavySlash = createChemRongMesh(scene, {
+      angleRad: axeArcRad,
+      radius: range * 0.96,
+      width: Math.max(1.45, range * 0.54),
+      swing: swing,
+      taper: 0.5,
+      palette: palette,
+      edgeBoost: 1.32,
+      streakFreq: 8.5,
+      additive: false,
+      renderOrder: 13
+    });
+    heavySlash.mesh.position.set(origin.x, origin.y + 0.72, origin.z);
+    heavySlash.mesh.rotation.set(0, yaw, -0.34 * swing);
 
     var flashMat = getFlashBaseMaterial().clone();
     flashMat.uniforms = {
@@ -218,6 +237,7 @@ export default {
     function triggerBurst() {
       flashMesh.visible = false;
       crackMesh.visible = true;
+      heavySlash.mesh.visible = true;
 
       songChan = createSongChan(scene, {
         origin: origin,
@@ -289,11 +309,26 @@ export default {
           var eased = 1.0 - Math.pow(1.0 - bt, 2.5);
           crackMat.uniforms.uGrow.value = eased;
           crackMat.uniforms.uOpacity.value = 0.9;
+
+          var uSlash = heavySlash.uniforms;
+          uSlash.uTime.value = phaseElapsed * 0.001;
+          uSlash.uHead.value = eased * 1.15;
+          uSlash.uTail.value = Math.max(0, (bt - 0.55) * 0.42);
+          uSlash.uErode.value = 0.0;
+          uSlash.uOpacity.value = Math.min(1.0, bt * 4.8);
         } else if (phase === 'fade') {
           var fDur = Math.max(1, timing.fade);
           var ft = Math.min(1, phaseElapsed / fDur);
           crackMat.uniforms.uGrow.value = 1.0;
           crackMat.uniforms.uOpacity.value = (1.0 - ft) * 0.9;
+
+          var sDis = Math.min(1.0, ft * 2.1);
+          var uSlashF = heavySlash.uniforms;
+          uSlashF.uTime.value = (timing.burst + phaseElapsed) * 0.001;
+          uSlashF.uHead.value = 1.15;
+          uSlashF.uTail.value = 0.16 + sDis * 1.02;
+          uSlashF.uErode.value = sDis * 1.08;
+          uSlashF.uOpacity.value = Math.max(0, 1.0 - sDis);
           if (ft >= 1.0) {
             done = true;
           }
@@ -308,6 +343,7 @@ export default {
       },
 
       dispose: function () {
+        heavySlash.dispose();
         scene.remove(flashMesh);
         scene.remove(crackMesh);
         flashMat.dispose();

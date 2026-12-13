@@ -55,6 +55,7 @@ var DRUM_FRAG = [
   '  vec3 col = mix(uColor, uCoreColor, clamp(pat * 0.45 + uHeat * 0.75 + frontWave * 0.6, 0.0, 1.0));',
   '  col = mix(col, vec3(1.0, 0.99, 0.94), uHeat * 0.55);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

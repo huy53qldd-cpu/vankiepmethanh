@@ -48,6 +48,7 @@ var DARK_SHELL_FRAG = [
   '  float a = clamp(fres * 0.34 + groundRim * 0.25, 0.0, 0.5) * uOpacity;',
   '  if (a < 0.005) discard;',
   '  gl_FragColor = vec4(uDarkColor, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -90,6 +91,7 @@ var SHELL_FRAG = [
   '  // Chi dung uGlow cho chop / gon sang',
   '  col = mix(col, uGlow, clamp(uFlash * 0.85 + ripGlow * 0.55, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -153,6 +155,7 @@ var GLYPH_FRAG = [
   '  lineCol = mix(lineCol, uGlow, clamp(uFlash * 0.8 + sym * 0.2, 0.0, 1.0));',
   '  vec3 col = mix(uDark * 0.65, lineCol, ink);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -181,6 +184,7 @@ var SHARD_FRAG = [
   '  vec3 baseCol = mix(uSecondary, uPrimary, 0.5);',
   '  vec3 col = mix(baseCol, uGlow, rim * 0.85);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -197,6 +201,7 @@ var WISP_FRAG = [
   '  if (a < 0.005) discard;',
   '  vec3 col = mix(uSecondary, uPrimary, 1.0 - r * 0.6);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -640,9 +645,9 @@ export default {
       },
       dispose: function () {
         ctx.scene.remove(root);
-        ctx.scene.remove(glyphMesh);
-        ctx.scene.remove(wispMesh);
-        ctx.scene.remove(shardMesh);
+        ctx.scene.remove(glyphMesh); glyphMesh.dispose();
+        ctx.scene.remove(wispMesh); wispMesh.dispose();
+        ctx.scene.remove(shardMesh); shardMesh.dispose();
         darkMat.dispose();
         shellMat.dispose();
         glyphGeo.dispose();

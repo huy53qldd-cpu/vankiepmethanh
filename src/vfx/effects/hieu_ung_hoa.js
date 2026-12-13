@@ -42,6 +42,7 @@ const SEAL_FRAG = [
   '  col = mix(col, uGlow, clamp(core + sunRay * 0.85 + vColor.g, 0.0, 1.0));',
   '  float a = clamp(back * 0.82 + flame * 0.9 + core, 0.0, 1.0) * uOpacity * vColor.r;',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -57,6 +58,7 @@ const EMBER_FRAG = [
   '  float m = 1.0 - smoothstep(0.05, 1.0, r);',
   '  vec3 col = mix(uPrimary, uGlow, m);',
   '  gl_FragColor = vec4(col, m * m * uOpacity * vColor.r);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

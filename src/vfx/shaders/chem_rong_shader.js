@@ -80,10 +80,11 @@ export const CHEM_RONG_FRAG = [
   '  vec3 col = mix(baseCol, whiteTip, clamp(edgeCore * 1.15, 0.0, 1.0));',
   '  float alpha = clamp((bodyShape * streakAlpha * 0.85 + edgeCore * 0.95) * uOpacity, 0.0, 1.0);',
   '  if (alpha < 0.01) discard;',
-  '  if (uIsAdditive > 0.5) {',
-  '    gl_FragColor = vec4(col, alpha);',
-  '  } else {',
-  '    gl_FragColor = vec4(col * alpha, alpha * 0.58);',
+  '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
+  '  if (uIsAdditive < 0.5) {',
+  '    gl_FragColor.rgb *= alpha;',
+  '    gl_FragColor.a = alpha * 0.58;',
   '  }',
   '}'
 ].join('\n');
@@ -112,6 +113,7 @@ export const TIA_LOE_FRAG = [
   '  float alpha = mask * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

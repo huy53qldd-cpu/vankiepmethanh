@@ -131,6 +131,7 @@ function ensureShared() {
       '  float alpha = clamp((halo * 0.75 + core * 0.65) * uOpacity, 0.0, 1.0);',
       '  if (alpha < 0.01) discard;',
       '  gl_FragColor = vec4(col, alpha);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n'),
     uniforms: {

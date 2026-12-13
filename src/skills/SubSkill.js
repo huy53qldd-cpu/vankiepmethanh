@@ -57,6 +57,13 @@ export class SubSkill {
       const { amount, crit } = computeDamage(me, coef, s.damageType || 'physical', m.combat);
       m.takeHit(amount);
       g.ui.damageNumber(m.pos, amount, `${s.damageType || 'physical'}${crit ? ' crit' : ''}`);
+      const hitY = Math.min(1.85, Math.max(0.62, (m.radius || 0.6) * (m.boss ? 1.15 : 1.05)));
+      g.vfx.play('tia_trung_don', {
+        element: me.element,
+        origin: new THREE.Vector3(m.pos.x, hitY, m.pos.z),
+        direction: g.player.getFacing(new THREE.Vector3()),
+        kind: (s.damageType || 'physical') === 'magic' ? 'magic' : s.id === 'ds_dg' || s.id === 'xt_pt' ? 'pierce' : 'blunt',
+      });
       m.status.onBasicHit(me.element, me, s.elementProcChance ?? 0.5);
     }
     if (list.length) g.player.stir();
@@ -96,9 +103,8 @@ export class SubSkill {
       }
       case 'ds_kh': {
         // Khiên đồng: tăng thủ trong duration giây, quái đánh trúng bị phản hiệu ứng hành (Game.damagePlayer)
-        p.guard = { t: s.duration, armor: s.buffValue ?? 0.6, reflect: true };
-        // origin là p.pos (Vector3 sống) để khiên bám theo người khi chạy
-        this.fx(at, 1.2, { origin: p.pos, live: true, host: p.obj, timing: { charge: 100, burst: s.duration * 1000, fade: 200 } });
+        const vfx = this.fx(at, 1.2, { origin: p.pos, live: true, host: p.obj, timing: { charge: 100, burst: s.duration * 1000, fade: 200 } });
+        p.guard = { t: s.duration, armor: s.buffValue ?? 0.6, reflect: true, vfx };
         break;
       }
       case 'ds_tv':
@@ -118,18 +124,19 @@ export class SubSkill {
         // Phi tiễn: trói 1 địch, quái con quanh nó bị hút dồn về
         if (!target) return this.fail('Không có quái trong tầm');
         this.hurt([target], s.damageCoef);
-        if (!target.boss) target.ccT = Math.max(target.ccT || 0, target.elite ? s.duration / 2 : s.duration);
+        const lockSec = target.boss ? 0.8 : target.elite ? s.duration / 2 : s.duration;
+        if (!target.boss) target.ccT = Math.max(target.ccT || 0, lockSec);
         this.pullAll(this.near(target.pos.x, target.pos.z, s.radius || 5).filter((m) => m !== target), target.pos.x, target.pos.z, { time: 0.6, stop: 1.4 });
-        this.fx(target.pos, 1);
+        this.fx(target.pos, s.radius || 5, { origin: target.pos, live: true, timing: { charge: 80, burst: lockSec * 1000, fade: 300 } });
         break;
       }
       case 'xt_lc': {
-        // Lôi châu: ném tới chỗ quái, nổ vùng tròn
+        // Lôi châu: ném từ tay, nảy 2 lần trong 0.45s rồi nổ cầu sét vùng tròn
         const to = target ? target.pos.clone() : at.clone().addScaledVector(p.getFacing(tmp), s.range || 6);
-        const r = s.radius || 2.5;
+        const r = s.radius || 3;
+        this.fx(at, r, { targetPoint: to, timing: { charge: 450, burst: 280, fade: 420 } });
         this.later(0.45, () => {
           this.hurt(this.near(to.x, to.z, r, true), s.damageCoef);
-          this.fx(to, r);
           g.vfx.shake(0.2);
         });
         break;
@@ -140,7 +147,8 @@ export class SubSkill {
         p.hiddenSpeed = s.buffValue ?? 0.3;
         p.ambush = 0.5; // đòn đầu +50% (sheet: buffDesc)
         g.ui.autoAttackOff?.();
-        this.fx(at, 1, { live: true, host: p.obj, timing: { charge: 100, burst: (s.duration || 4) * 1000, fade: 200 } });
+        if (p.hiddenVfx) g.vfx.release(p.hiddenVfx);
+        p.hiddenVfx = this.fx(at, 1, { origin: p.pos, live: true, host: p.obj, timing: { charge: 100, burst: (s.duration || 3) * 1000, fade: 260 } });
         break;
       }
       case 'ps_bu': {

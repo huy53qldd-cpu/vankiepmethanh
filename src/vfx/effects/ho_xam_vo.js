@@ -1,7 +1,7 @@
 // src/vfx/effects/ho_xam_vo.js
 import * as THREE from 'three';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
-import { createVetChem } from './_khoi/vet_chem.js';
+import { createChemRongMesh } from './_khoi/chem_rong.js';
 
 // Mau rieng cua Ho xam vo (trang xam + bui dat, khong dung mau tim hay palette nguoi choi)
 const COLOR_CLAW_CORE = 0xf2f5f7;
@@ -30,6 +30,7 @@ const DUST_FRAG = [
   '  float alpha = soft * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(uColor, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -103,27 +104,33 @@ export default {
       { r: 1.45 * scale * rangeRatio, thick: 0.21 * scale }
     ];
 
+    const clawPalette = {
+      primary: new THREE.Color(COLOR_CLAW_EDGE),
+      secondary: new THREE.Color(COLOR_CLAW_TRAIL),
+      glow: new THREE.Color(COLOR_CLAW_CORE),
+      dark: new THREE.Color(0x23282e),
+    };
+    const clawAngleRad = THREE.MathUtils.degToRad(clawAngle);
+    const clawYaw = Math.atan2(dir.x, dir.z);
     const claws = [];
     for (let i = 0; i < clawSpecs.length; i++) {
       const cfg = clawSpecs[i];
-      const vc = createVetChem(scene, {
-        origin: clawCenter,
-        direction: dir,
-        angle: clawAngle,
+      const cm = createChemRongMesh(scene, {
+        angleRad: clawAngleRad,
         radius: cfg.r,
-        thickness: cfg.thick,
+        width: cfg.thick * 1.15,
         swing: swing,
-        height: clawHeight,
-        tilt: 0.12 * swing,
-        trailLength: 0.9,
-        coreColor: new THREE.Color(COLOR_CLAW_CORE),
-        edgeColor: new THREE.Color(COLOR_CLAW_EDGE),
-        trailColor: new THREE.Color(COLOR_CLAW_TRAIL),
-        quality: quality
+        taper: 0.62,
+        palette: clawPalette,
+        edgeBoost: 1.25,
+        streakFreq: 16.0,
+        additive: i === 1,
+        renderOrder: 16 + i,
       });
-      vc.setProgress(0);
-      vc.setOpacity(0);
-      claws.push(vc);
+      cm.mesh.position.set(clawCenter.x, clawCenter.y + clawHeight + (i - 1) * 0.05 * scale, clawCenter.z);
+      cm.mesh.rotation.set(0, clawYaw, -0.14 * swing);
+      cm.mesh.visible = true;
+      claws.push(cm);
     }
 
     // He hat bui mem quay ve camera (NormalBlending, alpha 0.25..0.38, no to dan roi tan)
@@ -218,9 +225,12 @@ export default {
           const alpha = inAlpha * fadeAlpha;
 
           for (let i = 0; i < claws.length; i++) {
-            claws[i].setProgress(eased);
-            claws[i].setOpacity(alpha);
-            claws[i].update(dt);
+            const u = claws[i].uniforms;
+            u.uTime.value = elapsed;
+            u.uHead.value = eased * 1.14;
+            u.uTail.value = pFade > 0 ? 0.15 + pFade * 1.05 : Math.max(0, (pBurst - 0.55) * 0.35);
+            u.uErode.value = pFade * 1.08;
+            u.uOpacity.value = alpha;
           }
         }
 
@@ -268,7 +278,7 @@ export default {
 
         if (elapsed >= totalEnd) {
           for (let i = 0; i < claws.length; i++) {
-            claws[i].setOpacity(0);
+            claws[i].uniforms.uOpacity.value = 0;
           }
         }
       },

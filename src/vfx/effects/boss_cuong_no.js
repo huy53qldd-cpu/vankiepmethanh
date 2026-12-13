@@ -36,6 +36,7 @@ const GROUND_GLOW_FRAG = [
   '  if (alpha < 0.008) discard;',
   '  vec3 col = mix(uEdgeColor, uCoreColor, clamp(inner * 0.85 + soft * 0.25, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -65,6 +66,7 @@ const BURST_RING_FRAG = [
   '  if (alpha < 0.008) discard;',
   '  vec3 col = mix(uColor, uCoreColor, clamp(rim * 0.85, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -90,6 +92,7 @@ const EYE_FRAG = [
   '  float alpha = clamp(core * 0.8 + glow * 0.65, 0.0, 1.0) * uOpacity;',
   '  vec3 col = mix(uColor, uCoreColor, core * 0.75);',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -438,7 +441,7 @@ export default {
       dispose() {
         if (disposed) return;
         disposed = true;
-        scene.remove(root);
+        scene.remove(root); if (eyeMesh) eyeMesh.dispose();
         khiBody.dispose();
         khiFlame.dispose();
         khiHead.dispose();

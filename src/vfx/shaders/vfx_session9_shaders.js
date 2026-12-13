@@ -71,6 +71,7 @@ export const BOSS_CRACK_FRAG = [
   '  float alpha = clamp(energy * uOpacity, 0.0, 1.0);',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -115,6 +116,7 @@ export const PILLAR_FRAG = [
   '  float alpha = clamp(body * uOpacity, 0.0, 1.0);',
   '  if (alpha < 0.005) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -143,6 +145,7 @@ export const RIBBON_FRAG = [
   '  float alpha = widthMask * ends * flow * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -185,6 +188,7 @@ export const LIGHTNING_FRAG = [
   '  float alpha = clamp((glow * 0.65 + core * 0.65) * ends * baseBoost * uOpacity, 0.0, 1.0);',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -220,6 +224,7 @@ export const GROUND_CRACK_FRAG = [
   '  float alpha = clamp(mask * pulse * uOpacity, 0.0, 1.0);',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -254,5 +259,6 @@ export const SOFT_PARTICLE_FRAG = [
   '  float alpha = clamp((halo * 0.75 + core * 0.5) * uOpacity, 0.0, 1.0);',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');

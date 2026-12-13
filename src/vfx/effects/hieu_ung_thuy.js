@@ -27,6 +27,7 @@ const CRYSTAL_FRAG = [
   '  vec3 col = mix(darkIce, uPrimary, smoothstep(0.18, 0.58, ndl));',
   '  col = mix(col, bright, smoothstep(0.55, 0.92, ndl));',
   '  gl_FragColor = vec4(col, 0.94 * uOpacity);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -57,6 +58,7 @@ const MIST_FRAG = [
   '  float m = 1.0 - smoothstep(0.12, 1.0, r);',
   '  vec3 col = mix(uPrimary, uGlow, 0.35 + m * 0.45);',
   '  gl_FragColor = vec4(col, m * m * 0.38 * uOpacity * vColor.r);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -75,6 +77,7 @@ const FLAKE_FRAG = [
   '  float core = 1.0 - smoothstep(0.0, 0.35, r);',
   '  float alpha = clamp(mask * 0.85 + core * 0.6, 0.0, 1.0) * uOpacity * vColor.r;',
   '  gl_FragColor = vec4(uGlow, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

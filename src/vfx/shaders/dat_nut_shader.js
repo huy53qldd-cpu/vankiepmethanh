@@ -34,6 +34,7 @@ export const DAT_NUT_FRAG = [
   '  if (alpha < 0.01) discard;',
   '  vec3 col = mix(uRimColor, uCrackColor, clamp(crack * 1.2, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

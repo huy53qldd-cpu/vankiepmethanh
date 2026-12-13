@@ -48,6 +48,7 @@ const SHELL_FRAG = [
   '  vec3 col = mix(baseCol, uGlow, clamp(edgeBand * 0.96 + cracks * 0.4, 0.0, 1.0));',
   '  float alpha = clamp(heat + edgeBand * 0.95, 0.0, 1.0) * uOpacity;',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -74,6 +75,7 @@ const HAZE_FRAG = [
   '  if (alpha < 0.01) discard;',
   '  vec3 col = mix(uPrimary, uGlow, ripple * 0.45);',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -104,6 +106,7 @@ const EMBER_FRAG = [
   '  float alpha = clamp(core * 0.7 + soft * 0.65, 0.0, 1.0) * uOpacity;',
   '  vec3 col = mix(vColor, vec3(1.0, 0.96, 0.85), core * 0.65);',
   '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -390,7 +393,7 @@ export default {
       dispose() {
         if (disposed) return;
         disposed = true;
-        scene.remove(root);
+        scene.remove(root); if (emberMesh) emberMesh.dispose();
         shellMat.dispose();
         hazeMat.dispose();
         emberMat.dispose();

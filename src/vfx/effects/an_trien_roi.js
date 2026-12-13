@@ -55,6 +55,7 @@ var METAL_FRAG = [
   '  col *= mix(0.45, 1.0, darkEdge);',
   '  col = mix(col, vec3(1.0, 0.98, 0.88), uFlash * 0.65);',
   '  gl_FragColor = vec4(col, uOpacity);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -115,6 +116,7 @@ var PILLAR_FRAG = [
   '  if (a < 0.005) discard;',
   '  vec3 col = mix(vec3(1.0, 0.76, 0.24), vec3(1.0, 0.96, 0.78), edgeSoft * 0.6 + (1.0 - vUv.y) * 0.3);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -134,6 +136,7 @@ var RING_FRAG = [
   '  if (a < 0.005) discard;',
   '  vec3 col = mix(vec3(1.0, 0.72, 0.18), vec3(1.0, 0.97, 0.80), outer * 0.65);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -159,6 +162,7 @@ var PART_FRAG = [
   '  if (a < 0.005) discard;',
   '  vec3 col = mix(vec3(1.0, 0.78, 0.25), vec3(1.0, 0.98, 0.85), 1.0 - r);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -491,7 +495,7 @@ export default {
       dispose: function () {
         ctx.scene.remove(root);
         ctx.scene.remove(backingMesh);
-        ctx.scene.remove(partMesh);
+        ctx.scene.remove(partMesh); partMesh.dispose();
         bronzeMat.dispose();
         crimsonMat.dispose();
         backingMat.dispose();

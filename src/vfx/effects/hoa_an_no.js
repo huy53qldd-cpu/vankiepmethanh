@@ -37,6 +37,7 @@ const GROUND_FRAG = [
   '  col = mix(col, uGlow, clamp(ring * 0.75 + sun * 0.65, 0.0, 1.0) * (1.0 - uFade));',
   '  float a = clamp(scorch + fire * 0.95, 0.0, 1.0) * (1.0 - uFade * 0.95);',
   '  gl_FragColor = vec4(col, a);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -69,6 +70,7 @@ const PUFF_FRAG = [
   '  vec3 col = mix(uDark, uPrimary, smoothstep(0.15, 0.75, m));',
   '  col = mix(col, uGlow, smoothstep(0.55, 1.0, m) * vColor.g);',
   '  gl_FragColor = vec4(col, m * m * 0.72 * uOpacity * vColor.r);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

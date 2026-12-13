@@ -83,6 +83,7 @@ function initShared() {
       '  float a = mask * uOpacity;',
       '  if (a < 0.01) discard;',
       '  gl_FragColor = vec4(col, a);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n')
   });
@@ -124,6 +125,7 @@ function initShared() {
       '  vec3 col = mix(uGoldColor, uCoreColor, core * 0.85);',
       '  float a = edgeSoft * vFade * uOpacity * 0.82;',
       '  gl_FragColor = vec4(col, a);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n')
   });
@@ -171,6 +173,7 @@ function initShared() {
       '  baseCol = mix(baseCol, uBrightGold, ndl1 * 0.88);',
       '  vec3 finalCol = baseCol + uSpecColor * (spec * 1.25 + rim * 0.35);',
       '  gl_FragColor = vec4(finalCol, 1.0);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n')
   });
@@ -209,6 +212,7 @@ function initShared() {
       '  float a = (glow * glow * 0.8 + core * 0.45) * vAlpha;',
       '  if (a < 0.01) discard;',
       '  gl_FragColor = vec4(col, a);',
+      '  #include <colorspace_fragment>',
       '}'
     ].join('\n')
   });
@@ -587,7 +591,7 @@ export default {
       },
 
       dispose() {
-        scene.remove(root);
+        scene.remove(root); if (sparkMesh) sparkMesh.dispose(); if (coinMesh) coinMesh.dispose();
         if (vongNo) vongNo.dispose();
         fanMat.dispose();
         pillarMat.dispose();

@@ -83,5 +83,6 @@ export const VET_CHEM_FRAGMENT = /* glsl */ `
     if (alpha < 0.01) discard;
     // AdditiveBlending (SrcAlpha, One) tự nhân col với alpha, không nhân thêm ở đây
     gl_FragColor = vec4(col, alpha);
+    #include <colorspace_fragment>
   }
 `;

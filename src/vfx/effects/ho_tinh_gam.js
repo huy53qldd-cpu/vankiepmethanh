@@ -31,6 +31,7 @@ const SOFT_RING_FRAG = [
   '  float alpha = soft * uOpacity;',
   '  if (alpha < 0.005) discard;',
   '  gl_FragColor = vec4(uColor, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
@@ -55,6 +56,7 @@ const INHALE_DUST_FRAG = [
   '  float alpha = soft * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(uColor, alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
