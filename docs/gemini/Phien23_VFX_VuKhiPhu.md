@@ -1,5 +1,7 @@
 # PHIÊN 23: làm lại VFX của 9 vũ khí phụ (giao cho Antigravity, model Carbon)
 
+> **TẠM DỪNG 2026-12-14, AI nào đọc tới đây thì KHÔNG làm đơn này.** Làm động tác ra chiêu trước, VFX sau cùng: `docs/hinh-dich/DonHang_DongTac.md`.
+
 > HUY yêu cầu 2026-12-14. Claude không ra lệnh cho Antigravity được, nên HUY mở Antigravity, chọn model Carbon rồi dán phần ở mục "Câu lệnh cho HUY dán".
 > Phần từ dấu `=====` trở xuống là đơn hàng, Antigravity tự đọc trong repo.
 

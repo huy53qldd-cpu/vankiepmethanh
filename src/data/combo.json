@@ -22,8 +22,8 @@
       { "pose": "ngang", "arc": [95, -205], "range": 2.4, "contact": 0.1, "finisher": true, "vfxId": "ds_kd_attack3" }
     ],
     "ds_rx": [
-      { "pose": "cheo_trai", "arc": [150, -150], "range": 2.6, "contact": 0.12, "sweep": 0.22 },
       { "pose": "cheo_phai", "arc": [-150, 150], "range": 2.6, "contact": 0.12, "sweep": 0.22 },
+      { "pose": "cheo_trai", "arc": [150, -150], "range": 2.6, "contact": 0.12, "sweep": 0.22 },
       { "pose": "ngang", "arc": [180, -180], "range": 3.2, "contact": 0.14, "ripple": 0.12, "finisher": { "damage": 2, "time": 1.4 }, "vfxId": "ds_rx_attack3" }
     ],
     "ds_gi": [

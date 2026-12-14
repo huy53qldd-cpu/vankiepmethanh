@@ -253,7 +253,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Vũ khí | Nhịp 1 | Nhịp 2 | Nhịp 3 | Hitbox nhịp 3 |
 |---|---|---|---|---|
 | Đoản kiếm, Kiếm đồng | Chém chéo trái trên xuống phải dưới | Chém chéo phải trên xuống trái dưới | Xoay cả người chém ngang | Đoản kiếm: bằng đúng đường kiếm, nhịp 1, 2 góc 180° tầm 2,2 m, nhịp 3 góc 300° tầm 2,4 m (`combo.json`). Kiếm đồng: đo theo động tác khi làm |
-| Rìu xéo/Côn | Xoay người vung 300° | Xoay ngược lại, vung 300° | Nhảy lên, hai tay đập mạnh xuống vỡ đất | Vòng 300° 2,6 m → tròn 3,2 m; riêng rìu nhịp 3 mạnh gấp 2, lâu hơn 40% |
+| Rìu xéo/Côn | Xoay người vung 300° từ phải sang trái | Xoay ngược lại, vung 300° | Nhảy lên, hai tay đập mạnh xuống vỡ đất | Vòng 300° 2,6 m → tròn 3,2 m; riêng rìu nhịp 3 mạnh gấp 2, lâu hơn 40% |
 | Giáo | Đâm thẳng ngang vai | Đâm từ dưới hông chếch lên | Hạ người lấy đà, đâm bằng sức cả thân | Bề ngang 1 → 1,25m |
 | Cung gỗ, Cung | Bắn nhanh, cung nghiêng phải | Bắn nhanh, cung nghiêng trái | Hạ gối, kéo căng hết cỡ, ghì giữ rồi bắn mũi tên lớn đuôi sáng dài | Mũi tên to hơn 25%. Riêng cung gỗ: nhịp lâu hơn 60% (số tạm) |
 | Nỏ | Loạt 5 mũi, ngang hông phải | Loạt 5 mũi, ngang hông trái | Tì nỏ vào vai, chùn chân, giật lùi cả người | Góc 40° → 50°, vẫn 5 mũi, mỗi mũi to hơn 25% |
@@ -721,3 +721,6 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-13 | 2.5, 11 | HUY duyệt hướng hình ảnh map (`docs/ThietKe_HinhAnhMap.md`): Long Mạch nối các map, mỗi map có sàn, tường, mốc khổng lồ, thứ chuyển động riêng. Đổi thứ tự 10 map đầu (Kim, Mộc, Thủy, Thổ, Hỏa, Thổ, Thủy, Hỏa, Kim, Mộc). Làm thử 2 map trước (Suối Ngọc, Hang Con Moong). Đặc thù chỉ để nhìn, không đổi lối chơi |
 | 2026-12-14 | 5.2, 11.5 | HUY yêu cầu làm lại VFX của cả 9 vũ khí phụ, giao Antigravity (model Carbon) thay cho Gemini web (đơn `docs/gemini/Phien23_VFX_VuKhiPhu.md`). Hợp đồng VFX có thêm `kind` cho 2 skill: Bùa (`roi_di`, `hien_ra`), Hình nhân (`bay`, `no`); Dao găm, Phi tiễn, Bùa có thêm `targetPoint` là điểm xuất phát hoặc điểm đến |
 | 2026-12-14 | 5.2, 11.5 | HUY chốt VFX vũ khí phụ theo hướng "rõ vũ khí 3D": món vũ khí là hình chủ đạo, đúng mẫu đã duyệt, dùng model thật khi có (`src/render/mon_phu.js`). Áo tơi lá: thân nhân vật mờ còn 35% khi tàng hình (số tạm, `player.json`) |
+| 2026-12-14 | 5.2, 11.5 | HUY đổi thứ tự làm: động tác ra chiêu của nhân vật và vũ khí làm trước, VFX sau cùng. Gemini vẽ tranh 6 tư thế cho từng món, HUY duyệt, rồi mới chỉnh khung xương (đơn `docs/hinh-dich/DonHang_DongTac.md`). Đơn VFX phiên 23 tạm dừng. Hướng "rõ vũ khí 3D" giữ nguyên |
+| 2026-12-14 | 5.2.1 | Rìu xéo làm lại động tác theo tranh HUY duyệt: nhịp 1 vung từ phải sang trái (trước là trái sang phải), nhịp 2 ngược lại; tay phải nắm gần lưỡi, tay trái ở đuôi cán. Số liệu đánh giữ nguyên. Tranh nhịp 3 (nhảy đập đất) chờ HUY duyệt |
+| 2026-12-14 | 5.2.1 | HUY DUYỆT động tác Rìu xéo làm lại theo video mẫu (thay bản theo tranh): tay duỗi hết, tấn rộng thấp, nhịp 2 chém xiên từ thấp lên, nhịp 3 nhảy xoay một vòng rồi bổ xuống. Từ nay làm động tác theo video mẫu HUY gửi. Vệt sáng bám lưỡi là bản tạm, chờ Gemini |

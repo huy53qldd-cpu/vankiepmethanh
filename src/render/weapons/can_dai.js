@@ -15,7 +15,7 @@ import { bodyIk } from '../bodyIk.js';
 const MODELS = {
   ds_gi: { url: urlGiao, grip: 0.3, tint: 0.55 }, // grip: chỗ tay phải nắm, tính từ chân cán theo phần chiều dài
   ps_gt: { url: urlGay, grip: 0.4, tint: 0.55 },
-  ds_rx: { url: urlRiu, grip: 0.17, tint: 0.45, slim: true },
+  ds_rx: { url: urlRiu, grip: 0.34, tint: 0.45, slim: true, rear: true, thumb: 1 }, // rear: tay trái nắm phía đuôi cán, tay phải gần lưỡi; thumb 1: ngón cái tay trái cũng hướng lên lưỡi (tranh HUY duyệt 2026-12-14),
 };
 const FIST = { fingers: [1.05, 1.3, 0.9], thumb: 0.5, back: -0.014 }; // ngón tay gập ở 3 khớp (radian), ngón cái
 const Y = new THREE.Vector3(0, 1, 0);
@@ -24,12 +24,13 @@ const smooth = (x) => x * x * (3 - 2 * x);
 
 // r: 3 số, d: 3 số, span, yaw, bend, low (hông hạ, m), go (hông lao tới trước, m), foot (chân trước bước tới, m) → một mảng để pha trộn
 // x (tùy chọn, toàn thân): roll (nghiêng sườn, + ngả sang phải), head (cúi đầu, âm là ngửa), shrug (nhún vai lên, radian),
-// l (chỗ cổ tay trái khi tay trái buông cán), claw (ngón tay trái co bao nhiêu: 0 xòe thẳng, 1 nắm)
+// l (chỗ cổ tay trái khi tay trái buông cán), claw (ngón tay trái co bao nhiêu: 0 xòe thẳng, 1 nắm),
+// lift / liftL (nhấc chân phải / trái, m), wide (hai chân dang rộng gấp mấy lần), back (chân phải lùi tới đâu, m)
 const LEFT0 = [0.08, 1.15, 0.2];
 const P = (r, d, span = 0, yaw = 0, bend = 0, low = 0, go = 0, foot = 0.2, x = {}) => [
-  ...r, ...d, span, yaw, bend, low, go, foot, x.roll || 0, x.head || 0, x.shrug || 0, ...(x.l || LEFT0), x.claw ?? 0.55, x.spin || 0,
+  ...r, ...d, span, yaw, bend, low, go, foot, x.roll || 0, x.head || 0, x.shrug || 0, ...(x.l || LEFT0), x.claw ?? 0.55, x.spin || 0, x.lift || 0, x.liftL || 0, x.wide ?? 1, x.back ?? -0.34,
 ];
-const [RX, DX, SPAN, YAW, BEND, LOW, GO, FOOT, ROLL, HEAD, SHRUG, LX, CLAW, SPIN] = [0, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19];
+const [RX, DX, SPAN, YAW, BEND, LOW, GO, FOOT, ROLL, HEAD, SHRUG, LX, CLAW, SPIN, LIFT, LIFT_L, WIDE, BACK] = [0, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23];
 const REACH = 0.54; // m, tay với tới từ vai
 const HOLD = 0.16; // giây giữ thế sau khi ra đòn
 // Lúc nghỉ, chạy: vũ khí đi theo tay của hoạt ảnh (quy tắc vàng bổ sung, HUY 2026-12-13: chạy mà gậy đứng cứng là sai).
@@ -93,25 +94,91 @@ STAFF.stance = true;
 // Đổi thế cao thấp (hông ↔ quá đầu): nắm tay đi vòng cung ra trước người, không đi thẳng sát vai (khuỷu gập còn 14°, cổ tay bẻ
 // tới 157° ở khung chuyển, đo 2026-12-13). arc: m ra trước cho mỗi m tay đổi độ cao
 STAFF.arc = 0.35;
-// Rìu xéo / Bổng (HUY duyệt 2026-12-13): nhịp 1 xoay người vung 300° từ trái sang phải, nhịp 2 xoay ngược lại, nhịp 3 nhảy lên đập xuống đất.
-// spin: cả người (hông, chân, tay, rìu) xoay quanh trục đứng (radian, + sang trái), làm sau cùng nên tay không rời cán.
-// Nhịp có sweep (combo.json): lấy đà tới lúc chạm (release), quét trong sweep giây rồi giữ thế tới nhịp sau.
+// Rìu xéo / Bổng, làm lại 2026-12-14 theo tranh 6 tư thế HUY duyệt (docs/hinh-dich/dong-tac/ds_rx_nhip1.jpg).
+// Mỗi nhịp là chuỗi tư thế keys: [mốc 0..1, dáng], nối mượt qua từng mốc.
+// Nhịp quét (sweep trong combo.json): hông xoay trước, rìu kéo theo sau rồi văng vượt qua người. arc: lưỡi rìu đi từ góc nào tới
+// góc nào (độ, + bên trái, 0 phía trước), khớp góc trúng đòn. Góc xoay cả người (spin) tự tính = góc rìu cần tới - hướng cán so với người,
+// làm sau cùng nên tay không rời cán. settle: thế giữ sau khi quét, cũng là thế lấy đà của nhịp xoay ngược lại.
 // edge: lưỡi rìu hướng về đâu: 'trai' | 'phai' theo chiều quét, không ghi là bổ xuống / hướng ra trước.
-// Số đo dò bằng máy (tools/do_the_riu.js) cho cổ tay gập ít nhất mà vẫn đủ góc quét: hướng cán + spin = ±150°.
-const AXE_L = P([-0.27, 0.85, 0.28], [0.92, 0.25, 0.22], 0.24, 0.8, 0.08, 0.14, 0, 0.3, { spin: 1.28, roll: -0.04 }); // rìu ở bên trái, ra sau
-const AXE_R = P([-0.06, 1.05, 0.28], [-0.3, 0.25, 1], 0.24, -0.8, 0.1, 0.16, 0, 0.3, { spin: -2.33, roll: -0.07 }); // rìu ở bên phải, ra sau
 const AXE = {
-  calm: P([-0.17, 0.93, 0.2], [0.42, 0.8, 0.35], 0.4),
-  guard: P([-0.19, 0.93, 0.14], [0.3, 0.6, 0.75], 0.4, -0.1, 0.04, 0.08),
-  run: P([-0.17, 0.95, 0.22], [0.45, 0.75, 0.4], 0.4, 0, 0.05),
+  calm: P([-0.2, 1.06, 0.26], [-0.7, 0.62, 0.2], 0.3),
+  guard: P([-0.24, 1.0, 0.24], [-0.8, 0.5, 0.2], 0.3, -0.1, 0.06, 0.1),
+  run: P([-0.2, 1.08, 0.26], [-0.65, 0.68, 0.2], 0.3, 0, 0.05),
   beats: {
-    cheo_trai: { edge: 'phai', pull: AXE_L, push: AXE_R },
-    cheo_phai: { edge: 'trai', pull: AXE_R, push: AXE_L },
-    ngang: { gather: 0.62, jump: 0.75, pull: P([0.04, 1.4, 0.2], [-0.02, 1, -0.3], 0.25, -0.14, -0.2, 0.16, 0, 0.2, { shrug: 0.15, head: 0.1 }), push: P([0.02, 0.55, 0.35], [0.15, -0.4, 1], 0.4, -0.6, 0.59, 0.32, 0.1, 0.45, { head: -0.2 }) },
+    // Làm lại theo video mẫu HUY gửi 2026-12-14: tay duỗi hết, tấn rộng thật thấp, văng quá đà, nhảy cao xoay người.
+    // Nhịp 1: quét ngang một vòng lớn, phải sang trái
+    cheo_phai: {
+      edge: 'trai',
+      arc: [-150, 150],
+      over: 45, // văng quá đà thêm (độ) sau khi quét, chỉ để nhìn
+      keys: [
+        [0, P([-0.34, 0.81, 0.34], [-1.01, -0.19, -0.14], 0.31, -0.72, 0.3, 0.36, -0.08, 0.5, { roll: 0.02, wide: 1.6, head: -0.2, back: -0.55 })],
+        [0.3, P([-0.4, 1.05, 0.5], [-1.13, 0.03, 0.08], 0.31, -0.46, 0.05, 0.2, 0, 0.3, { roll: 0.06, lift: 0.2, back: -0.3 })],
+        [0.62, P([-0.15, 1.13, 0.72], [-0.54, 0.03, 0.81], 0.29, 0.05, -0.1, 0.22, 0.05, 0.55, { roll: 0.13, wide: 1.5, back: -0.5 })],
+        [1, P([0.38, 1.1, 0.69], [1.01, 0.15, 0.29], 0.28, 0.47, 0.2, 0.4, 0.1, 0.65, { roll: -0.12, wide: 1.75, back: -0.65 })],
+      ],
+      settle: P([0.3, 0.88, 0.62], [0.89, -0.24, -0.04], 0.26, 0.69, 0.34, 0.42, 0.04, 0.6, { roll: -0.02, wide: 1.7, head: -0.2, back: -0.6 }),
+    },
+    // Nhịp 2: xoay ngược, chém xiên từ thấp bên trái lên cao bên phải
+    cheo_trai: {
+      edge: 'phai',
+      arc: [150, -150],
+      over: 45,
+      keys: [
+        [0, P([0.46, 0.8, 0.54], [0.72, -0.32, 0.3], 0.28, 0.5, 0.38, 0.42, -0.04, 0.55, { roll: 0.01, wide: 1.65, head: -0.25, back: -0.55 })],
+        [0.3, P([0.38, 0.94, 0.57], [1.02, -0.13, 0.17], 0.24, 0.23, 0.2, 0.24, 0, 0.3, { roll: 0.01, liftL: 0.18, back: -0.35 })],
+        [0.62, P([0.1, 1.17, 0.75], [0.39, 0.26, 0.59], 0.27, -0.23, -0.12, 0.14, 0.05, 0.4, { roll: -0.13, wide: 1.3, back: -0.45 })],
+        [1, P([-0.31, 1.49, 0.52], [-0.82, 0.56, -0.22], 0.32, -0.58, -0.18, 0.1, 0.08, 0.5, { roll: 0.15, wide: 1.3, shrug: 0.15, head: 0.05, lift: 0.14, back: -0.45 })],
+      ],
+      settle: P([-0.33, 1.41, 0.32], [-0.58, 0.78, -0.21], 0.31, -0.57, -0.1, 0.16, 0.02, 0.45, { roll: 0.02, wide: 1.3, shrug: 0.1, back: -0.45 }),
+    },
+    // Nhịp 3: nhún sâu, nhảy cao xoay một vòng, bổ xuống và quỳ thấp
+    ngang: {
+      jump: 1.15,
+      leap: [0.24, 1],
+      keys: [
+        [0.22, P([-0.24, 0.67, 0.34], [-1.04, -0.18, -0.11], 0.32, -0.61, 0.5, 0.46, -0.04, 0.45, { roll: -0.02, wide: 1.5, head: -0.35, back: -0.5, spin: -6.283 })],
+        [0.46, P([-0.25, 1.45, 0.43], [-0.76, 0.54, 0.08], 0.31, -0.29, -0.1, 0, 0, 0.15, { lift: 0.4, liftL: 0.2, shrug: 0.12, back: -0.2, spin: -4.2 })],
+        [0.74, P([-0.11, 1.75, 0.22], [-0.03, 0.56, -0.85], 0.3, 0.02, -0.45, 0, 0.06, 0.15, { roll: -0.01, lift: 0.45, liftL: 0.4, shrug: 0.22, head: 0.2, back: -0.5, spin: -1.3 })],
+        [1, P([0.06, 0.66, 0.81], [-0.23, -0.54, 0.77], 0.31, 0.29, 0.72, 0.48, 0.14, 0.68, { roll: -0.04, wide: 1.6, head: -0.3, back: -0.62, spin: 0 })],
+      ],
+      settle: P([0.12, 0.53, 0.81], [0.01, -0.34, 1.06], 0.33, 0.15, 0.78, 0.52, 0.1, 0.66, { roll: 0.02, wide: 1.6, head: -0.4, back: -0.6 }),
+    },
   },
   stance: true,
-  arc: 0.35,
 };
+// Góc cán trên mặt đất theo nhân vật (+ bên trái); spin của từng mốc quét = góc cần tới - góc này
+const bearing = (p) => Math.atan2(p[DX], p[DX + 2]);
+export function aimSpins() {
+  for (const b of Object.values(AXE.beats)) {
+    const rad = (b.arc || [0, 0]).map((a) => (a * Math.PI) / 180);
+    if (b.arc) {
+      for (const [u, p] of b.keys) p[SPIN] = rad[0] + (rad[1] - rad[0]) * u - bearing(p);
+      b.settle[SPIN] = rad[1] + Math.sign(rad[1] - rad[0]) * ((b.over || 0) * Math.PI) / 180 - bearing(b.settle);
+    }
+    b.pull = b.keys[0][1];
+    b.push = b.keys.at(-1)[1];
+  }
+}
+aimSpins();
+// Đi mượt qua các mốc (Catmull-Rom theo mốc không đều)
+function along(out, keys, u) {
+  let i = 0;
+  while (i < keys.length - 2 && u > keys[i + 1][0]) i++;
+  const [t1, b] = keys[i];
+  const [t2, c] = keys[i + 1];
+  const [t0, a] = keys[i - 1] || keys[i];
+  const [t3, d] = keys[i + 2] || keys[i + 1];
+  const h = t2 - t1;
+  const k = clamp01((u - t1) / h);
+  const [k2, k3] = [k * k, k * k * k];
+  for (let n = 0; n < out.length; n++) {
+    const m1 = t2 > t0 ? ((c[n] - a[n]) / (t2 - t0)) * h : 0;
+    const m2 = t3 > t1 ? ((d[n] - b[n]) / (t3 - t1)) * h : 0;
+    out[n] = (2 * k3 - 3 * k2 + 1) * b[n] + (k3 - 2 * k2 + k) * m1 + (3 * k2 - 2 * k3) * c[n] + (k3 - k2) * m2;
+  }
+}
+export const CFG = MODELS;
 export const SETS = { ds_gi: SPEAR, ps_gt: STAFF, ds_rx: AXE };
 const SWEEP = Object.fromEntries(Object.entries(comboData.weapons).map(([id, steps]) => [id, Object.fromEntries(steps.map((s) => [s.pose, s.sweep || 0]))]));
 export const SWEEP_EASE = 0.82; // lưỡi rìu, vệt sáng (ds_rx_attack) và thứ tự trúng đòn cùng một nhịp quét
@@ -161,6 +228,7 @@ function facing(up, out, q, basis, bx, by, bz) {
 function make(id, { root, bones, bone, isFemale = false }) {
   const set = SETS[id];
   const cfg = MODELS[id];
+  const side = cfg.rear ? -1 : 1; // tay trái nắm phía mũi (1) hay phía đuôi cán (-1)
   const [v1, v2, v3, v4, goal, pole] = [0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
   const [q, q1, q2, grasp] = [0, 0, 0, 0].map(() => new THREE.Quaternion());
   const basis = new THREE.Matrix4();
@@ -185,6 +253,59 @@ function make(id, { root, bones, bone, isFemale = false }) {
   rod.add(blade);
   rod.name = `can_${id}`;
   root.add(rod);
+  // Vệt sáng TẠM bám theo lưỡi rìu để thấy đường vung (chờ Gemini làm VFX thật): dải nối các vị trí lưỡi trong TRAIL giây gần nhất
+  const TRAIL = 0.17;
+  const SEG = 40;
+  const trailGeo = new THREE.BufferGeometry();
+  const trailPos = new THREE.BufferAttribute(new Float32Array(SEG * 6), 3);
+  const trailCol = new THREE.BufferAttribute(new Float32Array(SEG * 6), 3);
+  trailGeo.setAttribute('position', trailPos);
+  trailGeo.setAttribute('color', trailCol);
+  trailGeo.setIndex([...Array(SEG - 1).keys()].flatMap((n) => [n * 2, n * 2 + 1, n * 2 + 2, n * 2 + 1, n * 2 + 3, n * 2 + 2]));
+  const trail = new THREE.Mesh(
+    trailGeo,
+    new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }),
+  );
+  trail.frustumCulled = false;
+  trail.visible = false;
+  if (id === 'ds_rx') root.add(trail);
+  const marks = []; // [mép trong, mũi] theo thế giới, tuổi
+  function drawTrail(dt, on) {
+    for (const m of marks) m.age += dt;
+    while (marks.length && marks[marks.length - 1].age > TRAIL) marks.pop();
+    if (on && dt > 0) {
+      rod.updateMatrixWorld(true);
+      const now = { a: rod.localToWorld(new THREE.Vector3(0, tipAt * 0.5, 0)), b: rod.localToWorld(new THREE.Vector3(0, tipAt * 1.06, 0)), age: 0 };
+      const prev = marks[0];
+      // Chèn thêm điểm giữa theo cung tròn quanh người để vệt cong, không gãy khúc khi xoay nhanh
+      if (prev && prev.age <= dt + 1e-4) {
+        const c = root.getWorldPosition(new THREE.Vector3());
+        const arcMid = (p, q, k) => {
+          const a0 = Math.atan2(p.x - c.x, p.z - c.z);
+          let d = Math.atan2(q.x - c.x, q.z - c.z) - a0;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          const r = THREE.MathUtils.lerp(Math.hypot(p.x - c.x, p.z - c.z), Math.hypot(q.x - c.x, q.z - c.z), k);
+          return new THREE.Vector3(c.x + Math.sin(a0 + d * k) * r, THREE.MathUtils.lerp(p.y, q.y, k), c.z + Math.cos(a0 + d * k) * r);
+        };
+        for (const k of [0.25, 0.5, 0.75]) marks.unshift({ a: arcMid(prev.a, now.a, k), b: arcMid(prev.b, now.b, k), age: dt * (1 - k) });
+      } else marks.length = 0;
+      marks.unshift(now);
+      marks.length = Math.min(marks.length, SEG);
+    }
+    trail.visible = marks.length > 1;
+    for (let n = 0; n < SEG; n++) {
+      const m = marks[Math.min(n, marks.length - 1)];
+      if (!m) break;
+      const f = n < marks.length ? Math.max(0, 1 - m.age / TRAIL) ** 1.4 : 0;
+      for (const [o, p, k] of [[0, m.a, 0.03], [1, m.b, 0.55]]) {
+        v2.copy(p);
+        root.worldToLocal(v2);
+        trailPos.setXYZ(n * 2 + o, v2.x, v2.y, v2.z);
+        trailCol.setXYZ(n * 2 + o, k * f, k * f * 0.82, k * f * 0.55);
+      }
+    }
+    trailPos.needsUpdate = trailCol.needsUpdate = true;
+  }
   const tipAt = length * (1 - cfg.grip); // từ chỗ tay phải nắm tới mũi (m)
 
   const { here, turn, reach } = bodyIk(root);
@@ -203,8 +324,9 @@ function make(id, { root, bones, bone, isFemale = false }) {
     const fxL = isFemale ? 0.08 : 0.13;
     const fxR = isFemale ? -0.12 : -0.18;
     legs.forEach((l, i) => {
-      if (i === 0) reach(l, goal.set(fxL, 0.09, cur[FOOT]), pole.set(isFemale ? 0.1 : 0.2, 0, 1).normalize(), w);
-      else reach(l, goal.set(fxR, 0.09, -0.34), pole.set(isFemale ? -0.32 : -0.45, 0, 0.9).normalize(), w);
+      const toe = 0.09 + cur[i === 0 ? LIFT_L : LIFT];
+      if (i === 0) reach(l, goal.set(fxL * cur[WIDE], toe, cur[FOOT]), pole.set(isFemale ? 0.1 : 0.2, 0, 1).normalize(), w);
+      else reach(l, goal.set(fxR * cur[WIDE], toe, cur[BACK]), pole.set(isFemale ? -0.32 : -0.45, 0, 0.9).normalize(), w);
       l[2].quaternion.copy(l[2].parent.getWorldQuaternion(foot).invert().multiply(feet[i]));
       l[2].updateMatrixWorld(true);
     });
@@ -411,24 +533,36 @@ function make(id, { root, bones, bone, isFemale = false }) {
       const k = Math.max(0, s.t / release);
       const sweep = Math.min(SWEEP[id]?.[s.move] || 0, s.until * 0.42);
       edge = beat.edge || null;
-      if (beat.jump && k < 1) jump = beat.jump * Math.sin(Math.PI * clamp01((k - 0.1) / 0.9));
+      if (beat.jump && k < 1) {
+        const [j0, j1] = beat.leap || [0.1, 1];
+        jump = beat.jump * Math.sin(Math.PI * clamp01((k - j0) / (j1 - j0)));
+      }
       if (sweep) {
         // Rìu: lấy đà, quét vòng, giữ thế tới nhịp sau; chạy đi thì về thế chạy ngay
         const t = s.t - release;
         if (t < 0) mix(cur, from, beat.pull, smooth(k));
-        else if (t < sweep) mix(cur, beat.pull, beat.push, (t / sweep) ** SWEEP_EASE);
+        else if (t < sweep) {
+          const u = (t / sweep) ** SWEEP_EASE;
+          along(cur, beat.keys, u);
+          // Lưỡi rìu phải tới đúng góc trúng đòn lúc này: cả người xoay bù phần còn lại
+          cur[SPIN] = ((beat.arc[0] + (beat.arc[1] - beat.arc[0]) * u) * Math.PI) / 180 - bearing(cur);
+        }
         else if (s.run > 0.3 || s.t > s.until) mix(cur, cur, rest, 1 - Math.exp(-dt * 10));
-        else mix(cur, cur, beat.push, 1 - Math.exp(-dt * 30));
+        else mix(cur, cur, beat.settle, 1 - Math.exp(-dt * 12));
+      } else if (beat.keys && k < 1) {
+        const [k0, p0] = beat.keys[0];
+        if (k < k0) mix(cur, from, p0, smooth(k / k0));
+        else along(cur, beat.keys, k);
       } else if (k < 1) {
         const g = clamp01(k / beat.gather);
         const hit = k < beat.gather ? 0 : ((k - beat.gather) / (1 - beat.gather)) ** 1.6;
         mix(cur, from, beat.pull, smooth(g));
         if (hit > 0) mix(cur, beat.pull, beat.push, hit);
         bulge = hit > 0 ? swing(beat.pull, beat.push, hit) : swing(from, beat.pull, smooth(g));
-      } else if (s.t < release + HOLD) mix(cur, beat.push, beat.push, 0);
+      } else if (s.t < release + HOLD) mix(cur, beat.push, beat.settle || beat.push, smooth((s.t - release) / HOLD));
       else {
         const back = smooth(clamp01((s.t - release - HOLD) / Math.max(0.15, s.until - release)));
-        mix(cur, beat.push, rest, back);
+        mix(cur, beat.settle || beat.push, rest, back);
         bulge = swing(beat.push, rest, back);
       }
       busy = s.t < Math.max(release + HOLD, s.until) ? 1 - s.run : 0;
@@ -507,7 +641,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
         let best = 0.12;
         let nearest = Infinity;
         for (let t = cur[SPAN]; t >= 0.1; t -= 0.02) {
-          const d = v2.copy(at).addScaledVector(dir, t).distanceTo(shoulder);
+          const d = v2.copy(at).addScaledVector(dir, t * side).distanceTo(shoulder);
           if (d <= REACH) {
             best = t;
             break;
@@ -518,9 +652,19 @@ function make(id, { root, bones, bone, isFemale = false }) {
           }
         }
         slide = slide < 0 ? best : slide + (best - slide) * (1 - Math.exp(-dt * 8));
-        if (v2.copy(at).addScaledVector(dir, slide).distanceTo(shoulder) > REACH + 0.01) slide = best; // trượt chậm mà hụt tầm thì theo ngay
-        at.addScaledVector(dir, slide);
-        grip(left, at, dir, -1, v1.set(0.6, -0.4, -0.7), holding, true);
+        if (v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) > REACH + 0.01) slide = best; // trượt chậm mà hụt tầm thì theo ngay
+        // Rìu: tay trái vẫn hụt (thu thế lúc chạy) thì kéo cả cán lại gần vai trái, không để tay rời cán
+        const far = cfg.rear ? v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) - REACH : 0;
+        if (far > 0.005) {
+          v3.copy(shoulder).sub(v2).normalize();
+          at.addScaledVector(v3, far);
+          grip(right, at, rodDir, 1, v1.set(-0.6, -0.4, -0.7), 1, true);
+          placeRod();
+          at.copy(rod.position);
+          dir.set(0, 1, 0).applyQuaternion(rod.quaternion);
+        }
+        at.addScaledVector(dir, slide * side);
+        grip(left, at, dir, cfg.thumb ?? -1, v1.set(0.6, -0.4, -0.7), holding, true);
       } else if (set.chest && twistW > 0.01) {
         // Tay trái tụ khí trước ngực: tính từ vai trái nên theo người khi vặn, lao tới
         here(left.arm[0], shoulder);
@@ -543,6 +687,11 @@ function make(id, { root, bones, bone, isFemale = false }) {
       placeRod();
     }
 
+    if (id === 'ds_rx') {
+      const k = beat ? s.t / release : 0;
+      drawTrail(dt, !!beat && (beat.arc ? s.t > release - 0.03 && s.t < release + 0.3 : k > 0.3 && k < 1.12));
+    }
+
     // Chạm sàn khi gục thì không lún xuống
     if (s.dead) {
       rod.updateMatrixWorld(true);
@@ -554,6 +703,8 @@ function make(id, { root, bones, bone, isFemale = false }) {
   return {
     show(on) {
       rod.visible = on;
+      marks.length = 0;
+      trail.visible = false;
       last = null;
     },
     update,

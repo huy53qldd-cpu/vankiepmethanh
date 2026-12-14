@@ -4,7 +4,7 @@ import * as THREE from 'three';
 //   const T = await import('/tools/do_tay_can.js'); __nv.stop(); T.do(__nv.hero, 'ds_rx', T.RIU)
 //   T.bang(__nv, T.RIU, [giây...], số cột, góc nhìn): bảng ảnh nhiều khung.
 // Mỗi nhịp: [tên, vận sức, cả nhịp, lúc chạm] (giây), theo combo.json và tốc đánh.
-export const RIU = [['cheo_trai', 0, 0.556, 0.12], ['cheo_phai', 0, 0.556, 0.12], ['ngang', 0.222, 0.778, 0.362]];
+export const RIU = [['cheo_phai', 0, 0.556, 0.12], ['cheo_trai', 0, 0.556, 0.12], ['ngang', 0.222, 0.778, 0.362]];
 
 function runner(hero, beats) {
   let i = 0;
