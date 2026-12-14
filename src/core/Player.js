@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import elements from '../data/elements.json';
 import classes from '../data/classes.json';
-import { BASES } from '../items/items.js';
+import { BASES, mpCap } from '../items/items.js';
 
 // Nhân vật người chơi: di chuyển theo joystick / bàn phím (hướng theo góc camera),
 // va chạm tường, máu, hướng nhìn. Model và động tác ở render/hero.js.
@@ -34,6 +34,7 @@ export class Player {
     this.buffSpeed = 0; // tốc đánh cộng thêm từ đan (việc 3.7)
     this.job = null; // nghề chọn khi lên Tụ Khí (việc 3.9, classes.json)
     this.mp = 0;
+    this.mpOver = null; // bình MP đang hồi dần: { perSecond, t }
   }
 
   // Cấp = cảnh giới x 10 + tầng (Tụ Khí tầng 1 = cấp 11)
@@ -44,18 +45,26 @@ export class Player {
   // MP tối đa và hồi MP mỗi giây theo nghề, cấp (GDD 4.6); chưa có nghề hoặc dưới cấp 11 thì 0
   get maxMp() {
     if (!this.job || this.level < classes.mp.fromLevel) return 0;
-    return Math.round(this.job.mp.max + this.job.mp.maxPerLevel * (this.level - classes.mp.fromLevel));
+    const base = this.job.mp.max + this.job.mp.maxPerLevel * (this.level - classes.mp.fromLevel);
+    return Math.round(base + Math.min(mpCap('maxMp', base), this.gear?.maxMp || 0));
   }
 
   get mpRegen() {
     if (!this.maxMp) return 0;
-    const r = this.job.mp.regen + this.job.mp.regenPerLevel * (this.level - classes.mp.fromLevel);
+    const base = this.job.mp.regen + this.job.mp.regenPerLevel * (this.level - classes.mp.fromLevel);
+    const r = base + Math.min(mpCap('mpRegen', base), this.gear?.mpRegen || 0);
     return this.calmT >= classes.mp.calmDelay ? r * classes.mp.outOfCombatMul : r;
   }
 
   updateMp(dt) {
     const max = this.maxMp;
-    this.mp = Math.min(max, this.mp + this.mpRegen * dt);
+    let add = this.mpRegen * dt;
+    // Bình MP hồi thêm dần (pills.json: over)
+    if (this.mpOver) {
+      add += max * this.mpOver.perSecond * Math.min(dt, this.mpOver.t);
+      if ((this.mpOver.t -= dt) <= 0) this.mpOver = null;
+    }
+    this.mp = Math.min(max, this.mp + add);
   }
 
   setGender(gender) {
@@ -163,6 +172,8 @@ export class Player {
 
   reset(x, z) {
     this.hp = this.maxHp;
+    this.mp = this.maxMp; // vào map hoặc chơi lại: đầy MP như máu
+    this.mpOver = null;
     this.stir();
     this.dead = false;
     this.castLockT = 0;

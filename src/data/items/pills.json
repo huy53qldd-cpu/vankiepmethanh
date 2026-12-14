@@ -46,7 +46,17 @@
     "price": 40,
     "carry": 5,
     "restore": 0.2,
-    "cooldown": 20
+    "over": {
+      "perSecond": 0.01,
+      "seconds": 2
+    },
+    "cooldown": 20,
+    "drop": {
+      "elite": [
+        1,
+        2
+      ]
+    }
   },
-  "_mpNote": "Bình MP (GDD 2.6, việc 3.11): hồi tức thì restore x MP tối đa, hồi chiêu cooldown giây, mang tối đa carry (đã duyệt trong GDD); giá CHƯA CHỐT. Bán ở Ông lang khi đã có nghề."
+  "_mpNote": "Bình MP (GDD 2.6, việc 3.11): hồi tức thì restore x MP tối đa, rồi hồi thêm over.perSecond mỗi giây trong over.seconds giây (sheet MP mục 4), tinh anh rơi thêm drop.elite bình [ít nhất, nhiều nhất] khi nhân vật đã có MP, hồi chiêu cooldown giây, mang tối đa carry (đã duyệt trong GDD); giá CHƯA CHỐT. Bán ở Ông lang khi đã có nghề."
 }

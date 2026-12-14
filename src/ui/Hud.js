@@ -158,6 +158,14 @@ export class Hud {
     this.mpEl.querySelector('.text').textContent = `MP ${Math.floor(mp)} / ${max}`;
   }
 
+  // Bấm skill mà thiếu MP: thanh MP nháy
+  mpShort() {
+    if (!this.mpEl) return;
+    this.mpEl.classList.remove('thieu');
+    void this.mpEl.offsetWidth; // chạy lại hoạt ảnh
+    this.mpEl.classList.add('thieu');
+  }
+
   // s: skill vũ khí phụ (null thì ẩn); cost MP; wait giây hồi; ok đủ MP
   setSkill(s, cost, wait, ok) {
     const key = s ? `${s.id}|${cost}|${Math.ceil(Math.max(wait, 0))}|${ok}` : '';

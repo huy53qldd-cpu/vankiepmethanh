@@ -14,6 +14,9 @@ export const RARITY = Object.fromEntries(RARITIES.map((r, i) => [r.id, { ...r, r
 export const BASES = Object.fromEntries(baseData.data.map((b) => [b.id, b]));
 const AFFIXES = Object.fromEntries(affixData.data.map((a) => [a.id, a]));
 
+// Cảnh giới của món đồ: mỗi cảnh giới 10 map (GDD 3)
+const realmOf = (level) => Math.min(4, Math.max(0, Math.floor((level - 1) / 10)));
+
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 function rollRarity(min) {
@@ -33,11 +36,12 @@ export function makeItem({ level = 1, min = 'pham', rarity: fixed = null, mapEle
   const mainStat = {};
   // Chỉ số dạng % không tăng theo map
   for (const [s, v] of Object.entries(base.mainStat)) mainStat[s] = v < 1 ? +(v * rarity.mainStatMul).toFixed(4) : +(v * k).toFixed(1);
-  const pool = affixData.data.slice();
+  const realm = realmOf(level);
+  const pool = affixData.data.filter((a) => !a.byRealm || a.byRealm[realm] > 0);
   const affixes = [];
   for (let i = 0; i < rarity.affixes; i++) {
     const a = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-    const x = { stat: a.id, value: +(a.range[0] + Math.random() * (a.range[1] - a.range[0])).toFixed(3) };
+    const x = { stat: a.id, value: a.byRealm ? a.byRealm[realm] : +(a.range[0] + Math.random() * (a.range[1] - a.range[0])).toFixed(3) };
     if (a.perElement) x.element = pick(elements.order);
     affixes.push(x);
   }
@@ -69,21 +73,24 @@ export function mainMul(it, heroEl) {
 
 // Cộng chỉ số của các món đang mặc
 export function sumStats(equipped, heroEl) {
-  const t = { hp: 0, atk: 0, armor: 0, magicResist: 0, attackSpeed: 0, moveSpeed: 0, critChance: 0, critDamage: 0, dodge: 0, penetration: 0, lifesteal: 0, resist: {} };
+  const t = { hp: 0, atk: 0, armor: 0, magicResist: 0, attackSpeed: 0, moveSpeed: 0, critChance: 0, critDamage: 0, dodge: 0, penetration: 0, lifesteal: 0, maxMp: 0, mpRegen: 0, resist: {} };
   for (const it of Object.values(equipped)) {
     if (!it) continue;
     const k = mainMul(it, heroEl);
     for (const [s, v] of Object.entries(it.mainStat)) t[s] += v * k;
     for (const a of it.affixes) {
       if (a.element) t.resist[a.element] = Math.min(AFFIXES.resist.cap, (t.resist[a.element] || 0) + a.value);
-      else t[a.stat] = Math.min(AFFIXES[a.stat].cap, t[a.stat] + a.value);
+      else t[a.stat] = Math.min(AFFIXES[a.stat].cap ?? Infinity, t[a.stat] + a.value); // dòng MP: trần theo gốc của nghề, tính ở Player
     }
   }
   return t;
 }
 
 const MAIN = { hp: 'Máu', atk: 'Công', armor: 'Giáp', magicResist: 'Kháng phép', attackSpeed: 'Tốc đánh', moveSpeed: 'Tốc chạy' };
-const FLAT = ['hp', 'atk', 'armor', 'magicResist'];
+const FLAT = ['hp', 'atk', 'armor', 'magicResist', 'maxMp', 'mpRegen'];
+
+// Trần dòng MP so với chỉ số gốc (GDD 4.6)
+export const mpCap = (id, base) => base * AFFIXES[id].capOfBase;
 const fmt = (stat, v) => (FLAT.includes(stat) ? `${Math.round(v * 10) / 10}` : `${Math.round(v * 1000) / 10}%`);
 
 export const itemName = (it) => `${BASES[it.base].name} hành ${elements.palettes[it.element].name}${it.upgrade ? ` +${it.upgrade}` : ''}`;

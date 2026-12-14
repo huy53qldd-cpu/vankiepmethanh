@@ -457,7 +457,7 @@ const pillMenu = new Menu(
       show: () => game.player.maxMp > 0,
       act: () => {
         const ok = inv().buyPill(MPOT, 'nuoc_gieng_ngoc');
-        langNote.textContent = ok ? `Hồi ngay ${Math.round(MPOT.restore * 100)}% MP, hồi chiêu ${MPOT.cooldown} giây.` : inv().count('nuoc_gieng_ngoc') >= MPOT.carry ? `Mang tối đa ${MPOT.carry} bình thôi.` : 'Chưa đủ tiền đồng.';
+        langNote.textContent = ok ? `Hồi ngay ${Math.round(MPOT.restore * 100)}% MP, thêm ${Math.round(MPOT.over.perSecond * MPOT.over.seconds * 100)}% trong ${MPOT.over.seconds} giây, hồi chiêu ${MPOT.cooldown} giây.` : inv().count('nuoc_gieng_ngoc') >= MPOT.carry ? `Mang tối đa ${MPOT.carry} bình thôi.` : 'Chưa đủ tiền đồng.';
         if (ok) sound.play('nhat_tien');
         return false;
       },

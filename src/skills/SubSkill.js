@@ -87,7 +87,13 @@ export class SubSkill {
   use(moveDir) {
     const g = this.game;
     const s = this.skill;
-    if (!this.ready) return false;
+    if (!this.ready) {
+      if (s && this.cd <= 0 && !g.player.dead && g.player.mp < this.cost) {
+        g.ui.mpShort?.();
+        return this.fail(`Không đủ MP (cần ${this.cost})`);
+      }
+      return false;
+    }
     const p = g.player;
     const target = g.attack.findTarget(s.range || 8);
     const at = p.pos.clone();
@@ -98,7 +104,7 @@ export class SubSkill {
         this.dash(tmp.set(target.pos.x - at.x, 0, target.pos.z - at.z), Math.max(0, Math.hypot(target.pos.x - at.x, target.pos.z - at.z) - target.radius - 0.4));
         const hits = s.hits || 2;
         for (let i = 0; i < hits; i++) this.later(0.12 + i * 0.18, () => this.hurt([target], s.damageCoef / hits));
-        this.fx(target.pos, 1.2, { direction: tmp.clone().normalize() });
+        this.fx(target.pos, 1.2, { direction: tmp.clone().normalize(), targetPoint: at }); // targetPoint: chỗ đứng trước khi lao (bóng mờ)
         break;
       }
       case 'ds_kh': {
@@ -127,7 +133,7 @@ export class SubSkill {
         const lockSec = target.boss ? 0.8 : target.elite ? s.duration / 2 : s.duration;
         if (!target.boss) target.ccT = Math.max(target.ccT || 0, lockSec);
         this.pullAll(this.near(target.pos.x, target.pos.z, s.radius || 5).filter((m) => m !== target), target.pos.x, target.pos.z, { time: 0.6, stop: 1.4 });
-        this.fx(target.pos, s.radius || 5, { origin: target.pos, live: true, timing: { charge: 80, burst: lockSec * 1000, fade: 300 } });
+        this.fx(target.pos, s.radius || 5, { origin: target.pos, targetPoint: p.model.muzzle(new THREE.Vector3()) || at, live: true, timing: { charge: 80, burst: lockSec * 1000, fade: 300 } });
         break;
       }
       case 'xt_lc': {
@@ -154,17 +160,17 @@ export class SubSkill {
       case 'ps_bu': {
         // Bùa: dịch chuyển theo hướng joystick (không giữ thì theo hướng đang quay), sát thương nhỏ ở điểm đến
         const dir = moveDir && moveDir.lengthSq() > 0.01 ? moveDir.clone() : p.getFacing(new THREE.Vector3());
-        this.fx(at, 1);
         this.dash(dir, s.range || 5);
+        this.fx(at, 1, { kind: 'roi_di', targetPoint: p.pos }); // targetPoint: điểm đến
         this.hurt(this.near(p.pos.x, p.pos.z, s.radius || 2, true), s.damageCoef);
-        this.fx(p.pos, s.radius || 2);
+        this.fx(p.pos, s.radius || 2, { kind: 'hien_ra', targetPoint: at });
         break;
       }
       case 'ps_mt': {
         // Hình nhân thế mạng: bẫy dưới chân, vô hình với mọi kẻ địch, địch bước vào thì nổ
         const max = s.maxActive || 2;
         while (this.traps.length >= max) g.vfx.release(this.traps.shift().vfx);
-        this.traps.push({ at, t: s.duration || 15, vfx: this.fx(at, s.triggerRadius || 1.5, { live: true, timing: { charge: 100, burst: (s.duration || 15) * 1000, fade: 200 } }) });
+        this.traps.push({ at, t: s.duration || 15, vfx: this.fx(at, s.triggerRadius || 1.5, { kind: 'bay', live: true, timing: { charge: 100, burst: (s.duration || 15) * 1000, fade: 200 } }) });
         break;
       }
       default:
@@ -229,7 +235,7 @@ export class SubSkill {
           m.takeHit(amount);
           g.ui.damageNumber(m.pos, amount, s.damageType || 'magic');
         }
-        g.vfx.play(s.vfxId, { element: p.attackElement, origin: t.at, radius: r, range: r });
+        g.vfx.play(s.vfxId, { element: p.attackElement, origin: t.at, radius: r, range: r, kind: 'no' });
         g.vfx.shake(0.2);
       }
     }

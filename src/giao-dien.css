@@ -1294,6 +1294,8 @@ body.kiep #seals, body.kiep #minimap-box, body.kiep #compass, body.kiep #btn-bag
 /* Thanh MP (việc 3.9), tạm vẽ bằng CSS */
 #mp { position: relative; width: 186px; height: 14px; margin: 0 0 3px 40px; background: #0b0604cc; border: 1px solid #6a8ad8; border-radius: 7px; overflow: hidden; }
 #mp[hidden] { display: none; }
+#mp.thieu { animation: mp-thieu 0.45s ease-out; }
+@keyframes mp-thieu { 0%, 50% { border-color: #ffb0a0; box-shadow: 0 0 10px #ff6a50; } 25%, 75% { border-color: #6a8ad8; box-shadow: none; } }
 #mp .fill { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(180deg, #b8d8ff 0%, #3a78e0 45%, #1a3c8a 100%); }
 #mp .text { position: absolute; inset: 0; font-size: 10px; line-height: 13px; text-align: center; color: #eef4ff; text-shadow: 0 1px 2px #000; }
 

@@ -1,8 +1,13 @@
-# Bàn giao tiến độ (cập nhật 2026-12-13)
+# Bàn giao tiến độ (cập nhật 2026-12-14)
 
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-14 (máy công ty) — hoàn thiện MP, đặt đơn làm lại VFX 9 vũ khí phụ:**
+  - **MP xong, đã thử trong game:** dòng đồ MP (`affixes.json`: `maxMp`, `mpRegen`), bình MP hồi thêm dần, tinh anh rơi bình, báo thiếu MP. Dòng đồ MP chỉ có trên đồ từ map 11, vì MP mở ở Tụ Khí; 10 map hiện có chưa rơi. Ảnh `3.9_mp_thieu.jpg`.
+  - **VFX vũ khí phụ:** đơn `docs/gemini/Phien23_VFX_VuKhiPhu.md` (có sẵn câu lệnh để HUY dán vào Antigravity, chọn Carbon). Chưa gửi. Ảnh bản cũ: `3.11_vfx_vu_khi_phu_truoc.jpg`. `SubSkill.js` đã truyền thêm `kind`, `targetPoint`; `vfx-lab.html` có tham số đúng như game và 2 nút `ps_bu_skill#hien_ra`, `ps_mt_skill#no`.
+  - **Antigravity ở máy công ty** đang ở commit cũ 33e86ec, có 2 thứ chưa commit: `dai_kiem_dong.glb` và một dòng trong `tools/nen_do_vat.mjs`. Đơn hàng mục 1 có cách kéo code mới mà không mất.
+  - **Việc còn lại của Claude:** làm nhân vật mờ đi khi dùng Áo tơi lá.
 - **2026-12-13 (đêm, máy nhà) — sửa gậy thần, thiết kế rìu, 50 map đã duyệt, số liệu rìu và thứ tự map đã vào game:**
   - **Đã sửa:** Gậy thần chọn hệ nào cũng ra Thổ. Nguyên nhân: `Player.attackElement` lấy hành của món ở ô vũ khí, mà hiện chỉ có Đoản kiếm rơi ra; mặc kiếm Thổ thì mọi vũ khí nghề và skill phụ đều ra Thổ. Nay có nghề mà món đang mặc là đồ Tán tu (`weaponSkill` bắt đầu `tt_`) thì theo hệ nhân vật. Tán tu giữ luật cũ. Đổi vũ khí khác hành cũng cập nhật dạng đòn gậy (`Game.js`). Ảnh `3.10_gay_than_dung_5_he.jpg`.
   - **Khi làm đồ rơi cho vũ khí nghề:** đặt `weaponSkill` là id nghề (ví dụ `ps_gt`) thì hành của món đó tự có tác dụng.

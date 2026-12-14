@@ -370,6 +370,7 @@ export class Game {
     if (p.dead || !p.maxMp || this.mpotWait > 0 || p.inventory.count(id) <= 0) return false;
     p.inventory.addPill(id, -1);
     p.mp = Math.min(p.maxMp, p.mp + p.maxMp * def.restore);
+    if (def.over) p.mpOver = { perSecond: def.over.perSecond, t: def.over.seconds };
     this.mpotWait = def.cooldown;
     this.vfx.play('hoi_linh_luc', { element: 'thuy', origin: p.pos, live: true });
     this.vfx.emitSound('nhat_do', 'burst', p.pos);
@@ -396,11 +397,23 @@ export class Game {
   // Nguyên liệu vùng rơi từ tinh anh, boss (pills.json: drop); bỏ vào túi luôn
   dropMaterials(source) {
     for (const [id, def] of Object.entries(pills)) {
+      if (def.kind === 'mp') this.dropMpot(id, def, source);
       if (def.kind !== 'material' || def.region !== this.mapDef.region) continue;
       if (Math.random() >= (def.drop?.[source] || 0)) continue;
       this.player.inventory.addPill(id);
       this.ui.toast(`Nhặt được ${def.name} (có ${this.player.inventory.count(id)})`);
     }
+  }
+
+  // Tinh anh rơi thêm bình MP (GDD 2.6), không vượt số mang tối đa
+  dropMpot(id, def, source) {
+    const range = def.drop?.[source];
+    if (!range || !this.player.maxMp) return;
+    const inv = this.player.inventory;
+    const n = Math.min(range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1)), def.carry - inv.count(id));
+    if (n <= 0) return;
+    inv.addPill(id, n);
+    this.ui.toast(`Nhặt được ${n} bình ${def.name} (có ${inv.count(id)}/${def.carry})`);
   }
 
   // Chọn nghề khi lên Tụ Khí (việc 3.9): đầy MP ngay

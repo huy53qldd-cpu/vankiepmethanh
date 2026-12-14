@@ -126,7 +126,8 @@ const PRESET = {
   xt_no_attack3: { origin: HERO.clone().setY(1.1), radius: 0.17, range: 8, live: true, fly: 26 },
   xt_pc_attack: { origin: HERO.clone().setY(1.2), radius: 0.12, range: 10, live: true, fly: 35 },
   xt_pc_attack3: { origin: HERO.clone().setY(1.2), radius: 0.15, range: 10, live: true, fly: 35 },
-  xt_pt_skill: { origin: TARGET, radius: 4.8 },
+  // Skill vũ khí phụ (phiên 23): tham số đúng như SubSkill.js truyền trong game
+  xt_pt_skill: { origin: TARGET, targetPoint: new THREE.Vector3(0, 1.2, 0.5), radius: 6, live: true, timing: { charge: 80, burst: 3000, fade: 300 } },
   xt_lc_skill: { origin: HERO, targetPoint: TARGET, radius: 3.0 },
   xt_at_skill: { origin: HERO, radius: 1, live: true },
   // Vũ khí Pháp sư (phiên 21a + 21b)
@@ -134,8 +135,10 @@ const PRESET = {
   ps_cc_attack3: { origin: HERO, direction: FWD, range: 10, radius: 0.5, size: 1.25, live: true },
   ps_ql_attack: { origin: HERO.clone().setY(1.0), radius: 0.4, range: 7, live: true, fly: 14 },
   ps_qb_skill: { origin: HERO, direction: FWD, radius: 7 },
-  ps_bu_skill: { origin: HERO, radius: 2.0 },
-  ps_mt_skill: { origin: TARGET, radius: 3.0 },
+  ps_bu_skill: { origin: HERO, targetPoint: new THREE.Vector3(0, 0, 5), radius: 1, kind: 'roi_di' },
+  'ps_bu_skill#hien_ra': { origin: new THREE.Vector3(0, 0, 5), targetPoint: HERO, radius: 2, kind: 'hien_ra' },
+  ps_mt_skill: { origin: HERO, radius: 1.5, live: true, kind: 'bay', timing: { charge: 100, burst: 15000, fade: 200 } },
+  'ps_mt_skill#no': { origin: TARGET, radius: 3.0, kind: 'no' },
   // Giáo (phiên 19b): origin là mũi giáo, đòn 1 chếch lên 11°, đòn 3 ngang
   // 19c: tầm 2,5 m (đòn 3 là 3,1 m) tính từ chân; targetPoint là điểm cuối đường đâm, cách mũi giáo 0,6 m (đòn 3: 1,1 m)
   ds_gi_attack: { origin: new THREE.Vector3(0, 1.5, 1.9), targetPoint: new THREE.Vector3(0, 1.62, 2.49), direction: new THREE.Vector3(0, 0.19, 0.98).normalize(), range: 2.5, radius: 2.5 },
@@ -145,7 +148,7 @@ const PRESET = {
   ps_gt_t_attack: { origin: TARGET, targetPoint: TARGET, radius: 0.15, range: 11, size: 1, tip: new THREE.Vector3(-0.25, 2.3, 0.9) },
   ps_gt_t_attack3: { origin: TARGET, targetPoint: TARGET, radius: 0.1875, range: 11, size: 1.25, tip: new THREE.Vector3(0.6, 2.05, 0.15) },
   ds_gi_attack3: { origin: new THREE.Vector3(0, 1.2, 2), targetPoint: new THREE.Vector3(0, 1.2, 3.1), direction: FWD, range: 3.1, radius: 3.1 },
-  ds_dg_skill: { origin: TARGET, direction: FWD, radius: 1.2, range: 1.2 },
+  ds_dg_skill: { origin: TARGET, targetPoint: HERO, direction: FWD, radius: 1.2, range: 1.2 },
   ds_kh_skill: { origin: HERO, radius: 1.2, range: 1.2, live: true },
   ds_tv_skill: { origin: HERO, radius: 9, range: 9 },
   // Lửa đèn trụ biểu: 5 ngọn cùng lúc như phòng mẫu, origin là tâm đáy ô đèn
@@ -206,7 +209,8 @@ function play(id) {
   boss.visible = p.model === 'boss';
   shot = null;
   fall = p.meteor ? { pos: SKY.clone() } : null;
-  const start = (origin) => vfx.play(id, {
+  // 'id#biến_thể': cùng một hiệu ứng, khác kind
+  const start = (origin) => vfx.play(id.split('#')[0], {
     host: p.model === 'boss' ? boss : target.root,
     element: p.element || elSel.value,
     origin: fall ? fall.pos : p.fly ? (shot = { pos: origin.clone(), fly: p.fly }).pos : origin.clone(),
@@ -215,6 +219,7 @@ function play(id) {
     ...(p.tip && { tip: p.tip.clone() }),
     ...(p.size && { size: p.size }),
     ...(p.kind && { kind: p.kind }),
+    ...(p.timing && { timing: p.timing }),
     live: p.live,
     radius: p.radius,
     angle: p.angle,
@@ -225,10 +230,10 @@ function play(id) {
   extras = (p.more || []).map(start);
 }
 
-for (const id of VfxManager.listIds()) {
+for (const id of [...VfxManager.listIds(), ...Object.keys(PRESET).filter((k) => k.includes('#'))]) {
   const b = document.createElement('button');
   b.dataset.id = id;
-  b.innerHTML = `${id}<span class="tag">${VfxManager.hasReal(id) ? 'THẬT' : 'tạm'}</span>`;
+  b.innerHTML = `${id}<span class="tag">${VfxManager.hasReal(id.split('#')[0]) ? 'THẬT' : 'tạm'}</span>`;
   b.addEventListener('click', () => play(id));
   list.appendChild(b);
 }
