@@ -28,6 +28,7 @@ import pills from '../data/items/pills.json';
 import classes from '../data/classes.json';
 import comboData from '../data/combo.json';
 import { SubSkill, SUBS } from '../skills/SubSkill.js';
+import { napMonPhu } from '../render/mon_phu.js';
 import { packBits, unpackBits } from '../save/Save.js';
 import { disposeTree } from '../render/disposeTree.js';
 
@@ -104,6 +105,7 @@ export class Game {
     // Vũ khí phụ (việc 3.11): 1 món của nghề, đổi trong menu
     this.sub = SUBS[char?.sub] && SUBS[char.sub].class === this.player.job?.id ? char.sub : this.subs[0] || null;
     this.subSkill = new SubSkill(this);
+    napMonPhu(this.sub);
 
     // Vòng đỏ cam dưới chân quái đang được tự nhắm (GDD 9.2)
     this.targetRing = new THREE.Mesh(
@@ -192,6 +194,7 @@ export class Game {
 
   setSub(id) {
     this.sub = id;
+    napMonPhu(id);
     this.subSkill.reset();
     this.saveChar();
   }
@@ -422,6 +425,7 @@ export class Game {
     this.player.mp = this.player.maxMp;
     this.player.applyGear();
     this.sub = this.subs[0] || null;
+    napMonPhu(this.sub);
     this.setWeapon(this.weapons[0]);
   }
 

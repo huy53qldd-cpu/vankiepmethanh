@@ -503,6 +503,7 @@ export default {
 
 **Quy tắc cho AI VFX:**
 - Không sửa file ngoài `src/vfx/effects/` và `src/vfx/shaders/`.
+- Được import thêm đúng 1 file ngoài hai thư mục đó: `src/render/mon_phu.js` (lấy model 3D thật của vũ khí phụ, chỉ đọc).
 - Không tự tính sát thương, không đọc/ghi trạng thái game. Chỉ vẽ.
 - Thời gian 3 nhịp lấy từ `ctx.timing` (do skill JSON quy định), không viết cứng.
 - Màu lấy từ `ctx.palette` (bảng màu hành, mục 11.1).
@@ -719,3 +720,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-13 | 10, 2.5 | HUY duyệt cốt truyện xuyên suốt 50 map (`docs/CotTruyen_50Map.md`): đất Việt là con rồng ngủ bị Cao Biền đóng 50 cây cọc, mỗi map nhổ một cây. Kết: cọc thứ 50 là ngọc bội, đập ngọc và mất sư phụ. Bạn đồng hành: cô lái đò Lam, sư huynh Khải (phản bội ở hồi 4). Sau map 50 mở rộng theo nhánh long mạch mới, mỗi nhánh 10 map |
 | 2026-12-13 | 2.5, 11 | HUY duyệt hướng hình ảnh map (`docs/ThietKe_HinhAnhMap.md`): Long Mạch nối các map, mỗi map có sàn, tường, mốc khổng lồ, thứ chuyển động riêng. Đổi thứ tự 10 map đầu (Kim, Mộc, Thủy, Thổ, Hỏa, Thổ, Thủy, Hỏa, Kim, Mộc). Làm thử 2 map trước (Suối Ngọc, Hang Con Moong). Đặc thù chỉ để nhìn, không đổi lối chơi |
 | 2026-12-14 | 5.2, 11.5 | HUY yêu cầu làm lại VFX của cả 9 vũ khí phụ, giao Antigravity (model Carbon) thay cho Gemini web (đơn `docs/gemini/Phien23_VFX_VuKhiPhu.md`). Hợp đồng VFX có thêm `kind` cho 2 skill: Bùa (`roi_di`, `hien_ra`), Hình nhân (`bay`, `no`); Dao găm, Phi tiễn, Bùa có thêm `targetPoint` là điểm xuất phát hoặc điểm đến |
+| 2026-12-14 | 5.2, 11.5 | HUY chốt VFX vũ khí phụ theo hướng "rõ vũ khí 3D": món vũ khí là hình chủ đạo, đúng mẫu đã duyệt, dùng model thật khi có (`src/render/mon_phu.js`). Áo tơi lá: thân nhân vật mờ còn 35% khi tàng hình (số tạm, `player.json`) |

@@ -35,8 +35,30 @@ Bản trên máy công ty đang ở commit cũ 33e86ec và có 2 thứ chưa com
 
 Ảnh bản hiện tại, chụp trên vfx-lab hệ Hỏa, tham số như game: `docs/anh-chup/3.11_vfx_vu_khi_phu_truoc.jpg` (mỗi hàng một skill, 4 thời điểm). Nhận xét dưới đây là của Claude khi xem ảnh, không phải lời HUY:
 
+- **HUY chốt 2026-12-14: hướng "rõ vũ khí 3D".** Không làm theo hướng phép hoành tráng che mất món vũ khí.
 - Lỗi chung: đa số là một đĩa hoa văn phẳng nằm trên đất. Quả bầu, Bùa và Hình nhân dùng cùng một hình xoáy, nhìn không phân biệt được skill nào. Món vũ khí (dao, tù và, bầu, bùa, hình nhân) gần như không thấy.
 - Mục tiêu: nhìn 0,3 giây là biết đang dùng món nào. Món vũ khí phải là hình chủ đạo, có khối 3D và chiều cao, không chỉ là vòng trên đất.
+
+### Hình mẫu từng món (bắt buộc giống, HUY đã duyệt)
+
+Ảnh chung: `docs/hinh-dich/vu_khi_18_mon_tach_rieng.jpg`. Ảnh lớn: `nguon-hinh/vu-khi-nghe/`.
+
+| id | Ảnh lớn | Model 3D | Đặc điểm phải nhận ra |
+|---|---|---|---|
+| ds_dg | dao gam.png | CÓ, cao 0,40 m | lưỡi đồng xanh rỉ, cán gỗ quấn dây |
+| ds_kh | khien.png | chưa | khiên tròn đồng, sao giữa, các vòng hoa văn |
+| ds_tv | tu va.png | chưa | sừng cong, miệng loe, đai đồng, quai dây |
+| xt_pt | phi tien.png | chưa | mũi giáo đồng cán ngắn, đuôi có vòng buộc cuộn dây thừng |
+| xt_lc | phich lich.png | chưa | quả đất nung đỏ bọc lưới dây, có ngòi |
+| xt_at | ao toi.png | CÓ, cao 1,0 m | áo choàng nhiều lớp lá khô màu rơm |
+| ps_qb | ho lo.png | chưa | hồ lô vàng nâu, dây đỏ thắt eo |
+| ps_bu | bua chu.png | CÓ, cao 0,30 m (3 lá xòe) | giấy vàng, nét son đỏ |
+| ps_mt | hinh nhan.png | chưa | rơm bó, dây đỏ, bùa vàng trước ngực, cọc tre |
+
+- Lấy model: `import { monPhu } from '../../render/mon_phu.js'`, gọi `monPhu('ds_dg')` trong `create()`. Trả về `{ geometry, map }` (đáy ở y = 0, dựng đứng, đơn vị mét) hoặc `null`. Đây là file duy nhất ngoài `src/vfx/` được import. Geometry và map dùng chung: không sửa, không dispose.
+- Món đã có model: dùng model thật, tự làm material (có `map`, viền sáng màu hành), phóng to 2 đến 3 lần để thấy từ camera xa. Lá bùa to cỡ người của Bùa thì tự vẽ, vì model là 3 lá nhỏ.
+- `monPhu` trả về `null`: tự dựng bằng geometry đơn giản (Lathe, Tube, Cylinder...), dưới 600 mặt mỗi món, đúng đặc điểm ở bảng. HUY đang dựng thêm model; viết sẵn để khi có model thì tự dùng model thay hình tự dựng.
+- Vật liệu phải có sáng tối để ra khối, không tô một màu phẳng và không dùng AdditiveBlending cho thân vũ khí.
 
 ## 4. Hợp đồng giao diện (GDD mục 11.5)
 
@@ -59,7 +81,7 @@ export default {
 - Màu chỉ lấy từ `ctx.palette` (trừ màu vật liệu thật như rơm, đồng, giấy, lá). Thời gian chỉ lấy từ `ctx.timing`. Skill nào cũng phải đúng ở cả 5 hành.
 - Không dùng màu tím (dành cho cảnh báo của quái). Không máu me.
 - Hiệu ứng ghi BÁM: `ctx.origin` là Vector3 sống, đọc lại trong mỗi `update`. Không ghi đè vào `origin`, `direction`, `targetPoint`.
-- Không tính sát thương, không đọc hay ghi trạng thái game. Chỉ import `three` và file trong `src/vfx/`.
+- Không tính sát thương, không đọc hay ghi trạng thái game. Chỉ import `three`, file trong `src/vfx/` và `mon_phu.js` (mục 3).
 - Geometry, material, texture dùng chung tạo một lần ở cấp module. Mỗi khung không tạo đối tượng mới. `InstancedMesh` riêng phải `dispose()`.
 - Không thêm thư viện, không tải ảnh ngoài. Hình vẽ bằng shader hoặc geometry.
 - Camera cố định: phía +X +Z của nhân vật (yaw 45°), nhìn xuống 55°, cách 18 m, fov 40. Nhân vật cao 1,75 m. Y lên, đất là y = 0.
@@ -81,19 +103,19 @@ Ghi "ms" theo thứ tự tụ lực / bùng nổ / tan. Ngân sách hạt theo t
 - Game: lao tới quái gần nhất, đâm 2 nhát. Sát thương ở 0,12 giây và 0,30 giây tính từ lúc phát.
 - ctx: `origin` = chân quái, `targetPoint` = chỗ người chơi đứng trước khi lao, `direction` = từ người tới quái, `radius` 1,2.
 - Hiện tại: vệt chém nhỏ, bị thân quái che gần hết.
-- Cần: bóng mờ và vệt gió kéo từ `targetPoint` tới `origin`; hai nhát chéo chữ X trùng đúng hai mốc sát thương, to hơn thân quái và luôn vẽ phía trước thân quái khi nhìn từ camera; tia lửa đồng tóe theo hướng đâm.
+- Cần: bóng mờ và vệt gió kéo từ `targetPoint` tới `origin`; con dao thật phóng to đi đầu mỗi nhát; hai nhát chéo chữ X trùng đúng hai mốc sát thương, to hơn thân quái và luôn vẽ phía trước thân quái khi nhìn từ camera; tia lửa đồng tóe theo hướng đâm.
 
 **ds_kh_skill, Khiên đồng** (100/5000/200 ms; hạt 10/24/48) BÁM, DUY TRÌ
 - Game: tăng thủ 5 giây. Quái đánh trúng thì game gọi lại `onPhase('burst')`.
 - ctx: `origin` = chân nhân vật (sống), `radius` 1,2.
 - Hiện tại: một ống lưới màu cam như cái lồng, không ra khiên.
-- Cần: 3 tấm khiên đồng tròn có khối, mặt khắc sao trống đồng và chim Lạc, xoay chậm quanh thân ngang ngực, cách thân khoảng 1 m. Tấm ở phía camera phải trong hơn để thấy nhân vật. Khi bị đánh (onPhase 'burst' gọi lại): tấm gần nhất lóe sáng, gợn sóng màu hành, không phát lại từ đầu. Hết giờ: khiên vỡ thành mảnh đồng rơi xuống.
+- Cần: 3 tấm khiên đồng tròn có khối như ảnh mẫu, xoay chậm quanh thân ngang ngực, cách thân khoảng 1 m. Tấm ở phía camera phải trong hơn để thấy nhân vật. Khi bị đánh (onPhase 'burst' gọi lại): tấm gần nhất lóe sáng, gợn sóng màu hành, không phát lại từ đầu. Hết giờ: khiên vỡ thành mảnh đồng rơi xuống.
 
 **ds_tv_skill, Tù và** (300/900/400 ms; hạt 20/60/140)
 - Game: thổi tù và, kéo quái con trong 9 m về phía mình.
 - ctx: `origin` = chân nhân vật, `direction` = hướng mặt, `radius` 9.
 - Hiện tại: vòng lớn cháy trắng, ô vuông rời rạc, không thấy tù và.
-- Cần: hơi tụ ở miệng tù và (khoảng 1,5 m trên đất, 0,5 m trước mặt); các vòng sóng âm dựng đứng phát ra theo `direction`; sóng trên đất chạy từ mép 9 m VỀ tâm, kéo bụi theo, để hiểu là hút vào. Vòng mảnh, không phủ kín màn hình.
+- Cần: tù và sừng dài khoảng 0,8 m hiện trước mặt nhân vật, miệng loe hướng theo `direction`; hơi tụ ở miệng loe (khoảng 1,5 m trên đất, 0,5 m trước mặt); các vòng sóng âm dựng đứng phát ra theo `direction`; sóng trên đất chạy từ mép 9 m VỀ tâm, kéo bụi theo, để hiểu là hút vào. Vòng mảnh, không phủ kín màn hình.
 
 ### Nhóm 2: Xạ tiễn (nhanh, gọn, rừng núi)
 
@@ -101,19 +123,19 @@ Ghi "ms" theo thứ tự tụ lực / bùng nổ / tan. Ngân sách hạt theo t
 - Game: trói 1 mục tiêu, hút quái con trong 6 m về nó.
 - ctx: `origin` = chân mục tiêu (sống), `targetPoint` = tay người ném lúc ném, `radius` 6.
 - Hiện tại: vòng hoa văn trên đất và 6 sợi chỉ mảnh, không thấy phi tiễn bay, không thấy bị trói.
-- Cần: phi tiễn bay từ `targetPoint` tới mục tiêu trong nhịp tụ lực; dây sáng quấn 2 đến 3 vòng quanh thân mục tiêu (cao 0,3 đến 1 m), siết lại rồi giữ suốt nhịp bùng nổ; vệt gió từ mép 6 m chạy vào trong. Tan: dây đứt, phi tiễn rơi. Không vẽ dây tới từng quái (hợp đồng không cho biết vị trí quái khác).
+- Cần: phi tiễn bay từ `targetPoint` tới mục tiêu trong nhịp tụ lực; dây thừng phát sáng nối từ đuôi phi tiễn, quấn 2 đến 3 vòng quanh thân mục tiêu (cao 0,3 đến 1 m), siết lại rồi giữ suốt nhịp bùng nổ; vệt gió từ mép 6 m chạy vào trong. Tan: dây đứt, phi tiễn rơi. Không vẽ dây tới từng quái (hợp đồng không cho biết vị trí quái khác).
 
 **xt_lc_skill, Lôi châu** (450/280/420 ms; hạt 20/52/120)
 - Game: ném viên châu, nảy 2 lần, nổ ở 0,45 giây. Chạm quái sớm thì nhịp tụ lực ngắn lại, phải theo `ctx.timing.charge`.
 - ctx: `origin` = chân người ném (ném từ độ cao khoảng 1,2 m), `targetPoint` = điểm nổ, `radius` 3.
 - Hiện tại: vụ nổ là quả cầu lưới cháy trắng, che hết quái.
-- Cần: viên châu đồng có tia điện, nảy 2 lần, mỗi lần chạm đất tóe tia. Nổ: chớp ngắn dưới 80 ms, rồi sét nhiều nhánh tỏa từ tâm ra mép 3 m và một vòng chấn mảnh trên đất chỉ đúng vùng trúng. Không vẽ vỏ cầu. Sau 0,1 giây kể từ lúc nổ phải thấy lại quái.
+- Cần: quả đất nung bọc lưới, ngòi đang cháy và có tia điện, nảy 2 lần, mỗi lần chạm đất tóe tia. Nổ: chớp ngắn dưới 80 ms, rồi sét nhiều nhánh tỏa từ tâm ra mép 3 m và một vòng chấn mảnh trên đất chỉ đúng vùng trúng. Không vẽ vỏ cầu. Sau 0,1 giây kể từ lúc nổ phải thấy lại quái.
 
 **xt_at_skill, Áo tơi lá** (100/3000/260 ms; hạt 10/22/40) BÁM
-- Game: tàng hình tối đa 3 giây, ra đòn thì lộ diện sớm. Hiện game chưa làm nhân vật mờ đi; phần đó Claude làm sau, bạn không đổi vật liệu của nhân vật.
+- Game: tàng hình tối đa 3 giây, ra đòn thì lộ diện sớm. Game tự làm nhân vật mờ còn 35%, bạn không đổi vật liệu của nhân vật.
 - ctx: `origin` = chân nhân vật (sống), `radius` 1.
 - Hiện tại: nhỏ, nhạt, vài chiếc lá.
-- Cần: lá cọ cuốn từ đất lên trùm kín người rồi tan thành bóng; suốt 3 giây chỉ còn vài lá bay và vệt gió sát chân, vì đang tàng hình nên phải kín đáo; lộ diện thì lá bung ra dứt khoát.
+- Cần: áo tơi thật (model) xoay một vòng trùm lên người, lá cuốn theo, rồi áo tan thành lá; suốt 3 giây chỉ còn vài lá bay và vệt gió sát chân, vì đang tàng hình nên phải kín đáo; lộ diện thì lá bung ra dứt khoát.
 
 ### Nhóm 3: Pháp sư (bùa chú, dân gian)
 
@@ -137,6 +159,7 @@ Ghi "ms" theo thứ tự tụ lực / bùng nổ / tan. Ngân sách hạt theo t
 
 ## 6. Tự kiểm tra trước khi đưa HUY
 
+0. Nhìn ảnh thu nhỏ cỡ màn hình điện thoại: người chưa biết game phải đọc được tên món vũ khí. Không đọc được thì làm lại.
 1. Mở `http://localhost:5173/vfx-lab.html`. Trang này đã truyền đúng tham số như game. Bùa và Hình nhân có thêm nút `ps_bu_skill#hien_ra` và `ps_mt_skill#no`.
 2. Mỗi hiệu ứng: thử đủ 5 hành và 3 mức Thấp, Trung, Cao. Console không có lỗi.
 3. Skill BÁM: vào game, vừa chạy vừa dùng, hiệu ứng không trễ và không đứng lại chỗ cũ.

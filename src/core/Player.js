@@ -34,6 +34,8 @@ export class Player {
     this.buffSpeed = 0; // tốc đánh cộng thêm từ đan (việc 3.7)
     this.job = null; // nghề chọn khi lên Tụ Khí (việc 3.9, classes.json)
     this.mp = 0;
+    this.fade = 1; // độ rõ của thân (Áo tơi lá: mờ đi khi tàng hình)
+    this.fadeMats = null;
     this.mpOver = null; // bình MP đang hồi dần: { perSecond, t }
   }
 
@@ -73,6 +75,26 @@ export class Player {
     this.flashMats = this.model.flashMats;
     this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
     this.applyGear();
+  }
+
+  // Áo tơi lá: thân và vũ khí mờ dần khi tàng hình, rõ lại khi lộ diện
+  updateFade(dt) {
+    const to = this.hidden ? this.cfg.hiddenOpacity : 1;
+    if (this.fade === to) return;
+    if (!this.fadeMats) {
+      const mats = new Set();
+      this.obj.traverse((o) => {
+        if (o.isMesh) for (const m of [].concat(o.material)) if (!m.transparent) mats.add(m);
+      });
+      this.fadeMats = [...mats];
+      for (const m of this.fadeMats) [m.transparent, m.needsUpdate] = [true, true];
+    }
+    const step = dt / this.cfg.hiddenFadeSec;
+    this.fade = to < this.fade ? Math.max(to, this.fade - step) : Math.min(to, this.fade + step);
+    for (const m of this.fadeMats) m.opacity = this.fade;
+    if (this.fade < 1) return;
+    for (const m of this.fadeMats) [m.transparent, m.needsUpdate] = [false, true];
+    this.fadeMats = null;
   }
 
   lockMove(sec) {
@@ -223,6 +245,8 @@ export class Player {
       dead: this.dead,
       glow: elements.palettes[this.attackElement].secondary,
     });
+
+    this.updateFade(dt);
 
     // Đỏ lên khi bị đánh
     if (this.hurtT > 0) this.hurtT -= dt;

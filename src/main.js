@@ -187,6 +187,7 @@ function goHome() {
     document.body.classList.remove('kiep');
     applyTheme();
   }
+  game.subSkill.reset(); // về làng thì hết tàng hình, hết bẫy
   game.vfx.clear();
   hud.clearBars();
   game.save();

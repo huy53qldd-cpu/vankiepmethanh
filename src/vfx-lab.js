@@ -8,6 +8,8 @@ import { makeBronzeMan } from './render/models.js';
 import { loadTiger, makeGreyTiger } from './render/tiger.js';
 import { Quality } from './render/Quality.js';
 import { VfxManager } from './vfx/VfxManager.js';
+import { napMonPhu } from './render/mon_phu.js';
+import subWeapons from './data/skills/sub_weapons.json';
 
 // Trang thử VFX (GDD 11.5): chọn hiệu ứng, bấm để phát, đổi hành, đổi mức đồ họa, xem FPS và số hạt.
 // Chỗ AI VFX thử hiệu ứng mà không cần chơi game — dùng chung Bloom.js và nền phế tích tối như map thật.
@@ -245,6 +247,9 @@ loopBtn.addEventListener('click', () => {
   loopBtn.textContent = `Lặp: ${loopOn ? 'Bật' : 'Tắt'}`;
 });
 document.getElementById('release').addEventListener('click', () => [handle, ...extras].forEach((h) => vfx.release(h)));
+
+// Nạp trước model vũ khí phụ như game làm khi chọn vũ khí
+for (const w of subWeapons.data || subWeapons) napMonPhu(w.id);
 
 resize();
 rig.snap();
