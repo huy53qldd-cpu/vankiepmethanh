@@ -13,7 +13,10 @@ import { bodyIk } from '../bodyIk.js';
 // Hai món chỉ đổi hình, nhịp đánh mượn của vũ khí cùng kiểu (combo.json: borrow), nên tên nhịp là của đoản kiếm (cheo_trai, cheo_phai, ngang) hoặc của ngọc (nhip_1..3).
 
 const MODELS = {
-  ds_gi: { url: urlGiao, grip: 0.3, tint: 0.55 }, // grip: chỗ tay phải nắm, tính từ chân cán theo phần chiều dài
+  // grip: chỗ tay phải nắm, tính từ chân cán theo phần chiều dài; stretch: nối dài cán (to: phần cán dưới mũi, add: dài thêm,
+  // đều theo chiều dài model gốc); pull: tay trái hụt thì kéo cả cán lại gần vai trái, không để rời cán
+  // lean: bàn tay phải nghiêng theo cẳng tay mạnh cỡ nào (1: nửa đường), cán đi chéo lòng bàn tay, đỡ gập cổ tay khi đâm
+  ds_gi: { url: urlGiao, grip: 0.22, tint: 0.55, pull: true, lean: 1.8, stretch: { to: 0.57, add: 0.28 } },
   ps_gt: { url: urlGay, grip: 0.4, tint: 0.55 },
   ds_rx: { url: urlRiu, grip: 0.34, tint: 0.45, slim: true, rear: true, thumb: 1 }, // rear: tay trái nắm phía đuôi cán, tay phải gần lưỡi; thumb 1: ngón cái tay trái cũng hướng lên lưỡi (tranh HUY duyệt 2026-12-14),
 };
@@ -32,6 +35,7 @@ const P = (r, d, span = 0, yaw = 0, bend = 0, low = 0, go = 0, foot = 0.2, x = {
 ];
 const [RX, DX, SPAN, YAW, BEND, LOW, GO, FOOT, ROLL, HEAD, SHRUG, LX, CLAW, SPIN, LIFT, LIFT_L, WIDE, BACK] = [0, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23];
 const REACH = 0.54; // m, tay với tới từ vai
+const BEND_MAX = 0.75; // radian
 const HOLD = 0.16; // giây giữ thế sau khi ra đòn
 // Lúc nghỉ, chạy: vũ khí đi theo tay của hoạt ảnh (quy tắc vàng bổ sung, HUY 2026-12-13: chạy mà gậy đứng cứng là sai).
 // SWAY: nắm tay dời theo bao nhiêu phần dao động của cổ tay hoạt ảnh; TILT: cán nghiêng theo bao nhiêu phần góc lắc cẳng tay
@@ -39,23 +43,56 @@ const SWAY = 0.5;
 const TILT = 0.8;
 const NAT = 0.7; // cầm một tay: cán theo hướng nắm tay tự nhiên bao nhiêu phần (còn lại theo dáng đặt sẵn)
 
-// Giáo (làm lại 2026-12-13, HUY chê dáng cũ quái: hai tay giơ quá đầu). Kiểu thương thủ ngang hông:
-// tay phải (tay đẩy) nắm phía sau ở ngang hông, tay trái (tay dẫn) đỡ cán phía trước, cán gần nằm ngang, mũi hơi ngẩng.
-// Đứng nghiêng như thế thương: vai trái, chân trái ở trước (yaw âm), tay trái đỡ cán phía trước. Mỗi đòn: giật cán về
-// sau ngắn (gather), rồi đâm thẳng thật nhanh: tay phải đẩy cán từ hông lên trước, hông lao tới, người nghiêng thêm.
-// Không vặn vai phải lên trước kiểu đấm: vai trái sẽ lùi xa cán, tay trái không nắm được (đã đo 2026-12-13).
-// Tay không bao giờ cao quá vai (vai ~1,37 m chưa nhân cỡ); cán đi bên hông phải, không xuyên người.
-// Đòn 1 đâm ngang ngực (mũi ngẩng ~6°), đòn 2 đâm ngang bụng (mũi chúc ~6°), đòn 3 đâm giữa, lao người xa nhất.
+// Thương / Đại đao (HUY chốt 2026-12-15, hướng B): hai món chung một bộ động tác, học theo video mẫu thương HUY gửi
+// (docs/hinh-dich/HocVideo_Thuong.md). Nghỉ, chạy: cầm MỘT tay, cán chéo thấp, mũi chúc gần đất. Đánh: đổi HAI tay, tấn thấp,
+// cán ngang hông, lực từ hông và lưng. body: chỗ nắm tay r tính theo VAI (hạ tấn, lao tới, vặn lưng thì tay đi theo), vai đẩy
+// ra khi với xa; chiều cán d vẫn theo nhân vật. r viết như lúc đứng thẳng nhìn trước.
+// Tay phải nắm phía đuôi (tay đẩy, sát hông), tay trái nắm phía trước.
 const SPEAR = {
-  // Nghỉ, chạy: cầm chéo trước người (tay phải ở hông phải, cán chéo lên qua ngực sang trái, tay trái nắm trước ngực).
-  // Dựng cán ở hông phải thì tay trái phải vòng qua người: khuất sau thân, lòi ra sau lưng (HUY chê 2026-12-13)
-  calm: P([-0.17, 0.95, 0.2], [0.42, 0.8, 0.35], 0.4),
-  guard: P([-0.2, 1.0, 0.05], [0.12, 0.1, 1], 0.45, -0.15, 0.02, 0.06),
-  run: P([-0.17, 0.97, 0.22], [0.45, 0.75, 0.4], 0.4, 0, 0.05),
+  calm: P([-0.2, 0.98, 0.12], [0.3, -0.5, 0.81]),
+  guard: P([-0.22, 1.02, 0.12], [0.12, 0.02, 1], 0.55, -0.5, 0.1, 0.16, 0, 0.35, { wide: 1.5, back: -0.45 }),
+  run: P([-0.2, 1.0, 0.1], [0.22, -0.38, 0.9]),
+  body: true,
+  nat: 0.15, // cầm một tay: cán giữ chéo thấp như dáng đặt, chỉ lắc nhẹ theo cẳng tay
   beats: {
-    cheo_trai: { gather: 0.5, pull: P([-0.24, 0.9, -0.06], [0.12, 0.1, 1], 0.45, -0.1, 0.02, 0.1, -0.08, 0.15), push: P([-0.2, 1.04, 0.66], [0.1, 0.08, 1], 0.45, -0.8, 0.06, 0.12, 0.2, 0.45), power: 0.6 },
-    cheo_phai: { gather: 0.5, pull: P([-0.24, 0.87, -0.06], [0.12, 0.06, 1], 0.45, -0.1, 0.04, 0.12, -0.08, 0.15), push: P([-0.2, 0.95, 0.62], [0.1, -0.08, 1], 0.45, -0.8, 0.1, 0.16, 0.2, 0.45), power: 0.6 },
-    ngang: { gather: 0.55, pull: P([-0.25, 0.9, -0.1], [0.12, 0.08, 1], 0.45, -0.1, 0.04, 0.16, -0.14, 0.1), push: P([-0.19, 1.0, 0.8], [0.1, 0.02, 1], 0.45, -0.8, 0.1, 0.2, 0.35, 0.6), power: 1 },
+    // Đòn 1: đâm thẳng 3,5 m. Vặn người sang phải, kéo cán về hông → hông xoay, lao tới, hai tay duỗi đâm ngang ngực
+    cheo_trai: {
+      hold: 0.1,
+      recover: 0.14,
+      to: 'cheo_phai',
+      keys: [
+        [0.45, P([-0.22, 1.02, -0.12], [0.08, 0.02, 1], 0.5, -0.85, 0.12, 0.3, -0.12, 0.35, { wide: 1.7, back: -0.45 })],
+        [1, P([-0.06, 1.22, 0.3], [0.04, 0, 1], 0.5, -0.45, 0.25, 0.34, 0.5, 1.0, { head: -0.2, wide: 1.4, back: -0.9 })],
+      ],
+    },
+    // Đòn 2: quay người chém bán nguyệt trước mặt 3 m, phải sang trái; cán ngang hông, lưỡi đi trước, người văng theo
+    cheo_phai: {
+      edge: 'trai',
+      arc: [-100, 100],
+      over: 30,
+      keys: [
+        [0, P([-0.26, 1.05, 0.12], [-0.92, 0, 0.38], 0.5, -0.75, 0.15, 0.32, -0.05, 0.4, { wide: 1.7, back: -0.5 })],
+        [0.5, P([-0.12, 1.12, 0.42], [0.05, 0, 1], 0.45, -0.1, 0.22, 0.36, 0.15, 0.6, { wide: 1.7, back: -0.55 })],
+        [1, P([-0.04, 1.1, 0.4], [0.92, 0, 0.38], 0.45, 0.55, 0.2, 0.38, 0.1, 0.6, { roll: -0.06, wide: 1.8, back: -0.55 })],
+      ],
+      settle: P([-0.04, 1.08, 0.36], [0.95, -0.05, 0.25], 0.45, 0.65, 0.2, 0.4, 0.06, 0.6, { roll: -0.06, wide: 1.8, back: -0.55 }),
+    },
+    // Đòn 3: xoay người cực nhanh một vòng lấy đà (cán quét ngang quanh người), giơ cán quá đầu, hai tay bổ thẳng xuống đất
+    // trước mặt; đất nứt chạy 5 m về trước
+    ngang: {
+      slam: true,
+      hold: 0.24,
+      recover: 0.2,
+      jump: 0.3,
+      leap: [0.45, 1],
+      keys: [
+        [0.2, P([-0.24, 1.02, 0.1], [-0.6, 0, 0.8], 0.5, -0.7, 0.15, 0.36, 0, 0.4, { spin: -6.283, wide: 1.6, back: -0.45 })],
+        [0.5, P([-0.18, 1.12, 0.36], [0.1, 0.05, 1], 0.45, -0.3, 0.1, 0.25, 0, 0.4, { spin: -3.6, wide: 1.4, back: -0.4 })],
+        [0.76, P([-0.08, 1.78, 0.18], [0.05, 0.75, -0.66], 0.4, -0.1, -0.15, 0.05, 0.05, 0.4, { spin: -0.9, shrug: 0.18, head: 0.1, lift: 0.2, back: -0.4 })],
+        [1, P([-0.06, 1.12, 0.5], [0.02, -0.36, 0.93], 0.45, -0.2, 0.5, 0.48, 0.32, 0.9, { head: -0.3, wide: 1.6, back: -0.8 })],
+      ],
+      settle: P([-0.06, 1.1, 0.48], [0.02, -0.33, 0.94], 0.45, -0.2, 0.55, 0.48, 0.3, 0.9, { head: -0.35, wide: 1.6, back: -0.8 }),
+    },
   },
 };
 // Gậy thần (làm lại lần 3, 2026-12-13 theo HUY): cast phải thần bí, tà dị, dùng cả thân chứ không chỉ tay.
@@ -150,7 +187,7 @@ const AXE = {
 // Góc cán trên mặt đất theo nhân vật (+ bên trái); spin của từng mốc quét = góc cần tới - góc này
 const bearing = (p) => Math.atan2(p[DX], p[DX + 2]);
 export function aimSpins() {
-  for (const b of Object.values(AXE.beats)) {
+  for (const b of [...Object.values(AXE.beats), ...Object.values(SPEAR.beats)]) {
     const rad = (b.arc || [0, 0]).map((a) => (a * Math.PI) / 180);
     if (b.arc) {
       for (const [u, p] of b.keys) p[SPIN] = rad[0] + (rad[1] - rad[0]) * u - bearing(p);
@@ -216,7 +253,22 @@ async function load(id) {
   if (scenes[id]) return;
   const { scene } = await new GLTFLoader().loadAsync(MODELS[id].url);
   if (MODELS[id].slim) slimShaft(scene);
+  if (MODELS[id].stretch) stretchShaft(scene, MODELS[id].stretch);
   scenes[id] = scene;
+}
+
+// Nối dài cán giáo (HUY 2026-12-14: tầm thương/kích gấp 1,5 lần kiếm): kéo giãn đoạn cán, mũi giáo giữ nguyên hình
+function stretchShaft(scene, { to, add }) {
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.computeBoundingBox();
+    const { min, max } = o.geometry.boundingBox;
+    const L = max.y - min.y;
+    const at = o.geometry.attributes.position;
+    for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) + add * L * clamp01((at.getY(i) - min.y) / (to * L)));
+    o.geometry.computeBoundingBox();
+    o.geometry.computeBoundingSphere();
+  });
 }
 
 function facing(up, out, q, basis, bx, by, bz) {
@@ -268,14 +320,16 @@ function make(id, { root, bones, bone, isFemale = false }) {
   );
   trail.frustumCulled = false;
   trail.visible = false;
-  if (id === 'ds_rx') root.add(trail);
+  const bladed = id === 'ds_rx' || id === 'ds_gi';
+  if (bladed) root.add(trail);
+  const [trailIn, trailOut] = id === 'ds_gi' ? [0.72, 1.02] : [0.5, 1.06];
   const marks = []; // [mép trong, mũi] theo thế giới, tuổi
   function drawTrail(dt, on) {
     for (const m of marks) m.age += dt;
     while (marks.length && marks[marks.length - 1].age > TRAIL) marks.pop();
     if (on && dt > 0) {
       rod.updateMatrixWorld(true);
-      const now = { a: rod.localToWorld(new THREE.Vector3(0, tipAt * 0.5, 0)), b: rod.localToWorld(new THREE.Vector3(0, tipAt * 1.06, 0)), age: 0 };
+      const now = { a: rod.localToWorld(new THREE.Vector3(0, tipAt * trailIn, 0)), b: rod.localToWorld(new THREE.Vector3(0, tipAt * trailOut, 0)), age: 0 };
       const prev = marks[0];
       // Chèn thêm điểm giữa theo cung tròn quanh người để vệt cong, không gãy khúc khi xoay nhanh
       if (prev && prev.age <= dt + 1e-4) {
@@ -372,6 +426,26 @@ function make(id, { root, bones, bone, isFemale = false }) {
   }
   const right = makeHand('Right', 1);
   const left = makeHand('Left', -1);
+  // Vai phải lúc đứng gốc: dáng body viết chỗ nắm tay theo vai này
+  const shoulder0 = here(right.arm[0], new THREE.Vector3());
+  const shoulderNow = new THREE.Vector3();
+  const off = new THREE.Vector3();
+  // Đẩy vai (xương đòn) về phía nắm tay khi tay với gần hết tầm, như người thật vươn vai ra đâm. Tối đa PUSH radian
+  const PUSH = 0.32;
+  const clavPos = new THREE.Vector3();
+  function protract(clav, h, target, w) {
+    if (!clav || w < 0.01) return;
+    here(clav, clavPos);
+    const armLen = here(h.arm[0], v1).distanceTo(here(h.arm[1], v2)) + v2.distanceTo(here(h.arm[2], v3));
+    const d = here(h.arm[0], v1).distanceTo(target);
+    const k = clamp01((d - armLen * 0.8) / (armLen * 0.4)) * w;
+    if (k < 0.01) return;
+    v1.sub(clavPos).normalize();
+    v2.copy(target).sub(clavPos).normalize();
+    const full = new THREE.Quaternion().setFromUnitVectors(v1, v2);
+    const angle = 2 * Math.acos(Math.min(1, Math.abs(full.w)));
+    turn(clav, new THREE.Quaternion().slerp(full, (k * Math.min(angle, PUSH)) / Math.max(angle, 1e-6)));
+  }
 
   // Xoay bàn tay về hệ trục at (theo nhân vật). Cẳng tay vặn theo một nửa như tay người
   const goalQ = new THREE.Quaternion();
@@ -409,11 +483,16 @@ function make(id, { root, bones, bone, isFemale = false }) {
       // Lượt 2, 3: bàn tay theo cẳng tay vừa đặt, không gục ở cổ tay (HUY 2026-12-13: cổ tay lỏng lẻo). Lúc đâm cẳng tay
       // chạy gần dọc cán, bàn tay vuông góc cán thì cổ tay gập tới 107°: cho bàn tay nghiêng nửa đường theo cẳng tay,
       // cán đi chéo qua lòng bàn tay như tay người thật nắm (tâm nắm tay vẫn nằm trên cán)
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < (cfg.lean ? 4 : 2); i++) {
         here(h.arm[2], fa).sub(here(h.arm[1], elbow)).normalize();
         v4.copy(fa).addScaledVector(dir, -fa.dot(dir));
         v3.copy(v4.lengthSq() > 0.04 ? v4.normalize() : side0);
-        v3.add(fa).normalize();
+        v3.addScaledVector(fa, h === right ? cfg.lean || 1 : 1).normalize();
+        // Giáo múa: bàn tay không được lệch cẳng tay quá BEND_MAX (cán quay nhanh, có lúc gần dọc cẳng tay làm cổ tay lật)
+        if (cfg.lean) {
+          const bent = v3.angleTo(fa);
+          if (bent > BEND_MAX) v3.lerp(fa, 1 - BEND_MAX / bent).normalize();
+        }
         v4.copy(dir).multiplyScalar(sign).addScaledVector(v3, -v3.dot(dir) * sign).normalize();
         face(v4, v3, wantQ);
         reach(h.arm, goal.copy(at).sub(v2.copy(h.hold).applyQuaternion(wantQ)), pole.copy(hint).normalize(), w);
@@ -430,6 +509,20 @@ function make(id, { root, bones, bone, isFemale = false }) {
     v3.addScaledVector(dir, -v3.dot(dir)).normalize();
     face(v4.copy(dir).multiplyScalar(sign), v3, wantQ);
     pose(h, wantQ, w);
+  }
+
+  // Chốt cuối cho giáo: cổ tay phải gập quá BEND_MAX thì xoay bàn tay về theo cẳng tay. Gọi trước placeRod nên cán đi theo
+  // bàn tay, không rời tay (quy tắc vàng)
+  const middle = bone('RightHandMiddle1');
+  function unbend(h) {
+    if (!cfg.lean) return;
+    here(h.arm[2], fa).sub(here(h.arm[1], elbow)).normalize();
+    const d = here(middle, new THREE.Vector3()).sub(here(h.arm[2], new THREE.Vector3())).normalize();
+    const bent = d.angleTo(fa);
+    if (bent <= BEND_MAX) return;
+    const full = new THREE.Quaternion().setFromUnitVectors(d, fa);
+    turn(h.hand, new THREE.Quaternion().slerp(full, 1 - BEND_MAX / bent));
+    h.hand.updateMatrixWorld(true);
   }
 
   const cur = [...set.calm];
@@ -525,7 +618,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
       if (s.move !== last || s.t < lastT) {
         for (let i = 0; i < cur.length; i++) from[i] = cur[i];
         from[RX + 2] += bulgeNow; // nắm tay đang đi vòng ra trước: nối tiếp từ đó, không giật về
-        if (faceYaw !== null && set === AXE) {
+        if (faceYaw !== null && beat.arc) {
           const d = from[SPIN] - (yawNow - faceYaw) - beat.pull[SPIN];
           from[SPIN] = beat.pull[SPIN] + Math.atan2(Math.sin(d), Math.cos(d));
         }
@@ -559,14 +652,17 @@ function make(id, { root, bones, bone, isFemale = false }) {
         mix(cur, from, beat.pull, smooth(g));
         if (hit > 0) mix(cur, beat.pull, beat.push, hit);
         bulge = hit > 0 ? swing(beat.pull, beat.push, hit) : swing(from, beat.pull, smooth(g));
-      } else if (s.t < release + HOLD) mix(cur, beat.push, beat.settle || beat.push, smooth((s.t - release) / HOLD));
+      } else if (s.t < release + (beat.hold || HOLD)) mix(cur, beat.push, beat.settle || beat.push, smooth((s.t - release) / HOLD));
+      else if (beat.to && s.t >= s.until) mix(cur, cur, rest, 1 - Math.exp(-dt * 10));
       else {
-        const back = smooth(clamp01((s.t - release - HOLD) / Math.max(0.15, s.until - release)));
-        mix(cur, beat.settle || beat.push, rest, back);
+        const back = smooth(clamp01((s.t - release - (beat.hold || HOLD)) / (beat.recover || Math.max(0.15, s.until - release))));
+        // to: rút về thẳng thế lấy đà của nhịp kế (giáo), không qua thế thủ
+        mix(cur, beat.settle || beat.push, beat.to ? set.beats[beat.to].pull : rest, back);
         bulge = swing(beat.push, rest, back);
       }
-      busy = s.t < Math.max(release + HOLD, s.until) ? 1 - s.run : 0;
-      twist = s.t < Math.max(release + HOLD, s.until) ? 1 : 0;
+      const end = Math.max(release + (beat.hold || HOLD), s.until);
+      busy = s.t < end ? 1 - s.run : 0;
+      twist = s.t < end ? 1 : 0;
     } else mix(cur, cur, rest, 1 - Math.exp(-dt * 10));
     last = s.move;
     lastT = s.t;
@@ -596,6 +692,12 @@ function make(id, { root, bones, bone, isFemale = false }) {
       dir.set(cur[DX], cur[DX + 1], cur[DX + 2]).normalize();
       bulgeNow = bulge;
       at.set(cur[RX], cur[RX + 1], cur[RX + 2] + bulge);
+      // body: nắm tay theo vai (hông hạ, lao tới, lưng vặn, cúi thì tay đi theo), chỉ lúc đánh và thủ thế
+      if (set.body && twistW > 0.01) {
+        here(right.arm[0], shoulderNow);
+        off.copy(at).sub(shoulder0).applyAxisAngle(Y, cur[YAW] * twistW).add(shoulderNow);
+        at.lerp(off, twistW);
+      }
       // Ngoài lúc đánh: nắm tay đưa theo tay hoạt ảnh (vung khi chạy, nhấp nhô khi thở), cán nghiêng theo cẳng tay
       const sw = 1 - twistW;
       here(right.arm[2], animRel).sub(here(right.arm[0], v4));
@@ -623,15 +725,17 @@ function make(id, { root, bones, bone, isFemale = false }) {
           // Cầm một tay: cán ngả theo hướng ngón cái của nắm tay thẳng cổ tay (vuông góc cẳng tay, chếch lên),
           // nên cẳng tay vung tới đâu cán lắc theo tới đó, cổ tay không phải bẻ
           v4.copy(Y).addScaledVector(animFa, -animFa.y);
-          if (v4.lengthSq() > 0.01) dir.lerp(v4.normalize(), NAT * sw).normalize();
+          if (v4.lengthSq() > 0.01) dir.lerp(v4.normalize(), (set.nat ?? NAT) * sw).normalize();
         }
       }
       rodDir.copy(dir);
       aim = !!set.stance;
+      if (set.body) protract(clavs[0], right, at, twistW);
       grip(right, at, dir, 1, v1.set(-0.6, -0.4, -0.7), 1, !!set.stance);
       // Cẳng tay sau IK (khung sau dùng để nghiêng cán theo): cán quay cùng cẳng tay nên cổ tay giữ nguyên góc
       here(right.arm[2], animFa).sub(here(right.arm[1], v4)).normalize();
       // Tay phải có lúc không vươn tới đích (đâm hết tầm), nên cán thật lệch khỏi at, dir: tay trái nắm theo cán thật
+      unbend(right);
       placeRod();
       at.copy(rod.position);
       dir.set(0, 1, 0).applyQuaternion(rod.quaternion);
@@ -654,16 +758,18 @@ function make(id, { root, bones, bone, isFemale = false }) {
         slide = slide < 0 ? best : slide + (best - slide) * (1 - Math.exp(-dt * 8));
         if (v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) > REACH + 0.01) slide = best; // trượt chậm mà hụt tầm thì theo ngay
         // Rìu: tay trái vẫn hụt (thu thế lúc chạy) thì kéo cả cán lại gần vai trái, không để tay rời cán
-        const far = cfg.rear ? v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) - REACH : 0;
+        const far = cfg.rear || cfg.pull ? v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) - REACH : 0;
         if (far > 0.005) {
           v3.copy(shoulder).sub(v2).normalize();
           at.addScaledVector(v3, far);
           grip(right, at, rodDir, 1, v1.set(-0.6, -0.4, -0.7), 1, true);
+          unbend(right);
           placeRod();
           at.copy(rod.position);
           dir.set(0, 1, 0).applyQuaternion(rod.quaternion);
         }
         at.addScaledVector(dir, slide * side);
+        if (set.body) protract(clavs[1], left, at, twistW * holding);
         grip(left, at, dir, cfg.thumb ?? -1, v1.set(0.6, -0.4, -0.7), holding, true);
       } else if (set.chest && twistW > 0.01) {
         // Tay trái tụ khí trước ngực: tính từ vai trái nên theo người khi vặn, lao tới
@@ -678,18 +784,17 @@ function make(id, { root, bones, bone, isFemale = false }) {
         pose(left, wantQ, twistW);
         left.claw(cur[CLAW], twistW);
       }
-      if (set === AXE) {
-        turnBlade(dt, edge);
-        whirl(cur[SPIN], jump);
-      }
+      if (set === AXE) turnBlade(dt, edge);
+      if (set === AXE || set === SPEAR) whirl(cur[SPIN], jump);
     } else {
       aim = false;
       placeRod();
     }
 
-    if (id === 'ds_rx') {
+    if (bladed) {
       const k = beat ? s.t / release : 0;
-      drawTrail(dt, !!beat && (beat.arc ? s.t > release - 0.03 && s.t < release + 0.3 : k > 0.3 && k < 1.12));
+      const from0 = id === 'ds_gi' ? 0.1 : 0.3;
+      drawTrail(dt, !!beat && (beat.arc ? s.t > release - 0.03 && s.t < release + 0.3 : k > from0 && k < 1.12));
     }
 
     // Chạm sàn khi gục thì không lún xuống
@@ -713,11 +818,11 @@ function make(id, { root, bones, bone, isFemale = false }) {
       rod.updateMatrixWorld(true);
       return rod.localToWorld(out.set(0, tipAt, 0));
     },
-    // Giáo: góc chếch của cán lúc đâm hết (đòn 1 lên, đòn 2 xuống, đòn 3 ngang), để VFX ds_gi_attack bay đúng hướng
+    // Thương: góc chếch của cán lúc đâm hết, để VFX ds_gi_attack bay đúng hướng. Đòn chém, đòn bổ thì không (VFX đặt ở chân)
     thrust: set.tilt
       ? (move) => {
           const b = set.beats[move];
-          return b ? Math.atan2(b.push[DX + 1], b.push[DX + 2]) : null;
+          return b && !b.arc && !b.slam ? Math.atan2(b.push[DX + 1], b.push[DX + 2]) : null;
         }
       : undefined,
   };

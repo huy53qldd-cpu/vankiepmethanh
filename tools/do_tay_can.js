@@ -6,6 +6,8 @@ import * as THREE from 'three';
 // Mỗi nhịp: [tên, vận sức, cả nhịp, lúc chạm] (giây), theo combo.json và tốc đánh.
 export const RIU = [['cheo_phai', 0, 0.556, 0.12], ['cheo_trai', 0, 0.556, 0.12], ['ngang', 0.222, 0.778, 0.362]];
 
+export const GIAO = [['cheo_trai', 0, 0.417, 0.16], ['cheo_phai', 0.063, 0.479, 0.163], ['ngang', 0.292, 0.708, 0.432]]; // thương 2026-12-15
+
 function runner(hero, beats) {
   let i = 0;
   let next = 0;

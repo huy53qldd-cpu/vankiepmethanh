@@ -1,0 +1,408 @@
+<!doctype html><html><body style="margin:0;background:#b9c3cf"><script type="module">
+// Trang thử (không thuộc game): lắp hoạt ảnh gói Human Melee Animations FREE (kevdev.itch.io) lên nhân vật của game, tay cầm thương.
+// Tệp của gói KHÔNG có trong git (giấy phép cấm phát tán lại): tải gói FREE, chép HumanM_Model.fbx, Human_Polearm.fbx,
+// HumanM@AttackPolearm01/CombatIdlePolearm01/Attack2H01/CombatIdle2H01.fbx vào public/_thu_melee/, rồi mở /thu_lap.html.
+// Trong console: L2.frame(tênĐòn, giây) để đặt tư thế, L2.sweepFrame(giây) cho đòn quét tự dựng, L2.view(...) để vẽ.
+import * as THREE from 'three';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import { loadHero, makeHero } from '/src/render/hero.js';
+const W = 1200, H = 700;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); document.body.appendChild(r.domElement); r.setScissorTest(true);
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#b9c3cf');
+sc.add(new THREE.HemisphereLight('#ffffff', '#b8a890', 1.7));
+const sun = new THREE.DirectionalLight('#fff1d8', 2.2); sun.position.set(3, 6, 4); sc.add(sun);
+sc.add(new THREE.Mesh(new THREE.CircleGeometry(60, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#a9a596' })));
+
+await loadHero();
+const hero = makeHero(new URLSearchParams(location.search).has('nu') ? 'nu' : 'nam');
+sc.add(hero.root);
+hero.setWeapon('tt_dk', 'ds_gi');
+hero.update(0.016, {});
+
+// --- nguồn: model + clip của gói
+const L = new FBXLoader(), base = '/_thu_melee/';
+const man = await L.loadAsync(base + 'HumanM_Model.fbx');
+const clips = {};
+for (const n of ['AttackPolearm01', 'CombatIdlePolearm01', 'Attack2H01', 'CombatIdle2H01']) clips[n] = (await L.loadAsync(base + 'HumanM@' + n + '.fbx')).animations[0];
+const mix = new THREE.AnimationMixer(man);
+man.updateMatrixWorld(true);
+
+const MAP = { hips: 'Hips', spine: 'Spine', chest: 'Spine2', neck: 'Neck', head: 'Head',
+  shoulderR: 'RightShoulder', upperArmR: 'RightArm', forearmR: 'RightForeArm', handR: 'RightHand',
+  shoulderL: 'LeftShoulder', upperArmL: 'LeftArm', forearmL: 'LeftForeArm', handL: 'LeftHand',
+  thighL: 'LeftUpLeg', shinL: 'LeftLeg', footL: 'LeftFoot', toeL: 'LeftToeBase',
+  thighR: 'RightUpLeg', shinR: 'RightLeg', footR: 'RightFoot', toeR: 'RightToeBase' };
+const sb = {}; man.traverse((o) => o.isBone && (sb[o.name.slice(2)] = o));
+const tb = (n) => hero.bones.find((b) => b.name === 'mixamorig' + n || b.name === 'mixamorig:' + n);
+
+// Tư thế gốc: trạng thái nút trong file trước khi phát hoạt ảnh (bản sao nhân vật chưa update)
+function restWorld(root) {
+  root.updateMatrixWorld(true);
+  const out = new Map();
+  root.traverse((b) => b.isBone && out.set(b.name, { p: b.getWorldPosition(new THREE.Vector3()), q: b.getWorldQuaternion(new THREE.Quaternion()) }));
+  return out;
+}
+const hero0X = 0;
+const hero0 = makeHero(new URLSearchParams(location.search).has('nu') ? 'nu' : 'nam');
+const sRest0 = restWorld(man), tRest0 = restWorld(hero0.root);
+const sRest = { get: (b) => sRest0.get(b.name) }, tRest = { get: (b) => tRest0.get(b.name) };
+MAP.middleFinger01R = 'RightHandMiddle1'; MAP.middleFinger01L = 'LeftHandMiddle1';
+// con dùng để nắn hướng xương (bù chênh lệch tư thế gốc T/A giữa hai bộ xương)
+const CH = { hips: 'spine', spine: 'chest', chest: 'neck', neck: 'head' };
+for (const S of ['R', 'L']) Object.assign(CH, { ['shoulder' + S]: 'upperArm' + S, ['upperArm' + S]: 'forearm' + S, ['forearm' + S]: 'hand' + S, ['hand' + S]: 'middleFinger01' + S, ['thigh' + S]: 'shin' + S, ['shin' + S]: 'foot' + S, ['foot' + S]: 'toe' + S });
+const pairs = Object.entries(MAP).filter(([s]) => !s.startsWith('middle')).map(([s, t]) => ({ s: sb[s], t: tb(t), sc: CH[s] && sb[CH[s]], tc: CH[s] && tb(MAP[CH[s]]) }));
+const sHip = sRest.get(sb.hips).p, tHip = tRest.get(tb('Hips')).p;
+const ratio = tHip.y / sHip.y;
+const restLocal = new Map(hero0.bones.map((b) => [b.name, b.quaternion.clone()]));
+
+const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v4 = new THREE.Vector3(), v5 = new THREE.Vector3();
+let clip = 'AttackPolearm01';
+// lấy mẫu nguồn; có thể trộn hai đòn (name2, t2, w) để chuyển mượt
+function sampleSrc(name, t, name2, t2, w = 0) {
+  mix.stopAllAction();
+  const a = mix.clipAction(clips[name]); a.reset().play(); a.setEffectiveWeight(1 - w); a.time = t;
+  if (name2 && w > 0) { const b = mix.clipAction(clips[name2]); b.reset().play(); b.setEffectiveWeight(w); b.time = t2; }
+  mix.update(0); man.updateMatrixWorld(true);
+}
+function retarget() {
+  // xương không có trong bảng (Spine1, …) giữ góc gốc để thân không lệch
+  for (const b of ['Spine1']) tb(b).quaternion.copy(restLocal.get(tb(b).name));
+  for (const { s, t, sc, tc } of pairs) {
+    s.getWorldQuaternion(q1);
+    q1.multiply(q2.copy(sRest.get(s).q).invert()).multiply(tRest.get(t).q); // đích thế giới
+    if (sc && window.NAN !== false) {
+      // hướng xương đích sau phép chuyển vs hướng xương nguồn thật: xoay bù phần lệch
+      const tr = tRest.get(t), trc = tRest.get(tc), sr = sRest.get(s);
+      v1.copy(trc.p).sub(tr.p).applyQuaternion(q3.copy(tr.q).invert()).applyQuaternion(q1).normalize();
+      v2.copy(sc.getWorldPosition(v4)).sub(s.getWorldPosition(v5)).normalize();
+      q1.premultiply(q3.setFromUnitVectors(v1, v2));
+    }
+    t.parent.getWorldQuaternion(q2);
+    t.quaternion.copy(q2.invert().multiply(q1));
+    if (s === sb.hips) {
+      s.getWorldPosition(v1).sub(sHip).multiplyScalar(ratio).add(tHip);
+      t.parent.worldToLocal(t.position.copy(v1));
+    }
+    t.updateMatrixWorld(true);
+  }
+}
+
+// --- đặt cán thương: hướng theo cán của gói (xương handPropR), đi qua lòng bàn tay phải
+const rod = hero.root.getObjectByName('can_ds_gi');
+const palm = (side, out) => { const h = tb(side + 'Hand'), m = tb(side + 'HandMiddle1'); return h.getWorldPosition(out).lerp(m.getWorldPosition(v2), 0.55); };
+// trục cán của gói: dò trục dài nhất của mesh thương trong khung handPropR (tính 1 lần bằng bbox)
+const spear = await L.loadAsync(base + 'Human_Polearm.fbx');
+const bb = new THREE.Box3().setFromObject(spear); const size = bb.getSize(new THREE.Vector3());
+const ax = ['x', 'y', 'z'].reduce((a, k) => (size[k] > size[a] ? k : a), 'x');
+const spearAxis = new THREE.Vector3(); spearAxis[ax] = Math.abs(bb.max[ax]) > Math.abs(bb.min[ax]) ? 1 : -1;
+let holdY = null, flip = 1;
+const rp = new THREE.Vector3(), lp = new THREE.Vector3(), dir = new THREE.Vector3();
+function grip(S, out) {
+  const side = S === 'R' ? 'Right' : 'Left';
+  sb['handProp' + S].getWorldPosition(v4).sub(sb['hand' + S].getWorldPosition(v5)).multiplyScalar(ratio);
+  return tb(side + 'Hand').getWorldPosition(out).add(v4);
+}
+// Cách nắm của game: chụp quan hệ bàn tay - cán lúc động cơ của game đang cầm hai tay (đã đạt quy tắc vàng)
+const M = THREE.Matrix4;
+let relR, relL, fingerQ, relQR, relQRinv, relPR, relQL, rodS0, WS0;
+function capture() {
+  hero.play('cheo_trai', 0.12, 0.6, null, 0.2);
+  for (let i = 0; i < 18; i++) hero.update(1 / 60, {});
+  hero.root.updateMatrixWorld(true);
+  const rodW = rod.matrixWorld.clone(), inv = rodW.clone().invert();
+  relR = inv.clone().multiply(tb('RightHand').matrixWorld); // tay phải trong khung cán
+  relL = inv.clone().multiply(tb('LeftHand').matrixWorld);
+  // quan hệ cứng (chỉ vị trí + hướng), không dùng ma trận có tỉ lệ để cán không bị méo dần
+  rodS0 = rod.scale.clone(); WS0 = new THREE.Vector3().setFromMatrixScale(rod.matrixWorld);
+  const rq0 = rod.getWorldQuaternion(new THREE.Quaternion());
+  relQR = rq0.clone().invert().multiply(tb('RightHand').getWorldQuaternion(new THREE.Quaternion())); relQRinv = relQR.clone().invert();
+  relPR = rod.worldToLocal(tb('RightHand').getWorldPosition(new THREE.Vector3()));
+  relQL = rq0.clone().invert().multiply(tb('LeftHand').getWorldQuaternion(new THREE.Quaternion()));
+  relL.setPosition(rod.worldToLocal(tb('LeftHand').getWorldPosition(new THREE.Vector3())));
+  fingerQ = hero.bones.filter((b) => /Hand(Index|Middle|Ring|Pinky|Thumb)/.test(b.name)).map((b) => [b, b.quaternion.clone()]);
+  const d = { R: lineDist(palm('Right', rp)), L: lineDist(palm('Left', lp)) };
+  hero.stop();
+  return d;
+}
+const setWorldQ = (b, wq) => { b.parent.getWorldQuaternion(q2); b.quaternion.copy(q2.invert().multiply(wq)); b.updateMatrixWorld(true); };
+function aim(b, from, to) { // xoay xương b (thế giới) cho hướng from -> to
+  b.getWorldQuaternion(q1); q3.setFromUnitVectors(from, to); setWorldQ(b, q3.multiply(q1));
+}
+function twoBone(S, target) {
+  const up = tb(S + 'Arm'), fo = tb(S + 'ForeArm'), ha = tb(S + 'Hand');
+  hero.root.updateMatrixWorld(true);
+  const A = up.getWorldPosition(new THREE.Vector3()), B = fo.getWorldPosition(new THREE.Vector3()), C = ha.getWorldPosition(new THREE.Vector3());
+  const la = A.distanceTo(B), lb = B.distanceTo(C);
+  const d = Math.min(la + lb - 1e-4, Math.max(Math.abs(la - lb) + 1e-4, A.distanceTo(target)));
+  const n = target.clone().sub(A).normalize();
+  const pole = B.clone().sub(A); pole.sub(n.clone().multiplyScalar(pole.dot(n))).normalize();
+  const x = (la * la - lb * lb + d * d) / (2 * d), y = Math.sqrt(Math.max(0, la * la - x * x));
+  const E = A.clone().addScaledVector(n, x).addScaledVector(pole, y);
+  aim(up, B.clone().sub(A).normalize(), E.clone().sub(A).normalize());
+  hero.root.updateMatrixWorld(true);
+  const B2 = fo.getWorldPosition(new THREE.Vector3()), C2 = ha.getWorldPosition(new THREE.Vector3());
+  aim(fo, C2.sub(B2).normalize(), target.clone().sub(B2).normalize());
+}
+// lòng bàn tay trái nằm phía nào của cán: góc giữa (lòng tay - trục cán) và hướng xuống; ngón cái cao hơn cán hay không
+function leftGrip() {
+  hero.root.updateMatrixWorld(true);
+  const a = rod.localToWorld(new THREE.Vector3()), d = rod.localToWorld(new THREE.Vector3(0, 1, 0)).sub(a).normalize();
+  const p = palm('Left', new THREE.Vector3());
+  const o = p.clone().sub(a); o.sub(d.clone().multiplyScalar(o.dot(d)));
+  const down = new THREE.Vector3(0, -1, 0); down.sub(d.clone().multiplyScalar(down.dot(d)));
+  const under = down.length() < 0.2 ? 0 : (o.angleTo(down) * 180) / Math.PI;
+  const th = tb('LeftHandThumb3').getWorldPosition(new THREE.Vector3()).sub(a);
+  const thumbUp = th.sub(d.clone().multiplyScalar(th.dot(d))).dot(down.normalize()) * -1; // >0: ngón cái ở trên cán
+  return { under, thumbUp };
+}
+// đặt cán cứng theo bàn tay phải; yLocal: chỗ tay nắm dọc cán (đơn vị khung cán)
+function rodFromHand(yLocal) {
+  const hp = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();
+  tb('RightHand').matrixWorld.decompose(hp, hq, hs);
+  const rq = hq.multiply(relQRinv);
+  const off = relPR.clone(); off.y = yLocal; off.multiply(WS0).applyQuaternion(rq);
+  const rp = hp.sub(off);
+  rod.position.copy(rod.parent.worldToLocal(rp.clone()));
+  rod.quaternion.copy(rod.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(rq));
+  rod.scale.copy(rodS0);
+  rod.updateMatrixWorld(true);
+  return new M().compose(rp, rq, WS0);
+}
+function placeRod() {
+  hero.root.updateMatrixWorld(true);
+  for (const [b, q] of fingerQ) b.quaternion.copy(q);
+  // 1) tay phải: giữ hướng của gói nhưng xoay cho cán trùng hướng cán của gói
+  const hR = tb('RightHand');
+  sb.handPropR.getWorldQuaternion(q1);
+  const want = new THREE.Vector3().copy(spearAxis).applyQuaternion(q1).multiplyScalar(flip).normalize();
+  const ydir = new THREE.Vector3(0, 1, 0).applyQuaternion(hR.getWorldQuaternion(new THREE.Quaternion()).multiply(relQRinv));
+  aim(hR, ydir, want);
+  // 2) cán theo tay phải
+  hero.root.updateMatrixWorld(true);
+  const rodW = rodFromHand(relPR.y);
+  rod.updateMatrixWorld(true);
+  dir.setFromMatrixColumn(rod.matrixWorld, 1).normalize();
+  // 3) tay trái: trượt dọc cán tới chỗ tay trái của gói; xoay quanh trục cán (nắm vẫn y nguyên) chọn góc cổ tay ít gập nhất
+  const lp0 = new THREE.Vector3().setFromMatrixPosition(relL), lq0 = relQL.clone();
+  const saved = ['LeftArm', 'LeftForeArm', 'LeftHand'].map((n) => [tb(n), tb(n).quaternion.clone()]);
+  let ly = rod.worldToLocal(tb('LeftHand').getWorldPosition(new THREE.Vector3())).y;
+  const sh = rod.worldToLocal(tb('LeftArm').getWorldPosition(new THREE.Vector3())).y;
+  let best = null;
+  const tgtP = new THREE.Vector3(), tgtQ = new THREE.Quaternion(), sc3 = new THREE.Vector3(), Yax = new THREE.Vector3(0, 1, 0);
+  for (let slide = 0; slide <= 1.0001; slide += 0.125) {
+    const y = ly + (sh - ly) * slide;
+    for (let k = 0; k < 48; k++) {
+      // k >= 24: lật đầu nắm (ngón cái chĩa về phía mũi thương thay vì phía đuôi)
+      const rq = new THREE.Quaternion().setFromAxisAngle(Yax, ((k % 24) / 24) * Math.PI * 2);
+      if (k >= 24) rq.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI));
+      const pos = lp0.clone().applyQuaternion(rq); pos.y = y;
+      const tgtM = rodW.clone().multiply(new M().compose(pos, rq.clone().multiply(lq0), new THREE.Vector3(1, 1, 1)));
+      tgtM.decompose(tgtP, tgtQ, sc3);
+      for (const [bn, q] of saved) bn.quaternion.copy(q);
+      for (let it = 0; it < 2; it++) twoBone('Left', tgtP);
+      setWorldQ(tb('LeftHand'), tgtQ);
+      hero.root.updateMatrixWorld(true);
+      const reach = tb('LeftHand').getWorldPosition(new THREE.Vector3()).distanceTo(tgtP);
+      const w = wrist('Left');
+      const g = leftGrip();
+      // tay trước của thương: lòng bàn tay đỡ DƯỚI cán, ngón cái nằm TRÊN cán (HUY 2026-12-15)
+      const cost = w * 0.5 + g.under * 2 + (g.thumbUp < 0 ? 300 : 0) + reach * 3000 + slide * 20;
+      if (!best || cost < best.cost) best = { cost, reach, w, g, k, q: ['LeftArm', 'LeftForeArm', 'LeftHand'].map((n) => tb(n).quaternion.clone()) };
+    }
+    if (best.reach < 0.003) break;
+  }
+  ['LeftArm', 'LeftForeArm', 'LeftHand'].forEach((n, i) => tb(n).quaternion.copy(best.q[i]));
+  hero.root.updateMatrixWorld(true);
+  window.__lech = best.reach;
+  window.__w = best.w; window.__k = best.k;
+}
+function lineDist(p) { rod.updateMatrixWorld(true); const a = rod.localToWorld(new THREE.Vector3()), d = rod.localToWorld(new THREE.Vector3(0, 1, 0)).sub(a).normalize(); v1.copy(p).sub(a); return v1.sub(v2.copy(d).multiplyScalar(v1.dot(d))).length(); }
+function wrist(side) {
+  const f = tb(side + 'ForeArm'), h = tb(side + 'Hand'), m = tb(side + 'HandMiddle1');
+  const a = h.getWorldPosition(new THREE.Vector3()).sub(f.getWorldPosition(new THREE.Vector3())).normalize();
+  const b = m.getWorldPosition(new THREE.Vector3()).sub(h.getWorldPosition(new THREE.Vector3())).normalize();
+  return (Math.acos(Math.min(1, a.dot(b))) * 180) / Math.PI;
+}
+function srcWrist(S) {
+  const f = sb['forearm' + S], h = sb['hand' + S], m = sb['middleFinger01' + S];
+  const a = h.getWorldPosition(new THREE.Vector3()).sub(f.getWorldPosition(new THREE.Vector3())).normalize();
+  const b = m.getWorldPosition(new THREE.Vector3()).sub(h.getWorldPosition(new THREE.Vector3())).normalize();
+  return (Math.acos(Math.min(1, a.dot(b))) * 180) / Math.PI;
+}
+function frame(name, t, name2, t2, w) {
+  hero.update(1 / 60, {});
+  sampleSrc(name, t, name2, t2, w);
+  retarget();
+  placeRod();
+  hero.root.updateMatrixWorld(true);
+  const g = leftGrip();
+  return { k: window.__k, under: g.under, thumbUp: g.thumbUp, reach: window.__lech, palmL: lineDist(palm('Left', lp)), palmR: lineDist(palm('Right', rp)), wR: wrist('Right'), wL: wrist('Left'), sR: srcWrist('R'), sL: srcWrist('L') };
+}
+const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+function view({ yaw = 0.5, pitch = 0.15, dist = 5.4, at = 1 }, x, y, w, h) {
+  cam.aspect = w / h; cam.updateProjectionMatrix();
+  cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist);
+  cam.position.y += at; cam.lookAt(0, at, 0);
+  r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.render(sc, cam);
+}
+// Chuỗi thử: đứng thủ -> đâm (nhanh) -> bổ trên -> về thủ; chuyển mượt FADE giây
+function chain(steps, fps = 30, FADE = 0.12) {
+  const out = []; let prev = null;
+  for (const [name, speed, from = 0, to = 1] of steps) {
+    const d = clips[name].duration, t0 = d * from, len = (d * (to - from)) / speed;
+    for (let t = 0; t < len; t += 1 / fps) {
+      const st = t0 + t * speed;
+      const w = prev && t < FADE ? 1 - t / FADE : 0;
+      out.push(w > 0 ? [name, st, prev[0], prev[1], w] : [name, st]);
+    }
+    prev = [name, t0 + len * speed - 1e-3];
+  }
+  return out;
+}
+
+// ===== Đòn quét (HUY 2026-12-15): tay phải cầm giữa cán, quét trái -> phải ~300°, tay trái nắm đấm giữ thăng bằng,
+// người chúi trước, chân trái tấn gối vuông 90°, chân phải duỗi thẳng
+const Ry = (a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a);
+const Rx = (a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a);
+const deg = Math.PI / 180;
+const P = (n, o = new THREE.Vector3()) => tb(n).getWorldPosition(o);
+function chain2(upN, loN, endN, target, pole) {
+  const up = tb(upN), lo = tb(loN);
+  for (let it = 0; it < 2; it++) {
+    hero.root.updateMatrixWorld(true);
+    const A = P(upN), B = P(loN), C = P(endN);
+    const la = A.distanceTo(B), lb = B.distanceTo(C);
+    const d = Math.min(la + lb - 1e-4, Math.max(Math.abs(la - lb) + 1e-4, A.distanceTo(target)));
+    const n = target.clone().sub(A).normalize();
+    const pl = (pole ? pole.clone() : B.clone().sub(A)); pl.sub(n.clone().multiplyScalar(pl.dot(n))).normalize();
+    const x = (la * la - lb * lb + d * d) / (2 * d), y = Math.sqrt(Math.max(0, la * la - x * x));
+    const E = A.clone().addScaledVector(n, x).addScaledVector(pl, y);
+    aim(up, B.clone().sub(A).normalize(), E.clone().sub(A).normalize());
+    hero.root.updateMatrixWorld(true);
+    const B2 = P(loN), C2 = P(endN);
+    aim(lo, C2.sub(B2).normalize(), target.clone().sub(B2).normalize());
+  }
+}
+const restQ = (n) => tRest.get(tb(n)).q.clone();
+let rodMid = null;
+function rodMidY() {
+  if (rodMid !== null) return rodMid;
+  const c = rod.clone(); c.position.set(0, 0, 0); c.quaternion.identity(); c.scale.set(1, 1, 1); c.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(c); return (rodMid = (bb.min.y + bb.max.y) / 2);
+}
+const ALL = () => hero.bones.map((b) => [b, b.quaternion.clone()]);
+const SW = { A: 100, W1: 0.26, S: 0.36, H: 0.16, R: 0.34, lean: 22 * deg, zL: 0.5 };
+function sweepPose(phi, w) {
+  // phi: hướng mũi thương (độ lệch so với phía trước, + là bên trái); w: độ hòa vào đòn (0 = thế thủ)
+  const before = ALL(), hipPos0 = tb('Hips').position.clone();
+  hero.root.updateMatrixWorld(true);
+  const f0 = { L: P('LeftFoot'), R: P('RightFoot'), qL: tb('LeftFoot').getWorldQuaternion(new THREE.Quaternion()), qR: tb('RightFoot').getWorldQuaternion(new THREE.Quaternion()) };
+  // eo chỉ xoay nhẹ theo thương: hông 6%, thân 9% góc thương (±15° khi thương ±100°) — đổi ĐỘ sang RADIAN
+  const hy = phi * 0.06 * deg, sy = phi * 0.09 * deg, tw = hy + sy;
+  const clav = 0.2 * (phi / SW.A); // vai phải đưa ra trước khi tay vắt sang trái, lùi nhẹ khi quét sang phải
+  // 1) hông: hạ thấp + chúi trước + xoay
+  const a = P('LeftUpLeg').distanceTo(P('LeftLeg')), b = P('LeftLeg').distanceTo(P('LeftFoot'));
+  const hf = tRest.get(tb('LeftFoot')).p.y;
+  const offL = tRest.get(tb('LeftUpLeg')).p.clone().sub(tRest.get(tb('Hips')).p);
+  const hipW = new THREE.Vector3(0, hf + b - offL.y + 0.01, SW.zL - a * 0.97);
+  const hips = tb('Hips');
+  hips.position.copy(hips.parent.worldToLocal(hipW.clone()));
+  setWorldQ(hips, Ry(hy).multiply(Rx(SW.lean * 0.6)).multiply(restQ('Hips')));
+  // 2) thân xoắn dần, chúi thêm; cổ đầu nhìn trước
+  [['Spine', 0.35], ['Spine1', 0.35], ['Spine2', 0.3]].reduce((acc, [n, k]) => { acc += k; setWorldQ(tb(n), Ry(hy + sy * acc).multiply(Rx(SW.lean * (0.6 + 0.4 * acc))).multiply(restQ(n))); return acc; }, 0);
+  setWorldQ(tb('LeftShoulder'), Ry(tw).multiply(Rx(SW.lean)).multiply(restQ('LeftShoulder')));
+  setWorldQ(tb('RightShoulder'), Ry(tw + clav).multiply(Rx(SW.lean)).multiply(restQ('RightShoulder')));
+  // đầu luôn nhìn thẳng phía trước: cổ bù nửa, đầu bù hết góc xoay của thân
+  setWorldQ(tb('Neck'), Ry(tw * 0.5).multiply(Rx(SW.lean * 0.4)).multiply(restQ('Neck')));
+  setWorldQ(tb('Head'), Rx(-SW.lean * 0.15).multiply(restQ('Head')));
+  hero.root.updateMatrixWorld(true);
+  // 3) chân: trái gối vuông (cẳng chân đứng), phải duỗi thẳng ra sau
+  // gối trái đúng 90°: bàn chân cách khớp hông trái đúng sqrt(a²+b²)
+  const JL = P('LeftUpLeg'), DL = Math.hypot(a, b) * 0.985, dyL = JL.y - hf, dxL = 0.04;
+  const footL = new THREE.Vector3(JL.x + dxL, hf, JL.z + Math.sqrt(Math.max(0, DL * DL - dyL * dyL - dxL * dxL)));
+  chain2('LeftUpLeg', 'LeftLeg', 'LeftFoot', footL, new THREE.Vector3(0, 0, 1));
+  const J = P('RightUpLeg'), Lr = (a + b) * 0.995, dy = J.y - hf, dx = 0.06;
+  const footR = new THREE.Vector3(J.x - dx, hf, J.z - Math.sqrt(Math.max(0, Lr * Lr - dy * dy - dx * dx)));
+  chain2('RightUpLeg', 'RightLeg', 'RightFoot', footR, new THREE.Vector3(0, 0.3, 1));
+  const fqL = Ry(0.15).multiply(restQ('LeftFoot')), fqR = Ry(-0.6).multiply(restQ('RightFoot'));
+  // 4) tay phải: duỗi theo hướng mũi thương, thấp hơn vai; cán nằm dọc tay, tay ở giữa cán
+  hero.root.updateMatrixWorld(true);
+  const S = P('RightArm'), armL = S.distanceTo(P('RightForeArm')) + P('RightForeArm').distanceTo(P('RightHand'));
+  // tay đi vòng cung phía trước, lệch sang phải; thương xoay quanh bàn tay (cán sau đi ngang trước bụng hoặc dọc sườn phải)
+  // bàn tay đi vòng quanh thân, luôn lệch 40° so với hướng mũi (về phía quét tới) để đuôi cán lướt NGOÀI thân
+  const ph = phi * deg, th = (phi - 40) * deg, C = P('Spine1');
+  const H = new THREE.Vector3(C.x + Math.sin(th) * 0.5, S.y - 0.32, C.z + Math.cos(th) * 0.5);
+  const tip = new THREE.Vector3(Math.sin(ph), 0.06, Math.cos(ph)).normalize();
+
+  const sR = ['RightArm', 'RightForeArm', 'RightHand'].map((n) => [tb(n), tb(n).quaternion.clone()]);
+  let best = null;
+  for (let k = 0; k < 16; k++) {
+    for (const [bn, q] of sR) bn.quaternion.copy(q);
+    const rq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tip).multiply(Ry((k / 16) * Math.PI * 2));
+    const hq = rq.clone().multiply(relQR);
+    chain2('RightArm', 'RightForeArm', 'RightHand', H, new THREE.Vector3(0, -1, -0.3));
+    setWorldQ(tb('RightHand'), hq);
+    hero.root.updateMatrixWorld(true);
+    const wv = wrist('Right');
+    if (!best || wv < best.w) best = { w: wv, q: sR.map(([bn]) => bn.quaternion.clone()) };
+  }
+  sR.forEach(([bn], i) => bn.quaternion.copy(best.q[i]));
+  // 5) tay trái: nắm đấm, duỗi chéo ra sau-trái để giữ thăng bằng
+  hero.root.updateMatrixWorld(true);
+  const SL = P('LeftArm'), aL = SL.distanceTo(P('LeftForeArm')) + P('LeftForeArm').distanceTo(P('LeftHand'));
+  const back = new THREE.Vector3(0.55, -0.45, -0.7).normalize().applyQuaternion(Ry(tw * 0.5));
+  chain2('LeftArm', 'LeftForeArm', 'LeftHand', SL.clone().addScaledVector(back, aL * 0.9), new THREE.Vector3(0, -1, 0));
+  tb('LeftForeArm').updateMatrixWorld(true);
+  setWorldQ(tb('LeftHand'), tb('LeftForeArm').getWorldQuaternion(new THREE.Quaternion()).multiply(q3.copy(tRest.get(tb('LeftForeArm')).q).invert().multiply(restQ('LeftHand'))));
+  // 5b) nắm đấm tay trái: lấy độ cuộn của cách nắm cán rồi cuộn thêm 1,7 lần (ngón cái giữ nguyên)
+  for (const [bn, gq] of fingerQ) {
+    if (!/LeftHand(Index|Middle|Ring|Pinky|Thumb[23])/.test(bn.name)) continue;
+    const r0 = restLocal.get(bn.name), dq = r0.clone().invert().multiply(gq);
+    const ang = 2 * Math.acos(Math.min(1, Math.abs(dq.w))), ax = new THREE.Vector3(dq.x, dq.y, dq.z);
+    if (ax.lengthSq() < 1e-9) continue;
+    ax.normalize(); if (dq.w < 0) ax.negate();
+    bn.quaternion.copy(r0).multiply(new THREE.Quaternion().setFromAxisAngle(ax, Math.min(ang * (/Thumb/.test(bn.name) ? 2.2 : 1.7), 1.6)));
+  }
+  // 6) hòa với thế thủ theo w
+  const after = ALL(), hipPos1 = tb('Hips').position.clone();
+  before.forEach(([bn, q], i) => bn.quaternion.copy(q).slerp(after[i][1], w));
+  tb('Hips').position.copy(hipPos0).lerp(hipPos1, w);
+  hero.root.updateMatrixWorld(true);
+  // chân giải lại sau khi hòa để bàn chân không lún đất: đích = trộn chỗ đứng thủ và chỗ tấn
+  chain2('LeftUpLeg', 'LeftLeg', 'LeftFoot', f0.L.clone().lerp(footL, w), new THREE.Vector3(0, 0, 1));
+  chain2('RightUpLeg', 'RightLeg', 'RightFoot', f0.R.clone().lerp(footR, w), new THREE.Vector3(0, 0.3, 1));
+  setWorldQ(tb('LeftFoot'), f0.qL.clone().slerp(fqL, w));
+  setWorldQ(tb('RightFoot'), f0.qR.clone().slerp(fqR, w));
+  for (const n of ['LeftToeBase', 'RightToeBase']) setWorldQ(tb(n), tb(n).parent.getWorldQuaternion(new THREE.Quaternion()).multiply(q3.copy(tRest.get(tb(n.replace('ToeBase', 'Foot'))).q).invert().multiply(restQ(n))));
+  hero.root.updateMatrixWorld(true);
+  // 7) cán theo tay phải; tay trượt từ chỗ nắm thế thủ tới giữa cán
+  rodFromHand(relPR.y + (rodMidY() - relPR.y) * w);
+  rod.updateMatrixWorld(true);
+}
+const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const sm = (u) => u * u * (3 - 2 * u);
+function sweepFrame(t) {
+  const { W1, S, H, R } = SW; let w, phi;
+  const A = SW.A;
+  if (t < W1) { w = sm(t / W1); phi = A; }
+  else if (t < W1 + S) { w = 1; phi = A - 2 * A * ease((t - W1) / S); }
+  else if (t < W1 + S + H) { w = 1; phi = -A; }
+  else { w = 1 - sm(Math.min(1, (t - W1 - S - H) / R)); phi = -A; }
+  hero.update(1 / 60, {});
+  sampleSrc('CombatIdlePolearm01', 0.2); retarget(); placeRod();
+  if (w > 0.001) sweepPose(phi, w);
+  hero.root.updateMatrixWorld(true);
+  const knee = (sd) => { const A = P(sd + 'UpLeg'), B = P(sd + 'Leg'), C = P(sd + 'Foot'); return (A.sub(B).angleTo(C.sub(B)) * 180) / Math.PI; };
+  const yawOf = (n) => { const f = new THREE.Vector3(0, 0, 1).applyQuaternion(tb(n).getWorldQuaternion(new THREE.Quaternion()).multiply(q3.copy(tRest.get(tb(n)).q).invert())); return (Math.atan2(f.x, f.z) * 180) / Math.PI; };
+  const a0 = rod.localToWorld(new THREE.Vector3()), a1 = rod.localToWorld(new THREE.Vector3(0, 1, 0)).sub(a0);
+  const hb = P('RightHand'), hip = P('Spine1'); const dd = a1.clone().setY(0).normalize(); const vv = hip.clone().sub(hb).setY(0);
+  const clear = Math.abs(vv.x * dd.z - vv.z * dd.x); // khoảng cách ngang từ trục cán tới giữa thân
+  return { spear: (Math.atan2(a1.x, a1.z) * 180) / Math.PI, hipYaw: yawOf('Hips'), chestYaw: yawOf('Spine2'), headYaw: yawOf('Head'), clear, w, phi, palmR: lineDist(palm('Right', rp)), wR: wrist('Right'), wL: wrist('Left'), kL: knee('Left'), kR: knee('Right'), footY: Math.min(P('LeftFoot').y, P('RightFoot').y) };
+}
+SW.T = SW.W1 + SW.S + SW.H + SW.R;
+
+const cap = capture();
+window.L2 = { cap, chain, sweepFrame, SW, THREE, r, sc, hero, man, clips, frame, view, rod, sb, tb, spearAxis, ax, size, setFlip: (f) => (flip = f), get holdY() { return holdY; }, ratio };
+window.ready = true;
+</script></body></html>

@@ -1,7 +1,7 @@
 {
   "_borrowNote": "Vũ khí nghề (việc 3.10) chưa có model, động tác và VFX riêng: mượn model và nhịp của vũ khí Tán tu cùng kiểu. Có model thật thì bỏ dòng tương ứng.",
   "borrow": { "ds_kd": "tt_dk", "ds_rx": "tt_dk", "ds_gi": "tt_dk", "xt_cu": "tt_cg", "xt_no": "tt_cg", "xt_pc": "tt_cg", "ps_cc": "tt_nt", "ps_ql": "tt_nt", "ps_gt": "tt_nt", "ps_gt_t": "tt_nt" },
-  "_note": "Đánh thường 3 nhịp (GDD 5.2.1, HUY duyệt 2026-12-07). chainWindow: giây được nối nhịp, tính từ lúc đánh xong nhịp trước. finisher: hệ số nhịp 3 (hitbox, sát thương, thời gian). weapons: chuỗi nhịp từng vũ khí; contact: giây từ lúc vung tới lúc lưỡi kiếm chạm (không làm chậm tốc đánh). arc, range: vùng trúng và vệt chém, đo theo mũi kiếm thật trong động tác (HUY yêu cầu 2026-12-08), thay góc và tầm trong Excel, nên nhịp 3 không nhân finisher.hitbox nữa. arc: góc quét [từ, tới] (độ; 0 trước mặt, dương bên trái, âm bên phải); range: hơn đầu kiếm một chút (m). Đổi kiếm hoặc động tác thì đo lại. Quạt lông (ps_ql) không theo luật này nên không khai báo. Giáo (ds_gi, HUY 2026-12-13): đâm gần, xiên liên tục, không arc; nhịp 1, 2 dài theo skill (2,5 m), nhịp 3 range 3,1 = 2,5 × finisher.hitbox. Rìu/Bổng (ds_rx, HUY duyệt 2026-12-13): nhịp 1 vung 300°, nhịp 2 vung ngược 300°, nhịp 3 nhảy đập tròn 3,2 m, mạnh gấp 2, lâu hơn 40%; sweep: giây lưỡi rìu quét hết cung, quái trúng lần lượt theo đường quét (tối đa 42% nhịp). ripple: giây chấn động đập đất lan từ chân ra hết tầm.",
+  "_note": "Đánh thường 3 nhịp (GDD 5.2.1, HUY duyệt 2026-12-07). chainWindow: giây được nối nhịp, tính từ lúc đánh xong nhịp trước. finisher: hệ số nhịp 3 (hitbox, sát thương, thời gian). weapons: chuỗi nhịp từng vũ khí; contact: giây từ lúc vung tới lúc lưỡi kiếm chạm (không làm chậm tốc đánh). arc, range: vùng trúng và vệt chém, đo theo mũi kiếm thật trong động tác (HUY yêu cầu 2026-12-08), thay góc và tầm trong Excel, nên nhịp 3 không nhân finisher.hitbox nữa. arc: góc quét [từ, tới] (độ; 0 trước mặt, dương bên trái, âm bên phải); range: hơn đầu kiếm một chút (m). Đổi kiếm hoặc động tác thì đo lại. Quạt lông (ps_ql) không theo luật này nên không khai báo. Thương / Đại đao (ds_gi, HUY chốt 2026-12-15, hai món chung bộ đánh): đòn 1 đâm thẳng 3,5 m (vùng thẳng rộng width m), đòn 2 quay người chém bán nguyệt 3 m (arc), đòn 3 xoay người lấy đà bổ xuống, đất nứt chạy 5 m về trước (ripple: giây vết nứt chạy hết tầm, quái trúng lần lượt; shake: rung màn hình); mỗi đòn trúng tối đa 5 quái (maxTargets). time, damage của đòn 2, 3: SỐ TẠM. VFX đòn 2, 3 đang mượn của rìu, chờ Gemini làm vết nứt thẳng. Rìu/Bổng (ds_rx, HUY duyệt 2026-12-13): nhịp 1 vung 300°, nhịp 2 vung ngược 300°, nhịp 3 nhảy đập tròn 3,2 m, mạnh gấp 2, lâu hơn 40%; sweep: giây lưỡi rìu quét hết cung, quái trúng lần lượt theo đường quét (tối đa 42% nhịp). ripple: giây chấn động đập đất lan từ chân ra hết tầm.",
   "chainWindow": 1,
   "finisher": { "hitbox": 1.25, "damage": 1.25, "time": 1.15 },
   "_projectileNote": "Đạn của cung gỗ, mảnh ngọc tàn phiến. turn: bám mục tiêu tối đa bao nhiêu độ mỗi giây; height: độ cao bay (m). SỐ TẠM, chỉnh khi chơi thử.",
@@ -27,9 +27,9 @@
       { "pose": "ngang", "arc": [180, -180], "range": 3.2, "contact": 0.14, "ripple": 0.12, "finisher": { "damage": 2, "time": 1.4 }, "vfxId": "ds_rx_attack3" }
     ],
     "ds_gi": [
-      { "pose": "cheo_trai", "contact": 0.1 },
-      { "pose": "cheo_phai", "contact": 0.1 },
-      { "pose": "ngang", "range": 3.1, "contact": 0.1, "finisher": true, "vfxId": "ds_gi_attack3" }
+      { "pose": "cheo_trai", "range": 3.5, "width": 1.2, "contact": 0.16 },
+      { "pose": "cheo_phai", "arc": [-100, 100], "range": 3.0, "contact": 0.1, "sweep": 0.16, "time": 1.15, "damage": 1.15, "vfxId": "ds_rx_attack" },
+      { "pose": "ngang", "range": 5.0, "width": 1.6, "contact": 0.14, "ripple": 0.25, "shake": 0.25, "finisher": { "damage": 2, "time": 1.7 }, "vfxId": "ds_rx_attack3" }
     ],
     "xt_cu": [
       { "pose": "nhip_1", "swing": -1, "contact": 0.25, "lead": 0.8, "shake": 0.03 },

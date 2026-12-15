@@ -9,3 +9,6 @@ Thumbs.db
 __pycache__/
 .claude/settings.local.json
 .gemini/
+
+# Gói hoạt ảnh bên thứ ba (Human Melee Animations, giấy phép cấm phát tán lại tệp): tự tải về máy, không đưa lên git
+public/_thu_melee/

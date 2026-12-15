@@ -129,7 +129,8 @@ export class BasicAttack {
     const next = this.steps[this.step];
     const fin = step.finisher ? { ...FIN, ...step.finisher } : null; // nhịp có số riêng thì đè lên số chung
     const base = this.interval;
-    const windup = fin ? base * (fin.time - 1) : 0;
+    // time, damage của riêng từng nhịp (giáo múa lâu hơn nên mỗi đòn mạnh hơn tương ứng)
+    const windup = base * ((step.time || fin?.time || 1) - 1);
     this.cooldown = base + windup;
     const contact = Math.min(step.contact || 0, base * 0.42); // tốc đánh cao thì ra đòn sớm theo
     const [from, to] = step.arc || [0, 0];
@@ -149,7 +150,7 @@ export class BasicAttack {
     const shoot = typeof s.projectileSpeed === 'number'; // 'instant': luồng xuyên ra ngay, không bay
     const meteor = s.shape.type === 'meteor';
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
-    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (fin ? fin.damage : 1), wait: windup + contact, shake: step.shake, vfxId: null, sweep, ripple: step.ripple || 0, arc: step.arc };
+    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, width: step.width, shoot, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (step.damage || fin?.damage || 1), wait: windup + contact, shake: step.shake, vfxId: null, sweep, ripple: step.ripple || 0, arc: step.arc };
     // Giáo: hiệu ứng mọc ra từ mũi giáo thật (bám theo từng khung), hướng chếch lên/xuống theo động tác đâm (phiên 19b)
     if (meteor) this.aimMeteor(a, true);
     // Gậy thần hành Thổ: gai đất trồi dưới chân quái (bám theo quái tới lúc trồi), đầu gậy sáng lúc cast
@@ -321,7 +322,9 @@ export class BasicAttack {
       a.t = 0;
       return this.falls.push(a);
     }
-    const type = this.skill.shape.type;
+    // Nhịp có arc thì chém vùng nón dù vũ khí là kiểu đâm thẳng (thương đòn 2)
+    const type = a.arc ? 'cone' : this.skill.shape.type;
+    if (a.shake && !a.ripple) this.game.vfx.shake(a.shake);
     if (type === 'line' || type === 'line_pierce') return this.strikeLine(a);
     if (type === 'ground_instant') return a.target && !a.target.dead && this.damage([a.target], a.look, a.coef, this.skill);
     const { dir, look, angle, range, coef } = a;
@@ -373,7 +376,7 @@ export class BasicAttack {
     const s = this.skill;
     const p = g.player.pos;
     const dir = a.target && !a.target.dead ? tmpDir.set(a.target.pos.x - p.x, 0, a.target.pos.z - p.z).normalize() : a.look;
-    const half = ((s.shape.width || 1) * a.size) / 2;
+    const half = ((a.width || s.shape.width || 1) * (a.width ? 1 : a.size)) / 2;
     const most = s.maxTargets === 'all' ? Infinity : s.maxTargets;
     const hits = [];
     for (const m of g.monsters) {
@@ -388,7 +391,14 @@ export class BasicAttack {
     }
     hits.sort((x, y) => x.d - y.d);
     hits.length = Math.min(hits.length, most);
-    if (hits.length) this.damage(hits.map((h) => h.m), dir.clone(), a.coef, s);
+    if (hits.length && a.ripple) {
+      // Thương đòn 3: vết nứt chạy từ chân ra hết tầm, quái trúng lần lượt; rung màn hình lúc cán bổ xuống đất
+      if (a.shake) g.vfx.shake(a.shake);
+      const list = hits.map(({ m, d }) => ({ m, t: (Math.max(0, d) / a.range) * a.ripple, dir: dir.clone(), coef: a.coef, s, feel: false }));
+      list[0].feel = true;
+      this.swept.push(...list);
+      this.updateSwept(0);
+    } else if (hits.length) this.damage(hits.map((h) => h.m), dir.clone(), a.coef, s);
   }
 
   // s: kỹ năng lúc ra đòn

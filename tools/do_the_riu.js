@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { RIU } from './do_tay_can.js';
+import { RIU, GIAO } from './do_tay_can.js';
+// Dò thế tay của rìu (hoặc giáo: khoi(__nv, C, 'ds_gi'), dò các thế pull / push)
 // Dò thế tay của rìu (can_dai.js: AXE.beats, mỗi nhịp nhiều mốc keys) cho cổ tay gập ít nhất, tay không xuyên người,
 // mà vẫn gần dáng trong tranh HUY duyệt (docs/hinh-dich/dong-tac/). Cả nam lẫn nữ.
 // Cách chạy (trang xem-nhan-vat.html), C là module can_dai.js ĐANG dùng (xem performance.getEntriesByType('resource')):
 //   const D = await import('/tools/do_the_riu.js'); D.khoi(__nv, C); D.do_(20000); D.gop(); D.the()
-let nv, C, ps, goc, best;
+let nv, C, ps, goc, best, id = 'ds_rx', list = RIU;
 const FING = ['Index1', 'Index2', 'Index3', 'Middle1', 'Middle2', 'Middle3'];
 // Biên độ được phép lệch khỏi dáng gốc: r (m), hướng cán, span, yaw, bend, roll
 const BIEN = { 0: 0.1, 1: 0.07, 2: 0.1, 3: 0.25, 4: 0.1, 5: 0.25, 6: 0.04, 7: 0.3, 12: 0.1 };
@@ -12,7 +13,7 @@ const BIEN = { 0: 0.1, 1: 0.07, 2: 0.1, 3: 0.25, 4: 0.1, 5: 0.25, 6: 0.04, 7: 0.
 // Mỗi khung: nhịp, giây, tay phải cm, cổ tay phải độ, tay trái cm, cổ tay trái độ, tay lún vào thân (m)
 export function dem(opt = {}, cyc = 1) {
   const h = nv.hero;
-  h.setWeapon('tt_dk', 'ds_rx');
+  h.setWeapon('tt_dk', id);
   nv.stop();
   h.stop();
   const bs = {};
@@ -23,19 +24,20 @@ export function dem(opt = {}, cyc = 1) {
   const seg = new THREE.Line3();
   const near = new THREE.Vector3();
   let [t, i, next, st] = [0, 0, 0, 0];
-  for (let f = 0; f < 57 + 113 * cyc; f++) {
+  const per = Math.round(list.reduce((s, b) => s + b[2], 0) * 60); // số khung của một chuỗi 3 nhịp
+  for (let f = 0; f < per * (1 + cyc); f++) {
     if (t >= next - 1e-6) {
-      const [n, w, u, r] = RIU[i % 3];
-      h.play(n, w, u, RIU[(i + 1) % 3][0], r);
+      const [n, w, u, r] = list[i % 3];
+      h.play(n, w, u, list[(i + 1) % 3][0], r);
       st = t;
       next = t + u;
       i++;
     }
     h.update(1 / 60, opt);
     t += 1 / 60;
-    if (f < 57) continue;
+    if (f < per) continue;
     h.root.updateMatrixWorld(true);
-    const rod = h.root.getObjectByName('can_ds_rx');
+    const rod = h.root.getObjectByName(`can_${id}`);
     const a = rod.getWorldPosition(new THREE.Vector3());
     const d = new THREE.Vector3(0, 1, 0).applyQuaternion(rod.getWorldQuaternion(new THREE.Quaternion()));
     const r = [((i - 1) % 3) + 1, t - st];
@@ -70,10 +72,14 @@ export function cost() {
   });
   return c;
 }
-export function khoi(n, c) {
+export function khoi(n, c, weapon = 'ds_rx') {
   nv = n;
   C = c;
-  ps = Object.values(C.SETS.ds_rx.beats).flatMap((b) => [...b.keys.map((k) => k[1]), b.settle]);
+  id = weapon;
+  list = weapon === 'ds_gi' ? GIAO : RIU;
+  // Giáo: thế kéo về dễ bẻ cổ tay, cho nắm tay dời nhiều hơn; hướng đâm giữ chặt
+  if (weapon === 'ds_gi') Object.assign(BIEN, { 0: 0.12, 1: 0.1, 2: 0.14, 3: 0.3, 4: 0.16, 5: 0.3, 6: 0.1, 7: 0.4 });
+  ps = Object.values(C.SETS[id].beats).flatMap((b) => (b.keys ? [...b.keys.map((k) => k[1]), b.settle] : [b.pull, b.push])).filter(Boolean);
   goc = ps.map((p) => [...p]);
   return (best = cost());
 }
