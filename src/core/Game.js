@@ -259,10 +259,39 @@ export class Game {
 
   setWeapon(id) {
     this.weapon = id;
+    if (this.player.inventory?.equipped?.vu_khi_chinh) {
+      const matchBase = Object.values(BASES).find((b) => b.weaponSkill === id);
+      if (matchBase) {
+        this.player.inventory.equipped.vu_khi_chinh.base = matchBase.id;
+        this.player.inventory.equipped.vu_khi_chinh.element = this.player.element;
+        this.player.applyGear();
+      }
+    }
     this.player.model.setWeapon(BORROW[id] || id, id);
     this.player.onWeaponChanged();
     this.attack.setSkill(this.skillFor(id));
     this.saveChar();
+  }
+
+  // Áp dụng đồng bộ Giới tính + Ngũ hành + Nghề + Vũ khí chính 3D + Pháp bảo phụ 3D từ Đài Thần Binh 3D
+  applyArsenalLoadout({ gender, element, jobId, weaponId, subId }) {
+    if (gender && gender !== this.player.gender) this.player.setGender(gender);
+    if (element) {
+      this.player.element = element;
+      if (this.player.inventory?.equipped?.vu_khi_chinh) {
+        this.player.inventory.equipped.vu_khi_chinh.element = element;
+      }
+    }
+    this.player.job = jobId ? classes.data.find((c) => c.id === jobId) || null : null;
+    this.player.applyGear();
+    this.player.mp = this.player.maxMp;
+    this.player.hp = this.player.maxHp;
+    const targetSub = subId && SUBS[subId] && SUBS[subId].class === this.player.job?.id ? subId : this.subs[0] || null;
+    this.sub = targetSub;
+    napMonPhu(this.sub);
+    this.subSkill.reset();
+    const targetWeapon = weaponId && SKILLS[weaponId] ? weaponId : this.weapons[0];
+    this.setWeapon(targetWeapon);
   }
 
   // Bẫy, trống đồng, kho báu: vị trí cố định theo seed. Trống và kho báu nằm ở đường cụt.

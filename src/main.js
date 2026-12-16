@@ -43,6 +43,7 @@ import story from './data/story.json';
 import { SUBS } from './skills/SubSkill.js';
 import { loadAllMonPhu } from './render/mon_phu.js';
 import { runGoldenRuleAudit } from './render/weaponAudit.js';
+import { WeaponCarousel3D, loadCarouselWeapons } from './ui/WeaponCarousel3D.js';
 import { Tribulation, canBreak, pillFor } from './core/Tribulation.js';
 import './ui/uiImages.js';
 
@@ -57,7 +58,7 @@ const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId
 const startId = currentMapId();
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadAllMonPhu(), loadGeomancer(), loadBronzeBoss(), loadBricks(themes[mapById(startId).theme])]);
+  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadAllMonPhu(), loadCarouselWeapons(), loadGeomancer(), loadBronzeBoss(), loadBricks(themes[mapById(startId).theme])]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());
@@ -346,6 +347,17 @@ const menu = new Menu(
   document.getElementById('btn-menu'),
   [
     { label: () => 'Chơi tiếp', act: () => true },
+    {
+      label: () => 'Đài Thần Binh 3D (Chọn Vũ Khí & Xuất Chiến)',
+      act: () => {
+        if (game.bossRoom?.boss?.awake) {
+          hud.toast('Đang huyết chiến với Boss, không thể mở Đài Thần Binh!');
+          return false;
+        }
+        carousel.open();
+        return true;
+      },
+    },
     {
       label: () => `Sổ Long Mạch (${save.data.cleared.length}/${MAPS.length} cọc · ${save.data.lore.length}/${MAPS.length} thẻ tre)`,
       act: () => {
@@ -679,10 +691,33 @@ const mapMenu = new Menu(
   ],
   () => sound.play('nut'),
 );
+const carousel = new WeaponCarousel3D({
+  rootEl: document.getElementById('carousel-3d'),
+  scene,
+  game,
+  rig,
+  footRing,
+  sound,
+  onBeforeOpen: () => {
+    if (village.active) {
+      game.startRun();
+      moveTo(false);
+      applyTheme();
+    }
+  },
+  onLaunched: (wCfg, el) => {
+    const elName = elements.palettes[el]?.name || el;
+    hud.toast(`Xuất chiến · ${wCfg.title} (Hành ${elName}) — Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
+    const sm = story.maps[game.mapDef.id];
+    if (sm?.enter) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.enter, 'jade', 6.0);
+  },
+});
+
 function panelOpen() {
-  return soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
+  return carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
 }
 window.addEventListener('keydown', (e) => {
+  if (carousel.isOpen) return;
   if (e.code === 'KeyB') {
     if (bag.isOpen) bag.close();
     else if (!panelOpen()) bag.open();
@@ -703,10 +738,21 @@ window.addEventListener('keydown', (e) => {
 const sunOffset = sun.position.clone();
 resize();
 rig.snap();
-// Đang dở mê cung thì vào lại mê cung, còn lại bắt đầu ở làng
-if (save.data.place !== 'map') goHome();
-else applyLights(lights, game.theme.colors);
-if (!save.data.char?.element) picker.open(undefined, game.player.gender);
+const urlParams = new URLSearchParams(location.search);
+const skipStartupCarousel = urlParams.has('audit_weapons') || urlParams.has('xem_coc') || urlParams.has('skip_carousel');
+if (!skipStartupCarousel) {
+  moveTo(false);
+  applyTheme();
+  carousel.open({
+    gender: save.data.char?.gender || game.player.gender,
+    element: save.data.char?.element || game.player.element || 'hoa',
+    weaponId: save.data.char?.weapon || game.weapon || 'ds_kd',
+  });
+} else {
+  if (save.data.place !== 'map') goHome();
+  else applyLights(lights, game.theme.colors);
+  if (!save.data.char?.element && !urlParams.has('audit_weapons')) picker.open(undefined, game.player.gender);
+}
 loading.remove();
 
 // Đường tắt xem nhanh Cọc Trấn Yểm ở chế độ dev (tự loại bỏ hoàn toàn khi build bản thật)
@@ -813,11 +859,16 @@ function frame(now) {
   const realDt = (now - last) / 1000;
   const dt = Math.min(realDt, 0.1);
   last = now;
-  const paused = soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
+  const paused = carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
   if (!orientation.isPortrait()) {
     const home = village.active;
-    if (!paused) {
+    if (carousel.isOpen) {
+      carousel.update(dt);
+      game.vfx.update(dt, realDt);
+      game.critFlashes.update(realDt, rig.camera);
+      game.elementalWake.update(realDt, rig.camera, game.vfx.quality, game.player.model, game.player.pos);
+    } else if (!paused) {
       if (trib.active) {
         game.player.update(dt, moveInput, rig.camera, trib);
         game.subVisual.update(dt);
@@ -847,6 +898,7 @@ function frame(now) {
     hud.setRealm(game.realm, canBreak(game.realm, game.player.inventory));
     rig.zoomTo = boss && boss.awake ? renderCfg.camera.bossZoom : 1;
     rig.update(dt);
+    if (carousel.controlsCamera) carousel.applyCamera(rig.camera);
     const p = game.player.pos;
     sun.position.copy(p).add(sunOffset);
     sun.target.position.copy(p);
@@ -888,4 +940,4 @@ if (import.meta.env.DEV) {
   }
 }
 
-window.__vkmt = { renderer, scene, camera: rig.camera, rig, game, joystick, keyboard, moveInput, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap, runGoldenRuleAudit: () => runGoldenRuleAudit(game.player.model) };
+window.__vkmt = { renderer, scene, camera: rig.camera, rig, game, carousel, joystick, keyboard, moveInput, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap, runGoldenRuleAudit: () => runGoldenRuleAudit(game.player.model) };

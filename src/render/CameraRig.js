@@ -56,12 +56,13 @@ export class CameraRig {
     this.fovPunchT = this.fovPunchDur;
   }
 
-  startTransition(fromPos, fromLook, duration = 0.85) {
+  startTransition(fromPos, fromLook, duration = 0.88, sideArc = 1.15) {
     this.cinematic = {
       fromPos: fromPos.clone(),
       fromLook: fromLook.clone(),
       t: 0,
       duration: Math.max(0.2, duration),
+      sideArc,
     };
   }
 
@@ -101,9 +102,13 @@ export class CameraRig {
     if (this.cinematic) {
       this.cinematic.t += dt;
       const u = Math.min(1, this.cinematic.t / this.cinematic.duration);
-      // Đường cong S mượt (easeInOutCubic) bay vòng từ màn chọn vũ khí ra đúng sau lưng 15.1m
+      // Đường cong S mượt (easeInOutCubic) kết hợp lượn vòng vai bay từ sảnh chọn Vũ khí 3D ra đúng 15.1m sau lưng
       const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       this.camera.position.lerpVectors(this.cinematic.fromPos, this.camera.position, e);
+      if (this.cinematic.sideArc) {
+        this.camera.position.x += Math.sin(u * Math.PI) * this.cinematic.sideArc * (1 - u * 0.35);
+        this.camera.position.y += Math.sin(u * Math.PI) * 0.55;
+      }
       const lk = _tmpLook.lerpVectors(this.cinematic.fromLook, this.lookPoint, e);
       this.camera.lookAt(lk);
       if (u >= 1) this.cinematic = null;

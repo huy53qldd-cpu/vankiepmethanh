@@ -49,9 +49,9 @@ const NAT = 0.7; // cầm một tay: cán theo hướng nắm tay tự nhiên ba
 // ra khi với xa; chiều cán d vẫn theo nhân vật. r viết như lúc đứng thẳng nhìn trước.
 // Tay phải nắm phía đuôi (tay đẩy, sát hông), tay trái nắm phía trước.
 const SPEAR = {
-  calm: P([-0.22, 1.04, 0.14], [0.24, -0.18, 0.954]),
-  guard: P([-0.22, 1.04, 0.14], [0.12, 0.06, 0.99], 0.54, -0.48, 0.1, 0.16, 0, 0.35, { wide: 1.5, back: -0.45 }),
-  run: P([-0.22, 1.06, 0.14], [0.18, -0.14, 0.974]),
+  calm: P([-0.24, 1.04, 0.14], [-0.3, 0.24, 0.923]),
+  guard: P([-0.22, 1.04, 0.14], [-0.16, 0.14, 0.977], 0.54, -0.48, 0.1, 0.16, 0, 0.35, { wide: 1.5, back: -0.45 }),
+  run: P([-0.24, 1.06, 0.14], [-0.22, 0.12, 0.968]),
   body: true,
   nat: 0.15, // cầm một tay: cán giữ chéo thấp như dáng đặt, chỉ lắc nhẹ theo cẳng tay
   beats: {
