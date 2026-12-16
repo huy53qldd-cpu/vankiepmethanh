@@ -37,14 +37,20 @@ import { ShadowAfterimagePool } from '../vfx/ShadowAfterimage.js';
 import { CritFlashPool } from '../vfx/CritFlashPool.js';
 import { ElementalWakePool } from '../vfx/ElementalWakePool.js';
 
-// Theme của map, đè màu tạm theo hành (themes.json: _byElement, việc 3.3)
+// Theme của map: kết hợp theme gốc + hành (_byElement) + bản sắc riêng của từng thắng cảnh (_byBiome)
 export function themeFor(def) {
   const base = themes[def.theme];
-  const over = themes._byElement?.[def.element];
-  if (!over) return base;
-  const out = { ...base };
-  for (const [k, v] of Object.entries(over)) out[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...base[k], ...v } : v;
-  return out;
+  const mergeLayer = (src, over) => {
+    if (!over) return src;
+    const out = { ...src };
+    for (const [k, v] of Object.entries(over)) {
+      out[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...src[k], ...v } : v;
+    }
+    return out;
+  };
+  let res = mergeLayer(base, themes._byElement?.[def.element]);
+  res = mergeLayer(res, themes._byBiome?.[def.biome]);
+  return res;
 }
 
 // Ghép mọi phần của một map: mê cung, mây mù, nhân vật, quái, đánh thường, VFX.
@@ -183,7 +189,7 @@ export class Game {
     const L = this.mapDef.layout;
     this.maze = generateMaze(this.mapDef.seed, L);
     this.rng = this.maze.rng;
-    this.map = new MapView(this.world, this.maze, L, this.theme);
+    this.map = new MapView(this.world, this.maze, L, this.theme, this.mapDef);
     this.fog = new Fog(this.world, this.map, L, this.theme.mist);
     this.nav = new Nav(this.map);
 
@@ -567,10 +573,15 @@ export class Game {
     rng.shuffle(corridors);
     for (const n of corridors) spots.push({ c: n.center, spread: 3.2 });
     const plan = [];
-    const taken = this.elitePlan.map((e) => [e.x, e.z]);
-    const free = ({ c }) => taken.every(([x, z]) => Math.hypot(x - c[0], z - c[1]) >= md.packGap);
-    const far = md.pool.filter((id) => MONSTERS[id].ai === 'ranged_caster');
-    const near = md.pool.filter((id) => !far.includes(id));
+    const [sx, sz] = this.maze.startRoom.center;
+    const taken = [[sx, sz], ...this.elitePlan.map((e) => [e.x, e.z])];
+    const free = ({ c }) =>
+      Math.hypot(c[0] - sx, c[1] - sz) >= 20 &&
+      taken.every(([x, z]) => Math.hypot(x - c[0], z - c[1]) >= md.packGap);
+    const validPool = md.pool.filter((id) => !!MONSTERS[id]);
+    const activePool = validPool.length ? validPool : ['quai_ho_xam', 'quai_tinh_linh_cay'];
+    const far = activePool.filter((id) => MONSTERS[id]?.ai === 'ranged_caster');
+    const near = activePool.filter((id) => !far.includes(id));
     const leaders = rng.int(md.leaders[0], md.leaders[1]);
     let left = total;
     let pack = 0;
@@ -621,6 +632,14 @@ export class Game {
     if (!this.bossRoom.down) this.spawnBoss();
     this.traps.reset();
     const [sx, sz] = this.maze.startRoom.center;
+    this.player.mapBoostMul = 1;
+    this.player.applyGear();
+    const needScale = Math.max(1, (this.mapDef.difficulty?.hp || 1) * 0.88);
+    const curRatio = this.player.maxHp / ((this.player.cfg.maxHp || 100) * (this.player.job?.stats?.hpMul || 1));
+    if (this.mapDef.index > 1 && curRatio < needScale) {
+      this.player.mapBoostMul = needScale / Math.max(1, curRatio);
+      this.player.applyGear();
+    }
     this.player.reset(sx, sz);
     this.time = 0;
     this.deadT = 0;

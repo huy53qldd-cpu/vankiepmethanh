@@ -53,9 +53,10 @@ const save = new Save();
 const MAPS = [...maps.data].sort((a, b) => a.index - b.index);
 const mapById = (id) => MAPS.find((m) => m.id === id);
 const unlocked = (def) => !!def && (MAPS.indexOf(def) === 0 || save.data.cleared.includes(MAPS[MAPS.indexOf(def) - 1].id));
-// Map sẽ vào khi bước qua cổng làng: map đang chơi dở, nếu không có thì map đầu
+const reqMapParam = new URLSearchParams(location.search).get('map');
+// Map sẽ vào khi bước qua cổng làng: map đang chơi dở, nếu không có thì map đầu (hoặc ?map=map_XX khi test)
 const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId : MAPS[0].id);
-const startId = currentMapId();
+const startId = mapById(reqMapParam) ? reqMapParam : currentMapId();
 const loading = document.getElementById('loading');
 try {
   await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadAllMonPhu(), loadCarouselWeapons(), loadGeomancer(), loadBronzeBoss(), loadBricks(themes[mapById(startId).theme])]);
@@ -201,6 +202,7 @@ hud.onAct = () => {
     langNote.textContent = spot.hello;
     pillMenu.open();
   } else if (spot.id === 'thay_dia_ly') {
+    mapSelectAll = false;
     const mapsNote = document.getElementById('maps-note');
     if (mapsNote) mapsNote.textContent = spot.hello;
     mapMenu.open();
@@ -254,9 +256,10 @@ function goHome() {
 // Vào mê cung: đi lại từ đầu, giữ tiến độ như khi chết (GDD 2.3).
 // Map khác map đang dựng (hoặc map vừa qua) thì bỏ map cũ, dựng map mới (việc 3.1).
 let switching = false;
-async function enterMap(id) {
+let mapSelectAll = false;
+async function enterMap(id, bypassUnlock = false) {
   const def = mapById(id);
-  if (switching || !unlocked(def)) return;
+  if (switching || !def || (!bypassUnlock && !unlocked(def))) return;
   if (id !== game.mapDef.id || game.finished) {
     switching = true;
     try {
@@ -355,6 +358,20 @@ const menu = new Menu(
           return false;
         }
         carousel.open();
+        return true;
+      },
+    },
+    {
+      label: () => `Chọn Map Khởi Nguyên (Đang ở Tầng ${game.mapDef.index}/10)`,
+      act: () => {
+        if (game.bossRoom?.boss?.awake) {
+          hud.toast('Đang huyết chiến với Boss, không thể chuyển tầng!');
+          return false;
+        }
+        mapSelectAll = true;
+        const mapsNote = document.getElementById('maps-note');
+        if (mapsNote) mapsNote.textContent = 'Chọn bất kỳ Huyệt Mê Thành nào trong 10 tầng Vùng 1 (Khởi Nguyên) để trải nghiệm cảnh quan & quái đặc hữu:';
+        mapMenu.open();
         return true;
       },
     },
@@ -681,9 +698,9 @@ const mapMenu = new Menu(
     },
     ...MAPS.map((def) => ({
       label: () => `Tầng ${def.index}: ${def.name}${save.data.cleared.includes(def.id) ? ' · đã nhổ cọc' : ''}`,
-      show: () => unlocked(def),
+      show: () => mapSelectAll || unlocked(def),
       act: () => {
-        enterMap(def.id);
+        enterMap(def.id, mapSelectAll);
         return true;
       },
     })),
@@ -749,9 +766,14 @@ if (!skipStartupCarousel) {
     weaponId: save.data.char?.weapon || game.weapon || 'ds_kd',
   });
 } else {
-  if (save.data.place !== 'map') goHome();
+  if (mapById(reqMapParam)) {
+    if (!save.data.char?.element) game.setElement('hoa');
+    moveTo(false);
+    applyTheme();
+    rig.snap();
+  } else if (save.data.place !== 'map') goHome();
   else applyLights(lights, game.theme.colors);
-  if (!save.data.char?.element && !urlParams.has('audit_weapons')) picker.open(undefined, game.player.gender);
+  if (!save.data.char?.element && !urlParams.has('audit_weapons') && !mapById(reqMapParam)) picker.open(undefined, game.player.gender);
 }
 loading.remove();
 

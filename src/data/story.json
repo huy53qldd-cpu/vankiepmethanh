@@ -1,5 +1,5 @@
 {
-  "_note": "Lời dẫn cốt truyện Hồi 1 (tầng 1..10), thẻ tre kho báu ẩn và lời thoại Làng Thát Đoài theo tiến độ cứu long mạch (CotTruyen_50Map.md, GDD 8 & 10).",
+  "_note": "Lời dẫn cốt truyện Hồi 1 (10 Map Khởi Nguyên), thẻ tre kho báu ẩn và lời thoại Làng Thát Đoài theo tiến độ cứu long mạch (CotTruyen_50Map.md, GDD 8 & 10). Tuân thủ nghiêm quy tắc văn hóa: không xương người trong hang cổ, tôn kính Thánh Tản Viên ở Đền Thượng.",
   "village": {
     "firstArrival": {
       "speaker": "Tàn hồn Sư phụ (Ngọc bội)",
@@ -7,7 +7,7 @@
     },
     "afterMap10": {
       "speaker": "Tàn hồn Sư phụ (Ngọc bội)",
-      "text": "Nghe kìa, mạch nguồn Tản Viên vừa mở, nước mát đã dâng đầy giếng cổ Thát Đoài rồi!"
+      "text": "Nghe kìa, Lõi Phong Ấn đầu rồng Tản Viên vừa phá, nước mát đã dâng đầy giếng cổ Thát Đoài rồi!"
     },
     "npcs": {
       "thu_tu": {
@@ -39,7 +39,7 @@
     },
     "win": {
       "speaker": "Tàn hồn Sư phụ (Ngọc bội)",
-      "text": "Khá lắm! Tụ Khí đã thành — về làng nhận lấy một trong ba đạo truyền thừa cuối cùng của bản môn."
+      "text": "Khá lắm! Tụ Khí đã thành — nhận lấy một trong ba đạo truyền thừa cuối cùng của bản môn."
     },
     "jobs": {
       "dau_si": {
@@ -59,73 +59,73 @@
   "maps": {
     "map_01": {
       "stakeName": "Cọc 01 · Bìa rừng Cúc Phương",
-      "enter": "Huyệt Mê Thành đầu tiên đây rồi... Mùi gỉ đồng đen lẫn máu rồng tanh nồng, chính cây đinh này đang chặn mạch nước về Thát Đoài.",
-      "afterStake": "Đai vàng Đông Sơn đã bật tung cọc đồng đen! Nhìn vết triện dưới chân cọc kìa... đúng là bọn tà phái đốt tông môn đêm qua.",
+      "enter": "Đại thụ Cúc Phương mù sương sớm... Mùi gỉ đồng đen lẫn phấn nấm phát quang nồng nặc, cẩn thận Mãnh Hổ Xám và Ma Cây phục kích!",
+      "afterStake": "Đai vàng Đông Sơn đã bật tung cọc số một! Vết triện dưới chân cọc đúng là bọn tà phái đốt tông môn đêm qua.",
       "bambooTitle": "Thẻ đồng gỉ Cúc Phương",
-      "bambooText": "Đinh đồng đen đóng xuyên mặt trống cổ; lạ thay bên ngoài lại có ai quấn thêm đai vàng chim Lạc để kìm ngược tà khí bên trong."
+      "bambooText": "Đinh đồng đen đóng xuyên mặt trống cổ; bên ngoài có ai quấn thêm đai vàng Chim Lạc để kìm ngược tà khí bên trong."
     },
     "map_02": {
-      "stakeName": "Cọc 02 · Rừng chò ngàn năm",
-      "enter": "Rễ chò cổ thụ bị địa khí xoắn thành mê trận. Đi cẩn thận, hình như trước con đã có người của bản môn lén vào đây.",
-      "afterStake": "Cọc thứ hai vỡ rồi, nhựa cây rừng ấm trở lại. Nhưng kẻ nào đã đi trước chúng ta dọc đường cọc này?",
-      "bambooTitle": "Mảnh thư trong hốc chò",
-      "bambooText": "Nét chữ quen thuộc giống hệt đại sư huynh Khải, không ký tên: 'Đừng lần theo đường cọc nữa! Nhổ đinh cứu được đất nhưng cũng mở lồng cho kẻ dưới vực sâu...'"
+      "stakeName": "Cọc 02 · Khe suối Đá Bạc",
+      "enter": "Dòng suối Đá Bạc chảy xiết qua bãi cuội trắng. Tìm mạch Linh Tuyền hồi sức và coi chừng Giáp Giải Đá cùng Tinh Linh Suối bị tà khí nhiễm độc!",
+      "afterStake": "Cọc thứ hai vỡ rồi, dòng suối Đá Bạc róc rách trong vắt trở lại. Nhưng trước ta đã có ai lần theo đường cọc này...",
+      "bambooTitle": "Thẻ tre bên cầu gỗ rêu Đá Bạc",
+      "bambooText": "Nét chữ quen thuộc giống đại sư huynh Khải: 'Đừng lần theo đường cọc nữa! Nhổ đinh cứu được mạch suối nhưng cũng mở lồng cho kẻ dưới vực sâu...'"
     },
     "map_03": {
-      "stakeName": "Cọc 03 · Suối Ngọc",
-      "enter": "Cả dòng Suối Ngọc hóa đen đặc như mực vì độc sắt từ cây cọc thứ ba. Tìm hộ pháp giữ cọc mà khơi lại nguồn suối!",
-      "afterStake": "Độc đồng tan biến, nước suối trong vắt lại rồi. Long mạch vùng Khởi Nguyên đang nhúc nhích tỉnh dậy.",
-      "bambooTitle": "Thẻ tre bên nhịp cầu ngói gãy",
-      "bambooText": "Ghi chép của thầy địa lý đời trước: 'Mỗi cây đinh Cao Biền đóng xuống sinh ra một Huyệt Mê Thành đổi lối khôn lường, chỉ người mang ngọc chưởng môn mới phá nổi.'"
+      "stakeName": "Cọc 03 · Rừng trúc Mộc Châu",
+      "enter": "Sương giăng kín rừng trúc Mộc Châu. Sơn Miêu và Hầu Yêu nấp trong bụi trúc; đánh vào cụm Trúc Linh Khí để bật sóng chấn phá vây!",
+      "afterStake": "Gió rừng trúc thanh sạch trở lại rồi. Long mạch vùng tây bắc Khởi Nguyên đang cựa mình tỉnh giấc.",
+      "bambooTitle": "Ống trúc khắc chữ bên cầu treo",
+      "bambooText": "Ghi chép của thầy địa lý đời trước: 'Mỗi cây đinh Cao Biền đóng xuống sinh ra một Huyệt Mê Thành, chỉ người mang ngọc chưởng môn mới phá nổi.'"
     },
     "map_04": {
       "stakeName": "Cọc 04 · Hang Con Moong",
-      "enter": "Hang đá người xưa trú ngụ từ thuở hồng hoang. Dưới lớp vỏ ốc xếp hình rồng kia là cây đinh ghim ngang trán mạch núi.",
-      "afterStake": "Nhũ đá thôi rỉ máu đen rồi. Người Việt cổ từ ngàn xưa đã biết thờ mạch rồng dưới chân núi này.",
-      "bambooTitle": "Phiến xương khắc chữ Hang Con Moong",
-      "bambooText": "Vỏ ốc trên nền hang xếp thành hình con rồng lớn bị đâm xuyên từ trán xuống tận chín nhánh đuôi phương Nam."
+      "enter": "Hang đá người Việt cổ trú ngụ thuở hồng hoang, vách đá khắc hình thú đồng phát sáng. Coi chừng thạch nhũ rung chấn rơi từ mái vòm!",
+      "afterStake": "Mái vòm thạch nhũ thôi rỉ nước đen rồi. Từ thuở tiền sử, tổ tiên đã biết nương theo mạch rồng ấm áp dưới lòng núi này.",
+      "bambooTitle": "Phiến đá khắc thú đồng Hang Con Moong",
+      "bambooText": "Vỏ ốc suối và hình khắc hươu cổ trên vách đá xếp thành thế rồng lớn uốn từ đỉnh Tản Viên xuống tận chín nhánh sông phương Nam."
     },
     "map_05": {
-      "stakeName": "Cọc 05 · Động Người Xưa",
-      "enter": "Ánh lửa hắt lên vách động kìa... Bức vẽ bằng son đá ghi lại toàn bộ năm mươi huyệt đinh trên thân rồng đất Việt.",
-      "afterStake": "Năm cọc đã nhổ được một nửa chặng đầu rồng. Chấm đỏ thứ năm mươi trên vách đá... thôi, con cứ lo phá tiếp chặng trước mắt đã.",
-      "bambooTitle": "Bản chép tranh son Động Người Xưa",
-      "bambooText": "Trên vách đá vẽ con rồng cùng năm mươi chấm son đỏ; bốn mươi chín chấm ghim dọc núi sông, riêng chấm thứ năm mươi nằm lơ lửng ngay trước ngực người cầm ấn."
+      "stakeName": "Cọc 05 · Đầm lầy Vân Long",
+      "enter": "Trăng mờ soi núi đá vôi Vân Long. Gặp vũng bùn lầy kéo chân thì dùng Lướt Tàn Ảnh vọt qua, đừng để Ngạc Ngư và Ma Trơi khóa chặt!",
+      "afterStake": "Sương độc đầm Vân Long tan dần dưới ánh trăng, hoa súng tím nở rộ trên mặt nước phẳng lặng.",
+      "bambooTitle": "Thẻ tre trong mạn thuyền nan cổ",
+      "bambooText": "Bản đồ thủy mạch ghi rõ: năm huyệt đầu khóa mạch nước ngầm, năm huyệt sau khóa sừng và trán rồng trên dãy Ba Vì - Tản Viên."
     },
     "map_06": {
-      "stakeName": "Cọc 06 · Đồi đá ong",
-      "enter": "Đá ong Ba Vì đỏ quạch như máu khô. Áp tay xuống mặt đất đi, con có nghe tiếng thình thịch rất nghẹt dưới sâu không?",
-      "afterStake": "Đó là nhịp tim của con rồng đất Việt đấy! Ngàn năm bị đóng đinh mà nó vẫn chưa chịu tắt thở.",
-      "bambooTitle": "Mảnh gốm miệng giếng đá ong",
-      "bambooText": "Áp tai vào thành giếng đá ong cổ: cứ hai nhịp tim rồng đập ấm áp lại có một tiếng xiềng đồng nghiến lạnh buốt kìm lại."
+      "stakeName": "Cọc 06 · Đèo Đá Đẽo",
+      "enter": "Gió lốc Đèo Đá Đẽo gào thét cuốn cát bụi! Nhìn kỹ vệt đỏ cảnh báo đá lăn sườn đèo và đề phòng Cuồng Phong Chiến Binh bổ rìu từ trên cao.",
+      "afterStake": "Cơn cuồng phong nghẹt thở trên đỉnh đèo đã dịu xuống, mở thông con đường tiến về thung lũng Mai Châu.",
+      "bambooTitle": "Mảnh cờ hiệu bên cầu đá vực sâu",
+      "bambooText": "Dòng chữ thêu chỉ đồng trên vạt cờ cổ: 'Áp tai vào vách đá đèo, cứ hai nhịp tim rồng đập ấm áp lại có một tiếng xiềng sắt nghiến lạnh buốt.'"
     },
     "map_07": {
-      "stakeName": "Cọc 07 · Thác Ao Vua",
-      "enter": "Tà trận đảo lộn thủy khí khiến cả ngọn thác Ao Vua chảy ngược lên trời. Cây cọc thứ bảy đang hút cạn hơi nước vùng núi!",
-      "afterStake": "Ầm một tiếng, thác đổ xuôi về khe suối rồi! Mạch nước này sẽ chảy ngầm thẳng về đồng bằng quê con.",
-      "bambooTitle": "Thẻ trúc ướt sương Ao Vua",
-      "bambooText": "Dòng nước chảy ngược cuốn theo mảnh bùa rách của tà phái: 'Phải tìm cho ra viên ngọc cọc tâm trước khi đệ tử cuối cùng của lão già ấy kịp lớn mạnh.'"
+      "stakeName": "Cọc 07 · Thung lũng Mai Châu",
+      "enter": "Bản nhà sàn và ruộng lúa chín vàng vắng lặng lạ thường vì tà khí phong ấn... Thấy Chiêng Đồng Đầu Bản thì vung vũ khí đánh vang để chấn choáng bầy tà ma!",
+      "afterStake": "Tiếng chiêng đồng ngân dài khắp thung lũng lúa chín, xua tan màn sương tím u ám đè nặng trên mái nhà sàn.",
+      "bambooTitle": "Thẻ trúc treo bên guồng nước Mai Châu",
+      "bambooText": "Mảnh mật lệnh rơi lại của tà phái: 'Phải đoạt cho được viên ngọc cọc tâm trước khi truyền nhân cuối cùng kịp tiến lên đỉnh Tản Viên.'"
     },
     "map_08": {
-      "stakeName": "Cọc 08 · Lò than núi Ba Vì",
-      "enter": "Lò nung cổ này... lửa vẫn âm ỉ suốt mấy trăm năm. Con nhìn thấy ấn chim Lạc trên khuôn đồng cũng đừng hoang mang.",
-      "afterStake": "Phải, đai vàng ngoài thân cọc là do tổ sư bản môn đúc để khóa đè lên đinh đen của Cao Biền... Đợi con cứng cáp hơn, vi sư sẽ kể hết.",
-      "bambooTitle": "Sổ đồng lò đúc Ba Vì",
-      "bambooText": "Di huấn chưởng môn đời thứ nhất: 'Nhổ thẳng đinh họ Cao thì long mạch đứt nát. Đành lấy trận đè trận, quấn đai Đông Sơn giam ngược hồn hắn vào giấc ngủ của rồng, rèn cọc thứ năm mươi thành ngọc bội truyền đời.'"
+      "stakeName": "Cọc 08 · Động Người Xưa",
+      "enter": "Tinh thể thạch anh lục bảo sáng rực quanh bàn tế đá Lạc Việt! Chém vào Trụ Tinh Thể Cộng Hưởng sẽ phóng tia linh hỏa thiêu rụi bầy hộ pháp bị ma hóa.",
+      "afterStake": "Ánh lục bảo trên vách động dịu lại trong trẻo. Ấn Chim Lạc trên đai cọc chính là dấu tay tổ sư bản môn...",
+      "bambooTitle": "Bản khắc đá xanh Động Người Xưa",
+      "bambooText": "Di huấn chưởng môn đời thứ nhất: 'Nhổ thẳng đinh họ Cao thì long mạch đứt nát. Phải lấy trận đè trận, quấn đai Đông Sơn giam ngược tà khí, rèn cọc thứ năm mươi thành ngọc bội truyền đời.'"
     },
     "map_09": {
-      "stakeName": "Cọc 09 · Đền Thượng",
-      "enter": "Sân mây Đền Thượng sát đỉnh núi thiêng rồi. Quả chuông đồng lớn kia bị xích tà khóa câm suốt mấy đời nay.",
-      "afterStake": "Chuông ngân vang mây trắng! Hộ thần núi Tản đã mở lối sương mù dẫn con lên tận huyệt sừng rồng trên đỉnh.",
-      "bambooTitle": "Bản dập chữ chuông Đền Thượng",
-      "bambooText": "Tiếng chuông Đền Thượng chỉ ngân vang khi người giữ ngọc chưởng môn phá bỏ xiềng yểm, xin sơn thần chứng giám cho cuộc hành trình xuôi Nam cứu rồng."
+      "stakeName": "Cọc 09 · Chân núi Tản Viên · Đền Thượng",
+      "enter": "Cổng Tam Quan Đền Thượng linh thiêng đang bị tà binh ngoại xâm vây hãm! Đứng gần Chuông Đồng Hộ Thánh nhận Kim Quang hộ thể mà quét sạch quân xâm lăng!",
+      "afterStake": "Chuông đồng Đền Thượng ngân vang mây trắng! Hào quang Thánh Tản Viên đã khai mở bậc thang mây dẫn lên đỉnh núi tối cao.",
+      "bambooTitle": "Bản dập chữ Chuông Đồng Đền Thượng",
+      "bambooText": "Lời khắc cổ trên thân chuông hộ thánh: 'Sơn Tinh trấn cõi non cao, kẻ nào mang tâm chính trực hộ giữ sơn hà ắt được kim quang trợ lực phá tan tà trận.'"
     },
     "map_10": {
-      "stakeName": "Cọc 10 · Đỉnh Tản Viên",
-      "enter": "Đỉnh Tản Viên — huyệt đầu rồng! Cây cọc thứ mười đóng ngay giữa sừng rồng, dốc toàn lực hạ hộ pháp giữ huyệt đi con!",
-      "afterStake": "Mười cọc Khởi Nguyên đã nhổ sạch! Nhìn bình minh rạng trên biển mây kìa... Rồng đất Việt vừa mở một mắt, nhưng dưới sông Hồng phía trước, một phần bóng tối bị giam cũng vừa cựa mình.",
-      "bambooTitle": "Thẻ ngọc sừng rồng Tản Viên",
-      "bambooText": "Đầu rồng tỉnh giấc, mạch nước ngọt dâng về đầy giếng Làng Thát Đoài. Muốn xuôi xuống sông Hồng nhổ bốn mươi cọc còn lại, phải luyện Đột phá đan vượt Thiên Kiếp lên Tụ Khí!"
+      "stakeName": "Cọc 10 · Đỉnh Tản Viên (Lõi Phong Ấn Số 1)",
+      "enter": "Biển mây cuồn cuộn dưới chân, ba cột phù văn xiềng chặt Lõi Phong Ấn đầu rồng! Tránh các mắt trận Thiên Lôi và quyết chiến Cự Thần Lôi Ấn!",
+      "afterStake": "ẦM! Ba sợi xích đại phong ấn đứt tung giữa biển mây — Rồng Tản Viên hé mở một mắt vàng rực, long khí cuộn trào hồi sinh nguồn nước Làng Thát Đoài!",
+      "bambooTitle": "Mật ấn Lõi Phong Ấn Đỉnh Tản Viên",
+      "bambooText": "Mười cọc Khởi Nguyên đã nhổ trọn vẹn, giải phóng đầu rồng núi Tản. Nhưng bốn mươi huyệt đinh còn lại đang rên xiết dọc dải sơn hà phía Nam..."
     }
   }
 }

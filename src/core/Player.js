@@ -49,6 +49,9 @@ export class Player {
     this.stillT = 1;
     this.bossHiddenT = 0;
     this.backpedaling = false;
+    this.biomeMoveMul = 1;
+    this.biomeCritBonus = 0;
+    this.biomeAtkMul = 1;
 
     // Trạng thái Lướt Tàn Ảnh (đọc toàn bộ thông số từ player.json)
     const dCfg = cfg.dash || { maxCharges: 2, cooldown: 2.4, duration: 0.22, distance: 5.4, invulnSec: 0.28, perfectRange: 4.4, perfectRefundSec: 1.0, bulletTimeScale: 0.28, bulletTimeSec: 0.55, afterimages: 4 };
@@ -167,7 +170,7 @@ export class Player {
       element: this.attackElement,
       armor: this.armor,
       magicResist: this.magicResist,
-      critChance: s?.critChance || 0,
+      critChance: (s?.critChance || 0) + (this.biomeCritBonus || 0),
       critMul: 1.5 + (s?.critDamage || 0),
       penetration: s?.penetration || 0,
       resist: s?.resist,
@@ -177,7 +180,7 @@ export class Player {
   get atk() {
     const base = (this.cfg.atk + (this.realm?.stat('atk') || 0)) * (this.job?.stats?.atkMul || 1) + (this.gear?.atk || 0);
     const hoaBonus = this.element === 'hoa' && this.hoaStacks > 0 ? this.hoaStacks * (PASSIVES.hoa?.atkPerStack || 0.03) : 0;
-    return base * (1 + hoaBonus);
+    return base * (1 + hoaBonus) * (this.biomeAtkMul || 1) * (this.mapBoostMul || 1);
   }
 
   get armor() {
@@ -205,13 +208,14 @@ export class Player {
   }
 
   get moveSpeed() {
-    return this.cfg.moveSpeed * (1 + (this.gear?.moveSpeed || 0) + (this.hidden ? this.hiddenSpeed || 0 : 0));
+    const envMul = this.dashActiveT > 0 ? 1 : this.biomeMoveMul || 1;
+    return this.cfg.moveSpeed * (1 + (this.gear?.moveSpeed || 0) + (this.hidden ? this.hiddenSpeed || 0 : 0)) * envMul;
   }
 
   applyGear() {
     this.gear = this.inventory.stats(this.element);
     const baseHp = (this.cfg.maxHp + (this.realm?.stat('maxHp') || 0)) * (this.job?.stats?.hpMul || 1);
-    this.maxHp = Math.round(baseHp + this.gear.hp);
+    this.maxHp = Math.round((baseHp + this.gear.hp) * (this.mapBoostMul || 1));
     this.hp = Math.min(this.hp, this.maxHp);
     for (const slot of this.model.slots) this.model.wear(slot, !!this.inventory.equipped[slot]);
   }
@@ -369,6 +373,9 @@ export class Player {
     this.stillT = 1;
     this.bossHiddenT = 0;
     this.backpedaling = false;
+    this.biomeMoveMul = 1;
+    this.biomeCritBonus = 0;
+    this.biomeAtkMul = 1;
     this.dashCharges = this.dashCfg.maxCharges;
     this.dashCdT = 0;
     this.dashActiveT = 0;

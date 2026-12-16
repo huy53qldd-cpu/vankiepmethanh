@@ -200,6 +200,7 @@ export class BasicAttack {
     const element = player.attackElement;
     // Lóe sáng trước, vệt chém và sát thương ra đúng lúc lưỡi kiếm quét tới (combo.json: contact)
     const showVfx = () => {
+      g.map?.biome?.onPlayerAttack?.(player.pos, a.look || a.dir, Math.max(3.2, range + 0.8), element);
       g.elementalWake?.beginSwing({
         player,
         dir: a.look || a.dir,

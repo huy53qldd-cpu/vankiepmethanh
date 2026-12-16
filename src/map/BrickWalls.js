@@ -83,17 +83,29 @@ export function buildBricks({ map, height, maps, lamps, lamp, floorTint, wallTin
     if (!lit.has(key)) lit.set(key, mossy(x, z, light(x, 0, z, UP, corner(x, z) * dapple(x, z), lamp.gloss)));
     return lit.get(key);
   };
+  function hasNearFloor(tx, tz) {
+    for (let dz = -2; dz <= 2; dz++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if ((dx || dz) && !map.isWallTile(tx + dx, tz + dz)) return true;
+      }
+    }
+    return false;
+  }
   function buildTile(tx, tz) {
     const x0 = tx * ts;
     const z0 = tz * ts;
     const x1 = x0 + ts;
     const z1 = z0 + ts;
+    const f = (x, z) => [x, 0, z, x, -z];
     if (map.isWallTile(tx, tz)) {
       const t = (x, z) => [x, height, z, x, -z, dapple(x, z)];
       quad(top, UP, topUv, [t(x0, z1), t(x1, z1), t(x1, z0), t(x0, z0)]);
+      // Lót nền đá liền mạch bên dưới chân tường biên để khi tường làm mờ xuyên thấu (15.1m camera) không bao giờ lộ hốc đen rỗng!
+      if (hasNearFloor(tx, tz)) {
+        quad(floor, UP, floorUv, [f(x0, z1), f(x1, z1), f(x1, z0), f(x0, z0)]);
+      }
       return;
     }
-    const f = (x, z) => [x, 0, z, x, -z];
     for (let x = x0; x < x1; x += STEP)
       for (let z = z0; z < z1; z += STEP) quad(floor, UP, floorUv, [f(x, z + STEP), f(x + STEP, z + STEP), f(x + STEP, z), f(x, z)]);
     // Tường quanh ô sàn, mặt quay vào trong ô

@@ -1583,6 +1583,36 @@ body.lang #btn-dash {
   touch-action: pan-x;
 }
 
+/* Chống đè hộp thoại Tàn hồn Sư phụ (#story-whisper) lên Thanh Máu Boss (#boss-bar) ở đỉnh và #toast ở đáy */
+#story-whisper {
+  top: auto !important;
+  bottom: max(92px, calc(env(safe-area-inset-bottom) + 82px)) !important;
+  max-width: min(540px, 56vw) !important;
+  z-index: 6;
+}
+
+/* Bảng chọn 10 Map Khởi Nguyên (#maps) chia 2 cột gọn gàng vừa khít khung ngang 1280x720 & điện thoại */
+#maps .panel {
+  width: min(760px, 92vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#maps .menu-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 10px;
+  overflow-y: auto;
+  max-height: 64vh;
+  padding-right: 4px;
+}
+
+#maps .menu-list button:first-child,
+#maps .menu-list button:last-child {
+  grid-column: 1 / -1;
+}
+
 /* ============================================================================
    CHẶNG 4: ĐÀI THẦN BINH & NHÂN VẬT VÒNG XOAY 3D (VIDEO MẪU 2 — ZERO BLACK CUT)
    ============================================================================ */

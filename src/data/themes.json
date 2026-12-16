@@ -1,12 +1,93 @@
 {
-  "_byElementNote": "Màu TẠM theo hành của map (việc 3.3, GDD 11.1), đè lên theme của map; Kim giữ nguyên. Chờ Gemini vẽ hình đích từng hành (docs/hinh-dich/DonHang_MapTheoHanh.md) rồi thay. Mục nào là object thì đè từng khóa bên trong.",
+  "_byElementNote": "Màu theo hành của map, kết hợp _byBiome để mỗi map trong 10 map vùng Khởi Nguyên có bản sắc ánh sáng, sương mù, màu đất đá hoàn toàn riêng biệt.",
   "_byElement": {
     "moc": { "background": "#06180f", "mist": ["#061410", "#123a26"], "light": { "color": "#c8ff9a", "heroColor": "#d8ffb8" }, "colors": { "sky": "#7cc896", "earth": "#233e2a", "sunColor": "#b8f0a0", "rimColor": "#9ff0b0" } },
     "thuy": { "background": "#04101e", "mist": ["#050e1a", "#123050"], "light": { "color": "#9ad4ff", "heroColor": "#c0e4ff" }, "colors": { "sky": "#6a9ad8", "earth": "#1c2c44", "sunColor": "#a0c8ff", "rimColor": "#80c0ff" } },
     "hoa": { "background": "#1a0804", "mist": ["#160604", "#401a0c"], "light": { "color": "#ff8040", "heroColor": "#ffb080" }, "colors": { "sky": "#c87858", "earth": "#402418", "sunColor": "#ffb080", "rimColor": "#ff9050" } },
     "tho": { "background": "#161004", "mist": ["#120d04", "#3a2c12"], "light": { "color": "#ffd080", "heroColor": "#ffe0a8" }, "colors": { "sky": "#b8a070", "earth": "#3e3020", "sunColor": "#ffe0a0", "rimColor": "#f0c070" } }
   },
-  "_note": "Phong cách hình ảnh của từng map (maps.json: theme). gach_lua: gạch nung và ánh lửa theo hình đích bức 2, HUY duyệt phòng mẫu 2026-12-08. light: power là độ sáng ánh lửa tính sẵn lên gạch, hero là đèn theo nhân vật, out là lửa hắt từ trước trụ bao nhiêu mét. bricks: màu nhuộm, số mét một tấm vân phủ. posts: gap là khoảng cách trụ đèn (m), inset là tâm trụ cách mặt tường (m, nhỏ để không vướng lối đi); color, emissive là màu nhuộm và phần tự sáng. roots: rễ đa bám tường, gap là khoảng cách (m). drums: gap là khoảng cách phù điêu trống đồng, glow là độ tự sáng. fog: sương xa [bắt đầu, kín], tính từ camera. mist: màu mây mù che chỗ chưa khám phá. colors giống looks.json. phe_tich: thành gạch bị rừng nuốt, hình đích bức 4, HUY duyệt hình 2026-12-08. bricks.patch: độ đậm mảng sáng tối ánh trăng; bricks.edge: bề rộng thảm rừng ngoài map (m). jungle: size là cỡ cây [nhỏ, lớn] (m); perTile số dương xỉ mỗi ô đầu tường; tall, vine, foot, tree là tỉ lệ có cây cao, dây leo, cây chân tường, cây đa; ring là bề rộng rừng quanh map; fire là độ ăn ánh lửa.",
+  "_byBiome": {
+    "cuc_phuong": {
+      "background": "#081c14",
+      "fog": [24, 52],
+      "mist": ["#06150f", "#143828"],
+      "bricks": { "floorTint": "#7e9678", "wallTint": "#6e8268", "topTint": "#4d784e", "moss": "#5cb868" },
+      "light": { "color": "#baff9e", "heroColor": "#e0ffc4" },
+      "colors": { "sky": "#7ac88e", "earth": "#223b28", "ambient": 2.1, "sunColor": "#d6ffa8", "sun": 2.0, "rimColor": "#8ff5b0", "rim": 1.5 }
+    },
+    "suoi_da_bac": {
+      "background": "#071e2b",
+      "fog": [25, 54],
+      "mist": ["#061621", "#16445e"],
+      "bricks": { "floorTint": "#b8d4de", "wallTint": "#9ab8c4", "topTint": "#88c2b8", "moss": "#58b8a8" },
+      "light": { "color": "#8ce8ff", "heroColor": "#ccf6ff" },
+      "colors": { "sky": "#82c8e8", "earth": "#244454", "ambient": 2.2, "sunColor": "#c2f0ff", "sun": 2.0, "rimColor": "#7ee8ff", "rim": 1.6 }
+    },
+    "rung_truc": {
+      "background": "#0a241b",
+      "fog": [22, 48],
+      "mist": ["#081c15", "#1c4d3b"],
+      "bricks": { "floorTint": "#88ab82", "wallTint": "#6e9668", "topTint": "#58a864", "moss": "#4cd470" },
+      "light": { "color": "#9effbe", "heroColor": "#ccffdc" },
+      "colors": { "sky": "#84d8a8", "earth": "#1f422e", "ambient": 2.15, "sunColor": "#b8ffd0", "sun": 1.85, "rimColor": "#7effb2", "rim": 1.5 }
+    },
+    "hang_con_moong": {
+      "background": "#140d07",
+      "fog": [22, 48],
+      "mist": ["#100a05", "#362412"],
+      "bricks": { "floorTint": "#8c755c", "wallTint": "#786048", "topTint": "#544232", "moss": "#8a6d3b" },
+      "light": { "color": "#ffb458", "heroColor": "#ffd494" },
+      "colors": { "sky": "#9e7b56", "earth": "#362718", "ambient": 1.95, "sunColor": "#ffc878", "sun": 1.65, "rimColor": "#ffa84c", "rim": 1.45 }
+    },
+    "dam_van_long": {
+      "background": "#0a0d1c",
+      "fog": [22, 50],
+      "mist": ["#080a17", "#1e2445"],
+      "bricks": { "floorTint": "#626e82", "wallTint": "#545e73", "topTint": "#4a586e", "moss": "#5a688a" },
+      "light": { "color": "#9eb8ff", "heroColor": "#c8d8ff" },
+      "colors": { "sky": "#6c7eb8", "earth": "#1d2238", "ambient": 2.0, "sunColor": "#b0c6ff", "sun": 1.75, "rimColor": "#96b8ff", "rim": 1.55 }
+    },
+    "deo_da_deo": {
+      "background": "#1a1c21",
+      "fog": [24, 52],
+      "mist": ["#14161a", "#383d47"],
+      "bricks": { "floorTint": "#9ea4ad", "wallTint": "#878e99", "topTint": "#6e747d", "moss": "#7d858f" },
+      "light": { "color": "#ffe0b2", "heroColor": "#fff0d4" },
+      "colors": { "sky": "#9aa4b2", "earth": "#353942", "ambient": 2.15, "sunColor": "#ffe6c2", "sun": 1.95, "rimColor": "#d4e4ff", "rim": 1.5 }
+    },
+    "mai_chau": {
+      "background": "#211019",
+      "fog": [24, 54],
+      "mist": ["#1a0c14", "#4a2233"],
+      "bricks": { "floorTint": "#b89b6c", "wallTint": "#a38258", "topTint": "#bd9648", "moss": "#c9a23f" },
+      "light": { "color": "#ff9e58", "heroColor": "#ffd09e" },
+      "colors": { "sky": "#cc7a6e", "earth": "#452824", "ambient": 2.1, "sunColor": "#ffb870", "sun": 1.95, "rimColor": "#ff9868", "rim": 1.55 }
+    },
+    "dong_nguoi_xua": {
+      "background": "#051714",
+      "fog": [22, 48],
+      "mist": ["#041210", "#0e3b32"],
+      "bricks": { "floorTint": "#587870", "wallTint": "#46665e", "topTint": "#2f544b", "moss": "#24cc8e" },
+      "light": { "color": "#4cffb4", "heroColor": "#a8ffe0" },
+      "colors": { "sky": "#4eb89a", "earth": "#14332c", "ambient": 2.05, "sunColor": "#7affcc", "sun": 1.8, "rimColor": "#38ffb0", "rim": 1.65 }
+    },
+    "den_thuong": {
+      "background": "#171824",
+      "fog": [25, 56],
+      "mist": ["#12131d", "#32364f"],
+      "bricks": { "floorTint": "#b8b4a6", "wallTint": "#a6a295", "topTint": "#8d9688", "moss": "#88a37a" },
+      "light": { "color": "#ffd878", "heroColor": "#fff0bd" },
+      "colors": { "sky": "#a8b0cc", "earth": "#363848", "ambient": 2.2, "sunColor": "#ffe69e", "sun": 2.05, "rimColor": "#ffd678", "rim": 1.6 }
+    },
+    "dinh_tan_vien": {
+      "background": "#0b132b",
+      "fog": [26, 60],
+      "mist": ["#080e21", "#1d2e5c"],
+      "bricks": { "floorTint": "#94a6c4", "wallTint": "#7c8fad", "topTint": "#6a7e9e", "moss": "#68a8d8" },
+      "light": { "color": "#7ce8ff", "heroColor": "#d4f6ff" },
+      "colors": { "sky": "#749ee0", "earth": "#1e2b4a", "ambient": 2.25, "sunColor": "#b8ecff", "sun": 2.15, "rimColor": "#6ce4ff", "rim": 1.75 }
+    }
+  },
   "gach_lua": {
     "images": "phong-mau",
     "light": { "color": "#ffc894", "power": 16, "gloss": 6, "distance": 13, "flicker": 0.14, "hero": 9, "out": 1.1, "pool": "#4a260c" },
@@ -14,7 +95,7 @@
     "posts": { "gap": 8, "inset": 0.3, "color": "#ffe0c0", "emissive": "#8a5a38" },
     "drums": { "gap": 14, "color": "#ffd890", "glow": 0.75 },
     "background": "#080504",
-    "fog": [18, 32],
+    "fog": [22, 46],
     "mist": ["#080504", "#22150c"],
     "colors": { "sky": "#848078", "earth": "#332e28", "ambient": 1.8, "sunColor": "#ffd8b0", "sun": 0.9, "rimColor": "#ffc890", "rim": 1 }
   },
@@ -31,7 +112,7 @@
       "ring": 16, "ringStep": 2, "nearGap": 5, "tree": 0.16, "mix": ["duong_xi", "duong_xi", "ray", "chuoi"], "fire": 2, "fireRange": 3.5
     },
     "background": "#0c1c1e",
-    "fog": [17, 36],
+    "fog": [24, 52],
     "mist": ["#081214", "#17302f"],
     "colors": { "sky": "#78b4c8", "earth": "#2c4038", "ambient": 2, "sunColor": "#98d4ec", "sun": 1.8, "rimColor": "#8fd0e0", "rim": 1.4 }
   }

@@ -2,13 +2,15 @@ import * as THREE from 'three';
 import { WALL } from './MazeGen.js';
 import { disposeTree } from '../render/disposeTree.js';
 import { FireDecor, placeFire } from './FireDecor.js';
+import { BiomeDecor } from './BiomeDecor.js';
 
 // Dựng hình 3D cho map theo phong cách của map (themes.json) và cung cấp:
-// va chạm hình tròn với tường, kiểm tra tầm nhìn (tường chắn), đổi tọa độ.
+// va chạm hình tròn với tường, kiểm tra tầm nhìn (tường chắn), đổi tọa độ, cùng Cảnh quan & Cơ chế đặc trưng 10 Map (BiomeDecor).
 
 export class MapView {
-  constructor(scene, maze, layout, theme) {
+  constructor(scene, maze, layout, theme, mapDef = null) {
     this.maze = maze;
+    this.mapDef = mapDef;
     this.W = maze.W;
     this.H = maze.H;
     this.ts = maze.tileSize;
@@ -27,12 +29,16 @@ export class MapView {
     this.decor = new FireDecor({ map: this, height: this.wallHeight, theme, ...placeFire(this, theme) });
     this.group.add(this.decor.group);
 
+    this.biome = new BiomeDecor(this, mapDef, theme);
+    this.group.add(this.biome.group);
+
     // Mặt trống đồng ở phòng xuất phát làm mốc
     this.addDrumMark(maze.startRoom.center, 3.2, '#d9a441');
   }
 
   update(dt, game) {
     this.decor.update(dt, game);
+    this.biome.update(dt, game);
   }
 
   addDrumMark([x, z], radius, color) {

@@ -11,7 +11,192 @@ import { makeRng } from '../core/rng.js';
 export const FLOOR = 1;
 export const WALL = 0;
 
+// Bộ sinh địa hình Thung Lũng / Đại Lộ Cổ Đại Hướng Tiến (Nam -> Bắc, rộng 14m-20m) cho Camera Hướng A 15.1m:
+// - Phòng xuất phát nằm ở cực Nam (Z lớn), người chơi luôn tiến về hướng Bắc (-Z) thuận theo trục nhìn tự nhiên của Camera 15.1m.
+// - Trục chính uốn lượn mềm mại rộng 14m-20m, có khúc thắt qua cầu/khe suối (12m), 3 quảng trường lớn và 4-5 nhánh rẽ Đông/Tây
+//   đặt Tinh Anh giữ Ấn Triện, Trống Đồng câu đố và Chum Báu Thẻ Tre.
+// - Cuối đại lộ phía Bắc là Cổng Kết Giới quay thẳng mặt về Nam (dir: [0, 1]) dẫn vào Quảng Trường Boss & Cọc Trấn Yểm (26m x 22m).
+function generateScenicValley(seed, L) {
+  const rng = makeRng(seed);
+  const ts = L.tileSize || 2;
+  const W = L.valleyW || 48; // 96m bề ngang
+  const H = L.valleyH || 86; // 172m chiều sâu Nam -> Bắc
+  const tiles = new Uint8Array(W * H);
+  const idx = (tx, tz) => tz * W + tx;
+
+  const clampX = (x) => Math.max(2, Math.min(W - 3, Math.round(x)));
+  const clampZ = (z) => Math.max(2, Math.min(H - 3, Math.round(z)));
+
+  const fillRect = (x0, z0, x1, z1) => {
+    const ax0 = clampX(Math.min(x0, x1));
+    const ax1 = clampX(Math.max(x0, x1));
+    const az0 = clampZ(Math.min(z0, z1));
+    const az1 = clampZ(Math.max(z0, z1));
+    for (let z = az0; z <= az1; z++) {
+      for (let x = ax0; x <= ax1; x++) tiles[idx(x, z)] = FLOOR;
+    }
+  };
+
+  const fillDisc = (cx, cz, rx, rz = rx) => {
+    const x0 = clampX(Math.floor(cx - rx));
+    const x1 = clampX(Math.ceil(cx + rx));
+    const z0 = clampZ(Math.floor(cz - rz));
+    const z1 = clampZ(Math.ceil(cz + rz));
+    for (let z = z0; z <= z1; z++) {
+      for (let x = x0; x <= x1; x++) {
+        const dx = (x - cx) / Math.max(1, rx);
+        const dz = (z - cz) / Math.max(1, rz);
+        if (dx * dx + dz * dz <= 1.05) tiles[idx(x, z)] = FLOOR;
+      }
+    }
+  };
+
+  const midX = Math.floor(W / 2); // 24 (48m)
+  const phase = rng.range(0, Math.PI * 2);
+  const amp = rng.range(4.2, 6.2); // độ uốn lượn tự nhiên của thung lũng
+  const spineXAt = (tz) => {
+    const u = (tz - 18) / (76 - 18); // 0 ở Bắc, 1 ở Nam
+    const fadeEnds = Math.sin(Math.max(0, Math.min(1, u)) * Math.PI);
+    return Math.round(midX + Math.sin(u * Math.PI * 2.1 + phase) * amp * fadeEnds);
+  };
+
+  const rooms = [];
+  const addRoom = (x0, z0, x1, z1, kind = 'normal', dist = 1) => {
+    const rx0 = clampX(x0);
+    const rz0 = clampZ(z0);
+    const rx1 = clampX(x1);
+    const rz1 = clampZ(z1);
+    fillRect(rx0, rz0, rx1, rz1);
+    const r = {
+      id: rooms.length,
+      kind,
+      tileRect: [rx0, rz0, rx1, rz1],
+      center: [((rx0 + rx1 + 1) / 2) * ts, ((rz0 + rz1 + 1) / 2) * ts],
+      dist,
+    };
+    rooms.push(r);
+    return r;
+  };
+
+  // 1) Sân xuất phát phía Nam (rộng 18m x 14m, tz: 74..80)
+  const startRoom = addRoom(midX - 4, 74, midX + 4, 80, 'start', 0);
+
+  // 2) Quảng trường Boss & Cọc Trấn Yểm phía Bắc (rộng 24m x 20m, tz: 4..13)
+  const bossRoom = addRoom(midX - 6, 4, midX + 5, 13, 'boss', 14);
+
+  // Tường chắn ngang phía Nam phòng Boss ở tz = 14..15, chỉ chừa đúng Cổng Kết Giới ở giữa (rộng 8m = 4 ô)
+  const gateW = 4;
+  const gx0 = midX - Math.floor(gateW / 2);
+  const gateTiles = [];
+  for (let z = 14; z <= 15; z++) {
+    for (let x = gx0; x < gx0 + gateW; x++) {
+      tiles[idx(x, z)] = FLOOR;
+      gateTiles.push(idx(x, z));
+    }
+  }
+  const bossGate = {
+    tiles: gateTiles,
+    center: [(gx0 + gateW / 2) * ts, 15 * ts],
+    dir: [0, 1], // Cổng và Boss quay thẳng mặt về hướng Nam (+Z) đón người chơi!
+    halfWidth: (gateW * ts) / 2,
+  };
+
+  // Tiền sảnh trước cổng Boss (tz: 16..20, rộng 18m)
+  fillRect(midX - 4, 16, midX + 3, 20);
+
+  // 3) Trục Đại lộ / Thung lũng chính nối từ Nam (tz=74) lên Tiền sảnh Bắc (tz=19), rộng 16m-20m (bán kính 4..5 ô = 8..10 ô = 16m..20m)
+  // Ở giữa map (tz=45..48) thu nhẹ thành Cầu Đá / Cầu Tre rộng 12m (6 ô) để tạo điểm nhấn cảnh quan sông suối / vực mây!
+  const spineNodes = [];
+  for (let tz = 73; tz >= 19; tz--) {
+    const cx = tz <= 22 ? midX : spineXAt(tz);
+    const isBridge = tz >= 45 && tz <= 48;
+    const halfTiles = isBridge ? 3 : tz % 14 < 5 ? 5 : 4; // 12m trên cầu, 16m-20m dọc thung lũng
+    fillRect(cx - halfTiles, tz, cx + halfTiles - 1, tz);
+    if (tz % 5 === 0 && tz <= 68 && tz >= 22) {
+      const d = Math.max(2, Math.round((75 - tz) / 4));
+      spineNodes.push({
+        i: cx,
+        j: tz,
+        dist: d,
+        center: [(cx + 0.5) * ts, (tz + 0.5) * ts],
+      });
+    }
+  }
+
+  // 4) Mở 5 Quảng trường phụ & Nhánh rẽ Khám phá Đông / Tây (cho 3 Tinh Anh + Trống Đồng + Hũ Kho Báu)
+  const branchConfigs = [
+    { tz: 63, side: -1, len: 10, rad: 4, isRoom: false, dist: 4 },
+    { tz: 56, side: 1, len: 11, rad: 4, isRoom: true, dist: 5 },
+    { tz: 41, side: -1, len: 11, rad: 5, isRoom: true, dist: 8 },
+    { tz: 33, side: 1, len: 11, rad: 4, isRoom: true, dist: 10 },
+    { tz: 25, side: -1, len: 10, rad: 4, isRoom: true, dist: 12 },
+    { tz: 26, side: 1, len: 9, rad: 3, isRoom: false, dist: 11 },
+  ];
+
+  const corridorNodes = [...spineNodes];
+  for (const b of branchConfigs) {
+    const sx = spineXAt(b.tz);
+    const ex = clampX(sx + b.side * b.len);
+    // Hành lang nhánh rộng 10m (5 ô) nối từ đại lộ ra thánh địa bên sườn
+    fillRect(Math.min(sx, ex), b.tz - 2, Math.max(sx, ex), b.tz + 2);
+    const midBx = Math.round((sx + ex) * 0.5);
+    corridorNodes.push({
+      i: midBx,
+      j: b.tz,
+      dist: b.dist,
+      center: [(midBx + 0.5) * ts, (b.tz + 0.5) * ts],
+    });
+
+    if (b.isRoom) {
+      addRoom(ex - b.rad, b.tz - b.rad, ex + b.rad, b.tz + b.rad, 'normal', b.dist + 1);
+    } else {
+      // Hốc cụt cảnh quan dành riêng cho Trống Đồng & Hũ Kho Báu Thẻ Tre!
+      fillDisc(ex, b.tz, 3.4, 3.4);
+      corridorNodes.push({
+        i: ex,
+        j: b.tz,
+        dist: b.dist + 2,
+        center: [(ex + 0.5) * ts, (b.tz + 0.5) * ts],
+      });
+    }
+  }
+
+  // Bảo đảm viền tường bao 2 ô ngoài cùng luôn khép kín tuyệt đối và hàng tường phòng Boss ở tz=14..15 chỉ mở đúng bossGate
+  for (let z = 14; z <= 15; z++) {
+    for (let x = 0; x < W; x++) {
+      if (x < gx0 || x >= gx0 + gateW) tiles[idx(x, z)] = WALL;
+    }
+  }
+  for (let x = 0; x < W; x++) {
+    tiles[idx(x, 0)] = tiles[idx(x, 1)] = WALL;
+    tiles[idx(x, H - 1)] = tiles[idx(x, H - 2)] = WALL;
+  }
+  for (let z = 0; z < H; z++) {
+    tiles[idx(0, z)] = tiles[idx(1, z)] = WALL;
+    tiles[idx(W - 1, z)] = tiles[idx(W - 2, z)] = WALL;
+  }
+
+  return {
+    seed,
+    W,
+    H,
+    tileSize: ts,
+    tiles,
+    rooms,
+    startRoom,
+    bossRoom,
+    bossGate,
+    corridorNodes,
+    nodeDist: new Int32Array(rooms.length).fill(1),
+    isValley: true,
+    bridgeZ: 46.5 * ts,
+    spineXAt: (worldZ) => (spineXAt(Math.round(worldZ / ts)) + 0.5) * ts,
+    rng,
+  };
+}
+
 export function generateMaze(seed, L) {
+  if (L.generator === 'scenic_valley') return generateScenicValley(seed, L);
   const rng = makeRng(seed);
   const [nx, nz] = L.nodes;
   const c = L.corridorTiles;
