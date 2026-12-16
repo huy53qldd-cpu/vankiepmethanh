@@ -3,6 +3,10 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-16 — Thiên kiếp (việc 3.8), HUY chuyển dự án sang Antigravity (Gemini 4 Carbon, gói Ultra) để tiết kiệm token Claude:**
+  - `loi_kiep_giang` ĐẠT. `loi_kiep_troi` (bầu trời bão + trống đồng, 6 chim Lạc đục xuyên) đã sửa thành trống Ô-VAN bởi Carbon (tỉ lệ 0.74, tâm NDC y +0.51). Xem trong vfx-lab bấm nút `loi_kiep_troi` (đã thêm nút tạm). CHỜ HUY XEM.
+  - Còn: mây bão còn nhạt (nhờ Carbon làm dày, tối hơn); nối vào `src/core/Tribulation.js` (play `loi_kiep_troi` radius 9, gọi lại `onPhase('burst')` mỗi tia, kết thúc bằng fade); thêm `timing` cho `loi_kiep_giang`. Chim Lạc phải rõ, đẹp, đục xuyên trong mọi VFX (xem memory `chim-lac-trong-dong`).
+  - Quy tắc VFX: file trong `src/vfx/effects/` và `src/vfx/shaders/` do AI VFX viết, không có backtick, shader dạng mảng `join`.
 - **2026-12-14 (máy công ty) — hoàn thiện MP, đặt đơn làm lại VFX 9 vũ khí phụ:**
   - **MP xong, đã thử trong game:** dòng đồ MP (`affixes.json`: `maxMp`, `mpRegen`), bình MP hồi thêm dần, tinh anh rơi bình, báo thiếu MP. Dòng đồ MP chỉ có trên đồ từ map 11, vì MP mở ở Tụ Khí; 10 map hiện có chưa rơi. Ảnh `3.9_mp_thieu.jpg`.
   - **ĐỔI CÁCH LÀM (HUY 2026-12-14):** KHÔNG dán đơn phiên 23 vào Antigravity nữa. Làm động tác ra chiêu của 18 vũ khí trước, VFX sau cùng. Gemini vẽ tranh 6 tư thế, HUY duyệt, rồi chỉnh khung xương: `docs/hinh-dich/DonHang_DongTac.md` (tiến độ ở mục Nhật ký).

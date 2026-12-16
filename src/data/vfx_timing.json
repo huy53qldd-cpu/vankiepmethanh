@@ -72,6 +72,7 @@
   "bay_cot_hoa": { "charge": 1000, "burst": 600, "fade": 300 },
   "bay_cot_tho": { "charge": 1000, "burst": 600, "fade": 300 },
   "loi_kiep_giang": { "charge": 35, "burst": 190, "fade": 480 },
+  "loi_kiep_troi": { "charge": 3000, "burst": 4000, "fade": 2500, "loop": true },
   "ket_gioi_phong_boss": { "charge": 300, "burst": 1000, "fade": 1000, "loop": true },
   "cong_qua_map": { "charge": 800, "burst": 1000, "fade": 400, "loop": true },
   "an_trien_roi": { "charge": 400, "burst": 1000, "fade": 300, "loop": true },

@@ -105,6 +105,7 @@ const PRESET = {
   bay_cot_hoa: { element: 'hoa', origin: HERO, radius: 1, model: 'none' },
   bay_cot_tho: { element: 'tho', origin: HERO, radius: 1, model: 'none' },
   loi_kiep_giang: { element: 'kim', origin: TARGET, radius: 1.65 },
+  loi_kiep_troi: { element: 'kim', origin: new THREE.Vector3(0, 0, 2), radius: 9, loop: true },
   ket_gioi_phong_boss: { origin: TARGET, direction: BACK, radius: 2, range: 2.6, model: 'none' },
   cong_qua_map: { origin: TARGET, radius: 1.5, model: 'none' },
   an_trien_roi: { origin: TARGET, targetPoint: HERO, radius: 1, live: true, model: 'none' },

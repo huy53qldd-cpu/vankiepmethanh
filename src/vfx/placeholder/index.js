@@ -421,6 +421,8 @@ const TABLE = {
   ps_mt_skill: (c) => ringBurst(c, { at: 'origin', maxR: c.radius }),
   // Tia sét thiên kiếp (việc 3.8): tạm, chờ AI VFX
   loi_kiep_giang: (c) => pillar(c, { color: 'glow', height: 14, radiusMul: 0.35, groundRing: true }),
+  // Bầu trời bão và trống đồng thiên kiếp (việc 3.8): tạm để hiện nút trong vfx-lab, bản thật do AI VFX
+  loi_kiep_troi: (c) => aura(c, { hex: '#d9a441', pulse: 2 }),
   bay_cot_moc: (c) => pillar(c, { height: 4 }),
   bay_cot_thuy: (c) => pillar(c, { height: 4.5 }),
   bay_cot_hoa: (c) => pillar(c, { height: 5 }),
