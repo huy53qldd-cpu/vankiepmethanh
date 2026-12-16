@@ -6,8 +6,10 @@ import { BASES, mpCap } from '../items/items.js';
 
 const PASSIVES = passivesData.data;
 
-// Nhân vật người chơi: di chuyển theo joystick / bàn phím (hướng theo góc camera),
-// va chạm tường, máu, hướng nhìn. Model và động tác ở render/hero.js.
+// Nhân vật người chơi Hướng A (góc nhìn sau lưng 15.1m):
+// - Chạy tiến / lách ngang khẩn cấp dồn trọng tâm về trước.
+// - Nhấn nút Lùi (S / kéo Joystick xuống): tuyệt đối KHÔNG quay mặt về phía khán giả/camera, chỉ lùi chiến thuật giữ mũi vũ khí gườm phía trước.
+// - Kỹ năng Lướt Tàn Ảnh (Shadow Dash): 2 tầng tích lũy, hồi 2.4s/tầng từ player.json, hủy đòn đang vung, để lại dư ảnh 3D + thưởng hồi 1.0s & Bullet-Time khi né sát đòn.
 
 const tmpFwd = new THREE.Vector3();
 const tmpRight = new THREE.Vector3();
@@ -27,33 +29,46 @@ export class Player {
     this.hp = cfg.maxHp;
     this.dead = false;
     this.inventory = null;
-    this.gear = null; // tổng chỉ số từ trang bị
-    this.calmT = 0; // giây kể từ lần cuối đánh trúng hoặc bị đánh
+    this.gear = null;
+    this.calmT = 0;
     this.regenT = 0;
     this.velocity = new THREE.Vector3();
     this.lockFacingT = 0;
-    this.castLockT = 0; // giây đứng trụ chân khi vung đòn / bắn / cast (GDD 5.2, 9 - kiểu LMHT)
+    this.castLockT = 0;
     this.hurtT = 0;
-    this.buffSpeed = 0; // tốc đánh cộng thêm từ đan (việc 3.7)
-    this.job = null; // nghề chọn khi lên Tụ Khí (việc 3.9, classes.json)
+    this.buffSpeed = 0;
+    this.job = null;
     this.mp = 0;
-    this.fade = 1; // độ rõ của thân (Áo tơi lá: mờ đi khi tàng hình)
+    this.fade = 1;
     this.fadeMats = null;
-    this.mpOver = null; // bình MP đang hồi dần: { perSecond, t }
-    this.kimHits = 0; // Kim Cốt: đếm đòn đánh thường trúng đích
-    this.mocHealT = 0; // Sinh Sinh Bất Tức: hồi máu khi đang giao tranh
-    this.hoaStacks = 0; // Liệt Diễm Tâm: số tầng tăng công khi hạ quái
+    this.mpOver = null;
+    this.kimHits = 0;
+    this.mocHealT = 0;
+    this.hoaStacks = 0;
     this.hoaStackT = 0;
-    this.stillT = 1; // Hậu Thổ: thời gian đứng yên
-    this.bossHiddenT = 0; // Áo tơi lá: thời gian Boss mất mục tiêu (1.5s)
+    this.stillT = 1;
+    this.bossHiddenT = 0;
+    this.backpedaling = false;
+
+    // Trạng thái Lướt Tàn Ảnh (đọc toàn bộ thông số từ player.json)
+    const dCfg = cfg.dash || { maxCharges: 2, cooldown: 2.4, duration: 0.22, distance: 5.4, invulnSec: 0.28, perfectRange: 4.4, perfectRefundSec: 1.0, bulletTimeScale: 0.28, bulletTimeSec: 0.55, afterimages: 4 };
+    this.dashCfg = dCfg;
+    this.dashCharges = dCfg.maxCharges;
+    this.dashCdT = 0;
+    this.dashActiveT = 0;
+    this.dashBack = false;
+    this.dashDir = new THREE.Vector3(0, 0, -1);
+    this.invulnT = 0;
+    this.dashGhostsLeft = 0;
+    this.dashGhostGap = 0;
+    this.dashGhostT = 0;
+    this.onSpawnAfterimage = null;
   }
 
-  // Cấp = cảnh giới x 10 + tầng (Tụ Khí tầng 1 = cấp 11)
   get level() {
     return this.realm ? this.realm.realm * 10 + this.realm.tier : 1;
   }
 
-  // MP tối đa và hồi MP mỗi giây theo nghề, cấp (GDD 4.6); chưa có nghề hoặc dưới cấp 11 thì 0
   get maxMp() {
     if (!this.job || this.level < classes.mp.fromLevel) return 0;
     const base = this.job.mp.max + this.job.mp.maxPerLevel * (this.level - classes.mp.fromLevel);
@@ -70,7 +85,6 @@ export class Player {
   updateMp(dt) {
     const max = this.maxMp;
     let add = this.mpRegen * dt;
-    // Bình MP hồi thêm dần (pills.json: over)
     if (this.mpOver) {
       add += max * this.mpOver.perSecond * Math.min(dt, this.mpOver.t);
       if ((this.mpOver.t -= dt) <= 0) this.mpOver = null;
@@ -102,7 +116,6 @@ export class Player {
     this.applyGear();
   }
 
-  // Áo tơi lá: thân và vũ khí mờ dần khi tàng hình, rõ lại khi lộ diện
   updateFade(dt) {
     const to = this.hidden ? this.cfg.hiddenOpacity : 1;
     if (this.fade === to) return;
@@ -134,15 +147,16 @@ export class Player {
     return this.obj.rotation.y;
   }
 
-  // Đánh thường mang hành vũ khí chính; chưa có vũ khí thì theo hành nhân vật (GDD 4.2, 6).
-  // Đã có nghề mà ô vũ khí còn là món Tán tu (đoản kiếm) thì món đó không phải vũ khí đang cầm: theo hành nhân vật
+  get invulnerable() {
+    return this.invulnT > 0;
+  }
+
   get attackElement() {
     const it = this.inventory?.equipped.vu_khi_chinh;
     const held = it && !(this.job && BASES[it.base].weaponSkill.startsWith('tt_'));
     return held ? it.element : this.element;
   }
 
-  // element: hành của đòn đánh ra
   get combat() {
     const s = this.gear;
     return {
@@ -165,20 +179,18 @@ export class Player {
 
   get armor() {
     const a = this.cfg.armor + (this.gear?.armor || 0) + (this.realm?.stat('armor') || 0);
-    let mul = 1 + (this.guard ? this.guard.armor : 0); // Khiên đồng, Tù và (việc 3.11)
+    let mul = 1 + (this.guard ? this.guard.armor : 0);
     if (this.element === 'tho' && PASSIVES.tho) {
       mul += this.stillT >= PASSIVES.tho.standSec ? PASSIVES.tho.standArmorPct : PASSIVES.tho.baseArmorPct;
     }
     return a * mul;
   }
 
-  // Hút máu trang bị tối đa 20%, đánh xa giảm còn 70% hiệu lực (GDD 7.3); cộng thêm nội tại Đấu sĩ "Chiến ý"
   lifestealRate(isRanged = false) {
     const gearSteal = Math.min(0.2, this.gear?.lifesteal || 0) * (isRanged ? 0.7 : 1);
     return gearSteal + (this.job?.trait?.lifesteal || 0);
   }
 
-  // Nội tại Hỏa "Liệt Diễm Tâm": mỗi quái bị hạ cộng 1 tầng tăng công trong 5s
   onKillMonster() {
     if (this.element !== 'hoa' || !PASSIVES.hoa) return;
     this.hoaStacks = Math.min(PASSIVES.hoa.maxStacks, this.hoaStacks + 1);
@@ -193,7 +205,6 @@ export class Player {
     return this.cfg.moveSpeed * (1 + (this.gear?.moveSpeed || 0) + (this.hidden ? this.hiddenSpeed || 0 : 0));
   }
 
-  // Đổi đồ: máu tối đa đổi theo (nhân hệ số máu gốc của nghề), máu hiện tại không tự hồi; món có model thì hiện trên người
   applyGear() {
     this.gear = this.inventory.stats(this.element);
     const baseHp = (this.cfg.maxHp + (this.realm?.stat('maxHp') || 0)) * (this.job?.stats?.hpMul || 1);
@@ -202,13 +213,11 @@ export class Player {
     for (const slot of this.model.slots) this.model.wear(slot, !!this.inventory.equipped[slot]);
   }
 
-  // Đang giao tranh: ngắt tự hồi
   stir() {
     this.calmT = 0;
     this.regenT = 0;
   }
 
-  // Tự hồi ngoài trận, cố ý chậm (player.json: regen); riêng mệnh Mộc có nội tại Sinh Sinh Bất Tức hồi trong giao tranh
   updateRegen(dt) {
     const r = this.cfg.regen;
     this.calmT += dt;
@@ -237,24 +246,118 @@ export class Player {
     return out.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y));
   }
 
-  // Quay ngay về hướng đánh và giữ hướng đó một lúc
   faceInstant(dir, hold = 0.25) {
     this.obj.rotation.y = Math.atan2(dir.x, dir.z);
     this.lockFacingT = hold;
   }
 
   takeDamage(amount) {
-    if (this.dead) return;
+    if (this.dead || this.invulnT > 0) return;
     this.stir();
     this.hp = Math.max(0, this.hp - amount);
     this.hurtT = 0.15;
     if (this.hp <= 0) this.dead = true;
   }
 
+  // Giảm thời gian hồi Lướt khi Lướt Hoàn Hảo (Perfect Dodge)
+  refundDashCooldown(sec) {
+    const dCfg = this.dashCfg;
+    if (this.dashCharges >= dCfg.maxCharges) return;
+    this.dashCdT -= sec;
+    while (this.dashCdT <= 0 && this.dashCharges < dCfg.maxCharges) {
+      this.dashCharges++;
+      if (this.dashCharges < dCfg.maxCharges) this.dashCdT += dCfg.cooldown;
+      else this.dashCdT = 0;
+    }
+  }
+
+  // Kích hoạt Lướt Tàn Ảnh (2 tầng, hồi 2.4s/tầng)
+  triggerDash(input, camera, game = null) {
+    const dCfg = this.dashCfg;
+    if (this.dead || this.dashActiveT > 0 || this.dashCharges <= 0) return false;
+
+    this.dashCharges--;
+    if (this.dashCdT <= 0) this.dashCdT = dCfg.cooldown;
+
+    // Hủy trụ chân đang vung đòn để Lướt phản xạ tức thì
+    this.castLockT = 0;
+    this.lockFacingT = 0;
+    game?.attack?.cancel();
+
+    camera.getWorldDirection(tmpFwd);
+    tmpFwd.y = 0;
+    tmpFwd.normalize();
+    tmpRight.crossVectors(tmpFwd, THREE.Object3D.DEFAULT_UP).normalize();
+
+    const ix = input?.x || 0;
+    const iy = input?.y || 0;
+    const mag = Math.hypot(ix, iy);
+    if (mag > 0.12) {
+      this.dashDir.copy(tmpRight).multiplyScalar(ix / mag).addScaledVector(tmpFwd, iy / mag).normalize();
+      this.dashBack = iy < -0.14;
+      if (this.dashBack) {
+        // Lướt lùi: tuyệt đối giữ mặt hướng về phía trước (-Z), không quay mặt về phía khán giả
+        this.obj.rotation.y = Math.atan2(tmpFwd.x - tmpRight.x * (ix / mag) * 0.36, tmpFwd.z - tmpRight.z * (ix / mag) * 0.36);
+      } else {
+        this.obj.rotation.y = Math.atan2(this.dashDir.x, this.dashDir.z);
+      }
+    } else {
+      this.getFacing(this.dashDir);
+      this.dashBack = false;
+    }
+
+    this.dashActiveT = dCfg.duration;
+    this.invulnT = dCfg.invulnSec;
+    this.dashGhostsLeft = Math.max(1, dCfg.afterimages || 4);
+    this.dashGhostGap = dCfg.duration / (this.dashGhostsLeft + 0.35);
+    this.dashGhostT = 0;
+
+    // Ngay tại điểm xuất phát nhả ngay dư ảnh đầu tiên
+    this.onSpawnAfterimage?.(0.82);
+
+    // Kiểm tra Lướt Hoàn Hảo (né sát thời khắc quái/boss đang vồ hoặc giương đòn trong bán kính nguy hiểm)
+    let perfect = false;
+    if (game?.monsters) {
+      for (const m of game.monsters) {
+        if (m.dead) continue;
+        const d = Math.hypot(m.pos.x - this.pos.x, m.pos.z - this.pos.z) - (m.radius || 0.7);
+        const reach = m.boss ? Math.max(dCfg.perfectRange + 2.4, 6.8) : dCfg.perfectRange;
+        if (d > reach) continue;
+        const warnDur = m.attack?.warningTime || 0.8;
+        if (m.state === 'lunge' || (m.state === 'windup' && m.stateT >= warnDur * 0.35)) {
+          perfect = true;
+          break;
+        }
+      }
+    }
+    if (perfect) {
+      this.refundDashCooldown(dCfg.perfectRefundSec);
+      game?.onPerfectDash?.();
+    } else {
+      game?.onDash?.();
+    }
+    return true;
+  }
+
+  updateDashCooldown(dt) {
+    const dCfg = this.dashCfg;
+    if (this.invulnT > 0) this.invulnT = Math.max(0, this.invulnT - dt);
+    if (this.dashCharges >= dCfg.maxCharges) {
+      this.dashCdT = 0;
+      return;
+    }
+    this.dashCdT -= dt;
+    while (this.dashCdT <= 0 && this.dashCharges < dCfg.maxCharges) {
+      this.dashCharges++;
+      if (this.dashCharges < dCfg.maxCharges) this.dashCdT += dCfg.cooldown;
+      else this.dashCdT = 0;
+    }
+  }
+
   reset(x, z) {
     this.clearFadeMats();
     this.hp = this.maxHp;
-    this.mp = this.maxMp; // vào map hoặc chơi lại: đầy MP như máu
+    this.mp = this.maxMp;
     this.mpOver = null;
     this.kimHits = 0;
     this.mocHealT = 0;
@@ -262,12 +365,18 @@ export class Player {
     this.hoaStackT = 0;
     this.stillT = 1;
     this.bossHiddenT = 0;
+    this.backpedaling = false;
+    this.dashCharges = this.dashCfg.maxCharges;
+    this.dashCdT = 0;
+    this.dashActiveT = 0;
+    this.invulnT = 0;
     this.stir();
     this.dead = false;
     this.castLockT = 0;
     this.velocity.set(0, 0, 0);
     this.obj.position.set(x, 0, z);
-    this.obj.rotation.set(0, 0, 0);
+    // Mặt định hướng Bắc (-Z, quay lưng về phía camera sau lưng 15.1m)
+    this.obj.rotation.set(0, Math.PI, 0);
     this.model.stop();
   }
 
@@ -280,11 +389,48 @@ export class Player {
       this.hoaStacks = 0;
     }
     this.updateRegen(dt);
+    this.updateDashCooldown(dt);
 
     camera.getWorldDirection(tmpFwd);
     tmpFwd.y = 0;
     tmpFwd.normalize();
     tmpRight.crossVectors(tmpFwd, THREE.Object3D.DEFAULT_UP).normalize();
+
+    if (this.dashActiveT > 0) {
+      const dCfg = this.dashCfg;
+      const stepDt = Math.min(dt, this.dashActiveT);
+      this.dashActiveT -= stepDt;
+      // Đường cong vận tốc bùng nổ đầu nhịp, lướt êm cuối nhịp
+      const prog = 1 - this.dashActiveT / dCfg.duration;
+      const burstFactor = 1.32 - 0.64 * prog;
+      const dashSpeed = (dCfg.distance / dCfg.duration) * burstFactor;
+      this.velocity.copy(this.dashDir).multiplyScalar(dashSpeed);
+      this.obj.position.addScaledVector(this.velocity, stepDt);
+      if (map) map.resolveCircle(this.obj.position, this.radius);
+
+      this.dashGhostT += stepDt;
+      if (this.dashGhostsLeft > 0 && this.dashGhostT >= this.dashGhostGap) {
+        this.dashGhostT -= this.dashGhostGap;
+        this.dashGhostsLeft--;
+        this.onSpawnAfterimage?.(0.68 - prog * 0.25);
+      }
+
+      this.stillT = 0;
+      this.model.update(dt, {
+        speed: this.moveSpeed * 1.35,
+        run: 1,
+        backpedal: this.dashBack,
+        dashing: 1,
+        calm: false,
+        dead: this.dead,
+        glow: elements.palettes[this.attackElement].secondary,
+      });
+      this.updateFade(dt);
+      if (this.hurtT > 0) this.hurtT -= dt;
+      const hk = Math.max(0, this.hurtT / 0.15);
+      this.flashMats.forEach((m, i) => (m.emissive.copy(this.baseEmissive[i]).r += hk * 4));
+      return;
+    }
 
     const planted = this.dead || this.castLockT > 0;
     let ix = planted ? 0 : input.x;
@@ -294,7 +440,18 @@ export class Player {
       ix /= mag;
       iy /= mag;
     }
-    wish.copy(tmpRight).multiplyScalar(ix).addScaledVector(tmpFwd, iy).multiplyScalar(this.moveSpeed);
+
+    // Kiểm tra trạng thái Lùi chiến thuật: giữ cờ backpedaling ngay cả trong 0.15s giảm tốc sau khi nhả phím S để tuyệt đối không xoay mặt về camera
+    const hasInput = !planted && mag > 0.08;
+    if (hasInput) {
+      this.backpedaling = iy < -0.12;
+    } else if (this.velocity.lengthSq() < 0.04) {
+      this.backpedaling = false;
+    }
+    const isBackpedal = this.backpedaling;
+    const speedMul = isBackpedal ? (this.cfg.backpedalMul || 0.82) : 1.0;
+
+    wish.copy(tmpRight).multiplyScalar(ix).addScaledVector(tmpFwd, iy).multiplyScalar(this.moveSpeed * speedMul);
 
     const k = 1 - Math.exp(-(planted ? 36 : this.cfg.accel) * dt);
     this.velocity.lerp(wish, k);
@@ -303,8 +460,19 @@ export class Player {
 
     const speed = this.velocity.length();
     this.stillT = speed < 0.15 ? this.stillT + dt : 0;
-    if (speed > 0.2 && this.lockFacingT <= 0) {
-      const targetYaw = Math.atan2(this.velocity.x, this.velocity.z);
+
+    // QUAN TRỌNG: Chỉ xoay hướng mặt khi người chơi ĐANG đẩy cần / giữ phím (hasInput), tuyệt đối không xoay theo vận tốc quán tính lúc vừa nhả phím S!
+    if (hasInput && speed > 0.2 && this.lockFacingT <= 0) {
+      let targetYaw;
+      if (isBackpedal) {
+        // QUY TẮC A.3: Nhấn nút lùi TUYỆT ĐỐI KHÔNG quay mặt về phía khán giả/camera;
+        // giữ ngực và vũ khí gườm về phía trước (tmpFwd), chỉ nghiêng nhẹ vai khi lùi chéo S+A / S+D.
+        const guardX = tmpFwd.x - tmpRight.x * ix * 0.36;
+        const guardZ = tmpFwd.z - tmpRight.z * ix * 0.36;
+        targetYaw = Math.atan2(guardX, guardZ);
+      } else {
+        targetYaw = Math.atan2(wish.x, wish.z);
+      }
       let d = targetYaw - this.obj.rotation.y;
       d = Math.atan2(Math.sin(d), Math.cos(d));
       this.obj.rotation.y += d * (1 - Math.exp(-this.cfg.turnSpeed * dt));
@@ -312,7 +480,9 @@ export class Player {
 
     this.model.update(dt, {
       speed,
-      run: Math.min(1, speed / this.cfg.moveSpeed),
+      run: Math.min(1, speed / (this.cfg.moveSpeed * speedMul)),
+      backpedal: isBackpedal,
+      dashing: 0,
       calm: this.calmT >= this.cfg.regen.delay,
       dead: this.dead,
       glow: elements.palettes[this.attackElement].secondary,
@@ -320,7 +490,6 @@ export class Player {
 
     this.updateFade(dt);
 
-    // Đỏ lên khi bị đánh
     if (this.hurtT > 0) this.hurtT -= dt;
     const hk = Math.max(0, this.hurtT / 0.15);
     this.flashMats.forEach((m, i) => (m.emissive.copy(this.baseEmissive[i]).r += hk * 4));

@@ -23,22 +23,22 @@ const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
 const Z = new THREE.Vector3(0, 0, 1);
 const SCALE_BY_GENDER = { nam: 1.12, nu: 1.06 }; // to hơn người thật một chút để dễ thấy trên điện thoại; nữ thanh mảnh hơn nam ~5.5%
-const RUN_SPEED = 5.6; // m/s khớp với nhịp chân của động tác chạy
-const LEAN = 0.2; // độ chúi người khi chạy của nam (radian)
-const LEAN_NU = 0.14; // nữ chạy linh hoạt khỏe khoắn, hơi đổ người vừa phải mà không gù lưng
-// Hướng mũi kiếm khi không chém (x+ bên trái, y+ lên, z+ phía trước)
-const HOLD_CALM = new THREE.Vector3(-0.3, -0.75, 0.6).normalize();
-const HOLD_GUARD = new THREE.Vector3(0.2, 0.4, 0.9).normalize();
-const HOLD_RUN = new THREE.Vector3(-0.4, -0.3, -0.87).normalize();
+const RUN_SPEED = 4.75; // m/s: tăng nhịp sải chân khẩn cấp, dồn dập chuẩn chiến binh xung trận
+const LEAN = 0.35; // độ đổ dồn trọng tâm về trước khi chạy khẩn cấp của Nam (radian ~20°)
+const LEAN_NU = 0.28; // Nữ lao người khẩn cấp, khỏe khoắn dứt khoát mà vẫn thanh thoát
+// Hướng mũi kiếm khi không chém (x+ bên trái, y+ lên, z+ phía trước): luôn giữ thần thái chiến binh thủ thế
+const HOLD_CALM = new THREE.Vector3(0.14, 0.26, 0.955).normalize();
+const HOLD_GUARD = new THREE.Vector3(0.22, 0.44, 0.87).normalize();
+const HOLD_RUN = new THREE.Vector3(-0.34, -0.32, -0.884).normalize();
 // Nữ luôn giữ tư thái sẵn sàng chiến đấu kể cả khi đứng Idle
-const HOLD_CALM_NU = new THREE.Vector3(0.1, 0.24, 0.965).normalize();
-const HOLD_GUARD_NU = new THREE.Vector3(0.16, 0.48, 0.86).normalize();
-const HOLD_RUN_NU = new THREE.Vector3(-0.34, -0.28, -0.9).normalize();
-// Tay phải kéo kiếm ra sau khi chạy: hướng cánh tay và cẳng tay (nữ khép khuỷu sát eo thanh mảnh hơn)
-const RUN_ARM = new THREE.Vector3(-0.5, -0.72, -0.48).normalize();
-const RUN_FOREARM = new THREE.Vector3(-0.42, -0.72, -0.55).normalize();
-const RUN_ARM_NU = new THREE.Vector3(-0.38, -0.74, -0.55).normalize();
-const RUN_FOREARM_NU = new THREE.Vector3(-0.32, -0.73, -0.6).normalize();
+const HOLD_CALM_NU = new THREE.Vector3(0.12, 0.28, 0.952).normalize();
+const HOLD_GUARD_NU = new THREE.Vector3(0.18, 0.48, 0.858).normalize();
+const HOLD_RUN_NU = new THREE.Vector3(-0.3, -0.28, -0.912).normalize();
+// Tay phải gồng kiếm sát sườn khi chạy khẩn cấp (cổ tay tự nhiên ≤ 28°, sẵn sàng vung đòn tức thì)
+const RUN_ARM = new THREE.Vector3(-0.3, -0.85, -0.43).normalize();
+const RUN_FOREARM = new THREE.Vector3(-0.24, -0.78, -0.58).normalize();
+const RUN_ARM_NU = new THREE.Vector3(-0.28, -0.84, -0.46).normalize();
+const RUN_FOREARM_NU = new THREE.Vector3(-0.24, -0.77, -0.59).normalize();
 const GRIP_SHIFT = -0.015; // m, xê chuôi về phía ngón út
 const WRIST = 1.5; // cổ tay bẻ tối đa
 const SLANT = 0.65; // chuôi kiếm nằm chéo trong lòng bàn tay tối đa
@@ -273,6 +273,7 @@ function buildRig(root, gltf, scale, isFemale = false) {
     : [];
   const fistPose = sample('Alert', 0, make());
   const fingers = bones.flatMap((b, i) => (/RightHand(Index|Middle|Thumb)/.test(b.name) ? [i] : []));
+  const leftFingers = bones.flatMap((b, i) => (/LeftHand(Index|Middle|Thumb)/.test(b.name) ? [i] : []));
   for (const i of fingers) bones[i].quaternion.copy(fistPose.q[i]);
   root.updateMatrixWorld(true);
   const fist = bone('RightHand');
@@ -373,15 +374,16 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const point = holdCalm.clone();
   const want = new THREE.Vector3();
   function pointSword(dt, m, w) {
-    // Lúc chạy, mũi kiếm đung đưa nhẹ theo nhịp bước chân cho sống động (quy tắc vàng) rồi qua aimClear để không chạm đùi
-    const runK = smooth(clamp01(st.run));
-    const stride = runK > 0.02 ? Math.sin((st.phase / clips.Running.duration) * Math.PI * 2) * runK * (1 - w) : 0;
+    // Lúc chạy tới, mũi kiếm đung đưa dứt khoát theo nhịp sải chân; lúc lùi chiến thuật thì gườm mũi kiếm về phía trước (holdGuard)
+    const forwardRunK = smooth(clamp01(st.run * (1 - st.back)));
+    const stride = forwardRunK > 0.02 ? Math.sin((st.phase / clips.Running.duration) * Math.PI * 2) * forwardRunK * (1 - w) : 0;
     runTarget.copy(holdRun);
-    runTarget.y += stride * 0.085;
-    runTarget.x += stride * 0.05;
+    runTarget.y += stride * 0.095;
+    runTarget.x += stride * 0.055;
     runTarget.normalize();
-    swingTo(swingTo(want.copy(holdGuard), holdCalm, st.calm), runTarget, runK);
-    swingTo(point, want, 1 - Math.exp(-dt * 14));
+    const calmBlend = st.calm * (1 - st.back);
+    swingTo(swingTo(want.copy(holdGuard), holdCalm, calmBlend), runTarget, forwardRunK);
+    swingTo(point, want, 1 - Math.exp(-dt * 16));
     v1.copy(point);
     if (m && w > 0) {
       root.updateMatrixWorld(true);
@@ -400,6 +402,8 @@ function buildRig(root, gltf, scale, isFemale = false) {
   });
   const iHips = bones.indexOf(hips);
   const iSpine = bones.indexOf(bone('Spine'));
+  const iSpine1 = bones.indexOf(bone('Spine1'));
+  const iNeck = bones.indexOf(bone('Neck'));
   const iHead = bones.indexOf(bone('Head'));
   function keepRunning(k, spin) {
     if (k < 0.01) return;
@@ -418,7 +422,7 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const snap = make();
   const cur = make();
   const pin = make();
-  const st = { move: null, next: null, t: 0, windup: 0, until: 0, w: 0, phase: 0, idle: 0, run: 0, calm: 1, dead: 0 };
+  const st = { move: null, next: null, t: 0, windup: 0, until: 0, w: 0, phase: 0, idle: 0, run: 0, back: 0, dash: 0, calm: 1, dead: 0 };
 
   // Mỗi vũ khí khi dựng có bóp thử ngón tay để đo nắm tay. Trả xương về dáng cũ sau mỗi món, nếu không ngón bị bóp chồng lên nhau và món sau (ngọc) lưu bàn tay méo làm dáng mở
   const arms = Object.fromEntries(
@@ -638,28 +642,65 @@ function buildRig(root, gltf, scale, isFemale = false) {
       Object.assign(st, { move: null, w: 0, dead: 0 });
       shot.move = null;
     },
-    update(dt, { speed = 0, run = 0, calm = false, dead = false, glow = '#d9a441' } = {}) {
+    update(dt, { speed = 0, run = 0, backpedal = false, dashing = 0, calm = false, dead = false, glow = '#d9a441' } = {}) {
       st.idle += dt;
-      st.run += (run - st.run) * (1 - Math.exp(-dt * 14));
-      st.phase += (dt * speed) / RUN_SPEED;
+      st.run += (run - st.run) * (1 - Math.exp(-dt * 15));
+      st.back += ((backpedal ? 1 : 0) - st.back) * (1 - Math.exp(-dt * 16));
+      st.dash += ((dashing ? 1 : 0) - st.dash) * (1 - Math.exp(-dt * 22));
+      st.phase += (dt * speed * (backpedal ? 1.15 : 1.0)) / RUN_SPEED;
       st.calm += ((calm ? 1 : 0) - st.calm) * (1 - Math.exp(-dt * 5));
       sample('Alert', loop('Alert', st.idle), base);
       if (st.calm > 0.01) {
         sample('Idle', loop('Idle', CALM.mid + CALM.half * Math.sin((st.idle / CALM.period) * Math.PI * 2)), alt);
-        // Nữ giữ 72% nền thế thủ sống động của Alert ngay cả khi đứng Idle để luôn có tư thái sẵn sàng chiến đấu
-        base.mix(alt, st.calm * (isFemale ? 0.28 : 1));
+        // Cả Nam và Nữ đều giữ ~75% nền thế thủ chiến binh Alert khi đứng yên (chỉ pha nhẹ nhịp thở sâu từ Idle)
+        base.mix(alt, st.calm * (isFemale ? 0.26 : 0.22));
+      }
+      if (!isFemale) {
+        // Nam đứng thủ vững chãi, hạ nhẹ trọng tâm chiến binh và hơi xoay vai thế võ
+        const standW = (1 - smooth(clamp01(st.run))) * (1 - st.w);
+        base.p.y -= 0.025 * standW;
+        base.q[iHips].multiply(q.setFromAxisAngle(Y, -0.18 * standW));
+        base.q[iNeck].multiply(q.setFromAxisAngle(Y, 0.08 * standW));
+        base.q[iHead].multiply(q.setFromAxisAngle(Y, 0.1 * standW));
       }
       base.p.x = hipY.x;
       base.p.z = hipY.z;
       if (st.run > 0.01) {
-        sample('Running', loop('Running', st.phase), alt);
+        const dur = clips.Running.duration;
+        const isBack = st.back > 0.35;
+        const clipT = isBack ? dur - (loop('Running', st.phase * 1.25) || 0.001) : loop('Running', st.phase);
+        sample('Running', Math.max(0, Math.min(dur - 0.001, clipT)), alt);
         alt.p.x = hipY.x;
         alt.p.z = hipY.z;
-        if (!arm) for (const [i, aq] of runArm) alt.q[i].copy(aq);
-        const lean = isFemale ? LEAN_NU : LEAN;
-        alt.q[iHips].multiply(q.setFromAxisAngle(X, lean * 0.4));
-        alt.q[iSpine].multiply(q.setFromAxisAngle(X, lean * (isFemale ? 0.55 : 0.8)));
-        alt.q[iHead].multiply(q.setFromAxisAngle(X, -lean * (isFemale ? 0.65 : 0.8)));
+        const fwdFactor = 1 - st.back;
+        if (isBack) {
+          // Lùi chiến thuật (combat backstep): pha 36% tấn chân thấp của Alert để triệt tiêu độ đá gót cao kiểu chạy tới,
+          // đồng thời khử hoàn toàn góc đổ lưng về trước có sẵn trong clip Running để thân trên trụ vững hướng vũ khí ra trước!
+          for (const li of legs) alt.q[li].slerp(base.q[li], 0.36 * st.back);
+          alt.p.y = base.p.y - 0.055 * st.back + Math.abs(Math.sin((st.phase * 1.25 / dur) * Math.PI * 2)) * 0.028;
+          if (!arm) {
+            for (const [i] of runArm) alt.q[i].slerp(base.q[i], 0.9);
+          }
+          // Khử độ chúi sẵn của clip Running (-0.28 rad) giúp lưng thẳng gồng thế phòng thủ khi rút lùi
+          const unlean = -0.28 * st.back;
+          alt.q[iHips].multiply(q.setFromAxisAngle(X, unlean * 0.45));
+          alt.q[iSpine].multiply(q.setFromAxisAngle(X, unlean * 0.55));
+          if (iSpine1 >= 0) alt.q[iSpine1].multiply(q.setFromAxisAngle(X, unlean * 0.35));
+          if (iNeck >= 0) alt.q[iNeck].multiply(q.setFromAxisAngle(X, -unlean * 0.45));
+          alt.q[iHead].multiply(q.setFromAxisAngle(X, -unlean * 0.55));
+        } else {
+          if (!arm) {
+            for (const [i, aq] of runArm) alt.q[i].copy(aq);
+          }
+          const rawLean = isFemale ? LEAN_NU : LEAN;
+          const lean = rawLean + 0.24 * st.dash;
+          alt.p.y -= (0.048 + 0.075 * st.dash);
+          alt.q[iHips].multiply(q.setFromAxisAngle(X, lean * 0.36));
+          alt.q[iSpine].multiply(q.setFromAxisAngle(X, lean * (isFemale ? 0.42 : 0.52)));
+          if (iSpine1 >= 0) alt.q[iSpine1].multiply(q.setFromAxisAngle(X, lean * 0.28));
+          if (iNeck >= 0) alt.q[iNeck].multiply(q.setFromAxisAngle(X, -lean * 0.38));
+          alt.q[iHead].multiply(q.setFromAxisAngle(X, -lean * (isFemale ? 0.52 : 0.58)));
+        }
         base.mix(alt, smooth(clamp01(st.run)));
       }
       cur.copy(base);
@@ -692,14 +733,17 @@ function buildRig(root, gltf, scale, isFemale = false) {
           if (t > rest + BACK) st.move = null;
         }
       }
-      if (!arm) for (const i of fingers) cur.q[i].copy(fistPose.q[i]);
+      if (!arm) {
+        for (const i of fingers) cur.q[i].copy(fistPose.q[i]);
+        if (!isFemale) for (const i of leftFingers) cur.q[i].slerp(fistPose.q[i], 0.72);
+      }
       bones.forEach((b, i) => b.quaternion.copy(cur.q[i]));
       hips.position.copy(cur.p);
       if (isFemale && !dead) applyFemaleGrace(m);
       if (arm) {
         shot.t += dt;
         if (dead || shot.t > shot.until + BACK) shot.move = null;
-        arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), calm: st.calm, dead, glow });
+        arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), backpedal: st.back > 0.5, dashing: st.dash, calm: st.calm, dead, glow });
         return;
       }
       if (dead) sword.quaternion.copy(held);

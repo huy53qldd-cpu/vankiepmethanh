@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Vạn Kiếp Mê Thành — Thử Nghiệm Gameplay 3D Hướng A & Lai B→A</title>
+    <style>
+      @font-face {
+        font-family: 'PlayfairVN';
+        src: url('/src/assets/giao-dien/phong-chu/playfair_700_vietnamese.woff2') format('woff2'),
+             url('/src/assets/giao-dien/phong-chu/playfair_700_latin.woff2') format('woff2');
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'BeVN';
+        src: url('/src/assets/giao-dien/phong-chu/be_700_vietnamese.woff2') format('woff2'),
+             url('/src/assets/giao-dien/phong-chu/be_700_latin.woff2') format('woff2');
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'BeVN';
+        src: url('/src/assets/giao-dien/phong-chu/be_500_vietnamese.woff2') format('woff2'),
+             url('/src/assets/giao-dien/phong-chu/be_500_latin.woff2') format('woff2');
+        font-weight: 500;
+        font-display: swap;
+      }
+
+      * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+      html, body {
+        margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+        background: #0d0b0a; color: #f5e7c8; font-family: 'BeVN', system-ui, sans-serif;
+      }
+      #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+      /* Lớp khung điện ảnh Sơn Mài & hiệu ứng Bullet-Time / Parry Flash */
+      #vignette {
+        position: fixed; inset: 0; pointer-events: none; z-index: 4;
+        background: radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 54%, rgba(8,5,3,0.68) 100%);
+        transition: box-shadow 0.25s ease;
+      }
+      body.bullet-time #vignette {
+        box-shadow: inset 0 0 90px rgba(72, 235, 205, 0.46), inset 0 0 28px rgba(255, 214, 110, 0.35);
+      }
+      body.parry-flash #vignette {
+        box-shadow: inset 0 0 110px rgba(255, 200, 74, 0.65);
+      }
+
+      /* Màn tải */
+      #loading {
+        position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 12px;
+        background: radial-gradient(circle at center, #1b1510 0%, #090706 100%);
+        transition: opacity 0.35s ease;
+      }
+      #loading.done { opacity: 0; pointer-events: none; }
+      #loading h1 {
+        margin: 0; font-family: 'PlayfairVN', serif; font-size: 26px; letter-spacing: 1px;
+        color: #f0c36d; text-shadow: 0 2px 14px rgba(232,168,56,0.45);
+      }
+      #loading p { margin: 0; font-size: 13px; color: #b9a684; }
+
+      /* Thanh Máu + Khí Phách (Poise) Boss Chiến Thần Trống Đồng */
+      #boss-hud {
+        position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+        z-index: 10; width: min(500px, 52vw); pointer-events: none;
+        display: flex; flex-direction: column; align-items: center; gap: 4px;
+      }
+      .boss-title {
+        font-family: 'PlayfairVN', serif; font-size: 15px; color: #f6d58e;
+        letter-spacing: 0.8px; text-shadow: 0 2px 8px #000, 0 0 12px rgba(226,158,48,0.45);
+      }
+      .bar-frame {
+        width: 100%; height: 13px; background: rgba(18, 12, 9, 0.88);
+        border: 1px solid #9c7432; border-radius: 3px; padding: 1px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.75);
+      }
+      #boss-hp-fill {
+        height: 100%; width: 100%;
+        background: linear-gradient(90deg, #8b1e16, #d93b26 55%, #f07b3f);
+        border-radius: 2px; transition: width 0.12s ease-out;
+      }
+      .poise-frame {
+        width: 76%; height: 6px; background: rgba(18, 14, 10, 0.85);
+        border: 1px solid rgba(196, 152, 72, 0.55); border-radius: 3px; overflow: hidden;
+      }
+      #boss-poise-fill {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, #c98a26, #ffe38a);
+        transition: width 0.1s ease-out;
+      }
+      #boss-sub { font-size: 11px; color: #cbb793; text-shadow: 0 1px 4px #000; }
+
+      /* Cụm HUD Nhân Vật góc trên trái */
+      #hero-hud {
+        position: fixed; top: 14px; left: 16px; z-index: 10; pointer-events: none;
+        background: linear-gradient(135deg, rgba(24,17,12,0.88), rgba(14,10,8,0.75));
+        border: 1px solid rgba(186, 138, 62, 0.65); border-left: 3px solid #e6b04b;
+        border-radius: 6px; padding: 8px 12px; min-width: 215px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.65);
+      }
+      .hero-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 5px; }
+      .hero-name { color: #f5d68e; font-weight: 700; }
+      .cam-badge {
+        font-size: 10px; padding: 2px 6px; border-radius: 3px;
+        background: rgba(230, 176, 75, 0.2); border: 1px solid rgba(230, 176, 75, 0.55); color: #ffe094;
+      }
+      .hp-track { width: 100%; height: 9px; background: #1a110d; border: 1px solid #755324; border-radius: 2px; overflow: hidden; }
+      #hero-hp-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #1f7a4c, #44c77e); transition: width 0.12s; }
+      #pose-readout { margin-top: 6px; font-size: 11px; color: #8fe8d4; }
+      #golden-readout { margin-top: 3px; font-size: 10.5px; color: #d6c39e; font-weight: 500; }
+
+      /* Biểu ngữ thông báo phản xạ (Đỡ Kiếm Chuẩn / Lướt Bullet-Time / Phá Giáp) */
+      #callout {
+        position: fixed; top: 24%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+        z-index: 15; pointer-events: none; opacity: 0;
+        font-family: 'PlayfairVN', serif; font-size: 26px; letter-spacing: 1.5px;
+        color: #ffe79e; text-shadow: 0 0 18px rgba(255, 184, 52, 0.85), 0 3px 10px #000;
+        transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      }
+      #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+      /* Bảng điều khiển kiểm định góc trên phải (gọn, bấm trực tiếp để so sánh) */
+      #lab-panel {
+        position: fixed; top: 14px; right: 14px; z-index: 20;
+        background: rgba(18, 13, 10, 0.86); border: 1px solid rgba(182, 136, 62, 0.62);
+        border-radius: 8px; padding: 8px 10px; width: 264px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      }
+      .panel-head {
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 11.5px; color: #f0c775; font-weight: 700; margin-bottom: 6px;
+      }
+      .btn-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+      .chip {
+        flex: 1 1 auto; background: rgba(42, 31, 21, 0.92); color: #e2d1b0;
+        border: 1px solid rgba(154, 114, 52, 0.55); border-radius: 4px;
+        padding: 4px 6px; font-size: 10.5px; font-family: inherit; cursor: pointer;
+        transition: background 0.12s, border-color 0.12s, color 0.12s;
+      }
+      .chip:hover { border-color: #eab34e; color: #fff; }
+      .chip.active {
+        background: linear-gradient(180deg, #7a5219, #4d320d);
+        border-color: #f5c663; color: #fff6d9; font-weight: 700;
+      }
+      .hint-line { font-size: 10px; color: #b7a380; line-height: 1.4; }
+
+      /* Cần điều khiển ảo 360° bên trái */
+      #stick-zone {
+        position: fixed; left: 22px; bottom: 20px; width: 146px; height: 146px; z-index: 15;
+      }
+      #stick-ring {
+        position: absolute; inset: 12px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(35,25,16,0.45) 0%, rgba(18,12,8,0.72) 100%);
+        border: 1.5px solid rgba(196, 148, 68, 0.55);
+        box-shadow: inset 0 0 14px rgba(0,0,0,0.7);
+      }
+      #stick-nub {
+        position: absolute; left: 50%; top: 50%; width: 48px; height: 48px;
+        margin-left: -24px; margin-top: -24px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f2c66d, #8c5c1c);
+        border: 1.5px solid #ffe6a8; box-shadow: 0 3px 10px rgba(0,0,0,0.75);
+      }
+
+      /* Cụm 3 nút hành động thế hệ mới góc dưới phải */
+      #action-cluster {
+        position: fixed; right: 24px; bottom: 20px; width: 210px; height: 170px; z-index: 15;
+      }
+      .act-btn {
+        position: absolute; border-radius: 50%; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        color: #fff3d4; font-family: inherit; font-weight: 700;
+        box-shadow: 0 5px 16px rgba(0,0,0,0.8);
+        transition: transform 0.08s ease, border-color 0.12s;
+      }
+      .act-btn:active { transform: scale(0.92); }
+      .act-btn small { font-size: 9px; font-weight: 500; opacity: 0.82; margin-top: 1px; }
+
+      #btn-attack {
+        right: 4px; bottom: 8px; width: 92px; height: 92px; font-size: 13px;
+        background: radial-gradient(circle at 35% 30%, #b53522, #54130b 85%);
+        border: 2.5px solid #f2bf63;
+      }
+      #btn-attack.counter-ready {
+        background: radial-gradient(circle at 35% 30%, #24b89c, #0d4a40 85%);
+        border-color: #a6fff0; box-shadow: 0 0 22px rgba(88, 245, 216, 0.8);
+      }
+      #btn-dash {
+        right: 108px; bottom: 10px; width: 68px; height: 68px; font-size: 11.5px;
+        background: radial-gradient(circle at 35% 30%, #246b61, #102e2b 85%);
+        border: 2px solid #7be3cb;
+      }
+      #btn-parry {
+        right: 22px; bottom: 108px; width: 68px; height: 68px; font-size: 11.5px;
+        background: radial-gradient(circle at 35% 30%, #9c6c1e, #3d2708 85%);
+        border: 2px solid #ffe08c;
+      }
+      #btn-heavy {
+        right: 102px; bottom: 88px; width: 56px; height: 56px; font-size: 10.5px;
+        background: radial-gradient(circle at 35% 30%, #7d3c18, #2e1406 85%);
+        border: 1.5px solid #e69d53;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <div id="vignette"></div>
+
+    <div id="loading">
+      <h1>THÁNH ĐỊA HUYỆT MÊ THÀNH — BẢN THỬ 3D HƯỚNG A</h1>
+      <p id="loading-msg">Đang triệu hồi Tiểu tướng Đại Việt & Chiến Thần Trống Đồng Ngọc Lũ...</p>
+    </div>
+
+    <div id="hero-hud">
+      <div class="hero-row">
+        <span class="hero-name" id="hero-label">Tiểu Tướng Đại Việt</span>
+        <span class="cam-badge" id="cam-label">SAU LƯNG ÊM · 11.9m</span>
+      </div>
+      <div class="hp-track"><div id="hero-hp-fill"></div></div>
+      <div id="pose-readout">Thủ Thế Khóa Boss</div>
+      <div id="golden-readout">Tay-Cán: 0.00 cm · Cổ tay: 22° · Trượt chân: 0.0 cm</div>
+    </div>
+
+    <div id="boss-hud">
+      <div class="boss-title">CHIẾN THẦN TRỐNG ĐỒNG NGỌC LŨ (4,63m)</div>
+      <div class="bar-frame"><div id="boss-hp-fill"></div></div>
+      <div class="poise-frame"><div id="boss-poise-fill"></div></div>
+      <div id="boss-sub">Khí phách: Đỡ kiếm đúng chớp vàng hoặc Trọng kích để Phá Giáp</div>
+    </div>
+
+    <div id="callout">ĐỠ KIẾM TÓE LỬA!</div>
+
+    <div id="lab-panel">
+      <div class="panel-head">
+        <span>KIỂM ĐỊNH HƯỚNG A & LAI B→A</span>
+        <span id="fps-pill">60 FPS</span>
+      </div>
+      <div class="btn-grid" id="cam-btns">
+        <button class="chip active" data-cam="A">Sau Lưng (Bám Êm)</button>
+        <button class="chip" data-cam="FREE">Sau Lưng (Tự Do)</button>
+        <button class="chip" data-cam="BA">Thử Lai B → A</button>
+        <button class="chip" data-cam="B">Góc B (Chéo)</button>
+        <button class="chip" data-cam="CLOSE">Soi Chân & Tay</button>
+      </div>
+      <div class="btn-grid">
+        <button class="chip active" id="btn-gender">Nam / Nữ</button>
+        <button class="chip active" id="btn-weapon">Đại Kiếm Đồng</button>
+        <button class="chip active" id="btn-armor">Mũ & Giáp</button>
+      </div>
+      <div class="btn-grid" id="ai-btns">
+        <button class="chip active" data-ai="duel">Boss Đánh Thật</button>
+        <button class="chip" data-ai="spar">Tập Đỡ & Lướt</button>
+        <button class="chip" data-ai="idle">Boss Đứng Yên</button>
+        <button class="chip" id="btn-reset">Đấu Lại</button>
+      </div>
+      <div class="hint-line">
+        <b>WASD</b>: Bước khóa Boss (Ngang/Lùi/Bậc đá) · <b>Chuột trái / J</b>: Chém 4 nhịp<br/>
+        <b>K</b>: Trọng kích · <b>Space</b>: Lướt Bullet-Time · <b>Chuột phải / E</b>: Đỡ Kiếm 2 Tay
+      </div>
+    </div>
+
+    <div id="stick-zone">
+      <div id="stick-ring"></div>
+      <div id="stick-nub"></div>
+    </div>
+
+    <div id="action-cluster">
+      <button class="act-btn" id="btn-parry">ĐỠ KIẾM<small>E / Chuột P</small></button>
+      <button class="act-btn" id="btn-heavy">BỔ NẶNG<small>Phím K</small></button>
+      <button class="act-btn" id="btn-dash">LƯỚT<small>Space</small></button>
+      <button class="act-btn" id="btn-attack"><span id="atk-text">CHÉM</span><small>J / Chuột T</small></button>
+    </div>
+
+    <script type="module" src="/src/thu-3d.js"></script>
+  </body>
+</html>

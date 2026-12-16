@@ -1,39 +1,48 @@
 {
-  "_note": "Thông số hiển thị và cảm giác đòn (việc 1.1, 1.4). Camera chéo từ trên cao kiểu Diablo (GDD 1, 9). Đơn vị: độ, mét, mili giây.",
+  "_note": "Thông số hiển thị và cảm giác đòn Hướng A (góc nhìn sau lưng mặc định 15.1m, góc chúc 29°, trục Nam → Bắc chống chóng mặt). Đơn vị: độ, mét, mili giây.",
   "camera": {
-    "fov": 40,
-    "pitch": 55,
-    "yaw": 45,
-    "distance": 14.5,
-    "bossZoom": 1.15,
-    "near": 0.5,
-    "far": 120,
-    "followLerp": 8
+    "fov": 42,
+    "pitch": 29,
+    "yaw": 0,
+    "distance": 15.1,
+    "distanceMin": 11.0,
+    "distanceMax": 19.0,
+    "lookUpY": 1.15,
+    "lookAheadZ": -2.2,
+    "bossZoom": 1.08,
+    "near": 0.45,
+    "far": 220,
+    "followLerp": 8.5
   },
   "renderer": {
     "maxPixelRatio": 2,
     "antialias": true,
     "background": "#1a1410",
-    "fogNear": 28,
-    "fogFar": 60
+    "fogNear": 48,
+    "fogFar": 145
   },
   "light": {
-    "ambient": 1.1,
-    "sun": 2.4,
+    "ambient": 1.15,
+    "sun": 2.45,
     "sunDirection": [
-      -0.5,
+      -0.42,
       1,
-      0.35
+      0.52
     ]
   },
   "feel": {
-    "hitStopMs": 70,
-    "hitShake": 0.2,
+    "hitStopMs": 52,
+    "critHitStopMs": 42,
+    "critFovPunch": 1.35,
+    "critPunchSec": 0.095,
+    "comboTimeoutSec": 3.6,
+    "hitShake": 0.18,
+    "critShake": 0.26,
     "hurtShake": 0.3,
-    "shakeMaxOffset": 0.35,
-    "damageNumberLife": 0.8
+    "shakeMaxOffset": 0.32,
+    "damageNumberLife": 0.85
   },
   "minimap": {
-    "viewRadius": 26
+    "viewRadius": 28
   }
 }

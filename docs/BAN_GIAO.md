@@ -3,6 +3,16 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **ĐÊM 2026-12-16 (máy nhà — Đại nhiệm vụ nâng cấp Action 3D Hướng A, Chặng 1/6 HOÀN TẤT & ĐÃ PUSH `main`):**
+  - **Đã hoàn thành Chặng 1 (Camera 15.1m, Cài đặt góc nhìn, Chạy khẩn cấp, Lùi không quay lưng & Lướt Tàn Ảnh 2 tầng):**
+    1. **Camera Hướng A `15.1m` chống chóng mặt (`src/render/CameraRig.js`, `src/data/render.json`):** Góc chúc `29°`, trục `yaw: 0°` ổn định Nam → Bắc (0 xoay văng camera khi lách/lướt), thêm thanh trượt Cài đặt `Góc nhìn sau lưng: 11.0m – 19.0m` (mặc định đúng `15.1m`, lưu vào `Save.js`) trong `src/ui/Menu.js`, khóa cứng mọi cử chỉ thu phóng 2 ngón / trackpad pinch trong `src/input/blockBrowserZoom.js`.
+    2. **Làm mờ xuyên thấu vật cản (`src/render/occlusionFade.js`):** Tích hợp Bayer Dither 4x4 GPU cho tường gạch, đầu tường, tán rừng, trụ biểu và nhà/cây ở Làng Thát Đoài khi xen giữa camera và nhân vật (0 lỗi thứ tự alpha, giữ nguyên 60 FPS), nâng tầm mở sương `Fog.js` theo hình elip hướng Tiến (`26m`) và hạ sương là mặt đất (`y = 0.28`).
+    3. **Vòng định vị nguyên tố dưới chân (`src/render/HeroFootRing.js`) & Dáng chạy khẩn cấp / Lùi chiến thuật (`src/core/Player.js`, `src/render/hero.js`):** Tăng tốc chạy khẩn cấp `6.2 m/s`, đổ trọng tâm chiến binh lao về trước; nhấn `S` / kéo Joystick lùi nhân vật giữ nguyên lưng về camera, mặt và mũi vũ khí gườm thẳng phía trước.
+    4. **Lướt Tàn Ảnh 2 tầng tích lũy (`player.json`, `ShadowAfterimage.js`, `Hud.js`):** `maxCharges: 2`, hồi `2.4s`/tầng (hiển thị vòng quét conic + số giây + 2 chấm tầng trên `#btn-dash`), né sát đòn kích hoạt Bullet-Time `0.28x` trong `0.55s` và thưởng hồi nhanh `1.0s`.
+    5. **Nhật ký Tự Review (Tester) → Tự Sửa ngay (Senior VFX/Animator) cuối Chặng 1:**
+       - *Phát hiện 1:* Ở Làng Thát Đoài nút `"Vào mê thành"` (`#btn-act`) đè lên nút `#btn-dash`. → *Đã sửa:* Đưa `#btn-act` ra chính giữa cạnh dưới màn hình, cách `#btn-dash` hơn `307px`.
+       - *Phát hiện 2:* Khi nhả phím `S`, vận tốc quán tính giảm tốc `0.15s` làm nhân vật xoay mặt lại phía camera, và bước chân lùi còn hơi chúi người giống chạy tới. → *Đã sửa:* Khóa chỉ đổi hướng mặt khi đang có input thực (`mag > 0.08`) và khử góc đổ lưng gốc của clip `Running` + pha `36%` tấn thấp `Alert` khi lùi.
+       - *Phát hiện 3:* Shader tàn ảnh tự viết thiếu biến `boneMatX` trên r160+. → *Đã sửa:* Chuyển sang `MeshPhongMaterial` HDR Emissive native skinning, kiểm chứng trình duyệt hiện rõ chuỗi bóng tàn ảnh 3D phát sáng + vệt gió dưới đất, `0` lỗi console/WebGL, `60 FPS`.
 - **CHỐT CA CHIỀU TỐI 2026-12-16 (máy công ty → máy nhà) — ĐÃ COMMIT & PUSH TOÀN BỘ MÃ NGUỒN + LỊCH SỬ TRÒ CHUYỆN LÊN `main`:**
   - **ĐỌC NGAY KHI VỀ NHÀ:** Toàn bộ 18 lượt trao đổi trong ngày (đặc biệt từ **Lượt 13 đến Lượt 18** bàn sâu về việc lột xác Giao diện Sơn Mài Đông Sơn và định hướng **ĐỔI HẲN GAMEPLAY sang mô hình Lai B + A**) đã được lưu nguyên văn tại **`docs/TroChuyen_2026-12-16.md`**.
   - **Tóm tắt mạch chiến lược đang bàn dở với HUY để nối tiếp ngay ở máy nhà:**

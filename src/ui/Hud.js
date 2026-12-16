@@ -34,9 +34,12 @@ export class Hud {
     this.hurtEl.id = 'vien-dau';
     this.lowEl = document.createElement('div');
     this.lowEl.id = 'vien-nguy';
+    this.critEdgeEl = document.createElement('div');
+    this.critEdgeEl.id = 'vien-crit';
     const hudEl = document.getElementById('hud');
     document.body.insertBefore(this.hurtEl, hudEl);
     document.body.insertBefore(this.lowEl, hudEl);
+    document.body.insertBefore(this.critEdgeEl, hudEl);
     this.lastK = 1;
     this.hurtT = 0;
 
@@ -111,9 +114,29 @@ export class Hud {
     this.bossName = this.bossEl.querySelector('.name');
     this.autoAttack = false; // bật khi đo FPS
 
+    // Nút Lướt Tàn Ảnh 2 tầng (Shift / K / chạm nút cánh cung bên phải)
+    this.onDash = null;
+    this.dashBtn = document.getElementById('btn-dash');
+    this.dashSecEl = this.dashBtn?.querySelector('.dash-sec');
+    this.dashPips = this.dashBtn ? [...this.dashBtn.querySelectorAll('.pip')] : [];
+    this.dashBtn?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.onDash?.();
+    });
+
+    // Bộ đếm Liên Kích (Combo) & Chí Mạng cỡ lớn bên trái chuẩn Video mẫu 1
+    this.comboEl = document.getElementById('combo-banner');
+    this.comboCountEl = this.comboEl?.querySelector('.cb-count');
+    this.comboCritEl = this.comboEl?.querySelector('.cb-crit');
+    this.comboCount = 0;
+    this.comboT = 0;
+    this.comboCritT = 0;
+
     this.keyAttack = false;
     window.addEventListener('keydown', (e) => {
       if (e.code === 'KeyE' && !e.repeat && !this.actBtn.hidden) this.onAct?.();
+      if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') && !e.repeat) this.onDash?.();
       if (e.code === 'Space' || e.code === 'KeyJ') this.keyAttack = true;
     });
     window.addEventListener('keyup', (e) => {
@@ -206,6 +229,45 @@ export class Hud {
     this.pillBtn.classList.toggle('wait', wait > 0);
     this.pillBtn.classList.toggle('on', on > 0);
     this.pillBtn.innerHTML = `Mật ong <b>×${n}</b>${wait > 0 ? `<small>${Math.ceil(wait)}s</small>` : ''}`;
+  }
+
+  // Cập nhật nút Lướt Tàn Ảnh: 2 tầng tích lũy + vòng quét conic + số giây hồi (2.4s -> 0.1s)
+  setDash(charges, maxCharges, cdWait, cdTotal) {
+    if (!this.dashBtn) return;
+    const wait10 = charges < maxCharges ? Math.ceil(Math.max(0, cdWait) * 10) : 0;
+    const key = `${charges}|${wait10}`;
+    if (key === this.lastDashKey) return;
+    this.lastDashKey = key;
+    this.dashBtn.classList.toggle('empty', charges <= 0);
+    this.dashBtn.classList.toggle('recharging', charges < maxCharges);
+    const ratio = charges < maxCharges && cdTotal > 0 ? Math.max(0, Math.min(1, cdWait / cdTotal)) : 0;
+    this.dashBtn.style.setProperty('--cd-deg', `${Math.round(ratio * 360)}deg`);
+    if (this.dashSecEl) {
+      this.dashSecEl.textContent = charges < maxCharges && cdWait > 0 ? `${(wait10 / 10).toFixed(1)}s` : '';
+    }
+    this.dashPips.forEach((pip, idx) => pip.classList.toggle('on', idx < charges));
+  }
+
+  // Ghi nhận Liên Kích (Combo) & Chí Mạng nảy lực bên trái màn hình + viền kim quang nhẹ khi nổ Crit
+  registerCombo(hitsCount = 1, hasCrit = false) {
+    this.comboCount += Math.max(1, hitsCount);
+    this.comboT = this.feel.comboTimeoutSec || 3.6;
+    if (this.comboEl && this.comboCount >= 2) {
+      this.comboEl.hidden = false;
+      this.comboCountEl.textContent = String(this.comboCount);
+      this.comboEl.classList.remove('pop');
+      void this.comboEl.offsetWidth;
+      this.comboEl.classList.add('pop');
+      if (hasCrit && this.comboCritEl) {
+        this.comboCritEl.hidden = false;
+        this.comboCritT = 1.1;
+      }
+    }
+    if (hasCrit && this.critEdgeEl) {
+      this.critEdgeEl.classList.remove('flash');
+      void this.critEdgeEl.offsetWidth;
+      this.critEdgeEl.classList.add('flash');
+    }
   }
 
   setHp(hp, max) {
@@ -308,11 +370,16 @@ export class Hud {
     this.deathEl.hidden = !show;
   }
 
-  // Số sát thương bật lên. kind: 'deal' | 'crit' | 'hurt' | 'heal' | 'coin' | 'dodge'
+  // Số sát thương bật lên. kind: 'deal' | 'crit' | 'hurt' | 'heal' | 'coin' | 'dodge' | 'perfect'
   damageNumber(pos, amount, kind) {
     const el = this.pool.pop() || document.createElement('div');
     el.className = `dmg ${kind}`;
-    el.textContent = kind === 'dodge' ? 'Né' : (kind === 'heal' || kind === 'coin' ? '+' : '') + Math.max(1, Math.round(amount));
+    el.textContent =
+      kind === 'perfect'
+        ? 'LƯỚT HOÀN HẢO!'
+        : kind === 'dodge'
+          ? 'Tàn ảnh né'
+          : (kind === 'heal' || kind === 'coin' ? '+' : '') + Math.max(1, Math.round(amount)) + (kind.includes('crit') ? '!' : '');
     this.numLayer.appendChild(el);
     this.numbers.push({
       el,
@@ -329,6 +396,16 @@ export class Hud {
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) this.toastEl.classList.remove('show');
     if (this.whisperT > 0 && (this.whisperT -= dt) <= 0 && this.whisperEl) {
       this.whisperEl.classList.remove('show');
+    }
+    if (this.comboT > 0) {
+      this.comboT -= dt;
+      if (this.comboT <= 0) {
+        this.comboCount = 0;
+        if (this.comboEl) this.comboEl.hidden = true;
+      }
+    }
+    if (this.comboCritT > 0 && (this.comboCritT -= dt) <= 0 && this.comboCritEl) {
+      this.comboCritEl.hidden = true;
     }
     const life = this.feel.damageNumberLife;
     for (let i = this.numbers.length - 1; i >= 0; i--) {

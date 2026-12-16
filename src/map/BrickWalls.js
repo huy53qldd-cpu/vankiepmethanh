@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { camera } from '../data/render.json';
+import { patchWallOcclusion } from '../render/occlusionFade.js';
 
 // Dựng sàn và tường gạch, chia map thành từng mảng để máy chỉ vẽ mảng trong khung hình.
 // Vân bề mặt trải theo mét nên liền mạch qua các ô. Ánh lửa và góc tối chân tường tính sẵn vào màu đỉnh
@@ -130,8 +131,8 @@ export function buildBricks({ map, height, maps, lamps, lamp, floorTint, wallTin
   const floorMat = !bump
     ? new THREE.MeshLambertMaterial({ map: maps.floor, color: floorTint, vertexColors: true })
     : new THREE.MeshPhongMaterial({ map: maps.floor, color: floorTint, vertexColors: true, bumpMap: maps.floor, bumpScale: bump, specular: '#5a4838', shininess: 28 });
-  const wallMat = new THREE.MeshLambertMaterial({ map: maps.wall, color: wallTint, vertexColors: true });
-  const topMat = new THREE.MeshLambertMaterial({ map: maps.top || maps.wall, color: topTint, vertexColors: true });
+  const wallMat = patchWallOcclusion(new THREE.MeshLambertMaterial({ map: maps.wall, color: wallTint, vertexColors: true }));
+  const topMat = patchWallOcclusion(new THREE.MeshLambertMaterial({ map: maps.top || maps.wall, color: topTint, vertexColors: true }));
   for (let cz = 0; cz < H; cz += CHUNK)
     for (let cx = 0; cx < W; cx += CHUNK) {
       [floor, wall, top] = [make(), make(), make()];

@@ -1,25 +1,68 @@
 import * as THREE from 'three';
+import { updateOcclusionTargets } from './occlusionFade.js';
 
-// Camera chéo từ trên cao, luôn nhìn theo một mục tiêu (nhân vật).
-// pitch: góc nghiêng so với mặt đất; yaw: góc xoay quanh trục đứng.
-// Rung màn hình: setShake(0..1) mỗi khung, độ lệch tối đa shakeMaxOffset mét.
+// Camera Hướng A (mặc định 15.1m phía sau lưng nhân vật, góc chúc ~29°, trục hướng nhìn Nam → Bắc ổn định).
+// - Tuyệt đối không xoay văng yaw gây chóng mặt khi nhân vật lách ngang, lùi hay lướt.
+// - Hỗ trợ chỉnh cự ly trong Cài đặt (11.0m – 19.0m, mặc định 15.1m), micro-FOV punch khi nổ Chí Mạng / Lướt,
+//   cập nhật vùng làm mờ xuyên thấu vật cản xen giữa camera và nhân vật, và chuyển cảnh mượt từ Vòng xoay Vũ khí 3D.
+
 export class CameraRig {
-  constructor(cfg, shakeMaxOffset = 0.35) {
+  constructor(cfg, shakeMaxOffset = 0.32) {
     this.cfg = cfg;
     this.shakeMaxOffset = shakeMaxOffset;
-    this.camera = new THREE.PerspectiveCamera(cfg.fov, 16 / 9, cfg.near, cfg.far);
+    this.baseFov = cfg.fov || 42;
+    this.camera = new THREE.PerspectiveCamera(this.baseFov, 16 / 9, cfg.near, cfg.far);
     this.focus = new THREE.Vector3();
+    this.lookPoint = new THREE.Vector3();
     this.offset = new THREE.Vector3();
     this.target = null;
     this.shake = 0;
-    this.zoom = 1; // độ xa hiện tại, trượt dần tới zoomTo
+    this.zoom = 1;
     this.zoomTo = 1;
+    this.distance = cfg.distance ?? 15.1;
 
-    const pitch = THREE.MathUtils.degToRad(cfg.pitch);
-    const yaw = THREE.MathUtils.degToRad(cfg.yaw);
-    const horiz = Math.cos(pitch) * cfg.distance;
-    this.offset.set(Math.sin(yaw) * horiz, Math.sin(pitch) * cfg.distance, Math.cos(yaw) * horiz);
+    // Hiệu ứng giật zoom nhẹ màn hình khi nổ Crit / Lướt
+    this.fovPunch = 0;
+    this.fovPunchT = 0;
+    this.fovPunchDur = 0.095;
+    this.fovPunchAmp = 0;
+
+    // Hook chuyển cảnh mượt (ví dụ bay từ sảnh chọn Vũ khí 3D ra đúng 15.1m sau lưng nhân vật)
+    this.cinematic = null;
+
+    this.recomputeOffset();
     this.snap();
+  }
+
+  recomputeOffset() {
+    const minD = this.cfg.distanceMin ?? 11.0;
+    const maxD = this.cfg.distanceMax ?? 19.0;
+    this.distance = THREE.MathUtils.clamp(Number(this.distance) || 15.1, minD, maxD);
+    const pitch = THREE.MathUtils.degToRad(this.cfg.pitch);
+    const yaw = THREE.MathUtils.degToRad(this.cfg.yaw);
+    const horiz = Math.cos(pitch) * this.distance;
+    this.offset.set(Math.sin(yaw) * horiz, Math.sin(pitch) * this.distance, Math.cos(yaw) * horiz);
+  }
+
+  setDistance(dist) {
+    this.distance = dist;
+    this.recomputeOffset();
+  }
+
+  // deltaDeg âm = zoom nhích gần tạo lực đòn Crit / Lướt mạnh mẽ
+  punchFov(deltaDeg = -1.35, duration = 0.095) {
+    this.fovPunchAmp = deltaDeg;
+    this.fovPunchDur = Math.max(0.04, duration);
+    this.fovPunchT = this.fovPunchDur;
+  }
+
+  startTransition(fromPos, fromLook, duration = 0.85) {
+    this.cinematic = {
+      fromPos: fromPos.clone(),
+      fromLook: fromLook.clone(),
+      t: 0,
+      duration: Math.max(0.2, duration),
+    };
   }
 
   follow(object3d) {
@@ -27,10 +70,18 @@ export class CameraRig {
     this.snap();
   }
 
+  computeDesiredLook(out) {
+    const upY = this.cfg.lookUpY ?? 1.15;
+    const aheadZ = this.cfg.lookAheadZ ?? -2.2;
+    return out.set(this.focus.x, this.focus.y + upY, this.focus.z + aheadZ);
+  }
+
   snap() {
     if (this.target) this.focus.copy(this.target.position);
-    this.camera.position.copy(this.focus).add(this.offset);
-    this.camera.lookAt(this.focus);
+    this.computeDesiredLook(this.lookPoint);
+    this.camera.position.copy(this.focus).addScaledVector(this.offset, this.zoom);
+    this.camera.lookAt(this.lookPoint);
+    if (this.target) updateOcclusionTargets(this.camera.position, this.target.position, true);
   }
 
   setAspect(w, h) {
@@ -42,14 +93,45 @@ export class CameraRig {
     if (!this.target) return;
     const k = 1 - Math.exp(-this.cfg.followLerp * dt);
     this.focus.lerp(this.target.position, k);
-    this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-2.5 * dt));
+    this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-2.8 * dt));
+
+    this.computeDesiredLook(this.lookPoint);
     this.camera.position.copy(this.focus).addScaledVector(this.offset, this.zoom);
-    this.camera.lookAt(this.focus);
+
+    if (this.cinematic) {
+      this.cinematic.t += dt;
+      const u = Math.min(1, this.cinematic.t / this.cinematic.duration);
+      // Đường cong S mượt (easeInOutCubic) bay vòng từ màn chọn vũ khí ra đúng sau lưng 15.1m
+      const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      this.camera.position.lerpVectors(this.cinematic.fromPos, this.camera.position, e);
+      const lk = _tmpLook.lerpVectors(this.cinematic.fromLook, this.lookPoint, e);
+      this.camera.lookAt(lk);
+      if (u >= 1) this.cinematic = null;
+    } else {
+      this.camera.lookAt(this.lookPoint);
+    }
+
+    // Cập nhật Micro-FOV Punch (Crit / Dash)
+    let targetFov = this.baseFov;
+    if (this.fovPunchT > 0) {
+      this.fovPunchT = Math.max(0, this.fovPunchT - dt);
+      const p = Math.sin((this.fovPunchT / this.fovPunchDur) * Math.PI);
+      targetFov = this.baseFov + this.fovPunchAmp * p;
+    }
+    if (Math.abs(this.camera.fov - targetFov) > 0.005) {
+      this.camera.fov = targetFov;
+      this.camera.updateProjectionMatrix();
+    }
+
     if (this.shake > 0) {
       const s = this.shake * this.shake * this.shakeMaxOffset;
       this.camera.position.x += (Math.random() * 2 - 1) * s;
       this.camera.position.y += (Math.random() * 2 - 1) * s;
       this.camera.position.z += (Math.random() * 2 - 1) * s;
     }
+
+    updateOcclusionTargets(this.camera.position, this.target.position, true);
   }
 }
+
+const _tmpLook = new THREE.Vector3();

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { camera } from '../data/render.json';
 import { makeRng } from '../core/rng.js';
+import { patchWallOcclusion } from '../render/occlusionFade.js';
 
 // Cây cối của map phế tích (themes.json: jungle). Mỗi cây là một tấm hình đứng quay sẵn về phía camera,
 // vì camera không bao giờ xoay. Chỉ để nhìn, không va chạm.
@@ -72,8 +73,8 @@ export function buildJungle({ map, height, theme, tex, lamps }) {
       else put(some(), px, height, pz);
     }
 
-  const leaf = new THREE.MeshLambertMaterial({ map: tex.leaf, alphaTest: 0.35, alphaToCoverage: true });
-  const tree = new THREE.MeshLambertMaterial({ map: tex.tree, alphaTest: 0.35, alphaToCoverage: true });
+  const leaf = patchWallOcclusion(new THREE.MeshLambertMaterial({ map: tex.leaf, alphaTest: 0.35, alphaToCoverage: true }));
+  const tree = patchWallOcclusion(new THREE.MeshLambertMaterial({ map: tex.tree, alphaTest: 0.35, alphaToCoverage: true }));
   const warm = new THREE.Color(theme.light.color);
   const tint = new THREE.Color(J.tint);
   const c = new THREE.Color();

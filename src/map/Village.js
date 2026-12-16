@@ -6,6 +6,7 @@ import { glowPools } from './MazeDecor.js';
 import { placeRoomModel } from './RoomModels.js';
 import { makeGeomancer } from '../render/geomancer.js';
 import * as M from '../render/villageModels.js';
+import { patchWallOcclusion } from '../render/occlusionFade.js';
 
 // Làng Thát Đoài (GDD 8): cảnh riêng, dùng chung đèn và nhân vật với mê cung.
 // Cung cấp va chạm (resolveCircle) như MapView, và cổng / người làng đang đứng gần.
@@ -163,7 +164,7 @@ export class Village {
     this.t = 0;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(DAY);
-    this.scene.fog = new THREE.Fog(DAY, 30, 62);
+    this.scene.fog = new THREE.Fog(DAY, 48, 135);
     const put = (obj, x, z, deg = 0) => {
       obj.position.set(x, 0, z);
       obj.rotation.y = (deg * Math.PI) / 180;
@@ -171,6 +172,7 @@ export class Village {
     };
     const flat = (pw, ph, map, y) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map, roughness: 1 }));
+      m.userData.isGround = true;
       m.rotation.x = -Math.PI / 2;
       m.position.set(w / 2, y, h / 2);
       m.receiveShadow = true;
@@ -199,6 +201,13 @@ export class Village {
     // Quầng sáng đèn lồng, lò rèn, cổng sương (không dùng đèn thật)
     this.scene.add(glowPools([[17, 8.2, 5, '#ff9a3c'], [21, 8.2, 5, '#ff9a3c'], [32, 8, 6, '#ff6a20'], [5 + 2.6, 24, 5, '#c07a30'], [3.6, data.gate.z, 7, '#2fd8c0'], [21, 21.5, 5, '#1f8a98'], [6.5, 8, 5, '#2a9a80'], [POND.x, POND.z, 9, '#1c7a88']]));
     this.plant(w, h);
+    // Làm mờ xuyên thấu tự động cho mái đình, tán đa, cổng làng, bụi tre khi lọt vào giữa camera 15.1m và nhân vật
+    this.scene.traverse((o) => {
+      if (!o.isMesh || o.userData.isGround || o.isSkinnedMesh) return;
+      for (const mat of [].concat(o.material)) {
+        if (mat && !mat.isShaderMaterial && !mat.transparent) patchWallOcclusion(mat);
+      }
+    });
 
     // Vật cản: hộp [x0, z0, x1, z1] và hình tròn [x, z, bán kính]
     this.boxes = [

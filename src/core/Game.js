@@ -32,6 +32,7 @@ import { SubSkill, SUBS } from '../skills/SubSkill.js';
 import { napMonPhu } from '../render/mon_phu.js';
 import { packBits, unpackBits } from '../save/Save.js';
 import { disposeTree } from '../render/disposeTree.js';
+import { ShadowAfterimagePool } from '../vfx/ShadowAfterimage.js';
 
 // Theme của map, đè màu tạm theo hành (themes.json: _byElement, việc 3.3)
 export function themeFor(def) {
@@ -83,6 +84,26 @@ export class Game {
 
     const initGender = char?.gender === 'nu' ? 'nu' : playerCfg.gender || 'nam';
     this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender });
+    this.afterimages = new ShadowAfterimagePool(scene);
+    this.bulletTimeT = 0;
+    this.bulletTimeScale = 1;
+    this.onCameraPunch = null;
+    this.player.onSpawnAfterimage = (op = 0.86) => {
+      this.afterimages.spawn(this.player.obj, this.player.model.skin, this.player.attackElement, 0.56, op, this.player.gender);
+    };
+    this.onDash = () => {
+      this.onCameraPunch?.(-1.45, 0.16);
+      this.vfx.emitSound('chem', 'charge', this.player.pos);
+    };
+    this.onPerfectDash = () => {
+      const dCfg = playerCfg.dash;
+      this.bulletTimeT = dCfg.bulletTimeSec || 0.55;
+      this.bulletTimeScale = dCfg.bulletTimeScale || 0.28;
+      this.onCameraPunch?.(-2.15, 0.24);
+      this.ui.damageNumber(this.player.pos, 0, 'perfect');
+      this.vfx.play('len_tang', { element: this.player.attackElement, origin: this.player.pos, radius: 1.15, live: true });
+      this.vfx.emitSound('nhat_do', 'burst', this.player.pos);
+    };
     // Cảnh giới, tu vi (việc 3.2): chỉ số cộng theo tầng nên phải có trước applyGear
     this.realm = this.player.realm = new Realm(char?.realm);
     this.player.inventory = new Inventory(char, () => {
@@ -409,6 +430,7 @@ export class Game {
       }
     }
     this.ui.setPill(this.player.inventory.count('mat_ong_rung'), this.pillWait || 0, this.pillOn || 0);
+    this.ui.setDash?.(this.player.dashCharges, this.player.dashCfg.maxCharges, this.player.dashCdT, this.player.dashCfg.cooldown);
     this.player.updateMp(dt);
   }
 
@@ -567,7 +589,7 @@ export class Game {
   }
 
   damagePlayer(monster, atk) {
-    if (Math.random() < (this.player.gear?.dodge || 0)) {
+    if (this.player.invulnerable || Math.random() < (this.player.gear?.dodge || 0)) {
       this.ui.damageNumber(this.player.pos, 0, 'dodge');
       return;
     }
@@ -586,7 +608,7 @@ export class Game {
   }
 
   hurtPlayer(amount, shake) {
-    if (this.player.dead || this.benchmarking) return;
+    if (this.player.dead || this.benchmarking || this.player.invulnerable) return;
     // Pháp sư "Linh lực hộ thể" (GDD 4.4): MP đỡ một phần sát thương, tắt khi MP dưới 25%
     const t = this.player.job?.trait;
     if (t?.shield && this.player.mp >= this.player.maxMp * t.offBelow) {
@@ -614,11 +636,16 @@ export class Game {
     this.map.update(dt, this);
     if (simDt === 0) return;
     this.time += simDt;
+    if (this.bulletTimeT > 0) {
+      this.bulletTimeT = Math.max(0, this.bulletTimeT - dt);
+    }
+    const mobDt = this.bulletTimeT > 0 ? simDt * this.bulletTimeScale : simDt;
 
     this.player.update(simDt, input, camera, this.map);
+    this.afterimages.update(dt);
     this.updatePills(simDt);
     this.fog.reveal(this.player.pos.x, this.player.pos.z);
-    this.nav.update(simDt, this.player.pos);
+    this.nav.update(mobDt, this.player.pos);
     this.attack.update(simDt, this.ui.attacking);
     this.subSkill.update(simDt);
     this.vfx.update(simDt, dt); // sau khi nhân vật cử động, để hiệu ứng trên tay không trễ một khung
@@ -626,16 +653,16 @@ export class Game {
     this.assignSurround();
     for (let i = this.monsters.length - 1; i >= 0; i--) {
       const m = this.monsters[i];
-      if (!m.update(simDt)) {
+      if (!m.update(mobDt)) {
         m.dispose();
         this.monsters.splice(i, 1);
       }
     }
     this.separateMonsters();
     this.quest.update(simDt);
-    this.bossRoom.update(simDt);
+    this.bossRoom.update(mobDt);
     this.secrets.update(simDt);
-    this.traps.update(simDt);
+    this.traps.update(mobDt);
     if (this.benchmarking) this.keepBenchmark();
 
     const target = this.player.dead ? null : this.attack.findTarget(playerCfg.targetRingRange);

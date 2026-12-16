@@ -13,6 +13,7 @@ import { loadBronzeBoss } from './render/bronzeBoss.js';
 import { loadBricks } from './map/FireDecor.js';
 import { loadRoomModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
+import { HeroFootRing } from './render/HeroFootRing.js';
 import { setupOrientationGuard } from './ui/OrientationGuard.js';
 import { FpsCounter } from './ui/FpsCounter.js';
 import { blockBrowserZoom } from './input/blockBrowserZoom.js';
@@ -73,7 +74,9 @@ onResize((w, h) => {
 });
 
 const hud = new Hud(renderCfg.feel);
-const settings = { music: true, sfx: true, fps: true, quality: 'auto', ...save.data.settings };
+const defaultCamDist = renderCfg.camera.distance ?? 15.1;
+const settings = { music: true, sfx: true, fps: true, quality: 'auto', camDist: defaultCamDist, ...save.data.settings };
+rig.setDistance(settings.camDist);
 const keep = (s) => save.setSettings(Object.assign(settings, s));
 
 const game = new Game({
@@ -99,6 +102,8 @@ const game = new Game({
 });
 
 hud.setRealm(game.realm);
+game.onCameraPunch = (deg, dur) => rig.punchFov(deg, dur);
+const footRing = new HeroFootRing(scene);
 
 // Âm thanh: iPhone chỉ mở tiếng sau khi người chơi chạm
 const sound = new Sound(settings);
@@ -174,6 +179,10 @@ function getSkillMoveDir() {
 hud.onPill = () => game.usePill();
 hud.onSkill = () => game.useSub(getSkillMoveDir());
 hud.onMpot = () => game.useMpot();
+hud.onDash = () => {
+  if (panelOpen()) return;
+  game.player.triggerDash(moveInput, rig.camera, village.active ? null : game);
+};
 hud.onAct = () => {
   if (panelOpen()) return;
   if (!village.active) {
@@ -198,7 +207,7 @@ hud.onAct = () => {
 
 // Làng (GDD 8) là cảnh riêng; đèn và nhân vật chuyển qua lại giữa hai cảnh
 const village = new Village();
-const movable = [game.player.obj, sun.target, ...Object.values(lights)];
+const movable = [game.player.obj, game.afterimages.group, footRing.mesh, sun.target, ...Object.values(lights)];
 function moveTo(home) {
   village.active = home;
   (home ? village.scene : scene).add(...movable);
@@ -376,6 +385,19 @@ const menu = new Menu(
         if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi`);
         else game.setGender(game.player.gender === 'nu' ? 'nam' : 'nu');
       },
+    },
+    {
+      type: 'slider',
+      min: renderCfg.camera.distanceMin ?? 11.0,
+      max: renderCfg.camera.distanceMax ?? 19.0,
+      step: 0.1,
+      defaultVal: defaultCamDist,
+      get: () => settings.camDist,
+      set: (v) => {
+        keep({ camDist: v });
+        rig.setDistance(v);
+      },
+      label: (v) => `Góc nhìn sau lưng: ${Number(v).toFixed(1)}m`,
     },
     {
       label: () => `Đồ họa: ${quality.label}`,
@@ -797,15 +819,20 @@ function frame(now) {
     if (!paused) {
       if (trib.active) {
         game.player.update(dt, moveInput, rig.camera, trib);
+        game.afterimages.update(realDt);
+        hud.setDash(game.player.dashCharges, game.player.dashCfg.maxCharges, game.player.dashCdT, game.player.dashCfg.cooldown);
         trib.update(dt);
         game.vfx.update(dt, realDt);
       } else if (home) {
         game.player.update(dt, moveInput, rig.camera, village);
+        game.afterimages.update(realDt);
+        hud.setDash(game.player.dashCharges, game.player.dashCfg.maxCharges, game.player.dashCdT, game.player.dashCfg.cooldown);
         game.player.updateMp(dt);
         if (needJob() && !panelOpen()) jobMenu.open();
         village.update(dt);
       } else game.update(dt, moveInput, rig.camera);
     }
+    footRing.update(dt, game.player);
     if (!paused) weaponGlow.update(dt);
     else if (village.active && weaponGlow.vfx) weaponGlow.vfx.update(0, dt);
     puzzle.update(dt);
@@ -840,4 +867,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Cho phép kiểm tra từ bảng điều khiển trình duyệt khi cần
-window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap };
+window.__vkmt = { renderer, scene, camera: rig.camera, rig, game, joystick, keyboard, moveInput, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap };

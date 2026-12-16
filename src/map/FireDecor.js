@@ -5,6 +5,7 @@ import { buildBricks } from './BrickWalls.js';
 import { buildJungle } from './Jungle.js';
 import { glowPools } from './MazeDecor.js';
 import { loadRoomModels, loadRoots, makeRoots, placeRoomModel } from './RoomModels.js';
+import { patchWallOcclusion } from '../render/occlusionFade.js';
 
 // Phong cách gạch và ánh lửa (themes.json): gạch, trụ biểu, phù điêu trống đồng, rễ đa, đèn theo nhân vật.
 // Dùng chung cho mê cung và phòng mẫu. Ngọn lửa là hiệu ứng lua_den của Gemini.
@@ -47,7 +48,7 @@ export function placeFire(map, theme) {
       if (map.isWallTile(tx, tz) || skip.has(tz * map.W + tx)) continue;
       for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
         const solid = (k) => map.isWallTile(tx - dx + dz * k, tz - dz + dx * k);
-        const seen = dx + dz > 0;
+        const seen = dz >= 0 || Math.abs(dx) > 0;
         if (!solid(0)) continue;
         // Hai bên còn tường thì đẹp hơn sát góc
         const open = [-1, 1].every((k) => !map.isWallTile(tx + dz * k, tz + dx * k));
@@ -99,8 +100,9 @@ export class FireDecor {
     const face = new THREE.MeshLambertMaterial({ map: tex.drum, color: theme.drums.color, emissive: '#e09a40', emissiveMap: tex.drum, emissiveIntensity: theme.drums.glow });
     this.group.add(instances(new THREE.CylinderGeometry(0.85, 0.9, 0.16, 32).rotateY(Math.PI / 2).rotateX(Math.PI / 2), [bronze, face, bronze], drums, height * 0.57));
 
-    // Mỗi trụ một khối riêng (chung hình và màu), để máy chỉ vẽ trụ trong khung hình
-    const { geometry, material } = placeRoomModel('tru_bieu', [], theme.posts);
+    // Mỗi trụ một khối riêng (chung hình và màu), tự làm mờ xuyên thấu nếu chắn giữa camera 15.1m và nhân vật
+    const { geometry, material: rawPostMat } = placeRoomModel('tru_bieu', [], theme.posts);
+    const material = patchWallOcclusion(rawPostMat);
     for (const { x, z, dx, dz } of posts) {
       const m = new THREE.Mesh(geometry, material);
       m.name = 'tru_bieu';
