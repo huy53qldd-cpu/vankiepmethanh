@@ -1,7 +1,6 @@
 {
   "_note": "Tham số map (GDD 2). Map sinh theo seed. layout: lưới nút mê cung, mỗi nút là một khoảng hành lang rộng corridorTiles ô, ngăn nhau bởi tường dày wallTiles ô; mỗi ô rộng tileSize mét. Map 1 (HUY duyệt 2026-12-08): lối đi 10 m, 9x9 nút (110 m), 90–110 quái theo bầy 8–12 con, 2–3 thủ lĩnh. ranged: phần quái đánh xa trong mỗi bầy; packGap: 2 bầy cách nhau ít nhất (m); attackers: mỗi lúc bao nhiêu quái thường được ra đòn (thủ lĩnh, tinh anh, boss không tính).",
   "_pending": [
-    "difficulty",
     "monsters.packGap",
     "monsters.ranged",
     "traps.damage"
@@ -99,8 +98,8 @@
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_02",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 1.0,
+        "atk": 1.0
       }
     },
     {
@@ -189,14 +188,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 13,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_03",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 1.12,
+        "atk": 1.12
       }
     },
     {
@@ -285,14 +284,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 15,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_04",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 1.25,
+        "atk": 1.25
       }
     },
     {
@@ -381,14 +380,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 17,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_05",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 1.4,
+        "atk": 1.4
       }
     },
     {
@@ -477,14 +476,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 19,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_06",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 1.57,
+        "atk": 1.57
       }
     },
     {
@@ -573,14 +572,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 21,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_07",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 1.76,
+        "atk": 1.76
       }
     },
     {
@@ -669,14 +668,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 24,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_08",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 1.97,
+        "atk": 1.97
       }
     },
     {
@@ -765,14 +764,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 27,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_09",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 2.21,
+        "atk": 2.21
       }
     },
     {
@@ -861,14 +860,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 30,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_10",
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 2.48,
+        "atk": 2.48
       }
     },
     {
@@ -957,14 +956,14 @@
         "warningTime": 1.0,
         "upTime": 0.5,
         "rest": 0.9,
-        "damage": 12,
+        "damage": 33,
         "activeRange": 12
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": null,
       "difficulty": {
-        "hp": 1,
-        "atk": 1
+        "hp": 2.77,
+        "atk": 2.77
       },
       "_boss": "Boss cuối vùng Mộc Tinh làm ở việc 3.5; tạm dùng Đồng Nhân"
     }

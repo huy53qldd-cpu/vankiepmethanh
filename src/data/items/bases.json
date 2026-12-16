@@ -1,5 +1,5 @@
 {
-  "_note": "Khuôn món đồ theo ô (GDD 7.1). Món nào cũng có Máu. Số ở map 1, mỗi map sau cộng thêm growth (tuyến tính). Đủ 6 món Phàm ở map 1: +110 máu, +5 công. Vũ khí phụ mở ở Tụ Khí; Phi hành (linh thú) làm sau. elements: hành được phép rơi, không ghi thì đủ 5 hành.",
+  "_note": "Khuôn món đồ theo ô (GDD 7.1). Món nào cũng có Máu. Số ở map 1, mỗi map sau cộng thêm growth (tuyến tính). Đủ 6 món Phàm ở map 1: +110 máu, +5 công. Ô vu_khi_chinh có đủ 3 vũ khí Tán tu và 9 vũ khí chính của 3 nghề; sinh đồ chọn ô trước rồi mới chọn món hợp nghề để tỉ lệ rơi giáp/vũ khí luôn cân bằng 1/6.",
   "_pending": ["mainStat", "growth"],
   "growth": 0.25,
   "slots": [
@@ -16,6 +16,17 @@
     { "id": "quan", "slot": "quan", "name": "Quần", "mainStat": { "hp": 22, "armor": 3, "magicResist": 3 } },
     { "id": "giap_tay", "slot": "giap_tay", "name": "Giáp tay", "mainStat": { "hp": 16, "armor": 2, "attackSpeed": 0.03 } },
     { "id": "giap_chan", "slot": "giap_chan", "name": "Giáp chân", "mainStat": { "hp": 16, "armor": 2, "moveSpeed": 0.03 } },
-    { "id": "doan_kiem", "slot": "vu_khi_chinh", "name": "Đoản kiếm", "weaponSkill": "tt_dk", "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } }
+    { "id": "doan_kiem", "slot": "vu_khi_chinh", "class": "tan_tu", "name": "Đoản kiếm", "weaponSkill": "tt_dk", "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } },
+    { "id": "cung_go", "slot": "vu_khi_chinh", "class": "tan_tu", "name": "Cung gỗ", "weaponSkill": "tt_cg", "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } },
+    { "id": "manh_ngoc", "slot": "vu_khi_chinh", "class": "tan_tu", "name": "Mảnh ngọc tàn phiến", "weaponSkill": "tt_nt", "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } },
+    { "id": "kiem_dong", "slot": "vu_khi_chinh", "class": "dau_si", "name": "Kiếm đồng", "weaponSkill": "ds_kd", "mainStat": { "hp": 14, "atk": 4.5, "attackSpeed": 0.02 } },
+    { "id": "riu_xeo", "slot": "vu_khi_chinh", "class": "dau_si", "name": "Rìu xéo", "weaponSkill": "ds_rx", "mainStat": { "hp": 16, "atk": 4.8, "attackSpeed": 0.015 } },
+    { "id": "thuong_dong", "slot": "vu_khi_chinh", "class": "dau_si", "name": "Thương đồng", "weaponSkill": "ds_gi", "mainStat": { "hp": 14, "atk": 4.5, "attackSpeed": 0.025 } },
+    { "id": "cung_do", "slot": "vu_khi_chinh", "class": "xa_tien", "name": "Cung chim Lạc", "weaponSkill": "xt_cu", "mainStat": { "hp": 12, "atk": 4.6, "attackSpeed": 0.025 } },
+    { "id": "no_lien_chau", "slot": "vu_khi_chinh", "class": "xa_tien", "name": "Nỏ liên châu", "weaponSkill": "xt_no", "mainStat": { "hp": 12, "atk": 4.6, "attackSpeed": 0.02 } },
+    { "id": "phi_cham", "slot": "vu_khi_chinh", "class": "xa_tien", "name": "Phi châm", "weaponSkill": "xt_pc", "mainStat": { "hp": 11, "atk": 4.5, "attackSpeed": 0.03 } },
+    { "id": "chuoi_cuom", "slot": "vu_khi_chinh", "class": "phap_su", "name": "Chuỗi cườm", "weaponSkill": "ps_cc", "mainStat": { "hp": 13, "atk": 4.6, "attackSpeed": 0.02 } },
+    { "id": "quat_long", "slot": "vu_khi_chinh", "class": "phap_su", "name": "Quạt lông", "weaponSkill": "ps_ql", "mainStat": { "hp": 12, "atk": 4.5, "attackSpeed": 0.025 } },
+    { "id": "gay_than", "slot": "vu_khi_chinh", "class": "phap_su", "name": "Gậy thần", "weaponSkill": "ps_gt", "mainStat": { "hp": 13, "atk": 4.8, "attackSpeed": 0.02 } }
   ]
 }

@@ -23,6 +23,7 @@ import { Traps } from '../map/Traps.js';
 import { Nav } from '../map/Nav.js';
 import { makeRng } from './rng.js';
 import { Inventory } from '../items/Inventory.js';
+import { BASES } from '../items/items.js';
 import { Realm } from './Realm.js';
 import pills from '../data/items/pills.json';
 import classes from '../data/classes.json';
@@ -68,9 +69,11 @@ function leaderOf(id) {
 export class Game {
   // char: trang bị đã lưu; onSaveChar(trang bị)
   // saved: tiến độ map đã lưu (hoặc null); onSave(mapId, tiến độ); onFinish(giây): bước qua cổng
-  constructor({ scene, ui, feel, mapId = 'map_01', saved = null, char = null, onSaveChar = null, onSave = null, onFinish = null }) {
+  constructor({ scene, ui, feel, mapId = 'map_01', saved = null, char = null, onSaveChar = null, onSave = null, onFinish = null, onStakeBroken = null, onTreasureLore = null }) {
     this.onSave = onSave;
     this.onFinish = onFinish;
+    this.onStakeBroken = onStakeBroken;
+    this.onTreasureLore = onTreasureLore;
     // root: cảnh chính, giữ nhân vật, VFX, vòng nhắm (dùng suốt game).
     // scene: nhóm riêng của map đang chơi; đổi map thì bỏ cả nhóm (loadMap, unloadMap).
     this.root = scene;
@@ -84,9 +87,18 @@ export class Game {
     this.realm = this.player.realm = new Realm(char?.realm);
     this.player.inventory = new Inventory(char, () => {
       this.player.applyGear();
+      const wornWeapon = this.player.inventory.equipped.vu_khi_chinh;
+      const wornSkill = wornWeapon && BASES[wornWeapon.base]?.weaponSkill;
+      if (wornSkill && this.weapons?.includes(wornSkill) && wornSkill !== this.weapon) {
+        this.weapon = wornSkill;
+        this.player.model.setWeapon(BORROW[wornSkill] || wornSkill, wornSkill);
+        this.player.onWeaponChanged();
+      }
       // Đổi vũ khí khác hành: Gậy thần đổi dạng đòn theo (thiên thạch / gai đất)
-      const skill = this.skillFor(this.weapon);
-      if (this.attack.skill !== skill) this.attack.setSkill(skill);
+      if (this.attack) {
+        const skill = this.skillFor(this.weapon);
+        if (this.attack.skill !== skill) this.attack.setSkill(skill);
+      }
       this.saveChar();
     });
     this.saveChar = () => {
@@ -101,6 +113,7 @@ export class Game {
     // Vũ khí Tán tu đang cầm (GDD 4.2); món đã lưu mà chưa có model thì về đoản kiếm
     this.weapon = this.weapons.includes(char?.weapon) ? char.weapon : playerCfg.weapon;
     this.player.model.setWeapon(BORROW[this.weapon] || this.weapon, this.weapon);
+    this.player.onWeaponChanged();
     this.attack = new BasicAttack(this.skillFor(this.weapon), this);
     // Vũ khí phụ (việc 3.11): 1 món của nghề, đổi trong menu
     this.sub = SUBS[char?.sub] && SUBS[char.sub].class === this.player.job?.id ? char.sub : this.subs[0] || null;
@@ -158,7 +171,7 @@ export class Game {
     this.bossRoom = new BossRoom(this);
     this.placeSecrets();
     // Bố cục map đã đổi so với lúc lưu thì chơi lại map từ đầu (trang bị vẫn giữ)
-    this.layoutKey = L.nodes.concat(L.corridorTiles).join('x');
+    this.layoutKey = [this.mapDef.seed, ...L.nodes, L.corridorTiles, L.wallTiles, ...(L.rooms || []), L.loopChance].join('x');
     this.applyProgress(saved?.layout === this.layoutKey ? saved : {});
     this.startRun();
   }
@@ -173,6 +186,7 @@ export class Game {
     this.vfx.clear();
     this.ui.clearBars();
     this.targetRing.visible = false;
+    this.traps?.dispose();
     this.fog.dispose();
     this.map.dispose();
     this.root.remove(this.world);
@@ -218,6 +232,7 @@ export class Game {
   setWeapon(id) {
     this.weapon = id;
     this.player.model.setWeapon(BORROW[id] || id, id);
+    this.player.onWeaponChanged();
     this.attack.setSkill(this.skillFor(id));
     this.saveChar();
   }
@@ -455,7 +470,7 @@ export class Game {
     const r = this.bossRoom;
     const def = this.harder(BOSSES[this.mapDef.boss]);
     const element = def.element === 'map' ? this.mapElement : def.element;
-    r.boss = new Boss(def, element, r.center.clone(), this, r.rect, r.faceDir);
+    r.boss = new Boss(def, element, (r.guardPos || r.center).clone(), this, r.rect, r.faceDir);
     this.monsters.push(r.boss);
   }
 
@@ -562,9 +577,9 @@ export class Game {
       atk.damageType,
       { ...this.player.combat, element: this.player.element }, // bị đánh thì tính theo mệnh nhân vật
     );
-    // Khiên đồng: quái đánh trúng bị phản hiệu ứng hành và khiên lóe sóng đồng (việc 3.11)
+    // Khiên đồng: quái đánh trúng bị phản hiệu ứng hành (skill vũ khí phụ mang hành nhân vật, GDD 6) và khiên lóe sóng đồng
     if (this.player.guard?.reflect && !monster.dead) {
-      monster.status.apply(this.player.attackElement, this.player.combat);
+      monster.status.apply(this.player.element, { ...this.player.combat, element: this.player.element });
       if (this.player.guard.vfx) this.vfx.retrigger(this.player.guard.vfx);
     }
     this.hurtPlayer(amount, this.feel.hurtShake);

@@ -32,7 +32,7 @@ export class Save {
   load() {
     // mapId, map: map đang chơi và tiến độ của nó (giữ như bản cũ để máy chạy bản game cũ vẫn đọc được).
     // maps: tiến độ từng map; cleared: các map đã qua (mở khóa map sau, việc 3.1)
-    const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null, maps: {}, cleared: [], place: null };
+    const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null, maps: {}, cleared: [], lore: [], story: {}, place: null };
     try {
       const raw = this.store.read();
       let d;
@@ -60,6 +60,8 @@ export class Save {
       out.maps = { ...(d.maps || {}) };
       if (d.mapId && d.map && !out.maps[d.mapId]) out.maps[d.mapId] = d.map;
       out.cleared = Array.isArray(d.cleared) ? d.cleared : [];
+      out.lore = Array.isArray(d.lore) ? d.lore : [];
+      out.story = d.story && typeof d.story === 'object' ? { ...d.story } : {};
       return out;
     } catch {
       return fresh; // bản lưu hỏng hoặc trình duyệt chặn lưu (chế độ riêng tư): chơi từ đầu
@@ -123,6 +125,19 @@ export class Save {
     if (!this.data.cleared.includes(mapId)) this.data.cleared.push(mapId);
     delete this.data.maps[mapId];
     if (this.data.mapId === mapId) this.data.map = null;
+    this.flush();
+  }
+
+  // Ghi nhận đã nhặt thẻ tre ký ức trong hũ kho báu ẩn của map
+  addLore(mapId) {
+    if (!this.data.lore.includes(mapId)) {
+      this.data.lore.push(mapId);
+      this.flush();
+    }
+  }
+
+  setStoryFlag(key, val = true) {
+    this.data.story[key] = val;
     this.flush();
   }
 }

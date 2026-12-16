@@ -40,7 +40,7 @@ export default {
       sparks = createToeHat(scene, {
         origin: pos,
         direction: new THREE.Vector3(0, 1, 0),
-        count: quality === 'low' ? 10 : quality === 'mid' ? 24 : 44,
+        count: quality === 'low' ? 8 : quality === 'mid' ? 20 : 40,
         spreadAngle: 150,
         verticalSpread: 55,
         speedMin: 2.8,

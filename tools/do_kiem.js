@@ -33,8 +33,12 @@ export function measure(hero, log = false, FPS = 60) {
     hero.root.updateMatrixWorld(true);
     const r = (res[phase] ||= { frames: 0, hit: 0, zones: {}, maxTurn: 0, at: [] });
     r.frames++;
+    const isGreat = hero.lookId === 'ds_kd';
+    const zTip = isGreat ? 1.15 : 0.97;
+    const zRay = isGreat ? 1.1 : 0.9;
+    const yHalf = isGreat ? 0.055 : 0.035;
     sword.localToWorld(a.set(0, 0, 0.12));
-    sword.localToWorld(b.set(0, 0, 0.97));
+    sword.localToWorld(b.set(0, 0, zTip));
     ray.direction.copy(b).sub(a).normalize();
     if (prev.lengthSq()) r.maxTurn = Math.max(r.maxTurn, Math.round((ray.direction.angleTo(prev) * 180) / Math.PI));
     prev.copy(ray.direction);
@@ -45,9 +49,9 @@ export function measure(hero, log = false, FPS = 60) {
       skin.applyBoneTransform(i, v).applyMatrix4(skin.matrixWorld).toArray(P, i * 3);
     }
     const seen = new Set();
-    for (const y of [-0.035, 0, 0.035]) {
-      sword.localToWorld(a.set(0, y, 0.12));
-      sword.localToWorld(b.set(0, y * 0.7, 0.9));
+    for (const y of [-yHalf, 0, yHalf]) {
+      sword.localToWorld(a.set(0, y, 0.14));
+      sword.localToWorld(b.set(0, y * 0.7, zRay));
       ray.origin.copy(a);
       ray.direction.copy(b).sub(a);
       const len = ray.direction.length();

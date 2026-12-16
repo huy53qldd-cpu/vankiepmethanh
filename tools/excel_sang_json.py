@@ -431,6 +431,54 @@ def convert_effects(sheet, cells):
     return effects, rowinfo
 
 
+def convert_passives(sheet, cells):
+    headers, rows = read_table(cells, sheet)
+    passives, rowinfo = {}, []
+    for row in rows:
+        r = Row(sheet, cells, headers, row)
+        el = r.pick("Hành", "element", ELEMENT, none_ok=False)
+        name = r.text("Tên nội tại", "name")
+        desc = r.text("Mô tả", "desc")
+        trig = r.text("Điều kiện kích hoạt", "triggerDesc")
+        param = r.text("Thông số", "paramDesc")
+        raw_val = r.raw("Giá trị", "value")
+        cd = r.num("Hồi chiêu nội bộ (s)", "internalCd")
+        icon = r.text("Icon", "iconDesc")
+        p = {
+            "element": el,
+            "name": name,
+            "desc": desc,
+            "triggerDesc": trig,
+            "paramDesc": param,
+            "internalCd": cd,
+            "iconDesc": icon,
+        }
+        if el == "kim":
+            m = re.search(r"(\d+)", str(raw_val or ""))
+            p["everyHits"] = int(m.group(1)) if m else 5
+        elif el == "moc":
+            p["healPct"] = float(raw_val)
+            m = re.search(r"(\d+(?:\.\d+)?)s", f"{param} {desc}")
+            p["interval"] = float(m.group(1)) if m else 2.0
+        elif el == "thuy":
+            p["bonusVsSlowed"] = float(raw_val)
+        elif el == "hoa":
+            p["atkPerStack"] = float(raw_val)
+            m_st = re.search(r"tối đa\s*(\d+)", f"{param} {desc}")
+            m_du = re.search(r"trong\s*(\d+(?:\.\d+)?)s", desc)
+            p["maxStacks"] = int(m_st.group(1)) if m_st else 5
+            p["duration"] = float(m_du.group(1)) if m_du else 5.0
+        elif el == "tho":
+            nums = [float(x) / 100.0 for x in re.findall(r"(\d+(?:\.\d+)?)%", str(raw_val or ""))]
+            p["baseArmorPct"] = nums[0] if len(nums) > 0 else 0.1
+            p["standArmorPct"] = nums[1] if len(nums) > 1 else 0.2
+            m_s = re.search(r"(\d+(?:\.\d+)?)s", f"{trig} {desc}")
+            p["standSec"] = float(m_s.group(1)) if m_s else 1.0
+        passives[el] = finish(r, p)
+        rowinfo.append((el, name, r))
+    return passives, rowinfo
+
+
 # ---------------------------------------------------------------- ghi file
 
 def write_json(path, data, sheet):
@@ -507,12 +555,13 @@ def main():
         return 1
     try:
         sheets = load_workbook(EXCEL)
-        for name in ("Vũ khí chính", "Vũ khí phụ", "Hiệu ứng hành"):
+        for name in ("Vũ khí chính", "Vũ khí phụ", "Hiệu ứng hành", "Nội tại"):
             if name not in sheets:
                 raise ExcelError(f'Không thấy sheet "{name}" trong file Excel.')
         main_skills, main_info = convert_main("Vũ khí chính", sheets["Vũ khí chính"])
         sub_skills, sub_info = convert_sub("Vũ khí phụ", sheets["Vũ khí phụ"])
         effects, eff_info = convert_effects("Hiệu ứng hành", sheets["Hiệu ứng hành"])
+        passives, pas_info = convert_passives("Nội tại", sheets["Nội tại"])
     except ExcelError as e:
         print("LỖI:", e)
         print("Chưa ghi file nào. Sửa ô trên trong Excel, lưu lại rồi chạy lại.")
@@ -527,12 +576,14 @@ def main():
     write_json(OUT_DATA / "skills" / "main_weapons.json", main_skills, "Vũ khí chính")
     write_json(OUT_DATA / "skills" / "sub_weapons.json", sub_skills, "Vũ khí phụ")
     write_json(OUT_DATA / "element_effects.json", effects, "Hiệu ứng hành")
+    write_json(OUT_DATA / "passives.json", passives, "Nội tại")
     ny, ne = write_report([
         ("Vũ khí chính", main_info),
         ("Vũ khí phụ", sub_info),
         ("Hiệu ứng hành", eff_info),
+        ("Nội tại", pas_info),
     ])
-    print(f"XONG. Vũ khí chính: {len(main_skills)} skill · Vũ khí phụ: {len(sub_skills)} skill · Hiệu ứng hành: {len(effects)}")
+    print(f"XONG. Vũ khí chính: {len(main_skills)} · Vũ khí phụ: {len(sub_skills)} · Hiệu ứng hành: {len(effects)} · Nội tại: {len(passives)}")
     print(f"Ô vàng chờ xác nhận: {ny} · Ô trống: {ne} (chi tiết: docs/SoLieuChuaChot.md)")
     return 0
 

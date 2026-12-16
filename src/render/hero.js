@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import urlNam from '../assets/do-mac/nhan_vat_do_mac.glb?url';
 import urlNu from '../assets/do-mac/nhan_vat_nu_do_mac.glb?url';
+import urlDaiKiem from '../assets/vu-khi/dai_kiem_dong.glb?url';
 import { bodyIk } from './bodyIk.js';
 
 // Nhân vật chính (Nam & Nữ, GDD 4.1): thân gốc và đồ mặc rời từ Tencent HY 3D, xương và 9 động tác từ Meshy (public/assets/CREDITS.md).
@@ -52,7 +53,8 @@ const SOLIDS = [
 // Động tác Idle có đoạn đưa tay phải ra sau lưng (giây 2 đến 3,3), đang cầm kiếm thì kiếm xuyên người.
 // Chỉ đung đưa qua lại trong khúc tay buông bên hông: giữa khúc, nửa khúc, giây mỗi vòng
 const CALM = { mid: 4.55, half: 1.05, period: 6.5 };
-const BLADE = [0.12, 0.97]; // m, gốc và mũi lưỡi tính từ nắm tay
+const BLADE = [0.12, 0.97]; // m, gốc và mũi lưỡi đoản kiếm tính từ nắm tay
+const BLADE_GREAT = [0.14, 1.15]; // m, gốc và mũi lưỡi đại kiếm đồng tính từ nắm tay
 const READY = 0.07; // giây lấy đà khi đòn không vận sức
 const HOLD = 0.1;
 const BACK = 0.28;
@@ -72,6 +74,53 @@ function swingTo(v, to, k) {
 
 const gltfs = { nam: null, nu: null };
 let customGltf = null;
+let greatSwordProto = null;
+
+// Chuẩn hóa mô hình đại kiếm đồng Đông Sơn (ds_kd): tâm nắm tay tượng người ở gốc (0,0,0), lưỡi dọc +Z, cạnh sắc ±Y, mặt phẳng ±X
+function prepareGreatSword(scene) {
+  let srcMesh = null;
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (o.isMesh && !srcMesh) srcMesh = o;
+  });
+  if (!srcMesh) return null;
+  const geo = srcMesh.geometry.clone().applyMatrix4(srcMesh.matrixWorld);
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox;
+  const H = max.y - min.y;
+  const cx = (min.x + max.x) * 0.5;
+  const cz = (min.z + max.z) * 0.5;
+  const gripY = min.y + H * 0.175;
+  const targetLen = 1.38;
+  const s = targetLen / H;
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const yRaw = pos.getY(i);
+    const h = (yRaw - min.y) / H;
+    // Thon nhẹ phần chuôi cầm (10%..24%) để ngón tay nắm khít quanh chuôi tượng người
+    const waist = h > 0.09 && h < 0.25 ? 1 - 0.32 * Math.sin(((h - 0.09) / 0.16) * Math.PI) : 1;
+    const x = (pos.getX(i) - cx) * s * waist;
+    const y = (yRaw - gripY) * s;
+    const z = (pos.getZ(i) - cz) * s * waist;
+    // Chuyển hệ trục: X gốc (bề rộng lưỡi) -> +Y, Y gốc (dọc thân kiếm) -> +Z, Z gốc (bề dày) -> +X (det = +1)
+    pos.setXYZ(i, z, x, y);
+  }
+  geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  const baseMat = srcMesh.material;
+  const mat = new THREE.MeshStandardMaterial({
+    map: baseMat.map || null,
+    normalMap: baseMat.normalMap || null,
+    emissiveMap: baseMat.map || null,
+    color: new THREE.Color(1.45, 1.38, 1.28),
+    emissive: new THREE.Color(0.38, 0.34, 0.28),
+    roughness: 0.55,
+    metalness: 0.25,
+  });
+  return { geo, mat };
+}
+
 // src: để trang duyệt xem model khác; bỏ trống là tải đủ cả Nam và Nữ của game
 export async function loadHero(src) {
   const loader = new GLTFLoader();
@@ -84,6 +133,10 @@ export async function loadHero(src) {
     ]);
     gltfs.nam = nam;
     gltfs.nu = nu;
+  }
+  if (!greatSwordProto) {
+    const gs = await loader.loadAsync(urlDaiKiem);
+    greatSwordProto = prepareGreatSword(gs.scene);
   }
   await Promise.all(ARMS.map((a) => a.load?.()));
 }
@@ -105,9 +158,10 @@ class Pose {
   }
 }
 
-// Đoản kiếm: tâm nắm tay ở gốc, lưỡi dọc +Z, bề mặt lưỡi quay sang ±X
+// Đoản kiếm (tt_dk) và Đại kiếm đồng (ds_kd): tâm nắm tay ở gốc, lưỡi dọc +Z, cạnh sắc ±Y
 function makeSword() {
   const root = new THREE.Group();
+  const shortGroup = new THREE.Group();
   const steel = new THREE.MeshStandardMaterial({ color: 0xe6edf7, metalness: 0.25, roughness: 0.3, flatShading: true });
   const gold = new THREE.MeshStandardMaterial({ color: 0xe0a83c, roughness: 0.45 });
   const red = new THREE.MeshStandardMaterial({ color: 0xa8231c, roughness: 0.8 });
@@ -115,7 +169,7 @@ function makeSword() {
     const m = new THREE.Mesh(geo.rotateX(Math.PI / 2), mat);
     m.position.z = z;
     m.castShadow = true;
-    root.add(m);
+    shortGroup.add(m);
     return m;
   };
   const flat = (geo) => geo.scale(0.3, 1, 1);
@@ -124,13 +178,24 @@ function makeSword() {
   add(new THREE.BoxGeometry(0.045, 0.035, 0.2), gold, 0.09);
   add(new THREE.CylinderGeometry(0.019, 0.019, 0.2, 8), red, -0.02);
   add(new THREE.SphereGeometry(0.032, 8, 6), gold, -0.13);
-  return { root, steel };
+  root.add(shortGroup);
+
+  let greatMesh = null;
+  let bronzeMat = null;
+  if (greatSwordProto) {
+    bronzeMat = greatSwordProto.mat.clone();
+    greatMesh = new THREE.Mesh(greatSwordProto.geo, bronzeMat);
+    greatMesh.castShadow = true;
+    greatMesh.visible = false;
+    root.add(greatMesh);
+  }
+  return { root, shortGroup, greatMesh, steel, bronzeMat };
 }
 
 function buildRig(root, gltf, scale, isFemale = false) {
   while (root.children.length) root.remove(root.children[0]);
   root.scale.setScalar(scale);
-  const { root: sword, steel } = makeSword();
+  const { root: sword, shortGroup, greatMesh, steel, bronzeMat } = makeSword();
   const body = cloneSkeleton(gltf.scene);
   root.add(body);
   const bones = [];
@@ -267,6 +332,7 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const [g0, g1, c1, c2, push] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
   const wrist = new THREE.Quaternion();
   function aimClear(dir) {
+    const span = isGreatSword ? BLADE_GREAT : BLADE;
     wrist.copy(fist.quaternion);
     aimSword(dir);
     for (const s of solids) {
@@ -274,20 +340,21 @@ function buildRig(root, gltf, scale, isFemale = false) {
       root.worldToLocal(s.b.getWorldPosition(s.q));
     }
     for (let n = 0; n < 8; n++) {
-      root.worldToLocal(sword.localToWorld(g0.set(0, 0, BLADE[0])));
-      root.worldToLocal(sword.localToWorld(g1.set(0, 0, BLADE[1])));
+      root.worldToLocal(sword.localToWorld(g0.set(0, 0, span[0])));
+      root.worldToLocal(sword.localToWorld(g1.set(0, 0, span[1])));
       seg.set(g0, g1);
       let deep = 0;
       let reach = 1;
       for (const s of solids) {
+        const sr = s.r + (isGreatSword ? 0.028 : 0);
         for (let i = 0; i <= 8; i++) {
           seg.at(i / 8, c1);
           const t = clamp01(v1.subVectors(c1, s.p).dot(v2.subVectors(s.q, s.p)) / v2.lengthSq());
           c2.copy(s.p).addScaledVector(v2, t);
-          const d = s.r - c1.distanceTo(c2);
+          const d = sr - c1.distanceTo(c2);
           if (d <= deep) continue;
           deep = d;
-          reach = BLADE[0] + (i / 8) * (BLADE[1] - BLADE[0]);
+          reach = span[0] + (i / 8) * (span[1] - span[0]);
           push.subVectors(c1, c2).normalize();
         }
       }
@@ -302,10 +369,18 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const holdCalm = isFemale ? HOLD_CALM_NU : HOLD_CALM;
   const holdGuard = isFemale ? HOLD_GUARD_NU : HOLD_GUARD;
   const holdRun = isFemale ? HOLD_RUN_NU : HOLD_RUN;
+  const runTarget = new THREE.Vector3();
   const point = holdCalm.clone();
   const want = new THREE.Vector3();
   function pointSword(dt, m, w) {
-    swingTo(swingTo(want.copy(holdGuard), holdCalm, st.calm), holdRun, smooth(clamp01(st.run)));
+    // Lúc chạy, mũi kiếm đung đưa nhẹ theo nhịp bước chân cho sống động (quy tắc vàng) rồi qua aimClear để không chạm đùi
+    const runK = smooth(clamp01(st.run));
+    const stride = runK > 0.02 ? Math.sin((st.phase / clips.Running.duration) * Math.PI * 2) * runK * (1 - w) : 0;
+    runTarget.copy(holdRun);
+    runTarget.y += stride * 0.085;
+    runTarget.x += stride * 0.05;
+    runTarget.normalize();
+    swingTo(swingTo(want.copy(holdGuard), holdCalm, st.calm), runTarget, runK);
     swingTo(point, want, 1 - Math.exp(-dt * 14));
     v1.copy(point);
     if (m && w > 0) {
@@ -501,6 +576,7 @@ function buildRig(root, gltf, scale, isFemale = false) {
   let arm = null;
   let weaponId = 'tt_dk';
   let lookId = null;
+  let isGreatSword = false;
   const shot = { move: null, t: 0, release: 0, until: 0 };
 
   function cutPose(m, t, out) {
@@ -535,7 +611,10 @@ function buildRig(root, gltf, scale, isFemale = false) {
       arm?.show(false);
       arm = arms[look] || arms[weaponId] || null;
       arm?.show(true);
+      isGreatSword = !arm && !!greatMesh && (look === 'ds_kd' || weaponId === 'ds_kd');
       sword.visible = !arm;
+      shortGroup.visible = !isGreatSword;
+      if (greatMesh) greatMesh.visible = isGreatSword;
       st.move = shot.move = null;
     },
     get glow() {
@@ -626,6 +705,12 @@ function buildRig(root, gltf, scale, isFemale = false) {
       if (dead) sword.quaternion.copy(held);
       else pointSword(dt, m, st.w);
       steel.emissive.set(glow).multiplyScalar(0.12 + st.w * 0.95);
+      if (bronzeMat) {
+        bronzeMat.emissive.set(glow).multiplyScalar(0.22 + st.w * 0.72);
+        bronzeMat.emissive.r += 0.24;
+        bronzeMat.emissive.g += 0.21;
+        bronzeMat.emissive.b += 0.17;
+      }
     },
   };
 }
@@ -672,6 +757,12 @@ export function makeHero(initialGender = 'nam') {
     },
     get slots() {
       return rig.slots;
+    },
+    get weaponId() {
+      return rig.weaponId;
+    },
+    get lookId() {
+      return rig.lookId;
     },
     get weapons() {
       return rig.weapons;

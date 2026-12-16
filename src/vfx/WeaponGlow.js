@@ -11,8 +11,9 @@ const FRONT = new THREE.Vector3(Math.sin(YAW) * Math.cos(PITCH), Math.sin(PITCH)
 // Lúc vận chiêu (glow.cast): linh khí chạy dọc cánh tay (dan_khi), tới lòng bàn tay thì tay sáng (sang_tay), đạn rời tay là tắt.
 // Có bộ quản lý riêng vì hiệu ứng của mê cung không chạy trong làng.
 export class WeaponGlow {
-  constructor(player) {
+  constructor(player, mainVfx = null) {
     this.player = player;
+    this.mainVfx = mainVfx;
     this.pos = new THREE.Vector3();
     this.vfx = null;
     this.key = '';
@@ -52,11 +53,15 @@ export class WeaponGlow {
     const glow = player.dead ? null : player.model.glow;
     const element = player.attackElement;
     const key = glow ? element : '';
+    const q = this.mainVfx?.quality || 'mid';
+    this.arms.quality = q;
     if (scene !== this.vfx?.scene) {
       this.vfx?.clear();
-      this.vfx = new VfxManager(scene);
+      this.vfx = new VfxManager(scene, { quality: q });
       scene.add(this.body);
       this.key = '';
+    } else if (this.vfx) {
+      this.vfx.quality = q;
     }
     if (key !== this.key) {
       this.vfx.release(this.handle);

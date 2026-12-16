@@ -9,6 +9,7 @@ import { loadTiger } from './render/tiger.js';
 import { loadTreeSpirit } from './render/treeSpirit.js';
 import { loadHero } from './render/hero.js';
 import { loadGeomancer } from './render/geomancer.js';
+import { loadBronzeBoss } from './render/bronzeBoss.js';
 import { loadBricks } from './map/FireDecor.js';
 import { loadRoomModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
@@ -37,6 +38,7 @@ import themes from './data/themes.json';
 import pills from './data/items/pills.json';
 import kiepCfg from './data/tribulation.json';
 import classes from './data/classes.json';
+import story from './data/story.json';
 import { SUBS } from './skills/SubSkill.js';
 import { Tribulation, canBreak, pillFor } from './core/Tribulation.js';
 import './ui/uiImages.js';
@@ -52,7 +54,7 @@ const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId
 const startId = currentMapId();
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadGeomancer(), loadBricks(themes[mapById(startId).theme])]);
+  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadGeomancer(), loadBronzeBoss(), loadBricks(themes[mapById(startId).theme])]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());
@@ -84,6 +86,16 @@ const game = new Game({
   onSaveChar: (c) => save.setChar(c),
   onSave: (id, progress) => save.setMap(id, progress),
   onFinish: (seconds) => showFinish(seconds),
+  onStakeBroken: (def) => {
+    const sm = story.maps[def.id];
+    if (sm?.afterStake) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.afterStake, 'jade', 6.4);
+  },
+  onTreasureLore: (def) => {
+    save.addLore(def.id);
+    const sm = story.maps[def.id];
+    hud.toast('Mở hũ cổ — Nhận trang bị hiếm & Thẻ tre ký ức!');
+    if (sm?.bambooText) hud.whisper(`Thẻ tre ký ức · ${sm.bambooTitle}`, sm.bambooText, 'bamboo', 7.2);
+  },
 });
 
 hud.setRealm(game.realm);
@@ -146,8 +158,21 @@ const quality = new Quality({ renderer, sun, resize, vfx: game.vfx });
 quality.set(settings.quality);
 
 const puzzle = new DrumPuzzle(document.getElementById('puzzle'), sound);
+const skillMoveFwd = new THREE.Vector3();
+const skillMoveRight = new THREE.Vector3();
+const skillMoveDir = new THREE.Vector3();
+function getSkillMoveDir() {
+  const ix = moveInput.x;
+  const iy = moveInput.y;
+  if (Math.hypot(ix, iy) < 0.08) return null;
+  rig.camera.getWorldDirection(skillMoveFwd);
+  skillMoveFwd.y = 0;
+  skillMoveFwd.normalize();
+  skillMoveRight.crossVectors(skillMoveFwd, THREE.Object3D.DEFAULT_UP).normalize();
+  return skillMoveDir.copy(skillMoveRight).multiplyScalar(ix).addScaledVector(skillMoveFwd, iy).normalize();
+}
 hud.onPill = () => game.usePill();
-hud.onSkill = () => game.useSub();
+hud.onSkill = () => game.useSub(getSkillMoveDir());
 hud.onMpot = () => game.useMpot();
 hud.onAct = () => {
   if (panelOpen()) return;
@@ -164,8 +189,9 @@ hud.onAct = () => {
     langNote.textContent = spot.hello;
     pillMenu.open();
   } else if (spot.id === 'thay_dia_ly') {
-    if (MAPS.filter(unlocked).length > 1) mapMenu.open();
-    else hud.toast('Mới mở tầng 1, qua tầng 1 rồi ta đưa con đi tầng khác');
+    const mapsNote = document.getElementById('maps-note');
+    if (mapsNote) mapsNote.textContent = spot.hello;
+    mapMenu.open();
   }
   else npcPanel.open(spot);
 };
@@ -181,6 +207,22 @@ function moveTo(home) {
   save.setPlace(home ? 'lang' : 'map');
   quality.restartMeasure();
 }
+function syncVillageStory() {
+  const after10 = save.data.cleared.includes('map_10');
+  const npcLines = story.village?.npcs || {};
+  for (const s of village.spots) {
+    const entry = npcLines[s.id];
+    if (entry) s.hello = after10 ? entry.after10 : entry.before10;
+  }
+  if (after10 && !save.data.story?.wellRestored) {
+    save.setStoryFlag('wellRestored', true);
+    hud.whisper(story.village.afterMap10.speaker, story.village.afterMap10.text, 'jade', 6.5);
+  } else if (!after10 && !save.data.story?.metVillage && save.data.char?.element) {
+    save.setStoryFlag('metVillage', true);
+    hud.whisper(story.village.firstArrival.speaker, story.village.firstArrival.text, 'jade', 6.8);
+  }
+}
+
 function goHome() {
   if (trib.active) {
     trib.stop();
@@ -195,6 +237,7 @@ function goHome() {
   game.player.reset(...village.spawn);
   rig.snap();
   hud.toast(village.name);
+  syncVillageStory();
 }
 // Vào mê cung: đi lại từ đầu, giữ tiến độ như khi chết (GDD 2.3).
 // Map khác map đang dựng (hoặc map vừa qua) thì bỏ map cũ, dựng map mới (việc 3.1).
@@ -220,6 +263,8 @@ async function enterMap(id) {
   moveTo(false);
   rig.snap();
   hud.toast(`Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
+  const sm = story.maps[game.mapDef.id];
+  if (sm?.enter) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.enter, 'jade', 6.0);
 }
 
 // Bảng thông báo có 1 nút (qua map, kết quả đo FPS)
@@ -245,8 +290,12 @@ function showFinish(seconds) {
   save.clearMap(game.mapDef.id);
   const next = MAPS[MAPS.indexOf(game.mapDef) + 1];
   if (next) save.setCurrent(next.id);
-  const opened = next ? `Đã mở tầng ${next.index}: ${next.name}.` : 'Map sau chưa có trong bản thử.';
-  showPanel('Qua map!', `${game.mapDef.name} · lượt này ${m} phút ${s} giây. ${opened}`, 'Về làng', () => goHome());
+  const sm = story.maps[game.mapDef.id];
+  const stakeDone = sm?.stakeName ? `Đã nhổ ${sm.stakeName}. ` : '';
+  const opened = next
+    ? `Long mạch dẫn sang tầng ${next.index}: ${next.name}.`
+    : 'Đã nhổ đủ 10 cọc Khởi Nguyên — Rồng Tản Viên hé mắt, giếng Làng Thát Đoài đầy nước trở lại!';
+  showPanel('Long mạch khai thông!', `${stakeDone}Lượt này ${m} phút ${s} giây. ${opened}`, 'Về làng', () => goHome());
 }
 
 // Đo FPS với 15 quái (GDD 13)
@@ -286,6 +335,13 @@ const menu = new Menu(
   document.getElementById('btn-menu'),
   [
     { label: () => 'Chơi tiếp', act: () => true },
+    {
+      label: () => `Sổ Long Mạch (${save.data.cleared.length}/${MAPS.length} cọc · ${save.data.lore.length}/${MAPS.length} thẻ tre)`,
+      act: () => {
+        soLongMach.open();
+        return true;
+      },
+    },
     {
       label: () => 'Hồi thành (về làng)',
       show: () => !village.active,
@@ -397,6 +453,7 @@ const picker = new ElementPicker(
     game.setGender(gender);
     game.setElement(el);
     hud.toast(`Nhân vật ${gender === 'nu' ? 'Nữ' : 'Nam'} · hành ${elements.palettes[el].name}`);
+    if (village.active) syncVillageStory();
   },
 );
 const bag = new BagPanel(
@@ -472,6 +529,7 @@ const pillMenu = new Menu(
 const trib = new Tribulation(game, (ok) => {
   goHome();
   hud.toast(ok ? `Đột phá thành công: ${game.realm.name}!` : 'Thiên kiếp thất bại. Hồi sức rồi thử lại');
+  if (ok && story.tribulation?.win) hud.whisper(story.tribulation.win.speaker, story.tribulation.win.text, 'jade', 6.5);
   game.player.hp = game.player.maxHp;
 });
 function startTrib() {
@@ -483,6 +541,7 @@ function startTrib() {
   scene.fog = new THREE.Fog(kiepCfg.look.background, ...kiepCfg.look.fog);
   applyLights(lights, kiepCfg.look.colors);
   trib.start();
+  if (story.tribulation?.start) hud.whisper(story.tribulation.start.speaker, story.tribulation.start.text, 'jade', 6.4);
   rig.snap();
 }
 const kiepNote = document.querySelector('#kiep .panel-note');
@@ -519,7 +578,9 @@ const jobMenu = new Menu(
     label: () => `${c.name}: ${c.desc} Vũ khí: ${c.main.join(', ')}`,
     act: () => {
       game.setJob(c.id);
-      hud.toast(`Đã chọn nghề ${c.name}. Vũ khí nghề sẽ mở ở bản sau (việc 3.10)`);
+      hud.toast(`Đã chọn nghề ${c.name}!`);
+      const jl = story.tribulation?.jobs?.[c.id];
+      if (jl) hud.whisper(jl.speaker, jl.text, 'jade', 6.5);
       return true;
     },
   })),
@@ -527,12 +588,64 @@ const jobMenu = new Menu(
 );
 const needJob = () => game.realm.realm >= 1 && !game.player.job;
 
+// Sổ Long Mạch (CotTruyen_50Map mục 3.6): xem tiến độ nhổ cọc và đọc lại các thẻ tre ký ức nhặt trong hũ kho báu ẩn
+const slmEl = document.getElementById('so-long-mach');
+const soLongMach = {
+  get isOpen() {
+    return !slmEl.hidden;
+  },
+  open() {
+    const clearedN = MAPS.filter((m) => save.data.cleared.includes(m.id)).length;
+    const loreN = MAPS.filter((m) => save.data.lore.includes(m.id)).length;
+    const wellState = save.data.cleared.includes('map_10')
+      ? 'Rồng Tản Viên đã mở một mắt · Giếng Làng Thát Đoài đầy nước mát'
+      : 'Đầu rồng Tản Viên còn bị ghim · Giếng Làng Thát Đoài đang cạn khô';
+    slmEl.querySelector('.slm-sub').textContent = `Đã nhổ ${clearedN}/${MAPS.length} cọc · Thu thập ${loreN}/${MAPS.length} thẻ tre ký ức · ${wellState}`;
+    const listEl = slmEl.querySelector('.slm-list');
+    listEl.innerHTML = MAPS.map((def) => {
+      const sm = story.maps[def.id] || {};
+      const isCleared = save.data.cleared.includes(def.id);
+      const hasLore = save.data.lore.includes(def.id);
+      const elemName = elements.palettes[def.element]?.name || def.element;
+      return `<div class="slm-item${isCleared ? ' cleared' : ''}">
+        <div class="slm-row">
+          <span>${sm.stakeName || `Tầng ${def.index}: ${def.name}`} · hành ${elemName}</span>
+          <span class="slm-badge">${isCleared ? 'Đã nhổ cọc' : unlocked(def) ? 'Đang trấn yểm' : 'Chưa mở'}</span>
+        </div>
+        <div class="slm-lore${hasLore ? '' : ' locked'}">${
+          hasLore
+            ? `<b>${sm.bambooTitle}:</b> ${sm.bambooText}`
+            : 'Chưa nhặt thẻ tre ký ức (mở hũ kho báu ẩn trong tầng này để thu thập).'
+        }</div>
+      </div>`;
+    }).join('');
+    slmEl.hidden = false;
+  },
+  close() {
+    slmEl.hidden = true;
+  },
+};
+slmEl.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  if (e.target.closest('[data-do="close"]')) {
+    sound.play('nut');
+    soLongMach.close();
+  }
+});
+
 const mapMenu = new Menu(
   document.getElementById('maps'),
   null,
   [
+    {
+      label: () => `Xem Sổ Long Mạch (${save.data.cleared.length}/${MAPS.length} cọc · ${save.data.lore.length}/${MAPS.length} thẻ tre)`,
+      act: () => {
+        soLongMach.open();
+        return true;
+      },
+    },
     ...MAPS.map((def) => ({
-      label: () => `Tầng ${def.index}: ${def.name}${save.data.cleared.includes(def.id) ? ' · đã qua' : ''}`,
+      label: () => `Tầng ${def.index}: ${def.name}${save.data.cleared.includes(def.id) ? ' · đã nhổ cọc' : ''}`,
       show: () => unlocked(def),
       act: () => {
         enterMap(def.id);
@@ -544,7 +657,7 @@ const mapMenu = new Menu(
   () => sound.play('nut'),
 );
 function panelOpen() {
-  return jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
+  return soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
 }
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') {
@@ -552,7 +665,8 @@ window.addEventListener('keydown', (e) => {
     else if (!panelOpen()) bag.open();
   }
   if (e.code !== 'Escape') return;
-  if (mapMenu.isOpen) mapMenu.close();
+  if (soLongMach.isOpen) soLongMach.close();
+  else if (mapMenu.isOpen) mapMenu.close();
   else if (kiepMenu.isOpen) kiepMenu.close();
   else if (pillMenu.isOpen) pillMenu.close();
   else if (npcPanel.isOpen) npcPanel.close();
@@ -571,6 +685,81 @@ if (save.data.place !== 'map') goHome();
 else applyLights(lights, game.theme.colors);
 if (!save.data.char?.element) picker.open(undefined, game.player.gender);
 loading.remove();
+
+// Đường tắt xem nhanh Cọc Trấn Yểm ở chế độ dev (tự loại bỏ hoàn toàn khi build bản thật)
+if (import.meta.env.DEV) {
+  const xemCoc = new URLSearchParams(location.search).get('xem_coc');
+  if (xemCoc) {
+    (async () => {
+      picker.el.hidden = true;
+      if (!save.data.char?.element) game.setElement('kim');
+      for (const m of MAPS) save.clearMap(m.id);
+      const targetMap =
+        xemCoc === 'pha_coc' || xemCoc === 'boss_giai_doan_2'
+          ? 'map_08'
+          : xemCoc === 'map_02_kho_bao' || xemCoc === 'so_long_mach'
+            ? 'map_02'
+            : MAPS.some((m) => m.id === xemCoc)
+              ? xemCoc
+              : 'map_01';
+      await enterMap(targetMap);
+      const r = game.bossRoom;
+      if (xemCoc === 'map_02_kho_bao' || xemCoc === 'so_long_mach') {
+        save.addLore('map_01');
+        save.addLore('map_08');
+        game.secrets.jar.root.visible = true;
+        game.player.pos.copy(game.secrets.jarPos);
+        game.secrets.update(0.05);
+        game.secrets.update(0.35);
+      }
+      // Đặt nhân vật đứng lệch nhẹ sang bên để thấy trọn Boss Trống Đồng 3D và Cây Cọc Trấn Yểm phía sau
+      const side = new THREE.Vector3(-r.faceDir.z, 0, r.faceDir.x);
+      game.player.pos.copy(r.center).addScaledVector(r.faceDir, 4.4).addScaledVector(side, 2.2);
+      game.player.obj.rotation.y = Math.atan2(r.center.x - game.player.pos.x, r.center.z - game.player.pos.z);
+      game.player.hp = 99999;
+      game.player.maxHp = 99999;
+      for (let dx = -12; dx <= 12; dx += 3) {
+        for (let dz = -12; dz <= 12; dz += 3) game.fog.reveal(r.center.x + dx, r.center.z + dz);
+      }
+      rig.snap();
+      if (xemCoc === 'so_long_mach') {
+        soLongMach.open();
+      } else if (xemCoc === 'boss_giai_doan_2' && r.boss) {
+        r.boss.wake();
+        r.boss.stateT = 3;
+        r.boss.update(0.05);
+        r.boss.takeHit(r.boss.maxHp * 0.52);
+      } else if (xemCoc === 'boss_can_tay' && r.boss) {
+        // Xoay chính diện ngực trống đồng & tay phải của Boss về phía camera (+X, +Z) và zoom sát vào nắm tay cầm Đại Kiếm Đồng
+        r.boss.state = 'chase';
+        r.boss.immune = false;
+        r.boss.model.setPhaseLook?.('kim', 'kim', 1);
+        r.boss.model.eyes.visible = true;
+        r.boss.moveSpeed = 0;
+        r.boss.cooldowns.fill(999);
+        const camYaw = Math.PI * 0.18;
+        game.player.pos.set(r.boss.pos.x + Math.sin(camYaw) * 3.6, 0, r.boss.pos.z + Math.cos(camYaw) * 3.6);
+        r.boss.obj.rotation.y = camYaw;
+        r.boss.pose(0.15, 0, 1);
+        r.boss.obj.updateMatrixWorld(true);
+        const handTarget = new THREE.Object3D();
+        r.boss.model.gripAnchor.getWorldPosition(handTarget.position);
+        handTarget.position.y -= 0.15;
+        scene.add(handTarget);
+        renderCfg.camera.bossZoom = 0.24;
+        rig.follow(handTarget);
+        rig.zoomTo = 0.24;
+        for (let k = 0; k < 40; k++) rig.update(0.1);
+        document.getElementById('hud').hidden = true;
+        document.getElementById('controls').hidden = true;
+      } else if (xemCoc === 'pha_coc' && r.boss) {
+        setTimeout(() => {
+          if (r.boss && !r.boss.dead) r.boss.die();
+        }, 900);
+      }
+    })();
+  }
+}
 
 const markers = [];
 // Minimap và la bàn của mê cung
@@ -596,12 +785,12 @@ function drawMaps(p, now) {
 }
 
 let last = performance.now();
-const weaponGlow = new WeaponGlow(game.player);
+const weaponGlow = new WeaponGlow(game.player, game.vfx);
 function frame(now) {
   const realDt = (now - last) / 1000;
   const dt = Math.min(realDt, 0.1);
   last = now;
-  const paused = jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
+  const paused = soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
   if (!orientation.isPortrait()) {
     const home = village.active;
@@ -651,4 +840,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Cho phép kiểm tra từ bảng điều khiển trình duyệt khi cần
-window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, trib, goHome, enterMap };
+window.__vkmt = { renderer, scene, camera: rig.camera, game, joystick, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap };

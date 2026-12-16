@@ -35,8 +35,8 @@
         "lifesteal": 0.02
       },
       "stats": {
-        "hpMul": 1,
-        "atkMul": 1
+        "hpMul": 1.3,
+        "atkMul": 1.0
       }
     },
     {
@@ -66,8 +66,8 @@
         "farRange": 8
       },
       "stats": {
-        "hpMul": 1,
-        "atkMul": 1
+        "hpMul": 1.0,
+        "atkMul": 1.1
       }
     },
     {
@@ -104,8 +104,8 @@
         "offBelow": 0.25
       },
       "stats": {
-        "hpMul": 1,
-        "atkMul": 1
+        "hpMul": 0.85,
+        "atkMul": 1.15
       }
     }
   ]

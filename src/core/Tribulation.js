@@ -3,7 +3,7 @@ import cfg from '../data/tribulation.json';
 import { REALMS } from './Realm.js';
 
 // Thiên kiếp (việc 3.8): đỉnh núi cổ khắc trận đồ giữa biển mây giông cuộn sóng,
-// mặt Trống Đồng Đông Sơn khổng lồ xoay trên tầng trời và bóng Lôi Công uy nghi hiện lên khi giáng lôi kiếp.
+// bầu trời bão thiên kiếp và mặt Trống Đồng Đông Sơn 3D nghiêng ô-van (loi_kiep_troi) phát qua VfxManager.
 
 export const pillFor = (realm) => cfg.pills[REALMS[realm.realm].id];
 
@@ -39,8 +39,8 @@ const STORM_SEA_FRAG = [
   '  float n1 = noise(swirlUv + uTime * 0.15);',
   '  float n2 = noise(swirlUv * 2.3 - uTime * 0.22);',
   '  float cloud = n1 * 0.62 + n2 * 0.38;',
-  '  vec3 deepNight = vec3(0.04, 0.05, 0.10);',
-  '  vec3 thunderCloud = vec3(0.12, 0.15, 0.25);',
+  '  vec3 deepNight = vec3(0.03, 0.04, 0.08);',
+  '  vec3 thunderCloud = vec3(0.10, 0.13, 0.20);',
   '  vec3 goldRim = vec3(0.75, 0.56, 0.22);',
   '  vec3 col = mix(deepNight, thunderCloud, smoothstep(0.25, 0.85, cloud));',
   '  float vein = smoothstep(0.72, 0.94, n2) * smoothstep(0.12, 0.65, r) * (1.0 - smoothstep(0.65, 1.0, r));',
@@ -75,42 +75,6 @@ const ARENA_TOP_FRAG = [
   '}'
 ].join('\n');
 
-// Mặt Trống Đồng Đông Sơn khổng lồ xoay uy nghi trên bầu trời thiên kiếp + bóng Lôi Công hiện trong mây
-const SKY_DRUM_FRAG = [
-  'uniform float uTime;',
-  'uniform float uFlash;',
-  'uniform float uGodAwake;',
-  'varying vec2 vUv;',
-  'void main() {',
-  '  vec2 p = (vUv - 0.5) * 2.0;',
-  '  float r = length(p);',
-  '  if (r > 1.0) discard;',
-  '  float a = atan(p.y, p.x) + uTime * 0.18;',
-  '  float r1 = smoothstep(0.90, 0.93, r) * (1.0 - smoothstep(0.96, 0.99, r));',
-  '  float r2 = smoothstep(0.68, 0.70, r) * (1.0 - smoothstep(0.73, 0.75, r));',
-  '  float r3 = smoothstep(0.38, 0.40, r) * (1.0 - smoothstep(0.42, 0.44, r));',
-  '  float teeth = step(0.0, sin(a * 40.0)) * smoothstep(0.77, 0.80, r) * (1.0 - smoothstep(0.86, 0.88, r));',
-  '  float birds = smoothstep(0.35, 0.85, sin(a * 8.0 - r * 6.0)) * smoothstep(0.47, 0.52, r) * (1.0 - smoothstep(0.61, 0.66, r));',
-  '  float sun = pow(abs(cos(a * 7.0)), 8.0) * smoothstep(0.06, 0.16, r) * (1.0 - smoothstep(0.32, 0.39, r));',
-  '  float center = 1.0 - smoothstep(0.0, 0.12, r);',
-  '  float drum = clamp(r1 + r2 * 0.85 + r3 * 0.8 + teeth * 0.6 + birds * 0.55 + sun * 0.9 + center * 0.75, 0.0, 1.0);',
-  '  // Bóng Lôi Công hùng vĩ ẩn hiện ở trung tâm tầng mây phía bắc',
-  '  vec2 gp = vec2(p.x * 1.35, p.y * 1.15 - 0.08);',
-  '  float shoulders = (1.0 - smoothstep(0.22, 0.52, length(vec2(gp.x * 0.75, gp.y + 0.12))));',
-  '  float head = 1.0 - smoothstep(0.09, 0.16, length(vec2(gp.x, gp.y - 0.24)));',
-  '  float eyes = (1.0 - smoothstep(0.012, 0.032, length(vec2(abs(gp.x) - 0.042, gp.y - 0.25))));',
-  '  float godBody = clamp(shoulders + head, 0.0, 1.0) * uGodAwake;',
-  '  vec3 gold = vec3(1.0, 0.78, 0.34);',
-  '  vec3 hot = vec3(1.0, 0.96, 0.82);',
-  '  vec3 col = mix(gold, hot, clamp(sun * 0.6 + uFlash * 0.75 + eyes, 0.0, 1.0));',
-  '  float alpha = drum * (0.28 + 0.12 * sin(uTime * 2.0) + uFlash * 0.55) + godBody * (0.16 + uFlash * 0.35) + eyes * uGodAwake * (0.65 + uFlash * 0.35);',
-  '  alpha *= 1.0 - smoothstep(0.94, 1.0, r);',
-  '  if (alpha < 0.006) discard;',
-  '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.95));',
-  '  #include <colorspace_fragment>',
-  '}'
-].join('\n');
-
 export class Tribulation {
   constructor(game, onEnd) {
     this.game = game;
@@ -118,11 +82,14 @@ export class Tribulation {
     this.active = false;
     this.flash = 0;
     this.visualTime = 0;
+    this.skyVfx = null;
+    this.endTimer = null;
     this.group = new THREE.Group();
     this.group.name = 'thien_kiep';
 
-    const rockSide = new THREE.MeshLambertMaterial({ color: '#2b2d38' });
-    const cliff = new THREE.Mesh(new THREE.CylinderGeometry(cfg.arena + 0.35, cfg.arena + 3.2, 4.2, 44, 1, true), rockSide);
+    this.rockSideMat = new THREE.MeshLambertMaterial({ color: '#2b2d38' });
+    this.cliffGeo = new THREE.CylinderGeometry(cfg.arena + 0.35, cfg.arena + 3.2, 4.2, 44, 1, true);
+    const cliff = new THREE.Mesh(this.cliffGeo, this.rockSideMat);
     cliff.position.y = -2.1;
 
     this.topMat = new THREE.ShaderMaterial({
@@ -131,7 +98,8 @@ export class Tribulation {
       uniforms: { uTime: { value: 0 }, uFlash: { value: 0 } },
       transparent: true,
     });
-    const topDisc = new THREE.Mesh(new THREE.PlaneGeometry((cfg.arena + 0.35) * 2, (cfg.arena + 0.35) * 2), this.topMat);
+    this.topGeo = new THREE.PlaneGeometry((cfg.arena + 0.35) * 2, (cfg.arena + 0.35) * 2);
+    const topDisc = new THREE.Mesh(this.topGeo, this.topMat);
     topDisc.rotation.x = -Math.PI / 2;
     topDisc.position.y = 0.005;
 
@@ -141,25 +109,12 @@ export class Tribulation {
       uniforms: { uTime: { value: 0 }, uFlash: { value: 0 } },
       depthWrite: false,
     });
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), this.seaMat);
+    this.seaGeo = new THREE.PlaneGeometry(240, 240);
+    const sea = new THREE.Mesh(this.seaGeo, this.seaMat);
     sea.rotation.x = -Math.PI / 2;
     sea.position.y = -3.8;
 
-    // Mặt trống đồng Đông Sơn + bóng Lôi Công trên nền mây phía sau đỉnh núi
-    this.drumMat = new THREE.ShaderMaterial({
-      vertexShader: SIMPLE_VERT,
-      fragmentShader: SKY_DRUM_FRAG,
-      uniforms: { uTime: { value: 0 }, uFlash: { value: 0 }, uGodAwake: { value: 0.35 } },
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-    });
-    this.drum = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), this.drumMat);
-    this.drum.position.set(0, 4.5, -17);
-    this.drum.rotation.x = -0.58;
-
-    this.group.add(sea, cliff, topDisc, this.drum);
+    this.group.add(sea, cliff, topDisc);
     this.center = new THREE.Vector3();
   }
 
@@ -183,23 +138,45 @@ export class Tribulation {
     this.done = false;
     this.failed = false;
     this.flash = 0;
+    if (this.endTimer) {
+      clearTimeout(this.endTimer);
+      this.endTimer = null;
+    }
     g.world.visible = false;
     g.root.add(this.group);
     g.vfx.clear();
     g.ui.clearBars();
     g.player.reset(0, 0);
     g.player.hp = g.player.maxHp;
+    this.center.copy(g.player.pos);
+    this.skyVfx = g.vfx.play('loi_kiep_troi', {
+      origin: g.player.pos,
+      element: 'kim',
+      radius: cfg.arena,
+      live: true,
+      loop: true,
+      essential: true,
+      timing: { charge: cfg.intro * 1000, burst: 0, fade: 2200 },
+    });
     g.ui.toast('Thiên kiếp giáng xuống! Sống sót qua 3 đợt lôi kiếp');
   }
 
   stop() {
     const g = this.game;
     this.active = false;
+    if (this.endTimer) {
+      clearTimeout(this.endTimer);
+      this.endTimer = null;
+    }
     for (const s of this.pending) g.vfx.release(s.warn);
     this.pending = [];
+    if (this.skyVfx) {
+      g.vfx.stop(this.skyVfx);
+      this.skyVfx = null;
+    }
     g.vfx.clear();
     g.root.remove(this.group);
-    g.world.visible = true;
+    if (g.world) g.world.visible = true;
   }
 
   get label() {
@@ -229,21 +206,18 @@ export class Tribulation {
     this.visualTime += dt;
     this.flash = Math.max(0, this.flash - dt * 3.8);
 
-    const godLevel = Math.min(1, 0.3 + this.wave * 0.35);
     this.topMat.uniforms.uTime.value = this.visualTime;
     this.topMat.uniforms.uFlash.value = this.flash;
     this.seaMat.uniforms.uTime.value = this.visualTime;
     this.seaMat.uniforms.uFlash.value = this.flash;
-    this.drumMat.uniforms.uTime.value = this.visualTime;
-    this.drumMat.uniforms.uFlash.value = this.flash;
-    this.drumMat.uniforms.uGodAwake.value = godLevel;
 
     for (let i = this.pending.length - 1; i >= 0; i--) {
       const s = this.pending[i];
       if ((s.t -= dt) > 0) continue;
       this.pending.splice(i, 1);
       this.flash = 1.0;
-      g.vfx.play('loi_kiep_giang', { origin: s.at, radius: s.w.radius, element: 'kim' });
+      if (this.skyVfx) g.vfx.retrigger(this.skyVfx);
+      g.vfx.play('loi_kiep_giang', { origin: s.at, radius: s.w.radius, element: 'kim', essential: true });
       g.vfx.emitSound('loi_kiep', 'burst', s.at);
       g.vfx.shake(0.25);
       if (this.failed || Math.hypot(g.player.pos.x - s.at.x, g.player.pos.z - s.at.z) >= s.w.radius + g.player.radius * 0.5) continue;
@@ -281,6 +255,10 @@ export class Tribulation {
   finish(ok) {
     const g = this.game;
     this.done = true;
+    if (this.skyVfx) {
+      g.vfx.release(this.skyVfx);
+      this.skyVfx = null;
+    }
     const inv = g.player.inventory;
     const pill = pillFor(g.realm);
     if (ok || !cfg.keepPillOnFail) inv.addPill(pill, -1);
@@ -289,11 +267,24 @@ export class Tribulation {
       g.realm.tier = 1;
       g.realm.exp = 0;
       g.player.applyGear();
-      g.vfx.play('len_tang', { origin: g.player.pos, element: g.player.element, radius: 1.8 });
+      g.vfx.play('len_tang', { origin: g.player.pos, element: g.player.element, radius: 1.8, essential: true });
       g.vfx.emitSound('len_tang', 'burst', g.player.pos);
     }
     g.ui.setRealm(g.realm);
     g.saveChar();
-    setTimeout(() => this.onEnd(ok), ok ? 1500 : 1200);
+    this.endTimer = setTimeout(() => {
+      this.endTimer = null;
+      this.onEnd(ok);
+    }, ok ? 1800 : 1300);
+  }
+
+  dispose() {
+    this.stop();
+    this.cliffGeo.dispose();
+    this.rockSideMat.dispose();
+    this.topGeo.dispose();
+    this.topMat.dispose();
+    this.seaGeo.dispose();
+    this.seaMat.dispose();
   }
 }

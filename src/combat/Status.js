@@ -14,6 +14,8 @@ export class Status {
     this.on = {}; // hành → { t: giây còn lại, vfx, ... }
     this.immune = {}; // hành → giây miễn nhiễm còn lại
     this.rootCount = 0;
+    this.ccCount = 0;
+    this.ccSlowT = 0;
   }
 
   get armorMul() {
@@ -26,7 +28,7 @@ export class Status {
 
   get moveMul() {
     if (this.rooted) return 0;
-    const slow = Math.max(this.on.thuy ? EFFECTS.thuy.value[0] : 0, this.on.tho?.slow || 0);
+    const slow = Math.max(this.on.thuy ? EFFECTS.thuy.value[0] : 0, this.on.tho?.slow || 0, this.ccSlowT > 0 ? rules.root.bossSlow : 0);
     return 1 - slow;
   }
 
@@ -43,7 +45,38 @@ export class Status {
     if (this.mob.dead || this.mob.immune || !EFFECTS[element]) return;
     // Đã có Hỏa ấn thì đòn sau chắc chắn cộng ấn
     if (element === 'hoa' && this.on.hoa) return this.addMark(attacker);
-    if (rng() < (rules.procChance[element] ?? chance)) this.apply(element, attacker);
+    const p = chance >= 1 ? 1 : (rules.procChance[element] ?? chance);
+    if (rng() < p) this.apply(element, attacker);
+  }
+
+  // Đòn skill vũ khí phụ trúng: dùng đúng tỷ lệ kích hoạt của skill trong bảng Excel
+  onSkillHit(element, attacker, chance, rng = Math.random) {
+    if (this.mob.dead || this.mob.immune || !EFFECTS[element]) return;
+    if (element === 'hoa' && this.on.hoa) return this.addMark(attacker);
+    if (rng() < chance) this.apply(element, attacker);
+  }
+
+  // Khống chế cứng từ skill vũ khí phụ (GDD 5.1): Boss đổi thành chậm 50%, Tinh anh giảm dần 100 -> 50 -> 25% rồi miễn 5s
+  applyHardCC(duration) {
+    if (this.mob.dead || this.mob.immune || duration <= 0) return 0;
+    if (this.mob.boss) {
+      const d = duration * rules.slow.strongDuration;
+      this.ccSlowT = Math.max(this.ccSlowT, d);
+      return d;
+    }
+    if (this.mob.elite) {
+      if (this.immune.cc > 0) return 0;
+      const step = rules.root.eliteSteps[this.ccCount++] ?? 0.25;
+      const dur = duration * step;
+      if (this.ccCount >= rules.root.eliteSteps.length) {
+        this.immune.cc = rules.root.eliteImmune;
+        this.ccCount = 0;
+      }
+      this.mob.ccT = Math.max(this.mob.ccT || 0, dur);
+      return dur;
+    }
+    this.mob.ccT = Math.max(this.mob.ccT || 0, duration);
+    return duration;
   }
 
   apply(element, attacker) {
@@ -118,18 +151,24 @@ export class Status {
     for (const k of Object.keys(this.on)) this.end(k);
     this.immune = {};
     this.rootCount = 0;
+    this.ccCount = 0;
+    this.ccSlowT = 0;
   }
 
   update(dt) {
+    if (this.ccSlowT > 0) this.ccSlowT = Math.max(0, this.ccSlowT - dt);
     for (const k in this.immune) this.immune[k] -= dt;
     for (const k of Object.keys(this.on)) {
       const s = this.on[k];
       if (!s) continue;
       const e = EFFECTS[k];
-      if (k === 'moc' && (s.tick -= dt) <= 0) {
-        s.tick += e.tickInterval;
-        this.poison(s.attacker, e);
-        if (this.on.moc !== s) return; // chết hoặc boss đổi giai đoạn vì độc
+      if (k === 'moc') {
+        s.tick -= dt;
+        while (s.tick <= 1e-5) {
+          s.tick += e.tickInterval;
+          this.poison(s.attacker, e);
+          if (this.on.moc !== s) return; // chết hoặc boss đổi giai đoạn vì độc
+        }
       }
       s.t -= dt;
       if (s.t > 0) continue;

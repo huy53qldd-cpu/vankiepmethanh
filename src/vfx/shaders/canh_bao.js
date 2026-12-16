@@ -145,5 +145,6 @@ export const HAT_CANH_BAO_FRAG = [
   '  if (alpha <= 0.01) discard;',
   '  vec3 col = mix(vColor, vec3(1.0, 0.93, 0.72), core * 0.7);',
   '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');

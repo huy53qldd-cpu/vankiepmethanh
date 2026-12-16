@@ -82,8 +82,8 @@ export default {
     vortexMesh.position.y = 0.05;
     root.add(vortexMesh);
 
-    // 3. Các hạt linh khí bị hút xoáy lên thẳng miệng bầu
-    const pCount = quality === 'low' ? 14 : quality === 'mid' ? 32 : 64;
+    // 3. Các hạt linh khí bị hút xoáy lên thẳng miệng bầu (khớp ngân sách hạt 18 / 44 / 90)
+    const pCount = quality === 'low' ? 12 : quality === 'mid' ? 28 : 60;
     const streamMat = _baseStreamMat.clone();
     streamMat.color.copy(palette.glow);
     const pMesh = new THREE.InstancedMesh(geos.bead, streamMat, pCount);
@@ -124,7 +124,7 @@ export default {
             rayCount: quality === 'low' ? 6 : 10,
             flashSize: 1.6,
             ground: true,
-            maxParticles: quality === 'low' ? 8 : 18,
+            maxParticles: quality === 'low' ? 6 : quality === 'mid' ? 16 : 30,
             particleLife: fadeMs * 0.0009,
             gravity: 6,
             quality,
@@ -138,6 +138,7 @@ export default {
         if (disposed || done) return;
         phaseElapsed += dt * 1000;
         totalTime += dt;
+        root.position.copy(ctx.origin);
         vortexMat.uniforms.uTime.value = totalTime;
 
         const mouthPos = gourdMesh.position;
@@ -164,6 +165,10 @@ export default {
           vortexMesh.scale.setScalar(maxR * 0.28 * inv);
           vortexMat.uniforms.uOpacity.value = inv * inv * 0.8;
           streamMat.opacity = inv * inv * 0.8;
+          if (stunBurst) {
+            stunBurst.setProgress(p);
+            stunBurst.setOpacity(inv);
+          }
           if (p >= 1 && (!stunBurst || !stunBurst.isFinished || stunBurst.isFinished())) done = true;
         }
 

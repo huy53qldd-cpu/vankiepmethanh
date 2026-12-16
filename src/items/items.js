@@ -26,12 +26,16 @@ function rollRarity(min) {
   return list[0];
 }
 
-// level: số thứ tự map; rarity: ép đúng phẩm này, không ghi thì ngẫu nhiên từ min trở lên
-export function makeItem({ level = 1, min = 'pham', rarity: fixed = null, mapElement = 'kim' } = {}) {
-  const base = pick(baseData.data);
+// level: số thứ tự map; rarity: ép đúng phẩm này, không ghi thì ngẫu nhiên từ min trở lên; jobId: nghề hiện tại để rơi đúng vũ khí nghề
+export function makeItem({ level = 1, min = 'pham', rarity: fixed = null, mapElement = 'kim', jobId = null } = {}) {
+  const slot = pick(SLOTS).id;
+  const targetClass = jobId || (level >= 11 ? null : 'tan_tu');
+  let candidates = baseData.data.filter((b) => b.slot === slot && (!b.class || !targetClass || b.class === targetClass));
+  if (!candidates.length) candidates = baseData.data.filter((b) => b.slot === slot);
+  const base = pick(candidates);
   const rarity = fixed ? RARITY[fixed] : rollRarity(min);
   const allowed = base.elements || elements.order;
-  const element = allowed.includes(mapElement) && Math.random() < drops.elementMap ? mapElement : pick(allowed);
+  const element = mapElement && allowed.includes(mapElement) && Math.random() < drops.elementMap ? mapElement : pick(allowed);
   const k = rarity.mainStatMul * (1 + baseData.growth * (level - 1));
   const mainStat = {};
   // Chỉ số dạng % không tăng theo map
@@ -50,10 +54,10 @@ export function makeItem({ level = 1, min = 'pham', rarity: fixed = null, mapEle
 }
 
 // Các món rơi ra từ một nguồn: 'normal' | 'elite' | 'boss' | 'treasure'
-export function rollDrops(source, level, mapElement) {
+export function rollDrops(source, level, mapElement, jobId = null) {
   const d = drops[source];
   if (!d || Math.random() >= d.chance) return [];
-  return Array.from({ length: d.count }, () => makeItem({ level, min: d.min, mapElement }));
+  return Array.from({ length: d.count }, () => makeItem({ level, min: d.min, mapElement, jobId }));
 }
 
 // Đồ so với mệnh nhân vật (GDD 6), chỉ áp vào chỉ số chính

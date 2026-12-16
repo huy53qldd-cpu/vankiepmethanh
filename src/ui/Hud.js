@@ -66,6 +66,10 @@ export class Hud {
     this.sealsKey = '';
     this.toastEl = document.getElementById('toast');
     this.toastT = 0;
+    this.whisperEl = document.getElementById('story-whisper');
+    this.whisperWho = this.whisperEl?.querySelector('.sw-who');
+    this.whisperText = this.whisperEl?.querySelector('.sw-text');
+    this.whisperT = 0;
 
     // Nút ngữ cảnh (xoay trống đồng) và thanh máu boss
     this.onAct = null;
@@ -119,6 +123,13 @@ export class Hud {
 
   get attacking() {
     return this.attackHeld || this.keyAttack || this.autoAttack;
+  }
+
+  // Ngắt giữ nút đánh khi kích hoạt Áo tơi lá tàng hình (GDD 5.2)
+  autoAttackOff() {
+    this.attackHeld = false;
+    this.keyAttack = false;
+    document.getElementById('btn-attack')?.classList.remove('down');
   }
 
   // Thanh tu vi (GDD 3.1): hiện % là chính, số EXP nhỏ bên cạnh
@@ -261,6 +272,18 @@ export class Hud {
     this.toastT = 2.6;
   }
 
+  // Lời thì thầm từ ngọc bội sư phụ hoặc mảnh thẻ tre ký ức (không khóa tay điều khiển)
+  whisper(speaker, text, kind = 'jade', seconds = 5.8) {
+    if (!this.whisperEl || !text) return;
+    this.whisperEl.hidden = false;
+    this.whisperEl.dataset.kind = kind;
+    this.whisperWho.textContent = speaker;
+    this.whisperText.textContent = text;
+    void this.whisperEl.offsetWidth;
+    this.whisperEl.classList.add('show');
+    this.whisperT = seconds;
+  }
+
   // label: chữ thay đồng hồ (thiên kiếp, việc 3.8)
   setClock(secondsLeft, label = null) {
     if (label) {
@@ -304,6 +327,9 @@ export class Hud {
 
   update(dt, camera, w, h, monsters, fog) {
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) this.toastEl.classList.remove('show');
+    if (this.whisperT > 0 && (this.whisperT -= dt) <= 0 && this.whisperEl) {
+      this.whisperEl.classList.remove('show');
+    }
     const life = this.feel.damageNumberLife;
     for (let i = this.numbers.length - 1; i >= 0; i--) {
       const n = this.numbers[i];

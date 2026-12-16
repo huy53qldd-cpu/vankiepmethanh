@@ -37,6 +37,8 @@ export class Traps {
     this.cfg = cfg;
     const geo = new THREE.CircleGeometry(cfg.radius, 24);
     const mat = new THREE.MeshBasicMaterial({ map: ringTexture(), transparent: true, opacity: 0.4, depthWrite: false });
+    this.geo = geo;
+    this.mat = mat;
     this.groups = spots.map((s) => {
       const columns = [];
       for (let i = 0; i < cfg.columns; i++) {
@@ -73,7 +75,7 @@ export class Traps {
           col.state = 'warn';
           col.t = 0;
           col.hit = false;
-          g.vfx.play(c.vfxId, { element: g.mapElement, origin: col.pos, radius: c.radius });
+          g.vfx.play(c.vfxId, { element: g.mapElement, origin: col.pos, radius: c.radius, essential: true });
         } else if (col.state === 'warn' && col.t >= c.warningTime) col.state = 'up';
         if (col.state === 'up') {
           if (!col.hit && !p.dead && Math.hypot(col.pos.x - p.pos.x, col.pos.z - p.pos.z) < c.radius + p.radius * 0.4) {
@@ -87,5 +89,30 @@ export class Traps {
         }
       }
     }
+  }
+
+  // Kiểm tra nhân vật lướt/dịch chuyển cắt ngang cột bẫy đang trồi (GDD 5.2, 7.1: Bùa/Dao găm không đi xuyên bẫy mà vô sự)
+  checkPoint(x, z) {
+    const g = this.game;
+    const c = this.cfg;
+    const p = g.player;
+    if (p.dead) return;
+    for (const grp of this.groups) {
+      for (const col of grp.columns) {
+        if (col.state !== 'up' || col.hit) continue;
+        if (Math.hypot(col.pos.x - x, col.pos.z - z) < c.radius + p.radius * 0.4) {
+          col.hit = true;
+          g.hurtPlayer(c.damage, g.feel.hurtShake);
+        }
+      }
+    }
+  }
+
+  dispose() {
+    this.mat?.map?.dispose();
+    this.mat?.dispose();
+    this.geo?.dispose();
+    this.mat = null;
+    this.geo = null;
   }
 }

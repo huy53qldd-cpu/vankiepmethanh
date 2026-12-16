@@ -100,9 +100,9 @@ export class Monster {
     };
   }
 
-  // indirect: sát thương từ độc, nổ ấn lửa (không bị phản đòn)
+  // indirect: sát thương từ độc, nổ ấn lửa (không bị phản đòn). Trả về lượng máu thực tế mất đi (cho hút máu)
   takeHit(amount, indirect = false) {
-    if (this.dead) return;
+    if (this.dead) return 0;
     const a = this.affix;
     this.wake();
     // Khiên ngũ hành: chặn sát thương tới khi vỡ, phần dư vào máu
@@ -116,19 +116,22 @@ export class Monster {
       }
       if (!indirect) this.applyReflect(a, amount);
       amount -= block;
-      if (amount <= 0) return;
+      if (amount <= 0) return 0;
     } else if (!indirect) this.applyReflect(a, amount);
+    const before = Math.max(0, this.hp);
     this.hp -= amount;
     this.flashT = 0.12;
     if (this.hp <= 0) this.die();
     else if (a?.splitAt && !this.split && this.hp <= this.maxHp * a.splitAt) this.splitInTwo();
+    return Math.min(before, amount);
   }
 
-  // Phát hiện người chơi: gọi cả bầy
+  // Phát hiện người chơi: gọi cả bầy (đang rút về ổ mà còn quá xa ổ thì chưa quay lại ngay để tránh kẹt lặp đường đi)
   wake() {
     if (this.aggro) return;
+    if (this.state === 'return' && Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.stats.leashRange * 0.85) return;
     this.aggro = true;
-    if (this.pack) for (const m of this.pack) if (!m.dead) m.aggro = true;
+    if (this.pack) for (const m of this.pack) if (!m.dead && m.state !== 'return') m.aggro = true;
   }
 
   // Đi tới (x, z); không thấy đường thẳng thì theo bảng chỉ đường
@@ -199,8 +202,9 @@ export class Monster {
     this.cancelAttack();
     this.status.clear();
     if (this.aura) this.aura.release();
+    if (!this.game.benchmarking) this.game.player.onKillMonster?.();
     if (this.group) {
-      if (--this.group.alive === 0) this.game.quest.onEliteDown(this.group, this.pos, this.def);
+      if (--this.group.alive === 0 && !this.game.benchmarking) this.game.quest.onEliteDown(this.group, this.pos, this.def);
     } else if (!this.summoned && !this.game.benchmarking) this.game.quest.dropLoot(this.leader ? 'leader' : 'normal', this.pos);
     this.game.vfx.play('quai_chet', {
       element: this.game.mapElement,
@@ -311,8 +315,9 @@ export class Monster {
     this.velocity.multiplyScalar(Math.max(0, 1 - dt * 6));
 
     const playerAlive = !g.player.dead;
-    if (!this.aggro && playerAlive && !g.player.hidden && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
-    if (this.aggro && (!playerAlive || g.player.hidden || Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.stats.leashRange)) {
+    const homeDist = Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z);
+    if (!this.aggro && playerAlive && !g.player.hidden && (this.state !== 'return' || homeDist <= this.stats.leashRange * 0.5) && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
+    if (this.aggro && (!playerAlive || g.player.hidden || homeDist > this.stats.leashRange)) {
       this.aggro = false;
       this.cancelAttack();
       this.state = 'return';
@@ -545,6 +550,7 @@ export class Monster {
         angle: 90,
         range: 1.2 * this.def.scale,
         radius: this.def.scale,
+        essential: true,
       });
     } else if (s.kind === 'cone') {
       const rx = p.x - s.origin.x;
@@ -558,12 +564,12 @@ export class Monster {
         g.map.hasLineOfSight(s.origin.x, s.origin.z, p.x, p.z);
       this.state = 'recover';
       this.stateT = 0;
-      g.vfx.play(atk.vfxId, { element: this.element, origin: s.origin, direction: s.dir, angle: s.angle, range: s.range, radius: s.range, ...atk.vfxOpts, ...this.strikeVfxOpts() });
+      g.vfx.play(atk.vfxId, { element: this.element, origin: s.origin, direction: s.dir, angle: s.angle, range: s.range, radius: s.range, essential: true, ...atk.vfxOpts, ...this.strikeVfxOpts() });
     } else {
       hit = Math.hypot(p.x - s.center.x, p.z - s.center.z) <= s.radius + pr * 0.5;
       this.state = 'recover';
       this.stateT = 0;
-      g.vfx.play(atk.vfxId, { element: this.element, targetPoint: s.center, origin: s.center, radius: s.radius });
+      g.vfx.play(atk.vfxId, { element: this.element, targetPoint: s.center, origin: s.center, radius: s.radius, essential: true });
     }
     if (hit && !g.player.dead) {
       g.damagePlayer(this, atk);

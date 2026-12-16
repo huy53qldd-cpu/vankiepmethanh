@@ -131,9 +131,9 @@ export class Inventory {
   }
 
   // Bà hàng chợ phiên: sang ngày mới thì đổi hàng
-  openShop(level) {
+  openShop(level, jobId = null) {
     if (this.shop.day === today()) return;
-    this.shop = { day: today(), items: makeStock(level) };
+    this.shop = { day: today(), items: makeStock(level, jobId) };
     this.onChange();
   }
 

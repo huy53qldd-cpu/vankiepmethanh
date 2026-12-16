@@ -109,14 +109,14 @@
     "tableNormalCount": 35,
     "eliteMul": 5,
     "bossMul": 20,
-    "leaderMul": 1,
+    "leaderMul": 3,
     "treasure": 0,
     "lowerRealmMul": 0.1
   },
-  "_tierStatsNote": "Chỉ số cộng thêm mỗi tầng (tầng 1 cộng 0). CHƯA CHỐT: để 0 chờ HUY chọn số (PLAN 3.2).",
+  "_tierStatsNote": "Chỉ số cộng thêm mỗi tầng (tầng 1 Dẫn Linh cộng 0; bậc = cảnh giới x 10 + tầng - 1; HUY chốt 2026-12-16: +10 máu, +2 công, +1 giáp mỗi tầng).",
   "tierStats": {
-    "maxHp": 0,
-    "atk": 0,
-    "armor": 0
+    "maxHp": 10,
+    "atk": 2,
+    "armor": 1
   }
 }

@@ -44,6 +44,10 @@
         </div>
         <div id="minimap-box"><canvas id="minimap"></canvas></div>
       </div>
+      <div id="story-whisper" hidden>
+        <div class="sw-head"><i class="sw-gem"></i><span class="sw-who"></span></div>
+        <div class="sw-text"></div>
+      </div>
       <div id="toast"></div>
       <div id="build-tag">bản thử 2.9 lần 1</div>
     </div>
@@ -111,8 +115,20 @@
     <div id="kiep" class="overlay" hidden><div class="panel"><p class="panel-title">Thiên kiếp</p><p class="panel-note"></p><div class="menu-list"></div></div></div>
     <div id="maps" class="overlay" hidden>
       <div class="panel">
-        <p class="panel-title">Vào mê thành</p>
+        <p class="panel-title">Huyệt Mê Thành</p>
+        <p class="panel-note" id="maps-note"></p>
         <div class="menu-list"></div>
+      </div>
+    </div>
+
+    <div id="so-long-mach" class="overlay" hidden>
+      <div class="panel slm-panel">
+        <div class="slm-head">
+          <p class="panel-title">Sổ Long Mạch · Hồi 1: Khởi Nguyên</p>
+          <button data-do="close">Đóng</button>
+        </div>
+        <p class="slm-sub"></p>
+        <div class="slm-list"></div>
       </div>
     </div>
 

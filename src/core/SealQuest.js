@@ -97,7 +97,7 @@ export class SealQuest {
     g.dropMaterials(source);
     const coins = rollCoins(source, g.mapDef.index);
     if (coins) this.addDrop('coin', pos.x + (Math.random() - 0.5), pos.z + (Math.random() - 0.5), coins);
-    rollDrops(source, g.mapDef.index, g.mapElement).forEach((it, i) => {
+    rollDrops(source, g.mapDef.index, g.mapElement, g.player.job?.id).forEach((it, i) => {
       const a = Math.random() * Math.PI + i * Math.PI;
       const d = source === 'normal' || source === 'leader' ? 0.3 : 2;
       this.addDrop('item', pos.x + Math.cos(a) * d, pos.z + Math.sin(a) * d, it);

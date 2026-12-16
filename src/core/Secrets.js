@@ -89,7 +89,8 @@ export class Secrets {
     this.opened = true;
     this.jar.lid.visible = false;
     g.quest.dropLoot('treasure', this.jarPos);
-    g.ui.toast('Đã mở kho báu!');
+    if (g.onTreasureLore) g.onTreasureLore(g.mapDef);
+    else g.ui.toast('Đã mở kho báu!');
     g.save();
   }
 }

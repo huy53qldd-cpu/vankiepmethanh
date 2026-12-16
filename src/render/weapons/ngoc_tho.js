@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import url from '../../assets/vu-khi/ngoc_tho.glb?url';
+import urlChuoiCuom from '../../assets/vu-khi/ps_cc.glb?url';
 import renderCfg from '../../data/render.json';
 import { bodyIk } from '../bodyIk.js';
 
@@ -12,7 +13,10 @@ import { bodyIk } from '../bodyIk.js';
 // Mặt khắc chim Lạc luôn ngả về phía camera (camera đứng yên một hướng) để thấy được trên điện thoại
 const FACE = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.75, THREE.MathUtils.degToRad(renderCfg.camera.yaw), 0, 'YXZ'));
 const GLOW = 0.4; // ánh sáng nhạt lúc không đánh
-let stone = null;
+const MODELS = {
+  tt_nt: { url, mesh: null, radius: 0.045, scale: 1, tiltX: 0 },
+  ps_cc: { url: urlChuoiCuom, mesh: null, radius: 0.12, scale: 0.34, tiltX: 0.75 },
+};
 
 // Một dáng. Hướng tính theo nhân vật: x+ bên trái, y+ lên, z+ phía trước.
 // R, L: [cánh tay, cẳng tay, ngón tay, lòng bàn tay hướng về đâu]; r, l: tay theo dáng này bao nhiêu phần (0 là theo thân)
@@ -70,23 +74,32 @@ const mix = (out, a, b, k) => {
   for (let i = 0; i < out.length; i++) out[i] = a[i] + (b[i] - a[i]) * k;
 };
 
-async function load() {
-  if (stone) return;
-  const { scene } = await new GLTFLoader().loadAsync(url);
+const load = (id) => async () => {
+  const cfg = MODELS[id];
+  if (cfg.mesh) return;
+  const { scene } = await new GLTFLoader().loadAsync(cfg.url);
+  scene.updateMatrixWorld(true);
   scene.traverse((o) => {
-    if (o.isMesh) stone = o;
+    if (o.isMesh && !cfg.mesh) cfg.mesh = o;
   });
-}
+};
 
-function makeStone() {
-  const { map, normalMap } = stone.material;
-  const m = new THREE.Mesh(stone.geometry.clone().center(), new THREE.MeshLambertMaterial({ map, normalMap, emissiveMap: map }));
+function makeFocusItem(id) {
+  const cfg = MODELS[id];
+  const src = cfg.mesh;
+  const { map, normalMap } = src.material;
+  const geo = src.geometry.clone().applyMatrix4(src.matrixWorld).center();
+  if (cfg.tiltX) geo.rotateX(cfg.tiltX);
+  if (cfg.scale !== 1) geo.scale(cfg.scale, cfg.scale, cfg.scale);
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, normalMap, emissiveMap: map }));
   m.castShadow = true;
   return m;
 }
 
-function make({ root, bones, bone, isFemale = false }) {
-  const jade = makeStone();
+function make(id, { root, bones, bone, isFemale = false }) {
+  const cfg = MODELS[id];
+  const jade = makeFocusItem(id);
   root.add(jade);
   root.updateMatrixWorld(true);
   const [v, d, want, a, b] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
@@ -195,7 +208,7 @@ function make({ root, bones, bone, isFemale = false }) {
   const trail = [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Vector3());
   const glow = {
     at: (out) => jade.getWorldPosition(out),
-    radius: 0.045,
+    radius: cfg.radius,
     shots: 0,
     cast: null,
     flow(i, out) {
@@ -273,13 +286,17 @@ function make({ root, bones, bone, isFemale = false }) {
       root.updateMatrixWorld(true);
       root.getWorldQuaternion(rootQ);
       plant(stance);
+      // Vừa chạy vừa tung chưởng (Chuỗi cườm / Quạt lông): giảm bớt độ vặn và gập cột sống để thân trên hòa mượt với nhịp bước chân
+      const runDamp = 1 - 0.34 * s.run;
+      const spineTurn = cur[TURN] * runDamp;
+      const spineBend = cur[BEND] * runDamp;
       for (const o of spine) {
-        spin(o, axis.set(0, 1, 0).applyQuaternion(rootQ), cur[TURN] / spine.length);
-        spin(o, axis.set(1, 0, 0).applyQuaternion(rootQ), cur[BEND] / spine.length);
+        spin(o, axis.set(0, 1, 0).applyQuaternion(rootQ), spineTurn / spine.length);
+        spin(o, axis.set(1, 0, 0).applyQuaternion(rootQ), spineBend / spine.length);
       }
       // Mặt vẫn nhìn thẳng mục tiêu
-      spin(head, axis.set(1, 0, 0).applyQuaternion(rootQ), -cur[BEND] * 0.7);
-      spin(head, axis.set(0, 1, 0).applyQuaternion(rootQ), -cur[TURN] * 0.85);
+      spin(head, axis.set(1, 0, 0).applyQuaternion(rootQ), -spineBend * 0.7);
+      spin(head, axis.set(0, 1, 0).applyQuaternion(rootQ), -spineTurn * 0.85);
       for (const [o, rested] of open) o.quaternion.slerp(rested, cur[OPEN]);
       reach(right, cur[IR]);
       reach(left, cur[IL]);
@@ -298,4 +315,4 @@ function make({ root, bones, bone, isFemale = false }) {
   };
 }
 
-export default { id: 'tt_nt', load, make };
+export default Object.keys(MODELS).map((id) => ({ id, load: load(id), make: (a) => make(id, a) }));

@@ -72,8 +72,8 @@ export default {
     faceFixedCamera(mainTal, 0);
     root.add(mainTal);
 
-    // Các lá bùa con bay lả tả xung quanh
-    const slipCount = quality === 'low' ? 6 : quality === 'mid' ? 12 : 20;
+    // Các lá bùa con bay lả tả xung quanh (khớp ngân sách hạt 12 / 26 / 52)
+    const slipCount = quality === 'low' ? 6 : quality === 'mid' ? 12 : 24;
     const slipMat = _baseTalMat.clone();
     slipMat.uniforms.uPrimary.value.copy(palette.primary);
     slipMat.uniforms.uGlow.value.copy(palette.glow);
@@ -126,7 +126,7 @@ export default {
             rayCount: quality === 'low' ? 6 : 8,
             flashSize: 1.5,
             ground: true,
-            maxParticles: quality === 'low' ? 8 : 18,
+            maxParticles: quality === 'low' ? 6 : quality === 'mid' ? 14 : 28,
             particleLife: (burstMs + fadeMs) * 0.00085,
             gravity: 7,
             quality,
@@ -155,6 +155,10 @@ export default {
           slipMat.uniforms.uBurn.value = p * 0.3;
           ringMesh.scale.setScalar(radius * (0.45 + 0.58 * p));
           ringMat.uniforms.uOpacity.value = 0.88 * (1 - p * 0.25);
+          if (shock) {
+            shock.setProgress(p * 0.65);
+            shock.setOpacity(1.0);
+          }
         } else if (phase === 'fade') {
           const p = Math.min(1, phaseElapsed / fadeMs);
           const inv = 1 - p;
@@ -163,6 +167,10 @@ export default {
           slipMat.uniforms.uBurn.value = 0.3 + p * 0.75;
           slipMat.uniforms.uOpacity.value = inv;
           ringMat.uniforms.uOpacity.value = inv * inv * 0.75;
+          if (shock) {
+            shock.setProgress(Math.min(1, 0.65 + p * 0.35));
+            shock.setOpacity(inv);
+          }
           if (p >= 1 && (!shock || !shock.isFinished || shock.isFinished())) done = true;
         }
 

@@ -137,6 +137,7 @@ export default {
     var elapsed = 0;
     var done = false;
     var lockedPos = new THREE.Vector3().copy(ctx.origin);
+    var burstSong = null;
 
     // Tong hat: low 48/50, mid 116/120, high 254/260
     var chargeDustCount = quality === 'low' ? 8 : (quality === 'mid' ? 16 : 34);
@@ -172,7 +173,7 @@ export default {
           crackMesh.position.set(lockedPos.x, 0.04, lockedPos.z);
 
           var songCount = quality === 'low' ? 10 : (quality === 'mid' ? 20 : 40);
-          var song = createSongChan(scene, {
+          burstSong = createSongChan(scene, {
             origin: new THREE.Vector3(lockedPos.x, 0.05, lockedPos.z),
             direction: ZERO_DIR,
             angle: 360,
@@ -184,12 +185,12 @@ export default {
             yOffset: 0.05,
             debrisMode: 'up',
             debrisShape: 'rock',
-            edgeLine: true,
+            edgeLine: 1.0,
             particleLife: (burstS + fadeS) * 0.75,
             waveColor: pal.primary,
             additive: false
           });
-          subEffects.push(song);
+          subEffects.push(burstSong);
 
           var burstRockCount = quality === 'low' ? 20 : (quality === 'mid' ? 52 : 120);
           var rocks = createToeHat(scene, {
@@ -275,6 +276,10 @@ export default {
 
           crackMesh.scale.setScalar((2.0 + 0.2 * bp) * sz);
           crackMat.uniforms.uAlpha.value = 0.9;
+          if (burstSong) {
+            burstSong.setProgress(bp * 0.65);
+            burstSong.setOpacity(0.95);
+          }
         } else if (currentPhase === 'fade') {
           var fp = Math.min(1, phaseTime / fadeS);
           var inv = 1 - fp;
@@ -285,6 +290,10 @@ export default {
           }
           spikeMat.uniforms.uAlpha.value = inv;
           crackMat.uniforms.uAlpha.value = inv * inv * 0.8;
+          if (burstSong) {
+            burstSong.setProgress(Math.min(1, 0.65 + fp * 0.35));
+            burstSong.setOpacity(inv * 0.9);
+          }
 
           if (fp >= 1) done = true;
         }

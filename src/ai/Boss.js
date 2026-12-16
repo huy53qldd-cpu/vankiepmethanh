@@ -50,12 +50,22 @@ export class Boss extends Monster {
   }
 
   look(a, b = a, k = 1) {
-    for (let i = 0; i < this.flashMats.length; i++) {
-      this.flashMats[i].color.lerpColors(a.color, b.color, k);
-      this.baseEmissive[i].lerpColors(a.emissive, b.emissive, k);
-      this.flashMats[i].emissive.copy(this.baseEmissive[i]);
+    if (this.model.setPhaseLook) {
+      const modeOf = (x) => (x === STONE ? 'stone' : x === LOOKS.hoa ? 'hoa' : 'kim');
+      this.model.setPhaseLook(modeOf(a), modeOf(b), k);
+      for (let i = 0; i < this.flashMats.length; i++) {
+        this.flashMats[i].color.setRGB(1, 1, 1);
+        this.baseEmissive[i].setRGB(0, 0, 0);
+        this.flashMats[i].emissive.setRGB(0, 0, 0);
+      }
+    } else {
+      for (let i = 0; i < this.flashMats.length; i++) {
+        this.flashMats[i].color.lerpColors(a.color, b.color, k);
+        this.baseEmissive[i].lerpColors(a.emissive, b.emissive, k);
+        this.flashMats[i].emissive.copy(this.baseEmissive[i]);
+      }
     }
-    this.model.eyes.visible = b !== STONE && k >= 1;
+    this.model.eyes.visible = b !== STONE && k >= 0.4;
   }
 
   // Về lại thành tượng, đầy máu
@@ -93,18 +103,20 @@ export class Boss extends Monster {
   }
 
   bodyVfx(element = this.element) {
-    return { element, origin: this.pos.clone(), direction: this.dir, radius: this.radius, range: this.height };
+    return { element, origin: this.pos.clone(), direction: this.dir, radius: this.radius, range: this.height, essential: true };
   }
 
   takeHit(amount) {
-    if (this.dead || this.immune) return;
+    if (this.dead || this.immune) return 0;
+    const before = Math.max(0, this.hp);
     this.hp -= amount;
     this.flashT = 0.08;
     const p2 = this.def.phase2;
     if (this.phase === 1 && this.hp <= this.maxHp * p2.at) {
-      this.hp = Math.max(1, this.hp);
+      this.hp = Math.max(Math.round(this.maxHp * p2.at), this.hp);
       this.startPhase2();
     } else if (this.hp <= 0) this.die();
+    return Math.max(0, before - Math.max(0, this.hp));
   }
 
   startPhase2() {
@@ -170,6 +182,7 @@ export class Boss extends Monster {
     this.rageVfx.release();
     this.status.clear();
     for (const m of this.minions) if (!m.dead) m.die();
+    if (!g.benchmarking) g.player.onKillMonster?.();
     g.vfx.play('boss_chet', this.bodyVfx());
     g.bossRoom.onBossDown(this);
   }
@@ -248,7 +261,7 @@ export class Boss extends Monster {
         });
         continue;
       }
-      g.vfx.play(d.atk.vfxId, { element: this.element, origin: d.center, targetPoint: d.center, radius: s.radius });
+      g.vfx.play(d.atk.vfxId, { element: this.element, origin: d.center, targetPoint: d.center, radius: s.radius, essential: true });
       if (!g.player.dead && Math.hypot(p.x - d.center.x, p.z - d.center.z) <= s.radius + g.player.radius * 0.5) g.damagePlayer(this, d.atk);
       this.rain.splice(i, 1);
     }
@@ -264,15 +277,28 @@ export class Boss extends Monster {
     const k = 1 - Math.exp(-dt * 22);
     this.armK += (arm - this.armK) * k;
     this.legK += (leg - this.legK) * k;
-    this.model.animate(this.armK, this.legK, this.walkT, Math.min(1, this.velocity.length()));
+    const spd = this.velocity.length();
+    this.model.animate(this.armK, this.legK, this.walkT, Math.min(1, spd), {
+      dt,
+      speed: spd,
+      state: this.dead ? 'dead' : this.state,
+      stateT: this.stateT,
+      attackId: this.attack?.id || '',
+      warningTime: this.attack?.warningTime || 0.8,
+      recoverTime: this.attack?.recover || 0.3,
+      castTime: this.attack?.castTime || 0.5,
+      swing: this.swing,
+      dead: this.dead,
+    });
   }
 
   update(dt) {
     const g = this.game;
     if (this.dead) {
       this.deadT += dt;
-      if (this.deadT >= 1) this.obj.visible = false;
-      return this.deadT < 1.1;
+      this.pose(0, 0, dt);
+      if (this.deadT >= 1.45) this.obj.visible = false;
+      return this.deadT < 1.55;
     }
     this.stateT += dt;
     this.status.update(dt);
@@ -317,9 +343,9 @@ export class Boss extends Monster {
         this.updateShift();
         break;
       case 'chase':
-        if (g.player.dead) break;
-        if (dist > 2.6) this.moveTowards(p.x, p.z, this.moveSpeed, dt);
-        this.faceTowards(p.x, p.z, dt, 5);
+        if (g.player.dead || g.player.bossHiddenT > 0) break;
+        if (dist > 3.1) this.moveTowards(p.x, p.z, this.moveSpeed, dt);
+        this.faceTowards(p.x, p.z, dt, 7.5);
         if (g.map.hasLineOfSight(this.pos.x, this.pos.z, p.x, p.z) && this.pickAttack(dist)) this.startAttack(p);
         break;
       case 'windup': {

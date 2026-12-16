@@ -373,14 +373,15 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 ## 8. KINH TẾ, TRẤN VÀ NPC
 
 - Tiền tệ: Tiền đồng (xu lỗ vuông), Linh ngọc.
-- Trấn khởi đầu là LÀNG THÁT ĐOÀI (Nam Định), quê nhà của nhân vật chính: cổng làng, cây đa, giếng nước, sân đình. Hình ảnh làng trong game là cách điệu, không cần giống thực tế từng chi tiết.
+- Trấn khởi đầu là LÀNG THÁT ĐOÀI (Nam Định), quê nhà của nhân vật chính: cổng làng, cây đa, giếng nước, sân đình. Hình ảnh và lời thoại làng đổi dần theo tiến độ cứu long mạch (đầu Hồi 1 giếng làng cạn khô vì cọc số 1 chặn mạch nguồn; hết tầng 10 giếng đầy nước mát trở lại; hết vùng 2 Lam về bến nước giữ Sổ Long Mạch; Hồi 4 cổng làng bị đốt xém; Hồi 5 dựng lại cổng).
 - NPC:
-  - Tàn hồn sư phụ: dẫn truyện, mở skill.
+  - Tàn hồn sư phụ (trong ngọc bội đeo trước ngực): dẫn truyện ngắn đầu/cuối map, điểm hóa truyền thừa khi vượt Thiên Kiếp và chọn Nghề (riêng map 38–40 khi ngọc bội bị cướp thì Lam dẫn đường thay).
   - Thợ rèn (người làng rèn Đa Sỹ): rèn, tôi luyện, khảm, phủ sơn mài.
   - Ông lang: đan dược, Đột phá đan (cảm hứng "Nam dược trị Nam nhân").
   - Bà hàng chợ phiên: đổi hàng theo phiên (theo ngày).
   - Ông thủ từ: giữ kho đồ.
-  - Thầy địa lý: dịch chuyển tới tầng đã qua.
+  - Thầy địa lý: mượn mạch ngầm giếng cổ dịch chuyển tới các Huyệt Mê Thành (tầng) đã mở.
+  - Lam (từ Hồi 2): cô lái đò nghe tiếng mạch nước, giữ Sổ Long Mạch để xem lại 50 huyệt cọc và các thẻ tre ký ức nhặt được.
   - Bảng hương ước ở đình làng: nhiệm vụ phụ.
 
 ---
@@ -424,10 +425,12 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 
 ## 10. CỐT TRUYỆN
 
-- Chi tiết từng map: `docs/CotTruyen_50Map.md` (HUY duyệt 2026-12-13).
-- Bối cảnh: Ngũ hành đại trận bị phá, mê thành 50 tầng trồi lên. Nhân vật là đệ tử cuối cùng của tông môn bị diệt, mang ngọc bội chứa tàn hồn sư phụ.
-- 5 hồi theo cảnh giới: báo thù diệt môn → gặp đồng đạo → sự thật về phong ấn ma tôn → bị phản bội → đối mặt ma tôn và bí mật của sư phụ.
-- Kẻ đứng sau mê thành là tàn hồn Cao Biền, theo truyền thuyết dân gian về thuật trấn yểm long mạch đất Việt. Ngũ hành đại trận bị phá làm các bùa trấn yểm cổ thức tỉnh, mê thành 50 tầng trồi lên. Thiên Linh Cái (map 49) là tà vật do hắn luyện. "Ma tôn" trong 5 hồi chính là Cao Biền. Thiên kiếp: Lôi Công hiện giữa mây, mặt trống đồng khổng lồ trên trời.
+- Chi tiết từng map: `docs/CotTruyen_50Map.md` (HUY duyệt 2026-12-13, nâng cấp chi tiết 2026-12-16).
+- Bối cảnh **"Cứu Rồng – Trận đè lên trận"**: Đất Việt là thân rồng đang ngủ. Ngàn năm trước Cao Biền đóng 50 cây cọc đồng đen pha sắt hàn từ Tản Viên xuống Cửu Long để hút máu rồng cầu bất tử; tổ sư tông môn không thể nhổ thẳng (sợ đứt mạch rồng) nên khắc đè đai đồng chim Lạc Đông Sơn lên 49 cọc để giam ngược hồn Cao Biền vào giấc ngủ của rồng, còn cọc tâm thứ 50 rèn thành **viên ngọc bội chưởng môn**. Mỗi cây cọc làm địa khí quanh danh thắng xoắn vặn thành một **Huyệt Mê Thành** (ảo cảnh mê cung đổi lối liên tục).
+- Nhân vật chính là đệ tử cuối cùng sống sót sau đêm dư đảng tà phái đốt tông môn tìm cọc thứ 50, mang ngọc bội chứa tàn hồn sư phụ chạy về quê nhà **Làng Thát Đoài** (nơi giếng cổ đã cạn khô vì cọc số 1 ở Cúc Phương chặn mạch), rồi lần lượt đi nhổ từng cọc từ đầu tới đuôi rồng.
+- 5 hồi theo cảnh giới: báo thù diệt môn và khơi lại mạch giếng quê nhà → gặp cô lái đò Lam và sư huynh Khải trên sông Hồng → sự thật "Trận đè lên trận" (nhổ cọc giúp rồng hồi sức nhưng cũng mở lồng cho Cao Biền mạnh dần) → bị Khải giật mất ngọc bội ở Hải Vân vì Cao Biền giam hồn mẹ và em gái anh trong vạc đồng tầng 49 → Khải tỉnh ngộ tử chiến giữ cửa ở tầng 48, người chơi phá lò cứu hồn gia đình anh ở tầng 49 rồi đối mặt Cao Biền và đập vỡ ngọc bội (cọc thứ 50) ở tầng 50.
+- **Cây Cọc Trấn Yểm ở phòng Boss (map 1–49)**: Đinh đồng đen bát giác cao khoảng 2,8 m rạn chu sa đỏ âm ỉ theo nhịp tim rồng, ngang thân khóa vòng đai đồng vàng Đông Sơn khắc chim Lạc và số thứ tự 1–49 cùng 3 xích đồng ghim sàn, phần chân cọc biến đổi theo Ngũ Hành của tầng; dải vân rồng dưới sàn xám tro khi cọc còn cắm. Khi hạ Boss (Đồng Nhân Hộ Cọc giữ các tầng vùng 1; đỉnh tầng 10 theo thiết kế là Xương Cuồng / Mộc Tinh), trong 2,6 giây chờ mở cổng: đai Đông Sơn bừng sáng giật đứt xích, cọc trồi bật lên nứt vỡ tan biến, thắp sáng dải vân rồng màu vàng kim dẫn vào cổng sang tầng sau. Riêng tầng 50 chỉ có bệ hố cọc trống rỗng.
+- Thiên kiếp: Lôi Công hiện giữa mây, mặt trống đồng Đông Sơn khổng lồ nghiêng trong mây giông trên trời.
 
 ### 10.1 Quy tắc văn hóa (bắt buộc)
 - Người Việt trong game mặc trang phục, ở kiến trúc Việt (có thể pha nhiều thời kỳ: nhà sàn, đình làng, chùa, áo giao lĩnh, áo tứ thân...). Không mặc đạo bào, mũ quan kiểu Trung cho nhân vật Việt.
@@ -727,3 +730,6 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-14 | 5.2.1 | Giáo làm lại theo VIDEO MẪU múa thương HUY gửi (bản đâm thẳng theo tranh bị chê): nhịp 1 tấn ngựa bật ra tấn cung đâm, nhịp 2 quay giáo trên đầu rồi cắm xuống với tay sau giơ cao, nhịp 3 nhảy xoay một vòng rồi lao đâm. Tầm 3,0 / 3,2 / 3,6 m (tối đa = 1,5 lần kiếm, HUY chốt). ĐỀ XUẤT CHỜ HUY: mỗi nhịp lâu hơn (0,54 / 0,63 / 0,92 giây) và mỗi đòn mạnh hơn đúng tỉ lệ, sát thương mỗi giây như cũ |
 | 2026-12-15 | 5.2.1 | HUY: bỏ giáo/kích, vũ khí cán dài Đấu sĩ thành **Thương / Đại đao**: hai món, chỉ khác ngoại hình, chung động tác, cách tính sát thương, tầm đánh (skill đặc biệt sau này có thể khác). Đánh thường 3 đòn: đâm thẳng 3,5 m; quay người chém bán nguyệt 3 m; xoay người lấy đà bổ xuống, đất nứt 5 m về trước; mỗi đòn tối đa 5 quái. Nghỉ cầm một tay chéo thấp, đánh đổi hai tay tấn thấp (học video mẫu HUY gửi). HUY chọn hướng B: sửa bộ máy tự tính (tay theo vai, vai đẩy theo). Thời gian, sát thương đòn 2, 3 là SỐ TẠM. CHỜ HUY XEM |
 | 2026-12-15 | 5.2.1 | HUY: hướng B (Claude tự tính) chưa đạt; thử hướng A (gói Human Melee FREE lắp lên nhân vật) và đòn quét tự dựng cũng chưa đạt. HUY chốt thêm: đòn 2 là QUÉT một tay cầm giữa cán, THƯƠNG quét 200°, eo xoay nhẹ, đầu nhìn thẳng, tay trái nắm đấm ra sau, chân trái tấn 90°, chân phải thẳng; tay trước cầm cán dài: lòng tay đỡ dưới cán, ngón cái trên cán. HUY giao Gemini làm tiếp (xem `docs/BAN_GIAO.md` mục bàn giao 2026-12-15) |
+| 2026-12-16 | 3.2, 3.6, 4.2, 5.3, 7.1 | HUY chốt các số cân bằng và bàn giao Antigravity làm trọn gói: (1) Kiếm đồng `ds_kd` hệ số sát thương 0,50 mỗi đòn (sát thương mỗi giây bằng 1,00); chỉ Chuỗi cườm và Quạt lông vừa chạy vừa đánh; (2) Mỗi tầng tu vi cộng 10 máu, 2 công, 1 giáp; thủ lĩnh bầy cho EXP gấp 3 quái thường; chỉ số gốc theo nghề: Đấu sĩ máu 1,3 công 1,0, Xạ tiễn máu 1,0 công 1,1, Pháp sư máu 0,85 công 1,15; (3) Độ khó map 1 đến 10 tăng 12 phần trăm mỗi map cả máu, công quái và sát thương bẫy; (4) Hoàn thiện đủ 5 nội tại ngũ hành, cơ chế 3 quạt bay khứ hồi của Quạt lông, gắn model 3D Kiếm đồng và Chuỗi cườm lên tay, nối `loi_kiep_troi` vào `Tribulation.js` |
+| 2026-12-16 | 8, 10, 2.2 | HUY duyệt nâng cấp cốt truyện 50 map (`docs/CotTruyen_50Map.md`) và Phương án A dựng 3D **Cọc Trấn Yểm** bằng code: (1) Khóa logic bằng cấu trúc "Trận đè lên trận" (đai vàng Đông Sơn của tổ sư khóa đè lên đinh đồng đen của Cao Biền, cọc 50 rèn thành ngọc bội sư phụ) và giải thích Huyệt Mê Thành; (2) Nối động cơ cứu giếng Làng Thát Đoài ngay từ tầng 1, cho Tàn hồn sư phụ lên tiếng dẫn truyện đầu/cuối tầng và lúc độ kiếp/chọn nghề, gài thư sư huynh Khải từ tầng 2 nối tới Lò luyện hồn tầng 49, thêm thẻ tre ký ức khi mở hũ kho báu ẩn và Sổ Long Mạch; (3) Dựng Cọc Trấn Yểm 3D bát giác đồng đen rạn chu sa khóa đai Đông Sơn khắc số tầng, 5 chân cọc Ngũ Hành, diễn hoạt xích đứt – cọc trồi vỡ – dải vân rồng sáng vàng trong 2,6 giây khi hạ Boss |
+| 2026-12-16 | 2.5, 11.3 | Gắn model 3D **Boss Đồng Nhân Hộ Cọc – Chiến Thần Trống Đồng Ngọc Lũ** (`src/assets/do-vat/boss_dong_nhan.glb`, 10.000 mặt, cao 3,50 m) và **Đại Kiếm Đồng Đông Sơn** (`dai_kiem_dong.glb`, dài 2,35 m) từ file Tencent HY 3D HUY tạo ngày 2026-12-11 thay thế hoàn toàn Boss người khối CC0 cũ: khóa cứng mũ chim Lạc và mặt trống đồng trước ngực (`tools/gan_xuong_boss.py`), shader 3 trạng thái trên cùng 1 texture (tượng đá rêu / đồng cổ gỉ xanh mắt vàng kim / đồng nung khe lửa lò luyện), đo Quy tắc vàng (`tools/do_tay_boss.mjs`, 1.080 khung qua 8 động tác: lòng tay lệch trục cán 0,00 cm, kẹp ngón 2,00 cm, cổ tay tối đa 11,44 độ, 0 khung chạm thân hoặc mặt sàn) |

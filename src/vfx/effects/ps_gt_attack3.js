@@ -218,6 +218,8 @@ export default {
     var elapsed = 0;
     var done = false;
     var impactSpawned = false;
+    var impactVong = null;
+    var impactSong = null;
 
     function spawnImpact() {
       if (impactSpawned) return;
@@ -229,7 +231,7 @@ export default {
       var songCount = quality === 'low' ? 10 : (quality === 'mid' ? 20 : 40);
       var debrisCount = quality === 'low' ? 22 : (quality === 'mid' ? 56 : 125);
 
-      var vong = createVongNo(scene, {
+      impactVong = createVongNo(scene, {
         origin: impactPos,
         radius: 2.1,
         color: pal.primary,
@@ -242,9 +244,9 @@ export default {
         gravity: 9,
         quality: quality
       });
-      subEffects.push(vong);
+      subEffects.push(impactVong);
 
-      var song = createSongChan(scene, {
+      impactSong = createSongChan(scene, {
         origin: impactPos,
         direction: ZERO_DIR,
         angle: 360,
@@ -256,12 +258,12 @@ export default {
         yOffset: 0.08,
         debrisMode: 'up',
         debrisShape: 'rock',
-        edgeLine: true,
+        edgeLine: 1.0,
         particleLife: fadeS * 0.8,
         waveColor: pal.primary,
         additive: true
       });
-      subEffects.push(song);
+      subEffects.push(impactSong);
 
       var debris = createToeHat(scene, {
         origin: new THREE.Vector3(impactPos.x, 0.35, impactPos.z),
@@ -378,6 +380,14 @@ export default {
           ringMat.uniforms.uAlpha.value = Math.max(0, 1 - ringP) * 1.0;
 
           groundMat.uniforms.uAlpha.value = inv * 0.9;
+          if (impactVong) {
+            impactVong.setProgress(fp);
+            impactVong.setOpacity(inv);
+          }
+          if (impactSong) {
+            impactSong.setProgress(fp);
+            impactSong.setOpacity(inv);
+          }
 
           if (fp >= 1) done = true;
         }

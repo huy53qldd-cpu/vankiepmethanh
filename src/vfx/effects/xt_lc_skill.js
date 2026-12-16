@@ -183,6 +183,7 @@ export default {
     const fadeMs = Math.max(120, timing?.fade ?? 420);
 
     const subEffects = [];
+    let blastVong = null;
     let bounce1Done = false;
     let bounce2Done = false;
     let phaseElapsed = 0;
@@ -218,24 +219,27 @@ export default {
       onPhase(phase) {
         phaseElapsed = 0;
         if (phase === 'burst') {
+          if (ctx.targetPoint) {
+            endPos.set(ctx.targetPoint.x, 0, ctx.targetPoint.z);
+            blastGroup.position.copy(endPos);
+          }
           pearlMesh.visible = false;
           pearlHalo.visible = false;
           blastGroup.visible = true;
-          subEffects.push(
-            createVongNo(scene, {
-              origin: endPos,
-              radius: radius,
-              color: palette.primary,
-              coreColor: palette.glow,
-              rayCount: quality === 'low' ? 6 : 10,
-              flashSize: 1.8,
-              ground: true,
-              maxParticles: quality === 'low' ? 10 : quality === 'mid' ? 24 : 48,
-              particleLife: (burstMs + fadeMs) * 0.00085,
-              gravity: 9,
-              quality,
-            }),
-          );
+          blastVong = createVongNo(scene, {
+            origin: endPos,
+            radius: radius,
+            color: palette.primary,
+            coreColor: palette.glow,
+            rayCount: quality === 'low' ? 6 : 10,
+            flashSize: 1.8,
+            ground: true,
+            maxParticles: quality === 'low' ? 10 : quality === 'mid' ? 24 : 48,
+            particleLife: (burstMs + fadeMs) * 0.00085,
+            gravity: 9,
+            quality,
+          });
+          subEffects.push(blastVong);
           return { shake: 0.24 };
         }
         return null;
@@ -287,6 +291,10 @@ export default {
 
           boltMat.uniforms.uSeed.value = Math.floor(totalTime * 28.0);
           boltMat.uniforms.uOpacity.value = 0.95;
+          if (blastVong) {
+            blastVong.setProgress(p * 0.65);
+            blastVong.setOpacity(1.0);
+          }
         } else if (phase === 'fade') {
           const p = Math.min(1, phaseElapsed / fadeMs);
           const inv = 1 - p;
@@ -296,6 +304,10 @@ export default {
           sealMat.uniforms.uOpacity.value = inv * inv * 0.85;
           boltMat.uniforms.uSeed.value = Math.floor(totalTime * 24.0);
           boltMat.uniforms.uOpacity.value = inv * inv * 0.9;
+          if (blastVong) {
+            blastVong.setProgress(Math.min(1, 0.65 + p * 0.35));
+            blastVong.setOpacity(inv);
+          }
           if (p >= 1 && subEffects.every((e) => !e.isFinished || e.isFinished())) done = true;
         }
 

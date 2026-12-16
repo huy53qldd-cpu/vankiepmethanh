@@ -1,0 +1,60 @@
+{
+  "_note": "TỰ SINH từ docs/BangSkill.xlsx, sheet \"Nội tại\". KHÔNG sửa tay: sửa Excel rồi chạy python tools\\excel_sang_json.py",
+  "data": {
+    "kim": {
+      "element": "kim",
+      "name": "Kim Cốt",
+      "desc": "Mỗi đòn đánh thường thứ 5 chắc chắn bạo kích",
+      "triggerDesc": "Mỗi 5 đòn đánh thường",
+      "paramDesc": "Bạo kích chắc chắn",
+      "internalCd": 0,
+      "iconDesc": "Thanh kiếm có 5 vạch",
+      "everyHits": 5
+    },
+    "moc": {
+      "element": "moc",
+      "name": "Sinh Sinh Bất Tức",
+      "desc": "Hồi máu liên tục khi đang giao tranh",
+      "triggerDesc": "Đang giao tranh",
+      "paramDesc": "% máu tối đa hồi mỗi 2s",
+      "internalCd": 0,
+      "iconDesc": "Chồi non xanh",
+      "healPct": 0.01,
+      "interval": 2.0
+    },
+    "thuy": {
+      "element": "thuy",
+      "name": "Hàn Khí",
+      "desc": "Quái đang bị làm chậm nhận thêm sát thương từ bạn",
+      "triggerDesc": "Mục tiêu đang bị làm chậm",
+      "paramDesc": "% sát thương tăng thêm",
+      "internalCd": 0,
+      "iconDesc": "Bông tuyết có mũi kiếm",
+      "bonusVsSlowed": 0.1
+    },
+    "hoa": {
+      "element": "hoa",
+      "name": "Liệt Diễm Tâm",
+      "desc": "Mỗi quái bị hạ, tăng 3% công trong 5s, cộng dồn tối đa 5 lần",
+      "triggerDesc": "Hạ 1 quái",
+      "paramDesc": "% công mỗi tầng (tối đa 5 tầng)",
+      "internalCd": 0,
+      "iconDesc": "Trái tim lửa có số tầng",
+      "atkPerStack": 0.03,
+      "maxStacks": 5,
+      "duration": 5.0
+    },
+    "tho": {
+      "element": "tho",
+      "name": "Hậu Thổ",
+      "desc": "Tăng thủ thường trực; đứng yên 1s tăng thêm",
+      "triggerDesc": "Luôn có; đứng yên 1s thì cộng thêm",
+      "paramDesc": "% thủ (thường / khi đứng yên)",
+      "internalCd": 0,
+      "iconDesc": "Ngọn núi nhỏ",
+      "baseArmorPct": 0.1,
+      "standArmorPct": 0.2,
+      "standSec": 1.0
+    }
+  }
+}

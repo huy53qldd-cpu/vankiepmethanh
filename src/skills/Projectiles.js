@@ -12,13 +12,16 @@ export class Projectiles {
     this.list = [];
   }
 
-  // a: { pos, dir, speed, range, width, maxTargets, target, vfx, onHit(quái, hướng, có phải con đầu không) }
+  // a: { pos, dir, speed, range, width, maxTargets, target, boomerang?, onDone?, vfx, onHit(quái, hướng, có phải con đầu không) }
   add(a) {
-    this.list.push({ ...a, left: a.range, hit: new Set() });
+    this.list.push({ ...a, left: a.range, hit: new Set(), returning: false, returnT: 0 });
   }
 
   clear() {
-    for (const a of this.list) this.game.vfx.stop(a.vfx);
+    for (const a of this.list) {
+      this.game.vfx.stop(a.vfx);
+      a.onDone?.();
+    }
     this.list.length = 0;
   }
 
@@ -27,13 +30,39 @@ export class Projectiles {
       const a = this.list[i];
       if (this.fly(a, dt)) continue;
       this.game.vfx.release(a.vfx);
+      a.onDone?.();
       this.list.splice(i, 1);
     }
   }
 
   // Trả về false khi đạn tắt
   fly(a, dt) {
-    const { map, monsters } = this.game;
+    const { map, monsters, player } = this.game;
+    const limit = a.maxTargets === 'all' ? Infinity : a.maxTargets || 1;
+    if (a.returning) {
+      a.returnT += dt;
+      if (a.returnT > 2.5) return false;
+      const dx = player.pos.x - a.pos.x;
+      const dz = player.pos.z - a.pos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= 0.65) return false;
+      a.dir.set(dx / dist, 0, dz / dist);
+      a.pos.y += (CFG.height - a.pos.y) * (1 - Math.exp(-dt * 8));
+      const retSpeed = a.speed * 1.15;
+      for (let go = Math.min(dist, retSpeed * dt); go > 0; go -= STEP) {
+        const s = Math.min(go, STEP);
+        a.pos.addScaledVector(a.dir, s);
+        for (const m of monsters) {
+          if (m.dead || m.immune || a.hit.has(m)) continue;
+          if (Math.hypot(m.pos.x - a.pos.x, m.pos.z - a.pos.z) > m.radius + a.width / 2) continue;
+          a.hit.add(m);
+          a.onHit(m, a.dir, false);
+        }
+        if (Math.hypot(player.pos.x - a.pos.x, player.pos.z - a.pos.z) <= 0.65) return false;
+      }
+      return true;
+    }
+
     const t = a.target;
     if (t && !t.dead && !a.hit.has(t)) {
       const yaw = Math.atan2(a.dir.x, a.dir.z);
@@ -47,15 +76,26 @@ export class Projectiles {
       const s = Math.min(go, STEP, a.left);
       a.pos.addScaledVector(a.dir, s);
       a.left -= s;
-      if (map.isWallAt(a.pos.x, a.pos.z)) return false;
+      if (map.isWallAt(a.pos.x, a.pos.z)) {
+        if (!a.boomerang) return false;
+        a.pos.addScaledVector(a.dir, -s);
+        a.returning = true;
+        a.hit.clear();
+        return true;
+      }
       for (const m of monsters) {
         if (m.dead || m.immune || a.hit.has(m)) continue;
         if (Math.hypot(m.pos.x - a.pos.x, m.pos.z - a.pos.z) > m.radius + a.width / 2) continue;
         a.hit.add(m);
         a.onHit(m, a.dir, a.hit.size === 1);
-        if (a.hit.size >= a.maxTargets) return false;
+        if (a.hit.size >= limit) return false;
       }
-      if (a.left <= 0) return false;
+      if (a.left <= 0) {
+        if (!a.boomerang) return false;
+        a.returning = true;
+        a.hit.clear();
+        return true;
+      }
     }
     return true;
   }

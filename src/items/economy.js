@@ -35,11 +35,11 @@ export function today(d = new Date()) {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
-export function makeStock(level) {
+export function makeStock(level, jobId = null) {
   const w = Object.entries(eco.shop.weight);
   return Array.from({ length: eco.shop.slots }, () => {
     let x = Math.random() * w.reduce((s, [, v]) => s + v, 0);
     const rarity = (w.find(([, v]) => (x -= v) < 0) || w[0])[0];
-    return makeItem({ level, rarity, mapElement: null });
+    return makeItem({ level, rarity, mapElement: null, jobId });
   });
 }

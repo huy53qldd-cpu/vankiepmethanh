@@ -528,8 +528,8 @@ export default {
         origin: sparkOrigin,
         direction: new THREE.Vector3(0, 1, 0),
         count: sparkCount,
-        spreadAngle: Math.PI * 0.45,
-        verticalSpread: 0.78,
+        spreadAngle: 82,
+        verticalSpread: 45,
         speedMin: 4.2,
         speedMax: 11.2,
         gravity: 16.0,
@@ -556,7 +556,7 @@ export default {
         yOffset: 0.03,
         debrisMode: 'up',
         debrisShape: 'rock',
-        edgeLine: true,
+        edgeLine: 1.0,
         particleLife: Math.min(0.55, fadeDur * 0.85),
         maxParticles: waveMaxP,
         waveColor: palette.secondary,
@@ -629,6 +629,20 @@ export default {
           flareMat.uniforms.uAlpha.value = flareDecay * 0.9;
           var fs = radius * (1.35 - bp * 0.45);
           flareMesh.scale.set(fs, fs, 1);
+
+          if (dauDat) {
+            dauDat.setProgress(Math.min(1.0, bp * 1.35));
+            dauDat.setHeat(1.0 - bp * 0.35);
+            dauDat.setOpacity(0.95);
+          }
+          if (vongNo) {
+            vongNo.setProgress(bp * 0.55);
+            vongNo.setOpacity(1.0);
+          }
+          if (songChan) {
+            songChan.setProgress(bp * 0.6);
+            songChan.setOpacity(0.92);
+          }
         } else if (currentPhase === 'fade') {
           var fp = Math.min(phaseElapsed / fadeDur, 1.0);
           // Than set tat nhanh trong 35% dau cua fade, ho quang tat o 55%
@@ -645,6 +659,20 @@ export default {
           groundMat.uniforms.uRingProgress.value = Math.min(0.82 + fp * 0.45, 1.0);
           groundMat.uniforms.uArcIntensity.value = arcFade * 0.55;
           flareMat.uniforms.uAlpha.value = 0;
+
+          if (dauDat) {
+            dauDat.setProgress(1.0);
+            dauDat.setHeat(Math.max(0, 0.65 * (1.0 - fp * 1.4)));
+            dauDat.setOpacity(Math.pow(1.0 - fp, 1.35) * 0.92);
+          }
+          if (vongNo) {
+            vongNo.setProgress(Math.min(1.0, 0.55 + fp * 0.55));
+            vongNo.setOpacity(Math.max(0, 1.0 - fp * 1.25));
+          }
+          if (songChan) {
+            songChan.setProgress(Math.min(1.0, 0.6 + fp * 0.45));
+            songChan.setOpacity(Math.max(0, (1.0 - fp) * 0.88));
+          }
         }
 
         if (dauDat && typeof dauDat.update === 'function') dauDat.update(safeDt);

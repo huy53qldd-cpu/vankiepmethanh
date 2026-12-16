@@ -36,8 +36,10 @@ const TOTAL = LEN.reduce((a, b) => a + b);
 let curWepIdx = 0;
 const WEAPONS = [
   { id: 'tt_dk', label: 'Đoản kiếm' },
+  { id: 'tt_dk', look: 'ds_kd', label: 'Kiếm đồng' },
   { id: 'tt_cg', label: 'Cung gỗ' },
   { id: 'tt_nt', label: 'Mảnh ngọc' },
+  { id: 'tt_nt', look: 'ps_cc', label: 'Chuỗi cườm' },
   { id: 'tt_dk', look: 'ds_gi', label: 'Thương' },
   { id: 'tt_dk', look: 'ds_rx', label: 'Rìu xéo' },
   { id: 'tt_nt', look: 'ps_gt', label: 'Gậy thần' },

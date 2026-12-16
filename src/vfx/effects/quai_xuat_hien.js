@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
 
-const COLOR_SMOKE_CORE = new THREE.Color(0x2a1545);
-const COLOR_SMOKE_EDGE = new THREE.Color(0x6a4f96);
+const COLOR_SMOKE_CORE = new THREE.Color(0x0d1b1e);
+const COLOR_SMOKE_EDGE = new THREE.Color(0x25474a);
 const COLOR_SMOKE_TOP = new THREE.Color(0x4fc9a8);
 const COLOR_GHOST_GREEN = new THREE.Color(0x7affb2);
 const COLOR_GHOST_CORE = new THREE.Color(0xd8ffe8);

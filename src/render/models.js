@@ -4,6 +4,7 @@ import { Humanoid } from './Humanoid.js';
 import { treantArm, treantBody } from './treant.js';
 import { makeGreyTiger, tigerReady } from './tiger.js';
 import { makeRootSpirit, treeSpiritReady } from './treeSpirit.js';
+import { bronzeBossReady, makeBronzeColossus } from './bronzeBoss.js';
 
 // Nhân vật, quái dựng từ model CC0 (src/render/assets.js), đồ vật nhỏ dựng bằng khối hình.
 // Mọi model quay mặt về trục +Z. Quái trả về { root, flashMats, height, animate(dt, trạng thái) }.
@@ -306,7 +307,7 @@ export function makeJar() {
 }
 
 export function makeModel(kind, scale, color) {
-  if (kind === 'bronze_man') return makeBronzeMan(scale);
+  if (kind === 'bronze_man') return bronzeBossReady() ? makeBronzeColossus(scale) : makeBronzeMan(scale);
   if (kind === 'tiger') return tigerReady() ? makeGreyTiger(scale, color) : makeTiger(scale, color);
   if (kind === 'tree_spirit') return treeSpiritReady() ? makeRootSpirit(scale) : makeTreeSpirit(scale);
   return makeTiger(scale);

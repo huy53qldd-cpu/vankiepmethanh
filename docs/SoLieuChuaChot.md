@@ -8,10 +8,11 @@
 
 | Sheet | Ô vàng chờ xác nhận | Ô trống |
 |---|---|---|
-| Vũ khí chính | 130 | 0 |
+| Vũ khí chính | 127 | 0 |
 | Vũ khí phụ | 89 | 0 |
 | Hiệu ứng hành | 13 | 0 |
-| **Tổng** | **232** | **0** |
+| Nội tại | 0 | 0 |
+| **Tổng** | **229** | **0** |
 
 ## Thông tin chưa có cột trong Excel
 
@@ -146,16 +147,13 @@ Không có ô trống.
 | Tốc độ đạn (m/s) | R12 (xt_no) | 26 |
 | Tốc độ đạn (m/s) | R13 (xt_pc) | 35 |
 | Tốc độ đạn (m/s) | R14 (ps_cc) | Tức thì |
-| Di chuyển khi cast | M7 (tt_nt) | Có |
-| Di chuyển khi cast | M16 (ps_gt) | Có |
-| Hệ số sát thương mỗi đòn (% công) | T8 (ds_kd) | 0.25 |
+| Cast (s) | L9 (ds_rx) | 0.35 |
 | Hệ số sát thương mỗi đòn (% công) | T9 (ds_rx) | 0.22 |
 | Hệ số sát thương mỗi đòn (% công) | T10 (ds_gi) | 0.3 |
 | Hệ số sát thương mỗi đòn (% công) | T11 (xt_cu) | 0.41 |
 | Hệ số sát thương mỗi đòn (% công) | T12 (xt_no) | 0.2 |
 | Hệ số sát thương mỗi đòn (% công) | T14 (ps_cc) | 0.65 |
 | Hệ số sát thương mỗi đòn (% công) | T15 (ps_ql) | 0.13 |
-| Cast (s) | L9 (ds_rx) | 0.35 |
 
 ## Sheet “Vũ khí phụ”
 
@@ -276,3 +274,7 @@ Không có ô trống.
 | Boss, tinh anh: % thời gian còn lại | L7 (thuy) | Tinh anh, boss: 50% thời gian |
 | Boss, tinh anh: % thời gian còn lại | L9 (tho) | Tinh anh: 100% / 50% / 25% rồi miễn nhiễm 5s. Boss: không... |
 | Mô tả | C8 (hoa) | Lần kích hoạt đầu (35% với đánh thường) gắn ấn 1; 2 đòn đ... |
+
+## Sheet “Nội tại”
+
+Không có ô trống.

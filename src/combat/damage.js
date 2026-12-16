@@ -11,14 +11,14 @@ export function elementMultiplier(attackEl, targetEl) {
   return elements.damage.neutral;
 }
 
-// attacker: { atk, element, bonusPct?, critChance?, critMul?, penetration? }
+// attacker: { atk, element, bonusPct?, critChance?, critMul?, forceCrit?, penetration? }
 // target:   { armor, magicResist, element, armorMul?, resist?: { hành: % } }
 export function computeDamage(attacker, coef, damageType, target, rng = Math.random) {
   let dmg = attacker.atk * coef;
-  dmg *= 1 + (attacker.bonusPct || 0);
+  dmg *= 1 + Math.min(1, attacker.bonusPct || 0);
   dmg *= elementMultiplier(attacker.element, target.element);
   let crit = false;
-  if (attacker.critChance && rng() < Math.min(0.6, attacker.critChance)) {
+  if (attacker.forceCrit || (attacker.critChance && rng() < Math.min(0.6, attacker.critChance))) {
     dmg *= attacker.critMul || 1.5;
     crit = true;
   }

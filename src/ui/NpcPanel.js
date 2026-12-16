@@ -49,7 +49,7 @@ export class NpcPanel {
     this.note = npc.hello;
     this.box.classList.toggle('kho', npc.id === 'thu_tu');
     this.nameEl.textContent = npc.name;
-    if (npc.id === 'ba_hang') this.inv.openShop(this.level());
+    if (npc.id === 'ba_hang') this.inv.openShop(this.level(), this.player.job?.id);
     this.el.hidden = false;
     this.draw();
   }

@@ -20,6 +20,11 @@ Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ng�
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-12 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_ThayDiaLy.md`, mẫu 4). Xương và động tác đứng (Idle) của **Meshy**, CC BY 4.0, như mục Nhân vật chính; chân nắn thẳng hơn bằng code.
 Đã sửa: giảm số mặt, thu nhỏ ảnh, gắn xương (`tools/gan_thay_dia_ly.py`).
 
+## Boss Đồng Nhân Hộ Cọc (Chiến Thần Trống Đồng Ngọc Lũ) và Đại Kiếm Đồng Đông Sơn
+
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-11 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_BossDongNhan.md`, mẫu 1 `boss_1_chuan_3d.jpg` và `boss_kiem_1_chuan_3d.jpg`). Xương và hoạt ảnh nền của **Meshy**, CC BY 4.0, như mục Nhân vật chính; động tác chém đại kiếm, dậm chấn địa, triệu mưa đồng và shader 3 trạng thái (tượng đá rêu, đồng cổ gỉ xanh, đồng nung rạn lửa) viết trong `src/render/bronzeBoss.js`.
+Đã sửa: giảm còn 10.000 mặt, thu nhỏ ảnh, khóa cứng mũ chim Lạc và mặt trống đồng trước ngực, gắn xương (`tools/gan_xuong_boss.py`), nén kiếm (`tools/nen_do_vat.mjs`).
+
 ## Cung gỗ, Mảnh ngọc tàn phiến
 
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/VuKhi_CungGo.md`, `VuKhi_NgocTho.md`). Đã sửa: giảm số mặt, thu nhỏ ảnh (`tools/nen_do_vat.mjs`). Dây cung vẽ bằng code.

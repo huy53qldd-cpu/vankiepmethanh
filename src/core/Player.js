@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import elements from '../data/elements.json';
 import classes from '../data/classes.json';
+import passivesData from '../data/passives.json';
 import { BASES, mpCap } from '../items/items.js';
+
+const PASSIVES = passivesData.data;
 
 // Nhân vật người chơi: di chuyển theo joystick / bàn phím (hướng theo góc camera),
 // va chạm tường, máu, hướng nhìn. Model và động tác ở render/hero.js.
@@ -37,6 +40,12 @@ export class Player {
     this.fade = 1; // độ rõ của thân (Áo tơi lá: mờ đi khi tàng hình)
     this.fadeMats = null;
     this.mpOver = null; // bình MP đang hồi dần: { perSecond, t }
+    this.kimHits = 0; // Kim Cốt: đếm đòn đánh thường trúng đích
+    this.mocHealT = 0; // Sinh Sinh Bất Tức: hồi máu khi đang giao tranh
+    this.hoaStacks = 0; // Liệt Diễm Tâm: số tầng tăng công khi hạ quái
+    this.hoaStackT = 0;
+    this.stillT = 1; // Hậu Thổ: thời gian đứng yên
+    this.bossHiddenT = 0; // Áo tơi lá: thời gian Boss mất mục tiêu (1.5s)
   }
 
   // Cấp = cảnh giới x 10 + tầng (Tụ Khí tầng 1 = cấp 11)
@@ -69,7 +78,23 @@ export class Player {
     this.mp = Math.min(max, this.mp + add);
   }
 
+  clearFadeMats() {
+    if (!this.fadeMats) return;
+    for (const m of this.fadeMats) {
+      m.opacity = 1;
+      m.transparent = false;
+      m.needsUpdate = true;
+    }
+    this.fadeMats = null;
+    this.fade = 1;
+  }
+
+  onWeaponChanged() {
+    this.clearFadeMats();
+  }
+
   setGender(gender) {
+    this.clearFadeMats();
     this.gender = gender === 'nu' ? 'nu' : 'nam';
     this.model.setGender(this.gender);
     this.flashMats = this.model.flashMats;
@@ -133,12 +158,31 @@ export class Player {
   }
 
   get atk() {
-    return this.cfg.atk + (this.gear?.atk || 0) + (this.realm?.stat('atk') || 0);
+    const base = (this.cfg.atk + (this.realm?.stat('atk') || 0)) * (this.job?.stats?.atkMul || 1) + (this.gear?.atk || 0);
+    const hoaBonus = this.element === 'hoa' && this.hoaStacks > 0 ? this.hoaStacks * (PASSIVES.hoa?.atkPerStack || 0.03) : 0;
+    return base * (1 + hoaBonus);
   }
 
   get armor() {
     const a = this.cfg.armor + (this.gear?.armor || 0) + (this.realm?.stat('armor') || 0);
-    return this.guard ? a * (1 + this.guard.armor) : a; // Khiên đồng, Tù và (việc 3.11)
+    let mul = 1 + (this.guard ? this.guard.armor : 0); // Khiên đồng, Tù và (việc 3.11)
+    if (this.element === 'tho' && PASSIVES.tho) {
+      mul += this.stillT >= PASSIVES.tho.standSec ? PASSIVES.tho.standArmorPct : PASSIVES.tho.baseArmorPct;
+    }
+    return a * mul;
+  }
+
+  // Hút máu trang bị tối đa 20%, đánh xa giảm còn 70% hiệu lực (GDD 7.3); cộng thêm nội tại Đấu sĩ "Chiến ý"
+  lifestealRate(isRanged = false) {
+    const gearSteal = Math.min(0.2, this.gear?.lifesteal || 0) * (isRanged ? 0.7 : 1);
+    return gearSteal + (this.job?.trait?.lifesteal || 0);
+  }
+
+  // Nội tại Hỏa "Liệt Diễm Tâm": mỗi quái bị hạ cộng 1 tầng tăng công trong 5s
+  onKillMonster() {
+    if (this.element !== 'hoa' || !PASSIVES.hoa) return;
+    this.hoaStacks = Math.min(PASSIVES.hoa.maxStacks, this.hoaStacks + 1);
+    this.hoaStackT = PASSIVES.hoa.duration;
   }
 
   get magicResist() {
@@ -149,10 +193,11 @@ export class Player {
     return this.cfg.moveSpeed * (1 + (this.gear?.moveSpeed || 0) + (this.hidden ? this.hiddenSpeed || 0 : 0));
   }
 
-  // Đổi đồ: máu tối đa đổi theo, máu hiện tại không tự hồi; món có model thì hiện trên người
+  // Đổi đồ: máu tối đa đổi theo (nhân hệ số máu gốc của nghề), máu hiện tại không tự hồi; món có model thì hiện trên người
   applyGear() {
     this.gear = this.inventory.stats(this.element);
-    this.maxHp = Math.round(this.cfg.maxHp + this.gear.hp + (this.realm?.stat('maxHp') || 0));
+    const baseHp = (this.cfg.maxHp + (this.realm?.stat('maxHp') || 0)) * (this.job?.stats?.hpMul || 1);
+    this.maxHp = Math.round(baseHp + this.gear.hp);
     this.hp = Math.min(this.hp, this.maxHp);
     for (const slot of this.model.slots) this.model.wear(slot, !!this.inventory.equipped[slot]);
   }
@@ -163,11 +208,25 @@ export class Player {
     this.regenT = 0;
   }
 
-  // Tự hồi ngoài trận, cố ý chậm (player.json: regen)
+  // Tự hồi ngoài trận, cố ý chậm (player.json: regen); riêng mệnh Mộc có nội tại Sinh Sinh Bất Tức hồi trong giao tranh
   updateRegen(dt) {
     const r = this.cfg.regen;
     this.calmT += dt;
-    if (this.dead || this.calmT < r.delay || this.hp >= this.maxHp) return;
+    if (this.dead) return;
+    if (this.calmT < r.delay) {
+      if (this.element === 'moc' && PASSIVES.moc && this.hp < this.maxHp) {
+        this.mocHealT += dt;
+        if (this.mocHealT >= PASSIVES.moc.interval) {
+          this.mocHealT -= PASSIVES.moc.interval;
+          this.hp = Math.min(this.maxHp, this.hp + this.maxHp * PASSIVES.moc.healPct);
+        }
+      } else {
+        this.mocHealT = 0;
+      }
+      return;
+    }
+    this.mocHealT = 0;
+    if (this.hp >= this.maxHp) return;
     this.regenT += dt;
     if (this.regenT < r.every) return;
     this.regenT -= r.every;
@@ -193,9 +252,16 @@ export class Player {
   }
 
   reset(x, z) {
+    this.clearFadeMats();
     this.hp = this.maxHp;
     this.mp = this.maxMp; // vào map hoặc chơi lại: đầy MP như máu
     this.mpOver = null;
+    this.kimHits = 0;
+    this.mocHealT = 0;
+    this.hoaStacks = 0;
+    this.hoaStackT = 0;
+    this.stillT = 1;
+    this.bossHiddenT = 0;
     this.stir();
     this.dead = false;
     this.castLockT = 0;
@@ -208,6 +274,11 @@ export class Player {
   update(dt, input, camera, map) {
     if (this.lockFacingT > 0) this.lockFacingT -= dt;
     if (this.castLockT > 0) this.castLockT -= dt;
+    if (this.bossHiddenT > 0) this.bossHiddenT = Math.max(0, this.bossHiddenT - dt);
+    if (this.hoaStackT > 0 && (this.hoaStackT -= dt) <= 0) {
+      this.hoaStackT = 0;
+      this.hoaStacks = 0;
+    }
     this.updateRegen(dt);
 
     camera.getWorldDirection(tmpFwd);
@@ -231,6 +302,7 @@ export class Player {
     if (map) map.resolveCircle(this.obj.position, this.radius);
 
     const speed = this.velocity.length();
+    this.stillT = speed < 0.15 ? this.stillT + dt : 0;
     if (speed > 0.2 && this.lockFacingT <= 0) {
       const targetYaw = Math.atan2(this.velocity.x, this.velocity.z);
       let d = targetYaw - this.obj.rotation.y;

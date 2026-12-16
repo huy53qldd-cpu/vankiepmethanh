@@ -16,7 +16,7 @@ const MODELS = {
   // grip: chỗ tay phải nắm, tính từ chân cán theo phần chiều dài; stretch: nối dài cán (to: phần cán dưới mũi, add: dài thêm,
   // đều theo chiều dài model gốc); pull: tay trái hụt thì kéo cả cán lại gần vai trái, không để rời cán
   // lean: bàn tay phải nghiêng theo cẳng tay mạnh cỡ nào (1: nửa đường), cán đi chéo lòng bàn tay, đỡ gập cổ tay khi đâm
-  ds_gi: { url: urlGiao, grip: 0.22, tint: 0.55, pull: true, lean: 1.8, stretch: { to: 0.57, add: 0.28 } },
+  ds_gi: { url: urlGiao, grip: 0.22, tint: 0.55, pull: true, lean: 1.8, thumb: 1, underLeft: true, stretch: { to: 0.57, add: 0.28 } },
   ps_gt: { url: urlGay, grip: 0.4, tint: 0.55 },
   ds_rx: { url: urlRiu, grip: 0.34, tint: 0.45, slim: true, rear: true, thumb: 1 }, // rear: tay trái nắm phía đuôi cán, tay phải gần lưỡi; thumb 1: ngón cái tay trái cũng hướng lên lưỡi (tranh HUY duyệt 2026-12-14),
 };
@@ -49,9 +49,9 @@ const NAT = 0.7; // cầm một tay: cán theo hướng nắm tay tự nhiên ba
 // ra khi với xa; chiều cán d vẫn theo nhân vật. r viết như lúc đứng thẳng nhìn trước.
 // Tay phải nắm phía đuôi (tay đẩy, sát hông), tay trái nắm phía trước.
 const SPEAR = {
-  calm: P([-0.2, 0.98, 0.12], [0.3, -0.5, 0.81]),
+  calm: P([-0.2, 1.0, 0.12], [0.28, -0.32, 0.905]),
   guard: P([-0.22, 1.02, 0.12], [0.12, 0.02, 1], 0.55, -0.5, 0.1, 0.16, 0, 0.35, { wide: 1.5, back: -0.45 }),
-  run: P([-0.2, 1.0, 0.1], [0.22, -0.38, 0.9]),
+  run: P([-0.2, 1.02, 0.1], [0.22, -0.3, 0.928]),
   body: true,
   nat: 0.15, // cầm một tay: cán giữ chéo thấp như dáng đặt, chỉ lắc nhẹ theo cẳng tay
   beats: {
@@ -323,8 +323,13 @@ function make(id, { root, bones, bone, isFemale = false }) {
   const bladed = id === 'ds_rx' || id === 'ds_gi';
   if (bladed) root.add(trail);
   const [trailIn, trailOut] = id === 'ds_gi' ? [0.72, 1.02] : [0.5, 1.06];
+  const trailTint = new THREE.Color();
   const marks = []; // [mép trong, mũi] theo thế giới, tuổi
-  function drawTrail(dt, on) {
+  function drawTrail(dt, on, glowHex) {
+    trailTint.set(glowHex || '#ffcf87');
+    const tr = 0.35 + trailTint.r * 0.65;
+    const tg = 0.32 + trailTint.g * 0.68;
+    const tb = 0.28 + trailTint.b * 0.72;
     for (const m of marks) m.age += dt;
     while (marks.length && marks[marks.length - 1].age > TRAIL) marks.pop();
     if (on && dt > 0) {
@@ -355,7 +360,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
         v2.copy(p);
         root.worldToLocal(v2);
         trailPos.setXYZ(n * 2 + o, v2.x, v2.y, v2.z);
-        trailCol.setXYZ(n * 2 + o, k * f, k * f * 0.82, k * f * 0.55);
+        trailCol.setXYZ(n * 2 + o, k * f * tr, k * f * tg, k * f * tb);
       }
     }
     trailPos.needsUpdate = trailCol.needsUpdate = true;
@@ -600,7 +605,9 @@ function make(id, { root, bones, bone, isFemale = false }) {
     const release = s.release > 0 ? s.release : 0.25; // trang xem nhân vật không báo lúc đòn trúng
     if (s.dead) mix(rest, set.calm, set.calm, 0);
     else {
-      mix(rest, set.guard, set.calm, Math.max(s.calm, s.run));
+      // Kéo cần chạy nhẹ là chuyển sang cầm 1 tay tự nhiên ngay, không giữ tay trái co cứng sát tay phải ở hông
+      const releaseTwoHand = Math.max(s.calm, smooth(clamp01(s.run * 2.2)));
+      mix(rest, set.guard, set.calm, releaseTwoHand);
       mix(rest, rest, set.run, s.run);
     }
     let busy = 0;
@@ -672,8 +679,9 @@ function make(id, { root, bones, bone, isFemale = false }) {
 
     const w = s.dead ? 0 : 1;
     right.close();
-    if (!s.dead && cur[SPAN] > 0.01) left.close();
-    holding += ((!s.dead && cur[SPAN] > 0.01 ? 1 : 0) - holding) * (1 - Math.exp(-dt * 24));
+    const twoHand = !s.dead && cur[SPAN] > 0.18;
+    if (twoHand) left.close();
+    holding += ((twoHand ? 1 : 0) - holding) * (1 - Math.exp(-dt * (beat ? 38 : 22)));
 
     if (w && set.stance) plant(busyW);
     if (w) {
@@ -716,7 +724,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
         // Giới hạn biên độ: lúc vừa đổi đứng ↔ chạy, trung bình chưa theo kịp thì không văng tay, không lật cán
         v4.copy(animRel).sub(animAvg).clampLength(0, 0.12);
         at.addScaledVector(v4, SWAY * sw);
-        if (cur[SPAN] > 0.01) {
+        if (cur[SPAN] > 0.18) {
           // Cầm hai tay: cán quay theo góc lắc của cẳng tay (tối đa ~26°)
           swayQ.setFromUnitVectors(faAvg, animFa);
           const tilt = 2 * Math.acos(Math.min(1, Math.abs(swayQ.w)));
@@ -755,9 +763,9 @@ function make(id, { root, bones, bone, isFemale = false }) {
             best = t;
           }
         }
-        slide = slide < 0 ? best : slide + (best - slide) * (1 - Math.exp(-dt * 8));
+        slide = slide < 0 || holding < 0.18 ? best : slide + (best - slide) * (1 - Math.exp(-dt * 14));
         if (v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) > REACH + 0.01) slide = best; // trượt chậm mà hụt tầm thì theo ngay
-        // Rìu: tay trái vẫn hụt (thu thế lúc chạy) thì kéo cả cán lại gần vai trái, không để tay rời cán
+        // Rìu / Thương: tay trái vẫn hụt (thu thế lúc chạy) thì kéo cả cán lại gần vai trái, không để tay rời cán
         const far = cfg.rear || cfg.pull ? v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) - REACH : 0;
         if (far > 0.005) {
           v3.copy(shoulder).sub(v2).normalize();
@@ -770,7 +778,9 @@ function make(id, { root, bones, bone, isFemale = false }) {
         }
         at.addScaledVector(dir, slide * side);
         if (set.body) protract(clavs[1], left, at, twistW * holding);
-        grip(left, at, dir, cfg.thumb ?? -1, v1.set(0.6, -0.4, -0.7), holding, true);
+        // Thương: hạ khuỷu trái xuống dưới trục cán để lòng bàn tay trước đỡ dưới cán, ngón cái hướng về mũi thương
+        const leftHint = cfg.underLeft ? v1.set(0.38, -0.82, -0.42) : v1.set(0.6, -0.4, -0.7);
+        grip(left, at, dir, cfg.thumb ?? -1, leftHint, holding, true);
       } else if (set.chest && twistW > 0.01) {
         // Tay trái tụ khí trước ngực: tính từ vai trái nên theo người khi vặn, lao tới
         here(left.arm[0], shoulder);
@@ -794,7 +804,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
     if (bladed) {
       const k = beat ? s.t / release : 0;
       const from0 = id === 'ds_gi' ? 0.1 : 0.3;
-      drawTrail(dt, !!beat && (beat.arc ? s.t > release - 0.03 && s.t < release + 0.3 : k > from0 && k < 1.12));
+      drawTrail(dt, !!beat && (beat.arc ? s.t > release - 0.03 && s.t < release + 0.3 : k > from0 && k < 1.12), s.glow);
     }
 
     // Chạm sàn khi gục thì không lún xuống

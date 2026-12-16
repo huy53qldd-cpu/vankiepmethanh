@@ -36,9 +36,9 @@ export class Realm {
     return n ? Math.min(this.exp / n, 1) : 1;
   }
 
-  // Cộng chỉ số theo tầng (realms.json: tierStats, chưa chốt nên đang là 0)
+  // Cộng chỉ số theo tầng (realms.json: tierStats)
   stat(key) {
-    return (cfg.tierStats[key] || 0) * (this.realm * (MAX_TIER - 1) + this.tier - 1);
+    return (cfg.tierStats[key] || 0) * (this.realm * MAX_TIER + this.tier - 1);
   }
 
   // EXP một lần hạ. source: 'normal' | 'leader' | 'elite' | 'boss' | 'treasure'; mapIndex: số thứ tự map; normals: số quái thường của map

@@ -216,6 +216,7 @@ export default {
     var elapsed = 0;
     var done = false;
     var impactSpawned = false;
+    var impactVong = null;
 
     function spawnImpact() {
       if (impactSpawned) return;
@@ -225,7 +226,7 @@ export default {
       var vongCount = quality === 'low' ? 14 : (quality === 'mid' ? 30 : 65);
       var debrisCount = quality === 'low' ? 16 : (quality === 'mid' ? 40 : 95);
 
-      var vong = createVongNo(scene, {
+      impactVong = createVongNo(scene, {
         origin: impactPos,
         radius: 1.3 * sz,
         color: pal.primary,
@@ -238,7 +239,7 @@ export default {
         gravity: 8,
         quality: quality
       });
-      subEffects.push(vong);
+      subEffects.push(impactVong);
 
       var debris = createToeHat(scene, {
         origin: new THREE.Vector3(impactPos.x, 0.3, impactPos.z),
@@ -355,6 +356,10 @@ export default {
           ringMat.uniforms.uAlpha.value = Math.max(0, 1 - ringP) * 0.95;
 
           groundMat.uniforms.uAlpha.value = inv * 0.85;
+          if (impactVong) {
+            impactVong.setProgress(fp);
+            impactVong.setOpacity(inv);
+          }
 
           if (fp >= 1) done = true;
         }

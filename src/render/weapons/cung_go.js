@@ -247,12 +247,13 @@ function make(id, { root, bone, isFemale = false }) {
     root.updateMatrixWorld(true);
     const shot = s.dead ? null : SHOTS[s.move];
     const flying = shot && s.t >= s.release;
-    const busy = shot && s.t < Math.max(s.release + FOLLOW, s.until);
+    // Đứng bắn thì giữ nguyên dáng dư chấn sau khi buông dây; vừa buông dây xong mà chạy ngay thì thu cung nhanh để lưng không vặn lệch bước chân
+    const busy = shot && s.t < (s.run > 0.25 ? s.release + 0.07 : Math.max(s.release + FOLLOW, s.until));
     if (shot) {
       size = shot.arrow;
       ease('cant', shot.cant, 22, dt);
     }
-    ease('aim', busy ? 1 : 0, s.dead ? 18 : busy ? 30 : 9, dt);
+    ease('aim', busy ? 1 : 0, s.dead ? 18 : busy ? 30 : s.run > 0.25 ? 18 : 9, dt);
     ease('kneel', shot?.kneel && s.t < s.release + 0.26 ? 1 - s.run : 0, s.dead ? 18 : shot?.kneel ? 16 : 10, dt);
     ease('stance', busy ? 1 - s.run : 0, s.dead ? 18 : busy ? 24 : 8, dt);
     // Móc dây, kéo nhanh tới hết cỡ rồi ghì giữ, buông thì bật về

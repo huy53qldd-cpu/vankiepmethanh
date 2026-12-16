@@ -36,6 +36,7 @@ const EYE_FRAG = [
   '  float alpha = clamp((0.55 + 0.45 * rim) * uOpacity, 0.0, 1.0);',
   '  if (alpha < 0.02) discard;',
   '  gl_FragColor = vec4(col * (0.85 + 0.35 * uIntensity), alpha);',
+  '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 

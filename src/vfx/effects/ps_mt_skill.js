@@ -112,6 +112,7 @@ export default {
     const fadeMs = Math.max(120, timing?.fade ?? 420);
 
     const subEffects = [];
+    let blastVong = null;
     let phaseElapsed = 0;
     let totalTime = 0;
     let done = false;
@@ -121,28 +122,27 @@ export default {
       onPhase(phase) {
         phaseElapsed = 0;
         if (!isTrapIdle && phase === 'burst') {
-          // Chế độ KÍCH NỔ: hình nhân bốc cháy màu hành, nổ sóng chấn 3m + cọng rơm cháy bay tứ tung
+          // Chế độ KÍCH NỔ: hình nhân bốc cháy màu hành, nổ sóng chấn 3m + cọng rơm cháy bay tứ tung (khớp ngân sách 14 / 34 / 72)
           strawMat.emissive.copy(palette.primary);
-          subEffects.push(
-            createVongNo(scene, {
-              origin: ctx.origin,
-              radius,
-              color: palette.primary,
-              coreColor: palette.glow,
-              rayCount: quality === 'low' ? 6 : 12,
-              flashSize: 2.1,
-              ground: true,
-              maxParticles: quality === 'low' ? 12 : quality === 'mid' ? 26 : 52,
-              particleLife: (burstMs + fadeMs) * 0.00085,
-              gravity: 9.5,
-              quality,
-            }),
-          );
+          blastVong = createVongNo(scene, {
+            origin: ctx.origin,
+            radius,
+            color: palette.primary,
+            coreColor: palette.glow,
+            rayCount: quality === 'low' ? 6 : 12,
+            flashSize: 2.1,
+            ground: true,
+            maxParticles: quality === 'low' ? 6 : quality === 'mid' ? 14 : 28,
+            particleLife: (burstMs + fadeMs) * 0.00085,
+            gravity: 9.5,
+            quality,
+          });
+          subEffects.push(blastVong);
           subEffects.push(
             createToeHat(scene, {
               origin: new THREE.Vector3(ctx.origin.x, ctx.origin.y + 0.55, ctx.origin.z),
               direction: new THREE.Vector3(0, 1, 0),
-              count: quality === 'low' ? 14 : quality === 'mid' ? 32 : 64,
+              count: quality === 'low' ? 8 : quality === 'mid' ? 20 : 44,
               spreadAngle: 180,
               verticalSpread: 65,
               speedMin: 3.2,
@@ -232,11 +232,19 @@ export default {
             talMat.uniforms.uBurn.value = Math.min(1, p * 1.4);
             wardMesh.scale.setScalar(radius * (0.45 + 0.6 * p));
             wardMat.uniforms.uOpacity.value = 0.92 * (1 - p * 0.25);
+            if (blastVong) {
+              blastVong.setProgress(p * 0.65);
+              blastVong.setOpacity(1.0);
+            }
           } else if (phase === 'fade') {
             const p = Math.min(1, phaseElapsed / fadeMs);
             const inv = 1 - p;
             effigy.visible = false;
             wardMat.uniforms.uOpacity.value = inv * inv * 0.85;
+            if (blastVong) {
+              blastVong.setProgress(Math.min(1, 0.65 + p * 0.35));
+              blastVong.setOpacity(inv);
+            }
             if (p >= 1 && subEffects.every((e) => !e.isFinished || e.isFinished())) done = true;
           }
         }
