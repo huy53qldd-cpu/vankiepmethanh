@@ -69,15 +69,18 @@ export class Player {
     return this.realm ? this.realm.realm * 10 + this.realm.tier : 1;
   }
 
+  // MP tối đa và hồi MP mỗi giây theo nghề: khi chưa có nghề thì 0; đã chọn nghề (kể cả chọn nhanh ở bản thử / Vòng xoay vũ khí) thì mở đầy đủ thanh MP để dùng Pháp bảo phụ ngay
   get maxMp() {
-    if (!this.job || this.level < classes.mp.fromLevel) return 0;
-    const base = this.job.mp.max + this.job.mp.maxPerLevel * (this.level - classes.mp.fromLevel);
+    if (!this.job) return 0;
+    const effLevel = Math.max(this.level, classes.mp.fromLevel);
+    const base = this.job.mp.max + this.job.mp.maxPerLevel * (effLevel - classes.mp.fromLevel);
     return Math.round(base + Math.min(mpCap('maxMp', base), this.gear?.maxMp || 0));
   }
 
   get mpRegen() {
     if (!this.maxMp) return 0;
-    const base = this.job.mp.regen + this.job.mp.regenPerLevel * (this.level - classes.mp.fromLevel);
+    const effLevel = Math.max(this.level, classes.mp.fromLevel);
+    const base = this.job.mp.regen + this.job.mp.regenPerLevel * (effLevel - classes.mp.fromLevel);
     const r = base + Math.min(mpCap('mpRegen', base), this.gear?.mpRegen || 0);
     return this.calmT >= classes.mp.calmDelay ? r * classes.mp.outOfCombatMul : r;
   }

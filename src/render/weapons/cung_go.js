@@ -273,6 +273,13 @@ function make(id, { root, bone, isFemale = false }) {
     const w = now.aim;
     if (!s.dead) plant();
     fist.close();
+    // Chống đầu dưới cánh cung chạm/xuyên mặt sàn khi chạy chúi người hoặc quỳ bắn nhịp 3
+    if (!s.dead) {
+      v1.copy(tips[1]).applyQuaternion(bow.quaternion).add(bow.position);
+      if (v1.y < 0.06) {
+        bow.position.y += 0.06 - v1.y;
+      }
+    }
     if (s.dead) {
       // Lúc ngã xuống sàn, giữ cổ tay và các khớp ngón tay trái nằm trên mặt đất
       here(left[2], goal);
@@ -291,11 +298,12 @@ function make(id, { root, bone, isFemale = false }) {
         reach(left, goal, pole, 1);
       }
     } else {
-      // Xách cung: tay đung đưa theo thân, bàn tay thẳng theo cẳng tay; Nữ lúc đứng Idle vẫn nâng cung ở thế sẵn sàng chiến đấu (chỉ hạ nhẹ 30%)
-      const calmHold = isFemale ? s.calm * 0.3 : s.calm;
-      const k = s.run + (1 - s.run) * calmHold;
-      const mixed = (key) => goal.copy(READY[key]).lerp(CARRY[key], k).lerp(CARRY_RUN[key], s.run);
-      const hold = (READY.hold + (CARRY.hold - READY.hold) * k) * (1 - s.run) + CARRY_RUN.hold * s.run;
+      // Xách cung: cả Nam và Nữ khi đứng yên hoặc lùi chiến thuật đều nâng cung ở thế thủ thiện xạ sẵn sàng chiến đấu
+      const fwdRun = s.backpedal ? 0 : s.run;
+      const calmHold = s.backpedal ? 0 : s.calm * 0.28;
+      const k = fwdRun + (1 - fwdRun) * calmHold;
+      const mixed = (key) => goal.copy(READY[key]).lerp(CARRY[key], k).lerp(CARRY_RUN[key], fwdRun);
+      const hold = (READY.hold + (CARRY.hold - READY.hold) * k) * (1 - fwdRun) + CARRY_RUN.hold * fwdRun;
       reach(left, mixed('wrist'), pole.set(0.6, -0.1, -0.8).normalize(), hold * (1 - w));
       here(left[2], v3).sub(here(left[1], v2)).normalize();
       thumb.copy(mixed('thumb'));
@@ -343,6 +351,13 @@ function make(id, { root, bone, isFemale = false }) {
     grasp.copy(q1).multiply(fist.hand.getWorldQuaternion(q2)).multiply(fist.frame);
     bow.position.copy(here(fist.hand, v2)).add(v3.copy(fist.hold).applyQuaternion(grasp));
     bow.quaternion.copy(grasp).multiply(q.setFromAxisAngle(Y, SLIP.carry + (SLIP.aim - SLIP.carry) * smooth(w)));
+    // Chống đầu dưới cánh cung chạm/xuyên mặt sàn khi chạy chúi người hoặc quỳ bắn nhịp 3
+    if (!s.dead) {
+      v1.copy(tips[1]).applyQuaternion(bow.quaternion).add(bow.position);
+      if (v1.y < 0.06) {
+        bow.position.y += 0.06 - v1.y;
+      }
+    }
     if (s.dead) {
       const floor = 0.062;
       const half = HEIGHT * 0.58;

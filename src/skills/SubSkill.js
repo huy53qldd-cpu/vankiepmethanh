@@ -92,6 +92,8 @@ export class SubSkill {
       }
     }
     let dealt = 0;
+    let landedHits = 0;
+    let hasCrit = false;
     for (const m of list) {
       if (m.dead || m.immune) continue;
       const farPct = trait?.farBonus && Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) - m.radius > trait.farRange ? trait.farBonus : 0;
@@ -99,15 +101,29 @@ export class SubSkill {
       const { amount, crit } = computeDamage({ ...me, bonusPct: ambushPct + farPct + slowPct }, coef, s.damageType || 'physical', m.combat);
       const actual = m.takeHit(amount) || 0;
       dealt += actual;
+      landedHits++;
       g.ui.damageNumber(m.pos, amount, `${s.damageType || 'physical'}${crit ? ' crit' : ''}`);
       const hitY = Math.min(1.85, Math.max(0.62, (m.radius || 0.6) * (m.boss ? 1.15 : 1.05)));
+      const hitPos = new THREE.Vector3(m.pos.x, hitY, m.pos.z);
+      if (crit) {
+        hasCrit = true;
+        g.critFlashes?.spawn(hitPos, skillEl, m.boss ? 1.45 : 1.05);
+      }
       g.vfx.play('tia_trung_don', {
         element: skillEl,
-        origin: new THREE.Vector3(m.pos.x, hitY, m.pos.z),
+        origin: hitPos,
         direction: player.getFacing(new THREE.Vector3()),
         kind: (s.damageType || 'physical') === 'magic' ? 'magic' : s.id === 'ds_dg' || s.id === 'xt_pt' ? 'pierce' : 'blunt',
       });
       m.status.onSkillHit(skillEl, me, s.elementProcChance ?? 0.5);
+    }
+    if (landedHits > 0) {
+      g.ui.registerCombo?.(landedHits, hasCrit);
+      if (hasCrit) {
+        g.vfx.hitStop(g.feel.critHitStopMs || 42);
+        g.vfx.shake(g.feel.critShake || 0.26);
+        g.onCameraPunch?.(-(g.feel.critFovPunch || 1.35), g.feel.critPunchSec || 0.095);
+      }
     }
     const isRanged = player.job ? player.job.id !== 'dau_si' : false;
     const steal = player.lifestealRate(isRanged);
@@ -244,6 +260,7 @@ export class SubSkill {
     }
     p.mp -= this.cost;
     this.cd = s.cooldown;
+    g.subVisual?.triggerCast(s.id);
     g.vfx.emitSound('nut', 'burst', p.pos);
     return true;
   }

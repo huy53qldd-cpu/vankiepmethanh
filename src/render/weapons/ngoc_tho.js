@@ -12,10 +12,10 @@ import { bodyIk } from '../bodyIk.js';
 
 // Mặt khắc chim Lạc luôn ngả về phía camera (camera đứng yên một hướng) để thấy được trên điện thoại
 const FACE = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.75, THREE.MathUtils.degToRad(renderCfg.camera.yaw), 0, 'YXZ'));
-const GLOW = 0.4; // ánh sáng nhạt lúc không đánh
+const GLOW = 0.52; // ánh sáng linh bảo rõ nét ở cự ly camera 15.1m
 const MODELS = {
-  tt_nt: { url, mesh: null, radius: 0.045, scale: 1, tiltX: 0 },
-  ps_cc: { url: urlChuoiCuom, mesh: null, radius: 0.12, scale: 0.34, tiltX: 0.75 },
+  tt_nt: { url, mesh: null, radius: 0.068, scale: 1.42, tiltX: 0 },
+  ps_cc: { url: urlChuoiCuom, mesh: null, radius: 0.15, scale: 0.42, tiltX: 0.75 },
 };
 
 // Một dáng. Hướng tính theo nhân vật: x+ bên trái, y+ lên, z+ phía trước.
@@ -84,7 +84,7 @@ const load = (id) => async () => {
   });
 };
 
-function makeFocusItem(id) {
+  function makeFocusItem(id) {
   const cfg = MODELS[id];
   const src = cfg.mesh;
   const { map, normalMap } = src.material;
@@ -92,8 +92,24 @@ function makeFocusItem(id) {
   if (cfg.tiltX) geo.rotateX(cfg.tiltX);
   if (cfg.scale !== 1) geo.scale(cfg.scale, cfg.scale, cfg.scale);
   geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, normalMap, emissiveMap: map }));
+  const mat = new THREE.MeshLambertMaterial({
+    map,
+    normalMap,
+    emissiveMap: map,
+    color: new THREE.Color(1.45, 1.38, 1.25),
+    emissive: new THREE.Color('#d9a441'),
+    emissiveIntensity: 0.65,
+  });
+  const m = new THREE.Mesh(geo, mat);
   m.castShadow = true;
+  if (id === 'ps_cc') {
+    // Vòng linh quang mảnh bao quanh Chuỗi cườm giúp nhìn rõ từ mọi góc kể cả trong trang xem-nhan-vat
+    const halo = new THREE.Mesh(
+      new THREE.RingGeometry(cfg.radius * 0.82, cfg.radius * 1.06, 28),
+      new THREE.MeshBasicMaterial({ color: 0xffe298, transparent: true, opacity: 0.48, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
+    m.add(halo);
+  }
   return m;
 }
 
@@ -176,6 +192,24 @@ function make(id, { root, bones, bone, isFemale = false }) {
     q.copy(q2).multiply(o.getWorldQuaternion(q2));
     setWorld(o, q);
   }
+  const rMidBone = bone('RightHandMiddle1');
+  const lMidBone = bone('LeftHandMiddle1');
+  const [wP0, wP1, wP2, wFaDir, wHdDir] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
+  const wFixQ = new THREE.Quaternion();
+  function clampFocusWrist(s, midB, maxRad = 0.73) {
+    if (!midB) return;
+    s.fore.updateMatrixWorld(true);
+    s.hand.updateMatrixWorld(true);
+    midB.updateMatrixWorld(true);
+    wFaDir.copy(s.hand.getWorldPosition(wP1)).sub(s.fore.getWorldPosition(wP0)).normalize();
+    wHdDir.copy(midB.getWorldPosition(wP2)).sub(wP1).normalize();
+    const ang = wHdDir.angleTo(wFaDir);
+    if (ang <= maxRad) return;
+    wFixQ.setFromUnitVectors(wHdDir, wFaDir);
+    q2.identity().slerp(wFixQ, 1 - maxRad / ang);
+    setWorld(s.hand, s.hand.getWorldQuaternion(q).premultiply(q2));
+  }
+
   const palmWant = new THREE.Vector3();
   const now = new THREE.Quaternion();
   function reach(s, w) {
@@ -185,6 +219,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
       frame(want.fromArray(cur, s.from + 6), palmWant.fromArray(cur, s.from + 9), q).premultiply(rootQ).multiply(s.grip);
       setWorld(s.hand, s.hand.getWorldQuaternion(now).slerp(q, w));
     }
+    clampFocusWrist(s, s === right ? rMidBone : lMidBone, 0.73);
     // Chỗ mảnh ngọc: lơ lửng ngay trên lòng bàn tay
     s.hand.getWorldQuaternion(q);
     s.hand.getWorldPosition(s.spot).addScaledVector(v.copy(s.fingers).applyQuaternion(q), 0.1).addScaledVector(v.copy(s.palm).applyQuaternion(q), 0.13);
@@ -253,10 +288,11 @@ function make(id, { root, bones, bone, isFemale = false }) {
       return out.addScaledVector(v.set(0, 0, 1).applyQuaternion(root.getWorldQuaternion(q)), 0.16);
     },
     update(dt, s) {
-      // Tay trái luôn ngửa ra đỡ ngọc trước bụng; tay phải chỉ giơ khi đứng thủ
+      // Tay trái luôn ngửa đỡ linh bảo; cả Nam và Nữ khi đứng yên hoặc lùi chiến thuật đều giữ tay phải thế thủ chưởng pháp chiến binh
+      const fwdRun = s.backpedal ? 0 : s.run;
       if (s.dead) mix(rest, DOWN, DOWN, 0);
-      else if (isFemale) mix(rest, STAND_NU, RUN_NU, s.run);
-      else mix(rest, GUARD, CALM, Math.max(s.calm, s.run));
+      else if (isFemale) mix(rest, STAND_NU, RUN_NU, fwdRun);
+      else mix(rest, GUARD, CALM, fwdRun);
       const m = s.dead ? null : MOVES[s.move];
       let charge = 0;
       let firm = 0;
@@ -310,7 +346,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
       else turn += (Math.round(turn / (Math.PI * 2)) * Math.PI * 2 - turn) * (1 - Math.exp(-dt * 8));
       sway.set(0, Math.sin(clock * 1.3) * 0.35, -turn);
       jade.quaternion.copy(rootQ).invert().multiply(FACE).multiply(q.setFromEuler(sway));
-      jade.material.emissive.set(s.glow).multiplyScalar(GLOW + charge * 0.4);
+      jade.material.emissive.set(s.glow || '#d9a441').multiplyScalar(GLOW + charge * 0.45);
     },
   };
 }

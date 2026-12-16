@@ -13,9 +13,15 @@ import { bodyIk } from './bodyIk.js';
 // strike: giây thật của khúc quét; pin: giây mà hông ở đúng chỗ đứng; step: giữ bao nhiêu phần bước chân gốc.
 // turn: cả người xoay. Khi chém, lưỡi kiếm nối thẳng từ ngực qua nắm tay. rise: giữ bao nhiêu độ dốc lên xuống (nhỏ = quét ngang).
 export const MOVES = {
-  cheo_trai: { clip: 'Triple_Combo_Attack', ready: 0.42, from: 0.56, to: 0.84, end: 0.98, strike: 0.15, pin: 0.7, step: 1, rise: 1 },
-  cheo_phai: { clip: 'Triple_Combo_Attack', ready: 1.28, from: 1.38, to: 1.67, end: 1.78, strike: 0.16, pin: 1.5, step: 1, rise: 1 },
-  ngang: { clip: 'Skill_03', ready: 0.64, from: 0.76, to: 1.25, end: 1.42, strike: 0.27, pin: 1.1, step: 0.5, rise: 0.12, turn: true },
+  cheo_trai: { clip: 'Triple_Combo_Attack', ready: 0.42, from: 0.56, to: 0.84, end: 0.98, strike: 0.14, pin: 0.7, step: 1, rise: 1 },
+  cheo_phai: { clip: 'Triple_Combo_Attack', ready: 1.28, from: 1.38, to: 1.67, end: 1.78, strike: 0.15, pin: 1.5, step: 1, rise: 1 },
+  ngang: { clip: 'Skill_03', ready: 0.64, from: 0.76, to: 1.25, end: 1.42, strike: 0.25, pin: 1.1, step: 0.55, rise: 0.12, turn: true },
+};
+// Bộ nhịp riêng cho Đại kiếm đồng (ds_kd): lấy đà nén lực trầm hùng, vung chém phạt cung rộng nặng ký
+export const MOVES_GREAT = {
+  cheo_trai: { clip: 'Triple_Combo_Attack', ready: 0.38, from: 0.54, to: 0.86, end: 1.0, strike: 0.18, pin: 0.7, step: 1.12, rise: 0.82 },
+  cheo_phai: { clip: 'Triple_Combo_Attack', ready: 1.24, from: 1.36, to: 1.69, end: 1.82, strike: 0.19, pin: 1.5, step: 1.12, rise: 0.88 },
+  ngang: { clip: 'Skill_03', ready: 0.58, from: 0.74, to: 1.28, end: 1.46, strike: 0.29, pin: 1.1, step: 0.68, rise: 0.08, turn: true },
 };
 // Vũ khí khác đoản kiếm: mỗi file trong weapons/ là một món, export default { id, load(), make(hero) }.
 const ARMS = Object.values(import.meta.glob('./weapons/*.js', { eager: true })).flatMap((m) => [m.default].flat());
@@ -30,6 +36,10 @@ const LEAN_NU = 0.28; // Nữ lao người khẩn cấp, khỏe khoắn dứt kh
 const HOLD_CALM = new THREE.Vector3(0.14, 0.26, 0.955).normalize();
 const HOLD_GUARD = new THREE.Vector3(0.22, 0.44, 0.87).normalize();
 const HOLD_RUN = new THREE.Vector3(-0.34, -0.32, -0.884).normalize();
+// Đại kiếm đồng (ds_kd) dài 1.38m: nâng góc mũi kiếm uy vũ hơn để chạy khẩn cấp / lướt không bao giờ quệt đất
+const HOLD_CALM_GREAT = new THREE.Vector3(0.24, 0.46, 0.855).normalize();
+const HOLD_GUARD_GREAT = new THREE.Vector3(0.32, 0.58, 0.748).normalize();
+const HOLD_RUN_GREAT = new THREE.Vector3(-0.42, -0.14, -0.896).normalize();
 // Nữ luôn giữ tư thái sẵn sàng chiến đấu kể cả khi đứng Idle
 const HOLD_CALM_NU = new THREE.Vector3(0.12, 0.28, 0.952).normalize();
 const HOLD_GUARD_NU = new THREE.Vector3(0.18, 0.48, 0.858).normalize();
@@ -40,15 +50,17 @@ const RUN_FOREARM = new THREE.Vector3(-0.24, -0.78, -0.58).normalize();
 const RUN_ARM_NU = new THREE.Vector3(-0.28, -0.84, -0.46).normalize();
 const RUN_FOREARM_NU = new THREE.Vector3(-0.24, -0.77, -0.59).normalize();
 const GRIP_SHIFT = -0.015; // m, xê chuôi về phía ngón út
-const WRIST = 1.5; // cổ tay bẻ tối đa
-const SLANT = 0.65; // chuôi kiếm nằm chéo trong lòng bàn tay tối đa
-// Vùng thân mà lưỡi kiếm không được chạm: hai đầu xương và bán kính (m)
+const WRIST = 0.76; // cổ tay bẻ tối đa (~43.5°, tuân thủ nghiêm Quy tắc vàng ≤ 45°)
+const SLANT = 0.62; // chuôi kiếm nằm chéo trong lòng bàn tay tối đa
+// Vùng thân mà lưỡi kiếm không được chạm ở MỌI góc độ: đùi, cẳng chân, thân mình, đầu/vai và cánh tay trái
 const SOLIDS = [
-  ['RightUpLeg', 'RightLeg', 0.15],
-  ['RightLeg', 'RightFoot', 0.12],
-  ['LeftUpLeg', 'LeftLeg', 0.15],
-  ['LeftLeg', 'LeftFoot', 0.12],
-  ['Hips', 'Spine2', 0.2],
+  ['RightUpLeg', 'RightLeg', 0.16],
+  ['RightLeg', 'RightFoot', 0.13],
+  ['LeftUpLeg', 'LeftLeg', 0.16],
+  ['LeftLeg', 'LeftFoot', 0.13],
+  ['Hips', 'Spine2', 0.22],
+  ['Spine2', 'Head', 0.18],
+  ['LeftArm', 'LeftHand', 0.11],
 ];
 // Động tác Idle có đoạn đưa tay phải ra sau lưng (giây 2 đến 3,3), đang cầm kiếm thì kiếm xuyên người.
 // Chỉ đung đưa qua lại trong khúc tay buông bên hông: giữa khúc, nửa khúc, giây mỗi vòng
@@ -305,22 +317,59 @@ function buildRig(root, gltf, scale, isFemale = false) {
   for (const n of ['RightShoulder', 'RightHand']) runArm.push([bones.indexOf(bone(n)), bone(n).quaternion.clone()]);
   bones.forEach((b, i) => b.quaternion.copy(bind.q[i]));
 
+  const rForeArm = bone('RightForeArm');
+  const rMid1 = bone('RightHandMiddle1');
+  const lForeArm = bone('LeftForeArm');
+  const lHandBone = bone('LeftHand');
+  const lMid1 = bone('LeftHandMiddle1');
+  const [wA, wB, wC, wF, wH] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
+  const wFix = new THREE.Quaternion();
+
+  function clampWristWorld(foreB, handB, midB, maxRad = 0.73) {
+    if (!foreB || !handB || !midB) return;
+    foreB.updateMatrixWorld(true);
+    handB.updateMatrixWorld(true);
+    midB.updateMatrixWorld(true);
+    wF.copy(handB.getWorldPosition(wB)).sub(foreB.getWorldPosition(wA)).normalize();
+    wH.copy(midB.getWorldPosition(wC)).sub(wB).normalize();
+    const ang = wH.angleTo(wF);
+    if (ang <= maxRad) return;
+    wFix.setFromUnitVectors(wH, wF);
+    q1.identity().slerp(wFix, 1 - maxRad / ang);
+    handB.getWorldQuaternion(q).premultiply(q1);
+    handB.quaternion.copy(handB.parent.getWorldQuaternion(q2).invert().multiply(q));
+    handB.updateMatrixWorld(true);
+  }
+
   function aimSword(dir) {
     sword.quaternion.copy(held);
+    // Trước hết nắn cổ tay phải về dưới ngưỡng 36° so với cẳng tay để triệt tiêu góc gập quá đà có sẵn trong clip mocap
+    clampWristWorld(rForeArm, fist, rMid1, 0.62);
     root.updateMatrixWorld(true);
     v1.set(0, 0, 1).applyQuaternion(sword.getWorldQuaternion(q));
     v2.copy(dir).applyQuaternion(root.getWorldQuaternion(q1));
     const angle = v1.angleTo(v2);
     if (angle < 0.01) return;
     v3.crossVectors(v1, v2).normalize();
-    const bend = Math.min(angle * 0.68, WRIST);
     const turn = (o, by) => {
       o.getWorldQuaternion(q).premultiply(q1.setFromAxisAngle(v3, by));
       o.quaternion.copy(o.parent.getWorldQuaternion(q2).invert().multiply(q));
       o.updateMatrixWorld(true);
     };
+    // Chia góc hướng kiếm: cẳng tay gánh 42%, cổ tay 28%, độ nghiêng chuôi trong lòng bàn tay gánh phần dư (tâm nắm tay vẫn 0.87–1.1cm trên cán!)
+    const foreBend = Math.min(angle * 0.42, 0.48);
+    turn(rForeArm, foreBend);
+    const rem1 = Math.max(0, angle - foreBend);
+    const bend = Math.min(rem1 * 0.48, 0.36);
     turn(fist, bend);
-    turn(sword, Math.min(angle - bend, SLANT));
+    clampWristWorld(rForeArm, fist, rMid1, 0.73);
+    // Đọc lại hướng kiếm thực sau khi khóa cổ tay ≤ 41.8°, bù phần còn lại bằng độ nghiêng chuôi trong lòng bàn tay
+    v1.set(0, 0, 1).applyQuaternion(sword.getWorldQuaternion(q));
+    const remAngle = v1.angleTo(v2);
+    if (remAngle > 0.005) {
+      v3.crossVectors(v1, v2).normalize();
+      turn(sword, Math.min(remAngle, 0.92));
+    }
   }
   const solids = SOLIDS.map(([a, b, r]) => ({
     a: bone(a),
@@ -332,20 +381,23 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const seg = new THREE.Line3();
   const [g0, g1, c1, c2, push] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
   const wrist = new THREE.Quaternion();
+  const foreSaved = new THREE.Quaternion();
   function aimClear(dir) {
     const span = isGreatSword ? BLADE_GREAT : BLADE;
     wrist.copy(fist.quaternion);
+    foreSaved.copy(rForeArm.quaternion);
     aimSword(dir);
     for (const s of solids) {
       root.worldToLocal(s.a.getWorldPosition(s.p));
       root.worldToLocal(s.b.getWorldPosition(s.q));
     }
-    for (let n = 0; n < 8; n++) {
+    for (let n = 0; n < 10; n++) {
       root.worldToLocal(sword.localToWorld(g0.set(0, 0, span[0])));
       root.worldToLocal(sword.localToWorld(g1.set(0, 0, span[1])));
       seg.set(g0, g1);
       let deep = 0;
       let reach = 1;
+      let isFloorPush = false;
       for (const s of solids) {
         const sr = s.r + (isGreatSword ? 0.028 : 0);
         for (let i = 0; i <= 8; i++) {
@@ -357,12 +409,24 @@ function buildRig(root, gltf, scale, isFemale = false) {
           deep = d;
           reach = span[0] + (i / 8) * (span[1] - span[0]);
           push.subVectors(c1, c2).normalize();
+          isFloorPush = false;
         }
       }
-      if (deep < 0.005) return;
-      push.x -= 0.9;
+      // Chặn tuyệt đối mũi kiếm xuyên mặt sàn (y >= 0.11m local -> >= 11.6cm world trên cả Nam & Nữ)
+      if (g1.y < 0.11) {
+        const floorDeep = 0.11 - g1.y;
+        if (floorDeep > deep) {
+          deep = floorDeep;
+          reach = span[1];
+          push.set(0, 1, 0);
+          isFloorPush = true;
+        }
+      }
+      if (deep < 0.004) return;
+      if (!isFloorPush) push.x -= 0.9;
       push.addScaledVector(dir, -push.dot(dir)).normalize();
-      dir.addScaledVector(push, (deep + 0.01) / Math.max(0.3, reach)).normalize();
+      dir.addScaledVector(push, (deep + 0.014) / Math.max(0.3, reach)).normalize();
+      rForeArm.quaternion.copy(foreSaved);
       fist.quaternion.copy(wrist);
       aimSword(dir);
     }
@@ -375,15 +439,18 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const want = new THREE.Vector3();
   function pointSword(dt, m, w) {
     // Lúc chạy tới, mũi kiếm đung đưa dứt khoát theo nhịp sải chân; lúc lùi chiến thuật thì gườm mũi kiếm về phía trước (holdGuard)
+    const curCalm = isGreatSword ? HOLD_CALM_GREAT : holdCalm;
+    const curGuard = isGreatSword ? HOLD_GUARD_GREAT : holdGuard;
+    const curRun = isGreatSword ? HOLD_RUN_GREAT : holdRun;
     const forwardRunK = smooth(clamp01(st.run * (1 - st.back)));
     const stride = forwardRunK > 0.02 ? Math.sin((st.phase / clips.Running.duration) * Math.PI * 2) * forwardRunK * (1 - w) : 0;
-    runTarget.copy(holdRun);
-    runTarget.y += stride * 0.095;
-    runTarget.x += stride * 0.055;
+    runTarget.copy(curRun);
+    runTarget.y += stride * (isGreatSword ? 0.065 : 0.095);
+    runTarget.x += stride * 0.05;
     runTarget.normalize();
     const calmBlend = st.calm * (1 - st.back);
-    swingTo(swingTo(want.copy(holdGuard), holdCalm, calmBlend), runTarget, forwardRunK);
-    swingTo(point, want, 1 - Math.exp(-dt * 16));
+    swingTo(swingTo(want.copy(curGuard), curCalm, calmBlend), runTarget, forwardRunK);
+    swingTo(point, want, 1 - Math.exp(-dt * (isGreatSword ? 13 : 16)));
     v1.copy(point);
     if (m && w > 0) {
       root.updateMatrixWorld(true);
@@ -635,7 +702,8 @@ function buildRig(root, gltf, scale, isFemale = false) {
     },
     play(name, windup, until, next, release) {
       if (arm) return Object.assign(shot, { move: name, t: 0, release, until });
-      Object.assign(st, { move: MOVES[name], next: MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });
+      const moveSet = isGreatSword ? MOVES_GREAT : MOVES;
+      Object.assign(st, { move: moveSet[name] || MOVES[name], next: moveSet[next] || MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });
       snap.copy(cur);
     },
     stop() {
@@ -747,7 +815,11 @@ function buildRig(root, gltf, scale, isFemale = false) {
         return;
       }
       if (dead) sword.quaternion.copy(held);
-      else pointSword(dt, m, st.w);
+      else {
+        pointSword(dt, m, st.w);
+        // Giữ cổ tay trái tự nhiên ≤ 42° ở mọi động tác vung tay / chạy / chém
+        clampWristWorld(lForeArm, lHandBone, lMid1, 0.73);
+      }
       steel.emissive.set(glow).multiplyScalar(0.12 + st.w * 0.95);
       if (bronzeMat) {
         bronzeMat.emissive.set(glow).multiplyScalar(0.22 + st.w * 0.72);

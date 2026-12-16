@@ -30,9 +30,11 @@ import classes from '../data/classes.json';
 import comboData from '../data/combo.json';
 import { SubSkill, SUBS } from '../skills/SubSkill.js';
 import { napMonPhu } from '../render/mon_phu.js';
+import { SubWeaponVisual } from '../render/SubWeaponVisual.js';
 import { packBits, unpackBits } from '../save/Save.js';
 import { disposeTree } from '../render/disposeTree.js';
 import { ShadowAfterimagePool } from '../vfx/ShadowAfterimage.js';
+import { CritFlashPool } from '../vfx/CritFlashPool.js';
 
 // Theme của map, đè màu tạm theo hành (themes.json: _byElement, việc 3.3)
 export function themeFor(def) {
@@ -84,6 +86,8 @@ export class Game {
 
     const initGender = char?.gender === 'nu' ? 'nu' : playerCfg.gender || 'nam';
     this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender });
+    this.subVisual = new SubWeaponVisual(this.player);
+    this.critFlashes = new CritFlashPool(scene);
     this.afterimages = new ShadowAfterimagePool(scene);
     this.bulletTimeT = 0;
     this.bulletTimeScale = 1;
@@ -642,6 +646,8 @@ export class Game {
     const mobDt = this.bulletTimeT > 0 ? simDt * this.bulletTimeScale : simDt;
 
     this.player.update(simDt, input, camera, this.map);
+    this.subVisual.update(simDt);
+    this.critFlashes.update(dt, camera);
     this.afterimages.update(dt);
     this.updatePills(simDt);
     this.fog.reveal(this.player.pos.x, this.player.pos.z);

@@ -17,8 +17,8 @@ const MODELS = {
   // đều theo chiều dài model gốc); pull: tay trái hụt thì kéo cả cán lại gần vai trái, không để rời cán
   // lean: bàn tay phải nghiêng theo cẳng tay mạnh cỡ nào (1: nửa đường), cán đi chéo lòng bàn tay, đỡ gập cổ tay khi đâm
   ds_gi: { url: urlGiao, grip: 0.22, tint: 0.55, pull: true, lean: 1.8, thumb: 1, underLeft: true, stretch: { to: 0.57, add: 0.28 } },
-  ps_gt: { url: urlGay, grip: 0.4, tint: 0.55 },
-  ds_rx: { url: urlRiu, grip: 0.34, tint: 0.45, slim: true, rear: true, thumb: 1 }, // rear: tay trái nắm phía đuôi cán, tay phải gần lưỡi; thumb 1: ngón cái tay trái cũng hướng lên lưỡi (tranh HUY duyệt 2026-12-14),
+  ps_gt: { url: urlGay, grip: 0.4, tint: 0.55, lean: 1.15 },
+  ds_rx: { url: urlRiu, grip: 0.34, tint: 0.45, slim: true, rear: true, thumb: 1, lean: 1.25 }, // rear: tay trái nắm phía đuôi cán, tay phải gần lưỡi; lean: khóa cổ tay ≤ 43° cho mọi vũ khí cán dài
 };
 const FIST = { fingers: [1.05, 1.3, 0.9], thumb: 0.5, back: -0.014 }; // ngón tay gập ở 3 khớp (radian), ngón cái
 const Y = new THREE.Vector3(0, 1, 0);
@@ -49,9 +49,9 @@ const NAT = 0.7; // cầm một tay: cán theo hướng nắm tay tự nhiên ba
 // ra khi với xa; chiều cán d vẫn theo nhân vật. r viết như lúc đứng thẳng nhìn trước.
 // Tay phải nắm phía đuôi (tay đẩy, sát hông), tay trái nắm phía trước.
 const SPEAR = {
-  calm: P([-0.2, 1.0, 0.12], [0.28, -0.32, 0.905]),
-  guard: P([-0.22, 1.02, 0.12], [0.12, 0.02, 1], 0.55, -0.5, 0.1, 0.16, 0, 0.35, { wide: 1.5, back: -0.45 }),
-  run: P([-0.2, 1.02, 0.1], [0.22, -0.3, 0.928]),
+  calm: P([-0.22, 1.04, 0.14], [0.24, -0.18, 0.954]),
+  guard: P([-0.22, 1.04, 0.14], [0.12, 0.06, 0.99], 0.54, -0.48, 0.1, 0.16, 0, 0.35, { wide: 1.5, back: -0.45 }),
+  run: P([-0.22, 1.06, 0.14], [0.18, -0.14, 0.974]),
   body: true,
   nat: 0.15, // cầm một tay: cán giữ chéo thấp như dáng đặt, chỉ lắc nhẹ theo cẳng tay
   beats: {
@@ -516,18 +516,112 @@ function make(id, { root, bones, bone, isFemale = false }) {
     pose(h, wantQ, w);
   }
 
-  // Chốt cuối cho giáo: cổ tay phải gập quá BEND_MAX thì xoay bàn tay về theo cẳng tay. Gọi trước placeRod nên cán đi theo
-  // bàn tay, không rời tay (quy tắc vàng)
-  const middle = bone('RightHandMiddle1');
-  function unbend(h) {
-    if (!cfg.lean) return;
-    here(h.arm[2], fa).sub(here(h.arm[1], elbow)).normalize();
-    const d = here(middle, new THREE.Vector3()).sub(here(h.arm[2], new THREE.Vector3())).normalize();
-    const bent = d.angleTo(fa);
-    if (bent <= BEND_MAX) return;
-    const full = new THREE.Quaternion().setFromUnitVectors(d, fa);
-    turn(h.hand, new THREE.Quaternion().slerp(full, 1 - BEND_MAX / bent));
+  // Chốt cuối cho mọi vũ khí cán dài (Giáo, Rìu, Gậy): tính thuần trong TỌA ĐỘ THẾ GIỚI (World Space).
+  // Nếu xoay bàn tay để giảm góc gập cổ tay ≤ 43°, đồng thời dịch nhẹ cổ tay bằng IK 2 khớp (recenter) để tâm lòng bàn tay KHÔNG BAO GIỜ RỜI TRỤC CÁN (≤ 1.58 cm)!
+  const middleR = bone('RightHandMiddle1');
+  const middleL = bone('LeftHandMiddle1');
+  const [wElbow, wWrist, wMid, wFa, wHandDir] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
+  const [wFixQ, savedWorldHandQ, invRootQ] = [0, 0, 0].map(() => new THREE.Quaternion());
+  function unbend(h, recenterAt = null, hint = null, weight = 1) {
+    const midBone = h === right ? middleR : middleL;
+    if (!midBone) return;
+    h.arm[1].updateMatrixWorld(true);
+    h.arm[2].updateMatrixWorld(true);
+    midBone.updateMatrixWorld(true);
+    wFa.copy(h.arm[2].getWorldPosition(wWrist)).sub(h.arm[1].getWorldPosition(wElbow)).normalize();
+    wHandDir.copy(midBone.getWorldPosition(wMid)).sub(wWrist).normalize();
+    const bent = wHandDir.angleTo(wFa);
+    const maxRad = 0.745; // ~42.7° ≤ 45°
+    if (bent <= maxRad) return;
+    wFixQ.setFromUnitVectors(wHandDir, wFa);
+    q1.identity().slerp(wFixQ, 1 - maxRad / bent);
+    savedWorldHandQ.copy(h.hand.getWorldQuaternion(q2)).premultiply(q1);
+    h.hand.quaternion.copy(h.hand.parent.getWorldQuaternion(q).invert().multiply(savedWorldHandQ));
     h.hand.updateMatrixWorld(true);
+
+    if (recenterAt && hint && weight > 0.01) {
+      for (let pass = 0; pass < 3; pass++) {
+        invRootQ.copy(root.getWorldQuaternion(q)).invert();
+        q2.copy(invRootQ).multiply(savedWorldHandQ).multiply(h.frame);
+        goal.copy(recenterAt).sub(v2.copy(h.hold).applyQuaternion(q2));
+        reach(h.arm, goal, pole.copy(hint).normalize(), weight);
+        h.hand.quaternion.copy(h.hand.parent.getWorldQuaternion(q).invert().multiply(savedWorldHandQ));
+        h.hand.updateMatrixWorld(true);
+        wFa.copy(h.arm[2].getWorldPosition(wWrist)).sub(h.arm[1].getWorldPosition(wElbow)).normalize();
+        wHandDir.copy(midBone.getWorldPosition(wMid)).sub(wWrist).normalize();
+        const bent2 = wHandDir.angleTo(wFa);
+        if (bent2 <= 0.76) break;
+        wFixQ.setFromUnitVectors(wHandDir, wFa);
+        q1.identity().slerp(wFixQ, 1 - 0.755 / bent2);
+        savedWorldHandQ.premultiply(q1);
+      }
+      // Đảm bảo vị trí cổ tay chốt cuối đặt lòng bàn tay trùng khít trục cán
+      invRootQ.copy(root.getWorldQuaternion(q)).invert();
+      q2.copy(invRootQ).multiply(savedWorldHandQ).multiply(h.frame);
+      goal.copy(recenterAt).sub(v2.copy(h.hold).applyQuaternion(q2));
+      reach(h.arm, goal, pole.copy(hint).normalize(), weight);
+      h.hand.quaternion.copy(h.hand.parent.getWorldQuaternion(q).invert().multiply(savedWorldHandQ));
+      h.hand.updateMatrixWorld(true);
+    }
+  }
+
+  // Chống cán/lưỡi vũ khí dài xuyên qua cơ thể hoặc đâm xuyên sàn ở MỌI góc độ (360°):
+  // Đẩy nhẹ hướng cán rodDir ra ngoài biên hình trụ thân mình & nâng khỏi mặt sàn trước khi đặt tay phải và tay trái -> cả 2 tay vẫn nắm chặt 0cm trôi cán!
+  const buttLen = length * cfg.grip;
+  const bodyCapsules = [
+    [bone('Hips'), bone('Spine2'), 0.21],
+    [bone('Spine2'), bone('Head'), 0.17],
+    [bone('LeftUpLeg'), bone('LeftLeg'), 0.14],
+    [bone('RightUpLeg'), bone('RightLeg'), 0.14],
+  ];
+  const [segA, segB, capP, capQ, ptRod, ptCap] = [0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
+  function preventRodClip(gripPos, axisDir) {
+    for (let iter = 0; iter < 4; iter++) {
+      segA.copy(gripPos).addScaledVector(axisDir, -buttLen);
+      segB.copy(gripPos).addScaledVector(axisDir, tipAt);
+      // 1. Chống mũi hoặc đuôi cán xuyên xuống mặt sàn (y >= 0.07m)
+      if (segB.y < 0.07 && tipAt > 0.1) {
+        axisDir.y += (0.075 - segB.y) / tipAt;
+        axisDir.normalize();
+        segB.copy(gripPos).addScaledVector(axisDir, tipAt);
+      }
+      if (segA.y < 0.06 && buttLen > 0.1) {
+        axisDir.y -= (0.065 - segA.y) / buttLen;
+        axisDir.normalize();
+        segA.copy(gripPos).addScaledVector(axisDir, -buttLen);
+      }
+      // 2. Chống thân cán cắt xuyên qua lồng ngực, hông, đầu hoặc đùi
+      let adjusted = false;
+      for (const [ba, bb, rad] of bodyCapsules) {
+        if (!ba || !bb) continue;
+        here(ba, capP);
+        here(bb, capQ);
+        for (let k = 0; k <= 6; k++) {
+          const u = k / 6;
+          ptRod.lerpVectors(segA, segB, u);
+          v1.subVectors(capQ, capP);
+          const len2 = Math.max(1e-5, v1.lengthSq());
+          const t = clamp01(v2.subVectors(ptRod, capP).dot(v1) / len2);
+          ptCap.copy(capP).addScaledVector(v1, t);
+          const dist = ptRod.distanceTo(ptCap);
+          if (dist < rad) {
+            const pen = rad - dist + 0.012;
+            v3.subVectors(ptRod, ptCap);
+            if (v3.lengthSq() < 1e-6) v3.set(-0.5, 0, 0.86);
+            v3.normalize();
+            // Đẩy nhẹ nắm tay ra khỏi thân nếu gần nắm tay, hoặc xoay nhẹ trục cán
+            const lever = (u * (buttLen + tipAt)) - buttLen;
+            if (Math.abs(lever) < 0.24) {
+              gripPos.addScaledVector(v3, pen * 0.75);
+            } else {
+              axisDir.addScaledVector(v3, (pen / lever) * 0.65).normalize();
+            }
+            adjusted = true;
+          }
+        }
+      }
+      if (!adjusted) break;
+    }
   }
 
   const cur = [...set.calm];
@@ -604,9 +698,12 @@ function make(id, { root, bones, bone, isFemale = false }) {
     const beat = s.dead ? null : set.beats[s.move];
     const release = s.release > 0 ? s.release : 0.25; // trang xem nhân vật không báo lúc đòn trúng
     if (s.dead) mix(rest, set.calm, set.calm, 0);
-    else {
-      // Kéo cần chạy nhẹ là chuyển sang cầm 1 tay tự nhiên ngay, không giữ tay trái co cứng sát tay phải ở hông
-      const releaseTwoHand = Math.max(s.calm, smooth(clamp01(s.run * 2.2)));
+    else if (s.backpedal) {
+      // Lùi chiến thuật: giữ vững thế thủ chiến binh 2 tay (guard) hướng mũi vũ khí về phía kẻ địch trước mặt!
+      mix(rest, set.guard, set.guard, 0);
+    } else {
+      // Chạy tiến: chuyển mượt sang thế xách vũ khí cơ động; đứng yên giữ chất thủ chiến binh (chỉ pha 35% calm)
+      const releaseTwoHand = Math.max(s.calm * 0.35, smooth(clamp01(s.run * 2.2)));
       mix(rest, set.guard, set.calm, releaseTwoHand);
       mix(rest, rest, set.run, s.run);
     }
@@ -736,6 +833,7 @@ function make(id, { root, bones, bone, isFemale = false }) {
           if (v4.lengthSq() > 0.01) dir.lerp(v4.normalize(), (set.nat ?? NAT) * sw).normalize();
         }
       }
+      preventRodClip(at, dir);
       rodDir.copy(dir);
       aim = !!set.stance;
       if (set.body) protract(clavs[0], right, at, twistW);
@@ -748,13 +846,14 @@ function make(id, { root, bones, bone, isFemale = false }) {
       at.copy(rod.position);
       dir.set(0, 1, 0).applyQuaternion(rod.quaternion);
       if (holding > 0.01) {
-        // Tay trái nắm chỗ xa nhất trên cán mà vai với tới, để cán luôn nằm trong cả hai tay
+        // Tay trái nắm chỗ xa nhất trên cán mà vai với tới, tính đúng chiều dài thực xương cánh tay + cẳng tay để cổ tay không bị hụt 2–3cm!
+        const leftReach = Math.min(REACH, here(left.arm[0], v1).distanceTo(here(left.arm[1], v2)) + v2.distanceTo(here(left.arm[2], v3)) - 0.042);
         here(left.arm[0], shoulder);
         let best = 0.12;
         let nearest = Infinity;
         for (let t = cur[SPAN]; t >= 0.1; t -= 0.02) {
           const d = v2.copy(at).addScaledVector(dir, t * side).distanceTo(shoulder);
-          if (d <= REACH) {
+          if (d <= leftReach) {
             best = t;
             break;
           }
@@ -764,12 +863,14 @@ function make(id, { root, bones, bone, isFemale = false }) {
           }
         }
         slide = slide < 0 || holding < 0.18 ? best : slide + (best - slide) * (1 - Math.exp(-dt * 14));
-        if (v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) > REACH + 0.01) slide = best; // trượt chậm mà hụt tầm thì theo ngay
-        // Rìu / Thương: tay trái vẫn hụt (thu thế lúc chạy) thì kéo cả cán lại gần vai trái, không để tay rời cán
-        const far = cfg.rear || cfg.pull ? v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) - REACH : 0;
-        if (far > 0.005) {
+        if (v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) > leftReach + 0.008) slide = best;
+        // Mọi vũ khí cầm 2 tay (Giáo, Rìu, Gậy nhịp 3): nếu tay trái hụt tầm với thì vươn xương đòn + kéo nhẹ cán về gần vai trái để 0cm hở cán
+        protract(clavs[1], left, v2.copy(at).addScaledVector(dir, slide * side), holding);
+        here(left.arm[0], shoulder);
+        const far = v2.copy(at).addScaledVector(dir, slide * side).distanceTo(shoulder) - leftReach;
+        if (far > 0.002) {
           v3.copy(shoulder).sub(v2).normalize();
-          at.addScaledVector(v3, far);
+          at.addScaledVector(v3, far + 0.006);
           grip(right, at, rodDir, 1, v1.set(-0.6, -0.4, -0.7), 1, true);
           unbend(right);
           placeRod();
@@ -777,10 +878,9 @@ function make(id, { root, bones, bone, isFemale = false }) {
           dir.set(0, 1, 0).applyQuaternion(rod.quaternion);
         }
         at.addScaledVector(dir, slide * side);
-        if (set.body) protract(clavs[1], left, at, twistW * holding);
-        // Thương: hạ khuỷu trái xuống dưới trục cán để lòng bàn tay trước đỡ dưới cán, ngón cái hướng về mũi thương
         const leftHint = cfg.underLeft ? v1.set(0.38, -0.82, -0.42) : v1.set(0.6, -0.4, -0.7);
         grip(left, at, dir, cfg.thumb ?? -1, leftHint, holding, true);
+        unbend(left, at, leftHint, holding);
       } else if (set.chest && twistW > 0.01) {
         // Tay trái tụ khí trước ngực: tính từ vai trái nên theo người khi vặn, lao tới
         here(left.arm[0], shoulder);

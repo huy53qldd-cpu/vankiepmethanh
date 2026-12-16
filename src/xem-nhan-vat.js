@@ -147,8 +147,9 @@ button('Đứng thủ', () => ((attack = false), (run = 0), (calmMode = false), 
 button('Chạy', () => ((attack = false), (run = 1), (calmMode = false), hero.stop()));
 button('Tốc độ thật', () => (speed = 1));
 button('Chậm 4 lần', () => (speed = 0.25));
-button('Góc gần', () => (eye = { yaw: eye.yaw, pitch: 0.25, dist: 7 }));
-button('Góc trong game', () => (eye = { yaw: Math.PI / 4, pitch: (55 * Math.PI) / 180, dist: 18 }));
+button('Góc gần', () => (eye = { yaw: eye.yaw, pitch: 0.25, dist: 6.2 }));
+button('Sau lưng gần', () => (eye = { yaw: Math.PI + 0.18, pitch: 0.34, dist: 5.6 }));
+button('Góc trong game (15.1m)', () => (eye = { yaw: Math.PI, pitch: (29 * Math.PI) / 180, dist: 15.1 }));
 button('Đổi Nam/Nữ', () => (hero.setGender(hero.gender === 'nu' ? 'nam' : 'nu'), restart()));
 button('Vũ khí: Đoản kiếm', function () {
   curWepIdx = (curWepIdx + 1) % WEAPONS.length;

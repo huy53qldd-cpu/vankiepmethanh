@@ -41,6 +41,8 @@ import kiepCfg from './data/tribulation.json';
 import classes from './data/classes.json';
 import story from './data/story.json';
 import { SUBS } from './skills/SubSkill.js';
+import { loadAllMonPhu } from './render/mon_phu.js';
+import { runGoldenRuleAudit } from './render/weaponAudit.js';
 import { Tribulation, canBreak, pillFor } from './core/Tribulation.js';
 import './ui/uiImages.js';
 
@@ -55,7 +57,7 @@ const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId
 const startId = currentMapId();
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadGeomancer(), loadBronzeBoss(), loadBricks(themes[mapById(startId).theme])]);
+  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadAllMonPhu(), loadGeomancer(), loadBronzeBoss(), loadBricks(themes[mapById(startId).theme])]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());
@@ -207,7 +209,7 @@ hud.onAct = () => {
 
 // Làng (GDD 8) là cảnh riêng; đèn và nhân vật chuyển qua lại giữa hai cảnh
 const village = new Village();
-const movable = [game.player.obj, game.afterimages.group, footRing.mesh, sun.target, ...Object.values(lights)];
+const movable = [game.player.obj, game.afterimages.group, game.critFlashes.mesh, footRing.mesh, sun.target, ...Object.values(lights)];
 function moveTo(home) {
   village.active = home;
   (home ? village.scene : scene).add(...movable);
@@ -819,12 +821,14 @@ function frame(now) {
     if (!paused) {
       if (trib.active) {
         game.player.update(dt, moveInput, rig.camera, trib);
+        game.subVisual.update(dt);
         game.afterimages.update(realDt);
         hud.setDash(game.player.dashCharges, game.player.dashCfg.maxCharges, game.player.dashCdT, game.player.dashCfg.cooldown);
         trib.update(dt);
         game.vfx.update(dt, realDt);
       } else if (home) {
         game.player.update(dt, moveInput, rig.camera, village);
+        game.subVisual.update(dt);
         game.afterimages.update(realDt);
         hud.setDash(game.player.dashCharges, game.player.dashCfg.maxCharges, game.player.dashCdT, game.player.dashCfg.cooldown);
         game.player.updateMp(dt);
@@ -867,4 +871,20 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Cho phép kiểm tra từ bảng điều khiển trình duyệt khi cần
-window.__vkmt = { renderer, scene, camera: rig.camera, rig, game, joystick, keyboard, moveInput, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap };
+// Đường tắt kiểm định tự động Quy tắc vàng toàn bộ 9 Vũ khí 3D × Nam & Nữ ở chế độ dev
+if (import.meta.env.DEV) {
+  const auditParam = new URLSearchParams(location.search).get('audit_weapons');
+  if (auditParam) {
+    picker.el.hidden = true;
+    const rows = runGoldenRuleAudit(game.player.model);
+    const box = document.createElement('pre');
+    box.id = 'weapon-audit-report';
+    box.style.cssText = 'position:fixed;left:12px;top:64px;z-index:80;max-height:78vh;overflow:auto;padding:10px 14px;background:rgba(8,6,4,0.92);border:1.5px solid #e6b44c;color:#ffeab8;font:600 12px/1.45 ui-monospace,Consolas,monospace;pointer-events:auto;';
+    box.textContent =
+      '=== BÁO CÁO ĐO QUY TẮC VÀNG 9 VŨ KHÍ 3D (NAM & NỮ) ===\n' +
+      rows.map((r) => `${r.gender.padEnd(3)} | ${r.id.padEnd(5)} | TayPhải:${String(r.gripRCm).padStart(4)}cm | TayTrái:${String(r.gripLCm).padStart(4)}cm | CổTayP:${String(r.wristRDeg).padStart(4)}° | CổTayT:${String(r.wristLDeg).padStart(4)}° | SànMin:${String(r.minFloorCm).padStart(5)}cm | ${r.name}`).join('\n');
+    document.body.appendChild(box);
+  }
+}
+
+window.__vkmt = { renderer, scene, camera: rig.camera, rig, game, joystick, keyboard, moveInput, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap, runGoldenRuleAudit: () => runGoldenRuleAudit(game.player.model) };
