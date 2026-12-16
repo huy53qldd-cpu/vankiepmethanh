@@ -3,6 +3,7 @@ import { makeModel } from '../render/models.js';
 import { NearVfx } from '../vfx/NearVfx.js';
 import { Status } from '../combat/Status.js';
 import { crowd as CROWD } from '../data/monsters.json';
+import elements from '../data/elements.json';
 
 // Quái thường (GDD 2.2, 2.5). Hành vi theo trường "ai" trong monsters.json:
 // - melee_charger (Hổ xám): đuổi theo, tới gần thì dừng, hiện vòng cảnh báo đường thẳng, rồi vồ theo đường đó.
@@ -44,6 +45,7 @@ export class Monster {
     this.model = model;
     this.flashMats = model.flashMats;
     this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
+    this.baseColor = this.flashMats.map((m) => m.color.clone());
     this.obj.position.copy(pos);
     // Chiều cao thân (m); truyền cho VFX qua ctx.range (hào quang, phá giáp, quái chết)
     this.height = model.height;
@@ -57,6 +59,10 @@ export class Monster {
     this.gapT = 0;
     this.aggro = false;
     this.flashT = 0;
+    this.flashColor = new THREE.Color(1, 0.35, 0.08);
+    this.flashAlbedo = new THREE.Color(1.8, 0.55, 0.18);
+    this.flinchT = 0;
+    this.flinchDir = new THREE.Vector3();
     this.dead = false;
     this.removeT = 0;
     this.status = new Status(this); // hiệu ứng hành đang dính
@@ -101,7 +107,7 @@ export class Monster {
   }
 
   // indirect: sát thương từ độc, nổ ấn lửa (không bị phản đòn). Trả về lượng máu thực tế mất đi (cho hút máu)
-  takeHit(amount, indirect = false) {
+  takeHit(amount, indirect = false, hitElement = null, hitDir = null) {
     if (this.dead) return 0;
     const a = this.affix;
     this.wake();
@@ -120,7 +126,29 @@ export class Monster {
     } else if (!indirect) this.applyReflect(a, amount);
     const before = Math.max(0, this.hp);
     this.hp -= amount;
-    this.flashT = 0.12;
+    this.flashT = 0.28;
+    const HIT_TINTS = {
+      kim: ['#e8a820', '#ffe484'],
+      moc: ['#0ad868', '#68ffb0'],
+      thuy: ['#0c8eff', '#66dcff'],
+      hoa: ['#ff2e04', '#ff8818'],
+      tho: ['#df720c', '#ffc244'],
+    };
+    const tint = (hitElement && HIT_TINTS[hitElement]) || null;
+    if (tint) {
+      this.flashColor.set(tint[0]).multiplyScalar(1.15);
+      this.flashAlbedo.set(tint[1]).multiplyScalar(1.35);
+    } else {
+      this.flashColor.setRGB(0.9, 0.9, 0.9);
+      this.flashAlbedo.setRGB(1.6, 1.6, 1.6);
+    }
+
+    // Giật khựng & đẩy lùi vật lý rõ nét ở cự ly 15.1m khi trúng nhát chém nguyên tố
+    if (!indirect && !this.boss && hitDir) {
+      this.flinchDir.set(hitDir.x, 0, hitDir.z);
+      this.flinchT = 0.18;
+    }
+
     if (this.hp <= 0) this.die();
     else if (a?.splitAt && !this.split && this.hp <= this.maxHp * a.splitAt) this.splitInTwo();
     return Math.min(before, amount);
@@ -245,12 +273,28 @@ export class Monster {
     this.velocity.lerp(tmp.multiplyScalar(speed * this.status.moveMul), Math.min(1, dt * 8));
   }
 
-  // Chớp trắng khi trúng đòn (GDD 11.2)
+  // Nháy nhuộm màu Nguyên Tố bão hòa cao (Đỏ Lửa / Lam Băng / Ngọc Bích / Kim Quang / Hổ Phách) + giật đẩy lùi có trọng lượng ở 15.1m!
   tickFlash(dt) {
+    if (this.flinchT > 0) {
+      const stepDt = Math.min(dt, this.flinchT);
+      this.flinchT = Math.max(0, this.flinchT - dt);
+      const fk = this.flinchT / 0.18;
+      if (!this.boss) {
+        const speed = (this.elite || this.leader ? 1.15 : 2.35) * fk;
+        this.pos.x += this.flinchDir.x * speed * stepDt;
+        this.pos.z += this.flinchDir.z * speed * stepDt;
+        this.game.map?.resolveCircle(this.pos, this.radius);
+      }
+      const baseS = this.def.scale;
+      this.obj.scale.set(baseS * (1 + fk * 0.14), baseS * (1 - fk * 0.09), baseS * (1 + fk * 0.14));
+    }
     if (this.flashT <= 0) return;
     this.flashT -= dt;
-    const k = Math.max(0, this.flashT / 0.12);
-    this.flashMats.forEach((m, i) => m.emissive.copy(this.baseEmissive[i]).lerp(WHITE, k));
+    const k = Math.max(0, this.flashT / 0.28);
+    this.flashMats.forEach((m, i) => {
+      m.emissive.copy(this.baseEmissive[i]).lerp(this.flashColor, k);
+      if (this.baseColor[i]) m.color.copy(this.baseColor[i]).lerp(this.flashAlbedo, k * 0.85);
+    });
   }
 
   // Đứng yên ở xa: bỏ khỏi cảnh, không tính gì. Lại gần thì hiện lại.

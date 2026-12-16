@@ -928,6 +928,14 @@ function make(id, { root, bones, bone, isFemale = false }) {
       rod.updateMatrixWorld(true);
       return rod.localToWorld(out.set(0, tipAt, 0));
     },
+    // Đoạn lưỡi/đầu vũ khí trong không gian thế giới cho dải Vệt kiếm khí 3D Ngũ Hành (Chặng 3)
+    bladeSegment: (outBase, outTip) => {
+      rod.updateMatrixWorld(true);
+      const innerK = id === 'ds_gi' ? 0.58 : id === 'ps_gt' ? 0.68 : 0.44;
+      rod.localToWorld(outBase.set(0, tipAt * innerK, 0));
+      rod.localToWorld(outTip.set(0, tipAt * 1.04, 0));
+      return true;
+    },
     // Thương: góc chếch của cán lúc đâm hết, để VFX ds_gi_attack bay đúng hướng. Đòn chém, đòn bổ thì không (VFX đặt ở chân)
     thrust: set.tilt
       ? (move) => {

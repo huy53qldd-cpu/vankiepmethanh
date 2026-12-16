@@ -94,12 +94,13 @@ export class SubSkill {
     let dealt = 0;
     let landedHits = 0;
     let hasCrit = false;
+    const hitDir = player.getFacing(new THREE.Vector3());
     for (const m of list) {
       if (m.dead || m.immune) continue;
       const farPct = trait?.farBonus && Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) - m.radius > trait.farRange ? trait.farBonus : 0;
       const slowPct = hanKhi && m.status.moveMul < 1 ? hanKhi : 0;
       const { amount, crit } = computeDamage({ ...me, bonusPct: ambushPct + farPct + slowPct }, coef, s.damageType || 'physical', m.combat);
-      const actual = m.takeHit(amount) || 0;
+      const actual = m.takeHit(amount, false, skillEl, hitDir) || 0;
       dealt += actual;
       landedHits++;
       g.ui.damageNumber(m.pos, amount, `${s.damageType || 'physical'}${crit ? ' crit' : ''}`);
@@ -109,10 +110,11 @@ export class SubSkill {
         hasCrit = true;
         g.critFlashes?.spawn(hitPos, skillEl, m.boss ? 1.45 : 1.05);
       }
+      g.elementalWake?.spawnHitBurst(hitPos, hitDir, skillEl, crit);
       g.vfx.play('tia_trung_don', {
         element: skillEl,
         origin: hitPos,
-        direction: player.getFacing(new THREE.Vector3()),
+        direction: hitDir,
         kind: (s.damageType || 'physical') === 'magic' ? 'magic' : s.id === 'ds_dg' || s.id === 'xt_pt' ? 'pierce' : 'blunt',
       });
       m.status.onSkillHit(skillEl, me, s.elementProcChance ?? 0.5);
@@ -180,6 +182,7 @@ export class SubSkill {
         // Dao găm: lao tới quái gần nhất, chém 2 đòn nhanh (mỗi đòn s.damageCoef = 1.2, tổng 2.4)
         if (!target) return this.fail('Không có quái trong tầm');
         this.dash(tmp.set(target.pos.x - at.x, 0, target.pos.z - at.z), Math.max(0, Math.hypot(target.pos.x - at.x, target.pos.z - at.z) - target.radius - 0.4));
+        g.elementalWake?.beginSwing({ player: p, dir: tmp.clone().normalize(), element: p.element, range: 2.3, angleDeg: 135, swing: 1, duration: 0.28, isFinisher: true, isRanged: false });
         const hits = s.hits || 2;
         for (let i = 0; i < hits; i++) this.later(0.1 + i * 0.16, () => this.hurt([target], s.damageCoef, s));
         this.fx(target.pos, 1.2, { direction: tmp.clone().normalize(), targetPoint: at }); // targetPoint: chỗ đứng trước khi lao

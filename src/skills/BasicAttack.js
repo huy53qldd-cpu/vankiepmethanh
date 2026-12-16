@@ -199,22 +199,35 @@ export class BasicAttack {
     a.lead = timing.charge / 1000;
     const element = player.attackElement;
     // Lóe sáng trước, vệt chém và sát thương ra đúng lúc lưỡi kiếm quét tới (combo.json: contact)
-    const showVfx = () => (a.vfx = g.vfx.play(vfxId, {
-      element,
-      origin: a.sky || (a.ground && a.end) || a.tip || a.origin,
-      direction: a.fallDir || a.aim || a.dir,
-      ...(a.end && { targetPoint: a.end }), // giáo: vệt gió dài từ mũi giáo tới hết tầm đâm (live bên dưới: không chép)
-      ...(a.staff && { tip: a.staff }), // Gậy thần: đầu gậy (sáng lúc cast)
-      angle,
-      range,
-      radius: shoot || meteor ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
-      live: shoot || !!a.end || s.shape.type === 'line_pierce',
-      ...(shoot && { loop: true }),
-      size: a.size, // nhịp 3: 1,25 (finisher.hitbox)
-      essential: true,
-      swing: step.swing || Math.sign(to - from),
-      timing,
-    }));
+    const showVfx = () => {
+      g.elementalWake?.beginSwing({
+        player,
+        dir: a.look || a.dir,
+        element,
+        range,
+        angleDeg: angle || 110,
+        swing: step.swing || Math.sign(to - from) || 1,
+        duration: Math.max(0.18, sweep || 0.24),
+        isFinisher: !!fin,
+        isRanged: shoot || meteor || s.shape.type === 'ground_instant' || s.shape.type === 'line_pierce',
+      });
+      return (a.vfx = g.vfx.play(vfxId, {
+        element,
+        origin: a.sky || (a.ground && a.end) || a.tip || a.origin,
+        direction: a.fallDir || a.aim || a.dir,
+        ...(a.end && { targetPoint: a.end }),
+        ...(a.staff && { tip: a.staff }),
+        angle,
+        range,
+        radius: shoot || meteor ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
+        live: shoot || !!a.end || s.shape.type === 'line_pierce',
+        ...(shoot && { loop: true }),
+        size: a.size,
+        essential: true,
+        swing: step.swing || Math.sign(to - from),
+        timing,
+      }));
+    };
     if (step.contact && !(s.castTime > 0)) a.showVfx = showVfx;
     else showVfx();
     if (a.tip) this.tip = a;
@@ -485,7 +498,7 @@ export class BasicAttack {
       const slowPct = hanKhi && m.status.moveMul < 1 ? hanKhi : 0;
       const bonusPct = ambushPct + farPct + slowPct;
       const { amount, crit } = computeDamage({ ...me, bonusPct, forceCrit }, coef, s.damageType, m.combat);
-      const actual = m.takeHit(amount) || 0;
+      const actual = m.takeHit(amount, false, me.element, dir) || 0;
       dealt += actual;
       landedHits++;
       g.ui.damageNumber(m.pos, amount, `${s.damageType}${crit ? ' crit' : ''}`);
@@ -504,6 +517,8 @@ export class BasicAttack {
         critOrigin.copy(hitPos);
         g.critFlashes?.spawn(hitPos, me.element, m.boss ? 1.45 : 1.05);
       }
+      // C.2: Mục tiêu trúng đòn tóe bùng chùm hạt nguyên tố rực rỡ + ánh sáng nguyên tố hắt sàn!
+      g.elementalWake?.spawnHitBurst(hitPos, dir, me.element, crit);
       g.vfx.play('tia_trung_don', {
         element: me.element,
         origin: hitPos,

@@ -696,6 +696,18 @@ function buildRig(root, gltf, scale, isFemale = false) {
       if (arm) return arm.muzzle(out);
       return sword.getWorldPosition(out);
     },
+    // Đoạn gốc lưỡi → mũi lưỡi trong tọa độ thế giới để uốn dải Vệt kiếm khí 3D Ngũ Hành
+    bladeSegment(outBase, outTip) {
+      root.updateMatrixWorld(true);
+      if (arm) {
+        if (arm.bladeSegment) return arm.bladeSegment(outBase, outTip);
+        return false;
+      }
+      const span = isGreatSword ? BLADE_GREAT : BLADE;
+      sword.localToWorld(outBase.set(0, 0, span[0] + 0.08));
+      sword.localToWorld(outTip.set(0, 0, span[1] + 0.06));
+      return true;
+    },
     // Góc chếch lên (radian) của mũi vũ khí đâm ở nhịp name; vũ khí không đâm thì null
     thrust(name) {
       return arm?.thrust ? arm.thrust(name) : null;
@@ -889,6 +901,7 @@ export function makeHero(initialGender = 'nam') {
     wear: (slot, on) => rig.wear(slot, on),
     setWeapon: (id, look) => rig.setWeapon(id, look),
     muzzle: (out) => rig.muzzle(out),
+    bladeSegment: (b, t) => rig.bladeSegment(b, t),
     thrust: (name) => rig.thrust(name),
     play: (...args) => rig.play(...args),
     stop: () => rig.stop(),

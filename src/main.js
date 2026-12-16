@@ -209,7 +209,7 @@ hud.onAct = () => {
 
 // Làng (GDD 8) là cảnh riêng; đèn và nhân vật chuyển qua lại giữa hai cảnh
 const village = new Village();
-const movable = [game.player.obj, game.afterimages.group, game.critFlashes.mesh, footRing.mesh, sun.target, ...Object.values(lights)];
+const movable = [game.player.obj, game.afterimages.group, game.critFlashes.mesh, game.elementalWake.group, footRing.mesh, sun.target, ...Object.values(lights)];
 function moveTo(home) {
   village.active = home;
   (home ? village.scene : scene).add(...movable);
@@ -364,11 +364,11 @@ const menu = new Menu(
       },
     },
     {
-      // Tán tu đổi qua lại 3 vũ khí ngoài giao tranh (GDD 4.2)
+      // Đổi qua lại vũ khí trong Menu Tạm dừng (chỉ khóa khi đang đối đầu Boss đã thức tỉnh)
       label: () => `Vũ khí: ${game.weaponName}`,
       show: () => game.weapons.length > 1,
       act: () => {
-        if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi vũ khí`);
+        if (game.bossRoom?.boss?.awake) hud.toast('Đang huyết chiến với Boss, không thể đổi vũ khí!');
         else game.setWeapon(game.weapons[(game.weapons.indexOf(game.weapon) + 1) % game.weapons.length]);
       },
     },
@@ -377,14 +377,14 @@ const menu = new Menu(
       label: () => `Vũ khí phụ: ${SUBS[game.sub]?.name || ''}`,
       show: () => game.subs.length > 1,
       act: () => {
-        if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi vũ khí`);
+        if (game.bossRoom?.boss?.awake) hud.toast('Đang huyết chiến với Boss, không thể đổi pháp bảo!');
         else game.setSub(game.subs[(game.subs.indexOf(game.sub) + 1) % game.subs.length]);
       },
     },
     {
       label: () => `Giới tính: ${game.player.gender === 'nu' ? 'Nữ' : 'Nam'}`,
       act: () => {
-        if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi`);
+        if (game.bossRoom?.boss?.awake) hud.toast('Đang huyết chiến với Boss, không thể đổi!');
         else game.setGender(game.player.gender === 'nu' ? 'nam' : 'nu');
       },
     },
@@ -438,7 +438,6 @@ const menu = new Menu(
       // Chỉ có ở bản thử: đổi nghề nhanh để xem vũ khí nghề (giáo, cung, gậy...)
       label: () => `Đổi nghề để thử: ${game.player.job?.name || 'Chưa có'}`,
       act: () => {
-        if (game.player.calmT < eco.townCalm) return hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi đổi`);
         const ids = [null, ...classes.data.map((c) => c.id)];
         game.setJob(ids[(ids.indexOf(game.player.job?.id || null) + 1) % ids.length]);
       },
@@ -823,6 +822,7 @@ function frame(now) {
         game.player.update(dt, moveInput, rig.camera, trib);
         game.subVisual.update(dt);
         game.afterimages.update(realDt);
+        game.elementalWake.update(realDt, rig.camera, game.vfx.quality, game.player.model);
         hud.setDash(game.player.dashCharges, game.player.dashCfg.maxCharges, game.player.dashCdT, game.player.dashCfg.cooldown);
         trib.update(dt);
         game.vfx.update(dt, realDt);
@@ -830,6 +830,7 @@ function frame(now) {
         game.player.update(dt, moveInput, rig.camera, village);
         game.subVisual.update(dt);
         game.afterimages.update(realDt);
+        game.elementalWake.update(realDt, rig.camera, game.vfx.quality, game.player.model);
         hud.setDash(game.player.dashCharges, game.player.dashCfg.maxCharges, game.player.dashCdT, game.player.dashCfg.cooldown);
         game.player.updateMp(dt);
         if (needJob() && !panelOpen()) jobMenu.open();

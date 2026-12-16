@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Monster } from './Monster.js';
 import { NearVfx } from '../vfx/NearVfx.js';
+import elements from '../data/elements.json';
 
 // Boss map (GDD 2.2): ngủ thành tượng → thức tỉnh khi người chơi vào phòng → giai đoạn 1 →
 // dưới 50% máu đổi hành, gọi quái con, thêm đòn → cuồng nộ khi đồng hồ map hết giờ.
@@ -106,11 +107,14 @@ export class Boss extends Monster {
     return { element, origin: this.pos.clone(), direction: this.dir, radius: this.radius, range: this.height, essential: true };
   }
 
-  takeHit(amount) {
+  takeHit(amount, _indirect = false, hitElement = null) {
     if (this.dead || this.immune) return 0;
     const before = Math.max(0, this.hp);
     this.hp -= amount;
-    this.flashT = 0.08;
+    this.flashT = 0.16;
+    const pal = hitElement && elements.palettes[hitElement];
+    if (pal) this.flashColor.set(pal.primary).lerp(new THREE.Color(pal.secondary), 0.5).multiplyScalar(1.5);
+    else this.flashColor.setRGB(1, 1, 1);
     const p2 = this.def.phase2;
     if (this.phase === 1 && this.hp <= this.maxHp * p2.at) {
       this.hp = Math.max(Math.round(this.maxHp * p2.at), this.hp);

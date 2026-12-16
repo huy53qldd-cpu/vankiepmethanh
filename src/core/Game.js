@@ -35,6 +35,7 @@ import { packBits, unpackBits } from '../save/Save.js';
 import { disposeTree } from '../render/disposeTree.js';
 import { ShadowAfterimagePool } from '../vfx/ShadowAfterimage.js';
 import { CritFlashPool } from '../vfx/CritFlashPool.js';
+import { ElementalWakePool } from '../vfx/ElementalWakePool.js';
 
 // Theme của map, đè màu tạm theo hành (themes.json: _byElement, việc 3.3)
 export function themeFor(def) {
@@ -88,6 +89,7 @@ export class Game {
     this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender });
     this.subVisual = new SubWeaponVisual(this.player);
     this.critFlashes = new CritFlashPool(scene);
+    this.elementalWake = new ElementalWakePool(scene);
     this.afterimages = new ShadowAfterimagePool(scene);
     this.bulletTimeT = 0;
     this.bulletTimeScale = 1;
@@ -209,6 +211,7 @@ export class Game {
     this.attack.reset();
     this.subSkill?.reset();
     this.vfx.clear();
+    this.elementalWake?.clear();
     this.ui.clearBars();
     this.targetRing.visible = false;
     this.traps?.dispose();
@@ -322,6 +325,10 @@ export class Game {
 
   setElement(element) {
     this.player.element = element;
+    // Đồng bộ luôn hành của vũ khí đang cầm trên tay khi đổi hành để nhát chém mang đúng 100% nguyên tố vừa chọn!
+    if (this.player.inventory?.equipped?.vu_khi_chinh) {
+      this.player.inventory.equipped.vu_khi_chinh.element = element;
+    }
     this.player.applyGear();
     this.attack.setSkill(this.skillFor(this.weapon)); // Gậy thần đổi dạng theo hành
     this.saveChar();
@@ -570,6 +577,7 @@ export class Game {
     this.attack.reset();
     this.subSkill?.reset();
     this.vfx.clear();
+    this.elementalWake?.clear();
     this.ui.clearBars();
     const packs = [];
     for (const s of this.spawnPlan) {
@@ -635,7 +643,11 @@ export class Game {
   update(dt, input, camera) {
     // Khựng hình: mô phỏng dừng, chỉ tia trúng đòn / quái chết / rung màn hình vẫn chạy; cảnh báo quái dừng theo quái
     const simDt = this.vfx.consumeHitStop(dt);
-    if (simDt === 0) this.vfx.update(0, dt);
+    if (simDt === 0) {
+      this.vfx.update(0, dt);
+      this.critFlashes.update(dt, camera);
+      this.elementalWake.update(dt * 0.55, camera, this.vfx.quality, null);
+    }
     this.fog.update(dt);
     this.map.update(dt, this);
     if (simDt === 0) return;
@@ -654,6 +666,7 @@ export class Game {
     this.nav.update(mobDt, this.player.pos);
     this.attack.update(simDt, this.ui.attacking);
     this.subSkill.update(simDt);
+    this.elementalWake.update(dt, camera, this.vfx.quality, this.player.model, this.player.pos);
     this.vfx.update(simDt, dt); // sau khi nhân vật cử động, để hiệu ứng trên tay không trễ một khung
 
     this.assignSurround();
