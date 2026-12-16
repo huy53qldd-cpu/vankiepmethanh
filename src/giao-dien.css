@@ -1583,10 +1583,16 @@ body.lang #btn-dash {
   touch-action: pan-x;
 }
 
-/* Chống đè hộp thoại Tàn hồn Sư phụ (#story-whisper) lên Thanh Máu Boss (#boss-bar) ở đỉnh và #toast ở đáy */
+/* Chống đè hộp thoại Tàn hồn Sư phụ (#story-whisper), Thông báo tầng (#toast) và Thanh Máu Boss (#boss-bar) */
+#toast {
+  top: max(106px, calc(env(safe-area-inset-top) + 96px)) !important;
+  bottom: auto !important;
+  z-index: 7;
+}
+
 #story-whisper {
   top: auto !important;
-  bottom: max(92px, calc(env(safe-area-inset-bottom) + 82px)) !important;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px)) !important;
   max-width: min(540px, 56vw) !important;
   z-index: 6;
 }

@@ -134,24 +134,37 @@ export class Hud {
     this.comboCritT = 0;
 
     this.keyAttack = false;
+    this.attackPulseT = 0;
     window.addEventListener('keydown', (e) => {
       if (e.code === 'KeyE' && !e.repeat && !this.actBtn.hidden) this.onAct?.();
       if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') && !e.repeat) this.onDash?.();
-      if (e.code === 'Space' || e.code === 'KeyJ') this.keyAttack = true;
+      if (e.code === 'Space' || e.code === 'KeyJ') {
+        if (e.code === 'Space' && document.activeElement?.tagName === 'BUTTON') {
+          document.activeElement.blur();
+        }
+        e.preventDefault();
+        this.keyAttack = true;
+        this.attackPulseT = 0.11;
+        btn.classList.add('down');
+      }
     });
     window.addEventListener('keyup', (e) => {
-      if (e.code === 'Space' || e.code === 'KeyJ') this.keyAttack = false;
+      if (e.code === 'Space' || e.code === 'KeyJ') {
+        this.keyAttack = false;
+        if (this.attackPulseT <= 0) btn.classList.remove('down');
+      }
     });
   }
 
   get attacking() {
-    return this.attackHeld || this.keyAttack || this.autoAttack;
+    return this.attackHeld || this.keyAttack || this.attackPulseT > 0 || this.autoAttack;
   }
 
   // Ngắt giữ nút đánh khi kích hoạt Áo tơi lá tàng hình (GDD 5.2)
   autoAttackOff() {
     this.attackHeld = false;
     this.keyAttack = false;
+    this.attackPulseT = 0;
     document.getElementById('btn-attack')?.classList.remove('down');
   }
 
@@ -406,6 +419,12 @@ export class Hud {
     }
     if (this.comboCritT > 0 && (this.comboCritT -= dt) <= 0 && this.comboCritEl) {
       this.comboCritEl.hidden = true;
+    }
+    if (this.attackPulseT > 0) {
+      this.attackPulseT -= dt;
+      if (this.attackPulseT <= 0 && !this.keyAttack && !this.attackHeld) {
+        document.getElementById('btn-attack')?.classList.remove('down');
+      }
     }
     const life = this.feel.damageNumberLife;
     for (let i = this.numbers.length - 1; i >= 0; i--) {

@@ -53,11 +53,13 @@ function generateScenicValley(seed, L) {
 
   const midX = Math.floor(W / 2); // 24 (48m)
   const phase = rng.range(0, Math.PI * 2);
-  const amp = rng.range(4.2, 6.2); // độ uốn lượn tự nhiên của thung lũng
+  const amp = rng.range(3.5, 5.0);
+  // Lượng tử hóa theo từng nhịp 7 ô (14m) để vách thung lũng phẳng đẹp, không răng cưa 1 ô gây thừa trụ đèn & draw-call!
   const spineXAt = (tz) => {
-    const u = (tz - 18) / (76 - 18); // 0 ở Bắc, 1 ở Nam
+    const qz = Math.round(tz / 7) * 7;
+    const u = (qz - 18) / (76 - 18);
     const fadeEnds = Math.sin(Math.max(0, Math.min(1, u)) * Math.PI);
-    return Math.round(midX + Math.sin(u * Math.PI * 2.1 + phase) * amp * fadeEnds);
+    return Math.round(midX + Math.sin(u * Math.PI * 2.0 + phase) * amp * fadeEnds);
   };
 
   const rooms = [];

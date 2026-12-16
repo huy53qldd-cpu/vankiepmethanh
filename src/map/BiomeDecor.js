@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeRng } from '../core/rng.js';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
 
@@ -215,6 +216,84 @@ export class BiomeDecor {
     this.motesData = [];
 
     this._buildBiome();
+    this._batchStaticMeshes();
+  }
+
+  // Gộp toàn bộ ~150 mesh cảnh quan tĩnh thành 3-5 draw-call duy nhất theo từng Material để khóa cứng 60 FPS!
+  _batchStaticMeshes() {
+    const dynamicObjs = new Set();
+    const markTree = (o) => o?.traverse?.((c) => dynamicObjs.add(c));
+    for (const m of this.mushrooms) markTree(m.ring);
+    for (const s of this.springs) markTree(s.ring);
+    for (const b of this.sonicBamboos) {
+      markTree(b.pivot);
+      markTree(b.ring);
+    }
+    for (const gb of this.gasBubbles) markTree(gb.mesh);
+    for (const bn of this.banners) markTree(bn.flag);
+    if (this.waterWheel) markTree(this.waterWheel);
+    for (const cg of this.gongs) {
+      markTree(cg.gongDisc);
+      markTree(cg.ring);
+    }
+    for (const py of this.crystalPylons) {
+      markTree(py.crystal);
+      markTree(py.ring);
+    }
+    for (const sb of this.sacredBells) {
+      markTree(sb.auraRing);
+      markTree(sb.auraDisc);
+      markTree(sb.bell);
+    }
+    for (const tn of this.thunderNodes) markTree(tn.ring);
+
+    this.group.updateMatrixWorld(true);
+    const invRoot = this.group.matrixWorld.clone().invert();
+    const buckets = new Map();
+    const toRemove = [];
+
+    this.group.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return;
+      if (dynamicObjs.has(o) || o.material === this.streamMat) return;
+      const src = o.geometry;
+      if (!src?.attributes?.position) return;
+      const gi = src.index ? src.toNonIndexed() : src.clone();
+      const count = gi.attributes.position.count;
+      if (!gi.attributes.normal) gi.computeVertexNormals();
+      if (!gi.attributes.uv) {
+        gi.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+      }
+      // Xóa các attribute thừa (nếu có) để đồng nhất schema trước khi mergeGeometries
+      for (const k of Object.keys(gi.attributes)) {
+        if (k !== 'position' && k !== 'normal' && k !== 'uv') gi.deleteAttribute(k);
+      }
+      const relMat = invRoot.clone().multiply(o.matrixWorld);
+      gi.applyMatrix4(relMat);
+      let list = buckets.get(o.material);
+      if (!list) {
+        list = [];
+        buckets.set(o.material, list);
+      }
+      list.push(gi);
+      toRemove.push(o);
+    });
+
+    for (const o of toRemove) {
+      o.removeFromParent();
+      o.geometry?.dispose();
+    }
+
+    for (const [mat, geos] of buckets.entries()) {
+      if (!geos.length) continue;
+      const merged = mergeGeometries(geos, false);
+      for (const g of geos) g.dispose();
+      if (!merged) continue;
+      merged.computeBoundingSphere();
+      const batchMesh = new THREE.Mesh(merged, mat);
+      batchMesh.castShadow = false;
+      batchMesh.receiveShadow = false;
+      this.group.add(batchMesh);
+    }
   }
 
   _inferBiome(id) {

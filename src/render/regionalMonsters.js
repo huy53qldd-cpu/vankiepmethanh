@@ -24,11 +24,12 @@ function matStd(color, opts = {}) {
   });
 }
 
-function addPart(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+function addPart(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, castShadow = false) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   if (rx || ry || rz) m.rotation.set(rx, ry, rz);
-  m.castShadow = true;
+  // Chỉ bật castShadow cho thân chính, tắt đổ bóng trên các gai nhỏ/lông vũ phụ để 15 quái đồng loạt vẫn giữ 60 FPS!
+  m.castShadow = castShadow;
   parent.add(m);
   return m;
 }

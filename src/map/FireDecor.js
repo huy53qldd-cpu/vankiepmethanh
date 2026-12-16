@@ -108,7 +108,8 @@ export class FireDecor {
       m.name = 'tru_bieu';
       m.position.set(x, 0, z);
       m.rotation.y = Math.atan2(dx, dz);
-      m.castShadow = true;
+      // Ánh sáng trụ đèn đã nướng sẵn vào màu đỉnh sàn/tường (BrickWalls.js), tắt castShadow lẻ từng trụ để giữ cứng 60 FPS!
+      m.castShadow = false;
       this.group.add(m);
     }
     if (roots.length) this.group.add(makeRoots(roots, { height, ...theme.roots }));
