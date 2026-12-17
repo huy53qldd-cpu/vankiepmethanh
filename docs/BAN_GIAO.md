@@ -3,6 +3,9 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **SÁNG 2026-12-17 (máy công ty — Vá khẩn cấp lỗi liệt cảm ứng nút bấm Đài Thần Binh 3D trên bản điện thoại / GitHub Pages, ĐÃ PUSH `main`):**
+  - **Nguyên nhân:** `src/input/blockBrowserZoom.js` chặn mặc định `touchstart`/`touchend` để chống phóng to trang trên Safari iPhone nên trình duyệt di động không sinh sự kiện `click`, trong khi `src/ui/WeaponCarousel3D.js` (Chặng 4) lại gắn `addEventListener('click')` cho toàn bộ nút (chọn Nam/Nữ, 5 Hành, 9 Huy hiệu vũ khí, mũi tên `‹/›` và nút `XUẤT CHIẾN`), chỉ có vùng vuốt `.wc-drag-zone` dùng `pointerdown` nên chỉ xoay được vòng vũ khí.
+  - **Đã sửa & Kiểm chứng (`0` lỗi console, PASS cả cảm ứng không `click` lẫn chuột):** Chuyển toàn bộ nút của `WeaponCarousel3D.js` sang `pointerdown`/`pointerup` trực tiếp (riêng cột 9 huy hiệu `.wc-left-rail` gắn `data-native-touch` + phân biệt chạm chọn với vuốt cuộn dọc `> 10px`); bổ sung xử lý `Text` node cho `blockBrowserZoom.js`; khóa `max-height: calc(100dvh - 58px)` và bố cục `flex` cho `.wc-stat-card` ở màn ngang thấp (`844x390`, `926x360` có thanh Safari) để nút `XUẤT CHIẾN` luôn nằm trọn trong khung nhìn.
 - **RẠNG SÁNG 2026-12-17 (máy nhà — ĐẠI NHIỆM VỤ XUYÊN ĐÊM NÂNG CẤP TOÀN DIỆN ACTION 3D HƯỚNG A: HOÀN TẤT 6/6 CHẶNG & ĐÃ PUSH `main`):**
   - **Đã hoàn thành Chặng 6 (Tổng duyệt thực chiến toàn bộ hệ thống A → E từ đầu đến cuối, Tối ưu gộp lưới tĩnh `mergeGeometries` & Bàn giao trọn gói):**
     1. **Tổng duyệt liên hoàn End-to-End 4 trụ cột A + B + C + D trên trình duyệt thực tế (`1280x720` Landscape):**

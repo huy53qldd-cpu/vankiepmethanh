@@ -540,7 +540,7 @@ export class WeaponCarousel3D {
         </div>
       </div>
 
-      <aside class="wc-left-rail">
+      <aside class="wc-left-rail" data-native-touch>
         ${CAROUSEL_WEAPONS.map(
           (w, idx) => `
           <button type="button" class="wc-emblem" data-idx="${idx}" title="${w.title} (${w.jobLabel})">
@@ -562,7 +562,7 @@ export class WeaponCarousel3D {
         <h2 class="wc-card-title"></h2>
         <p class="wc-card-desc"></p>
         <div class="wc-divider"><span>THUỘC TÍNH CƠ BẢN</span></div>
-        <div class="wc-stat-rows"></div>
+        <div class="wc-stat-rows" data-native-touch></div>
         <button type="button" id="btn-carousel-launch" class="wc-launch-btn">XUẤT CHIẾN</button>
       </section>
     `;
@@ -582,8 +582,65 @@ export class WeaponCarousel3D {
   _bindInput() {
     this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
 
+    // Trang chặn touchstart/touchend mặc định trong blockBrowserZoom.js để khóa zoom Safari iPhone,
+    // khiến trình duyệt di động không sinh sự kiện 'click'. Dùng pointerdown/pointerup trực tiếp cho mọi nút.
+    const bindInstantTap = (btn, handler) => {
+      let lastTap = 0;
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button > 0) return;
+        lastTap = performance.now();
+        e.preventDefault();
+        e.stopPropagation();
+        handler();
+      });
+      btn.addEventListener('click', (e) => {
+        if (performance.now() - lastTap < 450) return;
+        e.preventDefault();
+        e.stopPropagation();
+        handler();
+      });
+    };
+
+    const bindScrollSafeTap = (btn, handler) => {
+      let downId = null;
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
+      let lastTap = 0;
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button > 0) return;
+        downId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+        e.stopPropagation();
+      });
+      btn.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== downId) return;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) moved = true;
+      });
+      btn.addEventListener('pointerup', (e) => {
+        if (e.pointerId !== downId) return;
+        downId = null;
+        if (moved) return;
+        lastTap = performance.now();
+        e.preventDefault();
+        e.stopPropagation();
+        handler();
+      });
+      btn.addEventListener('pointercancel', () => {
+        downId = null;
+      });
+      btn.addEventListener('click', (e) => {
+        if (moved || performance.now() - lastTap < 450) return;
+        e.preventDefault();
+        e.stopPropagation();
+        handler();
+      });
+    };
+
     for (const btn of this.genderBtns) {
-      btn.addEventListener('click', () => {
+      bindInstantTap(btn, () => {
         if (this.phase !== 'select') return;
         this.gender = btn.dataset.gender;
         this.sound?.play('nut');
@@ -592,7 +649,7 @@ export class WeaponCarousel3D {
     }
 
     for (const btn of this.elBtns) {
-      btn.addEventListener('click', () => {
+      bindInstantTap(btn, () => {
         if (this.phase !== 'select') return;
         this.element = btn.dataset.el;
         this.sound?.play('nut');
@@ -602,20 +659,20 @@ export class WeaponCarousel3D {
     }
 
     for (const btn of this.emblemBtns) {
-      btn.addEventListener('click', () => {
+      bindScrollSafeTap(btn, () => {
         if (this.phase !== 'select') return;
         this.selectIndex(Number(btn.dataset.idx));
       });
     }
 
-    this.el.querySelector('.wc-prev').addEventListener('click', () => {
+    bindInstantTap(this.el.querySelector('.wc-prev'), () => {
       if (this.phase === 'select') this.stepWeapon(-1);
     });
-    this.el.querySelector('.wc-next').addEventListener('click', () => {
+    bindInstantTap(this.el.querySelector('.wc-next'), () => {
       if (this.phase === 'select') this.stepWeapon(1);
     });
 
-    this.launchBtn.addEventListener('click', () => {
+    bindInstantTap(this.launchBtn, () => {
       if (this.phase === 'select') this.launch();
     });
 

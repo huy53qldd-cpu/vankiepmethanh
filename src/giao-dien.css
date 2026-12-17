@@ -1673,7 +1673,7 @@ body.carousel-3d-open #numbers {
   inset: 0;
   z-index: 1;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
 }
 
 .wc-drag-zone:active {
@@ -1736,12 +1736,13 @@ body.carousel-3d-open #numbers {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
   right: max(18px, env(safe-area-inset-right));
-  z-index: 4;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  pointer-events: auto;
 }
 
 .wc-gender-group,
@@ -1757,13 +1758,15 @@ body.carousel-3d-open #numbers {
 
 .wc-gender-btn,
 .wc-elem-btn {
-  padding: 5px 10px;
+  padding: 6px 11px;
+  min-height: 30px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
   color: rgba(245, 232, 206, 0.76);
   font: 700 11.5px/1 'Be Vietnam Pro', sans-serif;
   cursor: pointer;
+  touch-action: none;
   transition: all 0.16s ease;
 }
 
@@ -1788,12 +1791,14 @@ body.carousel-3d-open #numbers {
   left: max(12px, env(safe-area-inset-left));
   top: 50%;
   transform: translateY(-50%);
-  z-index: 4;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   padding: 6px 8px 6px 4px;
   scrollbar-width: none;
 }
@@ -1813,6 +1818,7 @@ body.carousel-3d-open #numbers {
   background: rgba(14, 11, 16, 0.56);
   color: rgba(232, 220, 200, 0.62);
   cursor: pointer;
+  touch-action: pan-y;
   text-align: left;
   transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
@@ -1888,9 +1894,9 @@ body.carousel-3d-open #numbers {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 4;
-  width: 38px;
-  height: 58px;
+  z-index: 5;
+  width: 42px;
+  height: 62px;
   border: 1px solid rgba(240, 196, 110, 0.28);
   border-radius: 8px;
   background: rgba(12, 10, 14, 0.48);
@@ -1898,6 +1904,7 @@ body.carousel-3d-open #numbers {
   font-size: 28px;
   line-height: 1;
   cursor: pointer;
+  touch-action: none;
   transition: all 0.16s ease;
 }
 
@@ -1920,8 +1927,11 @@ body.carousel-3d-open #numbers {
   right: max(18px, env(safe-area-inset-right));
   top: 54%;
   transform: translateY(-50%);
-  z-index: 4;
-  width: min(292px, 33vw);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: min(292px, 34vw);
+  max-height: calc(100dvh - 58px);
   padding: 14px 16px 15px;
   background: linear-gradient(180deg, rgba(16, 13, 18, 0.78) 0%, rgba(10, 8, 12, 0.88) 100%);
   border: 1px solid rgba(235, 188, 98, 0.38);
@@ -1981,6 +1991,10 @@ body.carousel-3d-open #numbers {
   flex-direction: column;
   gap: 4px;
   margin-bottom: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .wc-stat-row {
@@ -2024,7 +2038,9 @@ body.carousel-3d-open #numbers {
 }
 
 .wc-launch-btn {
+  flex-shrink: 0;
   width: 100%;
+  min-height: 40px;
   padding: 10px 16px;
   border: 1px solid #ffd479;
   border-radius: 6px;
@@ -2033,6 +2049,7 @@ body.carousel-3d-open #numbers {
   font: 800 14.5px/1.1 'Be Vietnam Pro', sans-serif;
   letter-spacing: 0.14em;
   cursor: pointer;
+  touch-action: none;
   box-shadow: 0 4px 18px rgba(220, 68, 22, 0.55), inset 0 1px 0 rgba(255, 236, 184, 0.45);
   transition: transform 0.14s ease, filter 0.14s ease;
 }
@@ -2056,21 +2073,33 @@ body.carousel-3d-open #numbers {
     height: 22px;
   }
   .wc-stat-card {
-    padding: 9px 12px 10px;
-    top: 56%;
+    padding: 8px 12px 9px;
+    top: calc(max(8px, env(safe-area-inset-top)) + 38px);
+    bottom: max(8px, env(safe-area-inset-bottom));
+    transform: none;
+    max-height: none;
   }
   .wc-card-title {
-    font-size: 16px;
+    margin: 4px 0 3px;
+    font-size: 15px;
   }
   .wc-card-desc {
     display: none;
   }
+  .wc-divider {
+    margin-bottom: 5px;
+  }
+  .wc-stat-rows {
+    gap: 2px;
+    margin-bottom: 7px;
+  }
   .wc-stat-row {
-    font-size: 10.8px;
+    font-size: 10.5px;
     padding: 1px 0;
   }
   .wc-launch-btn {
-    padding: 8px 12px;
+    min-height: 36px;
+    padding: 7px 12px;
     font-size: 13px;
   }
 }

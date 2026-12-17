@@ -10,7 +10,8 @@ export function blockBrowserZoom(doc = document) {
       e.preventDefault();
       return;
     }
-    if (e.target instanceof Element && e.target.closest('[data-native-touch]')) return;
+    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+    if (el && el.closest('[data-native-touch]')) return;
     e.preventDefault();
   };
   const opts = { passive: false };
