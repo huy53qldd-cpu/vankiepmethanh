@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import elements from '../data/elements.json';
 import { monPhu } from './mon_phu.js';
 
-// Hiển thị & diễn hoạt trực tiếp 3 Pháp bảo phụ có model GLB thật trên thân nhân vật (A.5.7):
-// 1. ds_dg (Dao găm đồng): nắm khít trong lòng bàn tay trái (0.0 cm lệch cán), vung song đao chớp nguyên tố khi lao đâm.
-// 2. xt_at (Áo tơi lá): khoác trực tiếp lên vai/lưng (xương Spine2) suốt thời gian ẩn thân 3s, mờ ảo cùng lá rừng.
-// 3. ps_bu (Bùa giấy dó): hiện lá bùa 3D xoay phát kim quang ngay trước bàn tay kết ấn khi tốc biến Bùa.
+// Hiển thị & diễn hoạt trọn bộ 9 Pháp bảo phụ (nút F) bằng Mocap studio Mixamo thật (không còn mượn nhầm dáng quỳ bắn cung!):
+// 1. ds_dg (Dao găm đồng): cầm tay trái, xoay chớp song đao (mx_spear_sweep2).
+// 2. ds_kh (Khiên đồng): dựng Khiên Trống Đồng Đông Sơn 3D trên cẳng tay trái, gồng đỡ (mx_shield_block).
+// 3. ds_tv (Tù và) & ps_qb (Quạt ba tiêu): ưỡn ngực gầm vang xung trận (mx_battlecry).
+// 4. xt_pt (Phi tiêu) & xt_lc (Lôi châu): vung tay ném ám khí dứt khoát (mx_throw).
+// 5. xt_at (Áo tơi lá), ps_bu (Bùa giấy dó), ps_mt (Mộc trượng): kết ấn pháp quyết tốc độ cao (mx_mage_1h1).
 
 function makeNormalizedMesh(id, targetHeight, pivotRatioY = 0.2) {
   const src = monPhu(id);
@@ -37,14 +39,48 @@ function makeNormalizedMesh(id, targetHeight, pivotRatioY = 0.2) {
   return mesh;
 }
 
+function makeBronzeBuckler() {
+  const g = new THREE.Group();
+  const bronze = new THREE.MeshStandardMaterial({
+    color: 0xd8a243,
+    emissive: 0x3b2608,
+    metalness: 0.58,
+    roughness: 0.34,
+    transparent: true,
+    opacity: 1,
+  });
+  const rim = new THREE.MeshStandardMaterial({
+    color: 0xffe298,
+    emissive: 0xd9a441,
+    emissiveIntensity: 0.65,
+    metalness: 0.45,
+    roughness: 0.3,
+    transparent: true,
+    opacity: 1,
+  });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.032, 20), bronze);
+  disc.castShadow = true;
+  g.add(disc);
+  const boss = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), rim);
+  boss.position.y = 0.015;
+  g.add(boss);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.016, 8, 22), rim);
+  ring.rotation.x = Math.PI * 0.5;
+  g.add(ring);
+  g.userData.mats = [bronze, rim];
+  return g;
+}
+
 export class SubWeaponVisual {
   constructor(player) {
     this.player = player;
     this.dagger = null;
     this.cloak = null;
     this.talisman = null;
+    this.buckler = null;
     this.daggerT = 0;
     this.talismanT = 0;
+    this.bucklerT = 0;
     this.boundGender = '';
   }
 
@@ -54,15 +90,15 @@ export class SubWeaponVisual {
   }
 
   ensureAttached() {
-    if (this.boundGender === this.player.gender && (this.dagger || this.cloak || this.talisman)) return;
+    if (this.boundGender === this.player.gender && (this.dagger || this.cloak || this.talisman || this.buckler)) return;
     this.detachAll();
     this.boundGender = this.player.gender;
 
     const lHand = this.findBone('LeftHand');
+    const lFore = this.findBone('LeftForeArm');
     const lMid = this.findBone('LeftHandMiddle1');
     const spine2 = this.findBone('Spine2');
 
-    // 1. Dao găm (ds_dg): đặt tâm chuôi đúng giữa lòng bàn tay trái
     if (lHand) {
       this.dagger = makeNormalizedMesh('ds_dg', 0.48, 0.22);
       if (this.dagger) {
@@ -79,7 +115,14 @@ export class SubWeaponVisual {
       }
     }
 
-    // 2. Áo tơi lá (xt_at): khoác sau vai/lưng trên xương Spine2, không xuyên thân
+    if (lFore) {
+      this.buckler = makeBronzeBuckler();
+      this.buckler.position.set(0.06, 0.14, 0.04);
+      this.buckler.rotation.set(0, 0, -Math.PI * 0.5);
+      this.buckler.visible = false;
+      lFore.add(this.buckler);
+    }
+
     if (spine2) {
       this.cloak = makeNormalizedMesh('xt_at', this.player.gender === 'nu' ? 0.92 : 0.98, 0.82);
       if (this.cloak) {
@@ -89,7 +132,6 @@ export class SubWeaponVisual {
       }
     }
 
-    // 3. Bùa giấy dó (ps_bu): lơ lửng trước ngực / tay kết ấn
     this.talisman = makeNormalizedMesh('ps_bu', 0.42, 0.5);
     if (this.talisman) {
       this.talisman.visible = false;
@@ -108,21 +150,28 @@ export class SubWeaponVisual {
         this.dagger.visible = true;
         this.dagger.material.emissive.set(pal.secondary).multiplyScalar(0.85);
       }
-      p.model.play('cheo_trai', 0.05, 0.26, 'cheo_phai', 0.12);
+      p.model.playSub('mx_spear_sweep2', { from: 0.46, to: 1.12, dur: 0.46, upperOnly: false, step: 0.16 });
+    } else if (subId === 'ds_kh') {
+      this.bucklerT = 0.85;
+      if (this.buckler) {
+        this.buckler.visible = true;
+        this.buckler.userData.mats[1].emissive.set(pal.secondary);
+      }
+      p.model.playSub('mx_shield_block', { from: 0.0, to: 0.55, dur: 0.52, upperOnly: true, step: 0.1 });
+    } else if (subId === 'ds_tv' || subId === 'ps_qb') {
+      p.model.playSub('mx_battlecry', { from: 0.12, to: 1.15, dur: 0.58, upperOnly: true, step: 0.1 });
+    } else if (subId === 'xt_pt' || subId === 'xt_lc') {
+      p.model.playSub('mx_throw', { from: 0.18, to: 0.82, dur: 0.44, upperOnly: true, step: 0.14 });
     } else if (subId === 'ps_bu') {
       this.talismanT = 0.68;
       if (this.talisman) {
         this.talisman.visible = true;
         this.talisman.material.emissive.set(pal.secondary).multiplyScalar(0.95);
       }
-      const castPose = p.model.weaponId === 'tt_dk' || p.model.weaponId === 'ds_kd' ? 'cheo_phai' : 'nhip_1';
-      p.model.play(castPose, 0.06, 0.34, null, 0.16);
-    } else if (subId === 'xt_at') {
-      const castPose = p.model.weaponId === 'tt_cg' || p.model.weaponId === 'xt_cu' ? 'nhip_2' : 'cheo_trai';
-      p.model.play(castPose, 0.05, 0.24, null, 0.12);
+      p.model.playSub('mx_mage_1h1', { from: 0.32, to: 0.96, dur: 0.42, upperOnly: true, step: 0.1 });
     } else {
-      const castPose = p.model.weaponId === 'tt_dk' || p.model.weaponId === 'ds_kd' || p.model.weaponId === 'ds_rx' || p.model.weaponId === 'ds_gi' ? 'ngang' : 'nhip_3';
-      p.model.play(castPose, 0.06, 0.36, null, 0.18);
+      // xt_at (Áo tơi lá), ps_mt (Mộc trượng)
+      p.model.playSub('mx_mage_1h1', { from: 0.3, to: 0.94, dur: 0.42, upperOnly: true, step: 0.1 });
     }
   }
 
@@ -137,6 +186,19 @@ export class SubWeaponVisual {
         this.dagger.material.opacity = Math.min(1, this.daggerT * 4.5);
       } else {
         this.dagger.visible = false;
+      }
+    }
+
+    if (this.buckler) {
+      const guardOn = !!p.guard && !p.dead;
+      if (guardOn) this.bucklerT = Math.max(this.bucklerT, 0.25);
+      if (this.bucklerT > 0) {
+        if (!guardOn) this.bucklerT = Math.max(0, this.bucklerT - dt);
+        const op = Math.min(1, this.bucklerT * 4);
+        for (const m of this.buckler.userData.mats) m.opacity = op;
+        this.buckler.visible = this.bucklerT > 0;
+      } else {
+        this.buckler.visible = false;
       }
     }
 
@@ -170,6 +232,15 @@ export class SubWeaponVisual {
       m.material.dispose();
       m.removeFromParent();
     }
-    this.dagger = this.cloak = this.talisman = null;
+    if (this.buckler) {
+      this.buckler.traverse((o) => {
+        if (o.isMesh) {
+          o.geometry.dispose();
+          o.material.dispose();
+        }
+      });
+      this.buckler.removeFromParent();
+    }
+    this.dagger = this.cloak = this.talisman = this.buckler = null;
   }
 }

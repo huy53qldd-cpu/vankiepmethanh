@@ -1,20 +1,23 @@
 import * as THREE from 'three';
 
 // Bộ đo kiểm tự động Quy tắc vàng (CLAUDE.md & Mục D.1):
-// Quét toàn bộ 9 vũ khí 3D chính (tt_dk, ds_kd, ds_rx, ds_gi, tt_cg, xt_cu, tt_nt, ps_cc, ps_gt) × 2 giới tính (Nam & Nữ)
+// Quét trọn bộ 12 vũ khí 3D chính (tt_dk, ds_kd, ds_rx, ds_gi, ps_gt, tt_cg, xt_cu, xt_no, xt_pc, tt_nt, ps_cc, ps_ql) × 2 giới tính (Nam & Nữ = 24 dòng)
 // qua đủ 6 trạng thái: Đứng thủ, Chạy khẩn cấp, Lùi chiến thuật, Nhịp đánh 1, Nhịp đánh 2, Nhịp đánh 3.
-// Đo chính xác: khoảng cách tâm lòng bàn tay tới trục cán (cm), góc gập cổ tay (°), và độ hở mặt sàn (cm).
+// Đo chính xác: khoảng cách tâm lòng bàn tay tới trục cán (cm), góc gập cổ tay (độ), và độ hở mặt sàn (cm).
 
 const WEAPON_LIST = [
   { id: 'tt_dk', borrow: 'tt_dk', name: 'Đoản kiếm', kind: 'sword', moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
   { id: 'ds_kd', borrow: 'tt_dk', name: 'Đại kiếm đồng (GLB)', kind: 'greatsword', moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
-  { id: 'ds_rx', borrow: 'ds_rx', name: 'Rìu xéo (GLB)', kind: 'rod', twoHandAlways: true, moves: ['cheo_phai', 'cheo_trai', 'ngang'] },
-  { id: 'ds_gi', borrow: 'ds_gi', name: 'Giáo / Trường thương (GLB)', kind: 'rod', twoHandAttack: true, moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
-  { id: 'ps_gt', borrow: 'ps_gt', name: 'Gậy thần (GLB)', kind: 'rod', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
-  { id: 'tt_cg', borrow: 'tt_cg', name: 'Cung gỗ (GLB)', kind: 'bow', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
-  { id: 'xt_cu', borrow: 'tt_cg', name: 'Cung đỏ (GLB)', kind: 'bow', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
-  { id: 'tt_nt', borrow: 'tt_nt', name: 'Mảnh ngọc (GLB)', kind: 'focus', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
-  { id: 'ps_cc', borrow: 'tt_nt', name: 'Chuỗi cườm (GLB)', kind: 'focus', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
+  { id: 'ds_rx', borrow: 'tt_dk', name: 'Rìu xéo (GLB + Mocap)', kind: 'rod', twoHandAlways: true, moves: ['cheo_phai', 'cheo_trai', 'ngang'] },
+  { id: 'ds_gi', borrow: 'tt_dk', name: 'Trường thương (GLB + Mocap)', kind: 'rod', twoHandAttack: true, moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
+  { id: 'ps_gt', borrow: 'tt_nt', name: 'Gậy thần (GLB + Mocap)', kind: 'rod', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
+  { id: 'tt_cg', borrow: 'tt_cg', name: 'Cung gỗ (GLB + Mocap)', kind: 'bow', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
+  { id: 'xt_cu', borrow: 'tt_cg', name: 'Cung đỏ (GLB + Mocap)', kind: 'bow', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
+  { id: 'xt_no', borrow: 'xt_no', name: 'Nỏ Liên Châu (3D + Mocap)', kind: 'crossbow', twoHandAlways: true, moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
+  { id: 'xt_pc', borrow: 'xt_pc', name: 'Phi Châm Bạc (3D + Mocap)', kind: 'prop1h', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
+  { id: 'tt_nt', borrow: 'tt_nt', name: 'Mảnh ngọc (GLB + Mocap)', kind: 'focus', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
+  { id: 'ps_cc', borrow: 'tt_nt', name: 'Chuỗi cườm (GLB + Mocap)', kind: 'focus', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
+  { id: 'ps_ql', borrow: 'ps_ql', name: 'Quạt Lông Chim Lạc (3D + Mocap)', kind: 'prop1h', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
 ];
 
 function getBone(bones, n) {
@@ -77,7 +80,7 @@ export function runGoldenRuleAudit(heroModel) {
       let maxWristLDeg = 0;
       let minFloorCm = 999;
 
-      const sampleFrame = (checkLeftGrip = false, isAttack = false) => {
+      const sampleFrame = (checkLeftGrip = false) => {
         heroModel.root.updateMatrixWorld(true);
         const bones = heroModel.bones;
         maxWristRDeg = Math.max(maxWristRDeg, wristAngleDeg(bones, 'Right'));
@@ -107,7 +110,7 @@ export function runGoldenRuleAudit(heroModel) {
             minFloorCm = Math.min(minFloorCm, muz.y * 100);
           }
         } else if (w.kind === 'bow') {
-          const bow = heroModel.root.children.find((c) => c.visible && c !== heroModel.sword && !c.isSkinnedMesh && c.children?.length >= 3);
+          const bow = heroModel.root.getObjectByName(`cung_${w.id}`);
           if (bow) {
             const orig = bow.getWorldPosition(new THREE.Vector3());
             const dir = new THREE.Vector3(0, 1, 0).applyQuaternion(bow.getWorldQuaternion(new THREE.Quaternion())).normalize();
@@ -115,6 +118,30 @@ export function runGoldenRuleAudit(heroModel) {
             maxGripLCm = Math.max(maxGripLCm, pointToLineDistCm(pL, orig, dir));
             const lowTip = orig.clone().addScaledVector(dir, -0.62);
             minFloorCm = Math.min(minFloorCm, lowTip.y * 100);
+          }
+        } else if (w.kind === 'crossbow') {
+          const xbow = heroModel.root.getObjectByName(`vk_${w.id}`);
+          if (xbow) {
+            const qW = xbow.getWorldQuaternion(new THREE.Quaternion());
+            const origR = xbow.getWorldPosition(new THREE.Vector3());
+            const upDir = new THREE.Vector3(0, 1, 0).applyQuaternion(qW).normalize();
+            const pR = palmWorldPos(bones, 'Right');
+            maxGripRCm = Math.max(maxGripRCm, pointToLineDistCm(pR, origR, upDir));
+            const origL = xbow.localToWorld(new THREE.Vector3(0, 0.032, 0.27));
+            const pL = palmWorldPos(bones, 'Left');
+            maxGripLCm = Math.max(maxGripLCm, pointToLineDistCm(pL, origL, upDir));
+            const muz = heroModel.muzzle(new THREE.Vector3());
+            minFloorCm = Math.min(minFloorCm, muz.y * 100);
+          }
+        } else if (w.kind === 'prop1h') {
+          const prop = heroModel.root.getObjectByName(`vk_${w.id}`);
+          if (prop) {
+            const orig = prop.getWorldPosition(new THREE.Vector3());
+            const dir = new THREE.Vector3(0, 1, 0).applyQuaternion(prop.getWorldQuaternion(new THREE.Quaternion())).normalize();
+            const pR = palmWorldPos(bones, 'Right');
+            maxGripRCm = Math.max(maxGripRCm, pointToLineDistCm(pR, orig, dir));
+            const muz = heroModel.muzzle(new THREE.Vector3());
+            minFloorCm = Math.min(minFloorCm, muz.y * 100);
           }
         } else if (w.kind === 'focus') {
           const muz = heroModel.muzzle(new THREE.Vector3());
@@ -143,7 +170,7 @@ export function runGoldenRuleAudit(heroModel) {
         for (let f = 0; f < 16; f++) {
           heroModel.update(0.03, { speed: 0, run: 0, backpedal: false, calm: false });
           const twoH = !!w.twoHandAlways || !!w.twoHandAttack || (w.id === 'ps_gt' && mv === 'nhip_3' && f >= 3 && f <= 11);
-          sampleFrame(twoH, true);
+          sampleFrame(twoH);
         }
       }
 

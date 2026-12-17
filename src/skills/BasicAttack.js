@@ -19,7 +19,10 @@ const PASSIVES = passivesData.data;
 
 // Vũ khí nghề có hiệu ứng tạm riêng (đường đâm, luồng xuyên, gai đá) thì không mượn
 const PLACEHOLDER_OWN = new Set(['ds_gi_attack', 'ps_cc_attack', 'ps_gt_t_attack', 'ps_gt_t_attack3']);
-const PLAIN = [{ swing: -1 }, { swing: 1 }]; // vũ khí không theo luật 3 nhịp
+const PLAIN = [
+  { pose: 'nhip_1', swing: -1 },
+  { pose: 'nhip_2', swing: 1 },
+]; // vũ khí không theo luật finisher 3 nhịp
 const FIN = comboData.finisher;
 const METEOR = comboData.meteor;
 const tmpDir = new THREE.Vector3();
@@ -41,7 +44,7 @@ export class BasicAttack {
     this.skill = skill;
     // Vũ khí nghề chưa có nhịp riêng thì mượn nhịp của vũ khí Tán tu cùng kiểu (việc 3.10, combo.json: borrow); riêng Quạt lông không theo 3 nhịp
     const lend = comboData.borrow?.[skill.id];
-    this.steps = skill.id === 'ps_ql' ? PLAIN : comboData.weapons[skill.id] || comboData.weapons[lend] || PLAIN;
+    this.steps = comboData.weapons[skill.id] || comboData.weapons[lend] || PLAIN;
     // Chưa có VFX thật của vũ khí nghề thì mượn VFX của vũ khí Tán tu cùng kiểu
     this.baseVfx = lend && !this.game.vfx.hasReal(skill.vfxId) && !PLACEHOLDER_OWN.has(skill.vfxId) ? `${lend}_attack` : skill.vfxId;
     this.reset();

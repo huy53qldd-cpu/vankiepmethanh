@@ -18,6 +18,7 @@ export default defineConfig({
         vfxLab: resolve(import.meta.dirname, 'vfx-lab.html'),
         phongMau: resolve(import.meta.dirname, 'phong-mau.html'),
         thu3d: resolve(import.meta.dirname, 'thu-3d.html'),
+        xemNhanVat: resolve(import.meta.dirname, 'xem-nhan-vat.html'),
       },
     },
   },

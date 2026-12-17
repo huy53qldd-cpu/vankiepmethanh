@@ -1,0 +1,224 @@
+{
+  "fps": 24,
+  "hipScale": 4000,
+  "bones": [
+    "mixamorigHips",
+    "mixamorigSpine",
+    "mixamorigSpine1",
+    "mixamorigSpine2",
+    "mixamorigNeck",
+    "mixamorigHead",
+    "mixamorigLeftShoulder",
+    "mixamorigLeftArm",
+    "mixamorigLeftForeArm",
+    "mixamorigLeftHand",
+    "mixamorigRightShoulder",
+    "mixamorigRightArm",
+    "mixamorigRightForeArm",
+    "mixamorigRightHand",
+    "mixamorigLeftUpLeg",
+    "mixamorigLeftLeg",
+    "mixamorigLeftFoot",
+    "mixamorigLeftToeBase",
+    "mixamorigRightUpLeg",
+    "mixamorigRightLeg",
+    "mixamorigRightFoot",
+    "mixamorigRightToeBase"
+  ],
+  "genders": {
+    "nam": {
+      "mx_axe_idle": {
+        "duration": 2,
+        "frames": 49,
+        "offset": 0
+      },
+      "mx_axe_slash1": {
+        "duration": 1.7917,
+        "frames": 44,
+        "offset": 4459
+      },
+      "mx_axe_spin2": {
+        "duration": 1.875,
+        "frames": 46,
+        "offset": 8463
+      },
+      "mx_axe_jump3": {
+        "duration": 2.1667,
+        "frames": 53,
+        "offset": 12649
+      },
+      "mx_spear_stab1": {
+        "duration": 2,
+        "frames": 49,
+        "offset": 17472
+      },
+      "mx_spear_sweep2": {
+        "duration": 1.9167,
+        "frames": 47,
+        "offset": 21931
+      },
+      "mx_spear_slam3": {
+        "duration": 1.7917,
+        "frames": 44,
+        "offset": 26208
+      },
+      "mx_mage_1h1": {
+        "duration": 1.75,
+        "frames": 43,
+        "offset": 30212
+      },
+      "mx_mage_1h2": {
+        "duration": 1.6667,
+        "frames": 41,
+        "offset": 34125
+      },
+      "mx_mage_2h_beam": {
+        "duration": 1.8333,
+        "frames": 45,
+        "offset": 37856
+      },
+      "mx_mage_2h_area": {
+        "duration": 1.7917,
+        "frames": 44,
+        "offset": 41951
+      },
+      "mx_bow_idle": {
+        "duration": 1.9167,
+        "frames": 47,
+        "offset": 45955
+      },
+      "mx_bow_draw": {
+        "duration": 1.0417,
+        "frames": 26,
+        "offset": 50232
+      },
+      "mx_bow_recoil": {
+        "duration": 0.7083,
+        "frames": 18,
+        "offset": 52598
+      },
+      "mx_xbow_idle": {
+        "duration": 1.7917,
+        "frames": 44,
+        "offset": 54236
+      },
+      "mx_xbow_fire": {
+        "duration": 0.25,
+        "frames": 7,
+        "offset": 58240
+      },
+      "mx_throw": {
+        "duration": 1.25,
+        "frames": 31,
+        "offset": 58877
+      },
+      "mx_battlecry": {
+        "duration": 1.8333,
+        "frames": 45,
+        "offset": 61698
+      },
+      "mx_shield_block": {
+        "duration": 0.6667,
+        "frames": 17,
+        "offset": 65793
+      }
+    },
+    "nu": {
+      "mx_axe_idle": {
+        "duration": 2,
+        "frames": 49,
+        "offset": 67340
+      },
+      "mx_axe_slash1": {
+        "duration": 1.7917,
+        "frames": 44,
+        "offset": 71799
+      },
+      "mx_axe_spin2": {
+        "duration": 1.875,
+        "frames": 46,
+        "offset": 75803
+      },
+      "mx_axe_jump3": {
+        "duration": 2.1667,
+        "frames": 53,
+        "offset": 79989
+      },
+      "mx_spear_stab1": {
+        "duration": 2,
+        "frames": 49,
+        "offset": 84812
+      },
+      "mx_spear_sweep2": {
+        "duration": 1.9167,
+        "frames": 47,
+        "offset": 89271
+      },
+      "mx_spear_slam3": {
+        "duration": 1.7917,
+        "frames": 44,
+        "offset": 93548
+      },
+      "mx_mage_1h1": {
+        "duration": 1.75,
+        "frames": 43,
+        "offset": 97552
+      },
+      "mx_mage_1h2": {
+        "duration": 1.6667,
+        "frames": 41,
+        "offset": 101465
+      },
+      "mx_mage_2h_beam": {
+        "duration": 1.8333,
+        "frames": 45,
+        "offset": 105196
+      },
+      "mx_mage_2h_area": {
+        "duration": 1.7917,
+        "frames": 44,
+        "offset": 109291
+      },
+      "mx_bow_idle": {
+        "duration": 1.9167,
+        "frames": 47,
+        "offset": 113295
+      },
+      "mx_bow_draw": {
+        "duration": 1.0417,
+        "frames": 26,
+        "offset": 117572
+      },
+      "mx_bow_recoil": {
+        "duration": 0.7083,
+        "frames": 18,
+        "offset": 119938
+      },
+      "mx_xbow_idle": {
+        "duration": 1.7917,
+        "frames": 44,
+        "offset": 121576
+      },
+      "mx_xbow_fire": {
+        "duration": 0.25,
+        "frames": 7,
+        "offset": 125580
+      },
+      "mx_throw": {
+        "duration": 1.25,
+        "frames": 31,
+        "offset": 126217
+      },
+      "mx_battlecry": {
+        "duration": 1.8333,
+        "frames": 45,
+        "offset": 129038
+      },
+      "mx_shield_block": {
+        "duration": 0.6667,
+        "frames": 17,
+        "offset": 133133
+      }
+    }
+  }
+}

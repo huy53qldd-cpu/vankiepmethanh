@@ -1010,8 +1010,8 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Cho phép kiểm tra từ bảng điều khiển trình duyệt khi cần
-// Đường tắt kiểm định tự động Quy tắc vàng toàn bộ 9 Vũ khí 3D × Nam & Nữ ở chế độ dev
-if (import.meta.env.DEV) {
+// Đường tắt kiểm định tự động Quy tắc vàng toàn bộ 12 Vũ khí 3D × Nam & Nữ qua ?audit_weapons=1
+{
   const auditParam = new URLSearchParams(location.search).get('audit_weapons');
   if (auditParam) {
     picker.el.hidden = true;
@@ -1020,7 +1020,7 @@ if (import.meta.env.DEV) {
     box.id = 'weapon-audit-report';
     box.style.cssText = 'position:fixed;left:12px;top:64px;z-index:80;max-height:78vh;overflow:auto;padding:10px 14px;background:rgba(8,6,4,0.92);border:1.5px solid #e6b44c;color:#ffeab8;font:600 12px/1.45 ui-monospace,Consolas,monospace;pointer-events:auto;';
     box.textContent =
-      '=== BÁO CÁO ĐO QUY TẮC VÀNG 9 VŨ KHÍ 3D (NAM & NỮ) ===\n' +
+      '=== BÁO CÁO ĐO QUY TẮC VÀNG 12 VŨ KHÍ 3D (NAM & NỮ) ===\n' +
       rows.map((r) => `${r.gender.padEnd(3)} | ${r.id.padEnd(5)} | TayPhải:${String(r.gripRCm).padStart(4)}cm | TayTrái:${String(r.gripLCm).padStart(4)}cm | CổTayP:${String(r.wristRDeg).padStart(4)}° | CổTayT:${String(r.wristLDeg).padStart(4)}° | SànMin:${String(r.minFloorCm).padStart(5)}cm | ${r.name}`).join('\n');
     document.body.appendChild(box);
   }

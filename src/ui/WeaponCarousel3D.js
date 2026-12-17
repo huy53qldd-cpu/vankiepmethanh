@@ -8,6 +8,7 @@ import urlCungGo from '../assets/vu-khi/cung_go.glb?url';
 import urlGay from '../assets/vu-khi/ps_gt.glb?url';
 import urlChuoiCuom from '../assets/vu-khi/ps_cc.glb?url';
 import urlNgoc from '../assets/vu-khi/ngoc_tho.glb?url';
+import { buildFeatherFanModel, buildCrossbowModel, buildSilverNeedlesModel } from '../render/weapons/vu_khi_nghe_moi.js';
 import elementsData from '../data/elements.json';
 import mainWeaponsData from '../data/skills/main_weapons.json';
 import classesData from '../data/classes.json';
@@ -111,6 +112,46 @@ export const CAROUSEL_WEAPONS = [
     iconSvg: '<path d="M7 3C15 5 18 9 18 12C18 15 15 19 7 21L6 19.5C12.5 17.8 15.2 14.5 15.2 12C15.2 9.5 12.5 6.2 6 4.5ZM7 4L8.5 20H7.2L5.8 4ZM4 11.2H19V12.8H4Z"/>',
   },
   {
+    id: 'xt_no',
+    title: 'Nỏ Liên Châu Cổ Loa',
+    shortName: 'Nỏ Liên Châu',
+    jobId: 'xa_tien',
+    jobLabel: 'Xạ Tiễn',
+    subId: 'xt_at',
+    subLabel: 'Áo tơi lá ẩn thân (3D)',
+    url: null,
+    procedural: 'xt_no',
+    targetSpan: 1.28,
+    tiltZ: -0.18,
+    yawBias: 0.35,
+    sigMove: 'nhip_3',
+    sigCast: 0.3,
+    sigDur: 1.24,
+    tagline: 'Thần nỏ Cổ Loa báng gỗ lim hộp tên đồng, nhả cò bắn tỏa loạt 5 mũi tên đồng xuyên giáp.',
+    scopeText: 'Loạt 5 tên tỏa nón 10m',
+    iconSvg: '<path d="M11 3H13V21H11ZM4 9C9 6 15 6 20 9L19 10.6C14.8 8.2 9.2 8.2 5 10.6ZM6 10L12 15L18 10"/>',
+  },
+  {
+    id: 'xt_pc',
+    title: 'Phi Châm Bạc Lạc Việt',
+    shortName: 'Phi Châm',
+    jobId: 'xa_tien',
+    jobLabel: 'Xạ Tiễn',
+    subId: 'xt_at',
+    subLabel: 'Áo tơi lá ẩn thân (3D)',
+    url: null,
+    procedural: 'xt_pc',
+    targetSpan: 1.12,
+    tiltZ: -0.22,
+    yawBias: 0.2,
+    sigMove: 'nhip_1',
+    sigCast: 0.22,
+    sigDur: 1.18,
+    tagline: 'Chùm ba ngân châm điểm huyệt vừa chạy vừa vung ném liên hoàn, bách phát bách trúng.',
+    scopeText: 'Liên châm đuổi mục tiêu 11m',
+    iconSvg: '<path d="M12 2L13.5 16L12 21L10.5 16ZM7 4L9.5 16L8.2 20L6.5 16ZM17 4L17.5 16L15.8 20L14.5 16Z"/>',
+  },
+  {
     id: 'ps_gt',
     title: 'Gậy Thần Ngũ Hành',
     shortName: 'Gậy Thần',
@@ -148,6 +189,26 @@ export const CAROUSEL_WEAPONS = [
     tagline: 'Linh châu cổ đại vừa di chuyển vừa tụ ấn, phóng luồng linh quang xuyên thấu mọi kẻ địch.',
     scopeText: 'Luồng xuyên vô hạn 10m',
     iconSvg: '<circle cx="12" cy="6" r="2.2"/><circle cx="17" cy="9" r="2.1"/><circle cx="17" cy="15" r="2.1"/><circle cx="12" cy="18" r="2.2"/><circle cx="7" cy="15" r="2.1"/><circle cx="7" cy="9" r="2.1"/>',
+  },
+  {
+    id: 'ps_ql',
+    title: 'Quạt Lông Chim Lạc',
+    shortName: 'Quạt Lông',
+    jobId: 'phap_su',
+    jobLabel: 'Pháp Sư',
+    subId: 'ps_bu',
+    subLabel: 'Bùa giấy dó tốc biến (3D)',
+    url: null,
+    procedural: 'ps_ql',
+    targetSpan: 1.18,
+    tiltZ: -0.16,
+    yawBias: 0.24,
+    sigMove: 'nhip_2',
+    sigCast: 0.26,
+    sigDur: 1.24,
+    tagline: 'Quạt chín lông vũ Chim Lạc cán đồng Đông Sơn, phất quạt phóng phong luân bay vòng khứ hồi.',
+    scopeText: 'Quạt xoay boomerang 9m',
+    iconSvg: '<path d="M12 19L4 9C8 5 16 5 20 9ZM11 18H13V22H11Z"/>',
   },
   {
     id: 'tt_dk',
@@ -376,7 +437,26 @@ export async function loadCarouselWeapons() {
     CAROUSEL_WEAPONS.map(async (w) => {
       if (protoCache.has(w.id)) return;
       if (!w.url) {
-        protoCache.set(w.id, buildProceduralShortSword());
+        if (w.procedural === 'ps_ql') {
+          const g = buildFeatherFanModel().group;
+          g.scale.setScalar(2.15);
+          g.position.y = -0.52;
+          protoCache.set(w.id, g);
+        } else if (w.procedural === 'xt_no') {
+          const g = buildCrossbowModel().group;
+          g.scale.setScalar(1.65);
+          g.rotation.x = -Math.PI * 0.36;
+          g.position.set(0, -0.12, -0.2);
+          protoCache.set(w.id, g);
+        } else if (w.procedural === 'xt_pc') {
+          const g = buildSilverNeedlesModel().group;
+          g.scale.setScalar(3.2);
+          g.position.y = -0.18;
+          g.rotation.y = Math.PI * 0.5;
+          protoCache.set(w.id, g);
+        } else {
+          protoCache.set(w.id, buildProceduralShortSword());
+        }
         return;
       }
       const gltf = await loader.loadAsync(w.url);

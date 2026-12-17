@@ -4,6 +4,8 @@ import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.j
 import urlNam from '../assets/do-mac/nhan_vat_do_mac.glb?url';
 import urlNu from '../assets/do-mac/nhan_vat_nu_do_mac.glb?url';
 import urlDaiKiem from '../assets/vu-khi/dai_kiem_dong.glb?url';
+import urlMocapBin from '../assets/do-mac/mocap_vu_khi.bin?url';
+import mocapMeta from '../assets/do-mac/mocap_vu_khi.json';
 import { bodyIk } from './bodyIk.js';
 
 // Nhân vật chính (Nam & Nữ, GDD 4.1): thân gốc và đồ mặc rời từ Tencent HY 3D, xương và 9 động tác từ Meshy (public/assets/CREDITS.md).
@@ -87,6 +89,46 @@ function swingTo(v, to, k) {
 const gltfs = { nam: null, nu: null };
 let customGltf = null;
 let greatSwordProto = null;
+let mocapClips = null;
+
+function decodeMocapPack(ab) {
+  const i16 = new Int16Array(ab);
+  const out = { nam: [], nu: [] };
+  const hipScale = mocapMeta.hipScale || 4000;
+  const boneNames = mocapMeta.bones || [];
+  const nB = boneNames.length;
+  for (const g of ['nam', 'nu']) {
+    const entries = mocapMeta.genders?.[g] || {};
+    for (const [clipId, info] of Object.entries(entries)) {
+      const nF = info.frames;
+      const dur = info.duration;
+      const times = new Float32Array(nF);
+      for (let f = 0; f < nF; f++) times[f] = nF > 1 ? (f / (nF - 1)) * dur : 0;
+      let ptr = info.offset;
+      const hipVals = new Float32Array(nF * 3);
+      for (let k = 0; k < nF * 3; k++) hipVals[k] = i16[ptr++] / hipScale;
+      const tracks = [new THREE.VectorKeyframeTrack('mixamorigHips.position', times, hipVals)];
+      for (let b = 0; b < nB; b++) {
+        const qVals = new Float32Array(nF * 4);
+        for (let f = 0; f < nF; f++) {
+          const x = i16[ptr++] / 32767;
+          const y = i16[ptr++] / 32767;
+          const z = i16[ptr++] / 32767;
+          const w = i16[ptr++] / 32767;
+          const len = Math.hypot(x, y, z, w) || 1;
+          const baseIdx = f * 4;
+          qVals[baseIdx] = x / len;
+          qVals[baseIdx + 1] = y / len;
+          qVals[baseIdx + 2] = z / len;
+          qVals[baseIdx + 3] = w / len;
+        }
+        tracks.push(new THREE.QuaternionKeyframeTrack(`${boneNames[b]}.quaternion`, times, qVals));
+      }
+      out[g].push(new THREE.AnimationClip(clipId, dur, tracks));
+    }
+  }
+  return out;
+}
 
 // Chuẩn hóa mô hình đại kiếm đồng Đông Sơn (ds_kd): tâm nắm tay tượng người ở gốc (0,0,0), lưỡi dọc +Z, cạnh sắc ±Y, mặt phẳng ±X
 function prepareGreatSword(scene) {
@@ -149,6 +191,10 @@ export async function loadHero(src) {
   if (!greatSwordProto) {
     const gs = await loader.loadAsync(urlDaiKiem);
     greatSwordProto = prepareGreatSword(gs.scene);
+  }
+  if (!mocapClips) {
+    const res = await fetch(urlMocapBin);
+    mocapClips = decodeMocapPack(await res.arrayBuffer());
   }
   await Promise.all(ARMS.map((a) => a.load?.()));
 }
@@ -246,11 +292,12 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const hipY = hips.position.clone();
 
   const clips = {};
-  for (const c of gltf.animations) {
+  const extraMocap = mocapClips ? mocapClips[isFemale ? 'nu' : 'nam'] || [] : [];
+  for (const c of [...gltf.animations, ...extraMocap]) {
     const tracks = [];
     for (const t of c.tracks) {
       const [name, prop] = t.name.split('.');
-      const i = bones.findIndex((b) => b.name === name);
+      const i = bones.findIndex((b) => b.name === name || b.name.replace('mixamorig:', 'mixamorig') === name);
       if (i >= 0) tracks.push({ i, move: prop === 'position', at: t.createInterpolant() });
     }
     clips[c.name] = { tracks, duration: c.duration };
@@ -489,13 +536,53 @@ function buildRig(root, gltf, scale, isFemale = false) {
   const snap = make();
   const cur = make();
   const pin = make();
+  const subPose = make();
   const st = { move: null, next: null, t: 0, windup: 0, until: 0, w: 0, phase: 0, idle: 0, run: 0, back: 0, dash: 0, calm: 1, dead: 0 };
+  const subSt = { clip: null, from: 0, to: 0.6, dur: 0, t: 0, upperOnly: false, step: 0.14 };
+
+  const mocap = {
+    clips,
+    hipY,
+    fistPose,
+    rightFingers: fingers,
+    leftFingers,
+    makePose: make,
+    sample(name, t, out) {
+      const c = clips[name];
+      if (!c) return out;
+      return sample(name, Math.max(0, Math.min(c.duration - 1e-4, t)), out);
+    },
+    loop(name, t) {
+      const c = clips[name];
+      return c && c.duration > 0 ? ((t % c.duration) + c.duration) % c.duration : 0;
+    },
+    samplePinned(name, t, pinT, stepScale, out) {
+      const c = clips[name];
+      if (!c) return out;
+      const dur = c.duration;
+      sample(name, Math.max(0, Math.min(dur - 1e-4, pinT)), pin);
+      sample(name, Math.max(0, Math.min(dur - 1e-4, t)), out);
+      out.p.x = hipY.x + (out.p.x - pin.p.x) * stepScale;
+      out.p.z = hipY.z + (out.p.z - pin.p.z) * stepScale;
+      return out;
+    },
+    keepLegs(poseOut, basePose, runK, fullSpin = false) {
+      if (runK < 0.01) return;
+      for (const i of legs) poseOut.q[i].slerp(basePose.q[i], runK);
+      poseOut.p.lerp(basePose.p, runK);
+      if (fullSpin) return;
+      q.copy(poseOut.q[iHips]);
+      poseOut.q[iHips].slerp(basePose.q[iHips], runK * 0.5);
+      poseOut.q[iSpine].premultiply(q).premultiply(q.copy(poseOut.q[iHips]).invert());
+    },
+    clampWrist: clampWristWorld,
+  };
 
   // Mỗi vũ khí khi dựng có bóp thử ngón tay để đo nắm tay. Trả xương về dáng cũ sau mỗi món, nếu không ngón bị bóp chồng lên nhau và món sau (ngọc) lưu bàn tay méo làm dáng mở
   const arms = Object.fromEntries(
     ARMS.map((a) => {
       const saved = bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
-      const made = a.make({ root, bones, bone, isFemale });
+      const made = a.make({ root, bones, bone, isFemale, mocap });
       bones.forEach((b, i) => {
         b.position.copy(saved[i][0]);
         b.quaternion.copy(saved[i][1]);
@@ -515,7 +602,8 @@ function buildRig(root, gltf, scale, isFemale = false) {
       arm && shot.move
         ? 1 - smooth(clamp01((shot.t - Math.max((shot.release || 0) + 0.2, shot.until || 0)) / BACK))
         : 0;
-    const wAction = Math.max(wCut, wCast);
+    const wIdleOverride = arm?.idleMocapWeight?.() || 0;
+    const wAction = Math.max(wCut, wCast, wIdleOverride);
     const wUp = 1 - wAction;
     const wFree = (1 - rK) * wUp;
     const wRun = rK * wUp;
@@ -713,14 +801,19 @@ function buildRig(root, gltf, scale, isFemale = false) {
       return arm?.thrust ? arm.thrust(name) : null;
     },
     play(name, windup, until, next, release) {
-      if (arm) return Object.assign(shot, { move: name, t: 0, release, until });
+      if (arm) return Object.assign(shot, { move: name, t: 0, windup: windup || 0, next: next || null, release, until });
       const moveSet = isGreatSword ? MOVES_GREAT : MOVES;
       Object.assign(st, { move: moveSet[name] || MOVES[name], next: moveSet[next] || MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });
       snap.copy(cur);
     },
+    playSub(clipName, { from = 0, to = 0.6, dur = 0.44, upperOnly = false, step = 0.14 } = {}) {
+      if (!clips[clipName]) return;
+      Object.assign(subSt, { clip: clipName, from, to, dur, t: 0, upperOnly, step });
+    },
     stop() {
       Object.assign(st, { move: null, w: 0, dead: 0 });
       shot.move = null;
+      subSt.clip = null;
     },
     update(dt, { speed = 0, run = 0, backpedal = false, dashing = 0, calm = false, dead = false, glow = '#d9a441' } = {}) {
       st.idle += dt;
@@ -816,13 +909,47 @@ function buildRig(root, gltf, scale, isFemale = false) {
       if (!arm) {
         for (const i of fingers) cur.q[i].copy(fistPose.q[i]);
         if (!isFemale) for (const i of leftFingers) cur.q[i].slerp(fistPose.q[i], 0.72);
+      } else if (!dead && arm.applyBodyMocap) {
+        shot.t += dt;
+        if (shot.t > shot.until + BACK) shot.move = null;
+        arm.applyBodyMocap(cur, base, {
+          ...shot,
+          run: smooth(clamp01(st.run)),
+          backpedal: st.back > 0.5,
+          dashing: st.dash,
+          calm: st.calm,
+          idleT: st.idle,
+          dt,
+        });
+      }
+      if (subSt.clip && !dead) {
+        subSt.t += dt;
+        if (subSt.t >= subSt.dur) {
+          subSt.clip = null;
+        } else {
+          const u = clamp01(subSt.t / Math.max(0.1, subSt.dur * 0.82));
+          const clipT = subSt.from + (subSt.to - subSt.from) * smooth(u);
+          mocap.samplePinned(subSt.clip, clipT, subSt.from, subSt.step, subPose);
+          const legKeep = Math.max(smooth(clamp01(st.run)), subSt.upperOnly ? 0.82 : 0);
+          mocap.keepLegs(subPose, base, legKeep, false);
+          const wIn = smooth(clamp01(subSt.t / 0.065));
+          const wOut = 1 - smooth(clamp01((subSt.t - subSt.dur * 0.7) / Math.max(0.08, subSt.dur * 0.3)));
+          cur.mix(subPose, wIn * wOut * 0.92);
+          if (!arm) {
+            for (const i of fingers) cur.q[i].copy(fistPose.q[i]);
+          }
+        }
       }
       bones.forEach((b, i) => b.quaternion.copy(cur.q[i]));
       hips.position.copy(cur.p);
       if (isFemale && !dead) applyFemaleGrace(m);
       if (arm) {
-        shot.t += dt;
-        if (dead || shot.t > shot.until + BACK) shot.move = null;
+        if (!arm.applyBodyMocap) {
+          shot.t += dt;
+          if (dead || shot.t > shot.until + BACK) shot.move = null;
+        } else if (dead) {
+          shot.move = null;
+        }
         arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), backpedal: st.back > 0.5, dashing: st.dash, calm: st.calm, dead, glow });
         return;
       }
@@ -904,6 +1031,7 @@ export function makeHero(initialGender = 'nam') {
     bladeSegment: (b, t) => rig.bladeSegment(b, t),
     thrust: (name) => rig.thrust(name),
     play: (...args) => rig.play(...args),
+    playSub: (...args) => rig.playSub?.(...args),
     stop: () => rig.stop(),
     update: (dt, opts) => rig.update(dt, opts),
   };

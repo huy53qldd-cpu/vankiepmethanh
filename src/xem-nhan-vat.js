@@ -37,13 +37,16 @@ let curWepIdx = 0;
 const WEAPONS = [
   { id: 'tt_dk', label: 'Đoản kiếm' },
   { id: 'tt_dk', look: 'ds_kd', label: 'Kiếm đồng' },
-  { id: 'tt_cg', label: 'Cung gỗ' },
-  { id: 'tt_nt', label: 'Mảnh ngọc' },
-  { id: 'tt_nt', look: 'ps_cc', label: 'Chuỗi cườm' },
   { id: 'tt_dk', look: 'ds_gi', label: 'Thương' },
   { id: 'tt_dk', look: 'ds_rx', label: 'Rìu xéo' },
   { id: 'tt_nt', look: 'ps_gt', label: 'Gậy thần' },
+  { id: 'tt_nt', label: 'Mảnh ngọc' },
+  { id: 'tt_nt', look: 'ps_cc', label: 'Chuỗi cườm' },
+  { id: 'ps_ql', look: 'ps_ql', label: 'Quạt lông' },
+  { id: 'tt_cg', label: 'Cung gỗ' },
   { id: 'tt_cg', look: 'xt_cu', label: 'Cung đỏ' },
+  { id: 'xt_no', look: 'xt_no', label: 'Nỏ Liên Châu' },
+  { id: 'xt_pc', look: 'xt_pc', label: 'Phi châm' },
 ];
 
 function view(c, x, y, w, h) {
@@ -166,6 +169,15 @@ document.body.append(bar);
 renderer.domElement.onpointermove = (e) => e.buttons && (eye.yaw -= e.movementX * 0.01);
 window.__nv = {
   mode: (a, r, c = false) => ((attack = a), (run = r), (calmMode = c), !a && hero.stop()),
+  setWep(idxOrId) {
+    const idx = typeof idxOrId === 'number' ? idxOrId : WEAPONS.findIndex((w) => (w.look || w.id) === idxOrId);
+    if (idx >= 0) {
+      curWepIdx = idx;
+      hero.setWeapon(WEAPONS[idx].id, WEAPONS[idx].look);
+      restart();
+    }
+  },
+  WEAPONS,
   W,
   H,
   bar,
@@ -194,6 +206,54 @@ if (bang) {
     box.style.cssText = 'position:fixed;inset:20px;background:#fff;color:#111;padding:16px;font:15px monospace;overflow:auto;z-index:99';
     box.textContent = JSON.stringify(kq, null, 2);
     document.body.append(box);
+  } else if (bang === 'mocap-8') {
+    // Bảng 8 ô cận cảnh kiểm tra trực quan 8 vũ khí đại tu Mocap Mixamo (Hàng trên: Nam Rìu xéo, Thương, Gậy thần nhịp 3, Nỏ Liên Châu; Hàng dưới: Nữ Quạt lông, Phi châm, Nam Cung đỏ nhịp 3 đứng bắn, Nữ Chuỗi cườm nhịp 3 song chưởng)
+    const h2 = H / 2;
+    const panels = [
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 0.24, yaw: 0.52, pitch: 0.16, dist: 4.9, at: 0.98, row: 1, col: 0 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.24, yaw: 0.68, pitch: 0.15, dist: 5.3, at: 0.96, row: 1, col: 1 },
+      { g: 'nam', id: 'tt_nt', look: 'ps_gt', t: 1.62, yaw: 0.45, pitch: 0.16, dist: 5.1, at: 0.98, row: 1, col: 2 },
+      { g: 'nam', id: 'xt_no', look: 'xt_no', t: 0.22, yaw: 0.58, pitch: 0.14, dist: 4.5, at: 1.02, row: 1, col: 3 },
+      { g: 'nu', id: 'ps_ql', look: 'ps_ql', t: 0.22, yaw: 0.42, pitch: 0.14, dist: 4.5, at: 1.0, row: 0, col: 0 },
+      { g: 'nu', id: 'xt_pc', look: 'xt_pc', t: 0.2, yaw: 0.48, pitch: 0.14, dist: 4.4, at: 1.0, row: 0, col: 1 },
+      { g: 'nam', id: 'tt_cg', look: 'xt_cu', t: 1.58, yaw: 0.52, pitch: 0.14, dist: 4.9, at: 0.98, row: 0, col: 2 },
+      { g: 'nu', id: 'tt_nt', look: 'ps_cc', t: 1.6, yaw: 0.38, pitch: 0.14, dist: 4.6, at: 0.98, row: 0, col: 3 },
+    ];
+    for (const p of panels) {
+      hero.setGender(p.g);
+      curWepIdx = WEAPONS.findIndex((w) => (w.look || w.id) === (p.look || p.id));
+      hero.setWeapon(p.id, p.look);
+      attack = true;
+      run = 0;
+      calmMode = false;
+      restart();
+      const steps = Math.round(p.t * 60);
+      for (let k = 0; k < steps; k++) advance(1 / 60);
+      view({ yaw: p.yaw, pitch: p.pitch, dist: p.dist, at: p.at }, (p.col * W) / 4, p.row * h2, W / 4, h2);
+    }
+  } else if (bang === 'mocap-combo') {
+    // 6 ô kiểm tra đủ 3 nhịp Rìu xéo (hàng trên) & đủ 3 nhịp Trường thương (hàng dưới)
+    const h2 = H / 2;
+    const panels = [
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 0.24, yaw: 0.52, row: 1, col: 0 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 0.74, yaw: 0.42, row: 1, col: 1 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 1.24, yaw: 0.58, row: 1, col: 2 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.24, yaw: 0.68, row: 0, col: 0 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.75, yaw: 0.45, row: 0, col: 1 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 1.28, yaw: 0.62, row: 0, col: 2 },
+    ];
+    for (const p of panels) {
+      hero.setGender(p.g);
+      curWepIdx = WEAPONS.findIndex((w) => (w.look || w.id) === p.look);
+      hero.setWeapon(p.id, p.look);
+      attack = true;
+      run = 0;
+      calmMode = false;
+      restart();
+      const steps = Math.round(p.t * 60);
+      for (let k = 0; k < steps; k++) advance(1 / 60);
+      view({ yaw: p.yaw, pitch: 0.16, dist: 5.2, at: 0.98 }, (p.col * W) / 3, p.row * h2, W / 3, h2);
+    }
   } else if (bang === 'goc-game') {
     // 8 ô nhìn từ góc camera chéo trên cao trong game (pitch 52°): Hàng trên = Đứng thẳng ngực ưỡn vai (Kiếm, Ngọc, Cung, Đứng thủ); Hàng dưới = Chạy phiêu dật (Kiếm 2 góc, Ngọc, Cung)
     const h2 = H / 2;
