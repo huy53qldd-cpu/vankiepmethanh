@@ -1,5 +1,5 @@
 // src/vfx/shaders/ds_rx_shaders.js
-// Shader dung chung cho hieu ung Riu xeo / Bong (ds_rx_attack, ds_rx_attack3)
+// Bo Shader Riu Xương / Bua Chan Dia The He Moi (1A - 5 Vat Chat Ngu Hanh Dam Tuong Phan)
 
 export var SLASH_VERT = [
   'varying vec2 vUv;',
@@ -9,14 +9,17 @@ export var SLASH_VERT = [
   '}'
 ].join('\n');
 
-// Vet quet manh, giam glow o mep de mau primary cua Kim va Tho tach bach
+// Vet bo riu nang 300 do: co loi toi dam luc + 5 van vat chat Ngu Hanh + mep luoi riu sac ben
 export var SLASH_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uSecondary;',
   'uniform vec3 uGlow;',
+  'uniform vec3 uDark;',
   'uniform float uHead;',
   'uniform float uTail;',
   'uniform float uOpacity;',
+  'uniform float uTime;',
+  'uniform float uElement;',
   'varying vec2 vUv;',
   '',
   'float hash21(vec2 p) {',
@@ -43,32 +46,63 @@ export var SLASH_FRAG = [
   '  float along = (s - uTail) / span;',
   '  if (along <= 0.0 || along >= 1.0) discard;',
   '',
-  '  float headCut = 1.0 - smoothstep(0.86, 1.0, along);',
-  '  float tailTaper = smoothstep(0.0, 0.65, along);',
+  '  float n = noise2(vec2(s * 16.0 - uTime * 3.5, r * 6.0));',
+  '  float nFine = noise2(vec2(s * 30.0 - uTime * 6.0, r * 12.0 + 2.1));',
+  '',
+  '  float outerCut = 0.96;',
+  '  if (uElement > 1.5 && uElement < 2.5) {',
+  '    outerCut = 0.89 + pow(abs(sin(s * 28.0 + n * 3.0)), 0.55) * 0.10;',
+  '  } else if (uElement > 2.5 && uElement < 3.5) {',
+  '    outerCut = 0.85 + (n * 0.65 + nFine * 0.35) * 0.145;',
+  '  } else if (uElement > 3.5) {',
+  '    outerCut = 0.90 + (floor(n * 4.0) / 4.0) * 0.09;',
+  '  }',
+  '',
+  '  float headCut = 1.0 - smoothstep(0.88, 1.0, along);',
+  '  float tailTaper = smoothstep(0.0, 0.55, along);',
   '  float arcMask = headCut * tailTaper;',
   '',
-  '  float n = noise2(vec2(s * 14.0, r * 5.0));',
-  '  float widthScale = mix(0.28, 1.0, pow(along, 0.75));',
-  '  float innerEdge = 1.0 - widthScale * (0.58 + 0.12 * n);',
-  '  float radialIn = smoothstep(innerEdge, min(0.96, innerEdge + 0.34), r);',
-  '  float radialOut = 1.0 - smoothstep(0.92, 1.0, r);',
+  '  float widthScale = mix(0.32, 1.0, pow(along, 0.65));',
+  '  float innerEdge = 1.0 - widthScale * (0.68 + 0.12 * n);',
+  '  float radialIn = smoothstep(innerEdge, min(0.94, innerEdge + 0.28), r);',
+  '  float radialOut = 1.0 - smoothstep(max(0.75, outerCut - 0.04), outerCut, r);',
   '  float radialMask = radialIn * radialOut;',
+  '  if (radialMask * arcMask < 0.008) discard;',
   '',
-  '  float rimLine = smoothstep(0.78, 0.93, r) * (1.0 - smoothstep(0.93, 1.0, r));',
-  '  float headHot = smoothstep(0.72, 0.96, along) * rimLine;',
+  '  float rimLine = exp(-max(0.0, outerCut - r) * 22.0) * radialOut;',
+  '  float headHot = smoothstep(0.68, 0.96, along) * rimLine;',
   '',
-  '  vec3 col = mix(uSecondary, uPrimary, smoothstep(0.15, 0.80, radialIn * along));',
-  '  col = mix(col, uGlow, clamp(headHot * 0.35 + rimLine * 0.10, 0.0, 0.40));',
+  '  float pat = 1.0;',
+  '  if (uElement < 0.5) {',
+  '    pat = 0.72 + 0.45 * smoothstep(0.55, 0.95, abs(fract(s * 12.0 - r * 3.0) - 0.5) * 2.0);',
+  '  } else if (uElement < 1.5) {',
+  '    float b1 = exp(-pow((r - 0.90) * 18.0, 2.0));',
+  '    float b2 = exp(-pow((r - (0.64 + 0.08 * sin(s * 14.0 - uTime * 8.0))) * 15.0, 2.0));',
+  '    pat = 0.45 + 0.95 * (b1 + b2);',
+  '  } else if (uElement < 2.5) {',
+  '    pat = 0.65 + 0.65 * pow(1.0 - abs(sin(s * 20.0 + n * 4.0) * cos(r * 10.0)), 2.6);',
+  '  } else if (uElement < 3.5) {',
+  '    pat = smoothstep(0.22, 0.84, n * 0.65 + r * 0.48) * 1.28;',
+  '  } else {',
+  '    float crack = pow(1.0 - abs(nFine * 2.0 - 1.0), 3.6);',
+  '    pat = 0.55 + 1.05 * crack;',
+  '  }',
   '',
-  '  float alpha = (radialMask * 0.62 + rimLine * 0.48) * arcMask * uOpacity;',
-  '  alpha = clamp(alpha, 0.0, 0.88);',
-  '  if (alpha < 0.01) discard;',
-  '  gl_FragColor = vec4(col, alpha);',
+  '  vec3 darkCore = uDark * 0.42;',
+  '  vec3 midCol = mix(uSecondary, uPrimary * 1.25, clamp(radialIn * pat, 0.0, 1.0));',
+  '  vec3 bodyCol = mix(darkCore, midCol, smoothstep(0.18, 0.78, radialIn));',
+  '  vec3 hotEdge = mix(uPrimary * 1.25, uGlow, 0.65) * 1.22;',
+  '',
+  '  float bodyA = clamp(radialMask * arcMask * uOpacity * 0.92, 0.0, 0.94);',
+  '  float hotA = clamp((rimLine * 0.95 + headHot * 0.75) * arcMask * uOpacity, 0.0, 1.35);',
+  '  vec3 premul = bodyCol * bodyA + hotEdge * (hotA * 0.72);',
+  '  float outA = clamp(bodyA * 0.85 + hotA * 0.18, 0.0, 0.92);',
+  '  if (outA < 0.01 && hotA < 0.01) discard;',
+  '  gl_FragColor = vec4(premul, outA);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
-// Vet bui mong duoi dat chay theo dau vet quet
 export var DUST_ARC_FRAG = [
   'uniform vec3 uColor;',
   'uniform vec3 uDark;',
@@ -107,16 +141,15 @@ export var DUST_ARC_FRAG = [
   '',
   '  float radial = smoothstep(0.0, 0.45, r) * (1.0 - smoothstep(0.55, 1.0, r));',
   '  float arcEnv = smoothstep(0.0, 0.45, along) * (1.0 - smoothstep(0.85, 1.0, along));',
-  '  float alpha = radial * arcEnv * smoothstep(0.28, 0.82, wisp) * uOpacity;',
+  '  float alpha = radial * arcEnv * smoothstep(0.24, 0.80, wisp) * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '',
-  '  vec3 col = mix(uDark, uColor, 0.55 + 0.35 * wisp);',
+  '  vec3 col = mix(uDark * 0.6, uColor * 1.15, 0.5 + 0.45 * wisp);',
   '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
-// Chop sang 4 canh (dung cho tu luc va diem cam luoi riu)
 export var GLINT_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uGlow;',
@@ -128,12 +161,12 @@ export var GLINT_FRAG = [
   '  float d = length(p);',
   '  if (d > 1.0) discard;',
   '',
-  '  float core = 1.0 - smoothstep(0.0, 0.38, d);',
-  '  float starX = (1.0 - smoothstep(0.0, 0.14, abs(p.y))) * (1.0 - smoothstep(0.0, 0.95, abs(p.x)));',
-  '  float starY = (1.0 - smoothstep(0.0, 0.14, abs(p.x))) * (1.0 - smoothstep(0.0, 0.95, abs(p.y)));',
-  '  float shape = clamp(core * 0.9 + (starX + starY) * 0.65, 0.0, 1.0);',
+  '  float core = exp(-d * d * 14.0);',
+  '  float starX = exp(-abs(p.y) * 18.0) * (1.0 - smoothstep(0.05, 0.96, abs(p.x)));',
+  '  float starY = exp(-abs(p.x) * 18.0) * (1.0 - smoothstep(0.05, 0.96, abs(p.y)));',
+  '  float shape = clamp(core + (starX + starY) * 0.82, 0.0, 1.0);',
   '',
-  '  vec3 col = mix(uPrimary, uGlow, clamp(core * 0.65, 0.0, 0.7));',
+  '  vec3 col = mix(uPrimary * 1.2, uGlow * 1.25, clamp(core * 0.78, 0.0, 1.0));',
   '  float alpha = shape * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
@@ -141,7 +174,6 @@ export var GLINT_FRAG = [
   '}'
 ].join('\n');
 
-// Vong sang manh tren mat dat (tu luc co nhe vao -> song chan lan ra)
 export var RING_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uGlow;',
@@ -157,8 +189,8 @@ export var RING_FRAG = [
   '  float t = (d - uInner) / max(0.001, 1.0 - uInner);',
   '  float edgeIn = smoothstep(0.0, 0.35, t);',
   '  float edgeOut = 1.0 - smoothstep(0.75, 1.0, t);',
-  '  float hot = smoothstep(0.55, 0.88, t) * edgeOut;',
-  '  vec3 col = mix(uPrimary, uGlow, hot * 0.35);',
+  '  float hot = smoothstep(0.50, 0.88, t) * edgeOut;',
+  '  vec3 col = mix(uPrimary * 1.2, uGlow * 1.2, hot * 0.55);',
   '  float alpha = edgeIn * edgeOut * uOpacity;',
   '  if (alpha < 0.01) discard;',
   '  gl_FragColor = vec4(col, alpha);',
@@ -166,7 +198,6 @@ export var RING_FRAG = [
   '}'
 ].join('\n');
 
-// Vertex shader cho hinh hoc khe nut gap khuc (dung attribute aDist)
 export var CRACK_MESH_VERT = [
   'attribute float aDist;',
   'varying vec2 vUv;',
@@ -178,10 +209,10 @@ export var CRACK_MESH_VERT = [
   '}'
 ].join('\n');
 
-// Khe nut toi nhu ho sau, chi 1 soi manh 25-35% o giua sang mau primary (khong trang)
 export var CRACK_MESH_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uSecondary;',
+  'uniform vec3 uGlow;',
   'uniform vec3 uDark;',
   'uniform float uSpread;',
   'uniform float uFadeInward;',
@@ -192,33 +223,31 @@ export var CRACK_MESH_FRAG = [
   'varying float vDist;',
   '',
   'void main() {',
-  '  // Lan tu diem cam ra ngoai theo aDist',
   '  float spreadMask = 1.0 - smoothstep(max(0.0, uSpread - 0.08), uSpread + 0.01, vDist);',
-  '  // Tat tu mep vao tam khi fade',
   '  float activeRim = 1.0 - uFadeInward;',
   '  float fadeMask = 1.0 - smoothstep(max(0.0, activeRim - 0.20), activeRim + 0.01, vDist);',
   '  float env = spreadMask * fadeMask * uOpacity;',
   '  if (env < 0.01) discard;',
   '',
-  '  // vUv.y: 0.0 o tam khe, 1.0 o mep ngoai khe; vUv.x = 1.0 la ho vo tam',
   '  float edgeDist = abs(vUv.y);',
   '  float isPit = vUv.x;',
-  '  float edgeSoft = 1.0 - smoothstep(0.84, 1.0, edgeDist);',
+  '  float edgeSoft = 1.0 - smoothstep(0.82, 1.0, edgeDist);',
   '  if (edgeSoft < 0.01) discard;',
   '',
-  '  // Soi sang manh o giua khe (~28% be rong), ho tam chi hoi am o ria trong',
-  '  float coreLine = (1.0 - smoothstep(0.12, 0.32, edgeDist)) * (1.0 - isPit * 0.72);',
-  '  float pulse = 1.0 + uSmolder * 0.25 * sin(uTime * 10.0 + vDist * 14.0);',
+  '  // Khe nut den sau tham + mach nang luong Nguyen To ruc sang o day khe!',
+  '  float coreLine = (1.0 - smoothstep(0.08, 0.38, edgeDist)) * (1.0 - isPit * 0.55);',
+  '  float hotCenter = (1.0 - smoothstep(0.0, 0.16, edgeDist)) * (1.0 - isPit * 0.72);',
+  '  float pulse = 1.0 + (0.18 + uSmolder * 0.24) * sin(uTime * 11.0 - vDist * 16.0);',
   '',
-  '  vec3 deepHole = uDark * 0.22;',
-  '  vec3 midTone = mix(uDark * 0.55, uSecondary * 0.75, 0.5);',
-  '  vec3 coreCol = mix(uSecondary, uPrimary, 0.78) * (0.85 * pulse);',
+  '  vec3 deepHole = uDark * 0.18;',
+  '  vec3 seamCol = mix(uSecondary, uPrimary * 1.35, 0.82) * pulse;',
+  '  vec3 hotCol = mix(uPrimary * 1.4, uGlow, 0.65) * pulse;',
   '',
-  '  vec3 col = mix(deepHole, midTone, smoothstep(0.45, 0.85, 1.0 - edgeDist) * 0.35);',
-  '  col = mix(col, coreCol, coreLine);',
+  '  vec3 col = mix(deepHole, seamCol, coreLine);',
+  '  col = mix(col, hotCol, hotCenter * 0.85);',
   '',
   '  float alpha = edgeSoft * env;',
-  '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.96));',
+  '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.97));',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');

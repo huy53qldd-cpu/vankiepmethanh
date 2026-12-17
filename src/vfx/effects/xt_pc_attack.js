@@ -14,6 +14,8 @@ const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const _dir = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 
+const ELEM_MAP = { kim: 0, moc: 1, thuy: 2, hoa: 3, tho: 4 };
+
 let _mats = null;
 function getMats() {
   if (_mats) return _mats;
@@ -26,13 +28,18 @@ function getMats() {
         uPrimary: { value: new THREE.Color() },
         uSecondary: { value: new THREE.Color() },
         uGlow: { value: new THREE.Color() },
+        uDark: { value: new THREE.Color(0x140a04) },
+        uElement: { value: 0 },
         uTime: { value: 0 },
         uOpacity: { value: 0 },
       },
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
     }),
     star: new THREE.ShaderMaterial({
       vertexShader: XT_SIMPLE_VERT,
@@ -69,12 +76,16 @@ export function buildPhiChamEffect(ctx, isFinisher) {
   trailMat.uniforms.uPrimary.value.copy(palette.primary);
   trailMat.uniforms.uSecondary.value.copy(palette.secondary);
   trailMat.uniforms.uGlow.value.copy(palette.glow);
-  const trailLen = isFinisher ? 2.8 : 1.9;
+  if (palette.dark) trailMat.uniforms.uDark.value.copy(palette.dark);
+  trailMat.uniforms.uElement.value = ELEM_MAP[ctx.element] !== undefined ? ELEM_MAP[ctx.element] : 0;
+  const trailLen = isFinisher ? 2.95 : 2.05;
   const trailA = new THREE.Mesh(geos.ribbon, trailMat);
-  trailA.scale.set(0.36, 1, trailLen);
+  trailA.renderOrder = 13;
+  trailA.scale.set(0.42, 1, trailLen);
   const trailB = new THREE.Mesh(geos.ribbon, trailMat);
+  trailB.renderOrder = 13;
   trailB.rotation.z = Math.PI / 2;
-  trailB.scale.set(0.36, 1, trailLen);
+  trailB.scale.set(0.42, 1, trailLen);
   trailA.visible = false;
   trailB.visible = false;
 

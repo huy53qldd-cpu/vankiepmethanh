@@ -2,12 +2,11 @@ import * as THREE from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import elements from '../data/elements.json';
 
-// Dư ảnh 3D Lướt Tàn Ảnh (Shadow Dash Afterimages) & Dải gió nguyên tố dưới chân:
-// Dùng MeshPhongMaterial HDR Emissive gốc của Three.js (tương thích 100% GPU Skinning + MorphTargets + HDR Bloom),
-// hiển thị rõ ràng chuỗi bóng tàn ảnh nguyên tố dọc đường lướt 5.4m với 0 lỗi WebGL và 60 FPS ổn định.
+// Dư ảnh 3D Lướt Tàn Ảnh (Shadow Dash Afterimages):
+// Chỉ để lại chuỗi bóng tàn ảnh 3D của chính nhân vật như bản gốc (không đặt tấm chữ nhật phẳng dưới mặt đất),
+// tương thích 100% GPU Skinning + MorphTargets với 0 lỗi WebGL và 60 FPS ổn định.
 
 const MAX_GHOSTS = 6;
-const STREAK_GEO = new THREE.PlaneGeometry(1.15, 3.1).rotateX(-Math.PI / 2);
 
 export class ShadowAfterimagePool {
   constructor(scene) {
@@ -50,25 +49,11 @@ export class ShadowAfterimagePool {
       });
       cloneRoot.visible = false;
 
-      const streakMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-      });
-      const streak = new THREE.Mesh(STREAK_GEO, streakMat);
-      streak.visible = false;
-      streak.renderOrder = 25;
-
-      this.group.add(cloneRoot, streak);
+      this.group.add(cloneRoot);
       this.slots.push({
         mesh: cloneRoot,
         bones,
         mat,
-        streak,
-        streakMat,
         age: 0,
         life: 0.72,
         startOpacity: 0.78,
@@ -104,12 +89,6 @@ export class ShadowAfterimagePool {
     slot.mesh.scale.copy(heroRoot.scale);
     slot.mesh.visible = true;
 
-    slot.streak.position.set(heroRoot.position.x, 0.048, heroRoot.position.z);
-    slot.streak.rotation.y = heroRoot.rotation.y;
-    slot.streakMat.color.set(pal.secondary);
-    slot.streakMat.opacity = startOpacity * 0.55;
-    slot.streak.visible = true;
-
     slot.age = 0;
     slot.life = Math.max(0.68, life);
     slot.startOpacity = startOpacity;
@@ -123,15 +102,12 @@ export class ShadowAfterimagePool {
       if (s.age >= s.life) {
         s.active = false;
         s.mesh.visible = false;
-        s.streak.visible = false;
         continue;
       }
       const k = 1 - s.age / s.life;
       const ease = Math.pow(k, 0.75);
       s.mat.opacity = s.startOpacity * ease;
       s.mat.emissiveIntensity = 0.8 + 1.3 * ease;
-      s.streakMat.opacity = s.startOpacity * 0.55 * k;
-      s.streak.scale.set(0.75 + (1 - k) * 0.4, 1, 0.85 + k * 0.45);
     }
   }
 
@@ -139,16 +115,13 @@ export class ShadowAfterimagePool {
     for (const s of this.slots) {
       s.active = false;
       s.mesh.visible = false;
-      s.streak.visible = false;
     }
   }
 
   disposeSlots() {
     for (const s of this.slots) {
       s.mat.dispose();
-      s.streakMat.dispose();
       s.mesh.removeFromParent();
-      s.streak.removeFromParent();
     }
     this.slots.length = 0;
   }

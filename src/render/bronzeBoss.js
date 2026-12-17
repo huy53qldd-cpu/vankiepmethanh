@@ -15,7 +15,7 @@ import swordUrl from '../assets/vu-khi/dai_kiem_dong.glb?url';
 //   * Dậm đất chấn địa: clip Skill_01 nhổm cao nén lực rồi sập người dậm sầm xuống mặt đá.
 //   * Ngã gục: clip Dead đổ sập thân tượng xuống sàn.
 
-const BOSS_VISUAL_SCALE = 1.22; // kết hợp scale 1.30 trong bosses.json -> cao 4.63 m, kiếm 3.08 m
+const BOSS_VISUAL_SCALE = 1.44; // kết hợp scale 1.30 trong bosses.json -> Cự Thần sừng sững 5.46 m, Đại Kiếm 3.64 m!
 const RUN_REF_SPEED = 4.2;
 const RUN_LEAN = 0.18;
 
@@ -159,25 +159,29 @@ function makeBossBronzeMaterial(srcMat, uniforms) {
         [
           '#include <map_fragment>',
           'float bossLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));',
-          'vec3 stoneTint = vec3(bossLuma * 0.82 + 0.05, bossLuma * 0.86 + 0.06, bossLuma * 0.80 + 0.05);',
-          'vec3 awakeTint = diffuseColor.rgb * vec3(1.26, 1.21, 1.12);',
-          'vec3 hotBronze = diffuseColor.rgb * vec3(0.92, 0.62, 0.48);',
+          'vec3 stoneTint = vec3(bossLuma * 0.44 + 0.015, bossLuma * 0.48 + 0.022, bossLuma * 0.41 + 0.018);',
+          'vec3 awakeTint = diffuseColor.rgb * vec3(1.12, 1.04, 0.94);',
+          'vec3 hotBronze = diffuseColor.rgb * vec3(0.86, 0.48, 0.34);',
           'vec3 baseMix = mix(awakeTint, stoneTint, clamp(uStone, 0.0, 1.0));',
-          'diffuseColor.rgb = mix(baseMix, hotBronze, clamp(uMolten, 0.0, 1.0) * 0.78);',
+          'diffuseColor.rgb = mix(baseMix, hotBronze, clamp(uMolten, 0.0, 1.0) * 0.82);',
         ].join('\n'),
       )
       .replace(
         '#include <emissivemap_fragment>',
         [
           '#include <emissivemap_fragment>',
-          'if (uMolten > 0.001) {',
+          '{',
           '  vec3 bp = vBossPos * 7.2;',
           '  bp += 0.82 * sin(bp.yzx * 1.8);',
           '  float crack = 1.0 - smoothstep(0.018, 0.085, abs(sin(bp.x + bp.y * 0.65) * cos(bp.z - bp.y * 0.8) + 0.22 * sin(bp.y * 2.2)));',
           '  float deepSeam = 1.0 - smoothstep(0.02, 0.11, bossLuma);',
-          '  float pulse = 0.80 + 0.20 * sin(uTime * 5.0 + vBossPos.y * 3.0);',
-          '  vec3 magma = mix(vec3(0.88, 0.16, 0.02), vec3(1.0, 0.56, 0.10), crack * 0.6);',
-          '  totalEmissiveRadiance += magma * clamp(crack * 0.85 + deepSeam * 0.36, 0.0, 0.92) * uMolten * pulse;',
+          '  float dormPulse = pow(0.5 + 0.5 * sin(uTime * 2.2 + vBossPos.y * 1.4), 2.2);',
+          '  float sealedGlow = clamp(uStone, 0.0, 1.0) * 0.34 * dormPulse;',
+          '  float activeMolten = clamp(uMolten, 0.0, 1.0) * (0.82 + 0.18 * sin(uTime * 5.2 + vBossPos.y * 3.0));',
+          '  float awakeSeam = (1.0 - clamp(uStone, 0.0, 1.0)) * 0.22;',
+          '  float totalHeat = max(sealedGlow + awakeSeam, activeMolten);',
+          '  vec3 magma = mix(vec3(0.76, 0.09, 0.02), vec3(1.0, 0.48, 0.08), crack * 0.65);',
+          '  totalEmissiveRadiance += magma * clamp(crack * 0.85 + deepSeam * 0.38, 0.0, 0.94) * totalHeat;',
           '}',
         ].join('\n'),
       );
@@ -480,19 +484,27 @@ export function makeBronzeColossus(scale = 1) {
     }
     deadT = 0;
 
-    // 1) Tượng đá ngủ trước khi giao tranh: thế đứng tấn trầm hùng của Alert (tay trái thu quyền, gối chùng vững, kiếm chống chéo trước mặt)
+    // 1) Trạng thái bị phong ấn trước khi giao tranh: Cự Thần gồng thở nặng nề trong xiềng xích, ngực trống đồng phập phồng sát khí,
+    // thỉnh thoảng gồng giật vai gườm xuống cổng (không còn đứng đơ xám xịt như tượng chết!)
     if (state === 'sleep') {
       prevState = 'sleep';
       activeMove = null;
-      sample('Alert', 0.25, cur);
+      idleT += dt * 0.62;
+      sample('Alert', loop('Alert', idleT), cur);
       cur.p.x = hipBase.x;
       cur.p.z = hipBase.z;
+      const strain = Math.pow(Math.max(0, Math.sin(uniforms.uTime.value * 1.45)), 6.0);
+      if (iSpine >= 0) cur.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, 0.08 + strain * 0.11));
+      if (iHead >= 0) cur.q[iHead].multiply(q.setFromAxisAngle(X_AXIS, -0.05 - strain * 0.09));
       for (const i of rightFingers) cur.q[i].copy(fistPose.q[i]);
       cur.q[iRightHand].slerp(bind.q[iRightHand], 0.78);
       bonesList.forEach((b, i) => b.quaternion.copy(cur.q[i]));
       hips.position.copy(cur.p);
-      pointDir.copy(HOLD_SLEEP);
-      aimClear(wantDir.copy(HOLD_SLEEP));
+      wantDir.copy(HOLD_SLEEP);
+      wantDir.y += strain * 0.14;
+      wantDir.normalize();
+      swingTo(pointDir, wantDir, dt > 0 ? 1 - Math.exp(-dt * 10) : 1);
+      aimClear(wantDir.copy(pointDir));
       return;
     }
 

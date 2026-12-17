@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { createToeHat } from './_khoi/toe_hat.js';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
+import { resolveElementIndex } from './_khoi/chem_rong.js';
 
 var Z_AXIS = new THREE.Vector3(0, 0, 1);
 
@@ -69,20 +70,53 @@ var WIND_HEAVY_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uSecondary;',
   'uniform vec3 uGlow;',
+  'uniform vec3 uDark;',
   'uniform float uTime;',
   'uniform float uOpacity;',
+  'uniform float uElement;',
   'varying vec2 vUv;',
+  'float hash21(vec2 p) {',
+  '  p = fract(p * vec2(127.1, 311.7));',
+  '  p += dot(p, p + 34.23);',
+  '  return fract(p.x * p.y);',
+  '}',
+  'float vnoise(vec2 p) {',
+  '  vec2 i = floor(p);',
+  '  vec2 f = fract(p);',
+  '  f = f * f * (3.0 - 2.0 * f);',
+  '  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),',
+  '             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);',
+  '}',
   'void main() {',
-  '  float s1 = sin(vUv.x * 25.1327 + vUv.y * 5.0 - uTime * 32.0);',
-  '  float s2 = sin(vUv.x * 43.9823 - vUv.y * 7.5 - uTime * 42.0);',
-  '  float ribbon = smoothstep(0.08, 0.88, s1 * 0.6 + s2 * 0.4);',
-  '  float axialCore = smoothstep(0.12, 0.92, vUv.y) * (0.45 + 0.55 * ribbon);',
   '  float tailFade = smoothstep(0.0, 0.14, vUv.y);',
   '  float headFade = 1.0 - smoothstep(0.86, 1.0, vUv.y);',
-  '  float alpha = (0.3 + 0.7 * ribbon) * tailFade * headFade * uOpacity;',
-  '  vec3 col = mix(uSecondary, uPrimary, 0.45 + 0.55 * ribbon);',
-  '  col = mix(col, uGlow, axialCore * 0.62);',
-  '  gl_FragColor = vec4(col, alpha);',
+  '  float env = tailFade * headFade;',
+  '  if (env < 0.008) discard;',
+  '  float n = vnoise(vec2(vUv.x * 10.0, vUv.y * 12.0 - uTime * 22.0));',
+  '  float s1 = sin(vUv.x * 25.1327 + vUv.y * 6.5 - uTime * 36.0);',
+  '  float s2 = sin(vUv.x * 43.9823 - vUv.y * 8.5 - uTime * 46.0);',
+  '  float ribbon = smoothstep(0.06, 0.88, s1 * 0.6 + s2 * 0.4);',
+  '  float darkShadow = 0.30;',
+  '  if (uElement > 2.5 && uElement < 3.5) {',
+  '    ribbon = smoothstep(0.14, 0.86, s1 * 0.45 + n * 0.78);',
+  '    darkShadow = 0.56;',
+  '  } else if (uElement > 3.5) {',
+  '    float crack = pow(1.0 - abs(n * 2.0 - 1.0), 3.0);',
+  '    ribbon = clamp(crack * 1.1 + ribbon * 0.55, 0.0, 1.0);',
+  '    darkShadow = 0.62;',
+  '  } else if (uElement > 1.5 && uElement < 2.5) {',
+  '    float crystal = pow(1.0 - abs(n * 2.0 - 1.0), 2.5);',
+  '    ribbon = clamp(ribbon * 0.65 + crystal * 0.65, 0.0, 1.0);',
+  '  }',
+  '  float axialCore = smoothstep(0.15, 0.94, vUv.y) * (0.45 + 0.55 * ribbon);',
+  '  float darkA = clamp(env * darkShadow * uOpacity, 0.0, 0.74);',
+  '  float hotA = clamp((0.24 + 0.88 * ribbon) * env * uOpacity, 0.0, 1.35);',
+  '  vec3 baseDark = uDark * 0.36;',
+  '  vec3 col = mix(uSecondary, uPrimary * 1.32, 0.4 + 0.6 * ribbon);',
+  '  col = mix(col, uGlow * 1.30, axialCore * 0.72);',
+  '  vec3 premul = baseDark * darkA + col * (hotA * 0.80);',
+  '  float outA = clamp(darkA * 0.8 + hotA * 0.22, 0.0, 0.88);',
+  '  gl_FragColor = vec4(premul, outA);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -217,13 +251,18 @@ function getWindBaseMaterial() {
       uPrimary: { value: new THREE.Color() },
       uSecondary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
+      uDark: { value: new THREE.Color() },
       uTime: { value: 0 },
-      uOpacity: { value: 0 }
+      uOpacity: { value: 0 },
+      uElement: { value: 0 }
     },
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
   return sharedWindMat;
 }
@@ -343,8 +382,10 @@ export default {
       uPrimary: { value: palette.primary.clone() },
       uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
+      uDark: { value: palette.dark.clone() },
       uTime: { value: 0 },
-      uOpacity: { value: 0 }
+      uOpacity: { value: 0 },
+      uElement: { value: resolveElementIndex(ctx) }
     };
     var windMesh = new THREE.Mesh(getWindGeometry(), windMat);
     windMesh.visible = false;

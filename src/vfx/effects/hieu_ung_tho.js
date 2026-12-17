@@ -6,9 +6,11 @@ const BUDGET = { low: 12, mid: 24, high: 45 };
 
 const ROCK_VERT = [
   'varying vec3 vNorm;',
+  'varying vec3 vLocal;',
   'varying float vY;',
   'void main() {',
-  '  vNorm = normalize(mat3(instanceMatrix) * normal);',
+  '  vNorm = normalize(normalMatrix * mat3(instanceMatrix) * normal);',
+  '  vLocal = position;',
   '  vY = position.y + 0.5;',
   '  vec4 mvPos = modelViewMatrix * instanceMatrix * vec4(position, 1.0);',
   '  gl_Position = projectionMatrix * mvPos;',
@@ -22,16 +24,19 @@ const ROCK_FRAG = [
   'uniform float uCrack;',
   'uniform float uOpacity;',
   'varying vec3 vNorm;',
+  'varying vec3 vLocal;',
   'varying float vY;',
   'void main() {',
   '  vec3 n = normalize(vNorm);',
-  '  vec3 topCol = mix(uPrimary, uGlow, 0.45);',
-  '  float up = smoothstep(0.18, 0.72, n.y);',
-  '  float sideLit = smoothstep(0.2, 0.9, dot(n, normalize(vec3(0.55, 0.65, 0.45))) * 0.5 + 0.5);',
-  '  vec3 sideCol = mix(uDark * 0.65, uDark * 1.15, sideLit);',
-  '  vec3 rock = mix(sideCol, topCol, up);',
-  '  float crevice = (1.0 - smoothstep(0.06, 0.36, vY)) * uCrack;',
-  '  vec3 col = mix(rock, uGlow, clamp(crevice * 0.92, 0.0, 1.0));',
+  '  float lit = clamp(dot(n, normalize(vec3(0.50, 0.78, 0.42))) * 0.5 + 0.5, 0.0, 1.0);',
+  '  vec3 basalt = mix(uDark * 0.36, uDark * 1.35, pow(lit, 1.35));',
+  '  float pat1 = abs(sin(vLocal.x * 16.0 + vLocal.y * 11.0 - vLocal.z * 14.0));',
+  '  float pat2 = abs(cos(vLocal.z * 19.0 - vLocal.y * 13.0));',
+  '  float magmaVein = (1.0 - smoothstep(0.0, 0.16, pat1 * pat2)) * (1.0 - smoothstep(0.35, 0.96, vY));',
+  '  float baseCrevice = (1.0 - smoothstep(0.04, 0.34, vY));',
+  '  float magma = clamp((magmaVein * 0.95 + baseCrevice * 0.85) * uCrack, 0.0, 1.0);',
+  '  vec3 col = mix(basalt, uPrimary * 1.15, magma);',
+  '  col = mix(col, uGlow, magma * magma * 0.78);',
   '  gl_FragColor = vec4(col, uOpacity);',
   '  #include <colorspace_fragment>',
   '}'
@@ -55,6 +60,7 @@ const DUST_VERT = [
 const DUST_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uGlow;',
+  'uniform vec3 uDark;',
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'varying vec3 vColor;',
@@ -62,8 +68,10 @@ const DUST_FRAG = [
   '  float r = length(vUv * 2.0 - 1.0);',
   '  if (r > 1.0) discard;',
   '  float m = 1.0 - smoothstep(0.12, 1.0, r);',
-  '  vec3 col = mix(uPrimary, uGlow, 0.35 + m * 0.3);',
-  '  gl_FragColor = vec4(col, m * m * 0.62 * uOpacity * vColor.r);',
+  '  float ember = 1.0 - smoothstep(0.0, 0.42, r);',
+  '  vec3 col = mix(uDark * 0.65, uPrimary, smoothstep(0.22, 0.85, m) * 0.72);',
+  '  col = mix(col, uGlow, ember * 0.48);',
+  '  gl_FragColor = vec4(col, m * m * 0.68 * uOpacity * vColor.r);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -107,8 +115,9 @@ function ensureShared() {
     vertexShader: DUST_VERT,
     fragmentShader: DUST_FRAG,
     uniforms: {
-      uPrimary: { value: new THREE.Color(0xc49547) },
-      uGlow: { value: new THREE.Color(0xffe07a) },
+      uPrimary: { value: new THREE.Color(0xc95b14) },
+      uGlow: { value: new THREE.Color(0xffd280) },
+      uDark: { value: new THREE.Color(0x170e08) },
       uOpacity: { value: 1 }
     },
     transparent: true,
@@ -141,6 +150,7 @@ export default {
     const dMat = sharedDustMat.clone();
     dMat.uniforms.uPrimary.value.copy(ctx.palette.primary);
     dMat.uniforms.uGlow.value.copy(ctx.palette.glow);
+    dMat.uniforms.uDark.value.copy(ctx.palette.dark);
 
     const rMesh = new THREE.InstancedMesh(sharedRockGeo, rMat, rCount);
     const dMesh = new THREE.InstancedMesh(sharedQuad, dMat, dCount);

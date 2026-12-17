@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeRng } from '../core/rng.js';
+import { getLoadedDecorTextures } from './FireDecor.js';
+import { hasRoomModel, placeRoomModel } from './RoomModels.js';
+import { camera as camCfg } from '../data/render.json';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
 
 // Chặng 5 (V2 Polished) — Hệ thống Cảnh Quan 3D Có Vân Vật Liệu & 10 Cơ Chế Tương Tác Đặc Trưng cho 10 Map Vùng 1 (Khởi Nguyên).
@@ -214,6 +217,9 @@ export class BiomeDecor {
     this.thunderTimer = 2.6;
     this.ambientMotes = null;
     this.motesData = [];
+    this.groundMistMat = null;
+    this.abyssMistMat = null;
+    this.dragonVeinMat = null;
 
     this._buildBiome();
     this._batchStaticMeshes();
@@ -254,7 +260,15 @@ export class BiomeDecor {
 
     this.group.traverse((o) => {
       if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return;
-      if (dynamicObjs.has(o) || o.material === this.streamMat) return;
+      if (
+        dynamicObjs.has(o) ||
+        o.material === this.streamMat ||
+        o.material === this.groundMistMat ||
+        o.material === this.abyssMistMat ||
+        o.material === this.dragonVeinMat
+      ) {
+        return;
+      }
       const src = o.geometry;
       if (!src?.attributes?.position) return;
       const gi = src.index ? src.toNonIndexed() : src.clone();
@@ -415,83 +429,414 @@ export class BiomeDecor {
   }
 
   // ==========================================================================
-  // MAP 1 — BÌA RỪNG CÚC PHƯƠNG: Đại thụ rễ bạnh có vân vỏ cây, God-rays mềm + Hoa Nấm Phát Quang
+  // MAP 1 — BÌA RỪNG CÚC PHƯƠNG (240m x 240m — Đêm Rừng Nguyên Sinh Âm U, Phế Tích Thành Cổ & Tử Địa Huyệt Boss 46m)
+  // Tuyệt đối KHÔNG dùng khối hình học thô (nấm tròn hoạt hình / cây cầu đa diện).
+  // Dùng hoàn toàn ảnh vẽ chi tiết AI + model 3D GLB thật + shader sương là mặt đất & mạch rồng Long Mạch.
   // ==========================================================================
   _buildMap01CucPhuong() {
-    const barkTex = makeProceduralTex('bark');
-    const barkMat = patchWallOcclusion(new THREE.MeshStandardMaterial({ map: barkTex, color: 0x8c765c, roughness: 0.88 }));
-    const leafMat = patchWallOcclusion(new THREE.MeshStandardMaterial({ color: 0x1e6638, emissive: 0x0a2914, roughness: 0.72, flatShading: true }));
-    const rayTex = makeProceduralTex('godray');
-    const rayMat = new THREE.MeshBasicMaterial({
-      map: rayTex,
+    const tex = getLoadedDecorTextures() || {};
+    const { maze } = this.map;
+    const yawRad = THREE.MathUtils.degToRad(camCfg.yaw || 45);
+
+    const makeBillboardGeo = (w, h, tilt = 0.34) => {
+      const g = new THREE.PlaneGeometry(w, h);
+      g.translate(0, h * 0.5, 0);
+      g.rotateX(-tilt);
+      g.rotateY(yawRad);
+      const n = g.attributes.normal;
+      for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 0.85, 0.52);
+      return g;
+    };
+
+    // 1. DẢI VÂN RỒNG LONG MẠCH RẠN NỨT DƯỚI ĐẤT (từ Tiền Đồn -> Quảng Trường Trống Đồng -> Tử Địa Huyệt Boss)
+    if (maze.dragonWaypoints && maze.dragonWaypoints.length >= 2) {
+      const curvePts = maze.dragonWaypoints.map(([x, z]) => new THREE.Vector3(x, 0.024, z));
+      const curve = new THREE.CatmullRomCurve3(curvePts);
+      const segs = 160;
+      const samples = curve.getSpacedPoints(segs);
+      const pos = [];
+      const uvs = [];
+      const idx = [];
+      const halfW = 1.15;
+      for (let i = 0; i <= segs; i++) {
+        const p = samples[i];
+        const pNext = samples[Math.min(segs, i + 1)];
+        const pPrev = samples[Math.max(0, i - 1)];
+        const tx = pNext.x - pPrev.x;
+        const tz = pNext.z - pPrev.z;
+        const len = Math.max(1e-4, Math.hypot(tx, tz));
+        const nx = -tz / len;
+        const nz = tx / len;
+        const wobble = Math.sin(i * 0.42) * 0.28;
+        pos.push(p.x + nx * (halfW + wobble), 0.024, p.z + nz * (halfW + wobble));
+        pos.push(p.x - nx * (halfW - wobble), 0.024, p.z - nz * (halfW - wobble));
+        uvs.push(0, i * 0.35, 1, i * 0.35);
+        if (i < segs) {
+          const b = i * 2;
+          idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        }
+      }
+      const veinGeo = new THREE.BufferGeometry();
+      veinGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      veinGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      veinGeo.setIndex(idx);
+
+      this.dragonVeinMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uHealed: { value: 0 },
+        },
+        vertexShader: [
+          'varying vec2 vUv;',
+          'void main() {',
+          '  vUv = uv;',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+          '}',
+        ].join('\n'),
+        fragmentShader: [
+          'uniform float uTime;',
+          'uniform float uHealed;',
+          'varying vec2 vUv;',
+          'void main() {',
+          '  float center = abs(vUv.x - 0.5) * 2.0;',
+          '  float meander = sin(vUv.y * 6.2 + sin(vUv.y * 2.3) * 1.6) * 0.24;',
+          '  float d = abs((vUv.x - 0.5) + meander);',
+          '  float core = 1.0 - smoothstep(0.02, 0.14, d);',
+          '  float branch = (1.0 - smoothstep(0.01, 0.07, abs(d - 0.16 * abs(sin(vUv.y * 9.0))))) * 0.55;',
+          '  float edgeFade = 1.0 - smoothstep(0.68, 0.98, center);',
+          '  float pulse = 0.55 + 0.45 * sin(vUv.y * 1.4 - uTime * 2.2);',
+          '  vec3 cursedCol = mix(vec3(0.32, 0.04, 0.02), vec3(0.86, 0.18, 0.07), pulse);',
+          '  vec3 healedCol = mix(vec3(0.95, 0.62, 0.12), vec3(1.0, 0.92, 0.52), core);',
+          '  vec3 col = mix(cursedCol, healedCol, uHealed);',
+          '  float alpha = (core * (0.34 + 0.52 * uHealed) + branch * 0.28) * edgeFade * (0.65 + 0.35 * pulse);',
+          '  if (alpha < 0.01) discard;',
+          '  gl_FragColor = vec4(col, alpha);',
+          '  #include <colorspace_fragment>',
+          '}',
+        ].join('\n'),
+      });
+      const veinMesh = new THREE.Mesh(veinGeo, this.dragonVeinMat);
+      veinMesh.renderOrder = 2;
+      this.group.add(veinMesh);
+    }
+
+    // 2. MỐC KHỔNG LỒ MAP 1: CỔ TRỐNG ĐỒNG ĐÔNG SƠN NẰM NGHIÊNG NỬA CHÌM DƯỚI ĐẤT BÙN & RỄ ĐA (Quảng trường trung tâm)
+    if (maze.landmarkDrum) {
+      const { x, z } = maze.landmarkDrum;
+      if (hasRoomModel('1_trong_dong_co_chim_dat')) {
+        const drum3d = placeRoomModel(
+          '1_trong_dong_co_chim_dat',
+          [{ x, z, y: -0.14, dx: 1, dz: 1, scale: 1.15 }],
+          { color: '#dfd2b7', emissive: '#2e2313', shadow: true },
+        );
+        drum3d.material = patchWallOcclusion(drum3d.material);
+        this.group.add(drum3d);
+      } else if (tex.drumSink) {
+        const drumMat = patchWallOcclusion(
+          new THREE.MeshLambertMaterial({
+            map: tex.drumSink,
+            color: 0xcabfa8,
+            emissive: 0x16140e,
+            alphaTest: 0.32,
+            alphaToCoverage: true,
+          }),
+        );
+        const drumCard = new THREE.Mesh(makeBillboardGeo(6.2, 5.4, 0.42), drumMat);
+        drumCard.position.set(x, -0.18, z);
+        this.group.add(drumCard);
+      }
+      this.solidObstacles.push({ x, z, r: 2.35 });
+    }
+
+    // 3. CỔNG THÀNH ĐÁ ONG ĐỔ SẬP TRƯỚC CẦU TỬ KHÍ VÀO HUYỆT BOSS 46M (2_cong_thanh_da_ong_sap.glb thật!)
+    if (maze.ruinedArch) {
+      const { x, z } = maze.ruinedArch;
+      const hasCustomArch = hasRoomModel('2_cong_thanh_da_ong_sap');
+      const archId = hasCustomArch ? '2_cong_thanh_da_ong_sap' : hasRoomModel('cong_lang') ? 'cong_lang' : null;
+      if (archId) {
+        const archMesh = placeRoomModel(
+          archId,
+          [{ x, z, y: -0.06, dx: 0, dz: 1, scale: hasCustomArch ? 1.14 : 1.12 }],
+          hasCustomArch
+            ? { color: '#cbbba6', emissive: '#291a11', shadow: true }
+            : { color: '#6b6257', emissive: '#170d09', shadow: true },
+        );
+        archMesh.material = patchWallOcclusion(archMesh.material);
+        this.group.add(archMesh);
+        // Hai trụ đá hai bên cổng có va chạm vật lý thật, ở giữa rộng ~4.4m cho người chơi bước xuyên qua cổng vòm!
+        this.solidObstacles.push({ x: x - 3.15, z, r: 0.92 }, { x: x + 3.15, z, r: 0.92 });
+      }
+    }
+
+    // 4. TÁM BIA ĐÁ TRẤN YỂM GÃY QUẤN XÍCH SẮT BAO QUANH MÉP VỰC TỬ ĐỊA HUYỆT BOSS 46M
+    if (maze.bossCrater) {
+      const { cx, cz, radius } = maze.bossCrater;
+      const obeliskSpots = [];
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + 0.38;
+        // Chừa lối Cổng Kết Giới ở phía Nam (+Z, ang ~ PI/2)
+        if (Math.abs(Math.sin(ang) - 1) < 0.16 && Math.cos(ang) > -0.45 && Math.cos(ang) < 0.45) continue;
+        const ox = cx + Math.cos(ang) * (radius - 1.9);
+        const oz = cz + Math.sin(ang) * (radius - 1.9);
+        if (!this.map.isWallAt(ox, oz)) {
+          obeliskSpots.push({ x: ox, z: oz, y: -0.06, dx: cx - ox, dz: cz - oz, scale: 0.95 + (i % 3) * 0.08 });
+          this.solidObstacles.push({ x: ox, z: oz, r: 0.92 });
+        }
+      }
+      if (obeliskSpots.length) {
+        if (hasRoomModel('4_bia_da_tran_yem_gay')) {
+          const ob = placeRoomModel('4_bia_da_tran_yem_gay', obeliskSpots, { color: '#c4bab0', emissive: '#38130c', shadow: false });
+          ob.material = patchWallOcclusion(ob.material);
+          this.group.add(ob);
+        } else if (tex.sealObelisk) {
+          const obMat = patchWallOcclusion(
+            new THREE.MeshLambertMaterial({
+              map: tex.sealObelisk,
+              color: 0x9c9288,
+              emissive: 0x290a06,
+              alphaTest: 0.32,
+              alphaToCoverage: true,
+            }),
+          );
+          const obGeo = makeBillboardGeo(2.55, 3.65, 0.28);
+          const inst = new THREE.InstancedMesh(obGeo, obMat, obeliskSpots.length);
+          obeliskSpots.forEach((s, idx) => {
+            _dummy.position.set(s.x, -0.08, s.z);
+            _dummy.rotation.set(0, 0, 0);
+            _dummy.scale.setScalar(0.94 + (idx % 3) * 0.08);
+            _dummy.updateMatrix();
+            inst.setMatrixAt(idx, _dummy.matrix);
+          });
+          inst.computeBoundingSphere();
+          this.group.add(inst);
+        }
+      }
+    }
+
+    // 5. KHÚC GỖ LIM CỔ THỤ MỤC PHỦ ĐÁ RÊU & GỐC ĐA RỄ BẠNH ĐÁ VÔI RẢI KHẮP BỜ ĐẤT ĐÁ HOANG VU (tự nhận GLB khi có!)
+    const logSpots = [];
+    const buttressSpots = [];
+    for (const r of maze.rooms) {
+      if (r.kind === 'boss') continue;
+      const [rx, rz] = r.center;
+      const tryLogs = r.kind === 'start' ? 1 : 2;
+      for (let k = 0; k < tryLogs; k++) {
+        const a = this.rng.range(0, Math.PI * 2);
+        const dist = this.rng.range(r.kind === 'start' ? 6.8 : 5.4, 9.4);
+        const px = rx + Math.cos(a) * dist;
+        const pz = rz + Math.sin(a) * dist;
+        if (!this.map.isWallAt(px, pz) && !this.map.isWallAt(px + 1.4, pz) && !this.map.isWallAt(px - 1.4, pz)) {
+          if (logSpots.every((o) => Math.hypot(o.x - px, o.z - pz) > 12.5)) {
+            logSpots.push({ x: px, z: pz, dx: Math.cos(a + 1.2), dz: Math.sin(a + 1.2), sc: this.rng.range(0.9, 1.22), scale: this.rng.range(0.9, 1.22) });
+            this.solidObstacles.push({ x: px, z: pz, r: 0.92 });
+          }
+        }
+      }
+      // Đặt Gốc Đa Cổ Thụ Rễ Bạnh Bám Đá trên bờ đất đá ngay mép trảng rừng
+      for (let t = 0; t < 4; t++) {
+        const a = this.rng.range(0, Math.PI * 2);
+        const px = rx + Math.cos(a) * this.rng.range(9.5, 14.5);
+        const pz = rz + Math.sin(a) * this.rng.range(9.5, 14.5);
+        const [tx, tz] = this.map.tileAt(px, pz);
+        if (this.map.isWallTile(tx, tz) && maze.wallKind?.[tz * maze.W + tx] === 3) {
+          if (buttressSpots.every((o) => Math.hypot(o.x - px, o.z - pz) > 14.5)) {
+            const sc = this.rng.range(0.95, 1.34);
+            buttressSpots.push({ x: px, z: pz, dx: rx - px, dz: rz - pz, sc, scale: sc });
+          }
+        }
+      }
+    }
+    // Bổ sung đá rêu gỗ mục & gốc đa rễ bạnh dọc các bờ đường mòn hoang vu (corridorNodes)
+    for (const cn of maze.corridorNodes || []) {
+      const [cx, cz] = cn.center;
+      for (let t = 0; t < 3; t++) {
+        const a = this.rng.range(0, Math.PI * 2);
+        const px = cx + Math.cos(a) * this.rng.range(5.2, 8.2);
+        const pz = cz + Math.sin(a) * this.rng.range(5.2, 8.2);
+        const [tx, tz] = this.map.tileAt(px, pz);
+        if (this.map.isWallTile(tx, tz) && maze.wallKind?.[tz * maze.W + tx] === 3) {
+          if (this.rng.chance(0.45) && logSpots.every((o) => Math.hypot(o.x - px, o.z - pz) > 13.5)) {
+            const sc = this.rng.range(0.88, 1.18);
+            logSpots.push({ x: px, z: pz, dx: cx - px, dz: cz - pz, sc, scale: sc });
+          } else if (buttressSpots.every((o) => Math.hypot(o.x - px, o.z - pz) > 15.5)) {
+            const sc = this.rng.range(0.92, 1.28);
+            buttressSpots.push({ x: px, z: pz, dx: cx - px, dz: cz - pz, sc, scale: sc });
+          }
+        }
+      }
+    }
+
+    if (logSpots.length) {
+      if (hasRoomModel('5_than_cay_muc_da_reu')) {
+        const lg = placeRoomModel(
+          '5_than_cay_muc_da_reu',
+          logSpots.map((s) => ({ ...s, y: -0.06 })),
+          { color: '#bfb39e', emissive: '#1e1912', shadow: false },
+        );
+        lg.material = patchWallOcclusion(lg.material);
+        this.group.add(lg);
+      } else if (tex.rotLog) {
+        const logMat = patchWallOcclusion(
+          new THREE.MeshLambertMaterial({
+            map: tex.rotLog,
+            color: 0x998e7c,
+            emissive: 0x0e0b08,
+            alphaTest: 0.32,
+            alphaToCoverage: true,
+          }),
+        );
+        const logGeo = makeBillboardGeo(3.2, 2.35, 0.44);
+        const inst = new THREE.InstancedMesh(logGeo, logMat, logSpots.length);
+        logSpots.forEach((s, idx) => {
+          _dummy.position.set(s.x, -0.06, s.z);
+          _dummy.rotation.set(0, 0, 0);
+          _dummy.scale.setScalar(s.sc);
+          _dummy.updateMatrix();
+          inst.setMatrixAt(idx, _dummy.matrix);
+        });
+        inst.computeBoundingSphere();
+        this.group.add(inst);
+      }
+    }
+
+    if (buttressSpots.length) {
+      if (hasRoomModel('3_goc_da_co_thu_re_banh')) {
+        const rt = placeRoomModel(
+          '3_goc_da_co_thu_re_banh',
+          buttressSpots.map((s) => ({ ...s, y: -0.1 })),
+          { color: '#b8ae9b', emissive: '#191711', shadow: false },
+        );
+        rt.material = patchWallOcclusion(rt.material);
+        this.group.add(rt);
+      } else if (tex.rootTrunk) {
+        const rootMat = patchWallOcclusion(
+          new THREE.MeshLambertMaterial({
+            map: tex.rootTrunk,
+            color: 0x807868,
+            emissive: 0x0b0a07,
+            alphaTest: 0.32,
+            alphaToCoverage: true,
+          }),
+        );
+        const rootGeo = makeBillboardGeo(5.4, 5.2, 0.34);
+        const inst = new THREE.InstancedMesh(rootGeo, rootMat, buttressSpots.length);
+        buttressSpots.forEach((s, idx) => {
+          _dummy.position.set(s.x, 0.22, s.z);
+          _dummy.rotation.set(0, 0, 0);
+          _dummy.scale.setScalar(s.sc);
+          _dummy.updateMatrix();
+          inst.setMatrixAt(idx, _dummy.matrix);
+        });
+        inst.computeBoundingSphere();
+        this.group.add(inst);
+      }
+    }
+
+    // 6. LỚP SƯƠNG LẠNH BÒ SÁT MẶT ĐẤT RỪNG ĐÊM & SƯƠNG MÁU ĐEN DƯỚI ĐÁY VỰC HUYỆT BOSS
+    const MIST_VERT = [
+      'varying vec2 vUv;',
+      'varying vec3 vWorld;',
+      'void main() {',
+      '  vUv = uv;',
+      '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+      '  vWorld = wp.xyz;',
+      '  gl_Position = projectionMatrix * viewMatrix * wp;',
+      '}',
+    ].join('\n');
+    const MIST_FRAG = [
+      'uniform float uTime;',
+      'uniform vec3 uMistCol;',
+      'uniform float uDensity;',
+      'varying vec2 vUv;',
+      'varying vec3 vWorld;',
+      'float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+      'float n2(vec2 p){',
+      '  vec2 i = floor(p); vec2 f = fract(p); vec2 u = f*f*(3.0-2.0*f);',
+      '  return mix(mix(h2(i), h2(i+vec2(1.0,0.0)), u.x), mix(h2(i+vec2(0.0,1.0)), h2(i+vec2(1.0,1.0)), u.x), u.y);',
+      '}',
+      'void main() {',
+      '  vec2 q = vWorld.xz * 0.055 + vec2(uTime * 0.032, -uTime * 0.021);',
+      '  float f = n2(q) * 0.58 + n2(q * 2.3 - uTime * 0.04) * 0.42;',
+      '  float radial = 1.0 - smoothstep(0.22, 0.5, length(vUv - 0.5));',
+      '  float a = smoothstep(0.34, 0.86, f) * radial * uDensity;',
+      '  if (a < 0.01) discard;',
+      '  gl_FragColor = vec4(uMistCol, a);',
+      '  #include <colorspace_fragment>',
+      '}',
+    ].join('\n');
+
+    this.groundMistMat = new THREE.ShaderMaterial({
+      vertexShader: MIST_VERT,
+      fragmentShader: MIST_FRAG,
       transparent: true,
-      opacity: 0.55,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uMistCol: { value: new THREE.Color('#20383a') },
+        uDensity: { value: 0.36 },
+      },
+    });
+    for (const r of maze.rooms) {
+      if (r.kind === 'boss') continue;
+      const mPlane = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), this.groundMistMat);
+      mPlane.rotation.x = -Math.PI * 0.5;
+      mPlane.position.set(r.center[0], 0.16, r.center[1]);
+      mPlane.renderOrder = 3;
+      this.group.add(mPlane);
+    }
+
+    if (maze.bossCrater) {
+      this.abyssMistMat = new THREE.ShaderMaterial({
+        vertexShader: MIST_VERT,
+        fragmentShader: MIST_FRAG,
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uMistCol: { value: new THREE.Color('#2e0907') },
+          uDensity: { value: 0.62 },
+        },
+      });
+      const abyssPlane = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), this.abyssMistMat);
+      abyssPlane.rotation.x = -Math.PI * 0.5;
+      abyssPlane.position.set(maze.bossCrater.cx, -0.35, maze.bossCrater.cz);
+      abyssPlane.renderOrder = 3;
+      this.group.add(abyssPlane);
+    }
+
+    // 7. ĐOM ĐÓM HỔ PHÁCH RỪNG GIÀ & TÀN LỬA HUYẾT KHÍ QUANH TỬ ĐỊA (phân bố toàn bản đồ 240x240m)
+    const count = 135;
+    const moteGeo = new THREE.OctahedronGeometry(0.055, 0);
+    const moteMat = new THREE.MeshBasicMaterial({
+      color: 0xffc46b,
+      transparent: true,
+      opacity: 0.85,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      side: THREE.DoubleSide,
     });
-
-    for (const pt of this._edgePoints(14, 9.8, 13.0, 28, 148)) {
-      const tree = new THREE.Group();
-      tree.position.set(pt.x, 0, pt.z);
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.35, 6.8, 9), barkMat);
-      trunk.position.y = 3.4;
-      tree.add(trunk);
-      for (let b = 0; b < 4; b++) {
-        const fin = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.6, 5), barkMat);
-        const a = (b * Math.PI) / 2 + 0.4;
-        fin.position.set(Math.cos(a) * 0.95, 1.2, Math.sin(a) * 0.95);
-        fin.rotation.z = -Math.cos(a) * 0.35;
-        fin.rotation.x = Math.sin(a) * 0.35;
-        tree.add(fin);
-      }
-      for (const [dx, dy, dz, r] of [[0, 6.9, 0, 2.3], [-1.2, 6.2, 0.8, 1.6], [1.1, 6.4, -0.7, 1.7]]) {
-        const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), leafMat);
-        canopy.position.set(dx, dy, dz);
-        canopy.scale.y = 0.68;
-        tree.add(canopy);
-      }
-      this.group.add(tree);
-
-      // Tia nắng ban sớm God-rays dạng dải lụa sáng mềm không lộ đáy cứng
-      if (pt.side < 0) {
-        const rayGrp = new THREE.Group();
-        rayGrp.position.set(pt.spineX + this.rng.range(-2.2, 2.2), 4.2, pt.z);
-        rayGrp.rotation.z = -0.34;
-        for (const ry of [0, Math.PI * 0.5]) {
-          const plane = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 8.6), rayMat);
-          plane.rotation.y = ry;
-          rayGrp.add(plane);
-        }
-        this.group.add(rayGrp);
-      }
+    this.ambientMotes = new THREE.InstancedMesh(moteGeo, moteMat, count);
+    this.ambientMotes.frustumCulled = false;
+    for (let i = 0; i < count; i++) {
+      const inBoss = i < 36 && maze.bossCrater;
+      const cx = inBoss ? maze.bossCrater.cx : this.rng.range(18, this.map.sizeX - 18);
+      const cz = inBoss ? maze.bossCrater.cz : this.rng.range(18, this.map.sizeZ - 18);
+      const rad = inBoss ? this.rng.range(2, 24) : 0;
+      const ang = this.rng.range(0, Math.PI * 2);
+      this.motesData.push({
+        x: cx + Math.cos(ang) * rad,
+        y: this.rng.range(0.3, 3.4),
+        z: cz + Math.sin(ang) * rad,
+        yMin: 0.25,
+        yMax: 3.6,
+        vy: (inBoss ? 0.42 : 0.2) * this.rng.range(0.65, 1.4),
+        phase: this.rng.range(0, Math.PI * 2),
+        amp: this.rng.range(0.45, 1.35),
+      });
     }
-
-    // 8 Cụm Hoa Nấm Phát Quang đặt ngay dọc lối chính (bán kính kích hoạt 2.45m nhạy & rõ)
-    const stemMat = new THREE.MeshStandardMaterial({ color: 0xa6e8d0, emissive: 0x226652 });
-    const capMat = new THREE.MeshStandardMaterial({ color: 0x26ffbe, emissive: 0x10b882, emissiveIntensity: 1.25 });
-    const capGeo = new THREE.SphereGeometry(0.45, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
-    const stemGeo = new THREE.CylinderGeometry(0.08, 0.12, 0.48, 7);
-
-    for (const pt of this._spinePoints(8, 36, 138, 1.8, 2.6)) {
-      const cluster = new THREE.Group();
-      cluster.position.set(pt.x, 0, pt.z);
-      for (const [dx, dz, sc] of [[0, 0, 1.18], [0.44, -0.28, 0.82], [-0.38, 0.32, 0.75]]) {
-        const st = new THREE.Mesh(stemGeo, stemMat);
-        st.position.set(dx, 0.23 * sc, dz);
-        st.scale.setScalar(sc);
-        const cp = new THREE.Mesh(capGeo, capMat);
-        cp.position.set(dx, 0.44 * sc, dz);
-        cp.scale.setScalar(sc);
-        cluster.add(st, cp);
-      }
-      const ring = makeRingMesh(1.9, 2.22, 0x2affc2, 0.48);
-      cluster.add(ring);
-      this.group.add(cluster);
-      this.mushrooms.push({ x: pt.x, z: pt.z, cluster, ring, cd: 0, slowT: 0 });
-    }
-
-    this._spawnAmbientMotes(75, 0x7affb8, 0.35, 3.6, 0.28, 0.065);
+    this.group.add(this.ambientMotes);
   }
 
   // ==========================================================================
@@ -1253,26 +1598,14 @@ export class BiomeDecor {
       this.ambientMotes.instanceMatrix.needsUpdate = true;
     }
 
-    // --- MAP 1: Hoa Nấm Phát Quang (bán kính 2.45m nhạy) ---
-    for (const sh of this.mushrooms) {
-      if (sh.cd > 0) sh.cd -= dt;
-      if (sh.slowT > 0) {
-        sh.slowT -= dt;
-        if (Math.hypot(p.pos.x - sh.x, p.pos.z - sh.z) <= 3.2) p.biomeMoveMul = Math.min(p.biomeMoveMul, 0.72);
-      }
-      sh.ring.material.opacity = sh.cd > 0 ? 0.14 : 0.4 + 0.18 * Math.sin(this.time * 4);
-      if (sh.cd <= 0 && Math.hypot(p.pos.x - sh.x, p.pos.z - sh.z) <= 2.45) {
-        sh.cd = 5.5;
-        sh.slowT = 1.6;
-        game.elementalWake?.flashFloorPool(sh.x, sh.z, 'moc', 3.6, 0.68, 0.85);
-        this._toastOnce('Hoa nấm phát quang bung phấn — Lướt Tàn Ảnh để vọt qua tức thì!');
-        for (const m of game.monsters) {
-          if (!m.dead && Math.hypot(m.pos.x - sh.x, m.pos.z - sh.z) <= 3.6) {
-            m.status?.apply('thuy', p.combat);
-            m.status?.apply('moc', p.combat);
-          }
-        }
-      }
+    // --- MAP 1: Sương lạnh mặt đất, Sương vực Tử Địa & Dải Vân Rồng Long Mạch ---
+    if (this.groundMistMat) this.groundMistMat.uniforms.uTime.value = this.time;
+    if (this.abyssMistMat) this.abyssMistMat.uniforms.uTime.value = this.time;
+    if (this.dragonVeinMat) {
+      this.dragonVeinMat.uniforms.uTime.value = this.time;
+      const targetHeal = game.bossRoom?.down ? 1 : 0;
+      const curHeal = this.dragonVeinMat.uniforms.uHealed.value;
+      this.dragonVeinMat.uniforms.uHealed.value += (targetHeal - curHeal) * Math.min(1, dt * 1.8);
     }
 
     // --- MAP 2: Shader Nước Suối & Mạch Linh Tuyền ---

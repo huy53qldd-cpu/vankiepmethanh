@@ -496,12 +496,13 @@ export default {
       uniforms: {
         uPrimary: { value: palette.primary.clone() },
         uSecondary: { value: palette.secondary.clone() },
+        uGlow: { value: palette.glow.clone() },
         uDark: { value: palette.dark.clone() },
         uSpread: { value: 0.0 },
         uFadeInward: { value: 0.0 },
         uOpacity: { value: 0.0 },
         uTime: { value: 0.0 },
-        uSmolder: { value: element === 'hoa' ? 1.0 : 0.0 }
+        uSmolder: { value: element === 'hoa' || element === 'tho' ? 1.0 : 0.4 }
       },
       transparent: true,
       depthWrite: false,

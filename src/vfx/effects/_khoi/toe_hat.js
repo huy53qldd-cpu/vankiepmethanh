@@ -1,36 +1,88 @@
 // src/vfx/effects/_khoi/toe_hat.js
-// Khối dùng chung: tóe tia / hạt có tham số, tối ưu bằng Pool InstancedMesh dùng chung geometry & material
-// để khi đánh bầy 10–12 quái không phải tạo/hủy VBO hay cấp phát Float32Array liên tục mỗi khung hình.
+// Khoi hat toe tia nang luong the he moi (Pool InstancedMesh dung chung):
+// - Thay tam giac phang bet mau cu bang Luoi Tia Cheo 3D (Crossed Dual-Fin Spark) nhin ro tu moi goc 3D.
+// - Shader rieng co Nhan Nong Ruc o dau mui tia + Duoi Keo Muot + Quang Mau Nguyen To mem min, 0 canh cung.
 
 import * as THREE from 'three';
 
-function createDiamondSparkGeometry() {
+const SPARK_VERT = [
+  'varying vec2 vUv;',
+  'varying vec3 vColor;',
+  'void main() {',
+  '  vUv = uv;',
+  '  #ifdef USE_INSTANCING_COLOR',
+  '    vColor = instanceColor;',
+  '  #else',
+  '    vColor = vec3(1.0, 0.75, 0.35);',
+  '  #endif',
+  '  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);',
+  '}'
+].join('\n');
+
+const SPARK_FRAG = [
+  'varying vec2 vUv;',
+  'varying vec3 vColor;',
+  'void main() {',
+  '  // vUv.y: 0.0 = duoi tia, 1.0 = dau mui tia; vUv.x: 0..1 be ngang',
+  '  float across = abs(vUv.x * 2.0 - 1.0);',
+  '  float along = vUv.y;',
+  '  // Dau mui tia thon nhon o 0.78..1.0, duoi vuot manh mem ve 0.0',
+  '  float widthProfile = sin(clamp(along, 0.0, 1.0) * 3.14159265);',
+  '  widthProfile = pow(max(0.001, widthProfile), 0.62) * mix(0.45, 1.0, smoothstep(0.0, 0.72, along));',
+  '  float normAcross = across / max(0.06, widthProfile);',
+  '  if (normAcross > 1.0) discard;',
+  '',
+  '  float core = exp(-normAcross * normAcross * 14.0) * smoothstep(0.08, 0.78, along) * (1.0 - smoothstep(0.90, 1.0, along));',
+  '  float glow = exp(-normAcross * normAcross * 3.6) * smoothstep(0.0, 0.35, along) * (1.0 - smoothstep(0.86, 1.0, along));',
+  '  float alpha = clamp(glow * 0.82 + core * 0.98, 0.0, 1.0);',
+  '  if (alpha < 0.012) discard;',
+  '',
+  '  // vColor da nhan san he so fade; day nhan sang o tam tia nhung giu nguyen sac do nguyen to o ria',
+  '  float mag = max(vColor.r, max(vColor.g, vColor.b));',
+  '  vec3 hotWhite = vec3(1.0, 0.97, 0.90) * mag * 1.35;',
+  '  vec3 col = mix(vColor * 1.22, hotWhite, clamp(core * 0.76, 0.0, 1.0));',
+  '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
+// 2 mat phang giao nhau chu thap quanh truc +Z (4 tam giac): bay huong nao cung thay day dan, khong bao gio bi nghieng mong!
+function createCrossedSparkGeometry() {
+  const hw = 0.36;
   const positions = new Float32Array([
-    0, 0, 0.5,
-    0.18, 0, 0,
-    0, 0, -0.5,
-    -0.18, 0, 0,
+    // Mat XZ (nam ngang)
+    -hw, 0, -0.5,   hw, 0, -0.5,   hw, 0, 0.5,  -hw, 0, 0.5,
+    // Mat YZ (dung doc)
+    0, -hw, -0.5,   0,  hw, -0.5,  0,  hw, 0.5,   0, -hw, 0.5
   ]);
-  const indices = [0, 1, 2, 0, 2, 3];
+  const uvs = new Float32Array([
+    0, 0,  1, 0,  1, 1,  0, 1,
+    0, 0,  1, 0,  1, 1,  0, 1
+  ]);
+  const indices = [
+    0, 1, 2,  0, 2, 3,
+    4, 5, 6,  4, 6, 7
+  ];
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   return geo;
 }
 
-const sharedSparkGeo = createDiamondSparkGeometry();
-const sharedSparkMat = new THREE.MeshBasicMaterial({
-  color: 0xffffff,
+const sharedSparkGeo = createCrossedSparkGeometry();
+const sharedSparkMat = new THREE.ShaderMaterial({
+  vertexShader: SPARK_VERT,
+  fragmentShader: SPARK_FRAG,
   transparent: true,
-  opacity: 1,
   depthWrite: false,
   blending: THREE.AdditiveBlending,
-  side: THREE.DoubleSide,
+  side: THREE.DoubleSide
 });
 
 const BUCKETS = [16, 40, 96, 192];
-const MAX_POOL_PER_BUCKET = 10;
-const _pools = new Map(BUCKETS.map((b) => [b, []]));
+const MAX_POOL_PER_BUCKET = 12;
+const _pools = new Map(BUCKETS.map(function (b) { return [b, []]; }));
 
 const _dummyPos = new THREE.Vector3();
 const _dummyQuat = new THREE.Quaternion();
@@ -53,12 +105,12 @@ function acquireSlot(cap) {
   const instanced = new THREE.InstancedMesh(sharedSparkGeo, sharedSparkMat, cap);
   instanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   instanced.frustumCulled = false;
-  // Khởi tạo sẵn buffer màu instance một lần duy nhất
+  instanced.renderOrder = 24;
   _tmpColor.setRGB(0, 0, 0);
   for (let i = 0; i < cap; i++) instanced.setColorAt(i, _tmpColor);
   return {
-    cap,
-    instanced,
+    cap: cap,
+    instanced: instanced,
     px: new Float32Array(cap),
     py: new Float32Array(cap),
     pz: new Float32Array(cap),
@@ -70,7 +122,7 @@ function acquireSlot(cap) {
     size: new Float32Array(cap),
     cr: new Float32Array(cap),
     cg: new Float32Array(cap),
-    cb: new Float32Array(cap),
+    cb: new Float32Array(cap)
   };
 }
 
@@ -84,31 +136,35 @@ function releaseSlot(slot) {
   }
 }
 
-export function createToeHat(scene, opts = {}) {
-  const {
-    origin = new THREE.Vector3(),
-    direction = new THREE.Vector3(0, 0, 1),
-    count = 16,
-    spreadAngle = 60,
-    verticalSpread = 35,
-    speedMin = 3.0,
-    speedMax = 7.0,
-    gravity = 9.8,
-    drag = 2.2,
-    sizeMin = 0.08,
-    sizeMax = 0.16,
-    stretch = 2.6,
-    lifeMin = 0.14,
-    lifeMax = 0.28,
-    coreColor,
-    color,
-    spawnRadius = 0.04,
-  } = opts;
+export function createToeHat(scene, opts) {
+  const cfg = opts || {};
+  const origin = cfg.origin || new THREE.Vector3();
+  const direction = cfg.direction || new THREE.Vector3(0, 0, 1);
+  const count = cfg.count !== undefined ? cfg.count : 16;
+  const spreadAngle = cfg.spreadAngle !== undefined ? cfg.spreadAngle : 60;
+  const verticalSpread = cfg.verticalSpread !== undefined ? cfg.verticalSpread : 35;
+  const speedMin = cfg.speedMin !== undefined ? cfg.speedMin : 3.0;
+  const speedMax = cfg.speedMax !== undefined ? cfg.speedMax : 7.0;
+  const gravity = cfg.gravity !== undefined ? cfg.gravity : 9.8;
+  const drag = cfg.drag !== undefined ? cfg.drag : 2.2;
+  const sizeMin = cfg.sizeMin !== undefined ? cfg.sizeMin : 0.08;
+  const sizeMax = cfg.sizeMax !== undefined ? cfg.sizeMax : 0.16;
+  const stretch = cfg.stretch !== undefined ? cfg.stretch : 2.8;
+  const lifeMin = cfg.lifeMin !== undefined ? cfg.lifeMin : 0.14;
+  const lifeMax = cfg.lifeMax !== undefined ? cfg.lifeMax : 0.28;
+  const coreColor = cfg.coreColor;
+  const color = cfg.color;
+  const spawnRadius = cfg.spawnRadius !== undefined ? cfg.spawnRadius : 0.04;
 
   const safeCount = Math.max(1, Math.floor(count));
   const cap = pickBucket(safeCount);
   const slot = acquireSlot(cap);
-  const { instanced, px, py, pz, vx, vy, vz, age, maxLife, size, cr, cg, cb } = slot;
+  const instanced = slot.instanced;
+  const px = slot.px, py = slot.py, pz = slot.pz;
+  const vx = slot.vx, vy = slot.vy, vz = slot.vz;
+  const age = slot.age, maxLife = slot.maxLife, size = slot.size;
+  const cr = slot.cr, cg = slot.cg, cb = slot.cb;
+
   instanced.count = safeCount;
   instanced.visible = true;
 
@@ -116,8 +172,8 @@ export function createToeHat(scene, opts = {}) {
   const halfSpread = THREE.MathUtils.degToRad(spreadAngle * 0.5);
   const halfVert = THREE.MathUtils.degToRad(verticalSpread * 0.5);
 
-  const colA = coreColor || color || _tmpColor.setRGB(1, 1, 1);
-  const colB = color || coreColor || _tmpColor.setRGB(1, 1, 1);
+  const colA = color || coreColor || _tmpColor.setRGB(1, 0.7, 0.3);
+  const colB = coreColor || color || _tmpColor.setRGB(1, 0.9, 0.6);
   const ar = colA.r, ag = colA.g, ab = colA.b;
   const br = colB.r, bg = colB.g, bb = colB.b;
 
@@ -139,7 +195,8 @@ export function createToeHat(scene, opts = {}) {
     maxLife[i] = THREE.MathUtils.lerp(lifeMin, lifeMax, Math.random());
     size[i] = THREE.MathUtils.lerp(sizeMin, sizeMax, Math.random());
 
-    const mixT = Math.random();
+    // Giu 70% sac mau nguyen to dam (color), chi pha nhe 30% coreColor de khong bac trang
+    const mixT = Math.random() * 0.34;
     const r = ar + (br - ar) * mixT;
     const g = ag + (bg - ag) * mixT;
     const b = ab + (bb - ab) * mixT;
@@ -184,13 +241,13 @@ export function createToeHat(scene, opts = {}) {
 
       if (py[i] < 0.03) {
         py[i] = 0.03;
-        vy[i] *= -0.25;
+        vy[i] *= -0.32;
       }
 
-      const fade = 1 - t * t;
+      const fade = 1.0 - t * t;
       const spd = Math.hypot(vx[i], vy[i], vz[i]);
-      const s = size[i] * (0.4 + 0.6 * fade);
-      const len = s * (1.0 + Math.min(spd * 0.35, stretch));
+      const s = size[i] * (0.48 + 0.52 * fade);
+      const len = s * (1.25 + Math.min(spd * 0.45, stretch * 1.25));
 
       _dummyPos.set(px[i], py[i], pz[i]);
       if (spd > 0.01) {
@@ -216,14 +273,14 @@ export function createToeHat(scene, opts = {}) {
 
   return {
     mesh: instanced,
-    update,
-    isFinished() {
+    update: update,
+    isFinished: function () {
       return aliveCount <= 0;
     },
-    dispose() {
+    dispose: function () {
       if (disposed) return;
       disposed = true;
       releaseSlot(slot);
-    },
+    }
   };
 }

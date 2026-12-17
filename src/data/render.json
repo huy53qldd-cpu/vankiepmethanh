@@ -1,17 +1,18 @@
 {
-  "_note": "Thông số hiển thị và cảm giác đòn Hướng A (góc nhìn sau lưng mặc định 15.1m, góc chúc 29°, trục Nam → Bắc chống chóng mặt). Đơn vị: độ, mét, mili giây.",
+  "_note": "Thông số hiển thị và cảm giác đòn chuẩn Góc chéo 45° (2A — chuẩn hình đích 4_phe_tich.jpg): chạy tự do 360° mọi ngả mê cung, ống kính trượt mở tầm nhìn trước mặt (Dynamic Look-Ahead).",
   "camera": {
     "fov": 42,
-    "pitch": 29,
-    "yaw": 0,
-    "distance": 15.1,
+    "pitch": 36,
+    "yaw": 45,
+    "distance": 14.8,
     "distanceMin": 11.0,
     "distanceMax": 19.0,
-    "lookUpY": 1.15,
-    "lookAheadZ": -2.2,
-    "bossZoom": 1.08,
+    "lookUpY": 1.05,
+    "lookAheadDist": 3.4,
+    "lookAheadLerp": 3.4,
+    "bossZoom": 1.16,
     "near": 0.45,
-    "far": 220,
+    "far": 240,
     "followLerp": 8.5
   },
   "renderer": {
@@ -43,6 +44,6 @@
     "damageNumberLife": 0.85
   },
   "minimap": {
-    "viewRadius": 28
+    "viewRadius": 36
   }
 }

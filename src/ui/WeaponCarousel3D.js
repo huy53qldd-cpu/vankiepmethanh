@@ -1335,7 +1335,8 @@ export class WeaponCarousel3D {
       this.sound?.play('chem', 'burst', this.anchorPos);
     }
 
-    // Quay mặt về phía ống kính suốt 1.40s đầu để khoe trọn chiêu thức, rồi xoay mượt 180° về hướng Tiến (-Z = Math.PI) ở 1.40s..1.82s
+    // Quay mặt về phía ống kính suốt 1.40s đầu để khoe trọn chiêu thức, rồi xoay mượt về hướng tiến của Camera (ví dụ Tây Bắc ở yaw 45°) ở 1.40s..1.82s
+    const launchFwdYaw = THREE.MathUtils.degToRad(this.rig?.cfg?.yaw || 0) - Math.PI;
     if (t < 1.4) {
       const heroYaw = 0.14 - (t / 1.4) * 0.24;
       p.targetYaw = heroYaw;
@@ -1343,7 +1344,7 @@ export class WeaponCarousel3D {
     } else {
       const turnU = Math.min(1, (t - 1.4) / 0.42);
       const easeTurn = turnU * turnU * (3 - 2 * turnU);
-      const heroYaw = -0.1 + (Math.PI - -0.1) * easeTurn;
+      const heroYaw = -0.1 + (launchFwdYaw - -0.1) * easeTurn;
       p.targetYaw = heroYaw;
       p.obj.rotation.y = heroYaw;
     }
@@ -1390,8 +1391,9 @@ export class WeaponCarousel3D {
 
   _finishLaunch() {
     const p = this.game.player;
-    p.targetYaw = Math.PI;
-    p.obj.rotation.set(0, Math.PI, 0);
+    const launchFwdYaw = THREE.MathUtils.degToRad(this.rig?.cfg?.yaw || 0) - Math.PI;
+    p.targetYaw = launchFwdYaw;
+    p.obj.rotation.set(0, launchFwdYaw, 0);
     p.obj.position.copy(this.anchorPos);
     if (this.game.elementalWake) this.game.elementalWake.activeRibbon = null;
 

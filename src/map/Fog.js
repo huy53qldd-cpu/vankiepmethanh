@@ -86,28 +86,29 @@ export class Fog {
     scene.add(this.mesh);
   }
 
-  // Mở mây quanh vị trí (x, z) + mở rộng tầm nhìn chiều sâu hướng Bắc (-Z) cho góc camera sau lưng 15.1m
+  // Mở sương mù tròn đều 360° quanh nhân vật kèm vạt mở rộng theo hướng ống kính chéo 45°
   reveal(x, z) {
     const ts = this.map.ts;
     const [ptx, ptz] = this.map.tileAt(x, z);
     const key = `${ptx},${ptz}`;
     if (key === this.lastTile) return false;
     this.lastTile = key;
-    const rT = Math.max(this.radius, 16) / ts;
-    const rFwd = Math.max(this.radius + 13, 26) / ts;
-    const rX = Math.ceil(rT + 2);
-    const rZNorth = Math.ceil(rFwd + 2);
-    const rZSouth = Math.ceil(rT + 1);
+    const rT = Math.max(this.radius, 18) / ts;
+    const rFwd = Math.max(this.radius + 9, 26) / ts;
+    const span = Math.ceil(rFwd + 2);
+    // Trục tiến màn hình của Camera chéo 45° là hướng Tây Bắc (-1/sqrt2, -1/sqrt2)
+    const invSqrt2 = Math.SQRT1_2;
     let changed = false;
-    for (let dz = -rZNorth; dz <= rZSouth; dz++)
-      for (let dx = -rX; dx <= rX; dx++) {
+    for (let dz = -span; dz <= span; dz++) {
+      for (let dx = -span; dx <= span; dx++) {
         const tx = ptx + dx;
         const tz = ptz + dz;
         if (tx < 0 || tz < 0 || tx >= this.W || tz >= this.H) continue;
-        // Kéo giãn hình elip tầm nhìn về phía trước (-Z) để thấy sâu hành lang & quái từ góc 29°
-        const effZ = dz < 0 ? dz * (rT / rFwd) : dz;
-        const d = Math.hypot(dx, effZ);
-        const v = Math.max(0, Math.min(1, (rT - d) / 1.6));
+        const fwdProj = (-dx - dz) * invSqrt2;
+        const sideProj = (dx - dz) * invSqrt2;
+        const effFwd = fwdProj > 0 ? fwdProj * (rT / rFwd) : fwdProj;
+        const d = Math.hypot(sideProj, effFwd);
+        const v = Math.max(0, Math.min(1, (rT - d) / 1.8));
         const val = Math.round(v * 255);
         const i = tz * this.W + tx;
         if (val > this.explored[i]) {
@@ -115,6 +116,7 @@ export class Fog {
           changed = true;
         }
       }
+    }
     if (changed) {
       this.texture.needsUpdate = true;
       this.version++;

@@ -7,11 +7,11 @@
   "_gearFitNote": "Đồ so với mệnh nhân vật (GDD 6): đồ sinh mệnh, đồng hành, mệnh khắc đồ, đồ khắc mệnh.",
   "gearFit": { "itemFeedsHero": 1.2, "same": 1.1, "heroBeatsItem": 0.9, "itemBeatsHero": 0.8 },
   "palettes": {
-    "kim":  { "name": "Kim",  "primary": "#f4e3a8", "secondary": "#d9a441", "glow": "#fffbe6", "dark": "#6b5320" },
-    "moc":  { "name": "Mộc",  "primary": "#3fd7a0", "secondary": "#1f8f5f", "glow": "#c8ffe8", "dark": "#14432f" },
-    "thuy": { "name": "Thủy", "primary": "#55aaff", "secondary": "#2366c9", "glow": "#d8efff", "dark": "#122a55" },
-    "hoa":  { "name": "Hỏa",  "primary": "#ff7a2e", "secondary": "#d6311b", "glow": "#fff0c8", "dark": "#5a160c" },
-    "tho":  { "name": "Thổ",  "primary": "#d2a45a", "secondary": "#8c6430", "glow": "#fff1cf", "dark": "#43301a" }
+    "kim":  { "name": "Kim",  "primary": "#f5c43d", "secondary": "#b87b16", "glow": "#fff6cc", "dark": "#3b2708" },
+    "moc":  { "name": "Mộc",  "primary": "#18e082", "secondary": "#0a8a52", "glow": "#b8ffe0", "dark": "#052b1a" },
+    "thuy": { "name": "Thủy", "primary": "#22a4ff", "secondary": "#0d52b8", "glow": "#c8f6ff", "dark": "#061b42" },
+    "hoa":  { "name": "Hỏa",  "primary": "#ff420a", "secondary": "#b51204", "glow": "#ffcf68", "dark": "#1f0402" },
+    "tho":  { "name": "Thổ",  "primary": "#c95b14", "secondary": "#5c3318", "glow": "#ff9e42", "dark": "#170e08" }
   },
   "warningColor": "#d9381e",
   "targetRingColor": "#ff6a2a"

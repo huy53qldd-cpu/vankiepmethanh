@@ -17,12 +17,14 @@ const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const _dir = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 
+const ELEM_MAP = { kim: 0, moc: 1, thuy: 2, hoa: 3, tho: 4 };
+
 let _mats = null;
 function getMats() {
   if (_mats) return _mats;
   _mats = {
     head: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }),
-    shaft: new THREE.MeshBasicMaterial({ color: 0x9e2418, transparent: true, opacity: 0.92 }),
+    shaft: new THREE.MeshBasicMaterial({ color: 0x26120c, transparent: true, opacity: 0.96 }),
     cone: new THREE.ShaderMaterial({
       vertexShader: XT_SIMPLE_VERT,
       fragmentShader: XT_WIND_CONE_FRAG,
@@ -30,6 +32,8 @@ function getMats() {
         uPrimary: { value: new THREE.Color() },
         uSecondary: { value: new THREE.Color() },
         uGlow: { value: new THREE.Color() },
+        uDark: { value: new THREE.Color(0x140a04) },
+        uElement: { value: 0 },
         uTime: { value: 0 },
         uOpacity: { value: 0 },
         uTwist: { value: 14.0 },
@@ -37,7 +41,10 @@ function getMats() {
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
     }),
     trail: new THREE.ShaderMaterial({
       vertexShader: XT_SIMPLE_VERT,
@@ -46,13 +53,18 @@ function getMats() {
         uPrimary: { value: new THREE.Color() },
         uSecondary: { value: new THREE.Color() },
         uGlow: { value: new THREE.Color() },
+        uDark: { value: new THREE.Color(0x140a04) },
+        uElement: { value: 0 },
         uTime: { value: 0 },
         uOpacity: { value: 0 },
       },
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
     }),
     star: new THREE.ShaderMaterial({
       vertexShader: XT_SIMPLE_VERT,
@@ -75,7 +87,8 @@ export function buildCungDoEffect(ctx, isFinisher) {
   const geos = getXaTienGeos();
   const base = getMats();
   const { scene, palette, quality = 'mid', timing } = ctx;
-  const scale = (isFinisher ? 1.32 : 1.0) * Math.max(0.85, (ctx.radius || 0.15) / 0.15);
+  const elemIdx = ELEM_MAP[ctx.element] !== undefined ? ELEM_MAP[ctx.element] : 0;
+  const scale = (isFinisher ? 1.35 : 1.04) * Math.max(0.85, (ctx.radius || 0.15) / 0.15);
 
   const root = new THREE.Group();
   root.position.copy(ctx.origin);
@@ -92,20 +105,27 @@ export function buildCungDoEffect(ctx, isFinisher) {
   coneMat.uniforms.uPrimary.value.copy(palette.primary);
   coneMat.uniforms.uSecondary.value.copy(palette.secondary);
   coneMat.uniforms.uGlow.value.copy(palette.glow);
+  if (palette.dark) coneMat.uniforms.uDark.value.copy(palette.dark);
+  coneMat.uniforms.uElement.value = elemIdx;
   coneMat.uniforms.uTwist.value = isFinisher ? 20.0 : 14.0;
   const coneMesh = new THREE.Mesh(geos.windCone, coneMat);
-  coneMesh.scale.set(isFinisher ? 1.35 : 1.0, isFinisher ? 1.35 : 1.0, isFinisher ? 1.45 : 1.0);
+  coneMesh.renderOrder = 14;
+  coneMesh.scale.set(isFinisher ? 1.38 : 1.05, isFinisher ? 1.38 : 1.05, isFinisher ? 1.48 : 1.04);
 
   const trailMat = base.trail.clone();
   trailMat.uniforms.uPrimary.value.copy(palette.primary);
   trailMat.uniforms.uSecondary.value.copy(palette.secondary);
   trailMat.uniforms.uGlow.value.copy(palette.glow);
-  const trailLen = isFinisher ? 3.8 : 2.3;
+  if (palette.dark) trailMat.uniforms.uDark.value.copy(palette.dark);
+  trailMat.uniforms.uElement.value = elemIdx;
+  const trailLen = isFinisher ? 3.9 : 2.45;
   const trailH = new THREE.Mesh(geos.ribbon, trailMat);
-  trailH.scale.set(isFinisher ? 1.55 : 1.1, 1, trailLen);
+  trailH.renderOrder = 13;
+  trailH.scale.set(isFinisher ? 1.58 : 1.15, 1, trailLen);
   const trailV = new THREE.Mesh(geos.ribbon, trailMat);
+  trailV.renderOrder = 13;
   trailV.rotation.z = Math.PI / 2;
-  trailV.scale.set(isFinisher ? 1.55 : 1.1, 1, trailLen);
+  trailV.scale.set(isFinisher ? 1.58 : 1.15, 1, trailLen);
 
   const starMat = base.star.clone();
   starMat.uniforms.uPrimary.value.copy(palette.primary);

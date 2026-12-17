@@ -18,6 +18,8 @@ let _baseBeamMat = null;
 let _baseCoreMat = null;
 let _baseBeadMat = null;
 
+const ELEM_MAP = { kim: 0, moc: 1, thuy: 2, hoa: 3, tho: 4 };
+
 function ensureMats() {
   if (_baseBeamMat) return;
   _baseBeamMat = new THREE.ShaderMaterial({
@@ -27,13 +29,18 @@ function ensureMats() {
       uPrimary: { value: new THREE.Color() },
       uSecondary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
+      uDark: { value: new THREE.Color(0x140a04) },
+      uElement: { value: 0 },
       uTime: { value: 0 },
       uOpacity: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
     side: THREE.FrontSide,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
   });
   _baseCoreMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -75,13 +82,17 @@ export function buildChuoiCuomEffect(ctx, isFinisher) {
   beamMat.uniforms.uPrimary.value.copy(palette.primary);
   beamMat.uniforms.uSecondary.value.copy(palette.secondary);
   beamMat.uniforms.uGlow.value.copy(palette.glow);
+  if (palette.dark) beamMat.uniforms.uDark.value.copy(palette.dark);
+  beamMat.uniforms.uElement.value = ELEM_MAP[ctx.element] !== undefined ? ELEM_MAP[ctx.element] : 0;
   const beamMesh = new THREE.Mesh(geos.beamCyl, beamMat);
+  beamMesh.renderOrder = 14;
   beamMesh.visible = false;
   root.add(beamMesh);
 
   const coreMat = _baseCoreMat.clone();
   coreMat.color.copy(palette.glow);
   const coreMesh = new THREE.Mesh(geos.beamCore, coreMat);
+  coreMesh.renderOrder = 13;
   coreMesh.visible = false;
   root.add(coreMesh);
 

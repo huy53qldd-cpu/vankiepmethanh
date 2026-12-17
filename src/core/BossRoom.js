@@ -22,8 +22,9 @@ export class BossRoom {
     map.addDrumMark([x, z], span * 0.38, '#c98a3a');
     const d = maze.bossGate?.dir || [0, 1];
     this.faceDir = new THREE.Vector3(d[0], 0, d[1]);
-    // Boss đứng án ngữ trước cọc 2.5 m hướng ra cửa phòng Boss như hộ pháp canh cọc
-    this.guardPos = this.center.clone().addScaledVector(this.faceDir, 2.5);
+    // Boss đứng án ngữ trước cọc 4.2 m giữa Tế Đàn Cổ lộ thiên 46m, bị 3 xiềng xích đồng đen ghìm chặt vào Cọc Trấn Yểm
+    const standDist = span >= 32 ? 4.2 : 2.5;
+    this.guardPos = this.center.clone().addScaledVector(this.faceDir, standDist);
 
     this.stake = makeStake({
       mapIndex: game.mapDef.index,
@@ -34,12 +35,82 @@ export class BossRoom {
     this.stake.root.position.copy(this.center);
     game.scene.add(this.stake.root);
 
+    // 3 Dây xích đồng đen khổng lồ trói Cự Thần Trống Đồng vào Cọc Trấn Yểm + hào quang tử khí đỏ đen dưới chân
+    this.shackleGroup = new THREE.Group();
+    this.shackleLinks = [];
+    this.shackleBurstT = -1;
+    this._buildBossShackles(span);
+    game.scene.add(this.shackleGroup);
+
+    this.heartbeatT = 1.6;
+    this.dreadWarned = false;
     this.down = false;
     this.boss = null;
     this.portalT = 0;
     this.portal = new NearVfx(game, 'cong_qua_map', { element: game.mapElement, origin: this.center, radius: PORTAL_RADIUS });
     this.armed = false;
     this.left = false;
+  }
+
+  _buildBossShackles(span) {
+    const linkGeo = new THREE.TorusGeometry(0.18, 0.052, 7, 14);
+    const linkMat = new THREE.MeshStandardMaterial({
+      color: 0x2a1f1b,
+      emissive: 0x5c1108,
+      emissiveIntensity: 0.75,
+      metalness: 0.72,
+      roughness: 0.38,
+    });
+    this.shackleMat = linkMat;
+    const side = new THREE.Vector3(-this.faceDir.z, 0, this.faceDir.x);
+    const bossChest = this.guardPos.clone().setY(2.85);
+    const anchors = [
+      this.center.clone().setY(2.35),
+      this.guardPos.clone().addScaledVector(side, -(span >= 32 ? 5.8 : 3.2)).addScaledVector(this.faceDir, -1.6).setY(0.18),
+      this.guardPos.clone().addScaledVector(side, span >= 32 ? 5.8 : 3.2).addScaledVector(this.faceDir, -1.6).setY(0.18),
+    ];
+    const targetOffsets = [
+      new THREE.Vector3(0, 0.35, 0),
+      side.clone().multiplyScalar(-0.85),
+      side.clone().multiplyScalar(0.85),
+    ];
+
+    for (let c = 0; c < anchors.length; c++) {
+      const a = anchors[c];
+      const b = bossChest.clone().add(targetOffsets[c]);
+      const count = 16;
+      for (let i = 0; i < count; i++) {
+        const u = (i + 0.5) / count;
+        const pos = new THREE.Vector3().lerpVectors(a, b, u);
+        pos.y -= Math.sin(u * Math.PI) * 0.52; // độ võng dây xích sắt nặng
+        const mesh = new THREE.Mesh(linkGeo, linkMat);
+        mesh.position.copy(pos);
+        mesh.lookAt(b);
+        if (i % 2 === 1) mesh.rotateZ(Math.PI * 0.5);
+        this.shackleGroup.add(mesh);
+        this.shackleLinks.push({
+          mesh,
+          basePos: pos.clone(),
+          baseRot: mesh.rotation.clone(),
+          vel: new THREE.Vector3((Math.random() - 0.5) * 9, 3.5 + Math.random() * 5.5, (Math.random() - 0.5) * 9),
+          spin: new THREE.Vector3(Math.random() * 10, Math.random() * 10, Math.random() * 10),
+        });
+      }
+    }
+  }
+
+  onBossAwaken() {
+    this.shackleBurstT = 0;
+    this.game.elementalWake?.flashFloorPool(this.guardPos.x, this.guardPos.z, 'hoa', 8.5, 0.92, 0.85);
+    if (!this.dreadAwakeSpoken) {
+      this.dreadAwakeSpoken = true;
+      this.game.ui?.whisper?.(
+        'Tàn hồn Sư phụ (Ngọc bội)',
+        'Cẩn thận! Huyết khí vạn năm dưới cọc đồng đã nhập vào Cự Thần — đừng đứng trực diện dưới lưỡi đại kiếm của nó!',
+        'jade',
+        5.5,
+      );
+    }
   }
 
   get portalOpen() {
@@ -80,12 +151,20 @@ export class BossRoom {
     this.boss = null;
     this.left = false;
     this.armed = false;
+    this.shackleBurstT = -1;
     if (this.down) {
       this.portalT = PORTAL_DELAY;
       this.stake.setClearedImmediate();
+      this.shackleGroup.visible = false;
     } else {
       this.portalT = 0;
       this.stake.resetSealed();
+      this.shackleGroup.visible = true;
+      for (const lk of this.shackleLinks) {
+        lk.mesh.position.copy(lk.basePos);
+        lk.mesh.rotation.copy(lk.baseRot);
+        lk.mesh.scale.setScalar(1);
+      }
     }
   }
 
@@ -104,6 +183,50 @@ export class BossRoom {
 
     if (!this.down) {
       this.stake.update(dt, null);
+      // Diễn hoạt xiềng xích rung giật theo nhịp thở gồng của Cự Thần hoặc bắn tung tóe khi thức tỉnh
+      if (this.shackleBurstT >= 0) {
+        this.shackleBurstT += dt;
+        const u = this.shackleBurstT / 0.85;
+        if (u >= 1) {
+          this.shackleGroup.visible = false;
+          this.shackleBurstT = -1;
+        } else {
+          for (const lk of this.shackleLinks) {
+            lk.mesh.position.addScaledVector(lk.vel, dt);
+            lk.vel.y -= 15 * dt;
+            lk.mesh.rotation.x += lk.spin.x * dt;
+            lk.mesh.rotation.y += lk.spin.y * dt;
+            lk.mesh.scale.setScalar(Math.max(0.01, 1 - u));
+          }
+        }
+      } else if (this.boss && !this.boss.awake) {
+        this.shackleGroup.visible = true;
+        const nowT = performance.now() * 0.001;
+        const strain = Math.pow(Math.max(0, Math.sin(nowT * 1.45)), 6.0);
+        if (this.shackleMat) this.shackleMat.emissiveIntensity = 0.55 + strain * 1.35;
+        for (let i = 0; i < this.shackleLinks.length; i++) {
+          const lk = this.shackleLinks[i];
+          const vib = strain * 0.055 * Math.sin(nowT * 38 + i);
+          lk.mesh.position.set(lk.basePos.x + vib, lk.basePos.y + strain * 0.06, lk.basePos.z + vib);
+        }
+        // Nhịp trống đồng tử khí đập trầm đục khi người chơi tiến vào bán kính 42m quanh Huyệt Trấn Yểm
+        const distToBoss = Math.hypot(p.pos.x - this.guardPos.x, p.pos.z - this.guardPos.z);
+        if (distToBoss < 42 && !p.dead) {
+          if (!this.dreadWarned && distToBoss < 36) {
+            this.dreadWarned = true;
+            g.ui?.toast('Tử khí nồng đặc — Huyệt Trấn Yểm và Cự Thần Hộ Cọc đang ở ngay phía trước!');
+          }
+          this.heartbeatT -= dt;
+          if (this.heartbeatT <= 0) {
+            this.heartbeatT = distToBoss < 22 ? 2.2 : 3.0;
+            const closeness = Math.max(0, 1 - distToBoss / 42);
+            g.vfx.shake(0.045 + closeness * 0.075);
+            g.elementalWake?.flashFloorPool(this.guardPos.x, this.guardPos.z, 'hoa', 5.6, 0.45 + closeness * 0.35, 0.75);
+          }
+        }
+      } else {
+        this.shackleGroup.visible = false;
+      }
       return;
     }
     if (this.left) return;

@@ -14,12 +14,14 @@ const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const _dir = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 
+const ELEM_MAP = { kim: 0, moc: 1, thuy: 2, hoa: 3, tho: 4 };
+
 let _mats = null;
 function getMats() {
   if (_mats) return _mats;
   _mats = {
     head: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }),
-    shaft: new THREE.MeshBasicMaterial({ color: 0x6a4e2a, transparent: true, opacity: 0.95 }),
+    shaft: new THREE.MeshBasicMaterial({ color: 0x261a10, transparent: true, opacity: 0.96 }),
     trail: new THREE.ShaderMaterial({
       vertexShader: XT_SIMPLE_VERT,
       fragmentShader: XT_TRAIL_FRAG,
@@ -27,13 +29,18 @@ function getMats() {
         uPrimary: { value: new THREE.Color() },
         uSecondary: { value: new THREE.Color() },
         uGlow: { value: new THREE.Color() },
+        uDark: { value: new THREE.Color(0x140a04) },
+        uElement: { value: 0 },
         uTime: { value: 0 },
         uOpacity: { value: 0 },
       },
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
     }),
     star: new THREE.ShaderMaterial({
       vertexShader: XT_SIMPLE_VERT,
@@ -75,8 +82,11 @@ export function buildNoBoltEffect(ctx, isFinisher) {
   trailMat.uniforms.uPrimary.value.copy(palette.primary);
   trailMat.uniforms.uSecondary.value.copy(palette.secondary);
   trailMat.uniforms.uGlow.value.copy(palette.glow);
-  const trailLen = isFinisher ? 1.75 : 1.2;
+  if (palette.dark) trailMat.uniforms.uDark.value.copy(palette.dark);
+  trailMat.uniforms.uElement.value = ELEM_MAP[ctx.element] !== undefined ? ELEM_MAP[ctx.element] : 0;
+  const trailLen = isFinisher ? 1.85 : 1.3;
   const trailMesh = new THREE.Mesh(geos.ribbon, trailMat);
+  trailMesh.renderOrder = 13;
   trailMesh.scale.set(isFinisher ? 1.05 : 0.82, 1, trailLen);
   trailMesh.visible = false;
 

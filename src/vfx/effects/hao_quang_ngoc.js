@@ -36,6 +36,9 @@ export default {
     const mat = BASE_MAT.clone();
     mat.uniforms.uPrimary.value.copy(ctx.palette.primary);
     mat.uniforms.uGlow.value.copy(ctx.palette.glow);
+    if (ctx.palette.dark) mat.uniforms.uDark.value.copy(ctx.palette.dark);
+    const elemMap = { kim: 0, moc: 1, thuy: 2, hoa: 3, tho: 4 };
+    mat.uniforms.uElement.value = elemMap[ctx.element] !== undefined ? elemMap[ctx.element] : 0;
 
     const mesh = new THREE.Mesh(SHARED_GEO, mat);
     mesh.frustumCulled = false;

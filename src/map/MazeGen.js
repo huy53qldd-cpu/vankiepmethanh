@@ -11,6 +11,415 @@ import { makeRng } from '../core/rng.js';
 export const FLOOR = 1;
 export const WALL = 0;
 
+// Phân loại vách chắn cho quần thể Mê Cung Phế Tích đan xen Rừng Già Hoang Dã (1A):
+// - WALL_KIND_HIGH (1): Tường thành cổ gạch nung / đá ong cao thấp gập ghềnh tự nhiên (1.9m - 3.1m).
+// - WALL_KIND_LOW (2): Đoạn thành cổ sập lở thấp (0.55m - 1.15m) phủ rêu & rễ cây, nhìn xuyên sang nhánh rừng bên kia.
+// - WALL_KIND_JUNGLE (3): Rừng nguyên sinh hoang dã KHÔNG xây tường gạch — chỉ có bờ đất rễ đa, bụi rậm & đại thụ tối thẳm.
+// - WALL_KIND_ABYSS (4): Vực sương tử khí đen sâu quanh Tử Địa Huyệt Boss — hoàn toàn lộ thiên, không có tường hộp che khuất.
+export const WALL_KIND_HIGH = 1;
+export const WALL_KIND_LOW = 2;
+export const WALL_KIND_JUNGLE = 3;
+export const WALL_KIND_ABYSS = 4;
+
+function hash2(x, z) {
+  const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+function fbm2(x, z) {
+  const noise = (u, v) => {
+    const ix = Math.floor(u);
+    const iz = Math.floor(v);
+    const fx = u - ix;
+    const fz = v - iz;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uz = fz * fz * (3 - 2 * fz);
+    const a = hash2(ix, iz);
+    const b = hash2(ix + 1, iz);
+    const c = hash2(ix, iz + 1);
+    const d = hash2(ix + 1, iz + 1);
+    return (a * (1 - ux) + b * ux) * (1 - uz) + (c * (1 - ux) + d * ux) * uz;
+  };
+  return noise(x * 0.08, z * 0.08) * 0.6 + noise(x * 0.19 + 17.3, z * 0.19 + 9.1) * 0.4;
+}
+
+// Quần thể Mê Cung Phế Tích đan xen Rừng Già Nguyên Sinh Cúc Phương (240m x 240m — Phương án 1A):
+function generatePrimevalRuinMaze(seed, L) {
+  const rng = makeRng(seed);
+  const ts = L.tileSize || 2;
+  const W = L.mazeW || 120; // 240m
+  const H = L.mazeH || 120; // 240m
+  const tiles = new Uint8Array(W * H); // mặc định WALL (0)
+  const wallKind = new Uint8Array(W * H).fill(WALL_KIND_JUNGLE);
+  const floorWild = new Uint8Array(W * H).fill(180);
+  const idx = (tx, tz) => tz * W + tx;
+
+  const inBounds = (tx, tz, pad = 3) => tx >= pad && tz >= pad && tx < W - pad && tz < H - pad;
+
+  const carveDisc = (cx, cz, radTiles, wildVal = null) => {
+    const rCeil = Math.ceil(radTiles + 1);
+    for (let dz = -rCeil; dz <= rCeil; dz++) {
+      for (let dx = -rCeil; dx <= rCeil; dx++) {
+        const tx = Math.round(cx + dx);
+        const tz = Math.round(cz + dz);
+        if (!inBounds(tx, tz, 3)) continue;
+        const n = (fbm2(tx * 1.4, tz * 1.4) - 0.5) * 0.85;
+        if (Math.hypot(dx, dz) <= radTiles + n) {
+          const k = idx(tx, tz);
+          tiles[k] = FLOOR;
+          if (wildVal !== null) floorWild[k] = wildVal;
+        }
+      }
+    }
+  };
+
+  const carveRect = (x0, z0, x1, z1, wildVal = 20) => {
+    const ax0 = Math.max(3, Math.min(W - 4, Math.round(Math.min(x0, x1))));
+    const ax1 = Math.max(3, Math.min(W - 4, Math.round(Math.max(x0, x1))));
+    const az0 = Math.max(3, Math.min(H - 4, Math.round(Math.min(z0, z1))));
+    const az1 = Math.max(3, Math.min(H - 4, Math.round(Math.max(z0, z1))));
+    for (let tz = az0; tz <= az1; tz++) {
+      for (let tx = ax0; tx <= ax1; tx++) {
+        const k = idx(tx, tz);
+        tiles[k] = FLOOR;
+        floorWild[k] = wildVal;
+      }
+    }
+  };
+
+  // Khoét đường mòn rừng già uốn lượn tự nhiên giữa hai điểm (xóa bỏ hành lang thẳng cứng nhắc)
+  const carveWindingPath = (ax, az, bx, bz, halfWidthTiles, wobbleAmp, wildStart, wildEnd, sampleNodes = null) => {
+    const dist = Math.hypot(bx - ax, bz - az);
+    const steps = Math.max(12, Math.ceil(dist * 1.5));
+    const nx = -(bz - az) / Math.max(1, dist);
+    const nz = (bx - ax) / Math.max(1, dist);
+    const phase = rng.range(0, Math.PI * 2);
+    const freq = rng.range(1.5, 2.6);
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps;
+      const env = Math.sin(u * Math.PI);
+      const sway = Math.sin(u * Math.PI * freq + phase) * wobbleAmp * env;
+      const px = ax + (bx - ax) * u + nx * sway;
+      const pz = az + (bz - az) * u + nz * sway;
+      const wPulse = halfWidthTiles + Math.sin(u * Math.PI * 3.1 + phase) * 0.45 * env;
+      const wv = Math.round(wildStart + (wildEnd - wildStart) * u);
+      carveDisc(px, pz, Math.max(2.1, wPulse), wv);
+      if (sampleNodes && s > 2 && s < steps - 2 && s % 9 === 0) {
+        sampleNodes.push([Math.round(px), Math.round(pz)]);
+      }
+    }
+  };
+
+  const rooms = [];
+  const registerRoom = (cx, cz, rx, rz, kind = 'normal', isOrganic = true, wildVal = 120) => {
+    if (isOrganic) {
+      for (let dz = -rz - 2; dz <= rz + 2; dz++) {
+        for (let dx = -rx - 2; dx <= rx + 2; dx++) {
+          const tx = Math.round(cx + dx);
+          const tz = Math.round(cz + dz);
+          if (!inBounds(tx, tz, 3)) continue;
+          const jitter = (fbm2(tx * 1.1 + 31, tz * 1.1 + 17) - 0.5) * 0.24;
+          const norm = Math.hypot(dx / rx, dz / rz);
+          if (norm <= 1.0 + jitter) {
+            const k = idx(tx, tz);
+            tiles[k] = FLOOR;
+            floorWild[k] = wildVal;
+          }
+        }
+      }
+    } else {
+      carveRect(cx - rx, cz - rz, cx + rx, cz + rz, wildVal);
+    }
+    const r = {
+      id: rooms.length,
+      kind,
+      tileRect: [Math.round(cx - rx), Math.round(cz - rz), Math.round(cx + rx), Math.round(cz + rz)],
+      center: [(cx + 0.5) * ts, (cz + 0.5) * ts],
+      dist: 1,
+    };
+    rooms.push(r);
+    return r;
+  };
+
+  // 1) Tiền Đồn Rừng Sâu (Đông Nam — Điểm xuất phát: nền đất đá hoang vu, chỉ còn vương vài mảng gạch vỡ vụn bị bùn rêu lấp gần hết)
+  const startRoom = registerRoom(99, 99, 6.2, 6.2, 'start', true, 168);
+
+  // 2) TỬ ĐỊA HUYỆT TRẤN YỂM (Tây Bắc — Tế đàn cổ sụt lún lộ thiên khổng lồ đường kính 46m = bán kính 11.5 ô, KHÔNG TƯỜNG HỘP!)
+  const bossCx = 25;
+  const bossCz = 23;
+  const bossRad = 11.5; // 46m đường kính rộng mênh mông!
+  const bossRoom = registerRoom(bossCx, bossCz, 11, 11, 'boss', true, 205);
+  carveDisc(bossCx, bossCz, bossRad, 198);
+
+  // 3) Các khu vực & quảng trường đan xen khắp bản đồ 240m x 240m (chủ đạo là đất đá rừng già hoang vu, rất ít gạch):
+  // - Quảng trường Trung Tâm: Hố Cổ Trống Đồng Chìm (Mốc khổng lồ Map 1)
+  const plazaDrum = registerRoom(64, 66, 8.5, 8.5, 'normal', true, 178);
+  // - 3 Hang ổ của 3 Tinh Anh Hổ Thành Tinh ở 3 phương khác nhau:
+  const lairWestJungle = registerRoom(27, 88, 7.5, 7.5, 'normal', true, 250); // Rừng sâu Tây Nam
+  const lairEastCitadel = registerRoom(92, 34, 7.2, 7.2, 'normal', true, 162); // Nền đồn cổ đổ nát Đông Bắc
+  const lairNorthHollow = registerRoom(58, 28, 7.5, 7, 'normal', true, 240);  // Hốc đại thụ mù sương phía Bắc
+  // - 4 Trảng rừng / Ngã tư đất đá hoang vu trung gian:
+  const ruinCrossSE = registerRoom(82, 82, 5.8, 5.8, 'normal', true, 182);    // Ngã tư Đá Rêu Đông Nam
+  const ruinCourtyardE = registerRoom(96, 64, 6.2, 6.2, 'normal', true, 174); // Bãi phế tích sập phía Đông
+  const swampGladeSW = registerRoom(56, 98, 7, 6.5, 'normal', true, 248);     // Trảng đầm tối Nam
+  const banyanCrossNW = registerRoom(44, 54, 6.5, 6.5, 'normal', true, 235);  // Ngã tư Rễ Đa Tây Bắc
+
+  const rawSamples = [];
+
+  // A. Khu Phía Đông & Đông Nam: đổi toàn bộ hành lang gạch thẳng sang đường mòn đất đá uốn lượn hoang vu, chỉ sót lại chút vết tích gạch vỡ
+  carveWindingPath(99, 93, 82, 82, 2.7, 1.9, 168, 190, rawSamples);
+  carveWindingPath(82, 82, 82, 65, 2.6, 2.1, 185, 195, rawSamples);
+  carveWindingPath(82, 65, 96, 64, 2.6, 1.8, 190, 175, rawSamples);
+
+  // Tuyến đường mòn sỏi đá phía Đông dẫn lên Đồn cổ Đông Bắc + nhánh rẽ ngang sang Quảng trường Trống Đồng
+  carveWindingPath(96, 58, 92, 34, 2.6, 2.6, 178, 165, rawSamples);
+  carveWindingPath(82, 66, 66, 66, 2.7, 2.0, 190, 178, rawSamples);
+
+  // Lối vòng Đông Nam băng qua hốc đá rừng già
+  carveWindingPath(99, 86, 96, 68, 2.4, 2.5, 185, 195, rawSamples);
+
+  // B. Khu Rừng Già Nguyên Sinh & Đầm Tối (Tây Nam & Tây — hoàn toàn đường mòn đất đá hoang dã, không tường gạch!)
+  carveWindingPath(93, 99, 56, 98, 2.9, 4.2, 185, 248, rawSamples);
+  carveWindingPath(82, 85, 56, 96, 2.5, 3.5, 195, 245, rawSamples);
+  carveWindingPath(56, 98, 27, 88, 2.8, 4.6, 248, 255, rawSamples);
+  carveWindingPath(56, 92, 64, 72, 2.7, 3.2, 242, 185, rawSamples);
+  carveWindingPath(27, 81, 44, 54, 2.8, 4.8, 255, 235, rawSamples);
+
+  // C. Các tuyến đường xuyên tâm từ Quảng trường Cổ Trống Chìm đi 4 ngả
+  carveWindingPath(58, 64, 44, 54, 2.8, 2.8, 185, 235, rawSamples);
+  carveWindingPath(64, 58, 58, 28, 2.8, 3.8, 185, 240, rawSamples);
+  carveWindingPath(86, 34, 58, 28, 2.6, 3.6, 170, 238, rawSamples);
+  carveWindingPath(72, 60, 88, 40, 2.4, 3.2, 192, 172, rawSamples);
+  carveWindingPath(44, 50, 56, 31, 2.5, 2.8, 232, 242, rawSamples);
+
+  // D. 4 Ngõ cụt bí ẩn sâu trong hốc đá rừng già (cho Trống Đồng câu đố, Hũ Kho Báu Thẻ Tre và Bẫy cổ!)
+  const secretAlcoves = [
+    { from: [96, 64], to: [110, 63], wild: 175 }, // Hốc tường đổ phía Đông
+    { from: [56, 98], to: [45, 111], wild: 252 }, // Hốc rễ đa cổ thụ cực Nam
+    { from: [27, 88], to: [13, 98], wild: 255 },  // Hang sâu rừng rậm Tây Nam
+    { from: [92, 34], to: [108, 20], wild: 168 }, // Nền tháp canh sập Đông Bắc
+  ];
+  for (const al of secretAlcoves) {
+    carveWindingPath(al.from[0], al.from[1], al.to[0], al.to[1], 2.3, 2.0, al.wild, al.wild, rawSamples);
+    carveDisc(al.to[0], al.to[1], 3.8, al.wild);
+    rawSamples.push([al.to[0], al.to[1]]);
+  }
+
+  // E. ĐẠI LỘ TỬ KHÍ & CỔNG THÀNH ĐÁ ONG SẬP dẫn vào TỬ ĐỊA HUYỆT BOSS (tx = 25, tz = 35..50)
+  // Nối từ cả Ngã tư Rễ Đa Tây Bắc (44, 54) và Hốc Rừng Bắc (58, 28) hội tụ về Tiền Sảnh Huyệt Boss (25, 45)
+  carveDisc(25, 45, 5.6, 195); // Tiền sảnh đất đá trước cổng kết giới
+  carveWindingPath(44, 54, 25, 46, 2.8, 2.2, 232, 195, rawSamples);
+  carveWindingPath(53, 28, 28, 44, 2.6, 3.0, 240, 195, rawSamples);
+  // Cầu đá cổ bắc qua vực sương đen vào Cổng Huyệt Boss (tz = 37..43, rộng 8m = 4 ô)
+  carveRect(23, 37, 26, 44, 150);
+
+  // Khép kín tuyệt đối vành đai vực sương quanh Tử Địa Huyệt Boss (bán kính 11.8..14.6 ô quanh (25, 23)),
+  // CHỈ mở duy nhất Cổng Kết Giới ở phía Nam (tx = 23..26, tz = 35..36)!
+  for (let tz = 4; tz <= 40; tz++) {
+    for (let tx = 4; tx <= 43; tx++) {
+      const d = Math.hypot(tx - bossCx, tz - bossCz);
+      if (d > bossRad && d <= bossRad + 3.2) {
+        tiles[idx(tx, tz)] = WALL;
+        wallKind[idx(tx, tz)] = WALL_KIND_ABYSS;
+      }
+    }
+  }
+
+  const gateTiles = [];
+  for (let tz = 34; tz <= 36; tz++) {
+    for (let tx = 23; tx <= 26; tx++) {
+      const k = idx(tx, tz);
+      tiles[k] = FLOOR;
+      floorWild[k] = 85;
+      if (tz === 35) gateTiles.push(k);
+    }
+  }
+  const bossGate = {
+    tiles: gateTiles,
+    center: [25 * ts, 35.5 * ts],
+    dir: [0, 1], // Quay mặt về phía Nam (+Z) đón người chơi bước qua Cầu Đá Tử Khí (dày đúng 1 hàng ô để SealQuest nhận diện mở ấn mượt!)
+    halfWidth: 4.0,
+  };
+
+  // Bảo đảm viền biên ngoài cùng 3 ô luôn khép kín tuyệt đối
+  for (let x = 0; x < W; x++) {
+    for (let p = 0; p < 3; p++) {
+      tiles[idx(x, p)] = WALL;
+      tiles[idx(x, H - 1 - p)] = WALL;
+    }
+  }
+  for (let z = 0; z < H; z++) {
+    for (let p = 0; p < 3; p++) {
+      tiles[idx(p, z)] = WALL;
+      tiles[idx(W - 1 - p, z)] = WALL;
+    }
+  }
+
+  // F. Phân loại chất liệu Vách Chắn (wallKind) theo vùng không gian để XÓA SẠCH cảnh bờ tường lặp đi lặp lại:
+  // - Vòng quanh Tử Địa Huyệt Boss & Cầu Đá Tử Khí: Vực Sương Đen Lộ Thiên (WALL_KIND_ABYSS — không tường chắn mắt!)
+  // - Nửa Tây / Tây Nam / Rừng Bắc & Viền Rừng Ngoài: Rừng Già Nguyên Sinh Rễ Đa (WALL_KIND_JUNGLE — không tường gạch!)
+  // - Nửa Đông Nam / Đông Bắc (Khu Phế Tích Thành Cổ): Tường thành gạch nung cao thấp (WALL_KIND_HIGH) xen mảng sập lở thấp (WALL_KIND_LOW)
+  for (let tz = 0; tz < H; tz++) {
+    for (let tx = 0; tx < W; tx++) {
+      const k = idx(tx, tz);
+      if (tiles[k] === FLOOR) continue;
+
+      const dBoss = Math.hypot(tx - bossCx, tz - bossCz);
+      const nearBridge = tz >= 34 && tz <= 43 && tx >= 18 && tx <= 32;
+      if (dBoss <= bossRad + 4.5 || nearBridge) {
+        wallKind[k] = WALL_KIND_ABYSS;
+        continue;
+      }
+
+      // Tính độ "Thành cổ" (ruinScore) dựa trên vị trí địa lý + nhiễu FBM hữu cơ:
+      // Khu Đông Nam (start), Đông, Đông Bắc và quanh rìa Đông Quảng trường Trống Đồng là phế tích gạch đá ong;
+      // Khu Tây, Tây Nam, Bắc và rìa ngoài bản đồ bị rừng già Cúc Phương nuốt trọn!
+      const edgeDist = Math.min(tx, tz, W - 1 - tx, H - 1 - tz);
+      if (edgeDist < 5) {
+        wallKind[k] = WALL_KIND_JUNGLE;
+        continue;
+      }
+      const n1 = fbm2(tx * 0.72, tz * 0.72);
+      const n2 = fbm2(tx * 1.85 + 41, tz * 1.85 + 19);
+      // Bỏ phần lớn tường gạch: chỉ giữ lại một vài cụm phế tích gạch đá ong đổ vỡ lác đác quanh đồn cổ & quảng trường,
+      // còn >84% vách chắn toàn bản đồ là gờ đất đá vôi hoang vu & rễ đại thụ (WALL_KIND_JUNGLE)!
+      const nearRemnant =
+        Math.hypot(tx - 99, tz - 99) < 11 ||
+        Math.hypot(tx - 94, tz - 64) < 10 ||
+        Math.hypot(tx - 92, tz - 34) < 11 ||
+        Math.hypot(tx - 64, tz - 66) < 12;
+
+      if (!nearRemnant || n1 < 0.56) {
+        wallKind[k] = WALL_KIND_JUNGLE;
+      } else if (n2 < 0.62) {
+        // Phần lớn tàn tích gạch còn sót cũng đã sập thấp lởm chởm để nhìn xuyên qua sang nền rừng hoang vu phía sau
+        wallKind[k] = WALL_KIND_LOW;
+      } else {
+        wallKind[k] = WALL_KIND_HIGH;
+      }
+    }
+  }
+
+  // Làm mượt chuyển tiếp floorWild giữa gạch vỡ và đất bùn rừng sâu để không có ranh giới cắt gắt
+  const smoothedWild = new Uint8Array(W * H);
+  for (let tz = 1; tz < H - 1; tz++) {
+    for (let tx = 1; tx < W - 1; tx++) {
+      let sum = 0;
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++) sum += floorWild[idx(tx + dx, tz + dz)];
+      }
+      const jitter = (fbm2(tx * 1.7, tz * 1.7) - 0.5) * 55;
+      smoothedWild[idx(tx, tz)] = Math.max(0, Math.min(255, Math.round(sum / 9 + jitter)));
+    }
+  }
+
+  // G. BFS trên lưới ô thực tế (chặn cổng Boss) để kiểm chứng kết nối 100% và tính khoảng cách chuẩn cho mọi Room & Node
+  const gateSet = new Set(gateTiles);
+  const tileDist = new Int32Array(W * H).fill(-1);
+  const startTx = Math.round(startRoom.center[0] / ts);
+  const startTz = Math.round(startRoom.center[1] / ts);
+  const q = [idx(startTx, startTz)];
+  tileDist[q[0]] = 0;
+  let head = 0;
+  while (head < q.length) {
+    const cur = q[head++];
+    const cx = cur % W;
+    const cz = (cur / W) | 0;
+    const cd = tileDist[cur];
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const nz = cz + dz;
+      if (nx < 1 || nz < 1 || nx >= W - 1 || nz >= H - 1) continue;
+      const nk = idx(nx, nz);
+      if (tiles[nk] !== FLOOR || gateSet.has(nk) || tileDist[nk] !== -1) continue;
+      // Tránh xuyên vào lòng phòng Boss khi cổng chưa mở
+      if (Math.hypot(nx - bossCx, nz - bossCz) <= bossRad + 0.5) continue;
+      tileDist[nk] = cd + 1;
+      q.push(nk);
+    }
+  }
+
+  for (const r of rooms) {
+    if (r === startRoom) {
+      r.dist = 0;
+      continue;
+    }
+    if (r === bossRoom) {
+      r.dist = 30;
+      continue;
+    }
+    const rtx = Math.round(r.center[0] / ts);
+    const rtz = Math.round(r.center[1] / ts);
+    const d = tileDist[idx(rtx, rtz)];
+    r.dist = d > 0 ? Math.max(2, Math.round(d / 6)) : 10;
+  }
+
+  // Lọc các điểm corridorNodes cách đều nhau để rải bầy quái, bẫy cột, trống đồng câu đố & hũ kho báu
+  const corridorNodes = [];
+  for (const [tx, tz] of rawSamples) {
+    if (!inBounds(tx, tz, 4)) continue;
+    const k = idx(tx, tz);
+    if (tiles[k] !== FLOOR || tileDist[k] < 10) continue;
+    if (Math.hypot(tx - bossCx, tz - bossCz) < bossRad + 5) continue;
+    const wx = (tx + 0.5) * ts;
+    const wz = (tz + 0.5) * ts;
+    if (corridorNodes.some((n) => Math.hypot(n.center[0] - wx, n.center[1] - wz) < 11)) continue;
+    corridorNodes.push({
+      i: tx,
+      j: tz,
+      dist: Math.max(3, Math.round(tileDist[k] / 6)),
+      center: [wx, wz],
+    });
+  }
+  // Bổ sung các mốc ngõ cụt ở cuối danh sách để Secrets.js ưu tiên đặt Trống Đồng câu đố & Hũ Kho Báu vào đúng mật thất!
+  for (const al of secretAlcoves) {
+    const [tx, tz] = al.to;
+    const k = idx(tx, tz);
+    if (tiles[k] === FLOOR && tileDist[k] > 0) {
+      corridorNodes.push({
+        i: tx,
+        j: tz,
+        dist: Math.max(5, Math.round(tileDist[k] / 6)),
+        center: [(tx + 0.5) * ts, (tz + 0.5) * ts],
+        isAlcove: true,
+      });
+    }
+  }
+
+  // Tuyến Dải Vân Rồng Long Mạch uốn lượn dưới mặt đất từ Tiền Đồn -> Quảng Trường Trống Đồng -> Đại Lộ Tử Khí -> Cọc Trấn Yểm Boss
+  const dragonWaypoints = [
+    startRoom.center,
+    ruinCrossSE.center,
+    plazaDrum.center,
+    banyanCrossNW.center,
+    [25 * ts, 45 * ts],
+    bossGate.center,
+    bossRoom.center,
+  ];
+
+  return {
+    seed,
+    W,
+    H,
+    tileSize: ts,
+    tiles,
+    wallKind,
+    floorWild: smoothedWild,
+    rooms,
+    startRoom,
+    bossRoom,
+    bossGate,
+    corridorNodes,
+    nodeDist: new Int32Array(rooms.length).map((_, i) => rooms[i].dist),
+    isPrimeval: true,
+    bossCrater: { cx: (bossCx + 0.5) * ts, cz: (bossCz + 0.5) * ts, radius: bossRad * ts },
+    landmarkDrum: { x: plazaDrum.center[0] - 2.5, z: plazaDrum.center[1] - 2.0 },
+    ruinedArch: { x: 25 * ts, z: 37.2 * ts },
+    dragonWaypoints,
+    rng,
+  };
+}
+
 // Bộ sinh địa hình Thung Lũng / Đại Lộ Cổ Đại Hướng Tiến (Nam -> Bắc, rộng 14m-20m) cho Camera Hướng A 15.1m:
 // - Phòng xuất phát nằm ở cực Nam (Z lớn), người chơi luôn tiến về hướng Bắc (-Z) thuận theo trục nhìn tự nhiên của Camera 15.1m.
 // - Trục chính uốn lượn mềm mại rộng 14m-20m, có khúc thắt qua cầu/khe suối (12m), 3 quảng trường lớn và 4-5 nhánh rẽ Đông/Tây
@@ -198,6 +607,7 @@ function generateScenicValley(seed, L) {
 }
 
 export function generateMaze(seed, L) {
+  if (L.generator === 'primeval_ruin_maze') return generatePrimevalRuinMaze(seed, L);
   if (L.generator === 'scenic_valley') return generateScenicValley(seed, L);
   const rng = makeRng(seed);
   const [nx, nz] = L.nodes;

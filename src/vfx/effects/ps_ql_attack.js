@@ -20,15 +20,19 @@ const FEATHER_VERT = [
 const FEATHER_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uGlow;',
+  'uniform vec3 uDark;',
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'void main() {',
   '  float x = abs(vUv.x - 0.5) * 2.0;',
   '  float profile = sin(clamp(vUv.y, 0.0, 1.0) * 3.14159265);',
-  '  float vane = 1.0 - smoothstep(profile * 0.65, profile, x);',
+  '  float vane = 1.0 - smoothstep(profile * 0.58, max(profile * 0.59, profile), x);',
   '  if (vane < 0.02) discard;',
-  '  float quill = 1.0 - smoothstep(0.0, 0.14, x);',
-  '  vec3 col = mix(uPrimary, uGlow, clamp(quill * 0.85 + vUv.y * 0.35, 0.0, 1.0));',
+  '  float barbs = 0.72 + 0.28 * sin(vUv.y * 42.0 - x * 8.0);',
+  '  float quill = 1.0 - smoothstep(0.0, 0.16, x);',
+  '  float tipHot = smoothstep(0.55, 0.98, vUv.y);',
+  '  vec3 body = mix(uDark * 0.75, uPrimary, clamp(barbs * 0.75 + tipHot * 0.45, 0.0, 1.0));',
+  '  vec3 col = mix(body, uGlow, clamp(quill * 0.9 + tipHot * 0.45, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, vane * uOpacity);',
   '  #include <colorspace_fragment>',
   '}'
@@ -46,13 +50,17 @@ function ensureMats() {
       uPrimary: { value: new THREE.Color() },
       uSecondary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
+      uDark: { value: new THREE.Color(0x140a04) },
       uTime: { value: 0 },
       uOpacity: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
   });
   _baseFeatherMat = new THREE.ShaderMaterial({
     vertexShader: FEATHER_VERT,
@@ -60,12 +68,13 @@ function ensureMats() {
     uniforms: {
       uPrimary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
-      uOpacity: { value: 0.9 },
+      uDark: { value: new THREE.Color(0x140a04) },
+      uOpacity: { value: 0.92 },
     },
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   });
 }
 
@@ -83,7 +92,9 @@ export default {
     fanMat.uniforms.uPrimary.value.copy(palette.primary);
     fanMat.uniforms.uSecondary.value.copy(palette.secondary);
     fanMat.uniforms.uGlow.value.copy(palette.glow);
+    if (palette.dark) fanMat.uniforms.uDark.value.copy(palette.dark);
     const fanMesh = new THREE.Mesh(geos.groundPlane, fanMat);
+    fanMesh.renderOrder = 14;
     fanMesh.position.copy(ctx.origin);
     fanMesh.scale.setScalar(discSize * 0.55);
     scene.add(fanMesh);
@@ -93,6 +104,7 @@ export default {
     const fMat = _baseFeatherMat.clone();
     fMat.uniforms.uPrimary.value.copy(palette.primary);
     fMat.uniforms.uGlow.value.copy(palette.glow);
+    if (palette.dark) fMat.uniforms.uDark.value.copy(palette.dark);
     const fMesh = new THREE.InstancedMesh(geos.feather, fMat, fCount);
     fMesh.frustumCulled = false;
     scene.add(fMesh);

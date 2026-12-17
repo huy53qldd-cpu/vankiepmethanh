@@ -14,12 +14,14 @@ export class CameraRig {
     this.camera = new THREE.PerspectiveCamera(this.baseFov, 16 / 9, cfg.near, cfg.far);
     this.focus = new THREE.Vector3();
     this.lookPoint = new THREE.Vector3();
+    this.lookAhead = new THREE.Vector3();
+    this.wantAhead = new THREE.Vector3();
     this.offset = new THREE.Vector3();
     this.target = null;
     this.shake = 0;
     this.zoom = 1;
     this.zoomTo = 1;
-    this.distance = cfg.distance ?? 15.1;
+    this.distance = cfg.distance ?? 14.8;
 
     // Hiệu ứng giật zoom nhẹ màn hình khi nổ Crit / Lướt
     this.fovPunch = 0;
@@ -72,15 +74,18 @@ export class CameraRig {
   }
 
   computeDesiredLook(out) {
-    const upY = this.cfg.lookUpY ?? 1.15;
-    const aheadZ = this.cfg.lookAheadZ ?? -2.2;
-    return out.set(this.focus.x, this.focus.y + upY, this.focus.z + aheadZ);
+    const upY = this.cfg.lookUpY ?? 1.05;
+    return out.set(this.focus.x + this.lookAhead.x, this.focus.y + upY, this.focus.z + this.lookAhead.z);
   }
 
   snap() {
-    if (this.target) this.focus.copy(this.target.position);
+    if (this.target) {
+      this.focus.copy(this.target.position);
+      const yaw = this.target.rotation?.y ?? -Math.PI * 0.75;
+      this.lookAhead.set(Math.sin(yaw) * 1.1, 0, Math.cos(yaw) * 1.1);
+    }
     this.computeDesiredLook(this.lookPoint);
-    this.camera.position.copy(this.focus).addScaledVector(this.offset, this.zoom);
+    this.camera.position.copy(this.focus).add(this.lookAhead).addScaledVector(this.offset, this.zoom);
     this.camera.lookAt(this.lookPoint);
     if (this.target) updateOcclusionTargets(this.camera.position, this.target.position, true);
   }
@@ -90,14 +95,42 @@ export class CameraRig {
     this.camera.updateProjectionMatrix();
   }
 
-  update(dt) {
+  update(dt, moveVel = null, bossPos = null) {
     if (!this.target) return;
     const k = 1 - Math.exp(-this.cfg.followLerp * dt);
     this.focus.lerp(this.target.position, k);
     this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-2.8 * dt));
 
+    // Dynamic Look-Ahead 360°: trượt tâm ống kính dẫn trước 3.4m theo hướng chạy để mở rộng tầm nhìn ở mọi ngả rẽ mê cung;
+    // khi giao tranh với Cự Thần Boss thì kéo nhẹ khung hình ôm trọn cả nhân vật lẫn Boss khổng lồ.
+    const maxAhead = this.cfg.lookAheadDist ?? 3.4;
+    this.wantAhead.set(0, 0, 0);
+    if (moveVel) {
+      const spd = Math.hypot(moveVel.x, moveVel.z);
+      if (spd > 0.35) {
+        const lead = Math.min(1, spd / 5.5) * maxAhead;
+        this.wantAhead.set((moveVel.x / spd) * lead, 0, (moveVel.z / spd) * lead);
+      } else {
+        const yaw = this.target.rotation?.y ?? -Math.PI * 0.75;
+        this.wantAhead.set(Math.sin(yaw) * 1.1, 0, Math.cos(yaw) * 1.1);
+      }
+    }
+    if (bossPos) {
+      const bdx = bossPos.x - this.target.position.x;
+      const bdz = bossPos.z - this.target.position.z;
+      const bd = Math.hypot(bdx, bdz);
+      if (bd > 0.5 && bd < 26) {
+        const pull = Math.min(4.8, bd * 0.28);
+        this.wantAhead.x = this.wantAhead.x * 0.45 + (bdx / bd) * pull;
+        this.wantAhead.z = this.wantAhead.z * 0.45 + (bdz / bd) * pull;
+      }
+    }
+    const ak = 1 - Math.exp(-(this.cfg.lookAheadLerp ?? 3.4) * dt);
+    this.lookAhead.lerp(this.wantAhead, ak);
+
     this.computeDesiredLook(this.lookPoint);
-    this.camera.position.copy(this.focus).addScaledVector(this.offset, this.zoom);
+    this.camera.position.copy(this.lookPoint).addScaledVector(this.offset, this.zoom);
+    this.camera.position.y -= this.cfg.lookUpY ?? 1.05;
 
     if (this.cinematic) {
       this.cinematic.t += dt;

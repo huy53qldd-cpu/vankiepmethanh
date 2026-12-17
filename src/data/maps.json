@@ -14,39 +14,39 @@
       "seed": 10001,
       "bossEnrage": { "after": 900, "damageMul": 1.3, "defenseMul": 1.3, "moveSpeedMul": 1.3 },
       "layout": {
-        "generator": "scenic_valley",
-        "valleyW": 48,
-        "valleyH": 86,
+        "generator": "primeval_ruin_maze",
+        "mazeW": 120,
+        "mazeH": 120,
         "nodes": [9, 9],
-        "corridorTiles": 8,
-        "wallTiles": 1,
+        "corridorTiles": 6,
+        "wallTiles": 2,
         "tileSize": 2,
-        "wallHeight": 2.2,
-        "rooms": [5, 6],
+        "wallHeight": 2.4,
+        "rooms": [7, 8],
         "roomNodes": [2, 2],
-        "loopChance": 0.12,
+        "loopChance": 0.22,
         "fog": true,
-        "revealRadius": 16
+        "revealRadius": 19
       },
       "monsters": {
         "pool": ["quai_m1_manh_ho", "quai_m1_ma_cay"],
-        "count": [64, 78],
-        "packSize": [6, 9],
+        "count": [96, 112],
+        "packSize": [7, 11],
         "ranged": 0.3,
-        "packGap": 15,
-        "leaders": [2, 3],
+        "packGap": 18,
+        "leaders": [3, 4],
         "attackers": { "melee": 3, "ranged": 2 }
       },
       "elites": {
         "count": 3,
         "pool": ["tinh_anh_ho_thanh_tinh"],
         "sealsToOpenBoss": 3,
-        "gateOpenRange": 6
+        "gateOpenRange": 7
       },
       "boss": "boss_dong_nhan",
       "traps": {
         "types": ["cot_loi_dien"],
-        "count": [2, 4],
+        "count": [4, 6],
         "vfxId": "bay_cot_kim",
         "columns": 5,
         "spacing": 2.2,
@@ -56,7 +56,7 @@
         "upTime": 0.5,
         "rest": 0.9,
         "damage": 12,
-        "activeRange": 13
+        "activeRange": 14
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_02",

@@ -210,7 +210,8 @@ export class BasicAttack {
         swing: step.swing || Math.sign(to - from) || 1,
         duration: Math.max(0.18, sweep || 0.24),
         isFinisher: !!fin,
-        isRanged: shoot || meteor || s.shape.type === 'ground_instant' || s.shape.type === 'line_pierce',
+        isRanged: shoot || meteor || s.shape.type === 'ground_instant',
+        isPierce: s.shape.type === 'line_pierce',
       });
       return (a.vfx = g.vfx.play(vfxId, {
         element,

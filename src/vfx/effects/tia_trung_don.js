@@ -1,10 +1,11 @@
 // src/vfx/effects/tia_trung_don.js
-// Hiệu ứng trúng đòn phân hóa theo chất liệu vũ khí (slash: vết rạch chéo sắc; pierce: tia xuyên nhọn;
-// blunt: vòng nén xung chấn nặng; magic: sao linh quang 4 cánh), kèm Pool Mesh/Material giảm GC trên điện thoại.
+// Hieu ung trung don The He Moi (1A): ket hop Chat Lieu Sat Thuong (slash / pierce / blunt / magic)
+// voi Vat Chat 5 Hanh (Kim / Moc / Thuy / Hoa / Tho) + Pool Mesh giam GC tuyet doi tren dien thoai.
 
 import * as THREE from 'three';
 import { createToeHat } from './_khoi/toe_hat.js';
 import { faceFixedCamera, CAMERA_YAW, CAMERA_PITCH } from './_khoi/camera_facing.js';
+import { resolveElementIndex } from './_khoi/chem_rong.js';
 
 const HIT_VERT = [
   'varying vec2 vUv;',
@@ -14,47 +15,105 @@ const HIT_VERT = [
   '}'
 ].join('\n');
 
-// uMode: 0 = slash (vết chém sắc), 1 = pierce (mũi đâm xuyên), 2 = blunt (vòng nén đập nặng), 3 = magic (sao linh lực)
+// uMode: 0 = slash, 1 = pierce, 2 = blunt, 3 = magic
+// uElement: 0 = kim, 1 = moc, 2 = thuy, 3 = hoa, 4 = tho
 const HIT_FRAG = [
   'uniform vec3 uPrimary;',
+  'uniform vec3 uSecondary;',
   'uniform vec3 uGlow;',
+  'uniform vec3 uDark;',
   'uniform float uOpacity;',
   'uniform float uProgress;',
   'uniform float uMode;',
+  'uniform float uElement;',
   'varying vec2 vUv;',
+  '',
+  'float hash21(vec2 p) {',
+  '  p = fract(p * vec2(127.1, 311.7));',
+  '  p += dot(p, p + 34.23);',
+  '  return fract(p.x * p.y);',
+  '}',
+  '',
   'void main() {',
   '  vec2 p = vUv * 2.0 - 1.0;',
   '  float r = length(p);',
-  '  float core = exp(-r * r * 14.0);',
-  '  float mask = 0.0;',
+  '  if (r > 1.0) discard;',
+  '  float ang = atan(p.y, p.x);',
+  '  float core = exp(-r * r * 18.0);',
+  '',
+  '  // 1. Hinh thai vet sat thuong theo vu khi',
+  '  float wMask = 0.0;',
   '  if (uMode < 0.5) {',
-  '    float slashMain = exp(-abs(p.y) * 18.0) * (1.0 - smoothstep(0.08, 0.98, abs(p.x)));',
-  '    float slashCross = exp(-abs(p.x * 0.82 + p.y * 0.57) * 24.0) * (1.0 - smoothstep(0.05, 0.58, r)) * 0.65;',
-  '    float ring = smoothstep(0.45, 0.56, r / max(0.25, uProgress)) * (1.0 - smoothstep(0.56, 0.66, r / max(0.25, uProgress))) * 0.35;',
-  '    mask = clamp(core * 0.85 + slashMain * 1.15 + slashCross + ring, 0.0, 1.0);',
+  '    // SLASH: Vet rach sac ben vuot nhon 2 dau + tia cat phu lech goc',
+  '    float taperX = 1.0 - smoothstep(0.05, 0.98, abs(p.x));',
+  '    float mainCut = exp(-abs(p.y) * (22.0 + 10.0 * uProgress)) * pow(max(0.0, taperX), 0.65);',
+  '    float crossCut = exp(-abs(p.x * 0.78 + p.y * 0.62) * 28.0) * (1.0 - smoothstep(0.04, 0.64, r)) * 0.72;',
+  '    wMask = mainCut * 1.25 + crossCut;',
   '  } else if (uMode < 1.5) {',
-  '    float spear = exp(-abs(p.y) * 24.0) * smoothstep(-0.35, 0.15, p.x) * (1.0 - smoothstep(0.2, 1.0, p.x));',
-  '    float backJet = exp(-abs(p.y) * 14.0) * smoothstep(-0.85, -0.05, p.x) * (1.0 - smoothstep(-0.05, 0.25, p.x)) * 0.55;',
-  '    float shock = exp(-abs(length(vec2(p.x * 1.7 + 0.18, p.y)) - 0.36 * (0.4 + 0.7 * uProgress)) * 22.0) * 0.65;',
-  '    mask = clamp(core * 0.75 + spear * 1.2 + backJet + shock, 0.0, 1.0);',
+  '    // PIERCE: Mui xuyen tao sieu thanh + phan luc non khi phia sau',
+  '    float needle = exp(-abs(p.y) * 28.0) * smoothstep(-0.45, 0.12, p.x) * (1.0 - smoothstep(0.18, 1.0, p.x));',
+  '    float coneA = exp(-abs(p.y - (p.x + 0.15) * 0.48) * 20.0) * smoothstep(-0.1, 0.72, p.x) * (1.0 - smoothstep(0.45, 0.92, r));',
+  '    float coneB = exp(-abs(p.y + (p.x + 0.15) * 0.48) * 20.0) * smoothstep(-0.1, 0.72, p.x) * (1.0 - smoothstep(0.45, 0.92, r));',
+  '    wMask = needle * 1.3 + (coneA + coneB) * 0.62;',
   '  } else if (uMode < 2.5) {',
-  '    float rad1 = mix(0.22, 0.82, uProgress);',
-  '    float rad2 = mix(0.10, 0.54, uProgress);',
-  '    float ring1 = exp(-abs(r - rad1) * 18.0) * (1.0 - smoothstep(0.85, 1.0, r));',
-  '    float ring2 = exp(-abs(r - rad2) * 22.0) * 0.65;',
-  '    float rays = pow(abs(cos(atan(p.y, p.x) * 4.0)), 6.0) * (1.0 - smoothstep(0.15, 0.9, r)) * 0.45;',
-  '    mask = clamp(core * 0.9 + ring1 * 1.05 + ring2 + rays, 0.0, 1.0);',
+  '    // BLUNT: Vong nen xung chan nang + tia ran nut',
+  '    float rad1 = mix(0.20, 0.86, uProgress);',
+  '    float ring1 = exp(-abs(r - rad1) * 20.0) * (1.0 - smoothstep(0.84, 1.0, r));',
+  '    float rays = pow(abs(cos(ang * 5.0 + 0.4)), 8.0) * (1.0 - smoothstep(0.12, 0.92, r));',
+  '    wMask = ring1 * 1.15 + rays * 0.65;',
   '  } else {',
-  '    float ang = atan(p.y, p.x) + uProgress * 0.8;',
-  '    float star4 = pow(abs(cos(ang * 2.0)), 9.0) * (1.0 - smoothstep(0.05, 0.94, r));',
-  '    float starDiag = pow(abs(sin(ang * 2.0)), 14.0) * (1.0 - smoothstep(0.05, 0.62, r)) * 0.55;',
-  '    float halo = exp(-abs(r - mix(0.18, 0.68, uProgress)) * 20.0) * 0.6;',
-  '    mask = clamp(core * 0.9 + star4 + starDiag + halo, 0.0, 1.0);',
+  '    // MAGIC: Sao linh quang 6 canh xoan',
+  '    float rotA = ang + uProgress * 0.9;',
+  '    float star = pow(abs(cos(rotA * 3.0)), 10.0) * (1.0 - smoothstep(0.05, 0.94, r));',
+  '    wMask = star * 1.15;',
   '  }',
-  '  float alpha = mask * uOpacity;',
-  '  if (alpha < 0.01) discard;',
-  '  vec3 col = mix(uPrimary, uGlow, clamp(core * 0.85 + mask * 0.35, 0.0, 1.0));',
-  '  gl_FragColor = vec4(col, alpha);',
+  '',
+  '  // 2. Dau an vat chat 5 Hanh bung ra quanh tam va cham',
+  '  float elRingR = mix(0.18, 0.76, uProgress);',
+  '  float elMask = 0.0;',
+  '  float shadowBack = exp(-r * r * 5.2) * (1.0 - uProgress * 0.5);',
+  '  if (uElement < 0.5) {',
+  '    // KIM: Vong song kim khi sac manh + 4 tia kim loai',
+  '    float sonic = exp(-abs(r - elRingR) * 28.0);',
+  '    float cross4 = pow(abs(cos(ang * 2.0 + 0.785)), 18.0) * (1.0 - smoothstep(0.1, 0.88, r));',
+  '    elMask = sonic * 0.85 + cross4 * 0.75;',
+  '  } else if (uElement < 1.5) {',
+  '    // MOC: Loc gio xoan 3 canh sac',
+  '    float spiral = sin(ang * 3.0 - r * 9.0 + uProgress * 7.0);',
+  '    float windArc = smoothstep(0.45, 0.96, spiral) * exp(-abs(r - elRingR * 0.88) * 9.5);',
+  '    elMask = windArc * 0.95;',
+  '  } else if (uElement < 2.5) {',
+  '    // THUY: Gai bang tinh the 8 dinh + vong song nuoc',
+  '    float crystal = pow(abs(cos(ang * 4.0)), 6.0) * (1.0 - smoothstep(0.1, 0.78 * (0.4 + 0.6 * uProgress), r));',
+  '    float ripple = exp(-abs(r - elRingR) * 22.0);',
+  '    elMask = crystal * 0.78 + ripple * 0.72;',
+  '  } else if (uElement < 3.5) {',
+  '    // HOA: Quang lua bung no răng cua + khoi xem den lam nen',
+  '    float fireJag = 0.5 + 0.5 * sin(ang * 9.0 - uProgress * 12.0) * cos(ang * 5.0 + uProgress * 8.0);',
+  '    float fireLim = mix(0.24, 0.62, uProgress) + fireJag * 0.24;',
+  '    elMask = (1.0 - smoothstep(fireLim * 0.45, fireLim, r)) * 0.92;',
+  '    shadowBack *= 1.35;',
+  '  } else {',
+  '    // THO: Vet ran dia chan goc canh + nen da toi',
+  '    float frac = pow(abs(cos(ang * 3.5 + sin(r * 12.0) * 0.8)), 10.0) * (1.0 - smoothstep(0.08, 0.86, r));',
+  '    float quake = exp(-abs(r - elRingR * 0.9) * 16.0) * 0.65;',
+  '    elMask = frac * 0.95 + quake;',
+  '    shadowBack *= 1.4;',
+  '  }',
+  '',
+  '  float hotTotal = clamp(core * 1.1 + wMask + elMask * 0.82, 0.0, 1.5);',
+  '  float darkAlpha = clamp(shadowBack * 0.62 * uOpacity, 0.0, 0.75);',
+  '  float hotAlpha = clamp(hotTotal * uOpacity, 0.0, 1.35);',
+  '  if (darkAlpha < 0.01 && hotAlpha < 0.01) discard;',
+  '',
+  '  vec3 baseDark = uDark * 0.35;',
+  '  vec3 hotCol = mix(uSecondary, uPrimary * 1.32, clamp(hotTotal * 0.85, 0.0, 1.0));',
+  '  hotCol = mix(hotCol, uGlow * 1.28, clamp(core * 0.85 + wMask * 0.42, 0.0, 1.0));',
+  '',
+  '  // Premultiplied Alpha: nen toi ton tia chop sang ruc, khong bi nhat nhoa tren nen sang',
+  '  vec3 premul = baseDark * darkAlpha + hotCol * (hotAlpha * 0.78);',
+  '  float outA = clamp(darkAlpha * 0.8 + hotAlpha * 0.22, 0.0, 0.88);',
+  '  gl_FragColor = vec4(premul, outA);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -65,15 +124,21 @@ const baseHitMat = new THREE.ShaderMaterial({
   fragmentShader: HIT_FRAG,
   uniforms: {
     uPrimary: { value: new THREE.Color(1, 1, 1) },
+    uSecondary: { value: new THREE.Color(1, 0.5, 0.2) },
     uGlow: { value: new THREE.Color(1, 1, 1) },
+    uDark: { value: new THREE.Color(0.1, 0.05, 0.02) },
     uOpacity: { value: 0 },
     uProgress: { value: 0 },
-    uMode: { value: 0 }
+    uMode: { value: 0 },
+    uElement: { value: 0 }
   },
   transparent: true,
   depthWrite: false,
   side: THREE.DoubleSide,
-  blending: THREE.AdditiveBlending
+  blending: THREE.CustomBlending,
+  blendEquation: THREE.AddEquation,
+  blendSrc: THREE.OneFactor,
+  blendDst: THREE.OneMinusSrcAlphaFactor
 });
 
 const _camQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-CAMERA_PITCH, CAMERA_YAW, 0, 'YXZ'));
@@ -81,14 +146,14 @@ const _camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(_camQuat);
 const _camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(_camQuat);
 
 const _meshPool = [];
-const MAX_MESH_POOL = 16;
+const MAX_MESH_POOL = 18;
 
 function acquireHitMesh() {
   if (_meshPool.length > 0) return _meshPool.pop();
   const mat = baseHitMat.clone();
   const mesh = new THREE.Mesh(sharedPlaneGeo, mat);
   mesh.frustumCulled = false;
-  mesh.renderOrder = 25;
+  mesh.renderOrder = 26;
   return mesh;
 }
 
@@ -105,46 +170,46 @@ function modeOf(kind) {
   return 0.0;
 }
 
-const SPARK_COUNT = { low: 8, mid: 18, high: 40 };
+const SPARK_COUNT = { low: 10, mid: 22, high: 46 };
 
 export default {
   id: 'tia_trung_don',
   budget: { low: 10, mid: 25, high: 60 },
 
-  create(ctx) {
-    const {
-      scene,
-      quality = 'mid',
-      palette,
-      origin,
-      direction,
-      timing,
-      kind,
-    } = ctx;
+  create: function (ctx) {
+    const scene = ctx.scene;
+    const quality = ctx.quality || 'mid';
+    const palette = ctx.palette;
+    const origin = ctx.origin;
+    const direction = ctx.direction;
+    const timing = ctx.timing;
+    const kind = ctx.kind;
+    const elIdx = resolveElementIndex(ctx);
 
-    // Nếu nơi gọi đã đặt độ cao va chạm thực tế (origin.y > 0.15) thì dùng ngay; mặc định 0.78 m
-    const hitY = origin.y > 0.15 ? origin.y : origin.y + 0.78;
+    const hitY = origin.y > 0.15 ? origin.y : origin.y + 0.82;
     const hitPos = new THREE.Vector3(origin.x, hitY, origin.z);
     const mode = modeOf(kind);
 
     const flashMesh = acquireHitMesh();
     const u = flashMesh.material.uniforms;
     u.uPrimary.value.copy(palette.primary);
+    u.uSecondary.value.copy(palette.secondary);
     u.uGlow.value.copy(palette.glow);
+    u.uDark.value.copy(palette.dark);
     u.uMode.value = mode;
+    u.uElement.value = elIdx;
     u.uOpacity.value = 0;
     u.uProgress.value = 0;
     flashMesh.position.copy(hitPos);
 
-    // Xoay vết chém / vết đâm khớp hướng văng trên mặt phẳng màn hình
     const sx = direction.dot(_camRight);
     const sy = direction.dot(_camUp);
     const baseRoll = Math.atan2(sy, sx);
-    const jitter = mode < 0.5 ? (Math.random() - 0.5) * 0.75 : 0;
+    const jitter = mode < 0.5 ? (Math.random() - 0.5) * 0.65 : 0;
     faceFixedCamera(flashMesh, baseRoll + jitter);
 
-    const baseSize = mode === 1.0 ? 1.25 : mode === 2.0 ? 1.35 : 1.15;
-    flashMesh.scale.setScalar(baseSize * 0.35);
+    const baseSize = mode === 1.0 ? 1.42 : mode === 2.0 ? 1.52 : 1.32;
+    flashMesh.scale.setScalar(baseSize * 0.38);
     scene.add(flashMesh);
 
     let sparks = null;
@@ -153,73 +218,77 @@ export default {
     let disposed = false;
 
     return {
-      update(dt, phase, tMs) {
+      update: function (dt, phase, tMs) {
         if (disposed) return;
         elapsedMs = typeof tMs === 'number' ? tMs : elapsedMs + dt * 1000;
         const p = phase || currentPhase;
         const chargeMs = Math.max(1, timing.charge || 20);
-        const burstMs = Math.max(1, timing.burst || 80);
-        const fadeMs = Math.max(1, timing.fade || 150);
+        const burstMs = Math.max(1, timing.burst || 85);
+        const fadeMs = Math.max(1, timing.fade || 165);
 
         if (sparks) sparks.update(dt);
 
         if (p === 'charge') {
           const k = THREE.MathUtils.clamp(elapsedMs / chargeMs, 0, 1);
-          u.uOpacity.value = 0.65 + k * 0.35;
-          u.uProgress.value = k * 0.18;
-          flashMesh.scale.setScalar(baseSize * (0.42 + k * 0.45));
+          u.uOpacity.value = 0.72 + k * 0.28;
+          u.uProgress.value = k * 0.16;
+          flashMesh.scale.setScalar(baseSize * (0.45 + k * 0.45));
         } else if (p === 'burst') {
           const k = THREE.MathUtils.clamp((elapsedMs - chargeMs) / burstMs, 0, 1);
-          const ease = 1 - Math.pow(1 - k, 3);
-          u.uOpacity.value = 1.0 - k * 0.22;
-          u.uProgress.value = 0.18 + ease * 0.62;
-          flashMesh.scale.setScalar(baseSize * (0.88 + ease * 0.46));
+          const ease = 1.0 - Math.pow(1.0 - k, 3.0);
+          u.uOpacity.value = 1.0 - k * 0.18;
+          u.uProgress.value = 0.16 + ease * 0.64;
+          flashMesh.scale.setScalar(baseSize * (0.90 + ease * 0.52));
         } else {
           const k = THREE.MathUtils.clamp((elapsedMs - chargeMs - burstMs) / fadeMs, 0, 1);
-          const inv = 1 - k;
-          u.uOpacity.value = 0.78 * inv * inv;
-          u.uProgress.value = 0.8 + k * 0.2;
-          flashMesh.scale.setScalar(baseSize * (1.34 + k * 0.18));
+          const inv = 1.0 - k;
+          u.uOpacity.value = 0.82 * inv * inv;
+          u.uProgress.value = 0.80 + k * 0.20;
+          flashMesh.scale.setScalar(baseSize * (1.42 + k * 0.20));
         }
       },
 
-      onPhase(phase) {
+      onPhase: function (phase) {
         currentPhase = phase;
         if (phase === 'burst') {
-          const count = SPARK_COUNT[quality] ?? SPARK_COUNT.mid;
-          const totalSec = ((timing.burst || 80) + (timing.fade || 150)) / 1000;
+          const count = SPARK_COUNT[quality] !== undefined ? SPARK_COUNT[quality] : SPARK_COUNT.mid;
+          const totalSec = ((timing.burst || 85) + (timing.fade || 165)) / 1000;
           const isPierce = mode === 1.0;
           const isBlunt = mode === 2.0;
-          const isMagic = mode === 3.0;
+
+          // Vat ly hat trung don phan hoa ro theo 5 hanh
+          const grav = elIdx === 3 ? -2.2 : (elIdx === 1 ? 1.5 : (elIdx === 4 ? 15.0 : (elIdx === 2 ? 7.5 : 10.5)));
+          const drg = elIdx === 1 ? 3.6 : (elIdx === 3 ? 3.0 : (elIdx === 4 ? 1.9 : 2.5));
+          const str = elIdx === 0 ? 4.2 : (isPierce ? 3.8 : (elIdx === 4 ? 1.7 : 2.8));
 
           sparks = createToeHat(scene, {
             origin: hitPos,
-            direction,
-            count,
-            spreadAngle: isPierce ? 36 : isBlunt ? 130 : isMagic ? 110 : 64,
-            verticalSpread: isBlunt ? 55 : 42,
-            speedMin: isPierce ? 4.8 : 3.2,
-            speedMax: isPierce ? 9.5 : isBlunt ? 6.8 : 7.8,
-            gravity: isMagic ? 1.8 : 11.5,
-            drag: isMagic ? 3.4 : 2.6,
-            sizeMin: 0.065,
-            sizeMax: isBlunt ? 0.16 : 0.14,
-            stretch: isPierce ? 3.8 : isMagic ? 1.5 : 2.8,
-            lifeMin: totalSec * 0.52,
-            lifeMax: totalSec * 0.96,
+            direction: direction,
+            count: count,
+            spreadAngle: isPierce ? 38 : (isBlunt ? 135 : 72),
+            verticalSpread: isBlunt ? 58 : 44,
+            speedMin: elIdx === 0 ? 4.6 : 3.4,
+            speedMax: elIdx === 0 ? 11.2 : (isPierce ? 9.8 : 8.2),
+            gravity: grav,
+            drag: drg,
+            sizeMin: 0.055,
+            sizeMax: elIdx === 4 ? 0.16 : 0.13,
+            stretch: str,
+            lifeMin: totalSec * 0.55,
+            lifeMax: totalSec * 1.05,
             coreColor: palette.glow,
             color: palette.primary,
-            spawnRadius: 0.06,
+            spawnRadius: 0.08
           });
         }
         return null;
       },
 
-      isDone() {
+      isDone: function () {
         return false;
       },
 
-      dispose() {
+      dispose: function () {
         if (disposed) return;
         disposed = true;
         releaseHitMesh(flashMesh);
@@ -227,7 +296,7 @@ export default {
           sparks.dispose();
           sparks = null;
         }
-      },
+      }
     };
-  },
+  }
 };

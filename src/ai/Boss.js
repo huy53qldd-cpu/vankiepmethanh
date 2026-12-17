@@ -21,6 +21,7 @@ export class Boss extends Monster {
     super(def, element, pos, game);
     this.boss = true;
     this.room = room;
+    this.crater = game.maze?.bossCrater || null;
     this.baseElement = element;
     this.faceDir = faceDir;
     this.rain = [];
@@ -66,7 +67,16 @@ export class Boss extends Monster {
         this.flashMats[i].emissive.copy(this.baseEmissive[i]);
       }
     }
-    this.model.eyes.visible = b !== STONE && k >= 0.4;
+    // Mắt Cự Thần luôn rực tia đỏ máu âm ỉ ngay cả khi bị xiềng xích phong ấn, và bùng cháy vàng lửa khi thức tỉnh!
+    this.model.eyes.visible = true;
+    if (this.model.eyes.traverse) {
+      const isSleeping = b === STONE && k < 0.4;
+      this.model.eyes.traverse((o) => {
+        if (o.isMesh && o.material?.color) {
+          o.material.color.setHex(isSleeping ? 0xd92614 : b === LOOKS.hoa ? 0xff6a1a : 0xffcc38);
+        }
+      });
+    }
   }
 
   // Về lại thành tượng, đầy máu
@@ -100,7 +110,9 @@ export class Boss extends Monster {
     this.stateT = 0;
     this.shown = false;
     g.vfx.play(this.def.wake.vfxId, this.bodyVfx());
-    g.ui.toast(`${this.def.name} thức tỉnh!`);
+    g.vfx.shake(0.34);
+    g.bossRoom?.onBossAwaken?.(this);
+    g.ui.toast(`${this.def.name} giật đứt xiềng xích — Thức tỉnh!`);
   }
 
   bodyVfx(element = this.element) {
@@ -202,11 +214,25 @@ export class Boss extends Monster {
   }
 
   inRoom(p, margin = 0) {
+    if (this.crater) {
+      return Math.hypot(p.x - this.crater.cx, p.z - this.crater.cz) < this.crater.radius - margin;
+    }
     const r = this.room;
     return p.x > r.x0 + margin && p.x < r.x1 - margin && p.z > r.z0 + margin && p.z < r.z1 - margin;
   }
 
   clampToRoom(v, pad) {
+    if (this.crater) {
+      const dx = v.x - this.crater.cx;
+      const dz = v.z - this.crater.cz;
+      const maxR = Math.max(2, this.crater.radius - pad - 1.0);
+      const d = Math.hypot(dx, dz);
+      if (d > maxR) {
+        v.x = this.crater.cx + (dx / d) * maxR;
+        v.z = this.crater.cz + (dz / d) * maxR;
+      }
+      return;
+    }
     const r = this.room;
     v.x = Math.min(r.x1 - pad, Math.max(r.x0 + pad, v.x));
     v.z = Math.min(r.z1 - pad, Math.max(r.z0 + pad, v.z));
@@ -314,7 +340,8 @@ export class Boss extends Monster {
     this.playerOutside = !this.inRoom(p);
 
     if (this.state === 'sleep') {
-      if (inside && this.inRoom(p, 0.8)) this.wake();
+      this.pose(0, 0, dt);
+      if (inside && this.inRoom(p, 1.2)) this.wake();
       return true;
     }
     this.outT = inside ? 0 : this.outT + dt;

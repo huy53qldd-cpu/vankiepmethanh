@@ -28,34 +28,54 @@ const BUBBLE_FRAG = [
   'varying vec3 vColor;',
   'void main() {',
   '  vec2 p = vUv * 2.0 - 1.0;',
-  '  float r = length(p);',
-  '  if (r > 1.0) discard;',
-  '  float shell = smoothstep(0.52, 0.92, r) * (1.0 - smoothstep(0.92, 1.0, r));',
-  '  float body = (1.0 - smoothstep(0.85, 1.0, r)) * 0.42;',
-  '  float spec = 1.0 - smoothstep(0.08, 0.28, length(p - vec2(-0.32, 0.34)));',
-  '  vec3 col = mix(uDark, uPrimary, smoothstep(0.2, 0.85, r));',
-  '  col = mix(col, uGlow, shell * 0.85 + spec * 0.9);',
-  '  float a = clamp(body + shell * 0.9 + spec * 0.85, 0.0, 1.0) * uOpacity * vColor.r;',
-  '  gl_FragColor = vec4(col, a);',
+  '  float rot = (vColor.b - 0.5) * 3.14159;',
+  '  float ca = cos(rot);',
+  '  float sa = sin(rot);',
+  '  vec2 q = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);',
+  '  q.x += q.y * q.y * 0.28;',
+  '  float yNorm = clamp(q.y * 0.5 + 0.5, 0.0, 1.0);',
+  '  float bladeHalfW = sin(yNorm * 3.14159265) * 0.44 + 0.015;',
+  '  float dEdge = abs(q.x) / max(bladeHalfW, 0.01);',
+  '  if (dEdge > 1.05 || abs(q.y) > 0.98) discard;',
+  '  float leafMask = 1.0 - smoothstep(0.68, 1.0, dEdge);',
+  '  float cuttingRim = smoothstep(0.45, 0.82, dEdge) * leafMask;',
+  '  float midVein = (1.0 - smoothstep(0.0, 0.22, dEdge)) * smoothstep(0.05, 0.92, yNorm);',
+  '  float sideHalf = smoothstep(-0.08, 0.12, q.x);',
+  '  float env = uOpacity * vColor.r;',
+  '  float darkCover = leafMask * 0.72 * env;',
+  '  float hotAmt = clamp(midVein * 1.15 + cuttingRim * 0.85 + sideHalf * leafMask * 0.45, 0.0, 1.25) * env;',
+  '  float outAlpha = clamp(max(darkCover, min(1.0, hotAmt * 0.78)), 0.0, 0.96);',
+  '  if (outAlpha < 0.008) discard;',
+  '  vec3 darkCol = uDark * 0.55;',
+  '  vec3 hotCol = mix(uPrimary, uGlow, clamp(midVein * 0.85 + cuttingRim * 0.45, 0.0, 1.0));',
+  '  gl_FragColor = vec4(darkCol * darkCover + hotCol * hotAmt, outAlpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
 const WISP_FRAG = [
   'uniform vec3 uPrimary;',
+  'uniform vec3 uGlow;',
   'uniform vec3 uDark;',
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'varying vec3 vColor;',
   'void main() {',
   '  vec2 p = vUv * 2.0 - 1.0;',
-  '  p.x *= 1.45;',
-  '  float r = length(p);',
-  '  if (r > 1.0) discard;',
-  '  float soft = (1.0 - smoothstep(0.15, 1.0, r));',
-  '  vec3 col = mix(uDark, uPrimary, soft * 0.75);',
-  '  float a = soft * soft * 0.52 * uOpacity * vColor.r;',
-  '  gl_FragColor = vec4(col, a);',
+  '  float arcY = p.y + (p.x * p.x) * 0.48 - 0.16;',
+  '  float vineBand = 1.0 - smoothstep(0.04, 0.34, abs(arcY));',
+  '  float thorn = pow(max(0.0, sin(p.x * 11.0)), 8.0) * (1.0 - smoothstep(0.0, 0.52, abs(arcY)));',
+  '  float endFade = 1.0 - smoothstep(0.55, 0.98, abs(p.x));',
+  '  float mist = (1.0 - smoothstep(0.15, 0.96, length(vec2(p.x * 0.85, p.y * 1.25))));',
+  '  float vine = clamp((vineBand + thorn * 0.75) * endFade, 0.0, 1.0);',
+  '  float coreLine = (1.0 - smoothstep(0.0, 0.11, abs(arcY))) * endFade;',
+  '  float env = uOpacity * vColor.r;',
+  '  float darkCover = clamp(mist * 0.42 + vine * 0.65, 0.0, 0.88) * env;',
+  '  float hotAmt = clamp(vine * 0.75 + coreLine * 0.95 + thorn * 0.65, 0.0, 1.2) * env;',
+  '  float outAlpha = clamp(max(darkCover, min(1.0, hotAmt * 0.72)), 0.0, 0.94);',
+  '  if (outAlpha < 0.006) discard;',
+  '  vec3 hotCol = mix(uPrimary, uGlow, clamp(coreLine * 0.8 + thorn * 0.5, 0.0, 1.0));',
+  '  gl_FragColor = vec4(uDark * 0.52 * darkCover + hotCol * hotAmt, outAlpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -79,26 +99,33 @@ function ensureShared() {
     vertexShader: BUBBLE_VERT,
     fragmentShader: BUBBLE_FRAG,
     uniforms: {
-      uPrimary: { value: new THREE.Color(0x28c76f) },
-      uGlow: { value: new THREE.Color(0xa8ffce) },
-      uDark: { value: new THREE.Color(0x0b3d24) },
+      uPrimary: { value: new THREE.Color(0x18e082) },
+      uGlow: { value: new THREE.Color(0xc4ffe0) },
+      uDark: { value: new THREE.Color(0x052b1a) },
       uOpacity: { value: 1 }
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.NormalBlending
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
   sharedWispMat = new THREE.ShaderMaterial({
     vertexShader: BUBBLE_VERT,
     fragmentShader: WISP_FRAG,
     uniforms: {
-      uPrimary: { value: new THREE.Color(0x28c76f) },
-      uDark: { value: new THREE.Color(0x0b3d24) },
+      uPrimary: { value: new THREE.Color(0x18e082) },
+      uGlow: { value: new THREE.Color(0xc4ffe0) },
+      uDark: { value: new THREE.Color(0x052b1a) },
       uOpacity: { value: 1 }
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.NormalBlending
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
 }
 
@@ -122,6 +149,7 @@ export default {
 
     const wMat = sharedWispMat.clone();
     wMat.uniforms.uPrimary.value.copy(ctx.palette.primary);
+    wMat.uniforms.uGlow.value.copy(ctx.palette.glow);
     wMat.uniforms.uDark.value.copy(ctx.palette.dark);
 
     const bMesh = new THREE.InstancedMesh(sharedQuad, bMat, bCount);
@@ -201,16 +229,17 @@ export default {
           const u = b.age;
           const pop = u > 0.86 ? (u - 0.86) / 0.14 : 0;
           const grow = Math.min(1, u / 0.15);
-          const s = b.size * grow * (1 + pop * 0.45 + popBoost * 0.55);
+          const s = b.size * 1.45 * grow * (1 + pop * 0.35 + popBoost * 0.45);
           const h = u * (rng + 0.45);
-          const wob = Math.sin(elapsed * b.wobble + b.phase) * 0.14;
-          const a = b.ang + wob;
+          const wob = Math.sin(elapsed * b.wobble + b.phase) * 0.18;
+          const a = b.ang + elapsed * 1.6 + wob;
           _pos.set(ox + Math.cos(a) * b.dist, oy + 0.12 + h, oz + Math.sin(a) * b.dist);
-          _scale.set(s, s, 1);
+          _scale.set(s, s * 1.25, 1);
           _mat.compose(_pos, _camQuat, _scale);
           bMesh.setMatrixAt(i, _mat);
           const alpha = (1 - pop) * grow;
-          _col.setRGB(alpha, 1, 1);
+          const rotNorm = 0.5 + 0.42 * Math.sin(b.phase + elapsed * 2.4);
+          _col.setRGB(alpha, 1, rotNorm);
           bMesh.setColorAt(i, _col);
         }
         bMesh.instanceMatrix.needsUpdate = true;

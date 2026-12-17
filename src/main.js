@@ -123,10 +123,48 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => game.save());
 rig.follow(game.player.obj);
-// Màu trời và sương theo theme của map đang chơi
+// Màu trời, sương và ánh sáng động: tự chuyển sang Tử Khí Huyết Thực âm u nghẹt thở khi tiến gần Huyệt Trấn Yểm của Boss!
+const _bgBase = new THREE.Color();
+const _bgDread = new THREE.Color();
+const _cTmp1 = new THREE.Color();
+const _cTmp2 = new THREE.Color();
+let curDreadK = 0;
+
 function applyTheme() {
+  curDreadK = 0;
   scene.background = new THREE.Color(game.theme.background);
   scene.fog = new THREE.Fog(game.theme.background, ...game.theme.fog);
+}
+
+function updateDreadAtmosphere(dt) {
+  const dr = game.theme.dread;
+  if (!dr || village.active || trib.active || !game.bossRoom) return;
+  let want = 0;
+  if (!game.bossRoom.down) {
+    const bp = game.bossRoom.guardPos || game.bossRoom.center;
+    const dist = Math.hypot(game.player.pos.x - bp.x, game.player.pos.z - bp.z);
+    if (dist < dr.radius) {
+      const u = 1 - dist / dr.radius;
+      want = Math.min(1, u * u * (3 - 2 * u) * 1.25);
+    }
+  }
+  if (Math.abs(want - curDreadK) < 0.002) return;
+  curDreadK += (want - curDreadK) * Math.min(1, dt * 2.2);
+  const baseC = game.theme.colors;
+  _bgBase.set(game.theme.background);
+  _bgDread.set(dr.background);
+  scene.background.lerpColors(_bgBase, _bgDread, curDreadK);
+  if (scene.fog) scene.fog.color.copy(scene.background);
+
+  lights.ambient.color.lerpColors(_cTmp1.set(baseC.sky), _cTmp2.set(dr.sky), curDreadK);
+  lights.ambient.groundColor.lerpColors(_cTmp1.set(baseC.earth), _cTmp2.set(dr.earth), curDreadK);
+  lights.ambient.intensity = baseC.ambient + (dr.ambient - baseC.ambient) * curDreadK;
+
+  lights.sun.color.lerpColors(_cTmp1.set(baseC.sunColor), _cTmp2.set(dr.sunColor), curDreadK);
+  lights.sun.intensity = baseC.sun + (dr.sun - baseC.sun) * curDreadK;
+
+  lights.rim.color.lerpColors(_cTmp1.set(baseC.rimColor), _cTmp2.set(dr.rimColor), curDreadK);
+  lights.rim.intensity = baseC.rim + (dr.rim - baseC.rim) * curDreadK;
 }
 applyTheme();
 
@@ -756,7 +794,12 @@ const sunOffset = sun.position.clone();
 resize();
 rig.snap();
 const urlParams = new URLSearchParams(location.search);
-const skipStartupCarousel = urlParams.has('audit_weapons') || urlParams.has('xem_coc') || urlParams.has('skip_carousel');
+const skipStartupCarousel =
+  urlParams.has('audit_weapons') ||
+  urlParams.has('xem_coc') ||
+  urlParams.has('xem_huyet') ||
+  urlParams.has('xem_trong') ||
+  urlParams.has('skip_carousel');
 if (!skipStartupCarousel) {
   moveTo(false);
   applyTheme();
@@ -766,14 +809,32 @@ if (!skipStartupCarousel) {
     weaponId: save.data.char?.weapon || game.weapon || 'ds_kd',
   });
 } else {
-  if (mapById(reqMapParam)) {
+  if (mapById(reqMapParam) || urlParams.has('xem_huyet') || urlParams.has('xem_trong')) {
     if (!save.data.char?.element) game.setElement('hoa');
     moveTo(false);
     applyTheme();
+    if (urlParams.has('xem_huyet') && game.maze?.bossGate) {
+      const [gx, gz] = game.maze.bossGate.center;
+      game.quest.seals = game.quest.need;
+      game.player.pos.set(gx, 0, gz + 6.8);
+      game.player.obj.rotation.y = Math.PI;
+      game.player.hp = game.player.maxHp = 9999;
+      for (let dz = -32; dz <= 16; dz += 3) {
+        for (let dx = -28; dx <= 28; dx += 3) game.fog.reveal(gx + dx, gz + dz);
+      }
+    } else if (urlParams.has('xem_trong') && game.maze?.landmarkDrum) {
+      const { x, z } = game.maze.landmarkDrum;
+      game.player.pos.set(x + 4.8, 0, z + 4.8);
+      game.player.obj.rotation.y = -Math.PI * 0.75;
+      game.player.hp = game.player.maxHp = 9999;
+      for (let dz = -18; dz <= 18; dz += 3) {
+        for (let dx = -18; dx <= 18; dx += 3) game.fog.reveal(x + dx, z + dz);
+      }
+    }
     rig.snap();
   } else if (save.data.place !== 'map') goHome();
   else applyLights(lights, game.theme.colors);
-  if (!save.data.char?.element && !urlParams.has('audit_weapons') && !mapById(reqMapParam)) picker.open(undefined, game.player.gender);
+  if (!save.data.char?.element && !urlParams.has('audit_weapons') && !mapById(reqMapParam) && !urlParams.has('xem_huyet') && !urlParams.has('xem_trong')) picker.open(undefined, game.player.gender);
 }
 loading.remove();
 
@@ -918,8 +979,11 @@ function frame(now) {
     sound.setMode(boss && boss.awake ? 'boss' : 'map');
     rig.shake = paused || home ? 0 : game.vfx.shakeAmount;
     hud.setRealm(game.realm, canBreak(game.realm, game.player.inventory));
-    rig.zoomTo = boss && boss.awake ? renderCfg.camera.bossZoom : 1;
-    rig.update(dt);
+    const nearSealedBoss =
+      boss && !boss.dead && !game.bossRoom.down && Math.hypot(game.player.pos.x - boss.pos.x, game.player.pos.z - boss.pos.z) < 25;
+    rig.zoomTo = boss && (boss.awake || nearSealedBoss) ? renderCfg.camera.bossZoom : 1;
+    rig.update(dt, paused ? null : game.player.velocity, nearSealedBoss || (boss && boss.awake) ? boss.pos : null);
+    updateDreadAtmosphere(dt);
     if (carousel.controlsCamera) carousel.applyCamera(rig.camera);
     const p = game.player.pos;
     sun.position.copy(p).add(sunOffset);

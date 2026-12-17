@@ -301,13 +301,8 @@ export class Player {
     const mag = Math.hypot(ix, iy);
     if (mag > 0.12) {
       this.dashDir.copy(tmpRight).multiplyScalar(ix / mag).addScaledVector(tmpFwd, iy / mag).normalize();
-      this.dashBack = iy < -0.14;
-      if (this.dashBack) {
-        // Lướt lùi: tuyệt đối giữ mặt hướng về phía trước (-Z), không quay mặt về phía khán giả
-        this.obj.rotation.y = Math.atan2(tmpFwd.x - tmpRight.x * (ix / mag) * 0.36, tmpFwd.z - tmpRight.z * (ix / mag) * 0.36);
-      } else {
-        this.obj.rotation.y = Math.atan2(this.dashDir.x, this.dashDir.z);
-      }
+      this.dashBack = false;
+      this.obj.rotation.y = Math.atan2(this.dashDir.x, this.dashDir.z);
     } else {
       this.getFacing(this.dashDir);
       this.dashBack = false;
@@ -385,8 +380,8 @@ export class Player {
     this.castLockT = 0;
     this.velocity.set(0, 0, 0);
     this.obj.position.set(x, 0, z);
-    // Mặt định hướng Bắc (-Z, quay lưng về phía camera sau lưng 15.1m)
-    this.obj.rotation.set(0, Math.PI, 0);
+    // Hướng mặc định nhìn chéo Tây Bắc (-X, -Z) thuận theo trục Camera chéo 45°
+    this.obj.rotation.set(0, -Math.PI * 0.75, 0);
     this.model.stop();
   }
 
@@ -451,15 +446,11 @@ export class Player {
       iy /= mag;
     }
 
-    // Kiểm tra trạng thái Lùi chiến thuật: giữ cờ backpedaling ngay cả trong 0.15s giảm tốc sau khi nhả phím S để tuyệt đối không xoay mặt về camera
+    // Di chuyển tự do 360° cho mê cung rộng (Phương án 2A): kéo cần hướng nào nhân vật xoay mặt chạy hết tốc độ hướng đó
     const hasInput = !planted && mag > 0.08;
-    if (hasInput) {
-      this.backpedaling = iy < -0.12;
-    } else if (this.velocity.lengthSq() < 0.04) {
-      this.backpedaling = false;
-    }
-    const isBackpedal = this.backpedaling;
-    const speedMul = isBackpedal ? (this.cfg.backpedalMul || 0.82) : 1.0;
+    this.backpedaling = false;
+    const isBackpedal = false;
+    const speedMul = 1.0;
 
     wish.copy(tmpRight).multiplyScalar(ix).addScaledVector(tmpFwd, iy).multiplyScalar(this.moveSpeed * speedMul);
 
@@ -471,18 +462,8 @@ export class Player {
     const speed = this.velocity.length();
     this.stillT = speed < 0.15 ? this.stillT + dt : 0;
 
-    // QUAN TRỌNG: Chỉ xoay hướng mặt khi người chơi ĐANG đẩy cần / giữ phím (hasInput), tuyệt đối không xoay theo vận tốc quán tính lúc vừa nhả phím S!
     if (hasInput && speed > 0.2 && this.lockFacingT <= 0) {
-      let targetYaw;
-      if (isBackpedal) {
-        // QUY TẮC A.3: Nhấn nút lùi TUYỆT ĐỐI KHÔNG quay mặt về phía khán giả/camera;
-        // giữ ngực và vũ khí gườm về phía trước (tmpFwd), chỉ nghiêng nhẹ vai khi lùi chéo S+A / S+D.
-        const guardX = tmpFwd.x - tmpRight.x * ix * 0.36;
-        const guardZ = tmpFwd.z - tmpRight.z * ix * 0.36;
-        targetYaw = Math.atan2(guardX, guardZ);
-      } else {
-        targetYaw = Math.atan2(wish.x, wish.z);
-      }
+      const targetYaw = Math.atan2(wish.x, wish.z);
       let d = targetYaw - this.obj.rotation.y;
       d = Math.atan2(Math.sin(d), Math.cos(d));
       this.obj.rotation.y += d * (1 - Math.exp(-this.cfg.turnSpeed * dt));

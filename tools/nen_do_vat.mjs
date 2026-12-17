@@ -15,6 +15,11 @@ import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.mo
 const MON = {
   tru_bieu: { mat: 2500, cao: 2.8, anh: 512 },
   cong_lang: { mat: 9000, cao: 4.6, anh: 1024 },
+  '1_trong_dong_co_chim_dat': { mat: 6500, cao: 4.8, anh: 1024 },
+  '2_cong_thanh_da_ong_sap': { mat: 9000, cao: 5.8, anh: 1024 },
+  '3_goc_da_co_thu_re_banh': { mat: 4500, cao: 5.4, anh: 512 },
+  '4_bia_da_tran_yem_gay': { mat: 3200, cao: 3.7, anh: 512 },
+  '5_than_cay_muc_da_reu': { mat: 3500, cao: 2.2, anh: 512 },
   cung_go: { mat: 1500, cao: 1.3, anh: 512, muc: 'vu-khi' },
   ngoc_tho: { mat: 400, cao: 0.08, anh: 128, muc: 'vu-khi' },
   dai_kiem_dong: { mat: 2500, cao: 2.35, anh: 512, muc: 'vu-khi' },

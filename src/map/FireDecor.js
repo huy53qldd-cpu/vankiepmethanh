@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { makeRng } from '../core/rng.js';
 import { NearVfx } from '../vfx/NearVfx.js';
+import { WALL_KIND_LOW, WALL_KIND_JUNGLE, WALL_KIND_ABYSS } from './MazeGen.js';
 import { buildBricks } from './BrickWalls.js';
 import { buildJungle } from './Jungle.js';
 import { glowPools } from './MazeDecor.js';
-import { loadRoomModels, loadRoots, makeRoots, placeRoomModel } from './RoomModels.js';
+import { hasRoomModel, loadRoomModels, loadRoots, makeRoots, placeRoomModel } from './RoomModels.js';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
 
 // Phong cách gạch và ánh lửa (themes.json): gạch, trụ biểu, phù điêu trống đồng, rễ đa, đèn theo nhân vật.
@@ -24,10 +25,28 @@ export async function loadBricks(theme) {
     return t;
   };
   const d = theme.images;
-  const models = Promise.all([loadRoomModels(['tru_bieu']), theme.roots && loadRoots()]);
-  const [floor, wall, drum, top, leaf, tree] = await Promise.all([`${d}/san.jpg`, `${d}/tuong.jpg`, 'phong-mau/trong_dong.jpg', `${d}/bui_ram.jpg`, `${d}/la.webp`, `${d}/cay_da.webp`].map(load));
+  const models = Promise.all([loadRoomModels(), theme.roots && loadRoots()]);
+  const [floor, wildFloor, wall, drum, top, leaf, tree, drumSink, rootTrunk, sealObelisk, rotLog] = await Promise.all(
+    [
+      `${d}/san.jpg`,
+      `${d}/dat_rung.jpg`,
+      `${d}/tuong.jpg`,
+      'phong-mau/trong_dong.jpg',
+      `${d}/bui_ram.jpg`,
+      `${d}/la.webp`,
+      `${d}/cay_da.webp`,
+      hasRoomModel('1_trong_dong_co_chim_dat') ? '' : `${d}/trong_dong_chim.webp`,
+      hasRoomModel('3_goc_da_co_thu_re_banh') ? '' : `${d}/goc_da_co_thu.webp`,
+      hasRoomModel('4_bia_da_tran_yem_gay') ? '' : `${d}/bia_tran_yem.webp`,
+      hasRoomModel('5_than_cay_muc_da_reu') ? '' : `${d}/than_cay_muc.webp`,
+    ].map((p) => (p ? load(p) : Promise.resolve(null))),
+  );
   await models;
-  tex = { floor, wall, drum, top, leaf, tree };
+  tex = { floor, wildFloor, wall, drum, top, leaf, tree, drumSink, rootTrunk, sealObelisk, rotLog };
+}
+
+export function getLoadedDecorTextures() {
+  return tex;
 }
 
 const LAMP_Y = 2.1;
@@ -40,6 +59,7 @@ const near = (list, x, z, d) => list.some((o) => Math.hypot(o.x - x, o.z - z) < 
 // Ưu tiên mặt tường quay về phía camera (+x, +z); mặt khuất chỉ thêm trụ khi chỗ đó còn tối. Trả về [{ x, z, dx, dz }], dx dz là hướng ra khỏi tường.
 export function placeFire(map, theme) {
   const { maze, ts } = map;
+  const hasPrimeval = !!maze.wallKind;
   const rng = makeRng(maze.seed + 501);
   const skip = new Set(maze.bossGate?.tiles);
   const spots = [];
@@ -47,28 +67,55 @@ export function placeFire(map, theme) {
     for (let tx = 0; tx < map.W; tx++) {
       if (map.isWallTile(tx, tz) || skip.has(tz * map.W + tx)) continue;
       for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-        const solid = (k) => map.isWallTile(tx - dx + dz * k, tz - dz + dx * k);
-        const seen = dz >= 0 || Math.abs(dx) > 0;
+        const wtx = tx - dx;
+        const wtz = tz - dz;
+        const solid = (k) => map.isWallTile(wtx + dz * k, wtz + dx * k);
         if (!solid(0)) continue;
-        // Hai bên còn tường thì đẹp hơn sát góc
+        const wk = hasPrimeval ? maze.wallKind[wtz * map.W + wtx] : 1;
+        // Không gắn trụ gạch lên vực sương đen quanh Huyệt Boss
+        if (wk === WALL_KIND_ABYSS) continue;
+        // Ở góc camera chéo 45° (+X, +Z nhìn về -X, -Z), mặt tường quay ra (+X) hoặc (+Z) là mặt chính diện
+        const seen = dx > 0 || dz > 0;
         const open = [-1, 1].every((k) => !map.isWallTile(tx + dz * k, tz + dx * k));
-        spots.push({ x: (tx + 0.5 - dx / 2) * ts, z: (tz + 0.5 - dz / 2) * ts, dx, dz, seen, wide: solid(-1) && solid(1), open });
+        spots.push({
+          x: (tx + 0.5 - dx / 2) * ts,
+          z: (tz + 0.5 - dz / 2) * ts,
+          dx,
+          dz,
+          seen,
+          wide: solid(-1) && solid(1),
+          open,
+          wk,
+        });
       }
     }
   rng.shuffle(spots).sort((a, b) => b.seen - a.seen || b.wide - a.wide);
   const posts = [];
   const { gap, inset } = theme.posts;
   for (const s of spots) {
+    // Dọc cả lối mòn đất đá rừng già (WALL_KIND_JUNGLE) vẫn giữ các cột đèn trụ biểu cổ rêu phong cách đều ~12m để soi sáng đủ đường đi
+    const effGap = s.wk === WALL_KIND_JUNGLE ? gap * 1.16 : gap;
+    if (s.wk === WALL_KIND_JUNGLE && !rng.chance(0.82)) continue;
     const [x, z] = [s.x + s.dx * 0.5, s.z + s.dz * 0.5];
-    const lit = posts.some((o) => Math.hypot(o.x - x, o.z - z) < gap && map.hasLineOfSight(x, z, o.x + o.dx * 0.5, o.z + o.dz * 0.5));
+    const lit = posts.some((o) => Math.hypot(o.x - x, o.z - z) < effGap && map.hasLineOfSight(x, z, o.x + o.dx * 0.5, o.z + o.dz * 0.5));
     if (!lit) posts.push({ ...s, x: s.x + s.dx * inset, z: s.z + s.dz * inset });
   }
-  // Phù điêu nằm cạnh trụ đèn cho có ánh lửa
+  // Phù điêu mặt trống đồng chỉ đặt trên tường thành gạch cao (WALL_KIND_HIGH), không treo lơ lửng trên tường sập hay rừng cây
   const drums = [];
-  for (const s of spots) if (s.seen && s.wide && !near(posts, s.x, s.z, 1.9) && near(posts, s.x, s.z, 4.1) && !near(drums, s.x, s.z, theme.drums.gap)) drums.push(s);
-  // Rễ đa cần khoảng 3,4 m tường trống, không đè lên trụ và phù điêu
+  for (const s of spots) {
+    if (s.wk === 1 && s.seen && s.wide && !near(posts, s.x, s.z, 1.9) && near(posts, s.x, s.z, 4.5) && !near(drums, s.x, s.z, theme.drums.gap)) {
+      drums.push(s);
+    }
+  }
+  // Rễ đa bò tràn qua cả tường gạch cao/thấp LẪN bờ đất rừng già (tạo mạng rễ cổ thụ chằng chịt trên mặt đất!)
   const roots = [];
-  if (theme.roots) for (const s of spots) if (s.seen && s.wide && s.open && !near(posts, s.x, s.z, 2.2) && !near(drums, s.x, s.z, 2.1) && !near(roots, s.x, s.z, theme.roots.gap)) roots.push(s);
+  if (theme.roots) {
+    for (const s of spots) {
+      if (s.seen && s.wide && s.open && !near(posts, s.x, s.z, 2.0) && !near(drums, s.x, s.z, 2.0) && !near(roots, s.x, s.z, theme.roots.gap * 0.72)) {
+        roots.push(s);
+      }
+    }
+  }
   return { posts, drums, roots };
 }
 
@@ -115,9 +162,9 @@ export class FireDecor {
     if (roots.length) this.group.add(makeRoots(roots, { height, ...theme.roots }));
     this.posts = posts;
     this.flames = null;
-    // Một đèn thật duy nhất: đi theo nhân vật, ngả về phía ngọn lửa gần nhất, cho người và quái ăn ánh lửa
-    this.near = new THREE.PointLight(L.heroColor || L.color, 0, 9, 1.4);
-    this.pools = glowPools(this.lamps.map((l) => [l.x, l.z, 4.5, L.pool]));
+    // Một đèn thật duy nhất: đi theo nhân vật, ngả về phía ngọn lửa gần nhất, cho người, quái và mặt đất đá quanh cột đèn ăn ánh lửa ấm rõ nét
+    this.near = new THREE.PointLight(L.heroColor || L.color, 0, L.heroDistance || 14.5, 1.32);
+    this.pools = glowPools(this.lamps.map((l) => [l.x, l.z, 6.6, L.pool]));
     this.group.add(this.near, this.pools);
     this.want = new THREE.Vector3();
     this.time = 0;

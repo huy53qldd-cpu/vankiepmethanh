@@ -131,52 +131,17 @@ function attachToBone(root, bone, child, lx = 0, ly = 0, lz = 0, rx = 0, ry = 0,
 
 // ============================================================================
 // MAP 1 — BÌA RỪNG CÚC PHƯƠNG: Mãnh Hổ Xám (Cận) + Ma Cây Cổ Thụ (Xa)
+// Dùng nguyên bản model 3D GLB Tencent HY 3D sắc nét đã duyệt, bỏ hoàn toàn khối hình học thô gắn thêm
 // ============================================================================
 function buildM1ManhHo(scale = 1, tint) {
   if (tigerReady()) {
-    const base = makeGreyTiger(scale, tint || '#7a828e');
-    // Gắn thêm bờm gai xương xám bạc đặc trưng Mãnh Hổ rừng già Cúc Phương
-    const spineMat = matStd(0xd8d2c5, { emissive: 0x26221b, roughness: 0.48, flatShading: true });
-    const crest = new THREE.Group();
-    for (let i = 0; i < 4; i++) {
-      addPart(
-        crest,
-        g('m1_spike', () => new THREE.ConeGeometry(0.055, 0.28, 5)),
-        spineMat,
-        0,
-        0.86 - i * 0.04,
-        0.22 - i * 0.22,
-        -0.55,
-        0,
-        0,
-      );
-    }
-    base.root.add(crest);
-    base.flashMats.push(spineMat);
-    return base;
+    return makeGreyTiger(scale, tint || '#8b939e');
   }
   return buildFallbackBeast(scale, 0x6e7682, 0xffaa22);
 }
 
 function buildM1MaCay(scale = 1, fallbackFn) {
-  const base = treeSpiritReady() ? makeRootSpirit(scale) : fallbackFn(scale);
-  // Mũ nấm phát quang lục lam u linh trên tán đầu Ma Cây Cúc Phương
-  const capMat = matStd(0x28e8a2, { emissive: 0x128f62, roughness: 0.4 });
-  const crown = new THREE.Group();
-  for (const [x, y, z, s] of [[-0.22, 2.05, 0.05, 0.22], [0.2, 2.15, -0.04, 0.28], [0, 2.24, 0.12, 0.18]]) {
-    const cap = addPart(
-      crown,
-      g('m1_shroom', () => new THREE.SphereGeometry(1, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.55)),
-      capMat,
-      x,
-      y,
-      z,
-    );
-    cap.scale.setScalar(s);
-  }
-  base.root.add(crown);
-  base.flashMats.push(capMat);
-  return base;
+  return treeSpiritReady() ? makeRootSpirit(scale) : fallbackFn(scale);
 }
 
 // ============================================================================

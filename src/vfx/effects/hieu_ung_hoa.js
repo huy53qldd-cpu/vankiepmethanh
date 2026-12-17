@@ -32,16 +32,21 @@ const SEAL_FRAG = [
   '  float r = length(p);',
   '  if (r > 1.0) discard;',
   '  float ang = atan(p.y, p.x);',
-  '  float rays = pow(abs(cos(ang * 6.0 + uTime * 1.4)), 3.0);',
-  '  float core = 1.0 - smoothstep(0.18, 0.36, r);',
-  '  float sunRay = (1.0 - smoothstep(0.32, 0.62 + rays * 0.22, r)) * smoothstep(0.22, 0.34, r);',
-  '  float ring = smoothstep(0.66, 0.76, r) * (1.0 - smoothstep(0.84, 0.96, r));',
-  '  float flame = smoothstep(0.72, 0.92, r + sin(ang * 10.0 - uTime * 7.0) * 0.06) * (1.0 - smoothstep(0.9, 1.0, r));',
-  '  float back = 1.0 - smoothstep(0.76, 0.98, r);',
-  '  vec3 col = mix(uDark * 0.85, uPrimary, clamp(ring + flame * 1.2 + sunRay * 0.7, 0.0, 1.0));',
-  '  col = mix(col, uGlow, clamp(core + sunRay * 0.85 + vColor.g, 0.0, 1.0));',
-  '  float a = clamp(back * 0.82 + flame * 0.9 + core, 0.0, 1.0) * uOpacity * vColor.r;',
-  '  gl_FragColor = vec4(col, a);',
+  '  float rays12 = pow(abs(cos(ang * 6.0 + uTime * 1.8)), 5.0);',
+  '  float core = 1.0 - smoothstep(0.14, 0.30, r);',
+  '  float sunRay = (1.0 - smoothstep(0.28, 0.58 + rays12 * 0.24, r)) * smoothstep(0.18, 0.28, r);',
+  '  float saw = step(0.1, sin((ang - uTime * 1.4) * 20.0)) * smoothstep(0.58, 0.62, r) * (1.0 - smoothstep(0.64, 0.68, r));',
+  '  float ring = smoothstep(0.68, 0.75, r) * (1.0 - smoothstep(0.80, 0.88, r));',
+  '  float flame = smoothstep(0.70, 0.90, r + sin(ang * 10.0 - uTime * 8.5) * 0.065) * (1.0 - smoothstep(0.88, 1.0, r));',
+  '  float back = 1.0 - smoothstep(0.78, 0.98, r);',
+  '  float env = uOpacity * vColor.r;',
+  '  float darkCover = back * 0.82 * env;',
+  '  float hotPattern = clamp(ring * 1.05 + saw * 0.85 + flame * 1.15 + sunRay * 0.95 + core * 1.2, 0.0, 1.35) * env;',
+  '  float outAlpha = clamp(max(darkCover, min(1.0, hotPattern * 0.78)), 0.0, 0.98);',
+  '  if (outAlpha < 0.006) discard;',
+  '  vec3 darkBase = uDark * 0.45;',
+  '  vec3 hotCol = mix(uPrimary, uGlow, clamp(core + sunRay * 0.8 + ring * 0.35 + vColor.g, 0.0, 1.0));',
+  '  gl_FragColor = vec4(darkBase * darkCover + hotCol * hotPattern, outAlpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -49,15 +54,28 @@ const SEAL_FRAG = [
 const EMBER_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uGlow;',
+  'uniform vec3 uDark;',
+  'uniform float uTime;',
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'varying vec3 vColor;',
   'void main() {',
-  '  float r = length(vUv * 2.0 - 1.0);',
-  '  if (r > 1.0) discard;',
-  '  float m = 1.0 - smoothstep(0.05, 1.0, r);',
-  '  vec3 col = mix(uPrimary, uGlow, m);',
-  '  gl_FragColor = vec4(col, m * m * uOpacity * vColor.r);',
+  '  vec2 p = vUv * 2.0 - 1.0;',
+  '  float yNorm = clamp(p.y * 0.5 + 0.5, 0.0, 1.0);',
+  '  float sway = sin(yNorm * 7.0 - uTime * 14.0 + vColor.b * 6.28) * 0.18 * yNorm;',
+  '  float flameW = sin(pow(1.0 - yNorm * 0.82, 0.75) * 3.14159265) * 0.72 + 0.03;',
+  '  float dx = abs(p.x + sway) / max(flameW, 0.02);',
+  '  if (dx > 1.15 || abs(p.y) > 0.98) discard;',
+  '  float smokeMask = (1.0 - smoothstep(0.45, 1.05, dx)) * (1.0 - smoothstep(0.75, 1.0, yNorm));',
+  '  float fireBody = (1.0 - smoothstep(0.18, 0.82, dx)) * (1.0 - smoothstep(0.62, 0.98, yNorm));',
+  '  float hotHeart = (1.0 - smoothstep(0.0, 0.38, dx)) * (1.0 - smoothstep(0.15, 0.72, yNorm));',
+  '  float env = uOpacity * vColor.r;',
+  '  float darkCover = smokeMask * 0.62 * env;',
+  '  float hotAmt = clamp(fireBody * 1.05 + hotHeart * 0.95, 0.0, 1.35) * env;',
+  '  float outAlpha = clamp(max(darkCover, min(1.0, hotAmt * 0.74)), 0.0, 0.95);',
+  '  if (outAlpha < 0.006) discard;',
+  '  vec3 hotCol = mix(uPrimary, uGlow, clamp(hotHeart * 0.92, 0.0, 1.0));',
+  '  gl_FragColor = vec4(uDark * 0.48 * darkCover + hotCol * hotAmt, outAlpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -83,27 +101,35 @@ function ensureShared() {
     vertexShader: QUAD_VERT,
     fragmentShader: SEAL_FRAG,
     uniforms: {
-      uPrimary: { value: new THREE.Color(0xff5a1f) },
-      uGlow: { value: new THREE.Color(0xfff0a0) },
-      uDark: { value: new THREE.Color(0x3a0f04) },
+      uPrimary: { value: new THREE.Color(0xff420a) },
+      uGlow: { value: new THREE.Color(0xfff2b2) },
+      uDark: { value: new THREE.Color(0x1f0402) },
       uTime: { value: 0 },
       uOpacity: { value: 1 }
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.NormalBlending
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
   sharedEmberMat = new THREE.ShaderMaterial({
     vertexShader: QUAD_VERT,
     fragmentShader: EMBER_FRAG,
     uniforms: {
-      uPrimary: { value: new THREE.Color(0xff5a1f) },
-      uGlow: { value: new THREE.Color(0xffe885) },
+      uPrimary: { value: new THREE.Color(0xff420a) },
+      uGlow: { value: new THREE.Color(0xfff2b2) },
+      uDark: { value: new THREE.Color(0x1f0402) },
+      uTime: { value: 0 },
       uOpacity: { value: 1 }
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
 }
 
@@ -126,6 +152,7 @@ export default {
     const eMat = sharedEmberMat.clone();
     eMat.uniforms.uPrimary.value.copy(ctx.palette.primary);
     eMat.uniforms.uGlow.value.copy(ctx.palette.glow);
+    eMat.uniforms.uDark.value.copy(ctx.palette.dark);
 
     const sMesh = new THREE.InstancedMesh(sharedQuad, sMat, maxSeals);
     const eMesh = new THREE.InstancedMesh(sharedQuad, eMat, eCount);
@@ -196,6 +223,7 @@ export default {
         }
         sMat.uniforms.uTime.value = elapsed;
         sMat.uniforms.uOpacity.value = alpha;
+        eMat.uniforms.uTime.value = elapsed;
         eMat.uniforms.uOpacity.value = alpha;
 
         const baseY = oy + rng + 0.45;
@@ -233,13 +261,13 @@ export default {
           e.age += dt / e.life;
           if (e.age >= 1) e.age -= 1;
           const u = e.age;
-          const a = e.ang + elapsed * 1.2;
-          const sz = e.size * (1 - u * 0.5);
+          const a = e.ang + elapsed * 1.4;
+          const sz = e.size * 2.65 * (1 - u * 0.42);
           _pos.set(ox + Math.cos(a) * e.dist, oy + 0.15 + u * (rng + 0.35), oz + Math.sin(a) * e.dist);
-          _scale.set(sz, sz * 1.3, 1);
+          _scale.set(sz, sz * 1.55, 1);
           _mat.compose(_pos, _camQuat, _scale);
           eMesh.setMatrixAt(i, _mat);
-          _col.setRGB(Math.sin(u * Math.PI), 1, 1);
+          _col.setRGB(Math.sin(u * Math.PI), 1, (i % 7) / 7);
           eMesh.setColorAt(i, _col);
         }
         eMesh.instanceMatrix.needsUpdate = true;

@@ -26,17 +26,18 @@ const GROUND_FRAG = [
   '  float r = length(p);',
   '  if (r > 1.0) discard;',
   '  float ang = atan(p.y, p.x);',
-  '  float tongue = sin(ang * 14.0 + uTime * 8.0) * 0.045 + cos(ang * 9.0 - uTime * 5.0) * 0.03;',
+  '  float tongue = sin(ang * 14.0 + uTime * 9.0) * 0.048 + cos(ang * 9.0 - uTime * 6.0) * 0.032;',
   '  float edge = uProg * 0.94 + tongue * uProg;',
-  '  float ring = smoothstep(max(0.0, edge - 0.16), max(0.01, edge - 0.03), r) * (1.0 - smoothstep(edge, min(1.0, edge + 0.06), r));',
-  '  float rays = pow(abs(cos(ang * 8.0)), 4.0);',
-  '  float sun = (1.0 - smoothstep(0.18, 0.55 + rays * 0.25, r)) * smoothstep(0.12, 0.24, r) * uProg;',
-  '  float scorch = (1.0 - smoothstep(0.25, 0.92, r)) * 0.42 * (1.0 - uFade * 0.85);',
-  '  float fire = clamp(ring * 1.2 + sun * 0.85, 0.0, 1.0) * (1.0 - uFade);',
-  '  vec3 col = mix(uDark * 0.5, uPrimary, clamp(fire * 1.1, 0.0, 1.0));',
-  '  col = mix(col, uGlow, clamp(ring * 0.75 + sun * 0.65, 0.0, 1.0) * (1.0 - uFade));',
-  '  float a = clamp(scorch + fire * 0.95, 0.0, 1.0) * (1.0 - uFade * 0.95);',
-  '  gl_FragColor = vec4(col, a);',
+  '  float ring = smoothstep(max(0.0, edge - 0.15), max(0.01, edge - 0.03), r) * (1.0 - smoothstep(edge, min(1.0, edge + 0.055), r));',
+  '  float rays12 = pow(abs(cos(ang * 6.0)), 6.0);',
+  '  float fissures = pow(abs(sin(ang * 9.0 + sin(r * 11.0) * 0.45)), 16.0) * (1.0 - smoothstep(0.10, max(0.15, edge), r));',
+  '  float sun = (1.0 - smoothstep(0.16, 0.56 + rays12 * 0.26, r)) * smoothstep(0.10, 0.22, r) * uProg;',
+  '  float scorch = (1.0 - smoothstep(0.18, 0.94, r)) * 0.68 * (1.0 - uFade * 0.88);',
+  '  float fire = clamp(ring * 1.25 + sun * 0.95 + fissures * 0.95, 0.0, 1.35) * (1.0 - uFade);',
+  '  float outAlpha = clamp(max(scorch, min(1.0, fire * 0.85)), 0.0, 0.96) * (1.0 - uFade * 0.95);',
+  '  if (outAlpha < 0.005) discard;',
+  '  vec3 hotCol = mix(uPrimary, uGlow, clamp(ring * 0.78 + sun * 0.72 + fissures * 0.55, 0.0, 1.0));',
+  '  gl_FragColor = vec4(uDark * 0.38 * scorch + hotCol * fire, outAlpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -64,12 +65,20 @@ const PUFF_FRAG = [
   'varying vec2 vUv;',
   'varying vec3 vColor;',
   'void main() {',
-  '  float r = length(vUv * 2.0 - 1.0);',
+  '  vec2 p = vUv * 2.0 - 1.0;',
+  '  float r = length(p);',
   '  if (r > 1.0) discard;',
-  '  float m = 1.0 - smoothstep(0.12, 1.0, r);',
-  '  vec3 col = mix(uDark, uPrimary, smoothstep(0.15, 0.75, m));',
-  '  col = mix(col, uGlow, smoothstep(0.55, 1.0, m) * vColor.g);',
-  '  gl_FragColor = vec4(col, m * m * 0.72 * uOpacity * vColor.r);',
+  '  float ang = atan(p.y, p.x);',
+  '  float billow = r + sin(ang * 5.0 + vColor.b * 6.28) * 0.08;',
+  '  float m = 1.0 - smoothstep(0.14, 0.98, billow);',
+  '  float hotCore = 1.0 - smoothstep(0.0, 0.52, billow);',
+  '  float env = uOpacity * vColor.r;',
+  '  float darkCover = m * 0.76 * env;',
+  '  float hotAmt = (m * 0.55 + hotCore * 0.88 * vColor.g) * env;',
+  '  float outAlpha = clamp(max(darkCover, min(1.0, hotAmt * 0.75)), 0.0, 0.94);',
+  '  if (outAlpha < 0.005) discard;',
+  '  vec3 hotCol = mix(uPrimary, uGlow, clamp(hotCore * vColor.g, 0.0, 1.0));',
+  '  gl_FragColor = vec4(uDark * 0.42 * darkCover + hotCol * hotAmt, outAlpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -102,20 +111,26 @@ function ensureShared() {
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.NormalBlending
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
   sharedPuffMat = new THREE.ShaderMaterial({
     vertexShader: PUFF_VERT,
     fragmentShader: PUFF_FRAG,
     uniforms: {
-      uPrimary: { value: new THREE.Color(0xff521b) },
+      uPrimary: { value: new THREE.Color(0xff420a) },
       uGlow: { value: new THREE.Color(0xfff1a8) },
-      uDark: { value: new THREE.Color(0x3a1205) },
+      uDark: { value: new THREE.Color(0x1f0402) },
       uOpacity: { value: 1 }
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.NormalBlending
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
 }
 

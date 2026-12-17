@@ -8,12 +8,52 @@
   },
   "_byBiome": {
     "cuc_phuong": {
-      "background": "#081c14",
-      "fog": [24, 52],
-      "mist": ["#06150f", "#143828"],
-      "bricks": { "floorTint": "#7e9678", "wallTint": "#6e8268", "topTint": "#4d784e", "moss": "#5cb868" },
-      "light": { "color": "#baff9e", "heroColor": "#e0ffc4" },
-      "colors": { "sky": "#7ac88e", "earth": "#223b28", "ambient": 2.1, "sunColor": "#d6ffa8", "sun": 2.0, "rimColor": "#8ff5b0", "rim": 1.5 }
+      "background": "#040809",
+      "fog": [21, 56],
+      "mist": ["#030708", "#0d1b1a"],
+      "bricks": {
+        "floorTint": "#947a66",
+        "wildTint": "#c4b69f",
+        "wallTint": "#917663",
+        "topTint": "#4f6248",
+        "moss": "#516e44",
+        "patch": 0.44,
+        "bump": 0,
+        "edge": 42
+      },
+      "posts": { "gap": 10.2, "inset": 0.3, "color": "#ffe6c8", "emissive": "#d47934" },
+      "light": {
+        "color": "#ffa652",
+        "heroColor": "#ffd29a",
+        "power": 54,
+        "gloss": 0.14,
+        "distance": 19.5,
+        "flicker": 0.14,
+        "hero": 15.5,
+        "heroDistance": 16.5,
+        "out": 1.1,
+        "pool": "#853c10"
+      },
+      "colors": {
+        "sky": "#436c7a",
+        "earth": "#1c1610",
+        "ambient": 1.18,
+        "sunColor": "#82bed9",
+        "sun": 1.28,
+        "rimColor": "#76bed2",
+        "rim": 1.3
+      },
+      "dread": {
+        "radius": 44,
+        "background": "#070304",
+        "sky": "#291417",
+        "earth": "#090404",
+        "ambient": 0.56,
+        "sunColor": "#7a352c",
+        "sun": 0.72,
+        "rimColor": "#b83a24",
+        "rim": 1.35
+      }
     },
     "suoi_da_bac": {
       "background": "#071e2b",

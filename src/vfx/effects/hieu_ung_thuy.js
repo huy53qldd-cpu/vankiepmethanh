@@ -6,9 +6,13 @@ const BUDGET = { low: 10, mid: 22, high: 45 };
 
 const CRYSTAL_VERT = [
   'varying vec3 vNorm;',
+  'varying vec3 vViewDir;',
+  'varying float vY;',
   'void main() {',
-  '  vNorm = normalize(mat3(instanceMatrix) * normal);',
+  '  vNorm = normalize(normalMatrix * mat3(instanceMatrix) * normal);',
+  '  vY = position.y + 0.5;',
   '  vec4 mvPos = modelViewMatrix * instanceMatrix * vec4(position, 1.0);',
+  '  vViewDir = normalize(-mvPos.xyz);',
   '  gl_Position = projectionMatrix * mvPos;',
   '}'
 ].join('\n');
@@ -19,13 +23,18 @@ const CRYSTAL_FRAG = [
   'uniform vec3 uDark;',
   'uniform float uOpacity;',
   'varying vec3 vNorm;',
+  'varying vec3 vViewDir;',
+  'varying float vY;',
   'void main() {',
   '  vec3 n = normalize(vNorm);',
-  '  float ndl = dot(n, normalize(vec3(0.55, 0.75, 0.45))) * 0.5 + 0.5;',
-  '  vec3 bright = mix(uGlow, vec3(0.92, 0.99, 1.0), 0.55);',
-  '  vec3 darkIce = mix(uDark, vec3(0.05, 0.22, 0.48), 0.45);',
-  '  vec3 col = mix(darkIce, uPrimary, smoothstep(0.18, 0.58, ndl));',
-  '  col = mix(col, bright, smoothstep(0.55, 0.92, ndl));',
+  '  vec3 v = normalize(vViewDir);',
+  '  float ndl = dot(n, normalize(vec3(0.45, 0.82, 0.38))) * 0.5 + 0.5;',
+  '  float fresnel = pow(1.0 - clamp(abs(dot(n, v)), 0.0, 1.0), 2.3);',
+  '  float spec = pow(clamp(ndl, 0.0, 1.0), 10.0);',
+  '  vec3 deepAbyss = mix(uDark * 0.55, vec3(0.02, 0.11, 0.28), 0.5);',
+  '  vec3 bright = mix(uGlow, vec3(0.94, 0.99, 1.0), 0.6);',
+  '  vec3 col = mix(deepAbyss, uPrimary, smoothstep(0.22, 0.68, ndl) * 0.85 + vY * 0.25);',
+  '  col = mix(col, bright, clamp(fresnel * 0.85 + spec * 0.82 + smoothstep(0.75, 1.0, vY) * 0.45, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, 0.94 * uOpacity);',
   '  #include <colorspace_fragment>',
   '}'
@@ -49,20 +58,29 @@ const QUAD_VERT = [
 const MIST_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uGlow;',
+  'uniform vec3 uDark;',
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'varying vec3 vColor;',
   'void main() {',
-  '  float r = length(vUv * 2.0 - 1.0);',
+  '  vec2 p = vUv * 2.0 - 1.0;',
+  '  float r = length(p);',
   '  if (r > 1.0) discard;',
-  '  float m = 1.0 - smoothstep(0.12, 1.0, r);',
-  '  vec3 col = mix(uPrimary, uGlow, 0.35 + m * 0.45);',
-  '  gl_FragColor = vec4(col, m * m * 0.38 * uOpacity * vColor.r);',
+  '  float ang = atan(p.y, p.x);',
+  '  float dendrite = pow(abs(cos(ang * 6.0 + sin(r * 10.0) * 0.35)), 8.0) * (1.0 - smoothstep(0.15, 0.95, r));',
+  '  float frostRing = smoothstep(0.58, 0.76, r) * (1.0 - smoothstep(0.80, 0.96, r));',
+  '  float chill = 1.0 - smoothstep(0.12, 0.98, r);',
+  '  float iceLine = clamp(dendrite * 0.85 + frostRing * 0.72, 0.0, 1.0);',
+  '  vec3 col = mix(uDark * 0.55, uPrimary, clamp(chill * 0.55 + iceLine, 0.0, 1.0));',
+  '  col = mix(col, uGlow, iceLine * 0.75);',
+  '  float alpha = clamp(chill * chill * 0.38 + iceLine * 0.52, 0.0, 0.85) * uOpacity * vColor.r;',
+  '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
 
 const FLAKE_FRAG = [
+  'uniform vec3 uPrimary;',
   'uniform vec3 uGlow;',
   'uniform float uOpacity;',
   'varying vec2 vUv;',
@@ -72,11 +90,13 @@ const FLAKE_FRAG = [
   '  float r = length(p);',
   '  if (r > 1.0) discard;',
   '  float a = atan(p.y, p.x);',
-  '  float star = abs(cos(a * 3.0));',
-  '  float mask = 1.0 - smoothstep(0.25 + star * 0.65, 0.95, r);',
-  '  float core = 1.0 - smoothstep(0.0, 0.35, r);',
-  '  float alpha = clamp(mask * 0.85 + core * 0.6, 0.0, 1.0) * uOpacity * vColor.r;',
-  '  gl_FragColor = vec4(uGlow, alpha);',
+  '  float star6 = pow(abs(cos(a * 3.0)), 10.0) * (1.0 - smoothstep(0.08, 0.96, r));',
+  '  float hex = smoothstep(0.32, 0.42, r) * (1.0 - smoothstep(0.46, 0.56, r)) * (0.5 + 0.5 * abs(cos(a * 3.0)));',
+  '  float core = 1.0 - smoothstep(0.0, 0.32, r);',
+  '  float alpha = clamp(star6 * 0.95 + hex * 0.75 + core * 0.85, 0.0, 1.0) * uOpacity * vColor.r;',
+  '  if (alpha < 0.006) discard;',
+  '  vec3 col = mix(uPrimary, uGlow, clamp(core + star6 * 0.65, 0.0, 1.0));',
+  '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -119,8 +139,9 @@ function ensureShared() {
     vertexShader: QUAD_VERT,
     fragmentShader: MIST_FRAG,
     uniforms: {
-      uPrimary: { value: new THREE.Color(0x5fd4ff) },
-      uGlow: { value: new THREE.Color(0xd8f8ff) },
+      uPrimary: { value: new THREE.Color(0x22a4ff) },
+      uGlow: { value: new THREE.Color(0xdcf6ff) },
+      uDark: { value: new THREE.Color(0x061b42) },
       uOpacity: { value: 1 }
     },
     transparent: true,
@@ -131,12 +152,13 @@ function ensureShared() {
     vertexShader: QUAD_VERT,
     fragmentShader: FLAKE_FRAG,
     uniforms: {
+      uPrimary: { value: new THREE.Color(0x22a4ff) },
       uGlow: { value: new THREE.Color(0xe6fbff) },
       uOpacity: { value: 1 }
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.NormalBlending
+    blending: THREE.AdditiveBlending
   });
 }
 
@@ -165,7 +187,9 @@ export default {
     const mMat = sharedMistMat.clone();
     mMat.uniforms.uPrimary.value.copy(ctx.palette.primary);
     mMat.uniforms.uGlow.value.copy(ctx.palette.glow);
+    mMat.uniforms.uDark.value.copy(ctx.palette.dark);
     const fMat = sharedFlakeMat.clone();
+    fMat.uniforms.uPrimary.value.copy(ctx.palette.primary);
     fMat.uniforms.uGlow.value.copy(ctx.palette.glow);
 
     const cMesh = new THREE.InstancedMesh(sharedCrystalGeo, cMat, cCount);

@@ -52,17 +52,17 @@ float occBayer4(vec2 p) {
 `;
 
 const OCC_FRAG_BODY = `
-if (uOccEnabled > 0.5 && vOccWorldPos.y > 0.52) {
+if (uOccEnabled > 0.5 && vOccWorldPos.y > 0.62) {
   vec3 seg = uOccHero - uOccCam;
   float segLen2 = dot(seg, seg);
   if (segLen2 > 1.0) {
     float tProj = dot(vOccWorldPos - uOccCam, seg) / segLen2;
     if (tProj > 0.08 && tProj < 0.965) {
       vec3 closest = uOccCam + seg * tProj;
-      vec2 diff = (vOccWorldPos.xz - closest.xz) * vec2(0.76, 1.0);
-      float distCyl = length(diff);
-      float fadeMask = smoothstep(1.35, 3.35, distCyl);
-      float minKeep = mix(0.16, 1.0, fadeMask);
+      vec3 perp = vOccWorldPos - closest;
+      float distCyl = length(vec2(length(perp.xz) * 0.78, perp.y * 0.62));
+      float fadeMask = smoothstep(1.45, 3.65, distCyl);
+      float minKeep = mix(0.14, 1.0, fadeMask);
       if (minKeep < 0.98 && occBayer4(gl_FragCoord.xy) > minKeep) discard;
     }
   }

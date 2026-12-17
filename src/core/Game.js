@@ -204,7 +204,17 @@ export class Game {
     this.bossRoom = new BossRoom(this);
     this.placeSecrets();
     // Bố cục map đã đổi so với lúc lưu thì chơi lại map từ đầu (trang bị vẫn giữ)
-    this.layoutKey = [this.mapDef.seed, ...L.nodes, L.corridorTiles, L.wallTiles, ...(L.rooms || []), L.loopChance].join('x');
+    this.layoutKey = [
+      this.mapDef.seed,
+      L.generator || 'grid',
+      L.mazeW || L.valleyW || 0,
+      L.mazeH || L.valleyH || 0,
+      ...L.nodes,
+      L.corridorTiles,
+      L.wallTiles,
+      ...(L.rooms || []),
+      L.loopChance,
+    ].join('x');
     this.applyProgress(saved?.layout === this.layoutKey ? saved : {});
     this.startRun();
   }
@@ -309,7 +319,7 @@ export class Game {
       const [x, z] = n.center;
       const ox = !map.isWallAt(x + reach, z) + !map.isWallAt(x - reach, z);
       const oz = !map.isWallAt(x, z + reach) + !map.isWallAt(x, z - reach);
-      return { x, z, dist: n.dist, ox, oz };
+      return { x, z, dist: n.dist, ox, oz, isAlcove: !!n.isAlcove };
     });
     const far = (list, min) => (n) => list.every((o) => Math.hypot(o.x - n.x, o.z - n.z) >= min);
     const taken = [];
@@ -318,7 +328,7 @@ export class Game {
       taken.push(n);
       return n;
     };
-    const ends = rng.shuffle(nodes.filter((n) => n.ox + n.oz === 1 && n.dist >= 4));
+    const ends = rng.shuffle(nodes.filter((n) => (n.isAlcove || n.ox + n.oz === 1) && n.dist >= 4));
     const halls = rng.shuffle(nodes.filter((n) => n.dist >= 3 && ((n.ox === 2 && n.oz === 0) || (n.ox === 0 && n.oz === 2))));
     const drum = take(ends.length ? ends : halls);
     const jar = take(ends.filter((n) => n !== drum));

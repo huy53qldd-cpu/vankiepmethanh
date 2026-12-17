@@ -220,10 +220,15 @@ function initShared() {
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
     uniforms: {
       uPrimary: { value: new THREE.Color(1, 1, 1) },
       uGlow: { value: new THREE.Color(1, 1, 1) },
+      uDark: { value: new THREE.Color(0.08, 0.05, 0.03) },
+      uElement: { value: 0.0 },
       uOpacity: { value: 0.0 },
       uTime: { value: 0.0 },
       uTailRatio: { value: 0.27 }
@@ -302,6 +307,9 @@ export default {
     const trailMat = _trailMatBase.clone();
     trailMat.uniforms.uPrimary.value.copy(ctx.palette.primary);
     trailMat.uniforms.uGlow.value.copy(ctx.palette.glow);
+    if (ctx.palette.dark) trailMat.uniforms.uDark.value.copy(ctx.palette.dark);
+    const elemMap = { kim: 0, moc: 1, thuy: 2, hoa: 3, tho: 4 };
+    trailMat.uniforms.uElement.value = elemMap[ctx.element] !== undefined ? elemMap[ctx.element] : 0;
 
     const trailMesh = new THREE.Mesh(_trailGeo, trailMat);
     trailMesh.frustumCulled = false;
