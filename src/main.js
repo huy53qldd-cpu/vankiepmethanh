@@ -28,6 +28,8 @@ import { Menu } from './ui/Menu.js';
 import { BagPanel } from './ui/BagPanel.js';
 import { ElementPicker } from './ui/ElementPicker.js';
 import { NpcPanel } from './ui/NpcPanel.js';
+import { HerbalistPanel } from './ui/HerbalistPanel.js';
+import { LongMachPanel } from './ui/LongMachPanel.js';
 import { Village } from './map/Village.js';
 import { DrumPuzzle } from './ui/DrumPuzzle.js';
 import { Quality } from './render/Quality.js';
@@ -58,6 +60,7 @@ const bootParams = new URLSearchParams(location.search);
 const isDevMenu = import.meta.env.DEV || bootParams.has('dev');
 if (
   bootParams.has('test_5giai') ||
+  bootParams.has('test_npc_ui') ||
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
   bootParams.has('xem_coc') ||
@@ -110,6 +113,7 @@ const willOpenStartupCarousel = !(
   bootParams.has('xem_trong') ||
   bootParams.has('xem_doc') ||
   bootParams.has('test_5giai') ||
+  bootParams.has('test_npc_ui') ||
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
   bootParams.has('lang') ||
@@ -313,19 +317,16 @@ hud.onAct = () => {
     return;
   }
   sound.play('nut');
-  // Cổng làng: vào tầng đang đi dở (hoặc tầng mới mở). Thầy địa lý: chọn tầng bất kỳ đã mở. Cô lái đò Lam: mở Sổ Long Mạch
+  // Cổng làng: vào tầng đang đi dở (hoặc tầng mới mở). Thầy địa lý & Cô lái đò Lam: Địa Đồ Sổ Long Mạch & Chọn Huyệt
   if (spot.id === 'gate') enterMap(currentMapId());
   else if (spot.id === 'ong_lang') {
-    langNote.textContent = spot.hello;
-    pillMenu.open();
+    pillMenu.open(spot.hello);
   } else if (spot.id === 'thay_dia_ly') {
     mapSelectAll = false;
-    const mapsNote = document.getElementById('maps-note');
-    if (mapsNote) mapsNote.textContent = spot.hello;
-    mapMenu.open();
+    soLongMach.open({ hostNpc: 'thay_dia_ly', greeting: spot.hello, allowAll: false });
   } else if (spot.id === 'lam') {
-    if (spot.hello) hud.toast(spot.hello);
-    soLongMach.open();
+    mapSelectAll = false;
+    soLongMach.open({ hostNpc: 'lam', greeting: spot.hello, allowAll: false });
   } else npcPanel.open(spot);
 };
 
@@ -360,11 +361,11 @@ function syncVillageStory() {
   village.setWellRestored(after10);
   const npcLines = story.village?.npcs || {};
   for (const s of village.spots) {
+    if (s.isDog || s.id === 'gate') continue;
+    if (!s.baseHello && s.hello) s.baseHello = s.hello;
     const entry = npcLines[s.id];
-    if (entry) {
-      const base = after10 ? entry.after10 : entry.before10;
-      s.hello = formatNpcPersonalGreeting(s.id, base);
-    }
+    const base = entry ? (after10 ? entry.after10 : entry.before10) : s.baseHello;
+    if (base) s.hello = formatNpcPersonalGreeting(s.id, base);
   }
   if (after10 && !save.data.story?.wellRestored) {
     save.setStoryFlag('wellRestored', true);
@@ -526,16 +527,14 @@ const menu = new Menu(
           return false;
         }
         mapSelectAll = true;
-        const mapsNote = document.getElementById('maps-note');
-        if (mapsNote) mapsNote.textContent = 'Chọn Huyệt Mê Thành trong Hồi 1 (Khởi Nguyên · Tầng 1–10) hoặc Hồi 2 (Sông Nước · Tầng 11–20):';
-        mapMenu.open();
+        soLongMach.open({ hostNpc: 'thay_dia_ly', allowAll: true });
         return true;
       },
     },
     {
       label: () => `Sổ Long Mạch (${save.data.cleared.length}/${MAPS.length} cọc · ${save.data.lore.length}/${MAPS.length} thẻ tre)`,
       act: () => {
-        soLongMach.open();
+        soLongMach.open({ hostNpc: 'thay_dia_ly', allowAll: mapSelectAll });
         return true;
       },
     },
@@ -687,69 +686,13 @@ const npcPanel = new NpcPanel(
   },
   () => Math.max(1, ...MAPS.filter(unlocked).map((m) => m.index)),
 );
-// Chọn map ở cổng làng: chỉ hiện map đã mở (việc 3.1)
-// Ông lang (việc 3.7): mua Mật ong rừng, luyện Đột phá đan. Số ở src/data/items/pills.json
-const langNote = document.querySelector('#ong-lang .panel-note');
-const inv = () => game.player.inventory;
-const HONEY = pills.mat_ong_rung;
-const DAN = pills.dot_pha_dan_dan_linh;
-const DAN_TU_KHI = pills.dot_pha_dan_tu_khi;
-const MPOT = pills.nuoc_gieng_ngoc;
-const recipeText = (r) => Object.entries(r).map(([k, n]) => (k === 'coins' ? `${n} tiền` : `${n} ${pills[k].name} (có ${inv().count(k)})`)).join(' + ');
-const pillMenu = new Menu(
-  document.getElementById('ong-lang'),
-  null,
-  [
-    {
-      label: () => `Mua ${HONEY.name}: ${HONEY.price} tiền · có ${inv().count('mat_ong_rung')}/${HONEY.carry}`,
-      act: () => {
-        const ok = inv().buyPill(HONEY, 'mat_ong_rung');
-        langNote.textContent = ok ? `Uống trong mê thành: tốc đánh +${Math.round(HONEY.buff.attackSpeed * 100)}% trong ${HONEY.buff.seconds} giây.` : inv().count('mat_ong_rung') >= HONEY.carry ? `Mang tối đa ${HONEY.carry} lọ thôi.` : 'Chưa đủ tiền đồng.';
-        if (ok) sound.play('nhat_tien');
-        return false;
-      },
-    },
-    {
-      label: () => `Luyện ${DAN.name}: ${recipeText(DAN.recipe)} · có ${inv().count('dot_pha_dan_dan_linh')}`,
-      act: () => {
-        const ok = inv().brew(DAN.recipe, 'dot_pha_dan_dan_linh');
-        langNote.textContent = ok ? 'Đan đã thành. Tu tới Dẫn Linh tầng 10 rồi vượt thiên kiếp lên Tụ Khí.' : 'Chưa đủ nguyên liệu. Nấm lim xanh rơi từ tinh anh và boss vùng Khởi Nguyên (Tầng 1–10).';
-        if (ok) {
-          sound.play('ren');
-          const spot = village.near(game.player.pos);
-          weaponGlow.vfx?.play('len_tang', { origin: spot ? new THREE.Vector3(spot.x, 0, spot.z) : game.player.pos, element: 'hoa', radius: 1.1, unscaled: true });
-        }
-        return false;
-      },
-    },
-    {
-      label: () => `Luyện ${DAN_TU_KHI.name}: ${recipeText(DAN_TU_KHI.recipe)} · có ${inv().count('dot_pha_dan_tu_khi')}`,
-      show: () => !!DAN_TU_KHI && (game.realm.realm >= 1 || inv().count('ngoc_phu_sa') > 0),
-      act: () => {
-        const ok = inv().brew(DAN_TU_KHI.recipe, 'dot_pha_dan_tu_khi');
-        langNote.textContent = ok ? 'Đan đã thành. Tu tới Tụ Khí tầng 10 rồi vượt thiên kiếp lên Ngưng Thần.' : 'Chưa đủ nguyên liệu. Ngọc phù sa sông Hồng rơi từ tinh anh và boss Hồi 2 Sông Nước (Tầng 11–20).';
-        if (ok) {
-          sound.play('ren');
-          const spot = village.near(game.player.pos);
-          weaponGlow.vfx?.play('len_tang', { origin: spot ? new THREE.Vector3(spot.x, 0, spot.z) : game.player.pos, element: 'thuy', radius: 1.1, unscaled: true });
-        }
-        return false;
-      },
-    },
-    {
-      label: () => `Mua ${MPOT.name} (bình MP): ${MPOT.price} tiền · có ${inv().count('nuoc_gieng_ngoc')}/${MPOT.carry}`,
-      show: () => game.player.maxMp > 0,
-      act: () => {
-        const ok = inv().buyPill(MPOT, 'nuoc_gieng_ngoc');
-        langNote.textContent = ok ? `Hồi ngay ${Math.round(MPOT.restore * 100)}% MP, thêm ${Math.round(MPOT.over.perSecond * MPOT.over.seconds * 100)}% trong ${MPOT.over.seconds} giây, hồi chiêu ${MPOT.cooldown} giây.` : inv().count('nuoc_gieng_ngoc') >= MPOT.carry ? `Mang tối đa ${MPOT.carry} bình thôi.` : 'Chưa đủ tiền đồng.';
-        if (ok) sound.play('nhat_tien');
-        return false;
-      },
-    },
-    { label: () => 'Để sau', act: () => true },
-  ],
-  () => sound.play('nut'),
-);
+// Giao diện 4: Ông Lang Hiên Thuốc Nam (Sơn Mài - Khảm Đồng - Giấy Dó + Khói Đan Hương)
+const pillMenu = new HerbalistPanel(document.getElementById('ong-lang'), game, sound, (element) => {
+  if (!weaponGlow.vfx) return;
+  const spot = village.near(game.player.pos);
+  const pos = spot ? new THREE.Vector3(spot.x, 0, spot.z) : game.player.pos;
+  weaponGlow.vfx.play('len_tang', { origin: pos, element: element || 'moc', radius: 1.1, unscaled: true });
+});
 
 // Thiên kiếp (việc 3.8): ở làng, tầng 10, có Đột phá đan thì chạm thanh tu vi để vào
 const trib = new Tribulation(game, (ok) => {
@@ -814,82 +757,23 @@ const jobMenu = new Menu(
 );
 const needJob = () => game.realm.realm >= 1 && !game.player.job;
 
-// Sổ Long Mạch (CotTruyen_50Map mục 3.6): xem tiến độ nhổ cọc và đọc lại các thẻ tre ký ức nhặt trong hũ kho báu ẩn
-const slmEl = document.getElementById('so-long-mach');
-const soLongMach = {
-  get isOpen() {
-    return !slmEl.hidden;
-  },
-  open() {
-    const clearedN = MAPS.filter((m) => save.data.cleared.includes(m.id)).length;
-    const loreN = MAPS.filter((m) => save.data.lore.includes(m.id)).length;
-    const dragonState = save.data.cleared.includes('map_20')
-      ? 'Đã phá Huyệt Cuống Tim Cửa Biển Ngư Tinh · Khai mở đường về Kinh Kỳ'
-      : save.data.cleared.includes('map_10')
-        ? 'Rồng Tản Viên đã mở một mắt · Giếng Làng đầy nước · Đang xuôi mạch Sông Hồng'
-        : 'Đầu rồng Tản Viên còn bị ghim · Giếng Làng Thát Đoài đang cạn khô';
-    slmEl.querySelector('.slm-sub').textContent = `Đã nhổ ${clearedN}/${MAPS.length} cọc · Thu thập ${loreN}/${MAPS.length} thẻ tre ký ức · ${dragonState}`;
-    const listEl = slmEl.querySelector('.slm-list');
-    listEl.innerHTML = MAPS.map((def) => {
-      const sm = story.maps[def.id] || {};
-      const isCleared = save.data.cleared.includes(def.id);
-      const hasLore = save.data.lore.includes(def.id);
-      const elemName = elements.palettes[def.element]?.name || def.element;
-      const actHeader =
-        def.index === 1
-          ? '<div class="slm-act-head" style="margin:2px 0 8px;padding:6px 10px;border-left:3px solid #e6b44c;background:rgba(230,180,76,0.12);color:#ffe29c;font-weight:700;font-size:13px;">HỒI 1 · KHỞI NGUYÊN (Tầng 1–10 · Cảnh giới Dẫn Linh · Tân Thủ)</div>'
-          : def.index === 11
-            ? '<div class="slm-act-head" style="margin:14px 0 8px;padding:6px 10px;border-left:3px solid #4ce8ff;background:rgba(76,232,255,0.12);color:#b8f6ff;font-weight:700;font-size:13px;">HỒI 2 · SÔNG NƯỚC — MẠCH MÁU SÔNG HỒNG (Tầng 11–20 · Cảnh giới Tụ Khí · Hoàng Giai)</div>'
-            : '';
-      return `${actHeader}<div class="slm-item${isCleared ? ' cleared' : ''}">
-        <div class="slm-row">
-          <span>${sm.stakeName || `Tầng ${def.index}: ${def.name}`} · hành ${elemName}</span>
-          <span class="slm-badge">${isCleared ? 'Đã nhổ cọc' : unlocked(def) ? 'Đang trấn yểm' : 'Chưa mở'}</span>
-        </div>
-        <div class="slm-lore${hasLore ? '' : ' locked'}">${
-          hasLore
-            ? `<b>${sm.bambooTitle}:</b> ${sm.bambooText}`
-            : 'Chưa nhặt thẻ tre ký ức (mở hũ kho báu ẩn trong tầng này để thu thập).'
-        }</div>
-      </div>`;
-    }).join('');
-    slmEl.hidden = false;
-  },
-  close() {
-    slmEl.hidden = true;
-  },
-};
-slmEl.addEventListener('pointerdown', (e) => {
-  e.stopPropagation();
-  if (e.target.closest('[data-do="close"]')) {
-    sound.play('nut');
-    soLongMach.close();
-  }
+// Giao diện 5: Địa Đồ Sổ Long Mạch & Chọn Huyệt Mê Thành (Thầy Địa Lý & Cô Lái Đò Lam)
+const soLongMach = new LongMachPanel({
+  el: document.getElementById('so-long-mach'),
+  maps: MAPS,
+  save,
+  getPlayer: () => game.player,
+  isUnlocked: unlocked,
+  onEnterMap: (id, bypass) => enterMap(id, bypass),
+  sound,
 });
-
-const mapMenu = new Menu(
-  document.getElementById('maps'),
-  null,
-  [
-    {
-      label: () => `Xem Sổ Long Mạch (${save.data.cleared.length}/${MAPS.length} cọc · ${save.data.lore.length}/${MAPS.length} thẻ tre)`,
-      act: () => {
-        soLongMach.open();
-        return true;
-      },
-    },
-    ...MAPS.map((def) => ({
-      label: () => `[${def.index <= 10 ? 'Hồi 1' : 'Hồi 2'}] Tầng ${def.index}: ${def.name}${save.data.cleared.includes(def.id) ? ' · đã nhổ cọc' : ''}`,
-      show: () => mapSelectAll || unlocked(def),
-      act: () => {
-        enterMap(def.id, mapSelectAll);
-        return true;
-      },
-    })),
-    { label: () => 'Để sau', act: () => true },
-  ],
-  () => sound.play('nut'),
-);
+const mapMenu = {
+  get isOpen() {
+    return false;
+  },
+  open: () => soLongMach.open({ hostNpc: 'thay_dia_ly', allowAll: mapSelectAll }),
+  close: () => soLongMach.close(),
+};
 const carousel = new WeaponCarousel3D({
   rootEl: document.getElementById('carousel-3d'),
   scene,
@@ -947,6 +831,7 @@ const skipStartupCarousel =
   urlParams.has('xem_trong') ||
   urlParams.has('xem_doc') ||
   urlParams.has('test_5giai') ||
+  urlParams.has('test_npc_ui') ||
   urlParams.has('test_boss10') ||
   urlParams.has('test_boss20') ||
   urlParams.has('lang') ||
@@ -1023,6 +908,26 @@ loading.remove();
 
 // Đường tắt xem nhanh Cọc Trấn Yểm ở chế độ dev (tự loại bỏ hoàn toàn khi build bản thật)
 if (import.meta.env.DEV) {
+  if (urlParams.has('test_npc_ui')) {
+    picker.el.hidden = true;
+    game.applyArsenalLoadout({ name: 'Trần Minh Khôi', gender: 'nam', element: 'hoa', jobId: 'dau_si', weaponId: 'ds_gi', subId: 'ds_dg' });
+    const pInv = game.player.inventory;
+    pInv.coins = 5000;
+    pInv.scrap = 240;
+    pInv.pills.nam_lim_xanh = 5;
+    pInv.pills.ngoc_phu_sa = 5;
+    for (const sp of [
+      { level: 8, baseId: 'mu_chien_giap', rarity: 'tan_thu', quality: 'thuong', mapElement: 'hoa' },
+      { level: 12, baseId: 'ao_dao_bao', rarity: 'hoang', quality: 'trung', mapElement: 'moc' },
+      { level: 14, baseId: 'thuong_dong', rarity: 'hoang', quality: 'thuong', mapElement: 'hoa' },
+      { level: 6, baseId: 'tay_chien_giap', rarity: 'tan_thu', quality: 'ha', mapElement: 'kim' },
+    ]) {
+      pInv.add(makeItem(sp));
+    }
+    save.data.cleared.push('map_01', 'map_02', 'map_03');
+    save.data.lore.push('map_01', 'map_02');
+    goHome();
+  }
   if (urlParams.has('test_5giai')) {
     picker.el.hidden = true;
     game.applyArsenalLoadout({ gender: 'nam', element: 'hoa', jobId: 'dau_si', weaponId: 'ds_gi', subId: 'ds_dg' });

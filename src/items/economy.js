@@ -43,9 +43,9 @@ export const buyPrice = (it) => {
   return Math.round((eco.shop.price[rId] ?? 45) * qualPriceMul(it) * scale(it.level));
 };
 
-// Món quý (từ Huyền Giai trở lên, hoặc Thượng Phẩm, hoặc đã tôi luyện) thì hỏi xác nhận trước khi bán/phân giải
+// Món quý (từ Hoàng Giai trở lên, hoặc Thượng Phẩm, hoặc đã tôi luyện) thì hỏi xác nhận 2 bước trước khi bán/phân giải
 export const precious = (it) =>
-  (RARITY[it.rarity]?.rank ?? 0) >= RARITY.huyen.rank || it.quality === 'thuong' || (it.upgrade || 0) > 0;
+  (RARITY[it?.rarity]?.rank ?? 0) >= (RARITY.hoang?.rank ?? 1) || it?.quality === 'thuong' || (it?.upgrade || 0) > 0;
 
 export function today(d = new Date()) {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;

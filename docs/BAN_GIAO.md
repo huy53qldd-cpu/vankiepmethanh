@@ -1,8 +1,19 @@
-# Bàn giao tiến độ (cập nhật 2026-12-18)
+# Bàn giao tiến độ (cập nhật 2026-12-19)
 
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **RẠNG SÁNG 2026-12-19 (máy nhà — ĐẠI NHIỆM VỤ XUYÊN ĐÊM 6 CHẶNG: HOÀN TẤT CHẶNG 4/6 & ĐÃ PUSH `main`):**
+  - **Đã hoàn thành Chặng 4 (Tân trang Trọn bộ 5 Giao diện NPC Làng Thát Đoài theo phong cách Sơn Mài – Khảm Đồng Đông Sơn – Giấy Dó):**
+    1. **Bộ Chân Dung 6 NPC Khảm Đồng + Ấn Son & Lời Chào Giấy Dó Xưng Đạo Hiệu (`src/assets/giao-dien/npc/*.webp`, `src/ui/npcPortraits.js`, `src/main.js`):**
+       - Tạo 6 chân dung WebP `160×160` (`5–8 KB/file`) cho `Ông Thủ Từ`, `Thợ Rèn Đa Sỹ`, `Ông Lang Thuốc Nam`, `Bà Hàng Chợ Phiên`, `Cô Lái Đò Lam` và `Thầy Địa Lý`; hiển thị khung tròn mạ đồng cổ đóng ấn son đỏ (`THỦ TỪ`, `ĐA SỸ`, `NAM DƯỢC`, `CHỢ PHIÊN`, `BẾN ĐÒ`, `LONG MẠCH`) kèm dải Giấy Dó xưng hô trực tiếp theo **Đạo Hiệu** người chơi đặt ở Bước 1.
+    2. **Đối Chiếu Chỉ Số Trực Tiếp `▲ Tăng / ▼ Giảm` & Bộ Lọc Nhanh (`src/items/items.js`, `src/ui/itemView.js`, `src/ui/NpcPanel.js`):**
+       - Nâng cấp `describe(it, heroEl, worn)` tính hợp nhất toàn bộ tập chỉ số giữa món đang chọn và món đang mặc (kể cả khi đổi chéo `Chiến Giáp ↔ Đạo Bào` hoặc ô đang trống), hiển thị huy hiệu `.delta-pill` xanh/đỏ rõ ràng, thanh `.cmp-strip` đối chiếu món đang mặc, bộ lọc nhanh (`Tất cả / Binh khí / Chiến Giáp / Đạo Bào / Hoàng Giai & +Cấp`), xác nhận 2 bước chống bán/phân giải nhầm từ **Hoàng Giai** trở lên (`precious(it)`), và hiệu ứng **Búa Lửa Chớp Kim Quang + 16 Tia Lửa Thép Bay (`sm-forge-fx`)** khi Tôi luyện tại Thợ Rèn Đa Sỹ.
+    3. **Hiên Thuốc Nam Ông Lang & Địa Đồ Sổ Long Mạch SVG Tương Tác (`src/ui/HerbalistPanel.js`, `src/ui/LongMachPanel.js`, `src/giao-dien.css`):**
+       - `HerbalistPanel.js`: Bốc `Mật ong rừng`, thỉnh `Nước giếng Ngọc`, kiểm tra linh dược (`✓ / ✗`) và khai lò luyện `Đột Phá Đan` kèm hiệu ứng **12 Làn Khói Đan Hương (`sm-alchemy-fx`)** tỏa ngát.
+       - `LongMachPanel.js`: Bản đồ **Địa Đồ Huyệt Rồng Đại Việt chữ S bằng SVG tương tác** (click từng huyệt long mạch cuộn mượt tới thẻ tầng tương ứng), bộ lọc theo Hồi (`Toàn bộ / Hồi 1 / Hồi 2 / Thẻ Tre`), thẻ Giấy Dó đọc **Thẻ Tre Ký Ức** và nút `⚔️ Xuất Phát` vào thẳng tầng từ cả `Thầy Địa Lý` lẫn `Cô Lái Đò Lam`.
+    4. **Nhật ký Tự Review (Tester) → Tự Sửa ngay (Creator) qua 3 vòng trình duyệt cuối Chặng 4:**
+       - Lọc chặt `herbKeys` bỏ `_note/_pending/_mpNote` xóa sạch chip `undefined` ở Ông Lang và giữ `"Giá thỉnh: 40 tiền đồng"` gọn trên 1 dòng; mở rộng `precious(it)` bảo vệ cả đồ `Hoàng Giai` chưa cường hóa bằng xác nhận 2 bước; sửa lưới `36` ô `6×6` Kho Đình Làng của Ông Thủ Từ cao đều `~62px/ô`; tách khung `.sm-offer-dock` bên dưới `.sm-giay-do-panel` + `display: inline` cho `.sm-forge-row b` giúp chi phí rèn, cảnh báo và 2 nút `🔨 Tôi luyện +1` / `Phá thật` của Thợ Rèn hiển thị trọn vẹn `0` chồng lấn; bổ sung xưng Đạo Hiệu cho `Cô Lái Đò Lam` và tự reset `scrollTop = 0` khi mở lại Sổ Long Mạch. Nghiệm thu **`100% APPROVED` (`0` lỗi console/network)**, `24/24 PASS` `audit_anatomy.mjs`, `12,000/12,000 PASS` `audit_balance_50maps.mjs`, `vite build` `0` lỗi.
 - **RẠNG SÁNG 2026-12-19 (máy nhà — ĐẠI NHIỆM VỤ XUYÊN ĐÊM 6 CHẶNG: HOÀN TẤT CHẶNG 3/6 & ĐÃ PUSH `main`):**
   - **Đã hoàn thành Chặng 3 (Đại tu Làng Thát Đoài theo Phương án 1 Nắng Chiều Vàng Mật Xứ Đoài + Đôi Chó Cỏ `Quýt` & `Cụp` + Nâng cấp Tạo hình 6 NPC Làng + Cập nhật `danh-sach-3d.html`):**
     1. **Đại tu Làng Thát Đoài khớp ≥ 95% ảnh Phương án 1 (`src/data/looks.json`, `src/data/village.json`, `src/render/villageModels.js`, `src/map/Village.js`, `src/render/CameraRig.js`):**

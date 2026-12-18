@@ -2884,3 +2884,980 @@ body.carousel-3d-open .joystick {
 }
 
 
+
+/* ============================================================================
+   CHẶNG 4: TRỌN BỘ 5 GIAO DIỆN LÀNG THÁT ĐOÀI — SƠN MÀI · KHẢM ĐỒNG · GIẤY DÓ
+   (Bà Hàng · Thợ Rèn Đa Sỹ · Ông Thủ Từ · Ông Lang Thuốc Nam · Thầy Địa Lý / Lam)
+   ============================================================================ */
+
+/* --- 1. Thẻ đối chiếu chỉ số trực tiếp ▲ Tăng / ▼ Giảm dùng chung cả Túi đồ & NPC --- */
+.bag-box .cell.dimmed {
+  opacity: 0.22;
+  filter: grayscale(0.8);
+}
+
+.cmp-strip {
+  margin: 5px 0 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(235, 188, 98, 0.12);
+  border-left: 2.5px solid #e2b45a;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #f5dfaf;
+}
+
+.cmp-strip.is-worn {
+  background: rgba(84, 198, 126, 0.14);
+  border-left-color: #6fe08c;
+  color: #bbf7cb;
+  font-weight: 700;
+}
+
+.cmp-strip.is-empty {
+  background: rgba(94, 188, 245, 0.13);
+  border-left-color: #6fd0ff;
+  color: #c8efff;
+}
+
+.stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+.stat-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0;
+  border-bottom: 1px dashed rgba(255, 232, 180, 0.08);
+  font-size: 11.8px;
+}
+
+.delta-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10.8px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.delta-pill.up {
+  color: #84f596 !important;
+  background: rgba(46, 160, 74, 0.24);
+  border: 1px solid rgba(110, 232, 134, 0.45);
+}
+
+.delta-pill.down {
+  color: #ff9484 !important;
+  background: rgba(186, 48, 34, 0.26);
+  border: 1px solid rgba(255, 122, 104, 0.45);
+}
+
+.purse-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(12, 7, 5, 0.68);
+  border: 1px solid rgba(232, 182, 92, 0.32);
+  font-size: 12px;
+  color: #ffeab8;
+}
+
+/* --- 2. Khung Sơn Mài - Khảm Đồng Đông Sơn chung cho 5 bảng Làng Thát Đoài --- */
+.sm-npc-box {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px;
+  width: min(1020px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 20px)) !important;
+  height: min(584px, calc(100dvh - 16px)) !important;
+  padding: 12px 16px 13px !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 124, 38, 0.14) 0%, transparent 58%),
+    linear-gradient(180deg, #24120b 0%, #160b07 100%) !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(238, 186, 92, 0.24);
+  overflow: hidden;
+}
+
+/* Banner Chân dung NPC + Ấn son + Cuốn Giấy Dó Lời chào xưng tên */
+.sm-npc-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(232, 182, 92, 0.3);
+  flex-shrink: 0;
+}
+
+.sm-portrait-frame {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, #ffe294 0%, #b87b28 50%, #f5c96b 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.72), 0 0 12px rgba(232, 172, 68, 0.35);
+  flex-shrink: 0;
+}
+
+.sm-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  background: #2b180e;
+}
+
+.sm-seal-stamp {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: #b62416;
+  border: 1px solid #ffd58c;
+  color: #fff3d6;
+  font: 800 8.5px/1.1 'Be Vietnam Pro', sans-serif;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.sm-npc-talk {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.sm-npc-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.sm-npc-name {
+  font: 700 18px/1.15 'Playfair Display', Georgia, serif;
+  color: #ffd97d;
+  text-shadow: 0 1px 4px #000;
+}
+
+.sm-npc-sub {
+  font-size: 11px;
+  color: rgba(238, 214, 172, 0.76);
+}
+
+/* Dải Giấy Dó thủ công Bắc Bộ viết lời chào xưng Đạo Hiệu người chơi */
+.sm-giay-do-quote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(25deg, rgba(130, 88, 38, 0.05) 0px, rgba(130, 88, 38, 0.05) 3px, transparent 3px, transparent 8px),
+    linear-gradient(90deg, #eedbb6 0%, #e4ca98 100%);
+  border: 1px solid #b88a44;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #2c1608;
+  font: 600 11.8px/1.32 'Be Vietnam Pro', sans-serif;
+}
+
+.sm-quote-mark {
+  font: 700 16px/1 Georgia, serif;
+  color: #9e2816;
+  font-style: normal;
+  flex-shrink: 0;
+}
+
+.sm-header-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.sm-purse-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sm-close-btn {
+  min-height: 36px !important;
+  padding: 6px 15px !important;
+  white-space: nowrap;
+}
+
+/* Thanh Bộ Lọc Nhanh khảm đồng */
+.sm-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.sm-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sm-filter-pill {
+  min-height: 28px !important;
+  padding: 4px 11px !important;
+  border: 1px solid rgba(228, 180, 92, 0.32) !important;
+  border-image: none !important;
+  border-radius: 999px !important;
+  background: rgba(18, 10, 7, 0.78) !important;
+  color: rgba(240, 222, 190, 0.78) !important;
+  font: 700 11px/1.1 'Be Vietnam Pro', sans-serif !important;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sm-filter-pill:hover {
+  border-color: #f0c468 !important;
+  color: #fff5dc !important;
+}
+
+.sm-filter-pill.active {
+  background: linear-gradient(180deg, #b83a18 0%, #781c08 100%) !important;
+  border-color: #ffd67c !important;
+  color: #fff8e4 !important;
+  box-shadow: 0 0 10px rgba(224, 96, 36, 0.45);
+}
+
+.sm-status-toast {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffd476;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* --- 3. Bố cục 3 Cột Giao Dịch Trang Bị (Bà Hàng, Thợ Rèn, Ông Thủ Từ) --- */
+.sm-npc-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 308px;
+  gap: 11px;
+}
+
+.sm-npc-box.kho .sm-npc-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 292px;
+}
+
+.sm-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px 8px;
+  border-radius: 7px;
+  background: rgba(12, 6, 4, 0.56);
+  border: 1px solid rgba(226, 178, 92, 0.22);
+}
+
+.sm-col-head {
+  font: 800 11px/1.2 'Be Vietnam Pro', sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e6bd6c;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(232, 184, 96, 0.2);
+  text-align: left;
+  flex-shrink: 0;
+}
+
+.sm-npc-body .worn,
+.sm-npc-body .grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.sm-npc-body .worn {
+  grid-template: repeat(4, minmax(52px, 1fr)) / repeat(2, minmax(0, 1fr)) !important;
+}
+
+.sm-npc-body .grid {
+  grid-template: repeat(4, minmax(52px, 1fr)) / repeat(6, minmax(0, 1fr)) !important;
+}
+
+.sm-npc-box.kho .worn {
+  grid-template: none !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(48px, 1fr) !important;
+  align-content: start;
+}
+
+.sm-giay-do-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  text-align: left;
+  padding: 3px 4px 2px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sm-giay-do-panel .cmp-strip b,
+.sm-giay-do-panel .stat-line b,
+.sm-forge-row b {
+  display: inline !important;
+  font-size: inherit !important;
+}
+
+.sm-offer-dock {
+  flex-shrink: 0;
+  padding-top: 4px;
+  border-top: 1px solid rgba(232, 184, 96, 0.18);
+}
+
+#npc .sm-offer-dock .row {
+  margin-top: 4px;
+}
+
+#npc .sm-offer-dock .row button {
+  min-height: 38px !important;
+  padding: 5px 9px !important;
+  font-size: 13.5px !important;
+  white-space: nowrap;
+}
+
+.sm-empty-guide {
+  margin: 14px 4px;
+  padding: 12px;
+  border-radius: 6px;
+  background: rgba(238, 214, 168, 0.06);
+  border: 1px dashed rgba(230, 184, 98, 0.3);
+  color: rgba(238, 220, 188, 0.78);
+  font-size: 12px;
+  line-height: 1.48;
+}
+
+.sm-forge-box {
+  margin: 5px 0 4px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(228, 128, 36, 0.11);
+  border: 1px solid rgba(236, 174, 78, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.4px;
+}
+
+.sm-forge-box.max {
+  text-align: center;
+  color: #ffe28a;
+  font-weight: 700;
+}
+
+.sm-forge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sm-confirm-warn {
+  margin: 5px 0;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(196, 44, 24, 0.28);
+  border: 1px solid rgba(255, 134, 102, 0.55);
+  color: #ffd0c2;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Hiệu ứng Búa Rèn Chớp Lửa Tóe Tia Thép (Thợ Rèn Đa Sỹ) */
+.sm-forge-fx,
+.sm-alchemy-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.fg-flash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fg-pulse 0.88s ease-out forwards;
+}
+
+.fg-flash.ok {
+  background: radial-gradient(circle at 78% 55%, rgba(255, 186, 68, 0.42) 0%, rgba(255, 92, 22, 0.16) 38%, transparent 70%);
+}
+
+.fg-flash.fail {
+  background: radial-gradient(circle at 78% 55%, rgba(140, 132, 126, 0.34) 0%, transparent 62%);
+}
+
+.fg-hammer-badge,
+.alc-badge {
+  padding: 9px 20px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(198, 62, 18, 0.96), rgba(112, 24, 8, 0.96));
+  border: 1.5px solid #ffe08a;
+  color: #fff8e2;
+  font: 800 15px/1.2 'Be Vietnam Pro', sans-serif;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.78), 0 0 24px rgba(255, 160, 44, 0.65);
+  animation: badge-pop 0.88s cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+}
+
+.fg-hammer-badge.fail {
+  background: rgba(52, 46, 44, 0.94);
+  border-color: #b4aaa0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+
+.fg-spark {
+  position: absolute;
+  left: 76%;
+  top: 54%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffe27a;
+  box-shadow: 0 0 10px #ff7b1c;
+  animation: fg-spark-fly 0.72s ease-out var(--dly) forwards;
+}
+
+@keyframes fg-spark-fly {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--ang)) translateX(0) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ang)) translateX(var(--dist)) scale(0.2);
+  }
+}
+
+@keyframes fg-pulse {
+  0% { opacity: 1; }
+  75% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+@keyframes badge-pop {
+  0% { opacity: 0; transform: scale(0.75) translateY(10px); }
+  22% { opacity: 1; transform: scale(1.06) translateY(0); }
+  75% { opacity: 1; transform: scale(1) translateY(-4px); }
+  100% { opacity: 0; transform: scale(0.96) translateY(-14px); }
+}
+
+/* --- 4. Giao diện Ông Lang Thuốc Nam & Khói Đan Hương --- */
+.sm-herb-pouch {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sm-herb-chip {
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: rgba(36, 58, 28, 0.55);
+  border: 1px solid rgba(142, 206, 104, 0.4);
+  color: #dff7c8;
+  font-size: 11.2px;
+}
+
+.sm-herb-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-right: 3px;
+}
+
+.hl-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(40, 24, 14, 0.92) 0%, rgba(22, 13, 8, 0.96) 100%);
+  border: 1px solid rgba(230, 182, 92, 0.36);
+  text-align: left;
+  box-shadow: inset 0 0 18px rgba(238, 184, 84, 0.05);
+}
+
+.hl-card.alchemy {
+  border-color: rgba(245, 192, 86, 0.58);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(244, 172, 58, 0.14), transparent 55%),
+    linear-gradient(180deg, rgba(46, 25, 13, 0.94) 0%, rgba(24, 12, 8, 0.97) 100%);
+}
+
+.hl-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hl-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  background: rgba(238, 188, 96, 0.14);
+  border: 1px solid rgba(238, 188, 96, 0.42);
+  flex-shrink: 0;
+}
+
+.hl-headings {
+  flex: 1;
+  min-width: 0;
+}
+
+.hl-tag {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #deb466;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hl-name {
+  margin: 1px 0 0;
+  font: 700 15px/1.2 'Playfair Display', Georgia, serif;
+  color: #ffe49e;
+}
+
+.hl-have {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  color: #f3dfc0;
+  white-space: nowrap;
+}
+
+.hl-delta {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(52, 148, 76, 0.22);
+  border-left: 3px solid #78e892;
+  color: #b8f9c6;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hl-desc {
+  margin: 0;
+  font-size: 11.1px;
+  line-height: 1.32;
+  color: rgba(238, 222, 196, 0.82);
+}
+
+.hl-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(235, 188, 98, 0.2);
+}
+
+.hl-cost > span {
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.sm-herb-box .hl-foot button {
+  min-height: 36px !important;
+  padding: 5px 12px !important;
+  font-size: 13px !important;
+}
+
+.hl-recipe-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hl-ing {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.hl-ing.ok {
+  background: rgba(46, 142, 68, 0.25);
+  color: #9af5ab;
+  border: 1px solid rgba(116, 228, 136, 0.38);
+}
+
+.hl-ing.lack {
+  background: rgba(168, 42, 28, 0.25);
+  color: #ffa294;
+  border: 1px solid rgba(245, 112, 96, 0.38);
+}
+
+.hl-foot button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.alc-burst {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 60%, rgba(146, 238, 168, 0.22), transparent 65%);
+}
+
+.alc-badge {
+  background: linear-gradient(180deg, rgba(38, 118, 68, 0.96), rgba(18, 64, 38, 0.96));
+  border-color: #aef7c2;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8), 0 0 24px rgba(106, 236, 152, 0.55);
+}
+
+.alc-puff {
+  position: absolute;
+  bottom: 12%;
+  left: var(--lx);
+  width: var(--sz);
+  height: var(--sz);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 255, 236, 0.72) 0%, rgba(186, 242, 196, 0.22) 55%, transparent 75%);
+  animation: alc-smoke-rise 1.08s ease-out var(--dly) forwards;
+}
+
+@keyframes alc-smoke-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.5);
+  }
+  30% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-140px) scale(2.1);
+  }
+}
+
+/* --- 5. Giao diện Địa Đồ Sổ Long Mạch & Chọn Huyệt Mê Thành (Thầy Địa Lý & Cô Lái Đò Lam) --- */
+.slm-progress-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(236, 184, 84, 0.14);
+  border: 1px solid rgba(236, 184, 84, 0.42);
+  font-size: 11.5px;
+  color: #ffe8b0;
+}
+
+.slm-workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.slm-map-canvas {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(238, 206, 144, 0.16), transparent 72%),
+    linear-gradient(180deg, #27180e 0%, #170d08 100%);
+  border: 1px solid rgba(230, 182, 94, 0.38);
+}
+
+.slm-map-caption {
+  font: 800 10.5px/1.2 'Be Vietnam Pro', sans-serif;
+  letter-spacing: 0.1em;
+  color: #e8be6b;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.slm-svg-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slm-dragon-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 295px;
+}
+
+.slm-dragon-svg .vein-base {
+  stroke: rgba(226, 182, 102, 0.28);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 4;
+}
+
+.slm-dragon-svg .vein-lit {
+  stroke: #ffd26a;
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 5px rgba(255, 198, 76, 0.8));
+}
+
+.slm-svg-node {
+  cursor: pointer;
+}
+
+.slm-svg-node text {
+  font: 700 9.5px 'Be Vietnam Pro', sans-serif;
+  fill: rgba(242, 224, 192, 0.82);
+}
+
+.slm-svg-node .ring {
+  fill: transparent;
+  stroke-width: 1.4;
+}
+
+.slm-svg-node.cleared .core {
+  fill: #ffd464;
+}
+.slm-svg-node.cleared .ring {
+  stroke: rgba(255, 214, 102, 0.65);
+}
+
+.slm-svg-node.open .core {
+  fill: #ff6232;
+}
+.slm-svg-node.open .ring {
+  stroke: rgba(255, 112, 62, 0.72);
+}
+
+.slm-svg-node.locked .core {
+  fill: #5a524c;
+}
+.slm-svg-node.locked .ring {
+  stroke: rgba(130, 118, 108, 0.35);
+}
+
+.slm-svg-node.focused .ring {
+  stroke: #ffffff;
+  stroke-width: 2.2;
+}
+
+.slm-legend {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 4px;
+  font-size: 9.8px;
+  color: rgba(236, 218, 188, 0.78);
+}
+
+.slm-legend .lg {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 3px;
+}
+.slm-legend .lg.cleared { background: #ffd464; }
+.slm-legend .lg.open { background: #ff6232; }
+.slm-legend .lg.locked { background: #625852; }
+
+.slm-cards-pane {
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+  text-align: left;
+}
+
+.slm-act-banner {
+  padding: 6px 11px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 3.5px solid var(--act-c);
+  color: var(--act-c);
+  font: 800 12px/1.25 'Be Vietnam Pro', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.slm-giay-card {
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(38, 22, 13, 0.92), rgba(22, 12, 8, 0.95));
+  border: 1px solid rgba(226, 178, 92, 0.3);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.slm-giay-card.cleared {
+  border-color: rgba(242, 198, 92, 0.56);
+}
+
+.slm-giay-card.focused {
+  border-color: #fff0b8;
+  box-shadow: 0 0 16px rgba(255, 206, 96, 0.35);
+}
+
+.slm-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slm-floor-num {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: rgba(236, 184, 84, 0.16);
+  border: 1px solid rgba(236, 184, 84, 0.42);
+  font: 800 11px/1.1 'Be Vietnam Pro', sans-serif;
+  color: #ffe298;
+  white-space: nowrap;
+}
+
+.slm-card-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.slm-card-titles b {
+  display: block;
+  font-size: 13.5px;
+  color: #fff0cc;
+}
+
+.slm-card-titles small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: rgba(234, 214, 182, 0.78);
+}
+
+.slm-card-titles .el-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.slm-state-tag {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.slm-state-tag.cleared {
+  background: rgba(54, 152, 78, 0.24);
+  color: #9ef5af;
+  border: 1px solid rgba(116, 228, 136, 0.4);
+}
+
+.slm-state-tag.open {
+  background: rgba(218, 92, 32, 0.25);
+  color: #ffc596;
+  border: 1px solid rgba(246, 142, 78, 0.45);
+}
+
+.slm-state-tag.locked {
+  background: rgba(80, 72, 68, 0.3);
+  color: rgba(210, 198, 184, 0.6);
+}
+
+.slm-go-btn {
+  min-height: 32px !important;
+  padding: 5px 12px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+}
+
+.slm-bamboo-slip {
+  margin-top: 7px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  background: rgba(18, 10, 6, 0.55);
+  border: 1px dashed rgba(218, 174, 96, 0.22);
+  font-size: 11.4px;
+  line-height: 1.4;
+  color: rgba(226, 208, 178, 0.66);
+}
+
+.slm-bamboo-slip.unlocked {
+  background: linear-gradient(90deg, rgba(236, 214, 168, 0.94), rgba(222, 194, 140, 0.94));
+  border: 1px solid #b68840;
+  color: #2c1608;
+}
+
+.slm-bamboo-slip.unlocked b {
+  color: #7c1c0e;
+}
+
+@media (max-height: 480px) {
+  .sm-npc-box {
+    padding: 8px 12px 9px !important;
+    gap: 5px;
+  }
+  .sm-portrait-frame {
+    width: 44px;
+    height: 44px;
+  }
+  .sm-npc-name {
+    font-size: 15px;
+  }
+  .sm-giay-do-quote {
+    padding: 3px 8px;
+    font-size: 10.8px;
+  }
+  .sm-herb-grid {
+    gap: 7px;
+  }
+  .hl-card {
+    padding: 8px 10px;
+  }
+  .slm-workspace {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+}

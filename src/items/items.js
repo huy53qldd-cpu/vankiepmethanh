@@ -323,12 +323,15 @@ export const slotOf = (it) => BASES[it.base]?.slot;
 export function describe(it, heroEl, worn) {
   const k = mainMul(it, heroEl);
   const kw = worn ? mainMul(worn, heroEl) : 1;
-  const lines = Object.entries(it.mainStat).map(([s, v]) => {
-    const d = v * k - (worn?.mainStat?.[s] || 0) * kw;
-    const show = worn && worn !== it && Math.abs(d) >= (FLAT.includes(s) ? 0.05 : 0.0005);
+  const statKeys = [...new Set([...Object.keys(it.mainStat || {}), ...Object.keys(worn !== it && worn?.mainStat ? worn.mainStat : {})])];
+  const lines = statKeys.map((s) => {
+    const curVal = (it.mainStat?.[s] || 0) * k;
+    const wornVal = worn ? (worn.mainStat?.[s] || 0) * kw : 0;
+    const d = curVal - wornVal;
+    const show = worn !== it && Math.abs(d) >= (FLAT.includes(s) ? 0.05 : 0.0005);
     return {
-      text: `${MAIN[s] || s} +${fmt(s, v * k)}`,
-      diff: show ? `${d > 0 ? '▲' : '▼'}${fmt(s, Math.abs(d))}` : '',
+      text: `${MAIN[s] || s} +${fmt(s, curVal)}`,
+      diff: show ? `${d > 0 ? '▲ +' : '▼ −'}${fmt(s, Math.abs(d))}` : '',
       up: d > 0,
     };
   });
