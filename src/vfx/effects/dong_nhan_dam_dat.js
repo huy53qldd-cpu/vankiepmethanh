@@ -33,10 +33,77 @@ const CHARGE_DUST_FRAG = [
   '}'
 ].join('\n');
 
+const SPIKE_VERT = [
+  'varying vec3 vNormal;',
+  'varying vec3 vLocal;',
+  'varying float vH;',
+  'void main() {',
+  '  vLocal = position;',
+  '  vH = clamp(position.y, 0.0, 1.0);',
+  '  vNormal = normalize(normalMatrix * mat3(instanceMatrix) * normal);',
+  '  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);',
+  '}'
+].join('\n');
+
+const SPIKE_FRAG = [
+  'uniform vec3 uDark;',
+  'uniform vec3 uPrimary;',
+  'uniform vec3 uGlowColor;',
+  'uniform float uHeat;',
+  'uniform float uOpacity;',
+  'varying vec3 vNormal;',
+  'varying vec3 vLocal;',
+  'varying float vH;',
+  'void main() {',
+  '  if (uOpacity <= 0.005) discard;',
+  '  float lit = clamp(dot(normalize(vNormal), normalize(vec3(0.4, 0.86, 0.32))) * 0.5 + 0.5, 0.0, 1.0);',
+  '  // Đá Bazan Đồng Đen cổ đại (không xám nhạt) tương phản mạnh với mạch đồng nóng chảy cam-vàng',
+  '  vec3 basalt = mix(vec3(0.04, 0.025, 0.015), vec3(0.16, 0.10, 0.05), lit);',
+  '  float ridge = pow(abs(sin(atan(vLocal.z, vLocal.x) * 2.5 + vH * 3.5)), 5.0);',
+  '  float vein = clamp((1.0 - smoothstep(0.0, 0.48, vH)) * 0.95 + ridge * 0.85 + smoothstep(0.68, 0.99, vH) * 0.72, 0.0, 1.0);',
+  '  vec3 molten = mix(vec3(0.95, 0.36, 0.05), mix(vec3(1.0, 0.78, 0.24), uPrimary, 0.45), smoothstep(0.25, 0.95, vH));',
+  '  vec3 col = mix(basalt, molten, clamp(vein * uHeat, 0.0, 1.0));',
+  '  gl_FragColor = vec4(col, uOpacity);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
+const SHOCK_WALL_VERT = [
+  'varying vec2 vUv;',
+  'void main() {',
+  '  vUv = uv;',
+  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+  '}'
+].join('\n');
+
+const SHOCK_WALL_FRAG = [
+  'uniform vec3 uPrimary;',
+  'uniform vec3 uGlowColor;',
+  'uniform vec3 uDark;',
+  'uniform float uOpacity;',
+  'varying vec2 vUv;',
+  'void main() {',
+  '  if (uOpacity <= 0.008 || vUv.y > 0.92) discard;',
+  '  float crown = (1.0 - smoothstep(0.22, 0.92, vUv.y)) * smoothstep(0.0, 0.14, vUv.y);',
+  '  float jag = step(0.28, 0.5 + 0.5 * sin(vUv.x * 50.265));',
+  '  float a = clamp(crown * (0.55 + 0.45 * jag) * uOpacity, 0.0, 0.92);',
+  '  if (a <= 0.012) discard;',
+  '  vec3 darkRim = vec3(0.07, 0.04, 0.02);',
+  '  vec3 hotRim = mix(vec3(0.95, 0.44, 0.08), uPrimary, 1.0 - vUv.y);',
+  '  vec3 col = mix(darkRim, hotRim, 0.38 + jag * 0.62);',
+  '  gl_FragColor = vec4(col * a, a * 0.76);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
 let sharedCrackGeo = null;
 let sharedCrackMat = null;
 let sharedDustGeo = null;
 let sharedDustMat = null;
+let sharedSpikeGeo = null;
+let sharedSpikeMat = null;
+let sharedWallGeo = null;
+let sharedWallMat = null;
 
 function ensureShared() {
   if (!sharedCrackGeo) {
@@ -71,16 +138,53 @@ function ensureShared() {
       blending: THREE.NormalBlending
     });
   }
+  if (!sharedSpikeGeo) {
+    sharedSpikeGeo = new THREE.ConeGeometry(0.28, 1.05, 5);
+    sharedSpikeGeo.translate(0, 0.48, 0);
+    sharedSpikeMat = new THREE.ShaderMaterial({
+      vertexShader: SPIKE_VERT,
+      fragmentShader: SPIKE_FRAG,
+      uniforms: {
+        uDark: { value: new THREE.Color(0x4a3518) },
+        uPrimary: { value: new THREE.Color(0xf4e3a8) },
+        uGlowColor: { value: new THREE.Color(0xfffbe6) },
+        uHeat: { value: 1 },
+        uOpacity: { value: 1 }
+      },
+      transparent: false,
+      depthWrite: true
+    });
+  }
+  if (!sharedWallGeo) {
+    sharedWallGeo = new THREE.CylinderGeometry(1.0, 0.9, 1.0, 28, 1, true);
+    sharedWallGeo.translate(0, 0.5, 0);
+    sharedWallMat = new THREE.ShaderMaterial({
+      vertexShader: SHOCK_WALL_VERT,
+      fragmentShader: SHOCK_WALL_FRAG,
+      uniforms: {
+        uPrimary: { value: new THREE.Color(0xf4e3a8) },
+        uGlowColor: { value: new THREE.Color(0xfffbe6) },
+        uDark: { value: new THREE.Color(0x3b2810) },
+        uOpacity: { value: 0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor
+    });
+  }
 }
 
 function getCounts(quality) {
   if (quality === 'low') {
-    return { dust: 6, wave: 26, burst: 8 };
+    return { dust: 6, wave: 18, burst: 8 };
   }
   if (quality === 'mid') {
-    return { dust: 14, wave: 86, burst: 20 };
+    return { dust: 12, wave: 38, burst: 14 };
   }
-  return { dust: 30, wave: 225, burst: 45 };
+  return { dust: 20, wave: 68, burst: 24 };
 }
 
 const _dummy = new THREE.Object3D();
@@ -103,7 +207,7 @@ export default {
     const burstMs = Math.max(80, timing.burst || 300);
     const fadeMs = Math.max(120, timing.fade || 500);
     const totalMs = chargeMs + burstMs + fadeMs;
-    const dauDatFlashMs = Math.min(150, burstMs * 0.65);
+    const dauDatFlashMs = Math.min(260, burstMs * 0.95);
 
     const palette = ctx.palette || {};
     const primaryCol = palette.primary || new THREE.Color(0xf4e3a8);
@@ -144,6 +248,44 @@ export default {
     crackMesh.renderOrder = 14;
     scene.add(crackMesh);
 
+    // 2b. Gai da bazan-dong 3D troi 2 vong dong tam + Vanh song chan 3D
+    const spikeCount = quality === 'low' ? 12 : (quality === 'mid' ? 18 : 24);
+    const spikeMat = sharedSpikeMat.clone();
+    spikeMat.uniforms.uDark.value.copy(darkCol);
+    spikeMat.uniforms.uPrimary.value.copy(primaryCol);
+    spikeMat.uniforms.uGlowColor.value.copy(glowCol);
+    const spikeMesh = new THREE.InstancedMesh(sharedSpikeGeo, spikeMat, spikeCount);
+    spikeMesh.frustumCulled = false;
+    spikeMesh.visible = false;
+    spikeMesh.renderOrder = 16;
+    scene.add(spikeMesh);
+    const spikeItems = [];
+    for (let i = 0; i < spikeCount; i++) {
+      const outer = i >= Math.floor(spikeCount * 0.42);
+      const ringFrac = outer ? (0.68 + (i % 3) * 0.08) : (0.36 + (i % 2) * 0.09);
+      const ang = (i / spikeCount) * Math.PI * 2 + (outer ? 0.19 : 0);
+      const r = radius * ringFrac;
+      spikeItems.push({
+        x: origin.x + Math.cos(ang) * r,
+        z: origin.z + Math.sin(ang) * r,
+        ang: ang,
+        delay: outer ? 0.16 : 0.0,
+        tilt: outer ? 0.42 : 0.26,
+        h: (outer ? 1.28 : 0.96) + (i % 3) * 0.22,
+        w: 0.98 + (i % 3) * 0.22
+      });
+    }
+
+    const wallMat = sharedWallMat.clone();
+    wallMat.uniforms.uPrimary.value.copy(secondaryCol);
+    wallMat.uniforms.uGlowColor.value.copy(glowCol);
+    wallMat.uniforms.uDark.value.copy(darkCol);
+    const wallMesh = new THREE.Mesh(sharedWallGeo, wallMat);
+    wallMesh.position.set(origin.x, origin.y + 0.02, origin.z);
+    wallMesh.visible = false;
+    wallMesh.renderOrder = 20;
+    scene.add(wallMesh);
+
     // 3. Cac khoi bung no tao khi vao nhip burst
     let songChan = null;
     let dauDat = null;
@@ -160,8 +302,8 @@ export default {
               direction: _dirDefault,
               angle: 360,
               maxRadius: radius,
-              waveHeight: 0.85,
-              waveCount: quality === 'low' ? 2 : 3,
+              waveHeight: 0.75,
+              waveCount: quality === 'low' ? 1 : 2,
               waveColor: secondaryCol,
               debrisColor: darkCol,
               maxParticles: counts.wave,
@@ -177,18 +319,20 @@ export default {
           if (!dauDat) {
             dauDat = createDauDat(scene, {
               origin: origin,
-              radius: radius * 0.78,
+              radius: radius * 0.84,
               color: primaryCol,
               coreColor: glowCol,
               opacity: 0,
               additive: true,
-              darkUnder: 0.2,
-              rotSpeed: 0.12,
+              darkUnder: 0.68,
+              rotSpeed: 0.16,
               yOffset: 0.036
             });
             dauDat.setProgress(1.0);
-            dauDat.setHeat(0.9);
+            dauDat.setHeat(0.95);
           }
+          spikeMesh.visible = true;
+          wallMesh.visible = true;
           if (!vongNo) {
             const flashOrigin = origin.clone();
             flashOrigin.y += 0.14;
@@ -263,6 +407,25 @@ export default {
           crackMat.uniforms.uProgress.value = bp;
           crackMat.uniforms.uHeat.value = 1.0 - bp * 0.25;
           crackMat.uniforms.uOpacity.value = Math.min(1, bp * 4.5);
+
+          const wallEase = 1.0 - Math.pow(1.0 - bp, 2.6);
+          const wallR = radius * (0.28 + 0.74 * wallEase);
+          wallMesh.scale.set(wallR, 0.75 + 0.45 * (1.0 - bp), wallR);
+          wallMat.uniforms.uOpacity.value = (1.0 - bp * 0.45) * 0.92;
+
+          spikeMat.uniforms.uHeat.value = 1.0 - bp * 0.15;
+          spikeMat.uniforms.uOpacity.value = 1.0;
+          for (let i = 0; i < spikeCount; i++) {
+            const sp = spikeItems[i];
+            const lp = Math.min(1, Math.max(0, (bp - sp.delay) / 0.35));
+            const pop = lp <= 0 ? 0.0001 : Math.sin(lp * Math.PI * 0.5);
+            _dummy.position.set(sp.x, origin.y - 0.04, sp.z);
+            _dummy.rotation.set(Math.sin(sp.ang) * sp.tilt, -sp.ang, -Math.cos(sp.ang) * sp.tilt);
+            _dummy.scale.set(sp.w * pop, Math.max(0.0001, sp.h * pop), sp.w * pop);
+            _dummy.updateMatrix();
+            spikeMesh.setMatrixAt(i, _dummy.matrix);
+          }
+          spikeMesh.instanceMatrix.needsUpdate = true;
         } else if (phase === 'fade') {
           const fp = Math.min(1, Math.max(0, (tMs - chargeMs - burstMs) / fadeMs));
           const inv = 1.0 - fp;
@@ -280,6 +443,27 @@ export default {
           crackMat.uniforms.uProgress.value = 1.0;
           crackMat.uniforms.uHeat.value = 0.75 * inv * inv;
           crackMat.uniforms.uOpacity.value = inv;
+
+          wallMat.uniforms.uOpacity.value = Math.max(0, 0.5 * (1.0 - fp * 2.4));
+          wallMesh.scale.set(radius * (1.02 + fp * 0.12), Math.max(0.1, 0.75 * inv), radius * (1.02 + fp * 0.12));
+
+          spikeMat.uniforms.uHeat.value = 0.45 + 0.55 * inv;
+          spikeMat.uniforms.uOpacity.value = 1.0;
+          for (let i = 0; i < spikeCount; i++) {
+            const sp = spikeItems[i];
+            const sink = Math.max(0, 1.0 - Math.max(0, (fp - 0.12) / 0.82));
+            if (sink <= 0.02) {
+              _dummy.position.set(0, -50, 0);
+              _dummy.scale.setScalar(0.0001);
+            } else {
+              _dummy.position.set(sp.x, origin.y - 0.04 - (1.0 - sink) * 0.55, sp.z);
+              _dummy.rotation.set(Math.sin(sp.ang) * sp.tilt, -sp.ang, -Math.cos(sp.ang) * sp.tilt);
+              _dummy.scale.set(sp.w * (0.7 + 0.3 * sink), sp.h * sink, sp.w * (0.7 + 0.3 * sink));
+            }
+            _dummy.updateMatrix();
+            spikeMesh.setMatrixAt(i, _dummy.matrix);
+          }
+          spikeMesh.instanceMatrix.needsUpdate = true;
 
           if (tMs >= totalMs) {
             done = true;
@@ -301,6 +485,10 @@ export default {
         dustMat.dispose();
         scene.remove(crackMesh);
         crackMat.dispose();
+        scene.remove(spikeMesh); spikeMesh.dispose();
+        spikeMat.dispose();
+        scene.remove(wallMesh);
+        wallMat.dispose();
         if (songChan) {
           songChan.dispose();
           songChan = null;

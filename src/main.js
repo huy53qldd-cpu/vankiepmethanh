@@ -57,14 +57,15 @@ const unlocked = (def) => !!def && (MAPS.indexOf(def) === 0 || save.data.cleared
 const reqMapParam = new URLSearchParams(location.search).get('map');
 // Map sẽ vào khi bước qua cổng làng: map đang chơi dở, nếu không có thì map đầu (hoặc ?map=map_XX khi test)
 const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId : MAPS[0].id);
-const startId = mapById(reqMapParam) ? reqMapParam : currentMapId();
 const bootParams = new URLSearchParams(location.search);
+const startId = bootParams.has('test_boss10') ? 'map_10' : mapById(reqMapParam) ? reqMapParam : currentMapId();
 const willOpenStartupCarousel = !(
   bootParams.has('audit_weapons') ||
   bootParams.has('xem_coc') ||
   bootParams.has('xem_huyet') ||
   bootParams.has('xem_trong') ||
   bootParams.has('test_5giai') ||
+  bootParams.has('test_boss10') ||
   bootParams.has('skip_carousel')
 );
 if (willOpenStartupCarousel) document.body.classList.add('carousel-3d-open');
@@ -811,6 +812,7 @@ const skipStartupCarousel =
   urlParams.has('xem_huyet') ||
   urlParams.has('xem_trong') ||
   urlParams.has('test_5giai') ||
+  urlParams.has('test_boss10') ||
   urlParams.has('skip_carousel');
 if (!skipStartupCarousel) {
   moveTo(false);
@@ -872,6 +874,66 @@ if (import.meta.env.DEV) {
       game.player.inventory.add(it);
     }
     bag.open();
+  }
+  if (urlParams.has('test_boss10')) {
+    (async () => {
+      picker.el.hidden = true;
+      const reqW = urlParams.get('weapon') || 'ps_ql';
+      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
+      const subMap = { phap_su: 'ps_qb', dau_si: 'ds_dg', xa_tien: 'xt_pt' };
+      const jId = jobMap[reqW] || 'phap_su';
+      for (const m of MAPS) save.clearMap(m.id);
+      moveTo(false);
+      applyTheme();
+      game.applyArsenalLoadout({ gender: 'nam', element: 'hoa', jobId: jId, weaponId: reqW, subId: subMap[jId] });
+      // Trang bị trọn bộ Thiên Giai +15 (Lưu Ly Thất Sắc 7 màu) để kiểm thử Hào quang 5 Giai + Thực chiến Đại Boss Tản Viên
+      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
+      const thienSpecs = [
+        { level: 50, baseId: wBaseMap[reqW] || 'quat_long', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+        { level: 50, baseId: jId === 'phap_su' ? 'phu_qua_bau' : 'phu_dao_gam', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+        { level: 50, baseId: 'mu_dao_bao', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+        { level: 50, baseId: 'ao_dao_bao', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+        { level: 50, baseId: 'quan_dao_bao', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+        { level: 50, baseId: 'tay_dao_bao', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+        { level: 50, baseId: 'giay_dao_bao', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+      ];
+      for (const sp of thienSpecs) {
+        const it = makeItem(sp);
+        it.upgrade = 15;
+        game.player.inventory.add(it);
+        game.player.inventory.equip(it.uid);
+      }
+      const r = game.bossRoom;
+      if (r) {
+        game.quest.seals = game.quest.need;
+        const side = new THREE.Vector3(-r.faceDir.z, 0, r.faceDir.x);
+        game.player.pos.copy(r.center).addScaledVector(r.faceDir, 4.2).addScaledVector(side, 1.4);
+        game.player.obj.rotation.y = Math.atan2(r.center.x - game.player.pos.x, r.center.z - game.player.pos.z);
+        game.player.hp = game.player.maxHp = 999999;
+        for (let dx = -22; dx <= 22; dx += 3) {
+          for (let dz = -22; dz <= 22; dz += 3) game.fog.reveal(r.center.x + dx, r.center.z + dz);
+        }
+        // Đặt 1 Cột sáng Thiên Giai 7 màu tách thoáng sang bên trái nhân vật (cách xa chân Boss) để Graphic Tester soi trực tiếp
+        const dropSamplePos = game.player.pos.clone().addScaledVector(side, -4.4).addScaledVector(r.faceDir, 1.4);
+        game.vfx.play('cot_sang_do_quy', {
+          origin: dropSamplePos,
+          kind: 'thien',
+          prismatic: true,
+          giaiRank: 4,
+          loop: true,
+          essential: true,
+        });
+        if (r.boss) {
+          r.boss.wake();
+          if (urlParams.get('phase') === '2') {
+            r.boss.stateT = 2.0;
+            r.boss.update(0.05);
+            r.boss.takeHit(r.boss.maxHp * 0.5);
+          }
+        }
+        rig.snap();
+      }
+    })();
   }
   const xemCoc = new URLSearchParams(location.search).get('xem_coc');
   if (xemCoc) {

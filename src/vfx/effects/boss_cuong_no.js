@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
 import { createKhiThan } from './_khoi/khi_than.js';
 
-// Fixed deep-red enrage palette (ignores ctx.palette)
-const COLOR_AURA_CORE = new THREE.Color(0xc41c12);
-const COLOR_AURA_EDGE = new THREE.Color(0x5a080c);
-const COLOR_RING = new THREE.Color(0xff3a14);
-const COLOR_RING_CORE = new THREE.Color(0xffb080);
-const COLOR_EYE = new THREE.Color(0xff241a);
-const COLOR_EYE_CORE = new THREE.Color(0xfff2e6);
+// Fixed deep-red blood-abyss enrage palette (ignores ctx.palette — zero salmon-pink washout)
+const COLOR_AURA_CORE = new THREE.Color(0x8c0a08);
+const COLOR_AURA_EDGE = new THREE.Color(0x280205);
+const COLOR_RING = new THREE.Color(0xb80e0a);
+const COLOR_RING_CORE = new THREE.Color(0xff3a18);
+const COLOR_EYE = new THREE.Color(0xff1e14);
+const COLOR_EYE_CORE = new THREE.Color(0xffd8b8);
 
 const GROUND_GLOW_VERT = [
   'varying vec2 vUv;',
@@ -32,10 +32,13 @@ const GROUND_GLOW_FRAG = [
   '  float soft = pow(1.0 - smoothstep(0.0, 1.0, r), 2.1);',
   '  float inner = exp(-r * r * 4.5);',
   '  float pulseBoost = 0.85 + 0.15 * uPulse;',
-  '  float alpha = clamp((soft * 0.55 + inner * 0.35) * pulseBoost, 0.0, 1.0) * uOpacity;',
+  '  float alpha = clamp((soft * 0.62 + inner * 0.32) * pulseBoost, 0.0, 1.0) * uOpacity;',
   '  if (alpha < 0.008) discard;',
-  '  vec3 col = mix(uEdgeColor, uCoreColor, clamp(inner * 0.85 + soft * 0.25, 0.0, 1.0));',
-  '  gl_FragColor = vec4(col, alpha);',
+  '  vec3 abyss = vec3(0.03, 0.002, 0.004);',
+  '  float vein = smoothstep(0.45, 0.88, r) * (1.0 - smoothstep(0.88, 0.99, r));',
+  '  vec3 bloodCol = mix(uEdgeColor, uCoreColor, clamp(inner * 0.55 + vein * 0.85, 0.0, 1.0));',
+  '  vec3 col = mix(abyss, bloodCol, clamp(inner * 0.48 + vein * 0.72 + 0.18, 0.0, 1.0));',
+  '  gl_FragColor = vec4(col * alpha, alpha * 0.84);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -96,11 +99,39 @@ const EYE_FRAG = [
   '}'
 ].join('\n');
 
+const WAR_RING_VERT = [
+  'varying vec2 vUv;',
+  'void main() {',
+  '  vUv = uv;',
+  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+  '}'
+].join('\n');
+
+const WAR_RING_FRAG = [
+  'uniform vec3 uColor;',
+  'uniform vec3 uCoreColor;',
+  'uniform float uTime;',
+  'uniform float uOpacity;',
+  'varying vec2 vUv;',
+  'void main() {',
+  '  if (uOpacity <= 0.005) discard;',
+  '  float bolt = pow(0.5 + 0.5 * sin(vUv.x * 37.699 + uTime * 11.0 + sin(vUv.x * 18.849 - uTime * 7.0) * 1.4), 3.0);',
+  '  float rune = step(0.42, fract(vUv.x * 12.0 - uTime * 1.2));',
+  '  vec3 darkBlood = vec3(0.09, 0.008, 0.012);',
+  '  vec3 col = mix(darkBlood, mix(uColor, uCoreColor, bolt * 0.85), clamp(0.35 + bolt * 0.65 + rune * 0.25, 0.0, 1.0));',
+  '  float a = clamp((0.48 + bolt * 0.52) * uOpacity, 0.0, 1.0);',
+  '  gl_FragColor = vec4(col * a, a * 0.72);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
 let sharedQuadGeo = null;
 let sharedGroundGeo = null;
+let sharedWarRingGeo = null;
 let sharedGroundGlowMat = null;
 let sharedBurstRingMat = null;
 let sharedEyeMat = null;
+let sharedWarRingMat = null;
 
 const _dummy = new THREE.Object3D();
 const _camQuat = new THREE.Quaternion();
@@ -125,7 +156,26 @@ function ensureShared() {
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
+  });
+
+  sharedWarRingGeo = new THREE.TorusGeometry(1.18, 0.046, 8, 36);
+  sharedWarRingMat = new THREE.ShaderMaterial({
+    vertexShader: WAR_RING_VERT,
+    fragmentShader: WAR_RING_FRAG,
+    uniforms: {
+      uColor: { value: COLOR_RING.clone() },
+      uCoreColor: { value: COLOR_RING_CORE.clone() },
+      uTime: { value: 0.0 },
+      uOpacity: { value: 0.0 }
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
 
   sharedBurstRingMat = new THREE.ShaderMaterial({
@@ -139,7 +189,26 @@ function ensureShared() {
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
+  });
+
+  sharedWarRingGeo = new THREE.TorusGeometry(1.18, 0.046, 8, 36);
+  sharedWarRingMat = new THREE.ShaderMaterial({
+    vertexShader: WAR_RING_VERT,
+    fragmentShader: WAR_RING_FRAG,
+    uniforms: {
+      uColor: { value: COLOR_RING.clone() },
+      uCoreColor: { value: COLOR_RING_CORE.clone() },
+      uTime: { value: 0.0 },
+      uOpacity: { value: 0.0 }
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
 
   sharedEyeMat = new THREE.ShaderMaterial({
@@ -303,6 +372,19 @@ export default {
     eyeMesh.renderOrder = 30;
     root.add(eyeMesh);
 
+    // 8. Two 3D tilted Crimson Blood-Lightning War-Rings orbiting Boss chest
+    const warRingMat = sharedWarRingMat.clone();
+    const warRingA = new THREE.Mesh(sharedWarRingGeo, warRingMat);
+    const warRingB = new THREE.Mesh(sharedWarRingGeo, warRingMat);
+    warRingA.position.set(0, H * 0.54, 0);
+    warRingB.position.set(0, H * 0.54, 0);
+    warRingA.scale.setScalar(R * 1.12);
+    warRingB.scale.setScalar(R * 1.08);
+    warRingA.renderOrder = 29;
+    warRingB.renderOrder = 29;
+    root.add(warRingA);
+    root.add(warRingB);
+
     const chargeSec = Math.max(0.05, timing.charge * 0.001);
     const fadeSec = Math.max(0.05, timing.fade * 0.001);
 
@@ -432,6 +514,14 @@ export default {
         }
 
         updateEyes(intensity);
+
+        warRingMat.uniforms.uTime.value = loopTime;
+        warRingMat.uniforms.uOpacity.value = intensity * 0.92;
+        const ringPulse = 1.0 + 0.04 * pulseWave;
+        warRingA.scale.setScalar(R * 1.14 * ringPulse);
+        warRingB.scale.setScalar(R * 1.08 * ringPulse);
+        warRingA.rotation.set(1.12, loopTime * 2.4, 0.48);
+        warRingB.rotation.set(2.02, -loopTime * 2.7, -0.48);
       },
 
       isDone() {
@@ -449,6 +539,7 @@ export default {
         groundGlowMat.dispose();
         burstRingMat.dispose();
         eyeMat.dispose();
+        warRingMat.dispose();
       }
     };
   }

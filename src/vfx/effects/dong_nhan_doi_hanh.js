@@ -42,12 +42,15 @@ const SHELL_FRAG = [
   '  float bodyMask = 1.0 - smoothstep(limit - 0.05, limit + 0.04, vHeight);',
   '  float edgeBand = 1.0 - smoothstep(0.0, 0.07, abs(vHeight - limit));',
   '  float cracks = crackPattern(vUv, uTime);',
-  '  float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 2.1);',
-  '  float heat = bodyMask * (0.08 + cracks * 0.92 + fresnel * 0.48);',
-  '  vec3 baseCol = mix(uSecondary, uPrimary, clamp(cracks * 0.92 + fresnel * 0.4, 0.0, 1.0));',
-  '  vec3 col = mix(baseCol, uGlow, clamp(edgeBand * 0.96 + cracks * 0.4, 0.0, 1.0));',
-  '  float alpha = clamp(heat + edgeBand * 0.95, 0.0, 1.0) * uOpacity;',
-  '  gl_FragColor = vec4(col, alpha);',
+  '  float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 2.3);',
+  '  // Vỏ đá hắc diện thạch đen sẫm rạn gân nham thạch (tương phản tối sắc nét, không vàng đục toàn khối)',
+  '  vec3 darkCrust = vec3(0.035, 0.015, 0.01);',
+  '  float veinMask = clamp(cracks * 1.15 + edgeBand * 0.95 + fresnel * 0.38, 0.0, 1.0);',
+  '  vec3 magmaCol = mix(uSecondary, uPrimary, clamp(cracks * 0.9 + 0.25, 0.0, 1.0));',
+  '  magmaCol = mix(magmaCol, uGlow, clamp(edgeBand * 0.9 + cracks * 0.35, 0.0, 1.0));',
+  '  vec3 col = mix(darkCrust, magmaCol, veinMask);',
+  '  float alpha = clamp((bodyMask * 0.68 + veinMask * 0.32) * uOpacity, 0.0, 0.94);',
+  '  gl_FragColor = vec4(col * alpha, alpha * 0.82);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -110,12 +113,40 @@ const EMBER_FRAG = [
   '}'
 ].join('\n');
 
+const HOOP_VERT = [
+  'varying vec2 vUv;',
+  'void main() {',
+  '  vUv = uv;',
+  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+  '}'
+].join('\n');
+
+const HOOP_FRAG = [
+  'uniform vec3 uPrimary;',
+  'uniform vec3 uGlow;',
+  'uniform float uTime;',
+  'uniform float uOpacity;',
+  'varying vec2 vUv;',
+  'void main() {',
+  '  if (uOpacity <= 0.005) discard;',
+  '  float rune = step(0.32, fract(vUv.x * 14.0 - uTime * 1.6));',
+  '  float streak = 0.55 + 0.45 * sin(vUv.x * 25.1327 + uTime * 8.0);',
+  '  vec3 darkBronze = vec3(0.08, 0.03, 0.01);',
+  '  vec3 col = mix(darkBronze, mix(uPrimary, uGlow, streak * 0.7), 0.38 + rune * 0.62);',
+  '  float a = clamp((0.5 + rune * 0.5) * uOpacity, 0.0, 1.0);',
+  '  gl_FragColor = vec4(col * a, a * 0.68);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
 let sharedShellGeo = null;
 let sharedHazeGeo = null;
 let sharedQuadGeo = null;
+let sharedHoopGeo = null;
 let sharedShellMat = null;
 let sharedHazeMat = null;
 let sharedEmberMat = null;
+let sharedHoopMat = null;
 
 const _dummy = new THREE.Object3D();
 const _camQuat = new THREE.Quaternion();
@@ -145,8 +176,27 @@ function ensureShared() {
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
     side: THREE.DoubleSide
+  });
+
+  sharedHoopGeo = new THREE.TorusGeometry(1.16, 0.052, 8, 36);
+  sharedHoopMat = new THREE.ShaderMaterial({
+    vertexShader: HOOP_VERT,
+    fragmentShader: HOOP_FRAG,
+    uniforms: {
+      uPrimary: { value: new THREE.Color(0xff7a2e) },
+      uGlow: { value: new THREE.Color(0xfff0c8) },
+      uTime: { value: 0.0 },
+      uOpacity: { value: 0.0 }
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
   });
 
   sharedHazeMat = new THREE.ShaderMaterial({
@@ -222,6 +272,17 @@ export default {
     hazeMesh.scale.set(radius * 1.25, range * 1.15, radius * 1.25);
     hazeMesh.renderOrder = 27;
     root.add(hazeMesh);
+
+    // 2b. Hai vong Phu Van Ngu Hanh 3D xoay nguoc chieu nhau quanh nguc Boss
+    const hoopMat = sharedHoopMat.clone();
+    hoopMat.uniforms.uPrimary.value.copy(palette.primary);
+    hoopMat.uniforms.uGlow.value.copy(palette.glow);
+    const hoopA = new THREE.Mesh(sharedHoopGeo, hoopMat);
+    const hoopB = new THREE.Mesh(sharedHoopGeo, hoopMat);
+    hoopA.renderOrder = 30;
+    hoopB.renderOrder = 30;
+    root.add(hoopA);
+    root.add(hoopB);
 
     // 3. Inward-pulling (charge) -> Upward-rising (fade) Embers
     const emberMat = sharedEmberMat.clone();
@@ -300,13 +361,22 @@ export default {
 
         shellMat.uniforms.uTime.value = elapsed;
         hazeMat.uniforms.uTime.value = elapsed;
+        hoopMat.uniforms.uTime.value = elapsed;
 
         if (curPhase === 'charge') {
           const p = Math.min(1.0, (tMs * 0.001) / chargeSec);
           shellMat.uniforms.uRise.value = p;
           shellMat.uniforms.uOpacity.value = Math.min(1.0, p * 4.0);
-          hazeMat.uniforms.uOpacity.value = p * 0.9;
+          hazeMat.uniforms.uOpacity.value = p * 0.72;
           emberMat.uniforms.uOpacity.value = Math.min(1.0, p * 3.0);
+
+          hoopMat.uniforms.uOpacity.value = Math.min(1.0, p * 2.8);
+          hoopA.position.set(0, range * (0.18 + 0.42 * p), 0);
+          hoopA.rotation.set(1.16, elapsed * 2.8, 0.44);
+          hoopA.scale.setScalar(radius * (1.28 - 0.16 * p));
+          hoopB.position.set(0, range * (0.82 - 0.22 * p), 0);
+          hoopB.rotation.set(1.98, -elapsed * 3.1, -0.44);
+          hoopB.scale.setScalar(radius * (1.24 - 0.12 * p));
 
           for (let i = 0; i < emberCount; i++) {
             const cycle = (ePhase[i] + elapsed * eSpeed[i] / chargeSec) % 1.0;
@@ -326,8 +396,17 @@ export default {
           burstElapsed += dt;
           const bp = Math.min(1.0, burstElapsed / burstSec);
           shellMat.uniforms.uRise.value = 1.05;
-          shellMat.uniforms.uOpacity.value = 1.0;
-          hazeMat.uniforms.uOpacity.value = 1.0 - bp * 0.3;
+          shellMat.uniforms.uOpacity.value = 1.0 - bp * 0.15;
+          hazeMat.uniforms.uOpacity.value = 0.8 - bp * 0.3;
+
+          const hoopExpand = 1.12 + bp * 1.45;
+          hoopMat.uniforms.uOpacity.value = 1.0 - bp * 0.25;
+          hoopA.position.set(0, range * 0.58, 0);
+          hoopA.rotation.set(1.22, elapsed * 5.2, 0.46);
+          hoopA.scale.setScalar(radius * hoopExpand);
+          hoopB.position.set(0, range * 0.56, 0);
+          hoopB.rotation.set(1.92, -elapsed * 5.6, -0.46);
+          hoopB.scale.setScalar(radius * (hoopExpand * 0.96));
 
           for (let i = 0; i < emberCount; i++) {
             const r = radius * (0.8 + bp * 1.4) + (eDist[i] - radius * 1.8) * 0.25;
@@ -347,8 +426,11 @@ export default {
           const fp = Math.min(1.0, fadeElapsed / fadeSec);
           const inv = 1.0 - fp;
           shellMat.uniforms.uOpacity.value = inv * inv;
-          hazeMat.uniforms.uOpacity.value = inv * 0.7;
+          hazeMat.uniforms.uOpacity.value = inv * 0.55;
           emberMat.uniforms.uOpacity.value = inv;
+          hoopMat.uniforms.uOpacity.value = Math.max(0, 0.75 * (1.0 - fp * 1.8));
+          hoopA.scale.setScalar(radius * (2.57 + fp * 0.6));
+          hoopB.scale.setScalar(radius * (2.48 + fp * 0.6));
 
           for (let i = 0; i < emberCount; i++) {
             const r = radius * (1.2 + fp * 0.8) + (eDist[i] - radius * 1.8) * 0.25;
@@ -397,6 +479,7 @@ export default {
         shellMat.dispose();
         hazeMat.dispose();
         emberMat.dispose();
+        hoopMat.dispose();
         if (vongNo) {
           vongNo.dispose();
           vongNo = null;

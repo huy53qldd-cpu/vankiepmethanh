@@ -61,8 +61,10 @@ const DUST_FRAG = [
 
 const CHUNK_VERT = [
   'varying vec3 vWorldNorm;',
+  'varying vec3 vLocal;',
   'void main() {',
-  '  vWorldNorm = normalize(mat3(instanceMatrix) * normal);',
+  '  vLocal = position;',
+  '  vWorldNorm = normalize(normalMatrix * mat3(instanceMatrix) * normal);',
   '  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);',
   '}'
 ].join('\n');
@@ -73,13 +75,47 @@ const CHUNK_FRAG = [
   'uniform vec3 uDarkCol;',
   'uniform float uOpacity;',
   'varying vec3 vWorldNorm;',
+  'varying vec3 vLocal;',
   'void main() {',
   '  vec3 n = normalize(vWorldNorm);',
   '  float ndl = dot(n, normalize(vec3(0.5, 0.82, 0.35)));',
   '  float lit = clamp(ndl * 0.5 + 0.5, 0.0, 1.0);',
-  '  vec3 col = mix(uDarkCol, uMidCol, smoothstep(0.12, 0.58, lit));',
-  '  col = mix(col, uLightCol, smoothstep(0.58, 0.96, lit));',
+  '  vec3 bronzeFace = mix(uDarkCol, uMidCol, smoothstep(0.12, 0.68, lit));',
+  '  float fractureRim = smoothstep(0.28, 0.52, length(vLocal));',
+  '  vec3 col = mix(bronzeFace, uLightCol, clamp(fractureRim * 0.82 + smoothstep(0.75, 0.98, lit) * 0.45, 0.0, 1.0));',
   '  gl_FragColor = vec4(col, uOpacity);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
+const SEAL_RING_VERT = [
+  'varying vec2 vUv;',
+  'varying vec3 vNormal;',
+  'void main() {',
+  '  vUv = uv;',
+  '  vNormal = normalize(normalMatrix * normal);',
+  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+  '}'
+].join('\n');
+
+const SEAL_RING_FRAG = [
+  'uniform vec3 uPrimary;',
+  'uniform vec3 uGlowColor;',
+  'uniform vec3 uDark;',
+  'uniform float uHeat;',
+  'uniform float uTime;',
+  'uniform float uOpacity;',
+  'varying vec2 vUv;',
+  'varying vec3 vNormal;',
+  'void main() {',
+  '  if (uOpacity <= 0.005) discard;',
+  '  float rune = step(0.38, fract(vUv.x * 16.0 + uTime * 0.8));',
+  '  float pulse = 0.65 + 0.35 * sin(vUv.x * 37.699 + uTime * 7.0);',
+  '  float rim = clamp(abs(vNormal.y) * 0.6 + 0.4, 0.0, 1.0);',
+  '  vec3 base = mix(uDark * 0.45, uPrimary, clamp(uHeat * 0.85 + rune * 0.35, 0.0, 1.0));',
+  '  vec3 col = mix(base, uGlowColor, clamp(rune * pulse * uHeat * rim, 0.0, 1.0));',
+  '  float a = clamp((0.58 + rune * 0.42) * uOpacity, 0.0, 1.0);',
+  '  gl_FragColor = vec4(col * a, a * 0.72);',
   '  #include <colorspace_fragment>',
   '}'
 ].join('\n');
@@ -92,6 +128,9 @@ let sharedDustGeo = null;
 let sharedDustMat = null;
 let sharedChunkGeo = null;
 let sharedChunkMat = null;
+let sharedSealHoopGeo = null;
+let sharedSealRingMat = null;
+let sharedSealArcGeo = null;
 
 function buildAngularShardGeo() {
   const base = new THREE.OctahedronGeometry(0.5, 0);
@@ -174,14 +213,35 @@ function ensureShared() {
       vertexShader: CHUNK_VERT,
       fragmentShader: CHUNK_FRAG,
       uniforms: {
-        uLightCol: { value: new THREE.Color(0xb8ae96) },
-        uMidCol: { value: new THREE.Color(0x8d8573) },
-        uDarkCol: { value: new THREE.Color(0x4d463a) },
+        uLightCol: { value: new THREE.Color(0xffb43a) },
+        uMidCol: { value: new THREE.Color(0x5c3e18) },
+        uDarkCol: { value: new THREE.Color(0x181007) },
         uOpacity: { value: 1 }
       },
       transparent: true,
       depthWrite: true,
       blending: THREE.NormalBlending
+    });
+  }
+  if (!sharedSealHoopGeo) {
+    sharedSealHoopGeo = new THREE.TorusGeometry(0.98, 0.052, 8, 32);
+    sharedSealArcGeo = new THREE.TorusGeometry(0.46, 0.052, 6, 10, Math.PI * 0.34);
+    sharedSealRingMat = new THREE.ShaderMaterial({
+      vertexShader: SEAL_RING_VERT,
+      fragmentShader: SEAL_RING_FRAG,
+      uniforms: {
+        uPrimary: { value: new THREE.Color(0xf4e3a8) },
+        uGlowColor: { value: new THREE.Color(0xfffbe6) },
+        uDark: { value: new THREE.Color(0x3a280c) },
+        uHeat: { value: 0 },
+        uTime: { value: 0 },
+        uOpacity: { value: 0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor
     });
   }
 }
@@ -245,18 +305,59 @@ export default {
     shellMesh.renderOrder = 15;
     scene.add(shellMesh);
 
-    // 2. Hoa van trong dong duoi chan
+    // 2. Hoa van trong dong duoi chan (nen toi 0.72 de noi khoi tren moi nen da)
     const dauDat = createDauDat(scene, {
       origin: origin,
-      radius: radius * 2.8,
+      radius: radius * 2.95,
       color: primaryCol,
       coreColor: glowCol,
       opacity: 0,
       additive: true,
-      darkUnder: 0.55,
-      rotSpeed: 0.22,
+      darkUnder: 0.72,
+      rotSpeed: 0.26,
       yOffset: 0.03
     });
+
+    // 2b. 3 Vong xich dong phong an 3D siet quanh than tuong -> vo tung khi thuc tinh
+    const sealRingMat = sharedSealRingMat.clone();
+    sealRingMat.uniforms.uPrimary.value.copy(secondaryCol);
+    sealRingMat.uniforms.uGlowColor.value.copy(glowCol);
+    sealRingMat.uniforms.uDark.value.copy(darkCol);
+    const sealHoops = [];
+    const hoopSpecs = [
+      { yFrac: 0.27, scale: 1.06, tiltX: 1.36, tiltZ: 0.24, spd: 1.35 },
+      { yFrac: 0.53, scale: 1.16, tiltX: 1.78, tiltZ: -0.28, spd: -1.65 },
+      { yFrac: 0.77, scale: 1.02, tiltX: 1.42, tiltZ: 0.19, spd: 1.95 }
+    ];
+    for (let i = 0; i < hoopSpecs.length; i++) {
+      const hs = hoopSpecs[i];
+      const hm = new THREE.Mesh(sharedSealHoopGeo, sealRingMat);
+      hm.position.set(origin.x, origin.y + height * hs.yFrac, origin.z);
+      hm.rotation.set(hs.tiltX, i * 1.05, hs.tiltZ);
+      hm.scale.setScalar(radius * hs.scale);
+      hm.renderOrder = 20;
+      scene.add(hm);
+      sealHoops.push({ mesh: hm, spec: hs });
+    }
+
+    const arcCount = quality === 'low' ? 9 : (quality === 'mid' ? 15 : 21);
+    const sealArcMat = sharedChunkMat.clone();
+    sealArcMat.uniforms.uLightCol.value.copy(glowCol);
+    sealArcMat.uniforms.uMidCol.value.copy(secondaryCol);
+    sealArcMat.uniforms.uDarkCol.value.copy(darkCol).multiplyScalar(0.55);
+    const sealArcMesh = new THREE.InstancedMesh(sharedSealArcGeo, sealArcMat, arcCount);
+    sealArcMesh.frustumCulled = false;
+    sealArcMesh.visible = false;
+    sealArcMesh.renderOrder = 21;
+    scene.add(sealArcMesh);
+    const sealArcState = [];
+    for (let i = 0; i < arcCount; i++) {
+      sealArcState.push({
+        x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+        rx: 0, ry: 0, rz: 0, vrx: 0, vry: 0, vrz: 0,
+        sc: radius * 0.85, age: 0, life: 1
+      });
+    }
 
     // 3. Hai mat bung sang (depthTest bat)
     const eyeMat = sharedEyeMat.clone();
@@ -387,6 +488,31 @@ export default {
         c.age = 0;
         c.life = totalBurstFadeSec * (0.55 + Math.random() * 0.32);
       }
+
+      sealArcMesh.visible = true;
+      for (let i = 0; i < arcCount; i++) {
+        const sa = sealArcState[i];
+        const ringIdx = i % hoopSpecs.length;
+        const hs = hoopSpecs[ringIdx];
+        const ang = (i / arcCount) * Math.PI * 2 + Math.random() * 0.35;
+        const r = radius * hs.scale;
+        sa.x = origin.x + Math.cos(ang) * r;
+        sa.y = origin.y + height * hs.yFrac;
+        sa.z = origin.z + Math.sin(ang) * r;
+        const spd = 3.6 + Math.random() * 4.2;
+        sa.vx = Math.cos(ang) * spd;
+        sa.vy = 1.4 + Math.random() * 2.8;
+        sa.vz = Math.sin(ang) * spd;
+        sa.rx = hs.tiltX + (Math.random() - 0.5) * 0.5;
+        sa.ry = ang;
+        sa.rz = hs.tiltZ + (Math.random() - 0.5) * 0.5;
+        sa.vrx = (Math.random() - 0.5) * 12.0;
+        sa.vry = (Math.random() - 0.5) * 12.0;
+        sa.vrz = (Math.random() - 0.5) * 12.0;
+        sa.sc = radius * (0.68 + Math.random() * 0.36);
+        sa.age = 0;
+        sa.life = totalBurstFadeSec * (0.62 + Math.random() * 0.32);
+      }
     }
 
     return {
@@ -430,9 +556,22 @@ export default {
           shellMat.uniforms.uFlash.value = 0;
           shellMat.uniforms.uOpacity.value = Math.min(1, p * 4.0);
 
+          sealRingMat.uniforms.uTime.value = tMs * 0.001;
+          sealRingMat.uniforms.uHeat.value = p * p;
+          sealRingMat.uniforms.uOpacity.value = Math.min(1, p * 3.2);
+          const jitter = p > 0.65 ? Math.sin(tMs * 0.09) * 0.035 * radius * ((p - 0.65) / 0.35) : 0;
+          for (let i = 0; i < sealHoops.length; i++) {
+            const h = sealHoops[i];
+            h.mesh.visible = true;
+            h.mesh.position.set(origin.x + jitter, origin.y + height * h.spec.yFrac, origin.z - jitter);
+            h.mesh.rotation.z = h.spec.tiltZ + (tMs * 0.001) * h.spec.spd * (0.6 + p * 1.4);
+            const squeeze = 1.0 - p * 0.08 + Math.sin(tMs * 0.025 + i) * 0.025 * p;
+            h.mesh.scale.setScalar(radius * h.spec.scale * squeeze);
+          }
+
           dauDat.setProgress(p);
-          dauDat.setOpacity(p * 0.85);
-          dauDat.setHeat(p * 0.25);
+          dauDat.setOpacity(p * 0.92);
+          dauDat.setHeat(p * 0.32);
 
           if (p > 0.85) {
             const ep = (p - 0.85) / 0.15;
@@ -443,6 +582,7 @@ export default {
         } else if (phase === 'burst') {
           const bp = Math.min(1, Math.max(0, (tMs - chargeMs) / burstMs));
           const flash = Math.sin(bp * Math.PI);
+          for (let i = 0; i < sealHoops.length; i++) sealHoops[i].mesh.visible = false;
           shellMesh.visible = bp < 0.75;
           shellMat.uniforms.uProgress.value = 1;
           shellMat.uniforms.uGlow.value = 1;
@@ -450,8 +590,8 @@ export default {
           shellMat.uniforms.uOpacity.value = Math.max(0, 1 - bp * 1.45);
 
           dauDat.setProgress(1);
-          dauDat.setOpacity(0.95);
-          dauDat.setHeat(0.35 + flash * 0.65);
+          dauDat.setOpacity(0.88);
+          dauDat.setHeat(0.22 + flash * 0.38);
 
           const eyeScale = 1.0 + Math.sin(Math.min(1, bp * 2.0) * Math.PI) * 0.65;
           updateEyes(eyeScale, 1.0);
@@ -475,6 +615,7 @@ export default {
             songChan.setOpacity(0.75 * inv);
           }
           chunkMat.uniforms.uOpacity.value = Math.max(0, 1.0 - fp * 1.25);
+          sealArcMat.uniforms.uOpacity.value = Math.max(0, 1.0 - fp * 1.2);
           if (tMs >= totalMs) {
             done = true;
           }
@@ -567,6 +708,32 @@ export default {
             chunkMesh.setMatrixAt(i, _dummy.matrix);
           }
           chunkMesh.instanceMatrix.needsUpdate = true;
+
+          for (let i = 0; i < arcCount; i++) {
+            const sa = sealArcState[i];
+            sa.age += safeDt;
+            const u = Math.min(1, sa.age / sa.life);
+            if (u >= 1) {
+              _dummy.scale.setScalar(0.0001);
+              _dummy.updateMatrix();
+              sealArcMesh.setMatrixAt(i, _dummy.matrix);
+              continue;
+            }
+            sa.vy -= gravity * 0.88 * safeDt;
+            sa.x += sa.vx * safeDt;
+            sa.y = Math.max(origin.y + 0.05, sa.y + sa.vy * safeDt);
+            sa.z += sa.vz * safeDt;
+            sa.rx += sa.vrx * safeDt;
+            sa.ry += sa.vry * safeDt;
+            sa.rz += sa.vrz * safeDt;
+            const shrink = 1.0 - Math.max(0, (u - 0.62) / 0.38);
+            _dummy.position.set(sa.x, sa.y, sa.z);
+            _dummy.rotation.set(sa.rx, sa.ry, sa.rz);
+            _dummy.scale.setScalar(Math.max(0.0001, sa.sc * shrink));
+            _dummy.updateMatrix();
+            sealArcMesh.setMatrixAt(i, _dummy.matrix);
+          }
+          sealArcMesh.instanceMatrix.needsUpdate = true;
         }
       },
 
@@ -584,6 +751,10 @@ export default {
         dustMat.dispose();
         scene.remove(chunkMesh); chunkMesh.dispose();
         chunkMat.dispose();
+        for (let i = 0; i < sealHoops.length; i++) scene.remove(sealHoops[i].mesh);
+        sealRingMat.dispose();
+        scene.remove(sealArcMesh); sealArcMesh.dispose();
+        sealArcMat.dispose();
         dauDat.dispose();
         if (songChan) {
           songChan.dispose();

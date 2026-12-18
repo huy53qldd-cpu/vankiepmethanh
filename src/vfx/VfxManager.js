@@ -105,6 +105,11 @@ export class VfxManager {
       tip: opts.tip || null, // đầu vũ khí (Vector3 sống, game cập nhật mỗi khung), ví dụ đầu Gậy thần lúc cast
       size: opts.size ?? 1, // nhịp 3 to hơn (finisher.hitbox)
       kind: opts.kind || null, // phân loại chất liệu đòn trúng / biến thể hiệu ứng
+      sampleBlade: opts.sampleBlade || null,
+      getOrigin: opts.getOrigin || null,
+      getGroundY: opts.getGroundY || null,
+      giaiRank: opts.giaiRank ?? 0,
+      prismatic: !!opts.prismatic,
     };
     const inst = def ? def.create(ctx) : createPlaceholder(vfxId, ctx);
     const h = {

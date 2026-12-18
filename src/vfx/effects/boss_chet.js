@@ -97,12 +97,38 @@ const SHARD_FRAG = [
   '}'
 ].join('\n');
 
+const SPIRIT_DRUM_FRAG = [
+  'uniform float uTime;',
+  'uniform float uOpacity;',
+  'uniform vec3 uPrimary;',
+  'uniform vec3 uGlow;',
+  'uniform vec3 uDark;',
+  'varying vec2 vUv;',
+  'void main() {',
+  '  if (uOpacity <= 0.005) discard;',
+  '  float bandTop = smoothstep(0.76, 0.82, vUv.y) * (1.0 - smoothstep(0.92, 0.98, vUv.y));',
+  '  float bandBot = smoothstep(0.06, 0.12, vUv.y) * (1.0 - smoothstep(0.22, 0.28, vUv.y));',
+  '  float fret = step(0.45, fract(vUv.x * 24.0 + uTime * 0.6));',
+  '  float lacBird = step(0.55, fract(vUv.x * 8.0 - uTime * 0.35)) * smoothstep(0.32, 0.45, vUv.y) * (1.0 - smoothstep(0.58, 0.7, vUv.y));',
+  '  float bodyMask = smoothstep(0.0, 0.1, vUv.y) * (1.0 - smoothstep(0.9, 1.0, vUv.y));',
+  '  float pattern = clamp(bandTop + bandBot + fret * (bandTop + bandBot) + lacBird * 0.95, 0.0, 1.0);',
+  '  vec3 bronzeDark = uDark * 0.35;',
+  '  vec3 goldCol = mix(uPrimary, uGlow, pattern * 0.72);',
+  '  vec3 col = mix(bronzeDark, goldCol, 0.25 + pattern * 0.75);',
+  '  float a = clamp(bodyMask * (0.38 + pattern * 0.62) * uOpacity, 0.0, 1.0);',
+  '  gl_FragColor = vec4(col * a, a * 0.72);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
 let sharedCrackGeo = null;
 let sharedPillarGeo = null;
 let sharedFlashGeo = null;
 let sharedPlaneGeo = null;
 let sharedRayGeo = null;
 let sharedShardGeo = null;
+let sharedShockTorusGeo = null;
+let sharedSpiritDrumGeo = null;
 
 let sharedCrackMat = null;
 let sharedPillarMat = null;
@@ -110,6 +136,8 @@ let sharedFlashMat = null;
 let sharedParticleMat = null;
 let sharedRayMat = null;
 let sharedShardMat = null;
+let sharedShockTorusMat = null;
+let sharedSpiritDrumMat = null;
 
 const _dummy = new THREE.Object3D();
 const _tmpColor = new THREE.Color();
@@ -144,6 +172,9 @@ function ensureShared() {
   sharedRayGeo = new THREE.PlaneGeometry(0.14, 1);
   sharedRayGeo.translate(0, 0.5, 0);
   sharedShardGeo = createFlatShardGeometry();
+  sharedShockTorusGeo = new THREE.TorusGeometry(1.0, 0.065, 8, 40);
+  sharedShockTorusGeo.rotateX(Math.PI * 0.5);
+  sharedSpiritDrumGeo = new THREE.CylinderGeometry(1.18, 1.18, 0.92, 28, 1, true);
 
   sharedCrackMat = new THREE.ShaderMaterial({
     vertexShader: NUT_THAN_VERT,
@@ -274,6 +305,64 @@ function ensureShared() {
     blending: THREE.NormalBlending,
     side: THREE.DoubleSide
   });
+
+  sharedShockTorusMat = new THREE.ShaderMaterial({
+    vertexShader: [
+      'varying vec2 vUv;',
+      'void main() {',
+      '  vUv = uv;',
+      '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'uniform float uOpacity;',
+      'uniform vec3 uPrimary;',
+      'uniform vec3 uGlow;',
+      'varying vec2 vUv;',
+      'void main() {',
+      '  if (uOpacity <= 0.005) discard;',
+      '  float pulse = 0.65 + 0.35 * sin(vUv.x * 37.699);',
+      '  vec3 col = mix(uPrimary, uGlow, pulse * 0.78);',
+      '  float a = clamp(uOpacity, 0.0, 1.0);',
+      '  gl_FragColor = vec4(col * a, a * 0.55);',
+      '  #include <colorspace_fragment>',
+      '}'
+    ].join('\n'),
+    uniforms: {
+      uOpacity: { value: 0 },
+      uPrimary: { value: new THREE.Color(0xff7722) },
+      uGlow: { value: new THREE.Color(0xfff5d6) }
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
+  });
+
+  sharedSpiritDrumMat = new THREE.ShaderMaterial({
+    vertexShader: [
+      'varying vec2 vUv;',
+      'void main() {',
+      '  vUv = uv;',
+      '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+      '}'
+    ].join('\n'),
+    fragmentShader: SPIRIT_DRUM_FRAG,
+    uniforms: {
+      uTime: { value: 0 },
+      uOpacity: { value: 0 },
+      uPrimary: { value: new THREE.Color(0xff9933) },
+      uGlow: { value: new THREE.Color(0xfff5d6) },
+      uDark: { value: new THREE.Color(0x2a1810) }
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor
+  });
 }
 
 export default {
@@ -354,6 +443,29 @@ export default {
     const pillarMesh = new THREE.Mesh(sharedPillarGeo, pillarMat);
     pillarMesh.visible = false;
     root.add(pillarMesh);
+
+    // 3D Supernova Shock Torus + Ascending 3D Dong Son Golden Spirit Drum Cylinder
+    const shockTorusMat = sharedShockTorusMat.clone();
+    shockTorusMat.uniforms.uPrimary.value.copy(primary);
+    shockTorusMat.uniforms.uGlow.value.copy(glow);
+    const shockTorusA = new THREE.Mesh(sharedShockTorusGeo, shockTorusMat);
+    const shockTorusB = new THREE.Mesh(sharedShockTorusGeo, shockTorusMat);
+    shockTorusA.position.set(0, range * 0.46, 0);
+    shockTorusB.position.set(0, range * 0.48, 0);
+    shockTorusB.rotation.z = 0.42;
+    shockTorusA.visible = false;
+    shockTorusB.visible = false;
+    root.add(shockTorusA);
+    root.add(shockTorusB);
+
+    const spiritDrumMat = sharedSpiritDrumMat.clone();
+    spiritDrumMat.uniforms.uPrimary.value.copy(secondary);
+    spiritDrumMat.uniforms.uGlow.value.copy(glow);
+    spiritDrumMat.uniforms.uDark.value.copy(dark);
+    const spiritDrumMesh = new THREE.Mesh(sharedSpiritDrumGeo, spiritDrumMat);
+    spiritDrumMesh.position.set(0, range * 0.35, 0);
+    spiritDrumMesh.visible = false;
+    root.add(spiritDrumMesh);
 
     // Chest glow in last 150 ms of charge -> transitions seamlessly into burst flash
     const flashMat = sharedFlashMat.clone();
@@ -498,6 +610,9 @@ export default {
           crackMesh.visible = false;
           rayMesh.visible = false;
           pillarMesh.visible = true;
+          shockTorusA.visible = true;
+          shockTorusB.visible = true;
+          spiritDrumMesh.visible = true;
           flashMesh.position.set(0, range * 0.5, 0);
           flashMesh.visible = true;
           shardMesh.visible = true;
@@ -642,6 +757,19 @@ export default {
           pillarMat.uniforms.uOpacity.value = Math.min(0.85, p * 3.8) * (1.0 - p * 0.2);
           pillarMat.uniforms.uFlash.value = Math.max(0, 1.0 - p * 4.0) * 0.6;
 
+          const torusEase = 1.0 - Math.pow(1.0 - p, 2.8);
+          const torusR = radius * (0.7 + 4.2 * torusEase);
+          shockTorusA.scale.setScalar(torusR);
+          shockTorusB.scale.setScalar(torusR * 0.86);
+          shockTorusB.rotation.y = elapsed * 2.2;
+          shockTorusMat.uniforms.uOpacity.value = (1.0 - p * 0.55) * 0.95;
+
+          spiritDrumMesh.position.set(0, range * (0.32 + p * 0.72), 0);
+          spiritDrumMesh.rotation.y = elapsed * 1.45;
+          spiritDrumMesh.scale.set(radius * (1.15 + p * 0.22), 1.0 + p * 0.18, radius * (1.15 + p * 0.22));
+          spiritDrumMat.uniforms.uTime.value = elapsed;
+          spiritDrumMat.uniforms.uOpacity.value = Math.min(1.0, p * 3.5);
+
           // Large polygon shards blast outward and decelerate
           shardMat.uniforms.uOpacity.value = 1.0;
           const shardDrag = Math.exp(-3.4 * dt);
@@ -716,6 +844,27 @@ export default {
             pillarMat.uniforms.uOpacity.value = (1.0 - pFade) * 0.68;
           } else {
             pillarMesh.visible = false;
+          }
+
+          if (p < 0.35) {
+            const tp = p / 0.35;
+            shockTorusA.scale.setScalar(radius * (4.9 + tp * 1.4));
+            shockTorusB.scale.setScalar(radius * (4.2 + tp * 1.2));
+            shockTorusMat.uniforms.uOpacity.value = 0.42 * (1.0 - tp);
+          } else {
+            shockTorusA.visible = false;
+            shockTorusB.visible = false;
+          }
+
+          if (p < 0.85) {
+            const dp = p / 0.85;
+            spiritDrumMesh.position.set(0, range * (1.04 + dp * 1.65), 0);
+            spiritDrumMesh.rotation.y = elapsed * 1.25;
+            spiritDrumMesh.scale.set(radius * (1.37 - dp * 0.35), 1.18, radius * (1.37 - dp * 0.35));
+            spiritDrumMat.uniforms.uTime.value = elapsed;
+            spiritDrumMat.uniforms.uOpacity.value = Math.pow(1.0 - dp, 1.35);
+          } else {
+            spiritDrumMesh.visible = false;
           }
 
           // Large polygon shards slow to a hover, then dissolve into rising motes
@@ -800,6 +949,8 @@ export default {
         flashMat.dispose();
         shardMat.dispose();
         pMat.dispose();
+        shockTorusMat.dispose();
+        spiritDrumMat.dispose();
         rayMesh.dispose();
         shardMesh.dispose();
         pMesh.dispose();

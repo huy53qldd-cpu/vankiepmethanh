@@ -80,6 +80,7 @@
       "radius": 1.55,
       "stats": { "hp": 850, "atk": 17, "armor": 14, "magicResist": 14, "moveSpeed": 4.3, "aggroRange": 34, "leashRange": 99 },
       "ai": "boss",
+      "backAura": "tan_vien_phap_luan",
       "attackGap": 0.26,
       "resetAfter": 3,
       "wake": { "vfxId": "dong_nhan_thuc_tinh", "lookAt": 0.55, "time": 1.4 },
@@ -117,7 +118,7 @@
           "damageType": "physical",
           "damageCoef": 1.35,
           "warningVfx": "canh_bao_tron",
-          "vfxId": "dong_nhan_dam_dat"
+          "vfxId": "tan_vien_mach_rong"
         },
         {
           "id": "dong_nhan_mua_dong",
@@ -133,7 +134,7 @@
           "damageType": "magic",
           "damageCoef": 0.78,
           "warningVfx": "canh_bao_dat_troi",
-          "vfxId": "dong_nhan_mua_dong"
+          "vfxId": "tan_vien_loi_tru"
         }
       ],
       "exp": 360

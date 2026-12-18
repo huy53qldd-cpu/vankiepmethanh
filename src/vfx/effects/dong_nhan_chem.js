@@ -136,6 +136,36 @@ const SPARK_FRAG = [
   '}'
 ].join('\n');
 
+const SLAG_VERT = [
+  'varying vec3 vNormal;',
+  'varying float vH;',
+  'void main() {',
+  '  vH = clamp(position.y, 0.0, 1.0);',
+  '  vNormal = normalize(normalMatrix * mat3(instanceMatrix) * normal);',
+  '  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);',
+  '}'
+].join('\n');
+
+const SLAG_FRAG = [
+  'uniform vec3 uDark;',
+  'uniform vec3 uPrimary;',
+  'uniform vec3 uGlowColor;',
+  'uniform float uHeat;',
+  'uniform float uOpacity;',
+  'varying vec3 vNormal;',
+  'varying float vH;',
+  'void main() {',
+  '  if (uOpacity <= 0.005) discard;',
+  '  float lit = clamp(dot(normalize(vNormal), normalize(vec3(0.45, 0.85, 0.3))) * 0.5 + 0.5, 0.0, 1.0);',
+  '  vec3 rock = mix(vec3(0.05, 0.03, 0.015), vec3(0.18, 0.11, 0.05), lit);',
+  '  float tip = smoothstep(0.24, 0.96, vH);',
+  '  vec3 ember = mix(vec3(0.98, 0.42, 0.06), mix(vec3(1.0, 0.82, 0.28), uPrimary, 0.45), tip);',
+  '  vec3 col = mix(rock, ember, clamp((tip * 0.95 + 0.18) * uHeat, 0.0, 1.0));',
+  '  gl_FragColor = vec4(col, uOpacity);',
+  '  #include <colorspace_fragment>',
+  '}'
+].join('\n');
+
 let sharedGlintGeo = null;
 let sharedGlintMat = null;
 let sharedDarkSlashMat = null;
@@ -143,6 +173,8 @@ let sharedFanMat = null;
 let sharedGougeMat = null;
 let sharedSparkGeo = null;
 let sharedSparkMat = null;
+let sharedSlagGeo = null;
+let sharedSlagMat = null;
 
 // Truc camera co dinh de chieu van toc tia lua thanh goc xoay tren man hinh
 const _camQuat = new THREE.Quaternion().setFromEuler(
@@ -231,6 +263,23 @@ function ensureShared() {
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending
+    });
+  }
+  if (!sharedSlagGeo) {
+    sharedSlagGeo = new THREE.ConeGeometry(0.24, 1.0, 5);
+    sharedSlagGeo.translate(0, 0.42, 0);
+    sharedSlagMat = new THREE.ShaderMaterial({
+      vertexShader: SLAG_VERT,
+      fragmentShader: SLAG_FRAG,
+      uniforms: {
+        uDark: { value: new THREE.Color(0x3a2812) },
+        uPrimary: { value: new THREE.Color(0xf4e3a8) },
+        uGlowColor: { value: new THREE.Color(0xfffbe6) },
+        uHeat: { value: 1 },
+        uOpacity: { value: 1 }
+      },
+      transparent: false,
+      depthWrite: true
     });
   }
 }
@@ -332,8 +381,25 @@ export default {
       renderOrder: 22
     });
     vetChem.mesh.position.set(origin.x, origin.y + 1.0, origin.z);
-    vetChem.mesh.rotation.set(0, slashYaw, -0.06 * swing);
+    vetChem.mesh.rotation.set(0, slashYaw, -0.08 * swing);
     vetChem.mesh.visible = true;
+
+    // 2b. Lop kiem khi 3D nghieng cheo +19 do giao nhau tao do day khong gian 3D
+    const vetChemSub = createChemRongMesh(scene, {
+      angleRad: angleRad * 0.96,
+      radius: range * 1.04,
+      width: 1.48,
+      swing: swing,
+      taper: 0.58,
+      palette: { primary: secondaryCol, secondary: primaryCol, glow: glowCol, dark: darkCol },
+      edgeBoost: 1.55,
+      streakFreq: 14.0,
+      additive: true,
+      renderOrder: 23
+    });
+    vetChemSub.mesh.position.set(origin.x, origin.y + 1.16, origin.z);
+    vetChemSub.mesh.rotation.set(0.16, slashYaw, 0.42 * swing);
+    vetChemSub.mesh.visible = true;
 
     // 3. Dai sang mo quet kin hinh quat tu 1.0 m ra toi mep (opacity 0.25, chi trong nhip burst)
     const fanGeo = buildSectorGeo(1.0, range, angleRad, 28);
@@ -369,6 +435,37 @@ export default {
     gougeMesh.rotation.y = -baseYaw;
     gougeMesh.renderOrder = 14;
     scene.add(gougeMesh);
+
+    // 5b. Gai da xi dong 3D troi doc cung cay dat (InstancedMesh 14 gai)
+    const slagCount = quality === 'low' ? 8 : (quality === 'mid' ? 14 : 20);
+    const slagMat = sharedSlagMat.clone();
+    slagMat.uniforms.uDark.value.copy(darkCol);
+    slagMat.uniforms.uPrimary.value.copy(primaryCol);
+    slagMat.uniforms.uGlowColor.value.copy(glowCol);
+    const slagMesh = new THREE.InstancedMesh(sharedSlagGeo, slagMat, slagCount);
+    slagMesh.frustumCulled = false;
+    slagMesh.renderOrder = 16;
+    scene.add(slagMesh);
+    const slagItems = [];
+    for (let i = 0; i < slagCount; i++) {
+      const u = (i + 0.5) / slagCount;
+      const a = baseYaw + swing * (angleRad * 0.48 - u * angleRad * 0.96);
+      const r = range * (0.87 + (i % 3) * 0.045);
+      slagItems.push({
+        u: u,
+        x: origin.x + Math.cos(a) * r,
+        z: origin.z + Math.sin(a) * r,
+        ang: a,
+        tilt: 0.36 + (i % 2) * 0.16,
+        h: 0.88 + (i % 4) * 0.22,
+        w: 0.96 + (i % 3) * 0.24
+      });
+      _dummy.position.set(0, -100, 0);
+      _dummy.scale.setScalar(0.0001);
+      _dummy.updateMatrix();
+      slagMesh.setMatrixAt(i, _dummy.matrix);
+    }
+    slagMesh.instanceMatrix.needsUpdate = true;
 
     // 6. Tia lua kim loai manh, tap trung o mui kiem, keo theo van toc
     const sparkGeo = sharedSparkGeo.clone();
@@ -435,9 +532,11 @@ export default {
           glintMat.uniforms.uOpacity.value = cp;
           glintMesh.scale.setScalar(0.5 + cp * 0.9);
           vetChem.uniforms.uOpacity.value = 0;
+          vetChemSub.uniforms.uOpacity.value = 0;
           fanMat.uniforms.uOpacity.value = 0;
           darkSlashMat.uniforms.uOpacity.value = 0;
           gougeMat.uniforms.uOpacity.value = 0;
+          slagMesh.visible = false;
         } else if (phase === 'burst') {
           const bp = Math.min(1, Math.max(0, (tMs - chargeMs) / burstMs));
           sweepP = bp;
@@ -451,6 +550,11 @@ export default {
           vetChem.uniforms.uErode.value = 0;
           vetChem.uniforms.uOpacity.value = Math.min(1, bp * 5.0);
 
+          vetChemSub.uniforms.uHead.value = Math.min(1.16, easeOut * 1.18);
+          vetChemSub.uniforms.uTail.value = Math.max(0, (bp - 0.54) * 0.42);
+          vetChemSub.uniforms.uErode.value = 0;
+          vetChemSub.uniforms.uOpacity.value = Math.min(0.88, bp * 4.5);
+
           fanMesh.visible = true;
           fanMat.uniforms.uProgress.value = bp;
           fanMat.uniforms.uOpacity.value = Math.sin(bp * Math.PI);
@@ -462,6 +566,21 @@ export default {
           gougeMat.uniforms.uProgress.value = bp;
           gougeMat.uniforms.uHeat.value = 1.0;
           gougeMat.uniforms.uOpacity.value = 1.0;
+
+          slagMesh.visible = true;
+          slagMat.uniforms.uHeat.value = 1.0;
+          slagMat.uniforms.uOpacity.value = 1.0;
+          for (let i = 0; i < slagCount; i++) {
+            const sl = slagItems[i];
+            const local = Math.min(1, Math.max(0, (bp - sl.u * 0.78) / 0.22));
+            const pop = local <= 0 ? 0.0001 : Math.sin(Math.min(1, local) * Math.PI * 0.5);
+            _dummy.position.set(sl.x, origin.y - 0.05, sl.z);
+            _dummy.rotation.set(Math.sin(sl.ang) * sl.tilt, -sl.ang, -Math.cos(sl.ang) * sl.tilt);
+            _dummy.scale.set(sl.w * pop, Math.max(0.0001, sl.h * pop), sl.w * pop);
+            _dummy.updateMatrix();
+            slagMesh.setMatrixAt(i, _dummy.matrix);
+          }
+          slagMesh.instanceMatrix.needsUpdate = true;
         } else if (phase === 'fade') {
           const fp = Math.min(1, Math.max(0, (tMs - chargeMs - burstMs) / fadeMs));
           const inv = 1.0 - fp;
@@ -474,6 +593,11 @@ export default {
           vetChem.uniforms.uErode.value = fp * 1.05;
           vetChem.uniforms.uOpacity.value = inv * inv;
 
+          vetChemSub.uniforms.uHead.value = 1.16;
+          vetChemSub.uniforms.uTail.value = 0.18 + fp * 1.02;
+          vetChemSub.uniforms.uErode.value = fp * 1.1;
+          vetChemSub.uniforms.uOpacity.value = inv * inv * 0.85;
+
           darkSlashMat.uniforms.uProgress.value = 1.0;
           darkSlashMat.uniforms.uOpacity.value = inv;
 
@@ -481,12 +605,31 @@ export default {
           gougeMat.uniforms.uHeat.value = inv * inv;
           gougeMat.uniforms.uOpacity.value = inv;
 
+          slagMat.uniforms.uHeat.value = 0.45 + 0.55 * inv;
+          slagMat.uniforms.uOpacity.value = 1.0;
+          for (let i = 0; i < slagCount; i++) {
+            const sl = slagItems[i];
+            const sink = Math.max(0, 1.0 - Math.max(0, (fp - 0.14) / 0.80));
+            if (sink <= 0.02) {
+              _dummy.position.set(0, -50, 0);
+              _dummy.scale.setScalar(0.0001);
+            } else {
+              _dummy.position.set(sl.x, origin.y - 0.05 - (1.0 - sink) * 0.45, sl.z);
+              _dummy.rotation.set(Math.sin(sl.ang) * sl.tilt, -sl.ang, -Math.cos(sl.ang) * sl.tilt);
+              _dummy.scale.set(sl.w * (0.7 + 0.3 * sink), sl.h * sink, sl.w * (0.7 + 0.3 * sink));
+            }
+            _dummy.updateMatrix();
+            slagMesh.setMatrixAt(i, _dummy.matrix);
+          }
+          slagMesh.instanceMatrix.needsUpdate = true;
+
           if (tMs >= totalMs) {
             done = true;
           }
         }
 
         vetChem.uniforms.uTime.value += safeDt;
+        vetChemSub.uniforms.uTime.value += safeDt;
 
         const sparkAttr = sparkGeo.getAttribute('aAlpha');
         const gravity = 10.5;
@@ -544,6 +687,7 @@ export default {
         scene.remove(glintMesh);
         glintMat.dispose();
         vetChem.dispose();
+        vetChemSub.dispose();
         scene.remove(fanMesh);
         fanGeo.dispose();
         fanMat.dispose();
@@ -553,6 +697,8 @@ export default {
         scene.remove(gougeMesh);
         gougeGeo.dispose();
         gougeMat.dispose();
+        scene.remove(slagMesh); slagMesh.dispose();
+        slagMat.dispose();
         scene.remove(sparkMesh); sparkMesh.dispose();
         sparkGeo.dispose();
         sparkMat.dispose();

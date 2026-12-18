@@ -39,6 +39,22 @@ export class Boss extends Monster {
       range: this.height,
       live: true,
     });
+    this.backAuraVfx = def.backAura
+      ? new NearVfx(
+          game,
+          def.backAura,
+          {
+            element: this.element,
+            origin: this.obj.position,
+            direction: this.dir,
+            radius: this.radius,
+            range: this.height,
+            live: true,
+            essential: true,
+          },
+          [32, 38],
+        )
+      : null;
     this.sleep();
   }
 
@@ -93,6 +109,8 @@ export class Boss extends Monster {
     this.outT = 0;
     this.enraged = false;
     this.rageVfx.stop();
+    this.backAuraVfx?.stop();
+    if (this.backAuraVfx) this.backAuraVfx.opts.element = this.baseElement;
     this.moveSpeed = this.stats.moveSpeed;
     this.damageMul = 1;
     this.status.clear();
@@ -146,6 +164,10 @@ export class Boss extends Monster {
     this.summoned = 0;
     this.velocity.set(0, 0, 0);
     this.element = p2.element;
+    if (this.backAuraVfx) {
+      this.backAuraVfx.opts.element = this.element;
+      this.backAuraVfx.stop();
+    }
     this.game.vfx.play(p2.vfxId, this.bodyVfx());
     this.game.ui.toast(`${this.def.name} nung đỏ, đổi sang hành Hỏa!`);
   }
@@ -196,6 +218,7 @@ export class Boss extends Monster {
     this.cancelAttack();
     this.clearRain();
     this.rageVfx.release();
+    this.backAuraVfx?.release();
     this.status.clear();
     for (const m of this.minions) if (!m.dead) m.die();
     if (!g.benchmarking) g.player.onKillMonster?.();
@@ -351,6 +374,7 @@ export class Boss extends Monster {
     }
     if (!this.enraged && this.state !== 'wake' && g.time >= this.rage.after) this.enrage();
     if (this.enraged) this.rageVfx.update(true);
+    if (this.backAuraVfx) this.backAuraVfx.update(true);
     this.updateRain(dt);
     for (let i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] -= dt * this.status.attackMul;
     this.gapT -= dt * this.status.attackMul;
@@ -405,6 +429,7 @@ export class Boss extends Monster {
   dispose() {
     this.clearRain();
     this.rageVfx.stop();
+    this.backAuraVfx?.stop();
     super.dispose();
   }
 }
