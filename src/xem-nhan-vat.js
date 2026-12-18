@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { loadHero, makeHero } from './render/hero.js';
+import comboData from './data/combo.json';
+import mainWeaponsData from './data/skills/main_weapons.json';
+
+const WEAPON_SPEED_MAP = Object.fromEntries((mainWeaponsData.data || []).map((w) => [w.id, w.attackSpeed]));
 
 // Trang duyệt nhân vật và động tác chém, không thuộc game. Kéo chuột để xoay.
 const W = innerWidth;
@@ -50,17 +54,19 @@ const WEAPONS = [
 ];
 
 function view(c, x, y, w, h) {
-  const { yaw = 0.5, pitch = 0.15, dist = 5.4, at = 1, focus } = c;
+  const { yaw = 0.5, pitch = 0.15, dist = 5.4, at = 1, lookX = 0, lookZ = 0, focus } = c;
   cam.aspect = w / h;
   cam.updateProjectionMatrix();
-  cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist);
-  cam.position.y += at;
-  cam.lookAt(0, at, 0);
+  cam.position
+    .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
+    .multiplyScalar(dist)
+    .add(new THREE.Vector3(lookX, at, lookZ));
+  cam.lookAt(lookX, at, lookZ);
   // focus: tên xương cần soi gần
   if (focus) {
     hero.root.updateMatrixWorld(true);
     const b = hero.bones.find((o) => o.name.endsWith(focus)).getWorldPosition(new THREE.Vector3());
-    cam.position.add(b).sub(new THREE.Vector3(0, at, 0));
+    cam.position.add(b).sub(new THREE.Vector3(lookX, at, lookZ));
     cam.lookAt(b);
   }
   renderer.setViewport(x, y, w, h);
@@ -68,7 +74,22 @@ function view(c, x, y, w, h) {
   renderer.render(scene, cam);
 }
 
-// Đánh liên tục; run: 0 đứng, 1 chạy
+// Đánh liên tục theo đúng chuỗi nhịp & tốc độ thật trong combo.json + main_weapons.json; run: 0 đứng, 1 chạy
+function getWeaponComboTiming(wepEntry) {
+  const realId = wepEntry.look || wepEntry.id;
+  const steps = comboData.weapons[realId] || comboData.weapons[wepEntry.id] || [];
+  const base = 1 / (WEAPON_SPEED_MAP[realId] || WEAPON_SPEED_MAP[wepEntry.id] || 2.0);
+  const beats = steps.map((stp) => {
+    const finT = stp.time || (typeof stp.finisher === 'object' ? stp.finisher.time : stp.finisher ? 1.15 : 1) || 1;
+    const windup = base * (finT - 1);
+    const until = base + windup;
+    const release = windup + (stp.contact || 0.14);
+    return { pose: stp.pose, windup, until, release };
+  });
+  const tot = beats.reduce((s, b) => s + b.until, 0);
+  return { beats, tot };
+}
+
 let clock = 0;
 let beat = -1;
 let attack = true;
@@ -76,17 +97,14 @@ let run = 0;
 function advance(dt) {
   clock += dt;
   if (attack) {
-    const isSword = WEAPONS[curWepIdx].id === 'tt_dk';
-    const chain = isSword ? CHAIN_SWORD : CHAIN_RANGED;
-    const lenArr = isSword ? LEN : [0.65, 0.65, 1.04];
-    const relArr = [0.25, 0.25, 0.42];
-    const tot = lenArr.reduce((a, b) => a + b);
-    let t = clock % (tot + 1);
+    const { beats, tot } = getWeaponComboTiming(WEAPONS[curWepIdx]);
+    let t = clock % (tot + 0.9);
     let b = 0;
-    while (b < 3 && t >= lenArr[b]) t -= lenArr[b++];
-    if (b !== beat && b < 3) {
-      if (isSword) hero.play(chain[b], WIND[b], lenArr[b], chain[b + 1]);
-      else hero.play(chain[b], 0, lenArr[b], chain[b + 1], relArr[b]);
+    while (b < beats.length && t >= beats[b].until) t -= beats[b++].until;
+    if (b !== beat && b < beats.length) {
+      const cur = beats[b];
+      const nxt = beats[b + 1];
+      hero.play(cur.pose, cur.windup, cur.until, nxt?.pose, cur.release);
     }
     beat = b;
   }
@@ -232,15 +250,16 @@ if (bang) {
       view({ yaw: p.yaw, pitch: p.pitch, dist: p.dist, at: p.at }, (p.col * W) / 4, p.row * h2, W / 4, h2);
     }
   } else if (bang === 'mocap-combo') {
-    // 6 ô kiểm tra đủ 3 nhịp Rìu xéo (hàng trên) & đủ 3 nhịp Trường thương (hàng dưới)
+    // 6 ô kiểm tra đủ 3 nhịp Rìu xéo mới (hàng trên: Hoành Phủ 155° P->T, Phạt Cốt 155° T->P, Khai Sơn Liệt Địa bổ dọc 90° cắm đất)
+    // & đủ 3 nhịp Trường thương mới (hàng dưới: Trực Đột 3.8m, Tà Khiêu chữ V 75°, Long Đằng Xuyên Vân xoáy thương 5.2m)
     const h2 = H / 2;
     const panels = [
-      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 0.24, yaw: 0.52, row: 1, col: 0 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 0.74, yaw: 0.42, row: 1, col: 1 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 1.24, yaw: 0.58, row: 1, col: 2 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.24, yaw: 0.68, row: 0, col: 0 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.75, yaw: 0.45, row: 0, col: 1 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 1.28, yaw: 0.62, row: 0, col: 2 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 0.27, yaw: 0.56, dist: 5.2, row: 1, col: 0 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 1.00, yaw: -0.52, dist: 5.2, row: 1, col: 1 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 1.92, yaw: 0.66, dist: 5.2, row: 1, col: 2 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.16, yaw: 0.68, dist: 7.45, lookZ: 0.85, row: 0, col: 0 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.67, yaw: 0.48, dist: 7.15, lookZ: 0.68, row: 0, col: 1 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 1.40, yaw: 0.88, pitch: 0.21, dist: 7.55, lookZ: 0.92, row: 0, col: 2 },
     ];
     for (const p of panels) {
       hero.setGender(p.g);
@@ -252,7 +271,7 @@ if (bang) {
       restart();
       const steps = Math.round(p.t * 60);
       for (let k = 0; k < steps; k++) advance(1 / 60);
-      view({ yaw: p.yaw, pitch: 0.16, dist: 5.2, at: 0.98 }, (p.col * W) / 3, p.row * h2, W / 3, h2);
+      view({ yaw: p.yaw, pitch: p.pitch || 0.16, dist: p.dist || 5.2, at: 0.98, lookZ: p.lookZ || 0 }, (p.col * W) / 3, p.row * h2, W / 3, h2);
     }
   } else if (bang === 'goc-game') {
     // 8 ô nhìn từ góc camera chéo trên cao trong game (pitch 52°): Hàng trên = Đứng thẳng ngực ưỡn vai (Kiếm, Ngọc, Cung, Đứng thủ); Hàng dưới = Chạy phiêu dật (Kiếm 2 góc, Ngọc, Cung)

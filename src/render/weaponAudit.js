@@ -2,7 +2,12 @@ import * as THREE from 'three';
 import comboData from '../data/combo.json';
 import elementsData from '../data/elements.json';
 import dsRxAttack from '../vfx/effects/ds_rx_attack.js';
+import dsRxAttack3 from '../vfx/effects/ds_rx_attack3.js';
 import dsGiAttack from '../vfx/effects/ds_gi_attack.js';
+import dsGiAttack3 from '../vfx/effects/ds_gi_attack3.js';
+import mainWeaponsData from '../data/skills/main_weapons.json';
+
+const WEAPON_SPEEDS = Object.fromEntries(mainWeaponsData.data.map((x) => [x.id, x.attackSpeed]));
 
 // Bộ đo kiểm tự động 3 Tầng Quy tắc vàng (CLAUDE.md & Chặng 1.B.3):
 // Quét trọn bộ 12 vũ khí 3D chính (tt_dk, ds_kd, ds_rx, ds_gi, ps_gt, tt_cg, xt_cu, xt_no, xt_pc, tt_nt, ps_cc, ps_ql) × 2 giới tính (Nam & Nữ = 24 dòng)
@@ -259,13 +264,13 @@ export function runGoldenRuleAudit(heroModel) {
             dark: new THREE.Color(kimRaw.dark),
           }
         : null;
-      const comboSteps = comboData.steps?.[w.id] || [];
+      const comboSteps = comboData.weapons?.[w.id] || [];
 
       for (let bIdx = 0; bIdx < w.moves.length; bIdx++) {
         const mv = w.moves[bIdx];
         const stp = comboSteps[bIdx];
         if (isMeleePolearm && stp) {
-          const base = 0.52;
+          const base = 1 / (WEAPON_SPEEDS[w.id] || 1.92);
           const finT = stp.time || (typeof stp.finisher === 'object' ? stp.finisher.time : stp.finisher ? 1.15 : 1) || 1;
           const windup = base * (finT - 1);
           const until = base + windup;
@@ -314,20 +319,41 @@ export function runGoldenRuleAudit(heroModel) {
                 vfxInst.getHeadWorldPosition(vfxHead);
                 maxVfxGapCm = Math.max(maxVfxGapCm, bTarget.distanceTo(vfxHead) * 100);
               }
-            } else if (w.id === 'ds_gi' && (stp.pose || mv) === 'cheo_trai' && curT >= release && curT <= release + 0.1) {
+            } else if (w.id === 'ds_rx' && stp.vfxId === 'ds_rx_attack3' && curT >= release && !vfxStarted) {
+              vfxStarted = true;
+              vfxInst = dsRxAttack3.create({
+                scene: auditScene,
+                palette: kimPal,
+                element: 'kim',
+                origin: heroModel.root.position.clone(),
+                direction: new THREE.Vector3(0, 0, 1),
+                radius: 2.6,
+                quality: 'mid',
+                timing: { charge: release * 1000, burst: 280, fade: 680 },
+                sampleBlade: (oIn, oOut) => heroModel.bladeSegment(oIn, oOut),
+                getOrigin: (oPos) => oPos.copy(heroModel.root.position),
+              });
+              vfxInst.onPhase('burst');
+              if (heroModel.bladeSegment(bInner, bOuter) && vfxInst.getHeadWorldPosition) {
+                bTarget.copy(bInner).lerp(bOuter, 0.78);
+                vfxInst.getHeadWorldPosition(vfxHead);
+                maxVfxGapCm = Math.max(maxVfxGapCm, Math.hypot(bTarget.x - vfxHead.x, bTarget.z - vfxHead.z) * 100);
+              }
+            } else if (w.id === 'ds_gi' && ((stp.pose || mv) === 'cheo_trai' || stp.vfxId === 'ds_gi_attack3') && curT >= release && curT <= release + 0.1) {
               heroModel.muzzle(thrustTip);
               if (!vfxStarted) {
                 vfxStarted = true;
-                vfxInst = dsGiAttack.create({
+                const mod = stp.vfxId === 'ds_gi_attack3' ? dsGiAttack3 : dsGiAttack;
+                vfxInst = mod.create({
                   scene: auditScene,
                   palette: kimPal,
                   element: 'kim',
                   origin: thrustTip,
                   direction: new THREE.Vector3(0, 0, 1),
-                  targetPoint: thrustTip.clone().add(new THREE.Vector3(0, 0, 2.5)),
+                  targetPoint: thrustTip.clone().add(new THREE.Vector3(0, 0, stp.range || 3.8)),
                   live: true,
                   quality: 'mid',
-                  timing: { charge: 0, burst: 100, fade: 155 },
+                  timing: { charge: 0, burst: 160, fade: 220 },
                 });
                 vfxInst.onPhase('burst');
               }

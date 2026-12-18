@@ -224,34 +224,39 @@ export default {
       if (spanLen > 1e-4) bladeSpan.divideScalar(spanLen);
       else bladeSpan.set(0, 0, 1);
 
-      // Mo rong be ban vet chem om tron ban luoi riu/thuong + luong khi sac lem phia ngoai mui (+8cm)
-      var wideIn = interpIn.copy(pIn).addScaledVector(bladeSpan, -Math.max(0.22, spanLen * 0.38));
-      var wideOut = interpOut.copy(pOut).addScaledVector(bladeSpan, 0.06);
+      // Mo rong be ban vet chem om tron ban luoi riu/thuong + luong kiem khi / phu anh sac lem vuon ra ngoai mui (+36cm)
+      // de ban kim loai 3D khong che khuat phan luoi sang ruc ro, dong thoi crossGeo mo vuong goc chieu cao +-22cm
+      // giup camera 29 do tren cao luon nhin thay ro be day vet chem ke ca khi hat cheo chu V 75 do!
+      var wideIn = interpIn.copy(pIn).addScaledVector(bladeSpan, -Math.max(0.32, spanLen * 0.48));
+      var wideOut = interpOut.copy(pOut).addScaledVector(bladeSpan, 0.36);
 
       var arcArr = arcGeo.attributes.position.array;
       var o = idx * 6;
       arcArr[o] = wideIn.x;
-      arcArr[o + 1] = wideIn.y - 0.03;
+      arcArr[o + 1] = wideIn.y - 0.05;
       arcArr[o + 2] = wideIn.z;
       arcArr[o + 3] = wideOut.x;
-      arcArr[o + 4] = wideOut.y + 0.02;
+      arcArr[o + 4] = wideOut.y + 0.05;
       arcArr[o + 5] = wideOut.z;
 
+      var midX = (pIn.x + wideOut.x) * 0.5;
+      var midY = (pIn.y + wideOut.y) * 0.5;
+      var midZ = (pIn.z + wideOut.z) * 0.5;
       var crossArr = crossGeo.attributes.position.array;
-      crossArr[o] = pIn.x;
-      crossArr[o + 1] = pIn.y + 0.04;
-      crossArr[o + 2] = pIn.z;
+      crossArr[o] = pIn.x * 0.65 + midX * 0.35;
+      crossArr[o + 1] = midY - 0.21;
+      crossArr[o + 2] = pIn.z * 0.65 + midZ * 0.35;
       crossArr[o + 3] = wideOut.x;
-      crossArr[o + 4] = wideOut.y - 0.04;
+      crossArr[o + 4] = wideOut.y + 0.21;
       crossArr[o + 5] = wideOut.z;
 
       var dustArr = dustGeo.attributes.position.array;
       var gy = typeof groundY === 'number' ? groundY : 0;
-      dustArr[o] = pIn.x;
-      dustArr[o + 1] = gy + 0.035;
-      dustArr[o + 2] = pIn.z;
+      dustArr[o] = wideIn.x;
+      dustArr[o + 1] = gy + 0.04;
+      dustArr[o + 2] = wideIn.z;
       dustArr[o + 3] = wideOut.x;
-      dustArr[o + 4] = gy + 0.055;
+      dustArr[o + 4] = gy + 0.065;
       dustArr[o + 5] = wideOut.z;
     }
 
@@ -362,7 +367,7 @@ export default {
       onPhase: function (phase) {
         phaseElapsed = 0;
         if (phase === 'burst') {
-          if (hasLiveBlade) syncLiveBlade(0);
+          if (hasLiveBlade && lastIdx < 0) syncLiveBlade(0);
           slashMesh.visible = true;
           crossMesh.visible = true;
           dustMesh.visible = true;
@@ -370,6 +375,7 @@ export default {
           return { shake: 0.1 };
         }
         if (phase === 'fade') {
+          if (hasLiveBlade && lastIdx >= 0 && lastIdx < SEG_ARC) syncLiveBlade(1.0);
           glintMesh.visible = false;
         }
         return null;
@@ -396,7 +402,7 @@ export default {
         } else if (phase === 'burst') {
           var pB = Math.min(1.0, phaseElapsed / Math.max(1, burstMs));
           var head = Math.min(1.0, Math.pow(pB, 0.78));
-          var tail = Math.max(0.0, head - 0.62);
+          var tail = Math.max(0.0, head - 0.85);
 
           if (hasLiveBlade) {
             syncLiveBlade(head);
@@ -411,10 +417,10 @@ export default {
           slashMat.uniforms.uTail.value = tail;
           slashMat.uniforms.uOpacity.value = 1.0;
 
-          var cHead = Math.min(1.0, Math.pow(Math.max(0, (pB - 0.06) / 0.94), 0.8));
+          var cHead = Math.min(1.0, Math.pow(Math.max(0, (pB - 0.03) / 0.97), 0.8));
           crossMat.uniforms.uHead.value = cHead;
-          crossMat.uniforms.uTail.value = Math.max(0.0, cHead - 0.48);
-          crossMat.uniforms.uOpacity.value = 0.72;
+          crossMat.uniforms.uTail.value = Math.max(0.0, cHead - 0.76);
+          crossMat.uniforms.uOpacity.value = 0.88;
 
           dustMat.uniforms.uHead.value = head;
           dustMat.uniforms.uTail.value = Math.max(0.0, head - 0.5);
@@ -430,14 +436,14 @@ export default {
           }
         } else if (phase === 'fade') {
           var pF = Math.min(1.0, phaseElapsed / Math.max(1, fadeMs));
-          var tailF = 0.38 + 0.62 * Math.pow(pF, 0.82);
+          var tailF = 0.16 + 0.84 * Math.pow(pF, 0.92);
           slashMat.uniforms.uHead.value = 1.0;
           slashMat.uniforms.uTail.value = Math.min(0.995, tailF);
-          slashMat.uniforms.uOpacity.value = 1.0 - Math.pow(pF, 1.6);
+          slashMat.uniforms.uOpacity.value = 1.0 - Math.pow(pF, 1.85);
 
           crossMat.uniforms.uHead.value = 1.0;
-          crossMat.uniforms.uTail.value = Math.min(0.995, 0.45 + 0.55 * pF);
-          crossMat.uniforms.uOpacity.value = 0.72 * Math.max(0, 1.0 - pF * 1.15);
+          crossMat.uniforms.uTail.value = Math.min(0.995, 0.22 + 0.78 * pF);
+          crossMat.uniforms.uOpacity.value = 0.88 * Math.max(0, 1.0 - Math.pow(pF, 1.5));
 
           dustMat.uniforms.uHead.value = 1.0;
           dustMat.uniforms.uTail.value = Math.min(0.995, 0.5 + 0.5 * pF);

@@ -47,7 +47,7 @@ const MOCAP_MOVES = {
     idleClip: 'mx_axe_idle',
     idleWeight: 0.92,
     beats: {
-      // Nhịp 1: Đại trảm phá giáp quét cung rộng 300 độ từ Phải sang Trái (Thân xoay hông 188 độ + Tay quét trước ngực 108 độ = 296 độ chuẩn giải phẫu!)
+      // Nhịp 1: Khai Giáp Hoành Phủ — nén rìu vai phải rồi xoay hông phang ngang hơi chúc 155° Phải -> Trái (2 tay luôn ở Tam Giác Vàng trước ngực!)
       cheo_phai: {
         clip: 'mx_axe_slash1',
         ready: 1.48,
@@ -55,14 +55,14 @@ const MOCAP_MOVES = {
         to: 1.74,
         end: 1.75,
         pin: 1.52,
-        step: 0.35,
+        step: 0.38,
         swing: 1,
         sweepDur: 0.2,
-        arcDeg: 292,
+        arcDeg: 155,
         edge: 'trai',
         twoHand: true,
       },
-      // Nhịp 2: Cuồng phong xoay thân phạt ngược từ Trái sang Phải (Thân xoay hông ngược + Tay luôn ở trước mặt phẳng ngực!)
+      // Nhịp 2: Nghịch Phong Phạt Cốt — thuận đà bên Trái bước dồn 0.4m quật ngược 155° Trái -> Phải (không giật reset xương!)
       cheo_trai: {
         clip: 'mx_axe_slash1',
         ready: 1.48,
@@ -70,14 +70,14 @@ const MOCAP_MOVES = {
         to: 1.74,
         end: 1.75,
         pin: 1.52,
-        step: 0.35,
+        step: 0.42,
         swing: -1,
-        sweepDur: 0.21,
-        arcDeg: 292,
+        sweepDur: 0.2,
+        arcDeg: 155,
         edge: 'phai',
         twoHand: true,
       },
-      // Nhịp 3: Bá Vương Khai Sơn — cắt đúng khúc bật nhảy hướng thẳng phía trước (0.94 -> 1.14s, không dính khúc xoay lưng 180 độ ở 0.5s & 1.33s!)
+      // Nhịp 3: Khai Sơn Liệt Địa — hai tay giương cao rìu thẳng qua đỉnh đầu tụ sáng rồi bổ sập thẳng đứng 90° cắm phập lưỡi rìu xuống đất trước mặt!
       ngang: {
         clip: 'mx_axe_jump3',
         ready: 0.02,
@@ -85,10 +85,10 @@ const MOCAP_MOVES = {
         to: 1.13,
         end: 2.08,
         pin: 1.02,
-        step: 0.32,
+        step: 0.36,
         slam: true,
-        jumpBoost: 0.22,
-        stickDur: 0.12,
+        jumpBoost: 0.19,
+        stickDur: 0.16,
         twoHand: true,
       },
     },
@@ -99,7 +99,7 @@ const MOCAP_MOVES = {
     idleWeight: 0.86,
     tilt: true,
     beats: {
-      // Nhịp 1: Song Thủ Đột Kích Thương — rút thương nén hông phải rồi bước tấn tống thương 2 tay xuyên phá 3.5m!
+      // Nhịp 1: Trực Đột Xuyên Tâm — rút thương nén hông phải rồi bước tấn tống thẳng 2 tay tốc độ cao 3.8m!
       cheo_trai: {
         clip: 'mx_spear_stab1',
         ready: 0.22,
@@ -107,12 +107,12 @@ const MOCAP_MOVES = {
         to: 1.12,
         end: 1.68,
         pin: 0.88,
-        step: 0.5,
+        step: 0.52,
         mode: 'stab',
-        thrustPitch: 0.03,
+        thrustPitch: 0.025,
         twoHand: true,
       },
-      // Nhịp 2: Song Thủ Hoành Tảo Thiên Quân — thân xoay hông mạnh mẽ kết hợp hai tay giữ thương trước ngực quét bán nguyệt!
+      // Nhịp 2: Tà Khiêu Phá Giáp — lướt nhẹ nửa bước, hất xiên chữ V hẹp 75° sắc lẹm từ dưới hông trái vút chéo lên vai phải (2 tay gọn trước ngực 100%!)
       cheo_phai: {
         clip: 'mx_spear_stab1',
         ready: 0.12,
@@ -120,25 +120,25 @@ const MOCAP_MOVES = {
         to: 0.92,
         end: 1.58,
         pin: 0.72,
-        step: 0.36,
-        swing: 1,
-        sweepDur: 0.18,
-        arcDeg: 206,
-        mode: 'sweep',
+        step: 0.34,
+        swing: -1,
+        sweepDur: 0.15,
+        arcDeg: 75,
+        mode: 'up_slash',
         twoHand: true,
       },
-      // Nhịp 3: Bá Vương Liệt Địa Thương — cắt khúc nhảy thẳng hướng mục tiêu (0.94 -> 1.13s, tuyệt đối không xoay lưng 180 độ!)
+      // Nhịp 3: Long Đằng Xuyên Vân — hạ tấn chữ Đinh xoắn nén sườn phải tụ lốc nguyên tố rồi lao tấn tống Đại Thương Xoáy Ốc xuyên dọc 5.2m!
       ngang: {
-        clip: 'mx_axe_jump3',
-        ready: 0.02,
-        from: 0.94,
-        to: 1.13,
-        end: 2.08,
-        pin: 1.02,
-        step: 0.34,
-        mode: 'slam',
-        jumpBoost: 0.18,
-        stickDur: 0.1,
+        clip: 'mx_spear_stab1',
+        ready: 0.2,
+        from: 0.44,
+        to: 1.14,
+        end: 1.72,
+        pin: 0.88,
+        step: 0.62,
+        mode: 'spiral_lunge',
+        thrustPitch: 0.02,
+        stickDur: 0.14,
         twoHand: true,
       },
     },
@@ -611,6 +611,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     const release = s.release > 0 ? s.release : 0.2;
     const isSweepBeat = (beat.sweepDur || 0) > 0;
     const isSlamBeat = !!(beat.slam || beat.mode === 'slam');
+    const isSpiralLunge = beat.mode === 'spiral_lunge';
     const sweepDur = beat.sweepDur || 0;
     const stickDur = beat.stickDur || 0;
 
@@ -620,11 +621,9 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     let windup;
 
     if (isSweepBeat) {
-      // Đòn quét cung rộng (Rìu nhịp 1 & 2, Thương nhịp 2):
-      // [0 .. release] là pha vặn hông lấy đà tối đa; [release .. release + sweepDur] là pha quét lưỡi ĐỒNG TỐC 1:1 với VFX vệt chém!
       windup = Math.max(0.05, release);
       strikeEndT = release + sweepDur;
-      restEnd = Math.max(strikeEndT + 0.14, s.until || strikeEndT + 0.18);
+      restEnd = Math.max(strikeEndT + 0.18, s.until || strikeEndT + 0.22);
       if (s.t < release) {
         const u = smooth(clamp01(s.t / windup));
         clipT = beat.ready + (beat.from - beat.ready) * u;
@@ -633,26 +632,41 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
         const headU = pB ** 0.78;
         clipT = beat.from + (beat.to - beat.from) * headU;
       } else {
-        const u = smooth(clamp01((s.t - strikeEndT) / Math.max(0.12, restEnd - strikeEndT)));
+        const u = smooth(clamp01((s.t - strikeEndT) / Math.max(0.14, restEnd - strikeEndT)));
         clipT = beat.to + (beat.end - beat.to) * u;
       }
     } else if (isSlamBeat) {
-      // Đòn bật nhảy bổ sập ngàn cân (Rìu nhịp 3 & Thương nhịp 3):
-      // Chỉ lấy khung nhảy thẳng hướng mục tiêu (0.94 -> 1.13s, không xoay lưng 180 độ!), thu về đứng thủ 2.08s
-      windup = Math.max(0.06, release * 0.22);
+      windup = Math.max(0.06, release * 0.2);
       strikeEndT = release;
-      restEnd = Math.max(release + stickDur + 0.18, s.until || release + 0.28);
+      restEnd = Math.max(release + stickDur + 0.22, s.until || release + 0.32);
       if (s.t < windup) {
         clipT = 2.08;
       } else if (s.t < release) {
         const u = clamp01((s.t - windup) / Math.max(0.08, release - windup));
-        const slamCurve = u < 0.58 ? smooth(u / 0.58) * 0.45 : 0.45 + ((u - 0.58) / 0.42) ** 1.45 * 0.55;
+        const slamCurve = u < 0.68 ? smooth(u / 0.68) * 0.44 : 0.44 + ((u - 0.68) / 0.32) ** 1.75 * 0.56;
         clipT = beat.from + (beat.to - beat.from) * slamCurve;
       } else if (s.t < release + stickDur) {
         clipT = beat.to;
       } else {
-        const u = smooth(clamp01((s.t - release - stickDur) / Math.max(0.14, restEnd - release - stickDur)));
+        const u = smooth(clamp01((s.t - release - stickDur) / Math.max(0.16, restEnd - release - stickDur)));
         clipT = THREE.MathUtils.lerp(beat.to, 0.99, u);
+      }
+    } else if (isSpiralLunge) {
+      windup = Math.max(0.12, release * 0.74);
+      strikeEndT = release;
+      restEnd = Math.max(release + stickDur + 0.22, s.until || release + 0.3);
+      if (s.t < windup) {
+        const u = smooth(clamp01(s.t / windup));
+        clipT = beat.ready + (beat.from - beat.ready) * u;
+      } else if (s.t < release) {
+        const u = clamp01((s.t - windup) / Math.max(0.05, release - windup));
+        const lungeEased = 1 - (1 - u) ** 2.6;
+        clipT = beat.from + (beat.to - beat.from) * lungeEased;
+      } else if (s.t < release + stickDur) {
+        clipT = beat.to;
+      } else {
+        const u = smooth(clamp01((s.t - release - stickDur) / Math.max(0.16, restEnd - release - stickDur)));
+        clipT = beat.to + (beat.end - beat.to) * u;
       }
     } else {
       windup = Math.min(release * 0.38, Math.max(0.045, s.windup || 0.06));
@@ -662,7 +676,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
         clipT = beat.ready + (beat.from - beat.ready) * smooth(clamp01(s.t / windup));
       } else if (s.t < release) {
         const u = clamp01((s.t - windup) / Math.max(0.06, release - windup));
-        const eased = beat.mode === 'stab' ? u ** 1.15 : 1 - (1 - u) ** (isFemale ? 1.85 : 1.65);
+        const eased = beat.mode === 'stab' ? 1 - (1 - u) ** 2.2 : 1 - (1 - u) ** (isFemale ? 1.85 : 1.65);
         clipT = beat.from + (beat.to - beat.from) * eased;
       } else {
         const u = smooth(clamp01((s.t - release) / Math.max(0.14, restEnd - release)));
@@ -672,30 +686,34 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
 
     mocap.samplePinned(beat.clip, clipT, beat.pin, beat.step, atkPose);
 
-    // Gia cố động lực học chiến binh chuẩn giải phẫu: Hông + Cột sống gánh góc xoay lớn để hai tay luôn ở phía trước mặt phẳng ngực!
+    // Gia cố động lực học chiến binh chuẩn giải phẫu: giữ hai cánh tay 100% trong Tam Giác Vàng trước ngực!
     if (isSweepBeat) {
       const sw = beat.swing || 1;
-      // Với Thương Nhịp 2, Hông + Cột sống xoay rộng 176 độ (-1.82 -> +1.26 rad) kết hợp hai tay quét trước ngực => tổng cung quét 206 độ chuẩn VFX!
-      const maxBodyTwist = id === 'ds_rx' ? 1.72 : 1.52;
-      const baseBias = id === 'ds_gi' ? -0.32 : 0;
+      const maxBodyTwist = id === 'ds_rx' ? 0.78 : 0.38;
+      const baseBias = id === 'ds_gi' ? -0.34 : 0;
       let twist = baseBias;
       let leanFwd = 0;
       if (s.t < release) {
         const k = smooth(clamp01(s.t / Math.max(0.04, release)));
         twist = baseBias - sw * maxBodyTwist * k;
-        leanFwd = 0.1 * k;
+        leanFwd = (id === 'ds_rx' ? 0.14 : 0.1) * k;
+        if (id === 'ds_rx') {
+          atkPose.p.y -= 0.055 * k;
+          atkPose.p.z -= 0.04 * k;
+        }
       } else if (s.t < strikeEndT) {
         const pB = clamp01((s.t - release) / sweepDur) ** 0.78;
-        twist = baseBias + sw * (-maxBodyTwist + maxBodyTwist * 2.02 * pB);
-        leanFwd = 0.12 + 0.06 * Math.sin(pB * Math.PI);
-        atkPose.p.y -= 0.065 * Math.sin(pB * Math.PI);
-        atkPose.p.z += 0.16 * Math.sin(pB * Math.PI);
+        twist = baseBias + sw * (-maxBodyTwist + maxBodyTwist * 2.04 * pB);
+        leanFwd = (id === 'ds_rx' ? 0.18 : 0.13) + 0.07 * Math.sin(pB * Math.PI);
+        atkPose.p.y -= (id === 'ds_rx' ? 0.075 : 0.05) * Math.sin(pB * Math.PI);
+        atkPose.p.z += (id === 'ds_rx' ? 0.24 : 0.18) * smooth(pB);
       } else {
-        const holdAfter = id === 'ds_gi' ? 0.08 : 0.03;
+        const holdAfter = id === 'ds_rx' ? 0.09 : 0.06;
         const tAfter = Math.max(0, s.t - strikeEndT - holdAfter);
-        const settle = 1 - smooth(clamp01(tAfter / Math.max(0.12, restEnd - strikeEndT)));
-        twist = baseBias + sw * maxBodyTwist * 1.02 * settle;
-        leanFwd = 0.1 * settle;
+        const settle = 1 - smooth(clamp01(tAfter / Math.max(0.14, restEnd - strikeEndT)));
+        twist = baseBias + sw * maxBodyTwist * 1.04 * settle;
+        leanFwd = (id === 'ds_rx' ? 0.16 : 0.1) * settle;
+        atkPose.p.z += (id === 'ds_rx' ? 0.24 : 0.18) * settle;
       }
       if (iHips >= 0) atkPose.q[iHips].multiply(q.setFromAxisAngle(Y, twist * 0.56));
       if (iSpine >= 0) {
@@ -708,68 +726,106 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
       }
       if (iHead >= 0) atkPose.q[iHead].multiply(q.setFromAxisAngle(Y, -twist * 0.35));
     } else if (isSlamBeat) {
-      const jb = beat.jumpBoost || 0.2;
-      const sideStance = id === 'ds_gi' ? -0.44 : 0;
+      const jb = beat.jumpBoost || 0.19;
       if (s.t < windup) {
         const k = smooth(clamp01(s.t / windup));
-        atkPose.p.y -= 0.085 * k;
-        if (iSpine >= 0) atkPose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, 0.14 * k));
+        atkPose.p.y -= 0.09 * k;
+        if (iSpine >= 0) atkPose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, 0.15 * k));
       } else if (s.t < release) {
         const u = clamp01((s.t - windup) / Math.max(0.08, release - windup));
-        // Đường parabol bật nhảy vọt cao rồi rơi sập ngàn cân xuống đất tại u = 1.0!
-        const airArc = Math.sin(Math.min(1, u / 0.86) * Math.PI);
-        const dropCrunch = u > 0.7 ? smooth((u - 0.7) / 0.3) : 0;
-        atkPose.p.y += jb * airArc - 0.115 * dropCrunch;
-        atkPose.p.z += 0.24 * smooth(u);
-        // Trên không ưỡn ngực lấy đà giơ cao (-0.22 rad), khi bổ xuống gập cơ bụng vừa đủ mạnh (+0.26 rad, không gập gãy thắt lưng áo)!
-        const spinePitch = -0.22 * Math.sin(clamp01(u / 0.65) * Math.PI) + 0.26 * dropCrunch;
+        const airArc = Math.sin(Math.min(1, u / 0.88) * Math.PI);
+        const dropCrunch = u > 0.72 ? smooth((u - 0.72) / 0.28) : 0;
+        atkPose.p.y += jb * airArc - 0.125 * dropCrunch;
+        atkPose.p.z += 0.3 * smooth(u);
+        const spinePitch = -0.24 * Math.sin(clamp01(u / 0.72) * Math.PI) + 0.28 * dropCrunch;
         if (iSpine >= 0) atkPose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, spinePitch * 0.52));
         if (iSpine1 >= 0) atkPose.q[iSpine1].multiply(q.setFromAxisAngle(X_AXIS, spinePitch * 0.48));
       } else {
         const afterStick = Math.max(0, s.t - release);
-        const holdK = afterStick < stickDur ? 1 : 1 - smooth(clamp01((afterStick - stickDur) / Math.max(0.14, restEnd - release - stickDur)));
-        atkPose.p.y -= 0.115 * holdK;
-        atkPose.p.z += 0.24 * holdK;
-        if (iSpine >= 0) atkPose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, 0.14 * holdK));
-        if (iSpine1 >= 0) atkPose.q[iSpine1].multiply(q.setFromAxisAngle(X_AXIS, 0.12 * holdK));
+        const holdK = afterStick < stickDur ? 1 : 1 - smooth(clamp01((afterStick - stickDur) / Math.max(0.16, restEnd - release - stickDur)));
+        atkPose.p.y -= 0.125 * holdK;
+        atkPose.p.z += 0.3 * holdK;
+        if (iSpine >= 0) atkPose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, 0.15 * holdK));
+        if (iSpine1 >= 0) atkPose.q[iSpine1].multiply(q.setFromAxisAngle(X_AXIS, 0.13 * holdK));
       }
-      if (sideStance !== 0) {
-        if (iHips >= 0) atkPose.q[iHips].multiply(q.setFromAxisAngle(Y, sideStance * 0.55));
-        if (iSpine >= 0) atkPose.q[iSpine].multiply(q.setFromAxisAngle(Y, sideStance * 0.25));
-        if (iSpine1 >= 0) atkPose.q[iSpine1].multiply(q.setFromAxisAngle(Y, sideStance * 0.2));
-        if (iHead >= 0) atkPose.q[iHead].multiply(q.setFromAxisAngle(Y, -sideStance * 0.65));
-      }
-    } else if (beat.mode === 'stab') {
-      // Đâm thương 2 tay chuẩn Thương Pháp: vai trái dẫn trước (-0.52 rad), rút vai phải nén lực rồi tống hông + lao người đâm thẳng +Z!
-      let thrustYaw = -0.48;
-      let thrustLean = 0;
+    } else if (isSpiralLunge) {
+      // Nhịp 3 Long Đằng Xuyên Vân: hạ tấn chữ Đinh cuộn hông phải tụ lốc -> xoay hông phải tống thẳng ra trước, lưng ngực uy dũng (khử hoàn toàn độ cúi gập của clip gốc!)
+      let thrustYaw = -0.32;
+      let unbow = 0;
       if (s.t < windup) {
         const k = smooth(clamp01(s.t / windup));
-        thrustYaw = -0.48 - 0.22 * k;
-        atkPose.p.z -= 0.06 * k;
-      } else if (s.t < release + 0.05) {
-        const u = clamp01((s.t - windup) / Math.max(0.05, release + 0.04 - windup));
-        thrustYaw = -0.7 + 0.36 * smooth(u);
-        thrustLean = 0.22 * smooth(u);
-        atkPose.p.z += 0.26 * smooth(u);
-        atkPose.p.y -= 0.068 * smooth(u);
+        thrustYaw = -0.34 - 0.12 * k;
+        unbow = 0.35 * k;
+        atkPose.p.z -= 0.11 * k;
+        atkPose.p.y -= 0.105 * k;
+      } else if (s.t < release) {
+        const u = clamp01((s.t - windup) / Math.max(0.05, release - windup));
+        const p = 1 - (1 - u) ** 2.6;
+        thrustYaw = THREE.MathUtils.lerp(-0.46, -0.06, p);
+        unbow = THREE.MathUtils.lerp(0.35, 1.0, p);
+        atkPose.p.z = THREE.MathUtils.lerp(-0.11, 0.44, p);
+        atkPose.p.y = THREE.MathUtils.lerp(-0.105, -0.11, p);
       } else {
-        const rec = 1 - smooth(clamp01((s.t - release - 0.05) / Math.max(0.12, restEnd - release - 0.05)));
-        thrustYaw = -0.48 + 0.14 * rec;
-        thrustLean = 0.22 * rec;
-        atkPose.p.z += 0.26 * rec;
-        atkPose.p.y -= 0.068 * rec;
+        const after = Math.max(0, s.t - release);
+        const holdK = after < stickDur ? 1 : 1 - smooth(clamp01((after - stickDur) / Math.max(0.16, restEnd - release - stickDur)));
+        thrustYaw = THREE.MathUtils.lerp(-0.34, -0.06, holdK);
+        unbow = holdK;
+        atkPose.p.z = 0.44 * holdK;
+        atkPose.p.y = -0.11 * holdK;
       }
-      if (iHips >= 0) atkPose.q[iHips].multiply(q.setFromAxisAngle(Y, thrustYaw * 0.52));
+      if (iHips >= 0) atkPose.q[iHips].multiply(q.setFromAxisAngle(Y, thrustYaw * 0.5));
       if (iSpine >= 0) {
         atkPose.q[iSpine].multiply(q.setFromAxisAngle(Y, thrustYaw * 0.26));
-        atkPose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, thrustLean * 0.55));
+        atkPose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, -0.22 * unbow));
       }
       if (iSpine1 >= 0) {
         atkPose.q[iSpine1].multiply(q.setFromAxisAngle(Y, thrustYaw * 0.22));
-        atkPose.q[iSpine1].multiply(q.setFromAxisAngle(X_AXIS, thrustLean * 0.45));
+        atkPose.q[iSpine1].multiply(q.setFromAxisAngle(X_AXIS, -0.2 * unbow));
       }
-      if (iHead >= 0) atkPose.q[iHead].multiply(q.setFromAxisAngle(Y, -thrustYaw * 0.68));
+      if (iSpine2 >= 0) atkPose.q[iSpine2].multiply(q.setFromAxisAngle(X_AXIS, -0.14 * unbow));
+      if (iNeck >= 0) atkPose.q[iNeck].multiply(q.setFromAxisAngle(X_AXIS, -0.16 * unbow));
+      if (iHead >= 0) {
+        atkPose.q[iHead].multiply(q.setFromAxisAngle(Y, -thrustYaw * 0.72));
+        atkPose.q[iHead].multiply(q.setFromAxisAngle(X_AXIS, -0.14 * unbow));
+      }
+    } else if (beat.mode === 'stab') {
+      // Nhịp 1 Trực Đột Xuyên Tâm: thân trên ưỡn thẳng gọn gàng (khử gập lưng clip gốc), đâm nhanh ngang ức chuẩn tâm mục tiêu!
+      let thrustYaw = -0.24;
+      let unbow = 0;
+      if (s.t < windup) {
+        const k = smooth(clamp01(s.t / windup));
+        thrustYaw = -0.28 - 0.08 * k;
+        unbow = 0.3 * k;
+        atkPose.p.z -= 0.05 * k;
+      } else if (s.t < release + 0.06) {
+        const u = clamp01((s.t - windup) / Math.max(0.05, release + 0.04 - windup));
+        const p = 1 - (1 - u) ** 2.3;
+        thrustYaw = THREE.MathUtils.lerp(-0.36, -0.16, p);
+        unbow = THREE.MathUtils.lerp(0.3, 0.92, p);
+        atkPose.p.z += 0.2 * p;
+        atkPose.p.y += 0.045 * p;
+      } else {
+        const rec = 1 - smooth(clamp01((s.t - release - 0.06) / Math.max(0.12, restEnd - release - 0.06)));
+        thrustYaw = THREE.MathUtils.lerp(-0.34, -0.16, rec);
+        unbow = 0.92 * rec;
+        atkPose.p.z += 0.2 * rec;
+        atkPose.p.y += 0.045 * rec;
+      }
+      if (iHips >= 0) atkPose.q[iHips].multiply(q.setFromAxisAngle(Y, thrustYaw * 0.5));
+      if (iSpine >= 0) {
+        atkPose.q[iSpine].multiply(q.setFromAxisAngle(Y, thrustYaw * 0.26));
+        atkPose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, -0.24 * unbow));
+      }
+      if (iSpine1 >= 0) {
+        atkPose.q[iSpine1].multiply(q.setFromAxisAngle(Y, thrustYaw * 0.22));
+        atkPose.q[iSpine1].multiply(q.setFromAxisAngle(X_AXIS, -0.22 * unbow));
+      }
+      if (iSpine2 >= 0) atkPose.q[iSpine2].multiply(q.setFromAxisAngle(X_AXIS, -0.14 * unbow));
+      if (iNeck >= 0) atkPose.q[iNeck].multiply(q.setFromAxisAngle(X_AXIS, -0.15 * unbow));
+      if (iHead >= 0) {
+        atkPose.q[iHead].multiply(q.setFromAxisAngle(Y, -thrustYaw * 0.72));
+        atkPose.q[iHead].multiply(q.setFromAxisAngle(X_AXIS, -0.12 * unbow));
+      }
     } else if (beat.mode === 'staff_slam') {
       // Nhịp 3 Gậy Thần (Standing 2H Magic Area Attack 01): clip gốc Mixamo cúi gập đầu sát đất để đập 2 bàn tay xuống sàn;
       // với Đại Pháp Sư cầm Gậy Thần, khử độ cúi gập quá mức của lưng & cổ để thân trên trụ tấn uy nghiêm, mắt ngẩng nhìn thẳng thiên thạch!
@@ -920,22 +976,24 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     let desiredSpan = 0.3;
 
     if (id === 'ds_rx') {
-      // RÌU XÉO 2 TAY CHUẨN GIẢI PHẪU NGỰC SỐNG:
-      // Thân xoay hông ~98 độ mỗi bên + hai tay quét trong vùng an toàn +/-43 độ trước ngực => lưỡi rìu quét đủ ~292 độ khớp 1:1 ds_rx_attack
-      // mà hai tay luôn cách trước xương ức 32..45 cm, đầu rìu và đuôi cán cách bụng >= 10 cm!
+      // RÌU XÉO 2 TAY — BÁ VƯƠNG KHAI SƠN PHỦ (CHUẨN GIẢI PHẪU TAM GIÁC VÀNG TRƯỚC NGỰC):
       twoHand = true;
       desiredSpan = isFemale ? 0.19 : 0.21;
 
       if (activeBeat && sweepDur > 0) {
         const sw = beat.swing || 1;
-        const localMaxRad = THREE.MathUtils.degToRad(43);
+        const localMaxRad = THREE.MathUtils.degToRad(34);
+        const startDy = sw > 0 ? 0.16 : -0.08;
+        const endDy = sw > 0 ? -0.08 : 0.14;
+        const startCy = sw > 0 ? 0.03 : -0.06;
+        const endCy = sw > 0 ? -0.06 : 0.03;
         if (s.t < release) {
           const coil = smooth(clamp01(s.t / Math.max(0.04, release)));
-          const localAng = -sw * localMaxRad * (0.45 + 0.55 * coil);
+          const localAng = -sw * localMaxRad * (0.52 + 0.48 * coil);
           const sA = Math.sin(localAng);
           const cA = Math.cos(localAng);
-          fromChestPos(sA * 0.16 - sw * 0.03, -0.05 + 0.02 * coil, 0.43, at);
-          fromChestDir(sA, -0.03, cA, targetDir);
+          fromChestPos(sA * 0.17 - sw * 0.03, startCy + 0.02 * coil, 0.43, at);
+          fromChestDir(sA, startDy, cA, targetDir);
         } else if (s.t <= release + sweepDur) {
           const pB = clamp01((s.t - release) / sweepDur);
           const headU = pB ** 0.78;
@@ -943,52 +1001,53 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           const arch = Math.sin(headU * Math.PI);
           const sA = Math.sin(localAng);
           const cA = Math.cos(localAng);
-          fromChestPos(sA * 0.18, -0.04 + 0.02 * arch, 0.44 + 0.03 * arch, at);
-          fromChestDir(sA, -0.03 + 0.02 * arch, cA, targetDir);
+          const curCy = THREE.MathUtils.lerp(startCy, endCy, headU);
+          const curDy = THREE.MathUtils.lerp(startDy, endDy, headU);
+          fromChestPos(sA * 0.19, curCy + 0.015 * arch, 0.44 + 0.03 * arch, at);
+          fromChestDir(sA, curDy, cA, targetDir);
         } else {
-          const recovK = smooth(clamp01((s.t - release - sweepDur) / 0.24));
+          const holdSpan = 0.09;
+          const after = Math.max(0, s.t - release - sweepDur - holdSpan);
+          const recovK = smooth(clamp01(after / 0.24));
           const endAng = sw * localMaxRad;
-          fromChestPos(Math.sin(endAng) * 0.16, -0.04, 0.43, v1);
+          fromChestPos(Math.sin(endAng) * 0.18, endCy, 0.435, v1);
           fromChestPos(-0.08, -0.05, 0.42, v2);
           at.copy(v1).lerp(v2, recovK);
-          fromChestDir(Math.sin(endAng), -0.04, Math.cos(endAng), v3);
+          fromChestDir(Math.sin(endAng), endDy, Math.cos(endAng), v3);
           fromChestDir(-0.42, 0.58, 0.695, v4);
           targetDir.copy(v3).lerp(v4, recovK).normalize();
         }
       } else if (activeBeat && beat.slam) {
-        // NHỊP 3 BÁ VƯƠNG KHAI SƠN: Hai tay giơ rìu cao vút phía trước trán khi bật nhảy rồi bổ sập dốc sâu ngàn cân xuống tâm hố nứt!
-        // Tại điểm chạm đất, rìu chúc sâu (-0.64Y, +0.76Z) đồng thời tay giữ lệch phải (-0.18X, +0.44Z) giúp lưỡi rìu cắm sát đất (~18cm)
-        // mà đuôi cán rìu 35cm thoát hoàn toàn ngoài ngực phải (+11cm khoảng hở)!
-        const windup = Math.max(0.06, release * 0.22);
+        const windup = Math.max(0.06, release * 0.2);
         if (s.t < windup) {
           const k = smooth(clamp01(s.t / windup));
-          fromChestPos(-0.08 + 0.02 * k, -0.05 + 0.24 * k, 0.42, at);
-          fromChestDir(-0.28 * (1 - k), 0.64 + 0.22 * k, 0.68 - 0.18 * k, targetDir);
+          fromChestPos(-0.08 + 0.03 * k, -0.05 + 0.27 * k, 0.42 - 0.02 * k, at);
+          fromChestDir(-0.3 * (1 - k), 0.62 + 0.28 * k, 0.68 - 0.26 * k, targetDir);
         } else if (s.t < release) {
           const u = clamp01((s.t - windup) / Math.max(0.08, release - windup));
-          if (u < 0.54) {
-            const upK = smooth(u / 0.54);
-            fromChestPos(-0.06, 0.19 + 0.14 * upK, 0.41, at);
-            fromChestDir(-0.02, 0.88 + 0.05 * upK, 0.46 - 0.08 * upK, targetDir);
+          if (u < 0.68) {
+            const upK = smooth(u / 0.68);
+            fromChestPos(-0.05, 0.22 + 0.12 * upK, 0.4, at);
+            fromChestDir(-0.01, 0.9 + 0.04 * upK, 0.42 - 0.06 * upK, targetDir);
           } else {
-            const downU = ((u - 0.54) / 0.46) ** 1.52;
-            const arcPitch = THREE.MathUtils.lerp(0.36, 1.88, downU);
+            const downU = ((u - 0.68) / 0.32) ** 1.68;
+            const arcPitch = THREE.MathUtils.lerp(0.35, 1.89, downU);
             fromChestPos(
-              THREE.MathUtils.lerp(-0.06, -0.18, smooth(downU)),
-              THREE.MathUtils.lerp(0.33, -0.04, downU),
-              THREE.MathUtils.lerp(0.41, 0.44, smooth(downU)),
+              THREE.MathUtils.lerp(-0.05, -0.17, smooth(downU)),
+              THREE.MathUtils.lerp(0.34, -0.045, downU),
+              THREE.MathUtils.lerp(0.4, 0.445, smooth(downU)),
               at,
             );
-            fromChestDir(0.05, Math.cos(arcPitch), Math.sin(arcPitch), targetDir);
+            fromChestDir(0.04, Math.cos(arcPitch), Math.sin(arcPitch), targetDir);
           }
         } else {
           const after = s.t - release;
-          const pullUp = after < stickDur ? 0 : smooth(clamp01((after - stickDur) / 0.26));
-          const shakeHit = after < stickDur ? Math.sin(after * 95) * 0.012 * (1 - after / stickDur) : 0;
-          fromChestPos(-0.18 + shakeHit, -0.04 + shakeHit, 0.44, v1);
+          const pullUp = after < stickDur ? 0 : smooth(clamp01((after - stickDur) / 0.28));
+          const shakeHit = after < stickDur ? Math.sin(after * 110) * 0.014 * (1 - after / stickDur) : 0;
+          fromChestPos(-0.17 + shakeHit, -0.045 + shakeHit, 0.445, v1);
           fromChestPos(-0.08, -0.05, 0.42, v2);
           at.copy(v1).lerp(v2, pullUp);
-          fromChestDir(0.05, -0.31, 0.95, v3);
+          fromChestDir(0.04, -0.315, 0.948, v3);
           fromChestDir(-0.42, 0.58, 0.695, v4);
           targetDir.copy(v3).lerp(v4, pullUp).normalize();
         }
@@ -1002,108 +1061,106 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
         fromChestDir(-0.42, 0.58 + breath * 0.4, 0.695, targetDir);
       }
     } else if (id === 'ds_gi') {
-      // TRƯỜNG THƯƠNG ĐỒNG 2 TAY CHUẨN THƯƠNG PHÁP TRUNG BÌNH TẤN (TRONG KHÔNG GIAN NGỰC SỐNG Spine2):
-      // Thân xoay nghiêng đưa vai trái dẫn trước (~34 độ), tay phải ghìm ngoài sườn phải (cx = -0.22, cz = +0.16),
-      // thân thương vắt chéo trước ngực (dx = +0.58, dz = +0.80) hướng mũi thương thẳng mục tiêu trong thế giới!
-      // Nhờ hình học này:
-      // 1) Tay trái với tới điểm nắm trước (cách tay phải 26..29cm) chỉ ở cự ly 0.45m từ vai trái (vừa khít 100%, sai số 0.0cm!).
-      // 2) Toàn bộ phần đuôi thương 54cm phía sau tay phải vươn ra khoảng không ngoài hông phải (cách trục cột sống >= 28cm, cách đầu >= 34cm)!
+      // TRƯỜNG THƯƠNG ĐỒNG 2 TAY — PHÁ TRẬN LIÊN HOÀN THƯƠNG:
+      // - Khi đâm (Nhịp 1 Trực Đột & Nhịp 3 Long Đằng Xuyên Vân): trục thương căn chuẩn 100% theo hướng mặt nhân vật (+Z của root)
+      //   để mũi thương & Đại Thương Khí xoáy ốc phóng trúng chính diện tâm quái (0° lệch phải!), khuỷu phải hạ tự nhiên dưới sườn, 2 tay đẩy hẳn ra trước ngực (>= 19cm)!
       twoHand = true;
       desiredSpan = isFemale ? 0.25 : 0.28;
 
       if (activeBeat && beat.mode === 'stab') {
+        fromChestDir(-0.74, -0.74, 0.24, rightHint);
         const windup = Math.min(release * 0.38, 0.055);
         if (s.t < windup) {
           const k = smooth(clamp01(s.t / Math.max(0.02, windup)));
-          fromChestPos(THREE.MathUtils.lerp(-0.22, -0.24, k), -0.06 + 0.01 * k, THREE.MathUtils.lerp(0.16, 0.14, k), at);
-          desiredSpan = isFemale ? 0.25 : 0.27;
-          fromChestDir(0.6 + 0.05 * k, 0.1 - 0.04 * k, 0.79, targetDir);
-        } else if (s.t <= release + 0.06) {
+          fromChestPos(THREE.MathUtils.lerp(-0.2, -0.19, k), -0.07 - 0.015 * k, THREE.MathUtils.lerp(0.2, 0.19, k), at);
+          desiredSpan = isFemale ? 0.24 : 0.26;
+          targetDir.set(0.05 * (1 - k), 0.06 - 0.02 * k, 1).normalize();
+        } else if (s.t <= release + 0.065) {
           const u = clamp01((s.t - windup) / Math.max(0.05, release + 0.04 - windup));
-          const punch = 1 - (1 - u) ** 2.1;
-          fromChestPos(THREE.MathUtils.lerp(-0.24, -0.18, punch), THREE.MathUtils.lerp(-0.05, -0.03, punch), THREE.MathUtils.lerp(0.14, 0.24, punch), at);
-          desiredSpan = THREE.MathUtils.lerp(isFemale ? 0.25 : 0.27, isFemale ? 0.22 : 0.25, punch);
-          fromChestDir(THREE.MathUtils.lerp(0.65, 0.38, punch), THREE.MathUtils.lerp(0.06, 0.04, punch), THREE.MathUtils.lerp(0.76, 0.924, punch), targetDir);
+          const punch = 1 - (1 - u) ** 2.3;
+          fromChestPos(THREE.MathUtils.lerp(-0.19, -0.11, punch), THREE.MathUtils.lerp(-0.085, -0.035, punch), THREE.MathUtils.lerp(0.19, 0.31, punch), at);
+          desiredSpan = THREE.MathUtils.lerp(isFemale ? 0.24 : 0.26, isFemale ? 0.22 : 0.25, punch);
+          targetDir.set(THREE.MathUtils.lerp(0.04, 0.02, punch), THREE.MathUtils.lerp(0.04, 0.035, punch), 1).normalize();
         } else {
-          const rec = smooth(clamp01((s.t - release - 0.06) / 0.24));
-          fromChestPos(-0.18, -0.03, 0.24, v1);
-          fromChestPos(-0.22, -0.06, 0.16, v2);
+          const rec = smooth(clamp01((s.t - release - 0.065) / 0.22));
+          fromChestPos(-0.11, -0.035, 0.31, v1);
+          fromChestPos(-0.21, -0.07, 0.2, v2);
           at.copy(v1).lerp(v2, rec);
           desiredSpan = THREE.MathUtils.lerp(isFemale ? 0.22 : 0.25, isFemale ? 0.25 : 0.28, rec);
-          fromChestDir(0.38, 0.04, 0.924, v3);
-          fromChestDir(0.58, 0.12, 0.806, v4);
+          v3.set(0.02, 0.035, 1).normalize();
+          fromChestDir(0.56, 0.12, 0.818, v4);
           targetDir.copy(v3).lerp(v4, rec).normalize();
         }
-      } else if (activeBeat && beat.mode === 'sweep') {
-        // Hoành Tảo Thiên Quân: giữ thân thương luôn trong vùng sải tay đôi [0.54 .. 0.92 rad] trước ngực để cả tay trái & đuôi thương 54cm chuẩn 100%,
-        // trong khi Hông + Cột sống xoay mạnh 176 độ gánh vòng quét bán nguyệt 206 độ!
-        desiredSpan = isFemale ? 0.2 : 0.22;
+      } else if (activeBeat && beat.mode === 'up_slash') {
+        // Nhịp 2 Tà Khiêu Phá Giáp: hạ mũi thương thấp bên Trái rồi hất xiên chữ V sắc lẹm 75° vút chéo lên Vai Phải!
+        desiredSpan = isFemale ? 0.21 : 0.23;
         if (s.t < release) {
           const coil = smooth(clamp01(s.t / Math.max(0.04, release)));
-          const localAng = THREE.MathUtils.lerp(0.62, 0.54, coil);
-          fromChestPos(-0.19, -0.07, 0.16, at);
-          fromChestDir(Math.sin(localAng), -0.11, Math.cos(localAng), targetDir);
+          const localAng = THREE.MathUtils.lerp(0.58, 0.84, coil);
+          const dy = THREE.MathUtils.lerp(0.08, -0.2, coil);
+          fromChestPos(THREE.MathUtils.lerp(-0.2, -0.15, coil), -0.07 - 0.02 * coil, 0.21, at);
+          fromChestDir(Math.sin(localAng), dy, Math.cos(localAng), targetDir);
         } else if (s.t <= release + sweepDur) {
           const pB = clamp01((s.t - release) / Math.max(0.08, sweepDur));
           const headU = pB ** 0.78;
-          const localAng = THREE.MathUtils.lerp(0.54, 0.92, headU);
+          const localAng = THREE.MathUtils.lerp(0.84, 0.28, headU);
+          const dy = THREE.MathUtils.lerp(-0.2, 0.28, headU);
           const arch = Math.sin(headU * Math.PI);
-          fromChestPos(THREE.MathUtils.lerp(-0.19, -0.15, headU), -0.07 + 0.02 * arch, 0.17 + 0.02 * arch, at);
-          fromChestDir(Math.sin(localAng), -0.11 + 0.02 * arch, Math.cos(localAng), targetDir);
+          fromChestPos(THREE.MathUtils.lerp(-0.15, -0.2, headU), THREE.MathUtils.lerp(-0.09, 0.02, headU), 0.21 + 0.04 * arch, at);
+          fromChestDir(Math.sin(localAng), dy, Math.cos(localAng), targetDir);
         } else {
-          const rec = smooth(clamp01(Math.max(0, s.t - release - sweepDur - 0.08) / 0.22));
-          fromChestPos(-0.15, -0.07, 0.17, v1);
-          fromChestPos(-0.23, -0.06, 0.17, v2);
+          const rec = smooth(clamp01(Math.max(0, s.t - release - sweepDur - 0.06) / 0.22));
+          fromChestPos(-0.2, 0.02, 0.21, v1);
+          fromChestPos(-0.21, -0.07, 0.2, v2);
           at.copy(v1).lerp(v2, rec);
-          fromChestDir(Math.sin(0.92), -0.11, Math.cos(0.92), v3);
-          fromChestDir(0.58, 0.12, 0.806, v4);
+          fromChestDir(Math.sin(0.28), 0.28, Math.cos(0.28), v3);
+          fromChestDir(0.56, 0.12, 0.818, v4);
           targetDir.copy(v3).lerp(v4, rec).normalize();
         }
-      } else if (activeBeat && beat.mode === 'slam') {
-        // Bá Vương Liệt Địa Thương: đưa hai tay vươn thoáng ra phía trước ngực (cz = 0.25..0.28) và thấp dưới cằm (cy <= +0.07),
-        // hạ hướng mở khuỷu phải xuống dưới sườn để khuỷu tay không bao giờ dựng lên cạnh tai hay chạm cằm!
-        fromChestDir(-0.82, -0.58, 0.08, rightHint);
-        desiredSpan = isFemale ? 0.17 : 0.19;
-        const windup = Math.max(0.06, release * 0.22);
+      } else if (activeBeat && beat.mode === 'spiral_lunge') {
+        // Nhịp 3 Long Đằng Xuyên Vân: hạ tấn chữ Đinh cuộn thương thấp bên sườn phải tụ lốc -> tống thẳng song thủ 5.2m chính diện tâm quái!
+        fromChestDir(-0.72, -0.78, 0.26, rightHint);
+        const windup = Math.max(0.12, release * 0.74);
         if (s.t < windup) {
           const k = smooth(clamp01(s.t / windup));
-          fromChestPos(THREE.MathUtils.lerp(-0.23, -0.18, k), THREE.MathUtils.lerp(-0.06, 0.05, k), THREE.MathUtils.lerp(0.17, 0.26, k), at);
-          fromChestDir(THREE.MathUtils.lerp(0.58, 0.5, k), THREE.MathUtils.lerp(0.12, 0.56, k), THREE.MathUtils.lerp(0.806, 0.66, k), targetDir);
+          const vib = Math.sin(s.t * 58) * 0.005 * k;
+          fromChestPos(THREE.MathUtils.lerp(-0.21, -0.22, k) + vib, THREE.MathUtils.lerp(-0.07, -0.13, k), THREE.MathUtils.lerp(0.2, 0.19, k), at);
+          desiredSpan = THREE.MathUtils.lerp(isFemale ? 0.24 : 0.27, isFemale ? 0.23 : 0.26, k);
+          targetDir.set(THREE.MathUtils.lerp(0.06, 0.04, k), THREE.MathUtils.lerp(0.08, -0.01, k), 1).normalize();
         } else if (s.t < release) {
-          const u = clamp01((s.t - windup) / Math.max(0.08, release - windup));
-          if (u < 0.52) {
-            const upK = smooth(u / 0.52);
-            fromChestPos(-0.18, 0.05 + 0.03 * upK, 0.26 + 0.01 * upK, at);
-            fromChestDir(0.5, 0.56 + 0.08 * upK, 0.66 - 0.04 * upK, targetDir);
-          } else {
-            const downU = ((u - 0.52) / 0.48) ** 1.45;
-            const arcPitch = THREE.MathUtils.lerp(0.88, 1.7, downU);
-            fromChestPos(-0.19, THREE.MathUtils.lerp(0.08, -0.02, downU), THREE.MathUtils.lerp(0.27, 0.23, smooth(downU)), at);
-            fromChestDir(0.52, Math.cos(arcPitch) * 0.85, Math.sin(arcPitch) * 0.85, targetDir);
-          }
+          const u = clamp01((s.t - windup) / Math.max(0.05, release - windup));
+          const p = 1 - (1 - u) ** 2.6;
+          fromChestPos(THREE.MathUtils.lerp(-0.22, -0.06, p), THREE.MathUtils.lerp(-0.13, -0.05, p), THREE.MathUtils.lerp(0.19, 0.36, p), at);
+          desiredSpan = THREE.MathUtils.lerp(isFemale ? 0.23 : 0.26, isFemale ? 0.21 : 0.24, p);
+          targetDir.set(THREE.MathUtils.lerp(0.04, 0.015, p), THREE.MathUtils.lerp(-0.01, 0.02, p), 1).normalize();
+          blade.rotation.y = p * Math.PI * 4;
         } else {
           const after = s.t - release;
-          const pullUp = after < stickDur ? 0 : smooth(clamp01((after - stickDur) / 0.26));
-          fromChestPos(-0.19, -0.02, 0.23, v1);
-          fromChestPos(-0.23, -0.06, 0.17, v2);
-          at.copy(v1).lerp(v2, pullUp);
-          fromChestDir(0.52, -0.11, 0.847, v3);
-          fromChestDir(0.58, 0.12, 0.806, v4);
-          targetDir.copy(v3).lerp(v4, pullUp).normalize();
+          const pullBack = after < stickDur ? 0 : smooth(clamp01((after - stickDur) / 0.26));
+          fromChestPos(-0.06, -0.05, 0.36, v1);
+          fromChestPos(-0.21, -0.07, 0.2, v2);
+          at.copy(v1).lerp(v2, pullBack);
+          desiredSpan = THREE.MathUtils.lerp(isFemale ? 0.21 : 0.24, isFemale ? 0.24 : 0.27, pullBack);
+          v3.set(0.015, 0.02, 1).normalize();
+          fromChestDir(0.56, 0.12, 0.818, v4);
+          targetDir.copy(v3).lerp(v4, pullBack).normalize();
+          blade.rotation.y = (1 - pullBack) * Math.PI * 4;
         }
       } else if (fwdRun > 0.06) {
+        blade.rotation.y = 0;
         const strideSin = Math.sin(runClock);
         const strideBob = Math.abs(Math.cos(runClock)) * 0.018 * fwdRun;
-        fromChestPos(-0.24, -0.07 + strideBob, 0.17 - strideSin * 0.012 * fwdRun, at);
+        fromChestPos(-0.22, -0.07 + strideBob, 0.2 - strideSin * 0.012 * fwdRun, at);
         desiredSpan = isFemale ? 0.24 : 0.26;
-        fromChestDir(0.58, 0.12, 0.806, v1);
-        fromChestDir(0.56 + strideSin * 0.02, 0.22 + strideBob, 0.8, v2);
+        fromChestDir(0.56, 0.12, 0.818, v1);
+        fromChestDir(0.54 + strideSin * 0.02, 0.22 + strideBob, 0.81, v2);
         targetDir.copy(v1).lerp(v2, fwdRun).normalize();
       } else {
+        blade.rotation.y = 0;
         const breath = Math.sin((s.idleT || 0) * 2.1) * 0.008;
-        fromChestPos(-0.23, -0.06 + breath, 0.17, at);
+        fromChestPos(-0.21, -0.07 + breath, 0.2, at);
         desiredSpan = isFemale ? 0.24 : 0.27;
-        fromChestDir(0.58, 0.12 + breath * 0.35, 0.806, targetDir);
+        fromChestDir(0.56, 0.12 + breath * 0.35, 0.818, targetDir);
       }
     } else {
       // Gậy thần Ngũ Hành (ps_gt): khi phất trượng 1 tay (Nhịp 1 & 2), nghiêng nhẹ đầu chim thần ra ngoài vai phải (-0.22X) để không che ngang mặt/trán;
@@ -1267,7 +1324,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     thrust: spec.tilt
       ? (move) => {
           const b = spec.beats[move];
-          return b && b.mode === 'stab' ? b.thrustPitch : null;
+          return b && (b.mode === 'stab' || b.mode === 'spiral_lunge') ? b.thrustPitch : null;
         }
       : undefined,
   };

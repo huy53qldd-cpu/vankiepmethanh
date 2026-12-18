@@ -118,7 +118,7 @@ export class VfxManager {
       timing,
       loop,
       t: 0,
-      phase: 'charge',
+      phase: timing.charge <= 0 ? 'burst' : 'charge',
       released: false,
       budget,
       real: !!def,
@@ -126,7 +126,7 @@ export class VfxManager {
       at: opts.targetPoint && !opts.live ? ctx.targetPoint : ctx.origin,
     };
     this.particleBudgetUsed += budget;
-    this.callPhase(h, 'charge');
+    this.callPhase(h, h.phase);
     this.active.push(h);
     return h;
   }

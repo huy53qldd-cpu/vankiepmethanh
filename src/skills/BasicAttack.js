@@ -124,6 +124,10 @@ export class BasicAttack {
           a.showVfx();
           a.showVfx = null;
         }
+        if (a.onStrikeWake) {
+          a.onStrikeWake();
+          a.onStrikeWake = null;
+        }
         this.pending = null;
         this.strike(a);
       }
@@ -196,6 +200,9 @@ export class BasicAttack {
       stagger: typeof step.stagger === 'number' ? step.stagger : 0.8,
       spreadDeg: step.spreadDeg || 0,
       width: step.width,
+      maxTargets: step.maxTargets || s.maxTargets,
+      staggerSec: step.staggerSec || 0,
+      slamImpact: step.slamImpact || null,
       shoot,
       isFan,
       attackToken,
@@ -241,8 +248,9 @@ export class BasicAttack {
       // Cận chiến quét cung rộng (Rìu, Thương nhịp 2): VFX bắt đầu bung đúng khoảnh khắc lưỡi vũ khí bắt đầu quét (a.wait) và quét đồng tốc với vũ khí!
       timing.charge = 0;
       timing.burst = sweep * 1000;
-    } else if (!shoot && !meteor && vfxId === 'ds_rx_attack3') {
-      // Đòn bổ đất (Rìu nhịp 3, Thương nhịp 3): tụ bụi suốt pha bật nhảy trên không và nổ nứt đất đúng khoảnh khắc lưỡi bổ chạm đất (a.wait)!
+    } else if (!shoot && !meteor && (vfxId === 'ds_rx_attack3' || vfxId === 'ds_gi_attack3')) {
+      // Đòn kết liễu hạng nặng: Rìu Nhịp 3 (tụ quang trên lưỡi rìu giương đỉnh đầu -> nổ hố nứt đúng lúc cắm đất)
+      // & Thương Nhịp 3 (hút lốc nguyên tố vào mũi thương nén sườn phải -> phóng Đại Thương Khí xoáy ốc 5.2m)!
       timing.charge = a.wait * 1000;
     }
     if (meteor) {
@@ -258,21 +266,26 @@ export class BasicAttack {
     }
     a.lead = timing.charge / 1000;
     const element = player.attackElement;
-    // Quy tắc vàng (HUY 2026-12-17): Vũ khí tầm xa có lead=0 và cận chiến có sweep/contact chỉ phát VFX đúng tại đỉnh vung tay / đường quét lưỡi thật!
-    const showVfx = () => {
+    const triggerWakeAndBiome = () => {
       g.map?.biome?.onPlayerAttack?.(player.pos, a.look || a.dir, Math.max(3.2, range + 0.8), element);
       g.elementalWake?.beginSwing({
         player,
         dir: a.look || a.dir,
         element,
         range: a.vfxRadius || range,
-        angleDeg: angle || 110,
+        angleDeg: angle || (a.slamImpact ? 80 : 110),
         swing: step.swing || Math.sign(to - from) || 1,
-        duration: Math.max(0.18, sweep || 0.24),
+        duration: Math.max(0.18, sweep || a.ripple || 0.24),
         isFinisher: !!fin,
         isRanged: shoot || meteor || s.shape.type === 'ground_instant',
-        isPierce: s.shape.type === 'line_pierce',
+        isPierce: (s.shape.type === 'line_pierce' && !step.arc) || !!a.slamImpact,
       });
+    };
+    const deferToApex = (shoot && leadFrac <= 0) || (step.contact && !hasCastTime && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3');
+    // Quy tắc vàng (HUY 2026-12-17): Vũ khí tầm xa có lead=0 và cận chiến có sweep/contact chỉ phát VFX đúng tại đỉnh vung tay / đường quét lưỡi thật!
+    const showVfx = () => {
+      if (deferToApex || a.wait <= 0.04) triggerWakeAndBiome();
+      else a.onStrikeWake = triggerWakeAndBiome;
       return (a.vfx = g.vfx.play(vfxId, {
         element,
         origin: a.sky || (a.ground && a.end) || a.tip || a.origin,
@@ -296,7 +309,6 @@ export class BasicAttack {
         timing,
       }));
     };
-    const deferToApex = (shoot && leadFrac <= 0) || (step.contact && !hasCastTime && vfxId !== 'ds_rx_attack3');
     if (deferToApex) a.showVfx = showVfx;
     else showVfx();
     if (a.tip) this.tip = a;
@@ -365,6 +377,10 @@ export class BasicAttack {
   follow(a) {
     const { player } = this.game;
     if (a.staff) player.model.muzzle(a.staff);
+    if (a.tip) {
+      player.model.muzzle(a.tip);
+      this.tipEnd(a);
+    }
     if (a.sky) this.aimMeteor(a);
     if (a.ground && a.target && !a.target.dead) a.end.set(a.target.pos.x, a.target.pos.y || 0, a.target.pos.z);
     if (a.shoot) player.model.muzzle(a.origin);
@@ -456,13 +472,15 @@ export class BasicAttack {
     const type = a.arc ? 'cone' : this.skill.shape.type;
     if (a.shake && !a.ripple) this.game.vfx.shake(a.shake);
     if (type === 'line' || type === 'line_pierce') return this.strikeLine(a);
-    if (type === 'ground_instant') return a.target && !a.target.dead && !a.target.immune && this.damage([a.target], a.look, a.coef, this.skill, true, a.attackToken);
+    if (type === 'ground_instant') return a.target && !a.target.dead && !a.target.immune && this.damage([a.target], a.look, a.coef, this.skill, true, a.attackToken, false, a.staggerSec);
+    if (a.slamImpact) return this.strikeSlam(a);
     const { dir, look, angle, range, coef } = a;
     const g = this.game;
     const s = this.skill;
     const player = g.player;
     const p = player.pos;
     const half = THREE.MathUtils.degToRad(angle) / 2;
+    const maxTargets = a.maxTargets === 'all' ? Infinity : (a.maxTargets || s.maxTargets);
     const hits = [];
     for (const m of g.monsters) {
       if (m.dead || m.immune) continue;
@@ -478,26 +496,89 @@ export class BasicAttack {
       hits.push({ m, d });
     }
     hits.sort((a, b) => a.d - b.d);
-    hits.length = Math.min(hits.length, s.maxTargets);
+    hits.length = Math.min(hits.length, maxTargets);
     if (hits.length && (a.sweep || a.ripple)) {
       // Rìu: quái trúng lần lượt lúc lưỡi rìu quét tới (hoặc chấn động lan tới), chỉ con đầu khựng hình
       const [from, to] = (a.arc || [-90, 90]).map(THREE.MathUtils.degToRad);
       const list = hits.map(({ m, d }) => {
-        if (!a.sweep) return { m, t: (Math.min(d, range) / range) * a.ripple, dir: look, coef, s, feel: false, token: a.attackToken };
+        if (!a.sweep) return { m, t: (Math.min(d, range) / range) * a.ripple, dir: look, coef, s, feel: false, token: a.attackToken, staggerSec: a.staggerSec };
         const dx = m.pos.x - p.x;
         const dz = m.pos.z - p.z;
         const at = Math.atan2(dx * look.z - dz * look.x, dx * look.x + dz * look.z);
-        return { m, t: Math.max(0, Math.min(1, (at - from) / (to - from))) ** (1 / SWEEP_EASE) * a.sweep, dir: look, coef, s, feel: false, token: a.attackToken };
+        return { m, t: Math.max(0, Math.min(1, (at - from) / (to - from))) ** (1 / SWEEP_EASE) * a.sweep, dir: look, coef, s, feel: false, token: a.attackToken, staggerSec: a.staggerSec };
       });
       list.sort((x, y) => x.t - y.t)[0].feel = true;
       this.swept.push(...list);
       this.updateSwept(0);
-    } else if (hits.length) this.damage(hits.map((h) => h.m), look, coef, s, true, a.attackToken);
+    } else if (hits.length) this.damage(hits.map((h) => h.m), look, coef, s, true, a.attackToken, false, a.staggerSec);
+  }
+
+  // Rìu Xéo Nhịp 3 Khai Sơn Liệt Địa: tâm chấn nằm chính xác tại tọa độ lưỡi rìu 3D cắm xuống đất (offset ~1.75m trước mặt)
+  // kết hợp vòng xung kích tròn bán kính craterRadius (2.6m) + vết nứt nguyên tố xẻ đất chạy thẳng fissureRange (4.5m)!
+  strikeSlam(a) {
+    const g = this.game;
+    const s = this.skill;
+    const p = g.player.pos;
+    const dir = a.look;
+    const cfg = a.slamImpact;
+    let cx = p.x + dir.x * (cfg.offset || 1.75);
+    let cz = p.z + dir.z * (cfg.offset || 1.75);
+    if (g.player.model?.bladeSegment) {
+      const bIn = new THREE.Vector3();
+      const bOut = new THREE.Vector3();
+      if (g.player.model.bladeSegment(bIn, bOut)) {
+        bIn.lerp(bOut, 0.78);
+        cx = bIn.x;
+        cz = bIn.z;
+      }
+    }
+    const craterR = cfg.craterRadius || 2.6;
+    const fisRange = cfg.fissureRange || 4.5;
+    const fisHalfW = (cfg.fissureWidth || 1.8) * 0.5;
+    const staggerSec = cfg.staggerSec || a.staggerSec || 0;
+    const maxTargets = a.maxTargets === 'all' ? Infinity : (a.maxTargets || s.maxTargets);
+    if (a.shake) g.vfx.shake(a.shake);
+
+    const hits = [];
+    for (const m of g.monsters) {
+      if (m.dead || m.immune) continue;
+      if (Math.abs((m.pos.y || 0) - (p.y || 0)) > 2.45) continue;
+      const dCrater = Math.hypot(m.pos.x - cx, m.pos.z - cz);
+      const inCrater = dCrater - m.radius <= craterR;
+      const dxP = m.pos.x - p.x;
+      const dzP = m.pos.z - p.z;
+      const along = dxP * dir.x + dzP * dir.z;
+      const perp = Math.abs(dxP * dir.z - dzP * dir.x);
+      const inFissure = along >= -m.radius && along <= fisRange + m.radius && perp <= fisHalfW + m.radius;
+      if (!inCrater && !inFissure) continue;
+      if (!g.map.hasLineOfSight(p.x, p.z, m.pos.x, m.pos.z)) continue;
+      hits.push({ m, d: dCrater });
+    }
+    hits.sort((x, y) => x.d - y.d);
+    hits.length = Math.min(hits.length, maxTargets);
+    if (hits.length && a.ripple) {
+      const maxSpan = Math.max(craterR, fisRange);
+      const list = hits.map(({ m, d }) => ({
+        m,
+        t: Math.min(1, d / maxSpan) * a.ripple,
+        dir: dir.clone(),
+        coef: a.coef,
+        s,
+        feel: false,
+        token: a.attackToken,
+        staggerSec,
+      }));
+      list[0].feel = true;
+      this.swept.push(...list);
+      this.updateSwept(0);
+    } else if (hits.length) {
+      this.damage(hits.map((h) => h.m), dir.clone(), a.coef, s, true, a.attackToken, false, staggerSec);
+    }
   }
 
   updateSwept(dt) {
     for (const h of this.swept) h.t -= dt;
-    for (const h of this.swept.filter((x) => x.t <= 0)) if (!h.m.dead && !h.m.immune) this.damage([h.m], h.dir, h.coef, h.s, h.feel, h.token);
+    for (const h of this.swept.filter((x) => x.t <= 0)) if (!h.m.dead && !h.m.immune) this.damage([h.m], h.dir, h.coef, h.s, h.feel, h.token, false, h.staggerSec || 0);
     if (this.swept.length) this.swept = this.swept.filter((x) => x.t > 0);
   }
 
@@ -508,7 +589,8 @@ export class BasicAttack {
     const p = g.player.pos;
     const dir = a.target && !a.target.dead ? tmpDir.set(a.target.pos.x - p.x, 0, a.target.pos.z - p.z).normalize() : a.look;
     const half = ((a.width || s.shape.width || 1) * (a.width ? 1 : a.size)) / 2;
-    const most = s.maxTargets === 'all' ? Infinity : s.maxTargets;
+    const maxT = a.maxTargets || s.maxTargets;
+    const most = maxT === 'all' ? Infinity : maxT;
     const hits = [];
     for (const m of g.monsters) {
       if (m.dead || m.immune) continue;
@@ -524,18 +606,18 @@ export class BasicAttack {
     hits.sort((x, y) => x.d - y.d);
     hits.length = Math.min(hits.length, most);
     if (hits.length && a.ripple) {
-      // Thương đòn 3: vết nứt chạy từ chân ra hết tầm, quái trúng lần lượt; rung màn hình lúc cán bổ xuống đất
+      // Thương đòn 3 Long Đằng Xuyên Vân: luồng xoáy ốc xuyên dọc từ mũi thương ra hết 5.2m, quái trúng lần lượt!
       if (a.shake) g.vfx.shake(a.shake);
-      const list = hits.map(({ m, d }) => ({ m, t: (Math.max(0, d) / a.range) * a.ripple, dir: dir.clone(), coef: a.coef, s, feel: false, token: a.attackToken }));
+      const list = hits.map(({ m, d }) => ({ m, t: (Math.max(0, d) / a.range) * a.ripple, dir: dir.clone(), coef: a.coef, s, feel: false, token: a.attackToken, staggerSec: a.staggerSec || 0 }));
       list[0].feel = true;
       this.swept.push(...list);
       this.updateSwept(0);
-    } else if (hits.length) this.damage(hits.map((h) => h.m), dir.clone(), a.coef, s, true, a.attackToken);
+    } else if (hits.length) this.damage(hits.map((h) => h.m), dir.clone(), a.coef, s, true, a.attackToken, false, a.staggerSec || 0);
   }
 
   // s: kỹ năng lúc ra đòn
   // feel: có khựng hình và rung không (mũi tên xuyên chỉ khựng ở con đầu)
-  damage(hits, dir, coef, s, feel = true, token = null, skipProc = false) {
+  damage(hits, dir, coef, s, feel = true, token = null, skipProc = false, staggerSec = 0) {
     const g = this.game;
     const { player } = g;
     player.stir();
@@ -591,6 +673,10 @@ export class BasicAttack {
       const bonusPct = ambushPct + farPct + slowPct;
       const { amount, crit } = computeDamage({ ...me, bonusPct, forceCrit }, coef, s.damageType, m.combat);
       const actual = m.takeHit(amount, false, me.element, dir) || 0;
+      if (staggerSec > 0 && !m.dead && !m.boss) {
+        m.flinchT = Math.max(m.flinchT || 0, staggerSec + 0.06);
+        m.ccT = Math.max(m.ccT || 0, staggerSec);
+      }
       dealt += actual;
       landedHits++;
       g.ui.damageNumber(m.pos, amount, `${s.damageType}${crit ? ' crit' : ''}`);

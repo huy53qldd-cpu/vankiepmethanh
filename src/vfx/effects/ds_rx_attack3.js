@@ -456,9 +456,13 @@ export default {
     }
 
     var radius = ctx.radius || ctx.range || 3.2;
-    var impactDist = 1.26;
+    var hasLiveBlade = typeof ctx.sampleBlade === 'function';
+    var liveIn = new THREE.Vector3();
+    var liveOut = new THREE.Vector3();
+    var impactDist = 1.72;
     var impactPoint = origin.clone().addScaledVector(dir, impactDist);
-    var playerClearR = 0.9;
+    var headWorldPos = impactPoint.clone();
+    var playerClearR = 0.85;
 
     var chargeMs = (ctx.timing && ctx.timing.charge) ? ctx.timing.charge : 220;
     var burstMs = (ctx.timing && ctx.timing.burst) ? ctx.timing.burst : 260;
@@ -489,7 +493,12 @@ export default {
     root.position.copy(origin);
     scene.add(root);
 
-    // 1. Khe nut gap khuc + ho tam (1 DC)
+    // Nhom tam chan neo TRUC TIEP tai toa do the gioi cua luoi riu 3D khi cam xuong dat (sai so 0.0 cm!)
+    var impactGroup = new THREE.Group();
+    impactGroup.position.set(dir.x * impactDist, 0, dir.z * impactDist);
+    root.add(impactGroup);
+
+    // 1. Khe nut gap khuc + ho tam + khe dai nguyen to xe thang 4.5m ve truoc (2 DC)
     var crackMat = new THREE.ShaderMaterial({
       vertexShader: CRACK_MESH_VERT,
       fragmentShader: CRACK_MESH_FRAG,
@@ -502,7 +511,7 @@ export default {
         uFadeInward: { value: 0.0 },
         uOpacity: { value: 0.0 },
         uTime: { value: 0.0 },
-        uSmolder: { value: element === 'hoa' || element === 'tho' ? 1.0 : 0.4 }
+        uSmolder: { value: element === 'hoa' || element === 'tho' ? 1.0 : 0.45 }
       },
       transparent: true,
       depthWrite: false,
@@ -510,13 +519,21 @@ export default {
       blending: THREE.NormalBlending
     });
     var crackMesh = new THREE.Mesh(geos.crack, crackMat);
-    crackMesh.position.set(dir.x * impactDist, 0.035, dir.z * impactDist);
+    crackMesh.position.set(0, 0.035, 0);
     crackMesh.rotation.y = crackYaw;
     crackMesh.scale.set(crackScale, 1.0, crackScale);
     crackMesh.visible = false;
-    root.add(crackMesh);
+    impactGroup.add(crackMesh);
 
-    // 2. Vong sang tu luc -> song chan khi bung no (1 DC)
+    // Vet nut nguyen to chu luc xe thang tu luoi riu chay dai 2.8m nua ve phia truoc (tong tam 4.5m tu chan nhan vat!)
+    var fissureMesh = new THREE.Mesh(geos.crack, crackMat);
+    fissureMesh.position.set(dir.x * 1.15, 0.038, dir.z * 1.15);
+    fissureMesh.rotation.y = Math.atan2(dir.x, dir.z);
+    fissureMesh.scale.set(0.42, 1.0, 0.96);
+    fissureMesh.visible = false;
+    impactGroup.add(fissureMesh);
+
+    // 2. Vong sang tu luc -> song chan bung ra tu chinh luoi riu (1 DC)
     var ringMat = new THREE.ShaderMaterial({
       vertexShader: SLASH_VERT,
       fragmentShader: RING_FRAG,
@@ -531,11 +548,11 @@ export default {
       blending: THREE.AdditiveBlending
     });
     var ringMesh = new THREE.Mesh(geos.disc, ringMat);
-    ringMesh.position.y = 0.05;
+    ringMesh.position.set(0, 0.05, 0);
     ringMesh.scale.set(radius, 1, radius);
-    root.add(ringMesh);
+    impactGroup.add(ringMesh);
 
-    // 3. Chop trang ngan 80 ms tai diem cam riu (1 DC)
+    // 3. Sao sang tu quang tren ban riu khi giuong qua dinh dau -> bung chop khi cam dat (1 DC)
     var flashMat = new THREE.ShaderMaterial({
       vertexShader: SLASH_VERT,
       fragmentShader: GLINT_FRAG,
@@ -549,11 +566,11 @@ export default {
       blending: THREE.AdditiveBlending
     });
     var flashMesh = new THREE.Mesh(geos.quad, flashMat);
-    flashMesh.position.set(dir.x * impactDist, 0.35, dir.z * impactDist);
-    flashMesh.scale.set(1.7, 1.7, 1);
+    flashMesh.position.set(origin.x + dir.x * impactDist, origin.y + 1.85, origin.z + dir.z * impactDist);
+    flashMesh.scale.set(1.2, 1.2, 1);
     faceFixedCamera(flashMesh, 0);
-    flashMesh.visible = false;
-    root.add(flashMesh);
+    flashMesh.visible = true;
+    scene.add(flashMesh);
 
     // 4. Hat bui bay len khi tu luc (1 DC)
     var dustMat = new THREE.MeshBasicMaterial({
@@ -583,10 +600,13 @@ export default {
       var nd = _crackNodes[nIdx];
       var lx = (nd.x * cosY + nd.z * sinY) * crackScale;
       var lz = (-nd.x * sinY + nd.z * cosY) * crackScale;
-      var rx = dir.x * impactDist + lx;
-      var rz = dir.z * impactDist + lz;
-      var rSq = rx * rx + rz * rz;
-      if (rSq >= playerClearR * playerClearR && rSq <= (radius - 0.15) * (radius - 0.15)) {
+      var rx = lx;
+      var rz = lz;
+      var wpX = dir.x * impactDist + lx;
+      var wpZ = dir.z * impactDist + lz;
+      var rSqPlayer = wpX * wpX + wpZ * wpZ;
+      var rSqImpact = lx * lx + lz * lz;
+      if (rSqPlayer >= playerClearR * playerClearR && rSqImpact <= (radius - 0.15) * (radius - 0.15)) {
         var rdx = nd.dirX * cosY + nd.dirZ * sinY;
         var rdz = -nd.dirX * sinY + nd.dirZ * cosY;
         worldNodes.push({
@@ -599,15 +619,17 @@ export default {
       }
     }
     if (worldNodes.length === 0) {
-      worldNodes.push({ x: dir.x * 1.4, z: dir.z * 1.4, dirX: dir.x, dirZ: dir.z, dist: 0.6 });
+      worldNodes.push({ x: dir.x * 0.65, z: dir.z * 0.65, dirX: dir.x, dirZ: dir.z, dist: 0.6 });
     }
 
     function pushOutsidePlayer(px, pz) {
-      var dSq = px * px + pz * pz;
+      var wx = dir.x * impactDist + px;
+      var wz = dir.z * impactDist + pz;
+      var dSq = wx * wx + wz * wz;
       if (dSq < (playerClearR + 0.05) * (playerClearR + 0.05)) {
         var d = Math.sqrt(dSq) || 0.001;
         var scaleOut = (playerClearR + 0.08) / d;
-        return { x: px * scaleOut, z: pz * scaleOut };
+        return { x: wx * scaleOut - dir.x * impactDist, z: wz * scaleOut - dir.z * impactDist };
       }
       return { x: px, z: pz };
     }
@@ -641,7 +663,7 @@ export default {
         delay: Math.min(0.38, sn.dist / (radius * 1.35))
       });
     }
-    root.add(slabMesh);
+    impactGroup.add(slabMesh);
 
     // 6. Khoi troi theo he (1 DC)
     var elemGeo = geos[element] || geos.tho;
@@ -678,7 +700,7 @@ export default {
       for (var wIdx = 0; wIdx < elemCount; wIdx++) {
         var wn = worldNodes[Math.floor((wIdx / elemCount) * worldNodes.length) % worldNodes.length];
         var posW = pushOutsidePlayer(wn.x, wn.z);
-        var wYaw = Math.atan2(posW.x - dir.x * impactDist, posW.z - dir.z * impactDist);
+        var wYaw = Math.atan2(posW.x, posW.z);
         elemData.push({
           x: posW.x,
           z: posW.z,
@@ -698,7 +720,7 @@ export default {
         var memAng = (member / 3) * Math.PI * 2 + cIdx * 0.9;
         var memOff = member === 0 ? 0.0 : (0.18 + member * 0.09);
         var posE = pushOutsidePlayer(en.x + Math.cos(memAng) * memOff, en.z + Math.sin(memAng) * memOff);
-        var outYaw = Math.atan2(posE.x - dir.x * impactDist, posE.z - dir.z * impactDist) + (member - 1) * 0.24;
+        var outYaw = Math.atan2(posE.x, posE.z) + (member - 1) * 0.24;
 
         var sizeFactor = member === 0 ? 1.0 : (member === 1 ? 0.80 : 0.68);
         var baseH = 0.95 + ((cIdx * 29 + member * 17) % 10) * 0.05;
@@ -721,7 +743,7 @@ export default {
         });
       }
     }
-    root.add(elemMesh);
+    impactGroup.add(elemMesh);
 
     // 7. Hat no / giot nuoc / manh vo (1 DC)
     var sparks = null;
@@ -812,38 +834,57 @@ export default {
     }
 
     return {
+      getHeadWorldPosition(out) {
+        return out.copy(headWorldPos);
+      },
+
       onPhase(phase) {
         phaseElapsed = 0;
         if (phase === 'burst') {
+          if (typeof ctx.getOrigin === 'function') ctx.getOrigin(origin);
+          root.position.copy(origin);
+          if (hasLiveBlade && ctx.sampleBlade(liveIn, liveOut)) {
+            headWorldPos.copy(liveIn).lerp(liveOut, 0.78);
+            var gy = typeof ctx.getGroundY === 'function' ? ctx.getGroundY(headWorldPos.x, headWorldPos.z) : origin.y;
+            impactPoint.set(headWorldPos.x, gy, headWorldPos.z);
+          } else {
+            var gy2 = typeof ctx.getGroundY === 'function' ? ctx.getGroundY(origin.x + dir.x * impactDist, origin.z + dir.z * impactDist) : origin.y;
+            impactPoint.set(origin.x + dir.x * impactDist, gy2, origin.z + dir.z * impactDist);
+            headWorldPos.copy(impactPoint);
+          }
+          impactGroup.position.set(impactPoint.x - origin.x, impactPoint.y - origin.y, impactPoint.z - origin.z);
+
           chargeDustMesh.visible = false;
           crackMesh.visible = true;
+          fissureMesh.visible = true;
           flashMesh.visible = true;
           slabMesh.visible = true;
           elemMesh.visible = true;
 
-          ringMesh.position.set(dir.x * impactDist, 0.06, dir.z * impactDist);
+          flashMesh.position.set(impactPoint.x, impactPoint.y + 0.32, impactPoint.z);
+          ringMesh.position.set(0, 0.06, 0);
 
           sparks = createToeHat(scene, {
-            origin: new THREE.Vector3(impactPoint.x, 0.15, impactPoint.z),
-            direction: new THREE.Vector3(0, 1, 0),
+            origin: new THREE.Vector3(impactPoint.x, impactPoint.y + 0.16, impactPoint.z),
+            direction: new THREE.Vector3(dir.x * 0.28, 0.96, dir.z * 0.28).normalize(),
             count: sparkCount,
             spreadAngle: 78,
             verticalSpread: 38,
-            speedMin: isWater ? 3.8 : 4.2,
-            speedMax: isWater ? 8.2 : 9.8,
+            speedMin: isWater ? 4.2 : 4.8,
+            speedMax: isWater ? 9.0 : 11.2,
             gravity: isWater ? 14.0 : 12.5,
             drag: 1.6,
-            sizeMin: 0.045,
-            sizeMax: 0.11,
-            stretch: isWater ? 2.8 : 2.2,
-            lifeMin: 0.22,
-            lifeMax: 0.48,
+            sizeMin: 0.05,
+            sizeMax: 0.12,
+            stretch: isWater ? 2.8 : 2.4,
+            lifeMin: 0.24,
+            lifeMax: 0.52,
             coreColor: palette.glow,
             color: palette.primary,
-            spawnRadius: 0.45
+            spawnRadius: 0.38
           });
 
-          return { shake: 0.4 };
+          return { shake: 0.34 };
         }
         if (phase === 'fade') {
           flashMesh.visible = false;
@@ -859,10 +900,24 @@ export default {
 
         if (phase === 'charge') {
           var pC = Math.min(1.0, phaseElapsed / Math.max(1, chargeMs));
-          var rScale = radius * (1.0 - 0.08 * pC);
+          if (typeof ctx.getOrigin === 'function') ctx.getOrigin(origin);
+          root.position.copy(origin);
+          if (hasLiveBlade && ctx.sampleBlade(liveIn, liveOut)) {
+            headWorldPos.copy(liveIn).lerp(liveOut, 0.78);
+            flashMesh.position.copy(headWorldPos);
+          } else {
+            flashMesh.position.set(origin.x + dir.x * 0.5, origin.y + 1.4 + pC * 0.65, origin.z + dir.z * 0.5);
+          }
+          flashMesh.visible = true;
+          flashMat.uniforms.uOpacity.value = 0.35 + 0.62 * Math.sin(pC * Math.PI * 0.92);
+          var gSc = 0.55 + 0.95 * pC;
+          flashMesh.scale.set(gSc, gSc, 1);
+          faceFixedCamera(flashMesh, pC * 1.4);
+
+          var rScale = (radius * 0.82) * (1.0 - 0.12 * pC);
           ringMesh.scale.set(rScale, 1, rScale);
           ringMat.uniforms.uInner.value = 0.972;
-          ringMat.uniforms.uOpacity.value = 0.25 * Math.sin(pC * Math.PI * 0.85);
+          ringMat.uniforms.uOpacity.value = 0.28 * Math.sin(pC * Math.PI * 0.85);
 
           for (var i = 0; i < dustCount; i++) {
             var dd = dustData[i];
@@ -930,6 +985,7 @@ export default {
 
           if (pF >= 1.0) {
             crackMesh.visible = false;
+            fissureMesh.visible = false;
             done = true;
           }
         }
@@ -945,6 +1001,7 @@ export default {
 
       dispose() {
         scene.remove(root);
+        scene.remove(flashMesh);
         crackMat.dispose();
         ringMat.dispose();
         flashMat.dispose();

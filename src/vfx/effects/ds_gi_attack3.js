@@ -376,7 +376,7 @@ export default {
     thrustRoot.quaternion.copy(alignQuat);
     scene.add(thrustRoot);
 
-    // Lop 3: Vet xe gio day, co loi sang doc truc
+    // Lop 3: Vet xe gio xoắn ốc kép (ngoài + lõi ngược chiều) xuyên thẳng 5.2m
     var windMat = getWindBaseMaterial().clone();
     windMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
@@ -391,8 +391,22 @@ export default {
     windMesh.visible = false;
     thrustRoot.add(windMesh);
 
-    // Lop 4: 3 vong song khi hinh non noi tiep doc duong dam (1 draw call)
-    var ringCount = 3;
+    var coreWindMat = getWindBaseMaterial().clone();
+    coreWindMat.uniforms = {
+      uPrimary: { value: palette.glow.clone() },
+      uSecondary: { value: palette.primary.clone() },
+      uGlow: { value: palette.glow.clone() },
+      uDark: { value: palette.primary.clone() },
+      uTime: { value: 1.7 },
+      uOpacity: { value: 0 },
+      uElement: { value: resolveElementIndex(ctx) }
+    };
+    var coreWindMesh = new THREE.Mesh(getWindGeometry(), coreWindMat);
+    coreWindMesh.visible = false;
+    thrustRoot.add(coreWindMesh);
+
+    // Lop 4: 4 vong song khi hinh non phong doc suot chieu dai 5.2m (1 draw call)
+    var ringCount = 4;
     var ringMat = getRingBaseMaterial().clone();
     ringMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
@@ -406,9 +420,10 @@ export default {
     thrustRoot.add(ringsInstanced);
 
     var ringConfigs = [
-      { zFrac: 0.1, zTravel: 0.36, baseScale: 0.85, delay: 0.0 },
-      { zFrac: 0.34, zTravel: 0.44, baseScale: 1.18, delay: 0.14 },
-      { zFrac: 0.58, zTravel: 0.52, baseScale: 1.52, delay: 0.28 }
+      { zFrac: 0.04, zTravelFrac: 0.28, baseScale: 0.92, delay: 0.0 },
+      { zFrac: 0.24, zTravelFrac: 0.34, baseScale: 1.24, delay: 0.09 },
+      { zFrac: 0.46, zTravelFrac: 0.36, baseScale: 1.56, delay: 0.18 },
+      { zFrac: 0.68, zTravelFrac: 0.32, baseScale: 1.85, delay: 0.27 }
     ];
 
     // Lop 5: Chop no ro cuoi duong dam (dat tai ctx.targetPoint)
@@ -427,7 +442,7 @@ export default {
 
     // Lop 6: Tia toe & hat sang troi theo huong dam (dat tai ctx.targetPoint)
     var sparks = null;
-    var sparkCounts = { low: 20, mid: 52, high: 125 };
+    var sparkCounts = { low: 14, mid: 30, high: 80 };
     var phaseElapsed = 0;
     var totalTime = 0;
     var done = false;
@@ -466,10 +481,10 @@ export default {
         } else {
           var cl = Math.min(1, localT);
           var ease = 1.0 - Math.pow(1.0 - cl, 2.0);
-          var s = cfg.baseScale * (0.4 + ease * 0.95);
-          tmpObj.position.set(0, 0, zStart + ease * cfg.zTravel);
+          var s = cfg.baseScale * (0.45 + ease * 0.95);
+          tmpObj.position.set(0, 0, zStart + ease * cfg.zTravelFrac * streakLen);
           tmpObj.rotation.set(0, 0, 0);
-          tmpObj.scale.set(s, s, 1.0 - ease * 0.3);
+          tmpObj.scale.set(s, s, 1.0 - ease * 0.28);
         }
         tmpObj.updateMatrix();
         ringsInstanced.setMatrixAt(k, tmpObj.matrix);
@@ -478,6 +493,10 @@ export default {
     }
 
     return {
+      getHeadWorldPosition: function (out) {
+        return out.copy(tipMesh.position);
+      },
+
       onPhase: function (phase) {
         phaseElapsed = 0;
         if (phase === 'charge') {
@@ -487,12 +506,18 @@ export default {
         } else if (phase === 'burst') {
           chargeDots.visible = false;
           burstOrigin.copy(liveOrigin);
+          if (ctx.direction) {
+            direction.copy(ctx.direction).normalize();
+            alignQuat.setFromUnitVectors(Z_AXIS, direction);
+            thrustRoot.quaternion.copy(alignQuat);
+            tipMesh.quaternion.copy(alignQuat);
+          }
           if (targetPoint) {
             var dist = burstOrigin.distanceTo(targetPoint);
-            streakLen = Math.max(0.6, dist);
+            streakLen = Math.max(1.2, dist);
             endPos.copy(targetPoint);
           } else {
-            streakLen = 1.2;
+            streakLen = ctx.range ? Math.max(2.4, ctx.range * 0.78) : 3.8;
             endPos.copy(burstOrigin).addScaledVector(direction, streakLen);
           }
 
@@ -501,10 +526,11 @@ export default {
 
           tipMesh.visible = true;
           windMesh.visible = true;
+          coreWindMesh.visible = true;
           ringsInstanced.visible = true;
           endBurstMesh.visible = true;
           spawnSparks();
-          return { shake: 0.15 };
+          return { shake: 0.22 };
         } else if (phase === 'fade') {
           chargeDots.visible = false;
         }
@@ -517,6 +543,7 @@ export default {
 
         tipMesh.position.copy(liveOrigin);
         windMat.uniforms.uTime.value = totalTime;
+        coreWindMat.uniforms.uTime.value = totalTime * 1.35 + 1.7;
 
         if (phase === 'charge') {
           var cDur = Math.max(1, timing.charge);
@@ -553,13 +580,18 @@ export default {
           var tScale = 1.65 - bt * 0.3;
           tipMesh.scale.set(tScale, tScale, 1.35);
 
-          // Vet xe gio day phong nhanh het streakLen
-          var reach = 1.0 - Math.pow(1.0 - bt, 3.0);
-          var len = Math.max(0.25, streakLen * reach);
+          // Luong Dai Thuong Khi xoan oc kep phong thang xuyen toac 5.2m
+          var reach = 1.0 - Math.pow(1.0 - bt, 3.2);
+          var len = Math.max(0.35, streakLen * reach);
           windMesh.position.z = 0;
-          windMesh.scale.set(1.0, 1.0, len);
-          windMesh.rotation.z = totalTime * 12.0;
+          windMesh.scale.set(1.22, 1.22, len);
+          windMesh.rotation.z = totalTime * 16.0;
           windMat.uniforms.uOpacity.value = 0.98;
+
+          coreWindMesh.position.z = 0;
+          coreWindMesh.scale.set(0.62, 0.62, len * 1.02);
+          coreWindMesh.rotation.z = -totalTime * 24.0;
+          coreWindMat.uniforms.uOpacity.value = 0.95;
 
           // 3 vong song khi noi tiep doc duong dam
           updateRings(bt);
@@ -584,9 +616,14 @@ export default {
           var remain = Math.max(0.08, 1.0 - ft * 0.72);
           var offsetZ = streakLen * (1.0 - remain);
           windMesh.position.z = offsetZ;
-          windMesh.scale.set(1.0 - ft * 0.4, 1.0 - ft * 0.4, streakLen * remain);
-          windMesh.rotation.z = totalTime * 12.0;
+          windMesh.scale.set((1.0 - ft * 0.4) * 1.22, (1.0 - ft * 0.4) * 1.22, streakLen * remain);
+          windMesh.rotation.z = totalTime * 16.0;
           windMat.uniforms.uOpacity.value = inv * 0.9;
+
+          coreWindMesh.position.z = offsetZ;
+          coreWindMesh.scale.set((1.0 - ft * 0.5) * 0.62, (1.0 - ft * 0.5) * 0.62, streakLen * remain);
+          coreWindMesh.rotation.z = -totalTime * 24.0;
+          coreWindMat.uniforms.uOpacity.value = inv * 0.82;
 
           ringMat.uniforms.uOpacity.value = inv * 0.4;
           endBurstMat.uniforms.uProgress.value = 1.0;
@@ -595,6 +632,7 @@ export default {
           if (ft >= 1.0) {
             tipMesh.visible = false;
             windMesh.visible = false;
+            coreWindMesh.visible = false;
             ringsInstanced.visible = false;
             endBurstMesh.visible = false;
             done = true;
@@ -618,6 +656,7 @@ export default {
         tipMat.dispose();
         chargeDotMat.dispose();
         windMat.dispose();
+        coreWindMat.dispose();
         ringMat.dispose();
         endBurstMat.dispose();
         if (sparks && sparks.dispose) sparks.dispose();

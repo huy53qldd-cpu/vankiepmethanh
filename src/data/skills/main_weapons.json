@@ -241,45 +241,46 @@
       "slot": "main",
       "name": "Rìu xéo/Côn",
       "forElements": null,
-      "desc": "Vung vòng cung 300° dọn bầy, nhịp 3 nhảy đập vỡ đất (HUY 2026-12-13)",
+      "desc": "Bá Vương Khai Sơn Phủ: quét nặng 155° trước ngực dọn bầy, nhịp 3 giương đỉnh đầu bổ sập cắm đất nổ chấn địa 2.6m + nứt 4.5m",
       "aimType": "direction",
       "autoAimDesc": "Về phía quái gần nhất",
       "homing": false,
       "shape": {
         "type": "cone",
-        "angle": 300,
+        "angle": 155,
         "width": null
       },
-      "range": 2.6,
-      "castTime": 0.35,
+      "range": 2.75,
+      "castTime": 0,
       "moveWhileCasting": false,
-      "attackSpeed": 1.8,
+      "attackSpeed": 1.389,
       "hitsPerAttack": 1,
       "hitsPerTarget": 1,
-      "maxTargets": 10,
+      "maxTargets": 8,
       "projectileSpeed": null,
       "damageType": "physical",
-      "damageCoef": 0.22,
-      "elementProcChance": 0.2,
+      "damageCoef": 0.64,
+      "elementProcChance": 0.24,
       "elementProcPer": "hit",
       "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
-      "animDesc": "Nhịp 1 xoay người vung 300°, nhịp 2 xoay ngược 300°, nhịp 3 nhảy lên đập mạnh xuống đất",
+      "animDesc": "Nhịp 1 phang ngang chúc 155° P->T, nhịp 2 bước dồn quật ngược 155° T->P, nhịp 3 hai tay giương đỉnh đầu bổ sập cắm đất",
       "vfxId": "ds_rx_attack",
       "timing": null,
       "vfxDesc": {
-        "charge": "Vũ khí rực sáng, bụi bốc quanh chân",
-        "burst": "Sóng chấn hình quạt trên mặt đất, vết nứt, rung màn hình vừa",
-        "fade": "Bụi đất và vết nứt mờ dần trong 0.5s"
+        "charge": "Lưỡi rìu giương cao tụ quang nguyên tố rực rỡ",
+        "burst": "Phủ ảnh 155° dày bản bám lưỡi; đòn 3 nổ hố chấn địa ngay đầu rìu + vết nứt nguyên tố xẻ 4.5m",
+        "fade": "Bụi đất, mảnh đá và hạt nguyên tố tan dần"
       },
       "balance": {
-        "dpsSingle": 0.396,
+        "dpsSingle": 1.016,
         "targetGroup": "large_aoe",
         "hardCC": false,
         "hardCCDesc": null,
         "strengths": [
+          "damage",
           "area"
         ],
-        "strengthsNote": null
+        "strengthsNote": "đầm lực, sát thương mỗi đòn cực lớn, đòn 3 chấn địa 10 mục tiêu"
       },
       "_pending": [
         "animDesc",
@@ -301,46 +302,47 @@
       "slot": "main",
       "name": "Giáo",
       "forElements": null,
-      "desc": "Đâm gần, rất nhanh, xiên xọc liên tục, xuyên tối đa 3 quái (HUY 2026-12-13)",
+      "desc": "Phá Trận Liên Hoàn Thương: đâm thẳng 3.8m, hất xiên chữ V 75° phá giáp, đòn 3 Đại Thương Xoáy Ốc xuyên dọc 5.2m",
       "aimType": "direction",
       "autoAimDesc": "Về phía quái gần nhất",
       "homing": false,
       "shape": {
         "type": "line",
         "angle": null,
-        "width": 1
+        "width": 1.1
       },
-      "range": 2.5,
+      "range": 3.8,
       "castTime": 0,
       "moveWhileCasting": false,
-      "attackSpeed": 2.4,
+      "attackSpeed": 2.174,
       "hitsPerAttack": 1,
       "hitsPerTarget": 1,
-      "maxTargets": 3,
+      "maxTargets": 4,
       "projectileSpeed": null,
       "damageType": "physical",
-      "damageCoef": 0.3,
-      "elementProcChance": 0.2,
+      "damageCoef": 0.42,
+      "elementProcChance": 0.22,
       "elementProcPer": "hit",
       "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
-      "animDesc": "Thủ thế, đâm xiên liên tục, thu giáo về nhanh",
+      "animDesc": "Nhịp 1 đâm thẳng 3.8m, nhịp 2 hất xiên chữ V 75° trước ngực, nhịp 3 hạ tấn lao đâm Đại Thương Xoáy Ốc 5.2m",
       "vfxId": "ds_gi_attack",
       "timing": null,
       "vfxDesc": {
-        "charge": "Mũi giáo bừng sáng màu hành",
-        "burst": "Vệt xé gió ngắn đâm thẳng, chớp sáng chỗ đâm",
-        "fade": "Tắt nhanh"
+        "charge": "Mũi thương hút xoáy linh khí nguyên tố rực sáng",
+        "burst": "Đâm thẳng sắc lẹm; đòn 2 dải thương khí chéo chữ V; đòn 3 luồng xoáy ốc kép xuyên toạc 5.2m",
+        "fade": "Vòng sóng xung kích và hạt nguyên tố tan dần"
       },
       "balance": {
-        "dpsSingle": 0.72,
+        "dpsSingle": 1.023,
         "targetGroup": "small_aoe",
         "hardCC": false,
         "hardCCDesc": null,
         "strengths": [
           "damage",
+          "range",
           "area"
         ],
-        "strengthsNote": "đánh nhanh; xuyên 3"
+        "strengthsNote": "đâm xa 3.8m -> 5.2m xuyên dọc 4-6 mục tiêu"
       },
       "_pending": [
         "animDesc",

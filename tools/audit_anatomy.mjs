@@ -109,9 +109,13 @@ try {
 
   const heroMod = await vite.ssrLoadModule('/src/render/hero.js');
   const dsRxVfxMod = await vite.ssrLoadModule('/src/vfx/effects/ds_rx_attack.js');
+  const dsRx3VfxMod = await vite.ssrLoadModule('/src/vfx/effects/ds_rx_attack3.js');
   const dsGiVfxMod = await vite.ssrLoadModule('/src/vfx/effects/ds_gi_attack.js');
+  const dsGi3VfxMod = await vite.ssrLoadModule('/src/vfx/effects/ds_gi_attack3.js');
   const elementsData = JSON.parse(fs.readFileSync(path.join(GAME_DIR, 'src/data/elements.json'), 'utf8'));
   const comboData = JSON.parse(fs.readFileSync(path.join(GAME_DIR, 'src/data/combo.json'), 'utf8'));
+  const mainWeaponsData = JSON.parse(fs.readFileSync(path.join(GAME_DIR, 'src/data/skills/main_weapons.json'), 'utf8'));
+  const weaponSpeedMap = Object.fromEntries(mainWeaponsData.data.map((x) => [x.id, x.attackSpeed]));
   await heroMod.loadHero();
   const hero = heroMod.makeHero('nam');
   const auditScene = new THREE.Scene();
@@ -386,7 +390,7 @@ try {
       }
       for (let bIdx = 0; bIdx < steps.length; bIdx++) {
         const stp = steps[bIdx];
-        const base = 0.52;
+        const base = 1 / (weaponSpeedMap[w.id] || 1.92);
         const finT = stp.time || (typeof stp.finisher === 'object' ? stp.finisher.time : stp.finisher ? 1.15 : 1) || 1;
         const windup = base * (finT - 1);
         const until = base + windup;
@@ -444,13 +448,37 @@ try {
                 if (gapCm > 8.0) stats.worstIssue = `Beat${bIdx + 1}: VFX slash detached from 3D blade (${gapCm.toFixed(1)}cm)`;
               }
             }
-          } else if (w.id === 'ds_gi' && stp.pose === 'cheo_trai' && curT >= release && curT <= release + 0.1) {
-            // Đâm thương Nhịp 1: gốc VFX ds_gi_attack phải khóa trùng khít 0.0cm lên mũi thương sống hero.muzzle()!
+          } else if (w.id === 'ds_rx' && stp.vfxId === 'ds_rx_attack3' && curT >= release && !vfxStarted) {
+            // Rìu Xéo Nhịp 3 Khai Sơn Liệt Địa: tâm hố nứt phải trùng khít 0.0cm với tọa độ thế giới của lưỡi rìu 3D chạm đất!
+            vfxStarted = true;
+            vfxInst = dsRx3VfxMod.default.create({
+              scene: auditScene,
+              palette: kimPal,
+              element: 'kim',
+              origin: hero.root.position.clone(),
+              direction: new THREE.Vector3(0, 0, 1),
+              radius: 2.6,
+              quality: 'mid',
+              timing: { charge: release * 1000, burst: 280, fade: 680 },
+              sampleBlade: (oIn, oOut) => hero.bladeSegment(oIn, oOut),
+              getOrigin: (oPos) => oPos.copy(hero.root.position),
+            });
+            vfxInst.onPhase('burst');
+            if (hero.bladeSegment(bInner, bOuter) && vfxInst.getHeadWorldPosition) {
+              bTarget.copy(bInner).lerp(bOuter, 0.78);
+              vfxInst.getHeadWorldPosition(vfxHead);
+              const gapCm = Math.hypot(bTarget.x - vfxHead.x, bTarget.z - vfxHead.z) * 100;
+              stats.maxBladeVfxGapCm = Math.max(stats.maxBladeVfxGapCm, gapCm);
+              if (gapCm > 8.0) stats.worstIssue = `Beat3: Axe slam crater detached from 3D blade (${gapCm.toFixed(1)}cm)`;
+            }
+          } else if (w.id === 'ds_gi' && (stp.pose === 'cheo_trai' || stp.vfxId === 'ds_gi_attack3') && curT >= release && curT <= release + 0.1) {
+            // Đâm thương Nhịp 1 & Nhịp 3 Long Đằng Xuyên Vân: gốc VFX phải khóa trùng khít 0.0cm lên mũi thương sống hero.muzzle()!
             hero.muzzle(thrustTip);
             if (!vfxStarted) {
               vfxStarted = true;
-              thrustEnd.copy(thrustTip).add(new THREE.Vector3(0, 0, 2.5));
-              vfxInst = dsGiVfxMod.default.create({
+              thrustEnd.copy(thrustTip).add(new THREE.Vector3(0, 0, stp.range || 3.8));
+              const mod = stp.vfxId === 'ds_gi_attack3' ? dsGi3VfxMod.default : dsGiVfxMod.default;
+              vfxInst = mod.create({
                 scene: auditScene,
                 palette: kimPal,
                 element: 'kim',
@@ -459,13 +487,15 @@ try {
                 targetPoint: thrustEnd,
                 live: true,
                 quality: 'mid',
-                timing: { charge: 0, burst: 100, fade: 155 },
+                timing: { charge: 0, burst: 160, fade: 220 },
               });
               vfxInst.onPhase('burst');
             }
             vfxElapsed += dt;
             vfxInst.update(dt, 'burst');
-            const gapCm = thrustTip.distanceTo(hero.muzzle(new THREE.Vector3())) * 100;
+            const gapCm = vfxInst.getHeadWorldPosition
+              ? vfxInst.getHeadWorldPosition(vfxHead).distanceTo(hero.muzzle(new THREE.Vector3())) * 100
+              : thrustTip.distanceTo(hero.muzzle(new THREE.Vector3())) * 100;
             stats.maxBladeVfxGapCm = Math.max(stats.maxBladeVfxGapCm, gapCm);
           }
         }
