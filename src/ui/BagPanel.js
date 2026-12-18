@@ -3,7 +3,7 @@ import { reductionPercent } from '../combat/damage.js';
 import { cells, infoHtml, purseHtml, wornCells } from './itemView.js';
 
 // Màn túi đồ: trái = đồ đang mặc, giữa = túi, phải = chi tiết món đang chọn (so với món đang mặc).
-// Game tạm dừng khi mở. Dùng pointerdown vì trang chặn cử chỉ chạm mặc định.
+// Game tạm dừng khi mở. Dùng pointerup có kiểm tra trượt (> 10px thì hủy bấm để cuộn mượt — Lỗi #18, #20 PLAN.md).
 
 export class BagPanel {
   constructor(el, btn, player, onClick, canOpen) {
@@ -18,15 +18,40 @@ export class BagPanel {
     this.infoEl = el.querySelector('.info');
     this.statEl = el.querySelector('.stats');
     this.titleEl = el.querySelector('.bag-head b');
+
+    let downId = null;
+    let sx = 0;
+    let sy = 0;
+    let moved = false;
+
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
+      if (e.button > 0) return;
+      downId = e.pointerId;
+      sx = e.clientX;
+      sy = e.clientY;
+      moved = false;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== downId) return;
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) moved = true;
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== downId) return;
+      downId = null;
+      if (moved) return;
       const t = e.target.closest('[data-uid],[data-do]');
       if (!t) return;
       e.preventDefault();
+      e.stopPropagation();
       onClick();
       if (t.dataset.uid) this.select(t.dataset.uid);
       else this.act(t.dataset.do);
     });
+    el.addEventListener('pointercancel', () => {
+      downId = null;
+    });
+
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -65,6 +90,7 @@ export class BagPanel {
   act(what) {
     const it = this.selected;
     if (what === 'close') return this.close();
+    if (!it) return;
     if (what === 'drop' && !this.askDrop) {
       this.askDrop = true;
       return this.draw();
@@ -97,8 +123,8 @@ export class BagPanel {
       return;
     }
     const buttons = inv.isWorn(it)
-      ? `<button data-do="unequip">${inv.full ? 'Túi đầy' : 'Tháo'}</button>`
-      : `<button data-do="equip" class="main">Mặc</button><button data-do="drop">${this.askDrop ? 'Bỏ hẳn?' : 'Bỏ'}</button>`;
+      ? `<button type="button" data-do="unequip">${inv.full ? 'Túi đầy' : 'Tháo'}</button>`
+      : `<button type="button" data-do="equip" class="main">Mặc</button><button type="button" data-do="drop">${this.askDrop ? 'Bỏ hẳn?' : 'Bỏ'}</button>`;
     this.infoEl.innerHTML = infoHtml(it, p, `<div class="row">${buttons}</div>`);
   }
 }

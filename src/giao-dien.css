@@ -3861,3 +3861,277 @@ body.carousel-3d-open .joystick {
     grid-template-columns: 170px minmax(0, 1fr);
   }
 }
+
+/* ============================================================================
+   CHẶNG 5: TOAST QUEUE 3 DÒNG, BẢNG TỔNG KẾT TỬ TRẬN 0.9S, CHE NỀN PICKER & RESPONSIVE MÀN NHỎ
+   ============================================================================ */
+
+/* Ẩn sạch HUD nền khi mở bảng chọn Hành cũ (?dev=1) giống hệt Đài Thần Binh 3D (Lỗi #25 PLAN.md) */
+body.picker-open #hud,
+body.picker-open #controls,
+body.picker-open #mob-bars,
+body.picker-open #numbers,
+body.picker-open #vien-dau,
+body.picker-open #vien-nguy,
+body.picker-open #vien-crit,
+body.picker-open .joystick {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.nh-bang .panel-title {
+  white-space: nowrap;
+}
+
+/* Hàng đợi Thông báo Toast 3 dòng không đè nhau (Lỗi #24 PLAN.md) */
+#toast {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none;
+  max-width: min(560px, 60vw) !important;
+}
+
+#toast:not(.show) {
+  display: none;
+}
+
+#toast .toast-line {
+  padding: 6px 15px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(28, 16, 10, 0.92), rgba(14, 8, 5, 0.95));
+  border: 1px solid rgba(236, 186, 88, 0.72);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72), 0 0 12px rgba(236, 178, 68, 0.22);
+  color: #ffe9b0;
+  font: 700 14.5px/1.28 'Playfair Display', Georgia, serif !important;
+  text-align: center;
+  animation: toast-slide-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Bảng Tổng Kết Tử Trận Sơn Mài - Khảm Đồng + Khóa 0.9s chống chạm nhầm (Lỗi #19 PLAN.md) */
+#death .death-box {
+  width: min(460px, 88vw);
+  padding: 20px 24px 18px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(196, 48, 24, 0.24), transparent 62%),
+    linear-gradient(180deg, rgba(28, 14, 10, 0.96) 0%, rgba(14, 7, 6, 0.98) 100%);
+  border: 1.5px solid rgba(232, 174, 84, 0.65);
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.88), inset 0 0 0 1px rgba(255, 220, 148, 0.14);
+  text-align: center;
+}
+
+.death-tag {
+  margin: 0 0 3px;
+  font: 800 10.5px/1.2 'Be Vietnam Pro', sans-serif !important;
+  letter-spacing: 0.2em;
+  color: #e29b58;
+}
+
+#death .death-title {
+  margin: 0 0 4px;
+  color: #ffcf7c;
+  text-shadow: 0 2px 12px rgba(220, 52, 24, 0.65);
+}
+
+.death-floor {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(244, 224, 188, 0.86);
+}
+
+.death-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.death-summary .ds-cell {
+  padding: 8px 6px;
+  border-radius: 6px;
+  background: rgba(10, 5, 4, 0.68);
+  border: 1px solid rgba(228, 176, 88, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.death-summary .ds-cell span {
+  font-size: 11px;
+  color: rgba(234, 212, 178, 0.75);
+}
+
+.death-summary .ds-cell b {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffe6a4;
+  font-variant-numeric: tabular-nums;
+}
+
+.death-summary .ds-cell .ds-lost {
+  color: #ff9d82;
+}
+
+.death-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.death-actions button {
+  flex: 1;
+  min-height: 42px !important;
+  padding: 8px 12px !important;
+  border-radius: 6px;
+  border: 1px solid rgba(236, 186, 96, 0.55);
+  background: rgba(34, 20, 14, 0.92);
+  color: #ffe8b8;
+  font: 700 13.5px/1.15 'Be Vietnam Pro', sans-serif !important;
+  cursor: pointer;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.death-actions button.main {
+  flex: 1.5;
+  background: linear-gradient(180deg, #c63c18 0%, #7d1b08 100%);
+  border-color: #ffd67e;
+  color: #fff8e6;
+}
+
+.death-actions button:disabled {
+  opacity: 0.52;
+  cursor: wait;
+  filter: grayscale(0.35);
+}
+
+#death .death-sub {
+  margin: 0;
+  font-size: 11.8px !important;
+  color: rgba(236, 216, 182, 0.72);
+}
+
+/* Nhãn phiên bản rõ nét, tránh tai thỏ & Câu đố Trống đồng chuẩn dvh (Lỗi #27 PLAN.md) */
+#tuvi {
+  min-width: 168px;
+  width: max-content;
+  max-width: 240px;
+  padding: 0 10px !important;
+}
+
+#tuvi .text {
+  position: relative;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
+#build-tag {
+  bottom: max(6px, env(safe-area-inset-bottom));
+  font-size: 11.5px !important;
+  font-weight: 600;
+  color: rgba(244, 224, 184, 0.72) !important;
+  text-shadow: 0 1px 3px #000;
+}
+
+#puzzle canvas {
+  width: min(86dvh, 52vw) !important;
+  height: min(86dvh, 52vw) !important;
+}
+
+/* Cuộn mượt Menu tạm dừng, Chọn nghề, Thiên kiếp & Túi đồ trên màn hình nhỏ (Lỗi #18 PLAN.md) */
+#menu .panel,
+#nghe .panel,
+#kiep .panel {
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#menu .menu-list,
+#nghe .menu-list,
+#kiep .menu-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding-right: 4px;
+}
+
+#bag .bag-box {
+  max-height: min(560px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));
+}
+
+#bag .worn,
+#bag .grid,
+#bag .info {
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+@media (max-height: 440px), (max-width: 740px) {
+  #enrage-clock {
+    top: max(6px, env(safe-area-inset-top));
+    left: 47%;
+    font-size: 13.5px;
+  }
+  #boss-bar {
+    top: calc(max(6px, env(safe-area-inset-top)) + 24px);
+    left: calc(max(8px, env(safe-area-inset-left)) + 225px);
+    right: calc(max(8px, env(safe-area-inset-right)) + 178px);
+    max-width: 320px;
+  }
+  #boss-bar .name {
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #btn-bag,
+  #btn-menu {
+    width: 54px;
+    height: 54px;
+  }
+  #menu .menu-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+  }
+  #menu .menu-list button:first-child {
+    grid-column: 1 / -1;
+  }
+  #menu .menu-list button {
+    height: auto !important;
+    min-height: 42px !important;
+    font-size: 13px !important;
+    line-height: 1.22 !important;
+    padding: 6px 9px !important;
+  }
+  #bag .bag-box {
+    grid-template-columns: 124px minmax(0, 1fr) 224px;
+    padding: 8px 11px 10px;
+  }
+  #bag .worn {
+    grid-template: repeat(4, minmax(42px, 1fr)) / 1fr 1fr;
+  }
+  #bag .grid {
+    grid-template: repeat(4, minmax(42px, 1fr)) / repeat(6, minmax(0, 1fr));
+  }
+}

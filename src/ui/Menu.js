@@ -1,14 +1,43 @@
-// Menu tạm dừng & Cài đặt: hỗ trợ cả nút bấm thường và thanh trượt chỉnh cự ly góc nhìn (11.0m – 19.0m, mặc định 15.1m).
+// Menu tạm dừng & Cài đặt:
+// - Hỗ trợ cả nút bấm thường và thanh trượt chỉnh cự ly góc nhìn (11.0m – 19.0m, mặc định 15.1m).
+// - Kích hoạt nút ở pointerup có kiểm tra trượt tay (> 10px thì hủy bấm để cuộn mượt trên màn hình nhỏ — Lỗi #18, #20 PLAN.md).
 export class Menu {
-  // items:
-  // - Nút thường: { label(opening) → chữ, act() → true thì đóng menu, show() → false thì ẩn }
-  // - Thanh trượt: { type: 'slider', min, max, step, defaultVal, get(), set(v), label(v), show() }
   constructor(el, openBtn, items, onClick) {
     this.el = el;
     this.buttons = [];
     this.sliders = [];
     const list = el.querySelector('.menu-list');
     list.setAttribute('data-native-touch', '');
+
+    // Bộ lọc chạm an toàn khi cuộn (pointerup + ngưỡng dịch chuyển 10px)
+    const bindTap = (btnEl, handler) => {
+      let downId = null;
+      let sx = 0;
+      let sy = 0;
+      let moved = false;
+      btnEl.addEventListener('pointerdown', (e) => {
+        if (e.button > 0) return;
+        downId = e.pointerId;
+        sx = e.clientX;
+        sy = e.clientY;
+        moved = false;
+      });
+      btnEl.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== downId) return;
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) moved = true;
+      });
+      btnEl.addEventListener('pointerup', (e) => {
+        if (e.pointerId !== downId) return;
+        downId = null;
+        if (moved) return;
+        e.preventDefault();
+        e.stopPropagation();
+        handler(e);
+      });
+      btnEl.addEventListener('pointercancel', () => {
+        downId = null;
+      });
+    };
 
     for (const it of items) {
       if (it.type === 'slider') {
@@ -58,30 +87,18 @@ export class Menu {
         };
 
         input.addEventListener('input', () => applyVal(input.value, false));
-        minus.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          applyVal(it.get() - (it.step || 0.5), true);
-        });
-        plus.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          applyVal(it.get() + (it.step || 0.5), true);
-        });
-        resetBtn.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          applyVal(it.defaultVal, true);
-        });
+        bindTap(minus, () => applyVal(it.get() - (it.step || 0.5), true));
+        bindTap(plus, () => applyVal(it.get() + (it.step || 0.5), true));
+        bindTap(resetBtn, () => applyVal(it.defaultVal, true));
 
         this.sliders.push({ wrap, input, title, it });
         continue;
       }
 
       const b = document.createElement('button');
-      b.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        onClick();
+      b.type = 'button';
+      bindTap(b, () => {
+        onClick?.();
         if (it.act()) this.close();
         else this.refresh();
       });
@@ -93,7 +110,7 @@ export class Menu {
     openBtn?.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      onClick();
+      onClick?.();
       this.open();
     });
   }

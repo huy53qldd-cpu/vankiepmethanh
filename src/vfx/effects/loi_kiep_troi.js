@@ -1,27 +1,34 @@
 import * as THREE from 'three';
-import { CAMERA_YAW, CAMERA_PITCH, faceFixedCamera } from './_khoi/camera_facing.js';
+import renderCfg from '../../data/render.json';
+import { CAMERA_YAW } from './_khoi/camera_facing.js';
 
-// Thong so camera co dinh cua game:
-// Camera o phia +X +Z cua origin, yaw = 45 deg, pitch = 55 deg nhin xuong,
-// khoang cach D = 14.5 m, fov doc = 40 deg, ti le man hinh 16:9.
-var CAM_DIST = 14.5;
-var CAM_FOV_RAD = 40.0 * Math.PI / 180.0;
+// Thong so camera thuc te cua CameraRig (render.json: yaw = 45 deg, pitch = 36 deg, distance = 15.1 m, lookUpY = 1.05 m, fov = 42 deg):
+// CameraRig dat camera tai lookPoint + offset - (0, lookUpY, 0), nen tia quang hoc CAM_FWD huong tu camera toi lookPoint
+// co chieu dai thuc CAM_DIST ~ 14.51 m va goc chuc thuc ~ 32.66 deg.
+var _cfgCam = (renderCfg && renderCfg.camera) || {};
+var _rawDist = typeof _cfgCam.distance === 'number' ? _cfgCam.distance : 15.1;
+var _rawPitch = ((typeof _cfgCam.pitch === 'number' ? _cfgCam.pitch : 36.0) * Math.PI) / 180.0;
+var _lookUpY = typeof _cfgCam.lookUpY === 'number' ? _cfgCam.lookUpY : 1.05;
+var _offH = Math.cos(_rawPitch) * _rawDist;
+var _offY = Math.sin(_rawPitch) * _rawDist - _lookUpY;
+var CAM_DIST = Math.hypot(_offH, _offY);
+var EFF_PITCH = Math.atan2(_offY, _offH);
+var CAM_FOV_RAD = ((typeof _cfgCam.fov === 'number' ? _cfgCam.fov : 42.0) * Math.PI) / 180.0;
 var TAN_HALF_FOV = Math.tan(CAM_FOV_RAD * 0.5);
 var CAM_ASPECT = 16.0 / 9.0;
 
-// He co so truc giao cua camera (tinh 1 lan o cap module):
-// back = (cos(pitch)*sin(yaw), sin(pitch), cos(pitch)*cos(yaw))
-// forward F = -back (huong tu camera toi origin)
-// right R = normalize(F x (0,1,0)) = (cos(yaw), 0, -sin(yaw))
-// up U = R x F = (-sin(pitch)*sin(yaw), cos(pitch), -sin(pitch)*cos(yaw))
-var COS_P = Math.cos(CAMERA_PITCH);
-var SIN_P = Math.sin(CAMERA_PITCH);
+// He co so truc giao cua tia quang hoc camera (tinh 1 lan o cap module):
+var COS_P = Math.cos(EFF_PITCH);
+var SIN_P = Math.sin(EFF_PITCH);
 var COS_Y = Math.cos(CAMERA_YAW);
 var SIN_Y = Math.sin(CAMERA_YAW);
 
 var CAM_FWD = new THREE.Vector3(-COS_P * SIN_Y, -SIN_P, -COS_P * COS_Y);
 var CAM_RIGHT = new THREE.Vector3(COS_Y, 0.0, -SIN_Y);
 var CAM_UP = new THREE.Vector3(-SIN_P * SIN_Y, COS_P, -SIN_P * COS_Y);
+var CAM_FACE_BASIS = new THREE.Matrix4().makeBasis(CAM_RIGHT, CAM_UP, CAM_FWD.clone().negate());
+var CAM_FACE_QUAT = new THREE.Quaternion().setFromRotationMatrix(CAM_FACE_BASIS);
+var INV_CAM_FACE_QUAT = CAM_FACE_QUAT.clone().invert();
 
 // Cong thuc chieu nguoc tu NDC (u, v) o chieu sau view-space zc (tinh tu camera):
 // P_local(u, v, zc) = (zc - D) * F
@@ -69,12 +76,12 @@ function ndcToLocal(u, v, zc, out) {
 //    - NDC mep tren = +0.7763 (<= +0.92), mep duoi = +0.1993 (>= +0.10)
 //    - NDC mep trai = -0.2194, mep phai = +0.2194, truc dai nam ngang man hinh.
 var DRUM_NDC_X = 0.0;
-var DRUM_NDC_Y = 0.51;
-var DRUM_NDC_R = 0.39;
+var DRUM_NDC_Y = 0.75;
+var DRUM_NDC_R = 0.29;
 var DRUM_ZC = 12.4;
 var DRUM_QUAD_PAD = 1.12;
 
-var DRUM_TILT_DEG = 33.0;
+var DRUM_TILT_DEG = 35.0;
 var DRUM_TILT_RAD = DRUM_TILT_DEG * Math.PI / 180.0;
 var COS_DRUM_TILT = Math.cos(DRUM_TILT_RAD);
 var SIN_DRUM_TILT = Math.sin(DRUM_TILT_RAD);
@@ -217,14 +224,14 @@ function buildCloudBackFS(octaves) {
     'void main() {',
     '  vec2 ndc = (vUv - 0.5) * 2.0 * uOverscan;',
     '',
-    '  // Vung cua so trong giua san (bao ve nhan vat va vong canh bao duoi dat)',
-    '  vec2 floorCenter = vec2(0.0, -0.24);',
-    '  vec2 fd = (ndc - floorCenter) / vec2(0.64, 0.50);',
-    '  float floorClear = smoothstep(0.56, 1.12, length(fd));',
+    '  // Vung cua so trong rong giua san (bao ve 100% nhan vat va toan bo mat dan da 9m khong bi may/trong che)',
+    '  vec2 floorCenter = vec2(0.0, -0.15);',
+    '  vec2 fd = (ndc - floorCenter) / vec2(0.76, 0.58);',
+    '  float floorClear = smoothstep(0.58, 1.14, length(fd));',
     '',
-    '  // Tang may giong day dac phu kin nua tren bau troi va om day o-van phia sau trong de lam noi 6 chim Lac duc xuyen',
-    '  float topBand = smoothstep(-0.26, 0.28, ndc.y);',
-    '  float rimBand = smoothstep(0.50, 1.00, length(ndc * vec2(0.88, 0.94)));',
+    '  // Tang may giong day dac phu kin bau troi phia tren (ndc.y > +0.26) va om day o-van phia sau trong de lam noi 6 chim Lac duc xuyen',
+    '  float topBand = smoothstep(0.06, 0.44, ndc.y);',
+    '  float rimBand = smoothstep(0.62, 1.06, length(ndc * vec2(0.86, 0.94))) * smoothstep(-0.18, 0.32, ndc.y);',
     '  vec2 ddDrum = vec2((ndc.x - uDrumNdc.x) * 1.7778, (ndc.y - uDrumNdc.y) / uDrumOvalRatio);',
     '  float drumBack = 1.0 - smoothstep(0.14, 0.80, length(ddDrum));',
     '  float canopyMask = clamp(max(topBand * 0.99, rimBand * 0.94), 0.0, 1.0);',
@@ -722,7 +729,7 @@ export default {
     var cloudBackMesh = new THREE.Mesh(shared.unitPlane, cloudBackMat);
     ndcToLocal(0.0, 0.0, CLOUD_BACK_ZC, cloudBackMesh.position);
     cloudBackMesh.scale.set(CLOUD_BACK_W, CLOUD_BACK_H, 1.0);
-    faceFixedCamera(cloudBackMesh, 0.0);
+    cloudBackMesh.quaternion.copy(CAM_FACE_QUAT);
     cloudBackMesh.renderOrder = 10;
     cloudBackMesh.frustumCulled = false;
     root.add(cloudBackMesh);
@@ -782,7 +789,7 @@ export default {
       cloudFrontMesh = new THREE.Mesh(shared.unitPlane, cloudFrontMat);
       ndcToLocal(0.0, 0.0, CLOUD_FRONT_ZC, cloudFrontMesh.position);
       cloudFrontMesh.scale.set(CLOUD_FRONT_W, CLOUD_FRONT_H, 1.0);
-      faceFixedCamera(cloudFrontMesh, 0.0);
+      cloudFrontMesh.quaternion.copy(CAM_FACE_QUAT);
       cloudFrontMesh.renderOrder = 13;
       cloudFrontMesh.frustumCulled = false;
       root.add(cloudFrontMesh);
@@ -959,9 +966,7 @@ export default {
     var tmpQuat = new THREE.Quaternion();
     var tmpScale = new THREE.Vector3();
     var tmpMat = new THREE.Matrix4();
-    var tmpFaceObj = new THREE.Object3D();
-    faceFixedCamera(tmpFaceObj, 0.0);
-    var baseCamQuat = tmpFaceObj.quaternion.clone();
+    var baseCamQuat = CAM_FACE_QUAT.clone();
     var rollQuat = new THREE.Quaternion();
     var zAxis = new THREE.Vector3(0.0, 0.0, 1.0);
     var ovalNdcScale = CAM_ASPECT * DRUM_OVAL_RATIO;
@@ -1116,8 +1121,14 @@ export default {
       var safeDt = dt > 0.0 ? Math.min(dt, 0.1) : 0.0;
       totalTime += safeDt;
 
-      // Dong bo vi tri theo origin song moi khung
-      if (ctx.origin) {
+      // Neo chinh xac he truc root theo quaternion & vi tri camera that (neu co ctx.camera):
+      // Mat Trong Dong 3D treo cao tren bau troi (NDC y = +0.61, mep duoi +0.37, cao han tren dau nhan vat),
+      // khong bao gio che nhan vat va khong bi lech khi chinh cu ly camera (11.0m - 19.0m) hay luot nhanh.
+      if (ctx.camera && ctx.camera.position) {
+        root.quaternion.copy(ctx.camera.quaternion).multiply(INV_CAM_FACE_QUAT);
+        tmpPos.copy(CAM_FWD).multiplyScalar(CAM_DIST).applyQuaternion(root.quaternion);
+        root.position.copy(ctx.camera.position).add(tmpPos);
+      } else if (ctx.origin) {
         root.position.copy(ctx.origin);
       }
 

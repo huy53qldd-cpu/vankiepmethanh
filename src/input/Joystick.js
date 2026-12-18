@@ -23,6 +23,12 @@ export class Joystick {
     this.base.style.width = this.base.style.height = `${size}px`;
     this.knob.style.width = this.knob.style.height = `${Math.round(size * 0.45)}px`;
 
+    // Đầu dò ẩn đọc vùng an toàn tai thỏ / Dynamic Island của điện thoại (Lỗi #27 PLAN.md)
+    this.safeProbe = document.createElement('div');
+    this.safeProbe.style.cssText =
+      'position:fixed;left:env(safe-area-inset-left,0px);bottom:env(safe-area-inset-bottom,0px);width:0;height:0;pointer-events:none;visibility:hidden;';
+    root.appendChild(this.safeProbe);
+
     this.showIdle();
 
     window.addEventListener('pointerdown', (e) => this.onDown(e), { passive: false });
@@ -35,7 +41,7 @@ export class Joystick {
     });
   }
 
-  // Khi không chạm: hiện joystick mờ ở góc trái dưới để người chơi biết chỗ điều khiển
+  // Khi không chạm: hiện joystick mờ ở góc trái dưới (tránh vùng tai thỏ safe-area-inset) để người chơi biết chỗ điều khiển
   showIdle() {
     if (!this.cfg.idleHint) {
       this.base.style.display = 'none';
@@ -43,14 +49,23 @@ export class Joystick {
     }
     this.base.style.display = 'block';
     this.base.classList.add('idle');
-    this.placeAt(this.cfg.idleHintX, window.innerHeight - this.cfg.idleHintY);
+    const safeL = this.safeProbe?.offsetLeft || 0;
+    const safeB = window.innerHeight - (this.safeProbe?.offsetTop || window.innerHeight);
+    this.placeAt(this.cfg.idleHintX + safeL, window.innerHeight - this.cfg.idleHintY - Math.max(0, safeB * 0.5));
     this.setKnob(0, 0);
   }
 
   placeAt(x, y) {
-    this.cx = x;
-    this.cy = y;
-    this.base.style.transform = `translate(${x - this.cfg.radius}px, ${y - this.cfg.radius}px)`;
+    const r = this.cfg.radius;
+    const safeL = this.safeProbe?.offsetLeft || 0;
+    const safeB = Math.max(0, window.innerHeight - (this.safeProbe?.offsetTop || window.innerHeight));
+    const minX = safeL + r + 8;
+    const maxX = Math.max(minX, window.innerWidth * this.cfg.zoneWidth - r * 0.25);
+    const minY = r + 54;
+    const maxY = Math.max(minY, window.innerHeight - safeB - r - 8);
+    this.cx = Math.min(maxX, Math.max(minX, x));
+    this.cy = Math.min(maxY, Math.max(minY, y));
+    this.base.style.transform = `translate(${this.cx - r}px, ${this.cy - r}px)`;
   }
 
   setKnob(dx, dy) {

@@ -48,8 +48,7 @@ export class ElementPicker {
       e.preventDefault();
       if (e.target.closest('[data-do="close-picker"]')) {
         onClick();
-        this.zoom(null);
-        this.el.hidden = true;
+        this.close();
         return;
       }
       const gtBtn = e.target.closest('[data-gt]');
@@ -72,9 +71,15 @@ export class ElementPicker {
       const id = this.zoomed;
       this.zoom(null);
       if (act !== 'pick') return;
-      this.el.hidden = true;
+      this.close();
       onPick(id, this.gender);
     });
+  }
+
+  close() {
+    this.zoom(null);
+    this.el.hidden = true;
+    document.body.classList.remove('picker-open');
   }
 
   get isOpen() {
@@ -114,5 +119,6 @@ export class ElementPicker {
     this.zoom(null);
     for (const b of this.el.querySelectorAll('.hanh')) b.classList.toggle('on', b.dataset.el === current);
     this.el.hidden = false;
+    document.body.classList.add('picker-open');
   }
 }

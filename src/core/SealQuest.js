@@ -1,18 +1,21 @@
 import * as THREE from 'three';
 import affixData from '../data/elite_affixes.json';
 import playerCfg from '../data/player.json';
+import rules from '../data/rules.json';
 import { NearVfx } from '../vfx/NearVfx.js';
 import { makeCoins, makeLoot } from '../render/models.js';
 import { RARITY, itemName, itemQualityLabel, rollDrops } from '../items/items.js';
-import { rollCoins } from '../items/economy.js';
+import { precious, rollCoins, salvageValue } from '../items/economy.js';
 import eco from '../data/economy.json';
 
 // Vòng lặp map (GDD 1, 2.2, 2.3): hạ tinh anh → nhặt ấn triện → mở kết giới phòng boss.
-// Chết chơi lại vẫn GIỮ: ấn đã lấy, tinh anh đã hạ, đồ còn nằm trên đất, kết giới đã mở.
+// Chết chơi lại vẫn GIỮ: ấn đã lấy, tinh anh đã hạ, đồ quý còn nằm trên đất, kết giới đã mở.
+// Tự gom tiền đồng và tự phân giải đồ rơi phẩm thấp tồn đọng lâu ngày để bản lưu luôn nhẹ & 60 FPS (Lỗi #14, #16 PLAN.md).
 
-const SLOT_STEP = 0.45; // giây giữa 2 ô ấn sáng lên
-const OPEN_DELAY = 0.7; // ô cuối sáng xong thì kết giới vỡ
-const PASS_DELAY = 0.5; // kết giới tan bớt mới đi qua được
+const SLOT_STEP = rules.sealGate.slotStepSec;
+const OPEN_DELAY = rules.sealGate.openDelaySec;
+const PASS_DELAY = rules.sealGate.passDelaySec;
+const DROP_CFG = rules.drops;
 
 export class SealQuest {
   constructor(game) {
@@ -43,13 +46,30 @@ export class SealQuest {
     }
   }
 
-  // Tiến độ để lưu game
+  // Tiến độ để lưu game: luôn giữ đủ Ấn Triện & giới hạn tối đa maxSavedDrops món quý/mới nhất để không phình localStorage
   state() {
+    const seals = [];
+    const others = [];
+    for (let i = 0; i < this.drops.length; i++) {
+      const d = this.drops[i];
+      if (d.kind === 'seal') seals.push(d);
+      else others.push(d);
+    }
+    if (others.length > DROP_CFG.maxSavedDrops) {
+      others.sort((a, b) => {
+        const pa = a.kind === 'item' && precious(a.item) ? 1 : 0;
+        const pb = b.kind === 'item' && precious(b.item) ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        return a.t - b.t;
+      });
+      others.length = DROP_CFG.maxSavedDrops;
+    }
+    const savedList = [...seals, ...others];
     return {
       seals: this.seals,
       downed: [...this.downed],
       gateOpen: this.gateOpen || this.passT >= 0,
-      drops: this.drops.map((d) => [d.kind, +d.pos.x.toFixed(1), +d.pos.z.toFixed(1), d.item]),
+      drops: savedList.map((d) => [d.kind, +d.pos.x.toFixed(1), +d.pos.z.toFixed(1), d.item]),
     };
   }
 
@@ -142,7 +162,47 @@ export class SealQuest {
         });
       }
     }
-    this.drops.push(drop);
+      this.drops.push(drop);
+      this._pruneOverflowDrops();
+    }
+
+  // Tự gom đống tiền cũ & tự phân giải đồ rơi phẩm thấp vượt ngưỡng để mặt đất không tồn đọng hàng trăm object qua nhiều lượt
+  _pruneOverflowDrops() {
+    const g = this.game;
+    const p = g.player;
+    let coinPiles = 0;
+    let lowItems = 0;
+    let oldestCoinIdx = -1;
+    let oldestLowIdx = -1;
+    for (let i = 0; i < this.drops.length; i++) {
+      const d = this.drops[i];
+      if (d.kind === 'coin') {
+        coinPiles++;
+        if (oldestCoinIdx < 0) oldestCoinIdx = i;
+      } else if (d.kind === 'item' && !precious(d.item)) {
+        lowItems++;
+        if (oldestLowIdx < 0) oldestLowIdx = i;
+      }
+    }
+    if (coinPiles > DROP_CFG.maxFloorCoinPiles && oldestCoinIdx >= 0) {
+      const cd = this.drops[oldestCoinIdx];
+      p.inventory.addCoins(cd.item);
+      cd.obj?.removeFromParent();
+      this.drops.splice(oldestCoinIdx, 1);
+    }
+    if (lowItems > DROP_CFG.maxFloorLowItems && oldestLowIdx >= 0) {
+      // Tìm lại chỉ số sau khi có thể đã splice coin
+      const idx = this.drops.findIndex((d) => d.kind === 'item' && !precious(d.item));
+      if (idx >= 0) {
+        const ld = this.drops[idx];
+        const got = salvageValue(ld.item);
+        p.inventory.scrap += got;
+        if (ld.beamVfx) ld.beamVfx.release();
+        ld.obj?.removeFromParent();
+        this.drops.splice(idx, 1);
+        g.ui.toast(`⚙️ Tự thu gom đồ rơi cũ dưới đất (+${got} đồng vụn)`);
+      }
+    }
   }
 
   update(dt) {
@@ -161,7 +221,24 @@ export class SealQuest {
         d.obj.rotation.y += dt * 1.5;
         if (d.beamVfx) d.beamVfx.update(true);
       } else d.vfx.update(true);
-      if (p.dead || d.t < 0.6) continue;
+      if (p.dead || d.t < DROP_CFG.pickupMinAgeSec) continue;
+      // Tự hút tiền đồng rơi quá lâu trên sàn để không mất tiền & sạch bộ nhớ
+      if (d.kind === 'coin' && d.t >= DROP_CFG.coinAutoCollectSec) {
+        p.inventory.addCoins(d.item);
+        d.obj?.removeFromParent();
+        this.drops.splice(i, 1);
+        continue;
+      }
+      // Đồ phẩm thấp nằm quá lâu trên sàn mà chưa nhặt thì tự phân giải thành đồng vụn (Ấn Triện & Đồ Quý giữ vĩnh viễn)
+      if (d.kind === 'item' && !precious(d.item) && d.t >= DROP_CFG.lowItemAutoSalvageSec) {
+        const got = salvageValue(d.item);
+        p.inventory.scrap += got;
+        if (d.beamVfx) d.beamVfx.release();
+        d.obj?.removeFromParent();
+        this.drops.splice(i, 1);
+        g.ui.toast(`⚙️ Tự phân giải đồ phẩm thấp bỏ lại (+${got} đồng vụn)`);
+        continue;
+      }
       if (Math.hypot(d.pos.x - p.pos.x, d.pos.z - p.pos.z) > (d.kind === 'coin' ? eco.coinRadius : playerCfg.pickupRadius)) continue;
       if (d.kind === 'seal') {
         this.seals++;

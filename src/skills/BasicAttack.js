@@ -3,6 +3,7 @@ import { computeDamage } from '../combat/damage.js';
 import comboData from '../data/combo.json';
 import passivesData from '../data/passives.json';
 import VFX_TIMING from '../data/vfx_timing.json';
+import rules from '../data/rules.json';
 import { Projectiles } from './Projectiles.js';
 import { SWEEP_EASE } from '../render/weapons/can_dai.js';
 
@@ -70,8 +71,8 @@ export class BasicAttack {
   }
 
   get interval() {
-    // Trần tốc đánh 3 lần/giây (GDD 7.3)
-    return 1 / Math.min(3, this.skill.attackSpeed * (1 + (this.game.player.gear?.attackSpeed || 0) + this.game.player.buffSpeed));
+    // Trần tốc đánh đọc từ rules.json (GDD 7.3)
+    return 1 / Math.min(rules.combat.maxAttackSpeed, this.skill.attackSpeed * (1 + (this.game.player.gear?.attackSpeed || 0) + this.game.player.buffSpeed));
   }
 
   // Quái được nhắm (dùng cho cả vòng đỏ cam dưới chân; kiểm tra chênh lệch độ cao |dy| để đứng dưới hào sâu không khóa nhầm quái tít trên vách cao)
@@ -80,7 +81,7 @@ export class BasicAttack {
     const p = g.player.pos;
     const s = this.skill;
     const isRangedSkill = typeof s?.projectileSpeed === 'number' || s?.shape?.type === 'meteor' || s?.shape?.type === 'ground_instant' || maxRange > 5.0;
-    const maxDy = isRangedSkill ? 6.5 : 2.38;
+    const maxDy = isRangedSkill ? rules.combat.rangedMaxDy : rules.combat.meleeMaxDy;
     let best = null;
     let bestD = Infinity;
     for (const m of g.monsters) {

@@ -288,10 +288,90 @@ function buildRig(root, gltf, scale, isFemale = false) {
   });
   skin.frustumCulled = false;
   const mats = [...new Set([skin, ...pieces].map((o) => o.material))];
+  const rimColorU = { value: new THREE.Color('#ffd97a') };
+  const rimStrengthU = { value: 0.0 };
   for (const m of mats) {
     m.color.setRGB(1.7, 1.55, 1.45);
     m.emissiveMap = m.map;
     m.emissive.setRGB(0.55, 0.5, 0.46);
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uHeroRimColor = rimColorU;
+      shader.uniforms.uHeroRimStrength = rimStrengthU;
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nuniform vec3 uHeroRimColor;\nuniform float uHeroRimStrength;',
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `if (uHeroRimStrength > 0.001) {
+            float rimNdotV = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
+            float rimF = pow(1.0 - rimNdotV, 2.75);
+            gl_FragColor.rgb += uHeroRimColor * (rimF * uHeroRimStrength);
+          }
+          #include <dithering_fragment>`,
+        );
+    };
+    m.customProgramCacheKey = () => 'vkmt_hero_rim_v1';
+  }
+
+  // Bóng viền Silhouette X-Ray (GreaterDepth) dùng chung xương GPU với skin: chỉ hiện viền nguyên tố thanh mảnh
+  // tại đúng vùng bị thân quái lớn / tán cây / cột đá che khuất (Lỗi #17 PLAN.md, 0 tính toán xương phụ).
+  const xrayMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uRimCol: rimColorU,
+      uAlpha: { value: 0.34 },
+    },
+    vertexShader: [
+      '#include <common>',
+      '#include <skinning_pars_vertex>',
+      'varying vec3 vNView;',
+      'varying vec3 vVDir;',
+      'void main() {',
+      '  #include <beginnormal_vertex>',
+      '  #include <skinbase_vertex>',
+      '  #include <skinnormal_vertex>',
+      '  #include <defaultnormal_vertex>',
+      '  #include <begin_vertex>',
+      '  #include <skinning_vertex>',
+      '  vec4 mvPos = modelViewMatrix * vec4(transformed, 1.0);',
+      '  vNView = normalize(transformedNormal);',
+      '  vVDir = normalize(-mvPos.xyz);',
+      '  gl_Position = projectionMatrix * mvPos;',
+      '}',
+    ].join('\n'),
+    fragmentShader: [
+      'uniform vec3 uRimCol;',
+      'uniform float uAlpha;',
+      'varying vec3 vNView;',
+      'varying vec3 vVDir;',
+      'void main() {',
+      '  float ndv = clamp(abs(dot(normalize(vNView), normalize(vVDir))), 0.0, 1.0);',
+      '  float rim = pow(1.0 - ndv, 1.85);',
+      '  float a = clamp((0.16 + rim * 0.84) * uAlpha, 0.0, 0.65);',
+      '  if (a < 0.02) discard;',
+      '  gl_FragColor = vec4(uRimCol * (0.85 + rim * 0.6), a);',
+      '  #include <colorspace_fragment>',
+      '}',
+    ].join('\n'),
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    depthFunc: THREE.GreaterDepth,
+  });
+  const xrayMesh = new THREE.SkinnedMesh(skin.geometry, xrayMat);
+  xrayMesh.bind(skin.skeleton, skin.bindMatrix);
+  xrayMesh.castShadow = false;
+  xrayMesh.receiveShadow = false;
+  xrayMesh.frustumCulled = false;
+  xrayMesh.renderOrder = 44;
+  xrayMesh.visible = false;
+  skin.parent.add(xrayMesh);
+
+  function setRimLight(colorHex = '#ffd97a', strength = 0.44) {
+    if (colorHex) rimColorU.value.set(colorHex);
+    rimStrengthU.value = Math.max(0, strength);
+    xrayMesh.visible = rimStrengthU.value > 0.01;
   }
   const wornState = {};
   function wear(slot, on) {
@@ -831,6 +911,8 @@ function buildRig(root, gltf, scale, isFemale = false) {
     flashMats: mats,
     wornState,
     wear,
+    applyGearLook,
+    setRimLight,
     slots,
     weapons: ['tt_dk', ...Object.keys(arms)],
     get weaponId() {
@@ -1085,10 +1167,17 @@ export function makeHero(initialGender = 'nam') {
       const prevWeapon = rig.weaponId;
       const prevLook = rig.lookId;
       const prevWorn = { ...rig.wornState };
+      const prevRimCol = rig.rimColorHex;
+      const prevRimStr = rig.rimStrengthVal;
       gender = g;
       rig = buildRig(root, pickGltf(gender), SCALE_BY_GENDER[gender], gender === 'nu');
       rig.setWeapon(prevWeapon, prevLook);
       for (const s of rig.slots) rig.wear(s, !!prevWorn[s]);
+      if (prevRimStr > 0) {
+        rig.rimColorHex = prevRimCol;
+        rig.rimStrengthVal = prevRimStr;
+        rig.setRimLight?.(prevRimCol, prevRimStr);
+      }
     },
     get skin() {
       return rig.skin;
@@ -1125,6 +1214,11 @@ export function makeHero(initialGender = 'nam') {
     },
     wear: (slot, on) => rig.wear(slot, on),
     applyGearLook: (eq, rank, arch) => rig.applyGearLook?.(eq, rank, arch),
+    setRimLight: (col, str = 0.44) => {
+      rig.rimColorHex = col;
+      rig.rimStrengthVal = str;
+      rig.setRimLight?.(col, str);
+    },
     setWeapon: (id, look) => rig.setWeapon(id, look),
     muzzle: (out) => rig.muzzle(out),
     bladeSegment: (b, t) => rig.bladeSegment(b, t),

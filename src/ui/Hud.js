@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import elements from '../data/elements.json';
+import rules from '../data/rules.json';
 
 // Giao diện trong trận (GDD 9.1): thanh máu, đồng hồ tới lúc boss cuồng nộ, số sát thương bật lên,
 // thanh máu quái, nút Đánh thường, màn "ngã xuống".
@@ -17,12 +18,23 @@ export class Hud {
     this.barLayer = document.getElementById('mob-bars');
     this.deathEl = document.getElementById('death');
     this.lostEl = this.deathEl.querySelector('.death-lost');
+    this.deathFloorEl = this.deathEl.querySelector('.death-floor');
+    this.deathTimeEl = this.deathEl.querySelector('.ds-time');
+    this.deathKillsEl = this.deathEl.querySelector('.ds-kills');
+    this.deathLostValEl = this.deathEl.querySelector('.ds-lost');
+    this.deathRetryBtn = this.deathEl.querySelector('.death-retry-btn');
+    this.deathHomeBtn = this.deathEl.querySelector('.death-home-btn');
+    this.deathGuardT = 0;
     this.coinEl = document.getElementById('coins');
     this.numbers = [];
     this.pool = [];
     this.bars = new Map();
+    this._barFrame = 0;
     this.attackHeld = false;
+    this.attackPointers = new Set();
     this.lastHp = -1;
+    this.lastClockText = '';
+    this.lastClockRage = null;
 
     // Cảm giác lúc đánh nhau (HUY duyệt 2026-12-09): khúc máu vừa mất tụt chậm theo sau,
     // viền đỏ chớp khi trúng đòn, viền đỏ đập như tim khi máu dưới 30%
@@ -47,6 +59,7 @@ export class Hud {
     const press = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (e.pointerId !== undefined) this.attackPointers.add(e.pointerId);
       this.attackHeld = true;
       btn.classList.add('down');
       // Vòng sáng lan ra mỗi lần bấm
@@ -56,19 +69,28 @@ export class Hud {
       btn.appendChild(ring);
       btn.setPointerCapture?.(e.pointerId);
     };
-    const release = () => {
-      this.attackHeld = false;
-      btn.classList.remove('down');
+    const release = (e) => {
+      if (e && e.pointerId !== undefined) this.attackPointers.delete(e.pointerId);
+      else this.attackPointers.clear();
+      this.attackHeld = this.attackPointers.size > 0;
+      if (!this.attackHeld && !this.keyAttack && this.attackPulseT <= 0) {
+        btn.classList.remove('down');
+      }
     };
     btn.addEventListener('pointerdown', press);
     btn.addEventListener('pointerup', release);
     btn.addEventListener('pointercancel', release);
     btn.addEventListener('lostpointercapture', release);
+    window.addEventListener('blur', () => this.autoAttackOff());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.autoAttackOff();
+    });
 
     this.sealsEl = document.getElementById('seals');
     this.sealsKey = '';
     this.toastEl = document.getElementById('toast');
-    this.toastT = 0;
+    this.toastActive = [];
+    this.toastPending = [];
     this.whisperEl = document.getElementById('story-whisper');
     this.whisperWho = this.whisperEl?.querySelector('.sw-who');
     this.whisperText = this.whisperEl?.querySelector('.sw-text');
@@ -166,8 +188,9 @@ export class Hud {
     return this.attackHeld || this.keyAttack || this.attackPulseT > 0 || this.autoAttack;
   }
 
-  // Ngắt giữ nút đánh khi kích hoạt Áo tơi lá tàng hình (GDD 5.2)
+  // Ngắt giữ nút đánh khi kích hoạt Áo tơi lá tàng hình hoặc khi rời ứng dụng / xoay dọc (Lỗi #21 PLAN.md)
   autoAttackOff() {
+    this.attackPointers.clear();
     this.attackHeld = false;
     this.keyAttack = false;
     this.attackPulseT = 0;
@@ -365,10 +388,32 @@ export class Hud {
     this.sealsEl.innerHTML = Array.from({ length: need }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('');
   }
 
-  toast(text) {
-    this.toastEl.textContent = text;
+  // Hàng đợi Toast 3 dòng không đè nhau, tạm dừng đếm giờ khi đang mở bảng UI (Lỗi #24 PLAN.md)
+  toast(text, duration = 2.8) {
+    const msg = String(text || '').trim();
+    if (!msg || !this.toastEl) return;
+    const existing = this.toastActive.find((x) => x.text === msg);
+    if (existing) {
+      existing.t = Math.max(existing.t, duration);
+      return;
+    }
+    const queued = this.toastPending.find((x) => x.text === msg);
+    if (queued) return;
+    if (this.toastActive.length < 3) {
+      this._spawnToastLine(msg, duration);
+    } else {
+      if (this.toastPending.length >= 9) this.toastPending.shift();
+      this.toastPending.push({ text: msg, duration });
+    }
+  }
+
+  _spawnToastLine(text, duration) {
+    const line = document.createElement('div');
+    line.className = 'toast-line';
+    line.textContent = text;
+    this.toastEl.appendChild(line);
     this.toastEl.classList.add('show');
-    this.toastT = 2.6;
+    this.toastActive.push({ text, t: duration, el: line });
   }
 
   // Lời thì thầm từ ngọc bội sư phụ hoặc mảnh thẻ tre ký ức (không khóa tay điều khiển)
@@ -383,28 +428,68 @@ export class Hud {
     this.whisperT = seconds;
   }
 
-  // label: chữ thay đồng hồ (thiên kiếp, việc 3.8)
+  // label: chữ thay đồng hồ (thiên kiếp, việc 3.8) — chỉ ghi DOM khi chữ đổi thật (Lỗi #27 PLAN.md)
   setClock(secondsLeft, label = null) {
+    let nextText = '';
+    let isRage = false;
     if (label) {
-      this.clock.textContent = label;
-      this.clock.classList.add('rage');
-      return;
+      nextText = label;
+      isRage = true;
+    } else if (secondsLeft <= 0) {
+      nextText = 'Boss cuồng nộ!';
+      isRage = true;
+    } else {
+      const m = Math.floor(secondsLeft / 60);
+      const s = Math.floor(secondsLeft % 60);
+      nextText = `Cuồng nộ ${m}:${String(s).padStart(2, '0')}`;
+      isRage = false;
     }
-    if (secondsLeft <= 0) {
-      this.clock.textContent = 'Boss cuồng nộ!';
-      this.clock.classList.add('rage');
-      return;
+    if (nextText !== this.lastClockText) {
+      this.lastClockText = nextText;
+      this.clock.textContent = nextText;
     }
-    const m = Math.floor(secondsLeft / 60);
-    const s = Math.floor(secondsLeft % 60);
-    this.clock.textContent = `Cuồng nộ ${m}:${String(s).padStart(2, '0')}`;
-    this.clock.classList.remove('rage');
+    if (isRage !== this.lastClockRage) {
+      this.lastClockRage = isRage;
+      this.clock.classList.toggle('rage', isRage);
+    }
   }
 
-  // lost: số tiền đồng vừa mất
-  showDeath(show, lost = 0) {
-    if (show) this.lostEl.textContent = lost ? `Mất ${lost} tiền đồng` : '';
-    this.deathEl.hidden = !show;
+  get canRetryDeath() {
+    return !this.deathEl.hidden && this.deathGuardT <= 0;
+  }
+
+  // Bảng Tổng Kết Tử Trận + Khóa 0.9s chống chạm nhầm (Lỗi #19 PLAN.md)
+  showDeath(show, summary = 0) {
+    if (!show) {
+      this.deathGuardT = 0;
+      this.deathEl.hidden = true;
+      return;
+    }
+    const info = typeof summary === 'object' && summary !== null ? summary : { lost: Number(summary) || 0, time: 0, kills: 0, floorName: '' };
+    const lost = info.lost || 0;
+    const secs = Math.max(0, Math.floor(info.time || 0));
+    const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+    const ss = String(secs % 60).padStart(2, '0');
+    if (this.lostEl) this.lostEl.textContent = lost ? `Mất ${lost} tiền đồng` : 'Không mất tiền đồng';
+    if (this.deathFloorEl) this.deathFloorEl.textContent = info.floorName || '';
+    if (this.deathTimeEl) this.deathTimeEl.textContent = `${mm}:${ss}`;
+    if (this.deathKillsEl) this.deathKillsEl.textContent = String(info.kills || 0);
+    if (this.deathLostValEl) this.deathLostValEl.textContent = lost ? `−${lost}` : '0';
+
+    this.deathGuardT = rules.death?.retryGuardSec ?? 0.9;
+    this._syncDeathButtons();
+    this.deathEl.hidden = false;
+  }
+
+  _syncDeathButtons() {
+    const locked = this.deathGuardT > 0;
+    if (this.deathRetryBtn) {
+      this.deathRetryBtn.disabled = locked;
+      this.deathRetryBtn.textContent = locked ? `Định thần (${this.deathGuardT.toFixed(1)}s)…` : '⚔️ Tái Chiến Tầng Này';
+    }
+    if (this.deathHomeBtn) {
+      this.deathHomeBtn.disabled = locked;
+    }
   }
 
   // Số sát thương bật lên. kind: 'deal' | 'crit' | 'hurt' | 'heal' | 'coin' | 'dodge' | 'perfect'
@@ -429,8 +514,28 @@ export class Hud {
     });
   }
 
-  update(dt, camera, w, h, monsters, fog) {
-    if (this.toastT > 0 && (this.toastT -= dt) <= 0) this.toastEl.classList.remove('show');
+  update(dt, camera, w, h, monsters, fog, uiPaused = false) {
+    if (!this.deathEl.hidden && this.deathGuardT > 0) {
+      this.deathGuardT = Math.max(0, this.deathGuardT - dt);
+      this._syncDeathButtons();
+    }
+    if (!uiPaused && this.toastActive.length > 0) {
+      for (let i = this.toastActive.length - 1; i >= 0; i--) {
+        const item = this.toastActive[i];
+        item.t -= dt;
+        if (item.t <= 0) {
+          item.el.remove();
+          this.toastActive.splice(i, 1);
+        }
+      }
+      while (this.toastActive.length < 3 && this.toastPending.length > 0) {
+        const next = this.toastPending.shift();
+        this._spawnToastLine(next.text, next.duration);
+      }
+      if (!this.toastActive.length) {
+        this.toastEl.classList.remove('show');
+      }
+    }
     if (this.whisperT > 0 && (this.whisperT -= dt) <= 0 && this.whisperEl) {
       this.whisperEl.classList.remove('show');
     }
@@ -472,14 +577,14 @@ export class Hud {
       n.el.style.opacity = a;
     }
 
-    // Thanh máu quái: chỉ hiện khi đã bị đánh và đang nhìn thấy. Tinh anh, thủ lĩnh: hiện ngay khi nó phát hiện người chơi, kèm tên
-    const seen = new Set();
-    for (const m of monsters) {
+    // Thanh máu quái (Zero-GC: đánh dấu _seenFrame thay vì tạo new Set() mỗi khung — Lỗi #13 PLAN.md)
+    const frameStamp = (this._barFrame = (this._barFrame + 1) | 0);
+    for (let i = 0; i < monsters.length; i++) {
+      const m = monsters[i];
       if (m.boss) continue;
       const named = m.elite || m.leader;
       const hidden = named ? !m.aggro && m.hp >= m.maxHp : m.hp >= m.maxHp;
       if (m.dead || hidden || !fog.isExploredAt(m.pos.x, m.pos.z)) continue;
-      seen.add(m);
       let bar = this.bars.get(m);
       if (!bar) {
         bar = document.createElement('div');
@@ -497,6 +602,7 @@ export class Hud {
         this.barLayer.appendChild(bar);
         this.bars.set(m, bar);
       }
+      bar._seenFrame = frameStamp;
       v.set(m.pos.x, (m.pos.y || 0) + 2.3 * m.def.scale, m.pos.z).project(camera);
       bar.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px) translate(-50%, -50%)`;
       bar.firstChild.style.transform = `scaleX(${Math.max(0, m.hp / m.maxHp)})`;
@@ -504,7 +610,7 @@ export class Hud {
       bar.classList.toggle('broken', m.status.armorMul < 1);
     }
     for (const [m, bar] of this.bars) {
-      if (!seen.has(m)) {
+      if (bar._seenFrame !== frameStamp) {
         bar.remove();
         this.bars.delete(m);
       }

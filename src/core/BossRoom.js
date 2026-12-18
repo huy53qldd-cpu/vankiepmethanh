@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import rules from '../data/rules.json';
 import { NearVfx } from '../vfx/NearVfx.js';
 import { makeStake } from '../render/stake.js';
 
@@ -6,8 +7,8 @@ import { makeStake } from '../render/stake.js';
 // sau khi hạ boss, trong 2.6 giây cọc đứt xích trồi lên nổ vỡ, thắp sáng dải vân rồng rồi mở cổng sang map sau.
 // down (đã hạ boss / nhổ cọc) được giữ khi chết và khi lưu game.
 
-const PORTAL_DELAY = 2.6; // khớp 3 nhịp nhổ và phá cọc trấn yểm
-const PORTAL_RADIUS = 1.5;
+const PORTAL_DELAY = rules.bossRoom.portalDelaySec;
+const PORTAL_RADIUS = rules.bossRoom.portalRadius;
 
 export class BossRoom {
   constructor(game) {
@@ -230,8 +231,8 @@ export class BossRoom {
         }
         // Nhịp trống đồng tử khí đập trầm đục khi người chơi tiến vào bán kính 42m quanh Huyệt Trấn Yểm
         const distToBoss = Math.hypot(p.pos.x - this.guardPos.x, p.pos.z - this.guardPos.z);
-        if (distToBoss < 42 && !p.dead) {
-          if (!this.dreadWarned && distToBoss < 36) {
+        if (distToBoss < rules.bossRoom.dreadSenseRadius && !p.dead) {
+          if (!this.dreadWarned && distToBoss < rules.bossRoom.dreadToastRadius) {
             this.dreadWarned = true;
             g.ui?.toast('Tử khí nồng đặc — Huyệt Trấn Yểm và Cự Thần Hộ Cọc đang ở ngay phía trước!');
           }

@@ -26,17 +26,17 @@
         <div id="hero-nameplate" hidden></div>
         <div id="hp"><div class="fill"></div><div class="text">100 / 100</div></div>
         <div id="mp" hidden><div class="fill"></div><div class="text"></div></div>
-        <div id="tuvi" data-ui title="Tu vi: phần trăm lên tầng sau"><div class="fill"></div><div class="text"></div></div>
-        <div id="coins"></div>
-        <div id="seals"></div>
-        <div id="fps" data-ui title="Chạm để ẩn / hiện">-- FPS</div>
+        <div id="tuvi" data-ui role="button" aria-label="Thanh Tu Vi và Đột Phá Cảnh Giới" title="Tu vi: phần trăm lên tầng sau"><div class="fill"></div><div class="text"></div></div>
+        <div id="coins" aria-label="Tiền đồng hiện có"></div>
+        <div id="seals" title="3 Ấn Triện: Hạ Tinh Anh thu đủ 3 Ấn để phá kết giới phòng Boss"></div>
+        <div id="fps" data-ui role="button" aria-label="Ẩn hiện bộ đếm FPS" title="Chạm để ẩn / hiện">-- FPS</div>
       </div>
-      <div id="enrage-clock">Cuồng nộ 15:00</div>
+      <div id="enrage-clock" title="Đồng hồ Cuồng Nộ: Quá thời gian này Boss sẽ thức tỉnh sức mạnh cuồng bạo">Cuồng nộ 15:00</div>
       <div id="boss-bar" hidden><div class="track"><div class="fill"></div></div><div class="name"></div></div>
       <div id="top-right">
         <div id="top-btns">
-          <div id="btn-bag" data-ui title="Túi đồ (phím B)"></div>
-          <div id="btn-menu" data-ui title="Tạm dừng / menu"></div>
+          <div id="btn-bag" data-ui role="button" aria-label="Mở Túi đồ" title="Túi đồ (phím B)"></div>
+          <div id="btn-menu" data-ui role="button" aria-label="Mở Menu tạm dừng và Cài đặt" title="Tạm dừng / menu"></div>
         </div>
         <div id="compass" title="La bàn thầy địa lý: chỉ hướng phòng boss">
           <div class="needle"></div>
@@ -58,24 +58,35 @@
     </div>
 
     <div id="controls">
-      <div id="btn-act" data-ui hidden title="Phím E">Xoay trống</div>
-      <div id="btn-dash" data-ui title="Lướt Tàn Ảnh (Phím Shift / K)">
+      <div id="btn-act" data-ui role="button" aria-label="Tương tác ngữ cảnh" hidden title="Phím E">Xoay trống</div>
+      <div id="btn-dash" data-ui role="button" aria-label="Lướt Tàn Ảnh" title="Lướt Tàn Ảnh (Phím Shift / K)">
         <i class="cd-sweep"></i>
         <span class="dash-lbl">LƯỚT</span>
         <small class="dash-sec"></small>
         <div class="dash-pips"><i class="pip on"></i><i class="pip on"></i></div>
       </div>
-      <div id="btn-skill" data-ui hidden title="Skill vũ khí phụ (phím F)"></div>
-      <div id="btn-mpot" data-ui hidden title="Bình MP (phím R)"></div>
-      <div id="btn-pill" data-ui hidden title="Uống Mật ong rừng (phím Q)"></div>
-      <div id="btn-attack" data-ui title="Đánh (phím cách)"></div>
+      <div id="btn-skill" data-ui role="button" aria-label="Kỹ năng Pháp bảo phụ" hidden title="Skill vũ khí phụ (phím F)"></div>
+      <div id="btn-mpot" data-ui role="button" aria-label="Uống Bình Linh Tuyền MP" hidden title="Bình MP (phím R)"></div>
+      <div id="btn-pill" data-ui role="button" aria-label="Uống Mật ong rừng" hidden title="Uống Mật ong rừng (phím Q)"></div>
+      <div id="btn-attack" data-ui role="button" aria-label="Đánh thường" title="Đánh (phím cách)"></div>
     </div>
 
     <div id="death" hidden>
       <div class="death-box">
+        <p class="death-tag">HỒI HỒN ĐỊNH THẦN</p>
         <p class="death-title">Ngã xuống</p>
-        <p class="death-lost"></p>
-        <p class="death-sub">Chạm để chơi lại map</p>
+        <p class="death-floor"></p>
+        <div class="death-summary">
+          <div class="ds-cell"><span>Thời gian</span><b class="ds-time">00:00</b></div>
+          <div class="ds-cell"><span>Quái đã hạ</span><b class="ds-kills">0</b></div>
+          <div class="ds-cell"><span>Tiền đồng rơi</span><b class="ds-lost">0</b></div>
+        </div>
+        <p class="death-lost" hidden></p>
+        <div class="death-actions">
+          <button type="button" class="main death-retry-btn" data-death-act="retry" disabled>Định thần (0.9s)…</button>
+          <button type="button" class="death-home-btn" data-death-act="home" disabled>🏡 Về Làng</button>
+        </div>
+        <p class="death-sub">Ấn triện &amp; tiến độ mở đường vẫn được giữ nguyên</p>
       </div>
     </div>
 
@@ -90,10 +101,10 @@
 
     <div id="bag" class="overlay" hidden>
       <div class="bag-box">
-        <div class="bag-head"><b>Túi đồ</b><span class="stats"></span><button data-do="close">Đóng</button></div>
-        <div class="worn"></div>
-        <div class="grid"></div>
-        <div class="info"></div>
+        <div class="bag-head"><b>Túi đồ</b><span class="stats"></span><button type="button" data-do="close">Đóng</button></div>
+        <div class="worn" data-native-touch></div>
+        <div class="grid" data-native-touch></div>
+        <div class="info" data-native-touch></div>
       </div>
     </div>
 

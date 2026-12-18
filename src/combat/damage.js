@@ -1,5 +1,8 @@
 import elements from '../data/elements.json';
 import progression50 from '../data/items/progression_50maps.json';
+import rules from '../data/rules.json';
+
+const COMBAT_RULES = rules.combat;
 
 // Hệ thống Toán học Sát thương & Phòng thủ chuẩn Liên Minh Huyền Thoại (Chống lạm phát 50 Tầng):
 // 1. Tách bạch Công Cơ Bản (Base ATK theo cấp) + Công Cộng Thêm (Bonus ATK từ trang bị), các nguồn % tăng ST cộng tuyến tính (không nhân chồng cấp số nhân).
@@ -16,7 +19,7 @@ export function elementMultiplier(attackEl, targetEl) {
 }
 
 export function effectiveDefense(rawDef, pctPen = 0, flatPen = 0) {
-  const clampedPct = Math.min(0.6, Math.max(0, pctPen || 0));
+  const clampedPct = Math.min(COMBAT_RULES.penetrationCap, Math.max(0, pctPen || 0));
   const afterPct = Math.max(0, rawDef || 0) * (1 - clampedPct);
   return Math.max(0, afterPct - Math.max(0, flatPen || 0));
 }
@@ -51,19 +54,19 @@ export function floorDifficulty(mapIndex = 1) {
 // target:   { armor, magicResist, element, armorMul?, mrMul?, resist?: { hành: % } }
 export function computeDamage(attacker, coef, damageType, target, rng = Math.random) {
   const baseRaw = Math.max(0, attacker.atk || 0) * Math.max(0, coef || 0);
-  // Các nguồn % khuếch đại sát thương cộng tuyến tính vào 1 rổ duy nhất (trần +85%)
-  let dmg = baseRaw * (1 + Math.min(0.85, Math.max(-0.5, attacker.bonusPct || 0)));
+  // Các nguồn % khuếch đại sát thương cộng tuyến tính vào 1 rổ duy nhất (trần +85% từ rules.json)
+  let dmg = baseRaw * (1 + Math.min(COMBAT_RULES.bonusPctMax, Math.max(COMBAT_RULES.bonusPctMin, attacker.bonusPct || 0)));
   dmg *= elementMultiplier(attacker.element, target.element);
 
   let crit = false;
-  const critCap = Math.min(0.75, Math.max(0, attacker.critChance || 0));
+  const critCap = Math.min(COMBAT_RULES.critChanceCap, Math.max(0, attacker.critChance || 0));
   if (attacker.forceCrit || (critCap > 0 && rng() < critCap)) {
     // Bội số chí mạng chuẩn LMHT: gốc 150%, tối đa 205% khi cộng đồ ST Bạo kích
-    dmg *= Math.min(2.05, Math.max(1.5, attacker.critMul || 1.5));
+    dmg *= Math.min(COMBAT_RULES.maxCritMul, Math.max(COMBAT_RULES.baseCritMul, attacker.critMul || COMBAT_RULES.baseCritMul));
     crit = true;
   }
 
-  const elemRes = Math.min(0.35, Math.max(0, target.resist?.[attacker.element] || 0));
+  const elemRes = Math.min(COMBAT_RULES.elemResistCap, Math.max(0, target.resist?.[attacker.element] || 0));
   dmg *= 1 - elemRes;
 
   const isMagic = damageType === 'magic';

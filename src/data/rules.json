@@ -1,0 +1,47 @@
+{
+  "_note": "Hằng số quy tắc chiến đấu, giới hạn chống lạm phát LMHT, thời gian mở cổng/kết giới, tương tác bí cảnh và tự thu gom đồ rơi dưới đất (quét lỗi #14, #16 PLAN.md — giữ nguyên 100% giá trị số đã kiểm định).",
+  "combat": {
+    "maxAttackSpeed": 3,
+    "bonusPctMin": -0.5,
+    "bonusPctMax": 0.85,
+    "critChanceCap": 0.75,
+    "baseCritMul": 1.5,
+    "maxCritMul": 2.05,
+    "elemResistCap": 0.35,
+    "penetrationCap": 0.6,
+    "monsterReturnHealPerSec": 0.5,
+    "monsterLeashResumeRatio": 0.5,
+    "monsterWakeReturnRatio": 0.85,
+    "meleeMaxDy": 2.38,
+    "rangedMaxDy": 6.5
+  },
+  "sealGate": {
+    "slotStepSec": 0.45,
+    "openDelaySec": 0.7,
+    "passDelaySec": 0.5
+  },
+  "bossRoom": {
+    "portalDelaySec": 2.6,
+    "portalRadius": 1.5,
+    "dreadSenseRadius": 42,
+    "dreadToastRadius": 36
+  },
+  "secrets": {
+    "drumSteps": 8,
+    "drumUseRange": 2.3,
+    "jarSeeRange": 5,
+    "jarOpenRange": 1.5
+  },
+  "drops": {
+    "pickupMinAgeSec": 0.6,
+    "maxSavedDrops": 18,
+    "maxFloorLowItems": 16,
+    "lowItemAutoSalvageSec": 180,
+    "maxFloorCoinPiles": 22,
+    "coinAutoCollectSec": 90
+  },
+  "death": {
+    "showDelaySec": 0.8,
+    "retryGuardSec": 0.9
+  }
+}

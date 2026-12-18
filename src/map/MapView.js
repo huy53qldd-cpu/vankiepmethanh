@@ -141,8 +141,7 @@ export class MapView {
   }
 
   isWallAt(x, z) {
-    const [tx, tz] = this.tileAt(x, z);
-    return this.isWallTile(tx, tz);
+    return this.isWallTile(Math.floor(x / this.ts), Math.floor(z / this.ts));
   }
 
   // Đẩy hình tròn (tâm pos.x, pos.z, bán kính r) ra khỏi tường. Sửa trực tiếp pos.

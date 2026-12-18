@@ -37,23 +37,24 @@
   ],
   "pills": {
     "dan_linh": "dot_pha_dan_dan_linh",
-    "tu_khi": "dot_pha_dan_tu_khi"
+    "tu_khi": "dot_pha_dan_tu_khi",
+    "ngung_than": "dot_pha_dan_ngung_than"
   },
-  "_lookNote": "Màu cảnh đỉnh núi tạm (chờ hình đích Gemini): giống themes.json colors.",
+  "_lookNote": "Màu cảnh Đỉnh Thiên Trụ Độ Kiếp 3D: bầu trời giông sấm xanh tím than, ánh kim sấm sét tương phản cao.",
   "look": {
-    "background": "#141826",
+    "background": "#0b0e1a",
     "fog": [
-      30,
-      80
+      34,
+      96
     ],
     "colors": {
-      "sky": "#8a90b8",
-      "earth": "#2a2c38",
-      "ambient": 1.6,
-      "sunColor": "#c8d0ff",
-      "sun": 1.4,
-      "rimColor": "#a0b0ff",
-      "rim": 1.2
+      "sky": "#9aa8d8",
+      "earth": "#262433",
+      "ambient": 1.45,
+      "sunColor": "#ffe4a8",
+      "sun": 1.75,
+      "rimColor": "#7ec4ff",
+      "rim": 1.55
     }
   }
 }

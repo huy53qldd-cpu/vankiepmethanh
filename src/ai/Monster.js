@@ -4,6 +4,7 @@ import { NearVfx } from '../vfx/NearVfx.js';
 import { Status } from '../combat/Status.js';
 import { crowd as CROWD } from '../data/monsters.json';
 import elements from '../data/elements.json';
+import rules from '../data/rules.json';
 
 // Quái thường (GDD 2.2, 2.5). Hành vi theo trường "ai" trong monsters.json:
 // - melee_charger (Hổ xám): đuổi theo, tới gần thì dừng, hiện vòng cảnh báo đường thẳng, rồi vồ theo đường đó.
@@ -18,6 +19,7 @@ const tmp = new THREE.Vector3();
 const ANIMATE_RANGE = 24;
 const SLEEP_RANGE = 34; // quái đứng yên ở xa hơn thế này (ngoài khung hình) thì tạm cất đi cho nhẹ máy
 const step = new THREE.Vector3();
+const _readyAtks = [];
 
 export class Monster {
   // opts: { affix, group, pack } – pack: danh sách cả bầy; group dùng chung cho tinh anh và bản tách đôi của nó
@@ -30,6 +32,12 @@ export class Monster {
     this.hp = this.maxHp;
     this.stats = def.stats;
     this.attack = def.attacks[0];
+    let minTrig = Infinity;
+    for (let i = 0; i < def.attacks.length; i++) {
+      if (def.attacks[i].triggerRange < minTrig) minTrig = def.attacks[i].triggerRange;
+    }
+    this._minChaseNear = Number.isFinite(minTrig) ? minTrig * 0.8 : 1.5;
+    this._sepMoved = false;
     this.elite = def.rank === 'elite';
     this.leader = def.rank === 'leader';
     this.common = def.rank === 'normal';
@@ -158,7 +166,7 @@ export class Monster {
   // Phát hiện người chơi: gọi cả bầy (đang rút về ổ mà còn quá xa ổ thì chưa quay lại ngay để tránh kẹt lặp đường đi)
   wake() {
     if (this.aggro) return;
-    if (this.state === 'return' && Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.stats.leashRange * 0.85) return;
+    if (this.state === 'return' && Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.stats.leashRange * rules.combat.monsterWakeReturnRatio) return;
     this.aggro = true;
     if (this.pack) for (const m of this.pack) if (!m.dead && m.state !== 'return') m.aggro = true;
   }
@@ -235,7 +243,10 @@ export class Monster {
     this.cancelAttack();
     this.status.clear();
     if (this.aura) this.aura.release();
-    if (!this.game.benchmarking) this.game.player.onKillMonster?.();
+    if (!this.game.benchmarking) {
+      this.game.runKills = (this.game.runKills || 0) + 1;
+      this.game.player.onKillMonster?.();
+    }
     if (this.group) {
       if (--this.group.alive === 0 && !this.game.benchmarking) this.game.quest.onEliteDown(this.group, this.pos, this.def);
     } else if (!this.summoned && !this.game.benchmarking) this.game.quest.dropLoot(this.leader ? 'leader' : 'normal', this.pos);
@@ -367,7 +378,7 @@ export class Monster {
 
     const playerAlive = !g.player.dead;
     const homeDist = Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z);
-    if (!this.aggro && playerAlive && !g.player.hidden && (this.state !== 'return' || homeDist <= this.stats.leashRange * 0.5) && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
+    if (!this.aggro && playerAlive && !g.player.hidden && (this.state !== 'return' || homeDist <= this.stats.leashRange * rules.combat.monsterLeashResumeRatio) && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
     if (this.aggro && (!playerAlive || g.player.hidden || homeDist > this.stats.leashRange)) {
       this.aggro = false;
       this.cancelAttack();
@@ -390,7 +401,7 @@ export class Monster {
             if (!sees || dist > far) this.walk(p.x, p.z, sees, g.nav.toPlayer, dt);
             else if (dist < near) this.moveTowards(this.pos.x - dx, this.pos.z - dz, this.moveSpeed, dt);
           } else {
-            const near = this.common || this.leader ? CROWD + Math.max(0, this.radius - 0.7) : Math.min(...this.def.attacks.map((a) => a.triggerRange)) * 0.8;
+            const near = this.common || this.leader ? CROWD + Math.max(0, this.radius - 0.7) : this._minChaseNear;
             if (sees && this.surroundAngle !== null) {
               const cur = Math.atan2(this.pos.z - p.z, this.pos.x - p.x);
               flankDiff = Math.atan2(Math.sin(this.surroundAngle - cur), Math.cos(this.surroundAngle - cur));
@@ -420,7 +431,7 @@ export class Monster {
             const n = this.walk(this.home.x, this.home.z, g.map.hasLineOfSight(this.pos.x, this.pos.z, this.home.x, this.home.z), this.homeField, dt) || this.home;
             this.faceTowards(n.x, n.z, dt);
           }
-          this.hp = Math.min(this.maxHp, this.hp + this.maxHp * dt * 0.5);
+          this.hp = Math.min(this.maxHp, this.hp + this.maxHp * dt * rules.combat.monsterReturnHealPerSec);
         }
         break;
       }
@@ -480,12 +491,16 @@ export class Monster {
     this.aura.update(on);
   }
 
-  // Chọn ngẫu nhiên một đòn đã hồi và đủ gần
+  // Chọn ngẫu nhiên một đòn đã hồi và đủ gần (Zero-GC: dùng mảng tĩnh _readyAtks thay cho .filter mỗi khung)
   pickAttack(dist) {
     if (this.gapT > 0) return false;
-    const ready = this.def.attacks.filter((a, i) => this.cooldowns[i] <= 0 && dist <= a.triggerRange);
-    if (!ready.length) return false;
-    this.attack = ready.length > 1 ? this.game.rng.pick(ready) : ready[0];
+    _readyAtks.length = 0;
+    const atks = this.def.attacks;
+    for (let i = 0; i < atks.length; i++) {
+      if (this.cooldowns[i] <= 0 && dist <= atks[i].triggerRange) _readyAtks.push(atks[i]);
+    }
+    if (!_readyAtks.length) return false;
+    this.attack = _readyAtks.length > 1 ? this.game.rng.pick(_readyAtks) : _readyAtks[0];
     return true;
   }
 

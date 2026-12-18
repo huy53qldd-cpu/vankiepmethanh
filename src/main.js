@@ -52,6 +52,7 @@ import { loadAllMonPhu } from './render/mon_phu.js';
 import { runGoldenRuleAudit } from './render/weaponAudit.js';
 import { WeaponCarousel3D, loadCarouselWeapons } from './ui/WeaponCarousel3D.js';
 import { Tribulation, canBreak, pillFor } from './core/Tribulation.js';
+import { REALMS } from './core/Realm.js';
 import './ui/uiImages.js';
 
 blockBrowserZoom();
@@ -61,6 +62,7 @@ const isDevMenu = import.meta.env.DEV || bootParams.has('dev');
 if (
   bootParams.has('test_5giai') ||
   bootParams.has('test_npc_ui') ||
+  bootParams.has('test_kiep') ||
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
   bootParams.has('xem_coc') ||
@@ -114,6 +116,7 @@ const willOpenStartupCarousel = !(
   bootParams.has('xem_doc') ||
   bootParams.has('test_5giai') ||
   bootParams.has('test_npc_ui') ||
+  bootParams.has('test_kiep') ||
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
   bootParams.has('lang') ||
@@ -193,9 +196,19 @@ for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) window.add
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     sound.suspend();
+    hud.autoAttackOff();
+    joystick.release();
+    if (bench) {
+      bench = null;
+      game.stopBenchmark();
+      quality.restartMeasure();
+      hud.toast('Đã dừng đo FPS vì chuyển sang ứng dụng khác');
+    }
     game.save();
     if (!panelOpen()) menu.open();
-  } else sound.unlock();
+  } else if (!orientation.isPortrait()) {
+    sound.unlock();
+  }
 });
 window.addEventListener('pagehide', () => game.save());
 rig.follow(game.player.obj);
@@ -263,18 +276,38 @@ const minimap = new Minimap(minimapCanvas, game.map, game.fog, {
 const compass = new Compass(document.getElementById('compass'), renderCfg.camera.yaw);
 onResize(() => minimap.resize());
 
-// Chết: chạm màn "Ngã xuống" để chơi lại map
-document.getElementById('death').addEventListener('pointerdown', (e) => {
+// Chết: khóa 0.9s chống chạm nhầm, hỗ trợ cả Tái Chiến ngay hoặc Về Làng Thát Đoài (Lỗi #19, #20 PLAN.md)
+const deathScreenEl = document.getElementById('death');
+deathScreenEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+deathScreenEl.addEventListener('pointerup', (e) => {
   e.stopPropagation();
-  game.startRun();
-  rig.snap();
+  if (!hud.canRetryDeath) return;
+  const act = e.target.closest('[data-death-act]')?.dataset.deathAct;
+  sound.play('nut');
+  if (act === 'home') {
+    hud.showDeath(false);
+    goHome();
+  } else {
+    game.startRun();
+    rig.snap();
+  }
 });
 
 const fpsEl = document.getElementById('fps');
 const fps = new FpsCounter(fpsEl);
 fpsEl.hidden = !settings.fps;
 const orientation = setupOrientationGuard(document.getElementById('rotate-overlay'), {
-  onChange: () => resize(),
+  onChange: (isPortrait) => {
+    resize();
+    if (isPortrait) {
+      sound.suspend();
+      hud.autoAttackOff();
+      joystick.release();
+      if (!panelOpen()) menu.open();
+    } else if (!document.hidden) {
+      sound.unlock();
+    }
+  },
 });
 
 const quality = new Quality({ renderer, sun, resize, vfx: game.vfx });
@@ -374,6 +407,10 @@ function syncVillageStory() {
     save.setStoryFlag('metVillage', true);
     hud.whisper(story.village.firstArrival.speaker, story.village.firstArrival.text, 'jade', 6.8);
   }
+  if (!save.data.story?.hintVillageGate && save.data.char?.element) {
+    save.setStoryFlag('hintVillageGate', true);
+    hud.toast('💡 Gợi ý tân thủ: Tiến qua Cổng Làng Đá Ong (phía Đông Bắc) để bước vào Mê Thành!', 4.2);
+  }
 }
 
 function goHome() {
@@ -422,11 +459,15 @@ async function enterMap(id, bypassUnlock = false) {
   moveTo(false);
   rig.snap();
   hud.toast(`Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
+  if (!save.data.story?.hintSealsRage) {
+    save.setStoryFlag('hintSealsRage', true);
+    hud.toast('💡 Hạ 3 Tinh Anh thu đủ Ấn Triện mở phòng Boss trước khi đồng hồ Cuồng Nộ về 0!', 4.4);
+  }
   const sm = story.maps[game.mapDef.id];
   if (sm?.enter) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.enter, 'jade', 6.0);
 }
 
-// Bảng thông báo có 1 nút (qua map, kết quả đo FPS)
+// Bảng thông báo có 1 nút (qua map, kết quả đo FPS) — kích hoạt ở pointerup chống chạm nhầm
 const panel = document.getElementById('finish');
 let panelNext = null;
 function showPanel(title, sub, button, next) {
@@ -437,7 +478,8 @@ function showPanel(title, sub, button, next) {
   panel.hidden = false;
 }
 panel.addEventListener('pointerdown', (e) => e.stopPropagation());
-panel.querySelector('button').addEventListener('pointerdown', () => {
+panel.querySelector('button').addEventListener('pointerup', (e) => {
+  e.stopPropagation();
   sound.play('nut');
   panel.hidden = true;
   panelNext?.();
@@ -498,7 +540,7 @@ const menu = new Menu(
   [
     { label: () => 'Chơi tiếp', act: () => true },
     {
-      label: () => 'Đài Thần Binh 3D (Chọn Vũ Khí & Xuất Chiến)',
+      label: () => 'Đài Thần Binh 3D (Chọn Vũ Khí)',
       act: () => {
         if (game.bossRoom?.boss?.awake) {
           hud.toast('Đang huyết chiến với Boss, không thể mở Đài Thần Binh!');
@@ -509,7 +551,7 @@ const menu = new Menu(
       },
     },
     {
-      label: () => `Mật Thất Tổ Sư (Đạo Hiệu: ${game.player.name || 'Chưa đặt'} · Bản Mệnh)`,
+      label: () => `Mật Thất Tổ Sư (${game.player.name || 'Đặt Tên'} · Ngũ Hành)`,
       act: () => {
         if (game.bossRoom?.boss?.awake) {
           hud.toast('Đang huyết chiến với Boss, không thể vào Mật Thất!');
@@ -694,15 +736,20 @@ const pillMenu = new HerbalistPanel(document.getElementById('ong-lang'), game, s
   weaponGlow.vfx.play('len_tang', { origin: pos, element: element || 'moc', radius: 1.1, unscaled: true });
 });
 
-// Thiên kiếp (việc 3.8): ở làng, tầng 10, có Đột phá đan thì chạm thanh tu vi để vào
-const trib = new Tribulation(game, (ok) => {
-  goHome();
-  hud.toast(ok ? `Đột phá thành công: ${game.realm.name}!` : 'Thiên kiếp thất bại. Hồi sức rồi thử lại');
-  if (ok && story.tribulation?.win) hud.whisper(story.tribulation.win.speaker, story.tribulation.win.text, 'jade', 6.5);
-  game.player.hp = game.player.maxHp;
-});
+// Thiên kiếp 3D (việc 3.8): ở làng, tầng 10, có Đột phá đan thì chạm thanh tu vi để lên Đỉnh Thiên Trụ đón 3 đợt lôi kiếp
+const trib = new Tribulation(
+  game,
+  (ok) => {
+    goHome();
+    hud.toast(ok ? `⚡ Đột phá đại thành: Bước vào cảnh giới ${game.realm.name}!` : 'Thiên kiếp thất bại — Đột phá đan vẫn còn, hồi sức rồi thử lại!');
+    if (ok && story.tribulation?.win) hud.whisper(story.tribulation.win.speaker, story.tribulation.win.text, 'jade', 6.5);
+    game.player.hp = game.player.maxHp;
+  },
+  () => rig.camera,
+);
 function startTrib() {
   village.active = false;
+  rig.setVillageMode?.(false);
   scene.add(...movable);
   document.body.classList.remove('lang');
   document.body.classList.add('kiep');
@@ -719,7 +766,7 @@ const kiepMenu = new Menu(
   null,
   [
     {
-      label: () => 'Vượt thiên kiếp',
+      label: () => '⚡ Lên Đỉnh Thiên Trụ Vượt Kiếp',
       act: () => {
         startTrib();
         return true;
@@ -731,11 +778,12 @@ const kiepMenu = new Menu(
 );
 hud.onRealm = () => {
   if (!canBreak(game.realm, game.player.inventory)) {
-    if (game.realm.need === null) hud.toast('Cần Đột phá đan (luyện ở Ông lang) để vượt thiên kiếp');
+    if (game.realm.need === null) hud.toast('Cần Đột phá đan (khai lò luyện ở Ông Lang) để Độ Thiên Kiếp');
     return;
   }
-  if (!village.active) return hud.toast('Về làng rồi mới vượt thiên kiếp');
-  kiepNote.textContent = `Lên đỉnh núi đón 3 đợt lôi kiếp. Sống sót thì lên ${game.realm.realm + 1 < 5 ? 'cảnh giới mới' : ''}, mất 1 ${pills[pillFor(game.realm)].name}. Thua thì giữ đan, về làng.`;
+  if (!village.active) return hud.toast('Về Làng Thát Đoài rồi mới lên đỉnh núi Độ Thiên Kiếp');
+  const nextRealmName = REALMS[game.realm.realm + 1]?.name || 'cảnh giới mới';
+  kiepNote.textContent = `Bước lên Đỉnh Thiên Trụ đón 3 đợt Cửu Trọng Lôi Kiếp. Sống sót sẽ đột phá lên ${nextRealmName} (tiêu hao 1 ${pills[pillFor(game.realm)].name}). Thất bại vẫn giữ nguyên đan và về làng an toàn.`;
   kiepMenu.open();
 };
 
@@ -793,6 +841,10 @@ const carousel = new WeaponCarousel3D({
     const who = heroName ? `${heroName} · ` : '';
     hud.setHeroIdentity?.(game.player.name, game.player.element, game.player.job?.name || 'Tán Tu');
     hud.toast(`${who}Xuất chiến · ${wCfg.title} (Hành ${elName}) — Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
+    if (!save.data.story?.hintSealsRage) {
+      save.setStoryFlag('hintSealsRage', true);
+      hud.toast('💡 Hạ 3 Tinh Anh thu đủ Ấn Triện mở phòng Boss trước khi đồng hồ Cuồng Nộ về 0!', 4.4);
+    }
     const sm = story.maps[game.mapDef.id];
     if (sm?.enter) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.enter, 'jade', 6.0);
   },
@@ -813,6 +865,7 @@ window.addEventListener('keydown', (e) => {
   else if (kiepMenu.isOpen) kiepMenu.close();
   else if (pillMenu.isOpen) pillMenu.close();
   else if (npcPanel.isOpen) npcPanel.close();
+  else if (picker.isOpen) picker.close();
   else if (bag.isOpen) bag.close();
   else if (puzzle.isOpen) puzzle.close();
   else if (menu.isOpen) menu.close();
@@ -824,18 +877,7 @@ const sunOffset = sun.position.clone();
 resize();
 rig.snap();
 const urlParams = new URLSearchParams(location.search);
-const skipStartupCarousel =
-  urlParams.has('audit_weapons') ||
-  urlParams.has('xem_coc') ||
-  urlParams.has('xem_huyet') ||
-  urlParams.has('xem_trong') ||
-  urlParams.has('xem_doc') ||
-  urlParams.has('test_5giai') ||
-  urlParams.has('test_npc_ui') ||
-  urlParams.has('test_boss10') ||
-  urlParams.has('test_boss20') ||
-  urlParams.has('lang') ||
-  urlParams.has('skip_carousel');
+const skipStartupCarousel = !willOpenStartupCarousel;
 if (!skipStartupCarousel) {
   moveTo(false);
   applyTheme();
@@ -849,6 +891,7 @@ if (!skipStartupCarousel) {
     weaponId: save.data.char?.weapon || game.weapon || 'ds_kd',
   });
 } else {
+  document.body.classList.remove('carousel-3d-open');
   if (mapById(reqMapParam) || urlParams.has('xem_huyet') || urlParams.has('xem_trong') || urlParams.has('xem_doc')) {
     if (!save.data.char?.element) game.setElement('hoa');
     const reqW = urlParams.get('weapon');
@@ -898,18 +941,39 @@ if (!skipStartupCarousel) {
       }
     }
     rig.snap();
+    hud.toast(`Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
+    if (!save.data.story?.hintSealsRage || bootParams.has('reset_save')) {
+      save.setStoryFlag('hintSealsRage', true);
+      hud.toast('💡 Hạ 3 Tinh Anh thu đủ Ấn Triện mở phòng Boss trước khi đồng hồ Cuồng Nộ về 0!', 4.4);
+    }
   } else if (urlParams.has('lang') || save.data.place !== 'map') {
     if (urlParams.has('lang') && !save.data.char?.element) game.setElement('hoa');
     goHome();
   } else applyLights(lights, game.theme.colors);
-  if (!save.data.char?.element && !urlParams.has('lang') && !urlParams.has('audit_weapons') && !mapById(reqMapParam) && !urlParams.has('xem_huyet') && !urlParams.has('xem_trong') && !urlParams.has('xem_doc')) picker.open(undefined, game.player.gender);
+  if (
+    !save.data.char?.element &&
+    !urlParams.has('lang') &&
+    !urlParams.has('test_kiep') &&
+    !urlParams.has('test_npc_ui') &&
+    !urlParams.has('test_5giai') &&
+    !urlParams.has('test_boss10') &&
+    !urlParams.has('test_boss20') &&
+    !urlParams.has('xem_coc') &&
+    !urlParams.has('audit_weapons') &&
+    !mapById(reqMapParam) &&
+    !urlParams.has('xem_huyet') &&
+    !urlParams.has('xem_trong') &&
+    !urlParams.has('xem_doc')
+  ) {
+    picker.open(undefined, game.player.gender);
+  }
 }
 loading.remove();
 
 // Đường tắt xem nhanh Cọc Trấn Yểm ở chế độ dev (tự loại bỏ hoàn toàn khi build bản thật)
 if (import.meta.env.DEV) {
   if (urlParams.has('test_npc_ui')) {
-    picker.el.hidden = true;
+    picker.close();
     game.applyArsenalLoadout({ name: 'Trần Minh Khôi', gender: 'nam', element: 'hoa', jobId: 'dau_si', weaponId: 'ds_gi', subId: 'ds_dg' });
     const pInv = game.player.inventory;
     pInv.coins = 5000;
@@ -928,8 +992,17 @@ if (import.meta.env.DEV) {
     save.data.lore.push('map_01', 'map_02');
     goHome();
   }
+  if (urlParams.has('test_kiep')) {
+    picker.close();
+    game.applyArsenalLoadout({ name: 'Trần Minh Khôi', gender: 'nam', element: 'kim', jobId: null, weaponId: 'tt_dk', subId: null });
+    game.realm.realm = 0;
+    game.realm.tier = 10;
+    game.realm.exp = 0;
+    game.player.inventory.pills.dot_pha_dan_dan_linh = 2;
+    startTrib();
+  }
   if (urlParams.has('test_5giai')) {
-    picker.el.hidden = true;
+    picker.close();
     game.applyArsenalLoadout({ gender: 'nam', element: 'hoa', jobId: 'dau_si', weaponId: 'ds_gi', subId: 'ds_dg' });
     moveTo(false);
     applyTheme();
@@ -951,7 +1024,7 @@ if (import.meta.env.DEV) {
   }
   if (urlParams.has('test_boss10')) {
     (async () => {
-      picker.el.hidden = true;
+      picker.close();
       const reqW = urlParams.get('weapon') || 'ps_ql';
       const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
       const subMap = { phap_su: 'ps_qb', dau_si: 'ds_dg', xa_tien: 'xt_pt' };
@@ -1018,7 +1091,7 @@ if (import.meta.env.DEV) {
   }
   if (urlParams.has('test_boss20')) {
     (async () => {
-      picker.el.hidden = true;
+      picker.close();
       const reqW = urlParams.get('weapon') || 'ds_gi';
       const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
       const subMap = { phap_su: 'ps_qb', dau_si: 'ds_dg', xa_tien: 'xt_pt' };
@@ -1072,7 +1145,7 @@ if (import.meta.env.DEV) {
   const xemCoc = new URLSearchParams(location.search).get('xem_coc');
   if (xemCoc) {
     (async () => {
-      picker.el.hidden = true;
+      picker.close();
       if (!save.data.char?.element) game.setElement('kim');
       for (const m of MAPS) save.clearMap(m.id);
       const targetMap =
@@ -1228,7 +1301,7 @@ function frame(now) {
     hud.setBoss(boss);
     hud.setAct(trib.active ? '' : home ? village.near(p)?.action : game.secrets.canUse ? 'Xoay trống' : '');
     hud.setClock(trib.active ? null : game.mapDef.bossEnrage.after - game.time, trib.active ? trib.label : null);
-    hud.update(dt, rig.camera, viewW, viewH, home || trib.active ? [] : game.monsters, game.fog);
+    hud.update(dt, rig.camera, viewW, viewH, home || trib.active ? [] : game.monsters, game.fog, paused);
     if (!home && !trib.active) drawMaps(p, now);
 
     quality.bloom.render(home ? village.scene : scene, rig.camera);

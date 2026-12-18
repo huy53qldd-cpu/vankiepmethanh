@@ -5,6 +5,7 @@ import bossesData from '../data/bosses.json';
 import mainWeapons from '../data/skills/main_weapons.json';
 import elements from '../data/elements.json';
 import playerCfg from '../data/player.json';
+import rules from '../data/rules.json';
 import themes from '../data/themes.json';
 import { generateMaze } from '../map/MazeGen.js';
 import { MapView } from '../map/MapView.js';
@@ -59,6 +60,13 @@ const MONSTERS = Object.fromEntries((monstersData.data || monstersData).map((m) 
 const BOSSES = Object.fromEntries(bossesData.data.map((b) => [b.id, b]));
 const BORROW = comboData.borrow || {};
 const SKILLS = Object.fromEntries((mainWeapons.data || mainWeapons).map((s) => [s.id, s]));
+
+// Bộ đệm tĩnh Zero-GC dùng lại mỗi khung hình cho chia góc vây quanh & tính sát thương (Lỗi #13 PLAN.md)
+const _surChasers = [];
+const _surAngles = [];
+const _surOrder = [];
+const _surOpen = new Float64Array(32);
+const _defCombatScratch = { armor: 0, magicResist: 0, element: 'kim', armorMul: 1, mrMul: 1, resist: null };
 
 // Thủ lĩnh bầy: quái thường to hơn, nhiều máu hơn, đánh đau hơn (monsters.json: leader)
 function leaderOf(id) {
@@ -159,6 +167,7 @@ export class Game {
     this.player.job = classes.data.find((c) => c.id === char?.job) || null;
     this.player.mp = this.player.maxMp;
     this.player.applyGear();
+    this.syncHeroRim();
     scene.add(this.player.obj);
     // Vũ khí Tán tu đang cầm (GDD 4.2); món đã lưu mà chưa có model thì về đoản kiếm
     this.weapon = this.weapons.includes(char?.weapon) ? char.weapon : playerCfg.weapon;
@@ -347,6 +356,11 @@ export class Game {
     this.saveChar();
   }
 
+  syncHeroRim() {
+    const pal = elements.palettes[this.player?.element] || elements.palettes.kim;
+    this.player?.model?.setRimLight?.(pal.primary, 0.44);
+  }
+
   // Áp dụng đồng bộ Tên + Giới tính + Ngũ hành + Nghề + Vũ khí chính 3D + Pháp bảo phụ 3D từ Đài Thần Binh 3D
   applyArsenalLoadout({ name, gender, element, jobId, weaponId, subId }) {
     if (name && String(name).trim()) {
@@ -374,6 +388,7 @@ export class Game {
     if (this.sub) this.setSub(this.sub);
     this.player.applyGear();
     this.player.baseEmissive = this.player.flashMats.map((m) => m.emissive.clone());
+    this.syncHeroRim();
     this.player.mp = this.player.maxMp;
     this.player.hp = this.player.maxHp;
     this.ui.setHeroIdentity?.(this.player.name, this.player.element, this.player.job?.name || '');
@@ -445,6 +460,7 @@ export class Game {
       this.player.inventory.equipped.vu_khi_chinh.element = element;
     }
     this.player.applyGear();
+    this.syncHeroRim();
     this.attack.setSkill(this.skillFor(this.weapon)); // Gậy thần đổi dạng theo hành
     this.saveChar();
   }
@@ -745,6 +761,9 @@ export class Game {
     this.player.reset(sx, sz, this.map.heightAt ? this.map.heightAt(sx, sz) : 0);
     this.time = 0;
     this.deadT = 0;
+    this.runKills = 0;
+    this.lostCoins = 0;
+    this.deathShown = false;
     this.ui.showDeath(false);
     this.fog.reveal(sx, sz);
     this.save();
@@ -755,15 +774,22 @@ export class Game {
       this.ui.damageNumber(this.player.pos, 0, 'dodge');
       return;
     }
+    const pc = this.player.combat;
+    _defCombatScratch.armor = pc.armor;
+    _defCombatScratch.magicResist = pc.magicResist;
+    _defCombatScratch.element = this.player.element;
+    _defCombatScratch.armorMul = pc.armorMul ?? 1;
+    _defCombatScratch.mrMul = pc.mrMul ?? 1;
+    _defCombatScratch.resist = pc.resist || null;
     const { amount } = computeDamage(
       { atk: monster.stats.atk * monster.damageMul, element: monster.element },
       atk.damageCoef,
       atk.damageType,
-      { ...this.player.combat, element: this.player.element }, // bị đánh thì tính theo mệnh nhân vật
+      _defCombatScratch, // bị đánh thì tính theo mệnh nhân vật (Zero-GC)
     );
     // Khiên đồng: quái đánh trúng bị phản hiệu ứng hành (skill vũ khí phụ mang hành nhân vật, GDD 6) và khiên lóe sóng đồng
     if (this.player.guard?.reflect && !monster.dead) {
-      monster.status.apply(this.player.element, { ...this.player.combat, element: this.player.element });
+      monster.status.apply(this.player.element, _defCombatScratch);
       if (this.player.guard.vfx) this.vfx.retrigger(this.player.guard.vfx);
     }
     this.hurtPlayer(amount, this.feel.hurtShake);
@@ -843,29 +869,42 @@ export class Game {
 
     if (this.player.dead) {
       this.deadT += simDt;
-      if (this.deadT > 0.8) this.ui.showDeath(true, this.lostCoins);
+      if (this.deadT > rules.death.showDelaySec && !this.deathShown) {
+        this.deathShown = true;
+        this.ui.showDeath(true, {
+          lost: this.lostCoins || 0,
+          time: this.time,
+          kills: this.runKills || 0,
+          floorName: `Tầng ${this.mapDef.index}: ${this.mapDef.name}`,
+        });
+      }
     }
   }
 
-  // Chia góc vây quanh người chơi cho quái cận chiến đang đuổi và đã thấy mặt, để không dồn hàng một phía
+  // Chia góc vây quanh người chơi cho quái cận chiến đang đuổi và đã thấy mặt (Zero-GC: 0 cấp phát mảng/object mỗi khung)
   assignSurround() {
     const p = this.player.pos;
-    const chasers = [];
+    _surChasers.length = 0;
+    _surAngles.length = 0;
+    _surOrder.length = 0;
     let sx = 0;
     let sz = 0;
-    for (const m of this.monsters) {
+    for (let i = 0; i < this.monsters.length; i++) {
+      const m = this.monsters[i];
       m.surroundAngle = null;
       if (m.dead || !m.aggro || m.boss || m.def.ai === 'ranged_caster') continue;
       const dx = m.pos.x - p.x;
       const dz = m.pos.z - p.z;
       const dist = Math.hypot(dx, dz);
       if (dist > 16 || dist < 1e-3 || !this.map.hasLineOfSight(m.pos.x, m.pos.z, p.x, p.z)) continue;
-      const ang = Math.atan2(dz, dx);
-      chasers.push({ m, ang });
+      const idx = _surChasers.length;
+      _surChasers.push(m);
+      _surAngles.push(Math.atan2(dz, dx));
+      _surOrder.push(idx);
       sx += dx / dist;
       sz += dz / dist;
     }
-    const K = chasers.length;
+    const K = _surChasers.length;
     if (K < 2) return;
     if (Math.hypot(sx, sz) / K > 0.35) this.surroundRef = Math.atan2(sz, sx);
 
@@ -883,28 +922,30 @@ export class Game {
     const ref = Math.hypot(bx, bz) > 0.5 ? Math.atan2(-bz, -bx) : this.surroundRef;
     const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-    const open = [];
+    let openCount = 0;
     for (let i = 0; i < N; i++) {
       const a = ref - Math.PI + ((i + 0.5) / N) * Math.PI * 2;
-      if (this.map.castRay(p.x, p.z, Math.cos(a), Math.sin(a), R + 0.85) >= R + 0.75) open.push(a);
+      if (this.map.castRay(p.x, p.z, Math.cos(a), Math.sin(a), R + 0.85) >= R + 0.75) {
+        _surOpen[openCount++] = a;
+      }
     }
-    if (open.length < 2) return;
+    if (openCount < 2) return;
 
-    chasers.sort((a, b) => wrap(a.ang - ref) - wrap(b.ang - ref));
+    _surOrder.sort((ia, ib) => wrap(_surAngles[ia] - ref) - wrap(_surAngles[ib] - ref));
     for (let i = 0; i < K; i++) {
-      const u = ((i + 0.5) / K) * open.length - 0.5;
-      const lo = Math.max(0, Math.min(open.length - 1, Math.floor(u)));
-      const hi = Math.max(0, Math.min(open.length - 1, Math.ceil(u)));
+      const u = ((i + 0.5) / K) * openCount - 0.5;
+      const lo = Math.max(0, Math.min(openCount - 1, Math.floor(u)));
+      const hi = Math.max(0, Math.min(openCount - 1, Math.ceil(u)));
       const t = u - Math.floor(u);
-      chasers[i].m.surroundAngle = wrap(open[lo] + wrap(open[hi] - open[lo]) * t);
+      _surChasers[_surOrder[i]].surroundAngle = wrap(_surOpen[lo] + wrap(_surOpen[hi] - _surOpen[lo]) * t);
     }
   }
 
-  // Quái không chồng lên nhau, không chồng lên nhân vật và không bị đẩy lún vào tường
+  // Quái không chồng lên nhau, không chồng lên nhân vật và không bị đẩy lún vào tường (Zero-GC: bỏ new Set() mỗi khung)
   separateMonsters() {
     const list = this.monsters;
     const p = this.player;
-    const moved = new Set();
+    for (let i = 0; i < list.length; i++) list[i]._sepMoved = false;
     for (let i = 0; i < list.length; i++) {
       const a = list[i];
       if (a.dead || (!a.boss && !a.obj.parent)) continue;
@@ -923,12 +964,12 @@ export class Game {
         if (ka > 0) {
           a.pos.x -= dx * push * ka;
           a.pos.z -= dz * push * ka;
-          moved.add(a);
+          a._sepMoved = true;
         }
         if (ka < 1) {
           b.pos.x += dx * push * (1 - ka);
           b.pos.z += dz * push * (1 - ka);
-          moved.add(b);
+          b._sepMoved = true;
         }
       }
       if (!p.dead && a.state !== 'lunge') {
@@ -945,10 +986,10 @@ export class Game {
           if (a.boss) {
             this.map.resolveCircle(p.pos, p.radius);
             if (this.map.heightAt) p.pos.y = this.map.heightAt(p.pos.x, p.pos.z);
-          } else moved.add(a);
+          } else a._sepMoved = true;
         }
       }
-      if (moved.has(a)) {
+      if (a._sepMoved) {
         this.map.resolveCircle(a.pos, a.radius);
         if (this.map.heightAt) a.pos.y = this.map.heightAt(a.pos.x, a.pos.z);
       }

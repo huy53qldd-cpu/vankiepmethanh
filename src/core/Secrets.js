@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import rules from '../data/rules.json';
 import { makeDrum, makeJar } from '../render/models.js';
 
 // Câu đố trống đồng (GDD 2.7) và kho báu ẩn (GDD 2.1).
@@ -6,10 +7,10 @@ import { makeDrum, makeJar } from '../render/models.js';
 // - Kho báu: chắc chắn có 1 món từ phẩm Huyền trở lên (GDD 7.3, drops.json).
 // Đã giải / đã mở thì GIỮ khi chết (GDD 2.3).
 
-const STEPS = 8;
-const USE_RANGE = 2.3;
-const JAR_SEE = 5;
-const JAR_OPEN = 1.5;
+const STEPS = rules.secrets.drumSteps;
+const USE_RANGE = rules.secrets.drumUseRange;
+const JAR_SEE = rules.secrets.jarSeeRange;
+const JAR_OPEN = rules.secrets.jarOpenRange;
 
 export class Secrets {
   constructor(game, drumSpot, jarSpot) {
