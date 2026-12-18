@@ -79,11 +79,8 @@ function getBillboardCardGeo() {
   });
 }
 
-// Thông số chuẩn cho 20 Quái Đặc Hữu 10 Map (faceSign: -1 nếu ảnh gốc quay sang trái, +1 nếu ảnh gốc quay sang phải)
+// Thông số chuẩn cho 18 Quái Đặc Hữu Map 2 -> Map 10 chưa có .glb (Map 1 Cúc Phương dùng nguyên bản 3D .glb ho_xam.glb & tinh_linh_cay.glb)
 const MONSTER_25D_SPECS = {
-  // Map 1 — Bìa rừng Cúc Phương
-  m1_manh_ho: { w: 2.05, h: 1.55, faceSign: -1, hoverY: 0, shadowR: 0.98, style: 'beast' },
-  m1_ma_cay: { w: 2.05, h: 2.35, faceSign: -1, hoverY: 0, shadowR: 0.92, style: 'caster' },
   // Map 2 — Khe suối Đá Bạc
   m2_giap_giai: { w: 2.1, h: 1.65, faceSign: -1, hoverY: 0, shadowR: 1.05, style: 'heavy' },
   m2_tinh_linh_suoi: { w: 1.85, h: 2.15, faceSign: 1, hoverY: 0.16, shadowR: 0.78, style: 'flyer' },

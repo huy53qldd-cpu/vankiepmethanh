@@ -308,10 +308,11 @@ export function makeJar() {
 }
 
 export function makeModel(kind, scale, color) {
+  // Ưu tiên tuyệt đối các mô hình 3D .glb gắn xương thật (Hổ trắng/xám ho_xam.glb, Ma cây tinh_linh_cay.glb, Cự Thần Đồng Nhân boss_dong_nhan.glb)
+  if (kind === 'bronze_man') return bronzeBossReady() ? makeBronzeColossus(scale) : makeBronzeMan(scale);
+  if (kind === 'tiger' || kind === 'm1_manh_ho') return tigerReady() ? makeGreyTiger(scale, color) : makeTiger(scale, color);
+  if (kind === 'tree_spirit' || kind === 'm1_ma_cay') return treeSpiritReady() ? makeRootSpirit(scale) : makeTreeSpirit(scale);
   const reg = makeRegionalMonsterModel(kind, scale, color, { makeTreeSpirit, makeBronzeMan });
   if (reg) return reg;
-  if (kind === 'bronze_man') return bronzeBossReady() ? makeBronzeColossus(scale) : makeBronzeMan(scale);
-  if (kind === 'tiger') return tigerReady() ? makeGreyTiger(scale, color) : makeTiger(scale, color);
-  if (kind === 'tree_spirit') return treeSpiritReady() ? makeRootSpirit(scale) : makeTreeSpirit(scale);
   return makeTiger(scale);
 }
