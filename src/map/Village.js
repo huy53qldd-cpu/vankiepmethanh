@@ -183,7 +183,8 @@ export class Village {
 
     put(M.makeDinh(), 19, 4.2);
     put(M.makeBanyan(), 5.5, 5.5);
-    put(M.makeWell(), 21, 21.5);
+    this.well = M.makeWell();
+    put(this.well, 21, 21.5);
     put(M.makeHouse(), 10.6, -0.2);
     put(M.makeHouse(), -0.4, 19.6, 90);
     put(M.makePond(POND.a, POND.b), POND.x, POND.z);
@@ -198,8 +199,11 @@ export class Village {
     put(buffalo.root, 34.4, 14.5, 215);
     this.buffalo = buffalo.mixer;
     this.scene.add(M.makeProps(PROPS));
-    // Quầng sáng đèn lồng, lò rèn, cổng sương (không dùng đèn thật)
-    this.scene.add(glowPools([[17, 8.2, 5, '#ff9a3c'], [21, 8.2, 5, '#ff9a3c'], [32, 8, 6, '#ff6a20'], [5 + 2.6, 24, 5, '#c07a30'], [3.6, data.gate.z, 7, '#2fd8c0'], [21, 21.5, 5, '#1f8a98'], [6.5, 8, 5, '#2a9a80'], [POND.x, POND.z, 9, '#1c7a88']]));
+    // Quầng sáng đèn lồng, lò rèn, cổng sương (quầng nước giếng chỉ sáng khi giếng đã hồi mạch sau Tầng 10)
+    this.scene.add(glowPools([[17, 8.2, 5, '#ff9a3c'], [21, 8.2, 5, '#ff9a3c'], [32, 8, 6, '#ff6a20'], [5 + 2.6, 24, 5, '#c07a30'], [3.6, data.gate.z, 7, '#2fd8c0'], [6.5, 8, 5, '#2a9a80'], [POND.x, POND.z, 9, '#1c7a88']]));
+    this.wellGlow = glowPools([[21, 21.5, 5, '#1f8a98']]);
+    this.wellGlow.visible = false;
+    this.scene.add(this.wellGlow);
     this.plant(w, h);
     // Làm mờ xuyên thấu tự động cho mái đình, tán đa, cổng làng, bụi tre khi lọt vào giữa camera 15.1m và nhân vật
     this.scene.traverse((o) => {
@@ -315,6 +319,12 @@ export class Village {
     const [w, h] = data.size;
     pos.x = Math.min(Math.max(pos.x, r + 0.3), w - r - 0.3);
     pos.z = Math.min(Math.max(pos.z, r + 0.3), h - r - 0.3);
+  }
+
+  setWellRestored(restored) {
+    const on = !!restored;
+    if (this.well?.userData?.wellWater) this.well.userData.wellWater.visible = on;
+    if (this.wellGlow) this.wellGlow.visible = on;
   }
 
   update(dt) {

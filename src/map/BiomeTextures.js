@@ -794,6 +794,494 @@ export function getBiomeTextureSet(biome, baseTex) {
         }),
       };
 
+    // ================= HỒI 2: SÔNG NƯỚC (MAP 11 -> MAP 20 · MẠCH MÁU SÔNG HỒNG) =================
+    // MAP 11: NGÃ BA BẠCH HẠC — Bãi bồi phù sa đỏ nâu giao thoa cát bạc & sỏi cuội Tam Giang (hữu cơ đa hướng, 0% sọc kẻ!)
+    case 'bach_hac':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m11_alluvial_confluence', (g, W, H) => {
+          const rnd = seededRand(111101);
+          g.fillStyle = '#4a382c';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 64; i++) {
+            const l = Math.round(74 + rnd() * 38);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 62, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 24 + rnd() * 30, 14 + rnd() * 20, 7, rnd, 0.26);
+              g.fillStyle = i % 3 === 0 ? 'rgba(92, 122, 124, 0.34)' : `rgba(${l + 18},${l},${l - 10},0.58)`;
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m11_river_bank_mud', (g, W, H) => {
+          const rnd = seededRand(111102);
+          g.fillStyle = '#332822';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 55; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 52, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 24 + rnd() * 32, 14 + rnd() * 18, 6, rnd, 0.28);
+              g.fillStyle = i % 2 === 0 ? 'rgba(104, 62, 42, 0.32)' : 'rgba(48, 82, 82, 0.28)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+        wall: buildCanvasTexture('m11_silt_bank_wall', (g, W, H) => {
+          const rnd = seededRand(111103);
+          g.fillStyle = '#3b2b22';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.07);
+        }),
+      };
+
+    // MAP 12: BÃI BỒI CHÔN LÀNG — Gò cát phù sa vàng ấm đa hướng xen mảnh ngói mũi hài cổ (0% vạch kẻ song song!)
+    case 'bai_boi_chon_lang':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m12_sandbar_dunes', (g, W, H) => {
+          const rnd = seededRand(121201);
+          g.fillStyle = '#6e5539';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 72; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 64, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 26 + rnd() * 34, 15 + rnd() * 20, 7, rnd, 0.28);
+              g.fillStyle = i % 2 === 0 ? 'rgba(154, 122, 80, 0.34)' : 'rgba(84, 60, 36, 0.34)';
+              g.fill();
+            });
+          }
+          // Mảnh ngói đình cổ rải rác lộ khỏi cát
+          for (let i = 0; i < 24; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 36, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 10 + rnd() * 9, 6 + rnd() * 6, 5, rnd, 0.18);
+              g.fillStyle = 'rgba(118, 60, 38, 0.56)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.15, 0.11, 4200);
+        }),
+        wildFloor: buildCanvasTexture('m12_deep_silt_sand', (g, W, H) => {
+          const rnd = seededRand(121202);
+          g.fillStyle = '#57422b';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 58; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 56, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 22 + rnd() * 30, 14 + rnd() * 18, 6, rnd, 0.26);
+              g.fillStyle = i % 2 === 0 ? 'rgba(132, 102, 66, 0.28)' : 'rgba(62, 44, 26, 0.32)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.1, 4000);
+        }),
+        wall: buildCanvasTexture('m12_dune_wall', (g, W, H) => {
+          const rnd = seededRand(121203);
+          g.fillStyle = '#523e29';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.1);
+        }),
+      };
+
+    // MAP 13: BÃI DÂU TƠ TRẮNG — Đất mùn bãi dâu xanh rêu đan chằng chịt sợi tơ tằm bạc óng ánh
+    case 'bai_dau_to_trang':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m13_mulberry_silk_soil', (g, W, H) => {
+          const rnd = seededRand(131301);
+          g.fillStyle = '#2d3a2c';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 56; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 54, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 20 + rnd() * 26, 14 + rnd() * 20, 6, rnd, 0.25);
+              g.fillStyle = i % 2 === 0 ? 'rgba(58, 82, 52, 0.46)' : 'rgba(42, 54, 44, 0.52)';
+              g.fill();
+            });
+          }
+          // Các sợi tơ tằm trắng bạc đan nhẹ trên đất bãi dâu
+          for (let i = 0; i < 38; i++) {
+            const x0 = rnd() * W;
+            const y0 = rnd() * H;
+            const ang = rnd() * Math.PI;
+            const len = 45 + rnd() * 75;
+            g.strokeStyle = 'rgba(226, 234, 240, 0.26)';
+            g.lineWidth = 1.4;
+            g.beginPath();
+            g.moveTo(x0, y0);
+            g.quadraticCurveTo(x0 + Math.cos(ang) * len * 0.5 + 12, y0 + Math.sin(ang) * len * 0.5 - 10, x0 + Math.cos(ang) * len, y0 + Math.sin(ang) * len);
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m13_silk_web_ground', (g, W, H) => {
+          const rnd = seededRand(131302);
+          g.fillStyle = '#263327';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 46; i++) {
+            const x0 = rnd() * W;
+            const y0 = rnd() * H;
+            g.strokeStyle = 'rgba(218, 226, 232, 0.22)';
+            g.lineWidth = 1.5;
+            g.beginPath();
+            g.moveTo(x0, y0);
+            g.lineTo(x0 + (rnd() - 0.5) * 90, y0 + (rnd() - 0.5) * 90);
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wall: buildCanvasTexture('m13_mulberry_hedge_wall', (g, W, H) => {
+          const rnd = seededRand(131303);
+          g.fillStyle = '#253324';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 14: THÀNH CỔ LOA — Phiến đá ong đỏ sẫm xen đường gân đồng xoáy ốc Âu Lạc
+    case 'thanh_co_loa':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m14_coloa_laterite_bronze', (g, W, H) => {
+          const rnd = seededRand(141401);
+          g.fillStyle = '#473326';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 48; i++) {
+            const l = Math.round(72 + rnd() * 34);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 68, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 28 + rnd() * 32, 22 + rnd() * 24, 6, rnd, 0.18);
+              g.fillStyle = `rgb(${l + 18},${l - 2},${l - 12})`;
+              g.fill();
+              g.lineWidth = 2.6;
+              g.strokeStyle = 'rgba(28, 18, 12, 0.78)';
+              g.stroke();
+            });
+          }
+          // Khảm mảnh đồng xanh gỉ cổ đại đa hướng
+          for (let i = 0; i < 22; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 28, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 10 + rnd() * 10, 5 + rnd() * 6, 5, rnd, 0.22);
+              g.fillStyle = 'rgba(84, 162, 138, 0.34)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.2, 0.08);
+        }),
+        wildFloor: buildCanvasTexture('m14_coloa_rammed_earth', (g, W, H) => {
+          const rnd = seededRand(141402);
+          g.fillStyle = '#3d2b1f';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.2, 0.08, 4200);
+        }),
+        wall: buildCanvasTexture('m14_coloa_rampart_wall', (g, W, H) => {
+          const rnd = seededRand(141403);
+          g.fillStyle = '#422d20';
+          g.fillRect(0, 0, W, H);
+          for (let y = 0; y < H; y += 26) {
+            g.fillStyle = 'rgba(110, 72, 46, 0.36)';
+            g.fillRect(0, y, W, 14);
+          }
+          addGrain(g, W, H, rnd, 0.22, 0.07);
+        }),
+      };
+
+    // MAP 15: LÀNG GỐM BÁT TRÀNG — Sân gạch nung xếp xương cá cổ truyền & mảnh sứ men lam rạn lửa
+    case 'gom_bat_trang':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m15_battrang_herringbone', (g, W, H) => {
+          const rnd = seededRand(151501);
+          g.fillStyle = '#3d261e';
+          g.fillRect(0, 0, W, H);
+          // Sân phơi gốm lát đá nung đa giác sẫm xen mảnh gốm men lam trắng xanh
+          for (let i = 0; i < 52; i++) {
+            const l = Math.round(68 + rnd() * 36);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 62, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 24 + rnd() * 26, 18 + rnd() * 20, 6, rnd, 0.2);
+              g.fillStyle = `rgb(${l + 24},${l - 4},${l - 10})`;
+              g.fill();
+              g.lineWidth = 2.4;
+              g.strokeStyle = '#1f110c';
+              g.stroke();
+            });
+          }
+          for (let i = 0; i < 28; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 24, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 7 + rnd() * 8, 5 + rnd() * 6, 5, rnd, 0.22);
+              g.fillStyle = i % 2 === 0 ? 'rgba(210, 224, 238, 0.55)' : 'rgba(62, 106, 168, 0.55)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m15_kiln_ash_slag', (g, W, H) => {
+          const rnd = seededRand(151502);
+          g.fillStyle = '#2b1d19';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 20; i++) {
+            let cx = rnd() * W;
+            let cy = rnd() * H;
+            g.strokeStyle = 'rgba(235, 112, 32, 0.38)';
+            g.lineWidth = 2.0;
+            g.beginPath();
+            g.moveTo(cx, cy);
+            for (let s = 0; s < 3; s++) {
+              cx += (rnd() - 0.5) * 42;
+              cy += (rnd() - 0.5) * 42;
+              g.lineTo(cx, cy);
+            }
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+        wall: buildCanvasTexture('m15_kiln_wall', (g, W, H) => {
+          const rnd = seededRand(151503);
+          g.fillStyle = '#38211a';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 16: ĐÊ VỠ — Đất đê sét nâu đỏ nứt toạc thấm bùn lũ & bao tải cát gia cố đê
+    case 'de_vo':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m16_breached_dike_clay', (g, W, H) => {
+          const rnd = seededRand(161601);
+          g.fillStyle = '#473428';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 50; i++) {
+            const l = Math.round(68 + rnd() * 34);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 64, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 26 + rnd() * 30, 18 + rnd() * 24, 7, rnd, 0.25);
+              g.fillStyle = `rgb(${l + 16},${l - 2},${l - 12})`;
+              g.fill();
+              g.lineWidth = 2.8;
+              g.strokeStyle = 'rgba(26, 16, 12, 0.75)';
+              g.stroke();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+        wildFloor: buildCanvasTexture('m16_flood_mud_wash', (g, W, H) => {
+          const rnd = seededRand(161602);
+          g.fillStyle = '#3b281e';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 52; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 54, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 22 + rnd() * 28, 14 + rnd() * 18, 6, rnd, 0.26);
+              g.fillStyle = i % 2 === 0 ? 'rgba(132, 78, 52, 0.32)' : 'rgba(54, 34, 24, 0.36)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+        wall: buildCanvasTexture('m16_dike_earth_wall', (g, W, H) => {
+          const rnd = seededRand(161603);
+          g.fillStyle = '#3a291f';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.2, 0.07);
+        }),
+      };
+
+    // MAP 17: ĐẦM DẠ TRẠCH — Bùn than bùn đầm sen xanh sẫm xen ván tre & lá lau rụng
+    case 'dam_da_trach':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m17_reed_marsh_peat', (g, W, H) => {
+          const rnd = seededRand(171701);
+          g.fillStyle = '#25362e';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 54; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 58, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 24 + rnd() * 28, 16 + rnd() * 20, 7, rnd, 0.26);
+              g.fillStyle = i % 2 === 0 ? 'rgba(46, 78, 62, 0.48)' : 'rgba(34, 52, 48, 0.55)';
+              g.fill();
+            });
+          }
+          // Lá lau sậy khô rơi trên mặt đầm
+          for (let i = 0; i < 42; i++) {
+            const x = rnd() * W;
+            const y = rnd() * H;
+            const a = rnd() * Math.PI;
+            g.strokeStyle = 'rgba(168, 156, 112, 0.34)';
+            g.lineWidth = 2.2;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22);
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.08);
+        }),
+        wildFloor: buildCanvasTexture('m17_marsh_moss_mud', (g, W, H) => {
+          const rnd = seededRand(171702);
+          g.fillStyle = '#1f2e28';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.07);
+        }),
+        wall: buildCanvasTexture('m17_reed_bank_wall', (g, W, H) => {
+          const rnd = seededRand(171703);
+          g.fillStyle = '#22332a';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 18: CHỢ ĐÊM PHỐ HIẾN — Đá xanh bến thương cảng & sàn gỗ lim phản chiếu ánh đèn lồng đỏ
+    case 'cho_dem_pho_hien':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m18_phohien_slate_boardwalk', (g, W, H) => {
+          const rnd = seededRand(181801);
+          g.fillStyle = '#2f2b33';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 48; i++) {
+            const l = Math.round(62 + rnd() * 34);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 66, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 28 + rnd() * 30, 22 + rnd() * 24, 6, rnd, 0.16);
+              g.fillStyle = `rgb(${l + 4},${l - 2},${l + 8})`;
+              g.fill();
+              g.lineWidth = 2.5;
+              g.strokeStyle = '#17141a';
+              g.stroke();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.15, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m18_phohien_canal_stone', (g, W, H) => {
+          const rnd = seededRand(181802);
+          g.fillStyle = '#221c28';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 52; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 56, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 22 + rnd() * 28, 16 + rnd() * 20, 6, rnd, 0.22);
+              g.fillStyle = i % 2 === 0 ? 'rgba(68, 52, 74, 0.36)' : 'rgba(28, 22, 34, 0.42)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.15, 0.08);
+        }),
+        wall: buildCanvasTexture('m18_phohien_balustrade_wall', (g, W, H) => {
+          const rnd = seededRand(181803);
+          g.fillStyle = '#34241e';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.16, 0.08);
+        }),
+      };
+
+    // MAP 19: BẾN BÌNH THAN · LỤC ĐẦU GIANG — Đá tảng quân cảng Đông A & ván chiến thuyền nẹp đồng
+    case 'luc_dau_giang':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m19_binhthan_naval_stone', (g, W, H) => {
+          const rnd = seededRand(191901);
+          g.fillStyle = '#36383d';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 50; i++) {
+            const l = Math.round(68 + rnd() * 36);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 68, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 28 + rnd() * 32, 20 + rnd() * 24, 6, rnd, 0.18);
+              g.fillStyle = `rgb(${l + 6},${l + 2},${l - 2})`;
+              g.fill();
+              g.lineWidth = 2.6;
+              g.strokeStyle = '#191b1f';
+              g.stroke();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m19_binhthan_river_cobble', (g, W, H) => {
+          const rnd = seededRand(191902);
+          g.fillStyle = '#2a2624';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 54; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 58, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 22 + rnd() * 28, 16 + rnd() * 20, 6, rnd, 0.24);
+              g.fillStyle = i % 2 === 0 ? 'rgba(84, 72, 62, 0.36)' : 'rgba(38, 34, 32, 0.42)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.08);
+        }),
+        wall: buildCanvasTexture('m19_naval_stone_wall', (g, W, H) => {
+          const rnd = seededRand(191903);
+          g.fillStyle = '#2f3238';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 20: CỬA BIỂN NGƯ TINH — Đá bazan đen cửa biển bám hà biển trắng & mạch huyết phù sa đỏ cam
+    case 'cua_bien_ngu_tinh':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m20_abyssal_reef_basalt', (g, W, H) => {
+          const rnd = seededRand(202001);
+          g.fillStyle = '#1e2830';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 52; i++) {
+            const l = Math.round(48 + rnd() * 34);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 70, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 28 + rnd() * 34, 20 + rnd() * 28, 7, rnd, 0.24);
+              g.fillStyle = `rgb(${l - 6},${l + 6},${l + 14})`;
+              g.fill();
+              g.lineWidth = 2.8;
+              g.strokeStyle = '#0d141a';
+              g.stroke();
+            });
+          }
+          // Gân huyết mạch sông Hồng đỏ rực len qua ghềnh đá cửa biển
+          for (let i = 0; i < 20; i++) {
+            let cx = rnd() * W;
+            let cy = rnd() * H;
+            g.strokeStyle = 'rgba(218, 78, 44, 0.42)';
+            g.lineWidth = 2.2;
+            g.beginPath();
+            g.moveTo(cx, cy);
+            for (let s = 0; s < 4; s++) {
+              cx += (rnd() - 0.5) * 46;
+              cy += (rnd() - 0.5) * 46;
+              g.lineTo(cx, cy);
+            }
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.1);
+        }),
+        wildFloor: buildCanvasTexture('m20_sea_foam_silt_rock', (g, W, H) => {
+          const rnd = seededRand(202002);
+          g.fillStyle = '#1a232b';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 45; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 46, () => {
+              drawIrregularPoly(g, 16 + rnd() * 24, 12 + rnd() * 18, 6, rnd, 0.26);
+              g.fillStyle = i % 3 === 0 ? 'rgba(176, 68, 42, 0.28)' : 'rgba(54, 92, 112, 0.34)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.1);
+        }),
+        wall: buildCanvasTexture('m20_reef_cliff_wall', (g, W, H) => {
+          const rnd = seededRand(202003);
+          g.fillStyle = '#182028';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
     default:
       return baseTex;
   }

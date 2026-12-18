@@ -206,6 +206,11 @@ qSel.addEventListener('change', () => {
 });
 
 function play(id) {
+  if (handle || extras.length) {
+    for (const h of [handle, ...extras]) if (h) vfx.release(h);
+    handle = null;
+    extras = [];
+  }
   current = id;
   for (const b of list.children) b.classList.toggle('on', b.dataset.id === id);
   const p = PRESET[id] || { origin: TARGET, radius: 1.2 };

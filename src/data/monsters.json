@@ -1,7 +1,16 @@
 {
   "_note": "Danh sách Quái Vùng 1 (Khởi Nguyên: 10 Map × 2 quái đặc hữu = 20 quái thường + 10 Tinh anh hộ ấn + 3 mã cũ tương thích ngược). Mọi thông số cân bằng đặt trong JSON theo quy tắc CLAUDE.md.",
-  "_pending": ["stats", "exp", "leader.scaleMul"],
-  "leader": { "prefix": "Thủ lĩnh", "hpMul": 5.5, "damageMul": 1.45, "scaleMul": 1.32 },
+  "_pending": [
+    "stats",
+    "exp",
+    "leader.scaleMul"
+  ],
+  "leader": {
+    "prefix": "Thủ lĩnh",
+    "hpMul": 5.5,
+    "damageMul": 1.45,
+    "scaleMul": 1.32
+  },
   "crowd": 1.95,
   "data": [
     {
@@ -14,14 +23,25 @@
       "scale": 1.35,
       "radius": 0.7,
       "front": 1.3,
-      "stats": { "hp": 12, "atk": 6, "armor": 10, "magicResist": 0, "moveSpeed": 3.2, "aggroRange": 9, "leashRange": 40 },
+      "stats": {
+        "hp": 12,
+        "atk": 6,
+        "armor": 10,
+        "magicResist": 0,
+        "moveSpeed": 3.2,
+        "aggroRange": 9,
+        "leashRange": 40
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "ho_xam_vo",
           "name": "Vồ",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.2 },
+          "shape": {
+            "type": "line",
+            "width": 1.2
+          },
           "range": 4,
           "triggerRange": 3.5,
           "cooldown": 3,
@@ -44,15 +64,29 @@
       "model": "tree_spirit",
       "scale": 1.0,
       "radius": 0.55,
-      "stats": { "hp": 10, "atk": 7, "armor": 0, "magicResist": 10, "moveSpeed": 1.6, "aggroRange": 10, "leashRange": 40 },
+      "stats": {
+        "hp": 10,
+        "atk": 7,
+        "armor": 0,
+        "magicResist": 10,
+        "moveSpeed": 1.6,
+        "aggroRange": 10,
+        "leashRange": 40
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5, 8],
+      "keepDistance": [
+        5,
+        8
+      ],
       "attacks": [
         {
           "id": "tinh_linh_cay_goi_re",
           "name": "Gọi rễ",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 1.5 },
+          "shape": {
+            "type": "circle",
+            "radius": 1.5
+          },
           "range": 9,
           "triggerRange": 9,
           "cooldown": 4,
@@ -77,7 +111,15 @@
       "scale": 1.95,
       "radius": 1.1,
       "front": 1.9,
-      "stats": { "hp": 100, "atk": 12, "armor": 10, "magicResist": 10, "moveSpeed": 3.6, "aggroRange": 10, "leashRange": 18 },
+      "stats": {
+        "hp": 100,
+        "atk": 12,
+        "armor": 10,
+        "magicResist": 10,
+        "moveSpeed": 3.6,
+        "aggroRange": 10,
+        "leashRange": 18
+      },
       "ai": "melee_charger",
       "attackGap": 1.2,
       "attacks": [
@@ -85,7 +127,10 @@
           "id": "ho_tinh_vo",
           "name": "Vồ",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.8 },
+          "shape": {
+            "type": "line",
+            "width": 1.8
+          },
           "range": 6,
           "triggerRange": 5,
           "cooldown": 3,
@@ -100,7 +145,10 @@
           "id": "ho_tinh_gam",
           "name": "Gầm",
           "aimType": "direction",
-          "shape": { "type": "cone", "angle": 90 },
+          "shape": {
+            "type": "cone",
+            "angle": 90
+          },
           "range": 5,
           "triggerRange": 4,
           "cooldown": 6,
@@ -112,10 +160,11 @@
           "vfxId": "ho_tinh_gam"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 40
     },
-
     {
       "id": "quai_m1_manh_ho",
       "name": "Mãnh Hổ Xám",
@@ -126,14 +175,25 @@
       "scale": 1.35,
       "radius": 0.72,
       "front": 1.3,
-      "stats": { "hp": 13, "atk": 6, "armor": 10, "magicResist": 0, "moveSpeed": 3.35, "aggroRange": 10, "leashRange": 42 },
+      "stats": {
+        "hp": 13,
+        "atk": 6,
+        "armor": 10,
+        "magicResist": 0,
+        "moveSpeed": 3.35,
+        "aggroRange": 10,
+        "leashRange": 42
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m1_vo_tat",
           "name": "Vồ tát",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.25 },
+          "shape": {
+            "type": "line",
+            "width": 1.25
+          },
           "range": 4.1,
           "triggerRange": 3.6,
           "cooldown": 2.9,
@@ -148,7 +208,10 @@
             "name": "Cào xé",
             "anim": "cao",
             "aimType": "direction",
-            "shape": { "type": "cone", "angle": 100 },
+            "shape": {
+              "type": "cone",
+              "angle": 100
+            },
             "range": 2.5,
             "warningTime": 0.8,
             "recover": 0.5,
@@ -156,7 +219,11 @@
             "damageCoef": 0.8,
             "warningVfx": "canh_bao_than",
             "vfxId": "ho_xam_vo",
-            "vfxOpts": { "angle": 90, "range": 1.62, "radius": 1.35 }
+            "vfxOpts": {
+              "angle": 90,
+              "range": 1.62,
+              "radius": 1.35
+            }
           }
         }
       ],
@@ -171,15 +238,29 @@
       "model": "tree_spirit",
       "scale": 1.04,
       "radius": 0.58,
-      "stats": { "hp": 11, "atk": 7, "armor": 2, "magicResist": 12, "moveSpeed": 1.65, "aggroRange": 11, "leashRange": 42 },
+      "stats": {
+        "hp": 11,
+        "atk": 7,
+        "armor": 2,
+        "magicResist": 12,
+        "moveSpeed": 1.65,
+        "aggroRange": 11,
+        "leashRange": 42
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 8.5],
+      "keepDistance": [
+        5.5,
+        8.5
+      ],
       "attacks": [
         {
           "id": "m1_gai_re",
           "name": "Gai rễ ngầm",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 1.55 },
+          "shape": {
+            "type": "circle",
+            "radius": 1.55
+          },
           "range": 9.5,
           "triggerRange": 9.5,
           "cooldown": 3.8,
@@ -193,7 +274,6 @@
       ],
       "exp": 5
     },
-
     {
       "id": "quai_m2_giap_giai",
       "name": "Giáp Giải Đá",
@@ -204,14 +284,25 @@
       "scale": 1.18,
       "radius": 0.78,
       "front": 1.25,
-      "stats": { "hp": 15, "atk": 6.5, "armor": 16, "magicResist": 6, "moveSpeed": 2.85, "aggroRange": 10, "leashRange": 42 },
+      "stats": {
+        "hp": 15,
+        "atk": 6.5,
+        "armor": 16,
+        "magicResist": 6,
+        "moveSpeed": 2.85,
+        "aggroRange": 10,
+        "leashRange": 42
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m2_quat_cang",
           "name": "Quật càng đá",
           "aimType": "direction",
-          "shape": { "type": "cone", "angle": 115 },
+          "shape": {
+            "type": "cone",
+            "angle": 115
+          },
           "range": 2.9,
           "triggerRange": 2.6,
           "cooldown": 2.8,
@@ -234,15 +325,29 @@
       "model": "m2_tinh_linh_suoi",
       "scale": 1.05,
       "radius": 0.54,
-      "stats": { "hp": 10, "atk": 7.5, "armor": 2, "magicResist": 14, "moveSpeed": 2.1, "aggroRange": 11, "leashRange": 42 },
+      "stats": {
+        "hp": 10,
+        "atk": 7.5,
+        "armor": 2,
+        "magicResist": 14,
+        "moveSpeed": 2.1,
+        "aggroRange": 11,
+        "leashRange": 42
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 9],
+      "keepDistance": [
+        5.5,
+        9
+      ],
       "attacks": [
         {
           "id": "m2_thuy_tien",
           "name": "Thủy tiễn áp lực",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.05 },
+          "shape": {
+            "type": "line",
+            "width": 1.05
+          },
           "range": 9.5,
           "triggerRange": 9.0,
           "cooldown": 3.4,
@@ -256,7 +361,6 @@
       ],
       "exp": 6
     },
-
     {
       "id": "quai_m3_son_mieu",
       "name": "Thủy Quỷ Giáp Sắt",
@@ -267,14 +371,25 @@
       "scale": 1.16,
       "radius": 0.72,
       "front": 1.28,
-      "stats": { "hp": 14, "atk": 7, "armor": 14, "magicResist": 6, "moveSpeed": 3.45, "aggroRange": 11, "leashRange": 44 },
+      "stats": {
+        "hp": 14,
+        "atk": 7,
+        "armor": 14,
+        "magicResist": 6,
+        "moveSpeed": 3.45,
+        "aggroRange": 11,
+        "leashRange": 44
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m3_lao_cao",
           "name": "Trảm đao gỉ đồng",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.3 },
+          "shape": {
+            "type": "line",
+            "width": 1.3
+          },
           "range": 4.4,
           "triggerRange": 3.9,
           "cooldown": 2.7,
@@ -297,15 +412,29 @@
       "model": "m3_truc_tien_hau",
       "scale": 1.14,
       "radius": 0.64,
-      "stats": { "hp": 12, "atk": 7.5, "armor": 8, "magicResist": 10, "moveSpeed": 2.75, "aggroRange": 11, "leashRange": 42 },
+      "stats": {
+        "hp": 12,
+        "atk": 7.5,
+        "armor": 8,
+        "magicResist": 10,
+        "moveSpeed": 2.75,
+        "aggroRange": 11,
+        "leashRange": 42
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 8.8],
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
       "attacks": [
         {
           "id": "m3_lao_tre_doc",
           "name": "Phóng thủy kích triều cường",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.05 },
+          "shape": {
+            "type": "line",
+            "width": 1.05
+          },
           "range": 9.2,
           "triggerRange": 8.8,
           "cooldown": 3.3,
@@ -319,7 +448,6 @@
       ],
       "exp": 6
     },
-
     {
       "id": "quai_m4_thach_giap",
       "name": "Thạch Giáp Khôi Lỗi",
@@ -330,14 +458,26 @@
       "scale": 1.15,
       "radius": 0.84,
       "front": 1.35,
-      "stats": { "hp": 18, "atk": 7.5, "armor": 20, "magicResist": 8, "moveSpeed": 2.35, "aggroRange": 10, "leashRange": 40 },
+      "stats": {
+        "hp": 18,
+        "atk": 7.5,
+        "armor": 20,
+        "magicResist": 8,
+        "moveSpeed": 2.35,
+        "aggroRange": 10,
+        "leashRange": 40
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m4_nen_dat",
           "name": "Đấm nện đất",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 2.5, "center": "self" },
+          "shape": {
+            "type": "circle",
+            "radius": 2.5,
+            "center": "self"
+          },
           "range": 2.5,
           "triggerRange": 2.3,
           "cooldown": 3.5,
@@ -360,15 +500,29 @@
       "model": "m4_doi_huyet",
       "scale": 1.12,
       "radius": 0.56,
-      "stats": { "hp": 11, "atk": 8, "armor": 4, "magicResist": 12, "moveSpeed": 3.1, "aggroRange": 11, "leashRange": 42 },
+      "stats": {
+        "hp": 11,
+        "atk": 8,
+        "armor": 4,
+        "magicResist": 12,
+        "moveSpeed": 3.1,
+        "aggroRange": 11,
+        "leashRange": 42
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5, 8.5],
+      "keepDistance": [
+        5,
+        8.5
+      ],
       "attacks": [
         {
           "id": "m4_song_am",
           "name": "Khạc sóng âm xuyên thấu",
           "aimType": "direction",
-          "shape": { "type": "cone", "angle": 65 },
+          "shape": {
+            "type": "cone",
+            "angle": 65
+          },
           "range": 8.2,
           "triggerRange": 7.8,
           "cooldown": 3.4,
@@ -382,7 +536,6 @@
       ],
       "exp": 7
     },
-
     {
       "id": "quai_m5_ngac_ngu",
       "name": "Ngạc Ngư Cổ Động",
@@ -393,14 +546,25 @@
       "scale": 1.22,
       "radius": 0.82,
       "front": 1.45,
-      "stats": { "hp": 16, "atk": 7.5, "armor": 14, "magicResist": 6, "moveSpeed": 3.05, "aggroRange": 10, "leashRange": 42 },
+      "stats": {
+        "hp": 16,
+        "atk": 7.5,
+        "armor": 14,
+        "magicResist": 6,
+        "moveSpeed": 3.05,
+        "aggroRange": 10,
+        "leashRange": 42
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m5_dop_quat",
           "name": "Đớp quật ngang",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.4 },
+          "shape": {
+            "type": "line",
+            "width": 1.4
+          },
           "range": 4.0,
           "triggerRange": 3.5,
           "cooldown": 3.0,
@@ -423,15 +587,29 @@
       "model": "m5_ma_troi",
       "scale": 1.06,
       "radius": 0.54,
-      "stats": { "hp": 11, "atk": 8, "armor": 2, "magicResist": 16, "moveSpeed": 2.3, "aggroRange": 11, "leashRange": 42 },
+      "stats": {
+        "hp": 11,
+        "atk": 8,
+        "armor": 2,
+        "magicResist": 16,
+        "moveSpeed": 2.3,
+        "aggroRange": 11,
+        "leashRange": 42
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 9],
+      "keepDistance": [
+        5.5,
+        9
+      ],
       "attacks": [
         {
           "id": "m5_lua_lanh",
           "name": "Cầu lửa lạnh truy kích",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 1.65 },
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
           "range": 9.5,
           "triggerRange": 9.2,
           "cooldown": 3.6,
@@ -445,7 +623,6 @@
       ],
       "exp": 7
     },
-
     {
       "id": "quai_m6_cuong_phong",
       "name": "Thiết Giáp Trấn Quan",
@@ -456,14 +633,25 @@
       "scale": 1.14,
       "radius": 0.72,
       "front": 1.3,
-      "stats": { "hp": 15, "atk": 8, "armor": 14, "magicResist": 8, "moveSpeed": 3.55, "aggroRange": 10.5, "leashRange": 42 },
+      "stats": {
+        "hp": 15,
+        "atk": 8,
+        "armor": 14,
+        "magicResist": 8,
+        "moveSpeed": 3.55,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m6_nhay_bo_riu",
           "name": "Nhảy bổ rìu gió",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.35 },
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
           "range": 4.8,
           "triggerRange": 4.2,
           "cooldown": 2.9,
@@ -486,15 +674,29 @@
       "model": "m6_ung_yeu",
       "scale": 1.12,
       "radius": 0.6,
-      "stats": { "hp": 12, "atk": 8.5, "armor": 6, "magicResist": 12, "moveSpeed": 3.2, "aggroRange": 11.5, "leashRange": 44 },
+      "stats": {
+        "hp": 12,
+        "atk": 8.5,
+        "armor": 6,
+        "magicResist": 12,
+        "moveSpeed": 3.2,
+        "aggroRange": 11.5,
+        "leashRange": 44
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 9.2],
+      "keepDistance": [
+        5.5,
+        9.2
+      ],
       "attacks": [
         {
           "id": "m6_luoi_gio",
           "name": "Quạt lưỡi gió sắc",
           "aimType": "direction",
-          "shape": { "type": "cone", "angle": 75 },
+          "shape": {
+            "type": "cone",
+            "angle": 75
+          },
           "range": 8.8,
           "triggerRange": 8.4,
           "cooldown": 3.3,
@@ -508,7 +710,6 @@
       ],
       "exp": 8
     },
-
     {
       "id": "quai_m7_bu_nhin",
       "name": "Bù Nhìn Hắc Hóa",
@@ -519,14 +720,26 @@
       "scale": 1.14,
       "radius": 0.72,
       "front": 1.25,
-      "stats": { "hp": 14, "atk": 8, "armor": 10, "magicResist": 10, "moveSpeed": 3.5, "aggroRange": 10.5, "leashRange": 42 },
+      "stats": {
+        "hp": 14,
+        "atk": 8,
+        "armor": 10,
+        "magicResist": 10,
+        "moveSpeed": 3.5,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m7_xoay_liem",
           "name": "Xoay liềm gặt điên cuồng",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 2.4, "center": "self" },
+          "shape": {
+            "type": "circle",
+            "radius": 2.4,
+            "center": "self"
+          },
           "range": 2.4,
           "triggerRange": 2.2,
           "cooldown": 2.9,
@@ -549,15 +762,29 @@
       "model": "m7_co_trung_su",
       "scale": 1.08,
       "radius": 0.56,
-      "stats": { "hp": 12, "atk": 8.5, "armor": 4, "magicResist": 16, "moveSpeed": 2.1, "aggroRange": 11, "leashRange": 42 },
+      "stats": {
+        "hp": 12,
+        "atk": 8.5,
+        "armor": 4,
+        "magicResist": 16,
+        "moveSpeed": 2.1,
+        "aggroRange": 11,
+        "leashRange": 42
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 9],
+      "keepDistance": [
+        5.5,
+        9
+      ],
       "attacks": [
         {
           "id": "m7_buom_lua",
           "name": "Triệu hồi bướm lửa",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 1.75 },
+          "shape": {
+            "type": "circle",
+            "radius": 1.75
+          },
           "range": 9.5,
           "triggerRange": 9.0,
           "cooldown": 3.5,
@@ -571,7 +798,6 @@
       ],
       "exp": 8
     },
-
     {
       "id": "quai_m8_ho_phap_da",
       "name": "Địa Giáp Đất Thép",
@@ -582,14 +808,25 @@
       "scale": 1.16,
       "radius": 0.82,
       "front": 1.35,
-      "stats": { "hp": 18, "atk": 8, "armor": 22, "magicResist": 12, "moveSpeed": 2.85, "aggroRange": 10.5, "leashRange": 42 },
+      "stats": {
+        "hp": 18,
+        "atk": 8,
+        "armor": 22,
+        "magicResist": 12,
+        "moveSpeed": 2.85,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m8_khien_huc",
           "name": "Khiên đá húc thẳng",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.5 },
+          "shape": {
+            "type": "line",
+            "width": 1.5
+          },
           "range": 4.8,
           "triggerRange": 4.3,
           "cooldown": 3.1,
@@ -612,15 +849,29 @@
       "model": "m8_linh_the_co_ngu",
       "scale": 1.08,
       "radius": 0.58,
-      "stats": { "hp": 12, "atk": 9, "armor": 8, "magicResist": 18, "moveSpeed": 2.2, "aggroRange": 11.5, "leashRange": 42 },
+      "stats": {
+        "hp": 12,
+        "atk": 9,
+        "armor": 8,
+        "magicResist": 18,
+        "moveSpeed": 2.2,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 9.5],
+      "keepDistance": [
+        5.5,
+        9.5
+      ],
       "attacks": [
         {
           "id": "m8_tia_khuc_xa",
           "name": "Chùm tia tinh thể khúc xạ",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.15 },
+          "shape": {
+            "type": "line",
+            "width": 1.15
+          },
           "range": 10.0,
           "triggerRange": 9.5,
           "cooldown": 3.4,
@@ -634,7 +885,6 @@
       ],
       "exp": 9
     },
-
     {
       "id": "quai_m9_yeu_binh",
       "name": "Thủy Ma Xâm Lăng",
@@ -645,14 +895,25 @@
       "scale": 1.15,
       "radius": 0.74,
       "front": 1.35,
-      "stats": { "hp": 16, "atk": 8.5, "armor": 16, "magicResist": 10, "moveSpeed": 3.45, "aggroRange": 10.5, "leashRange": 42 },
+      "stats": {
+        "hp": 16,
+        "atk": 8.5,
+        "armor": 16,
+        "magicResist": 10,
+        "moveSpeed": 3.45,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m9_mua_kich",
           "name": "Múa kích hắc ám",
           "aimType": "direction",
-          "shape": { "type": "cone", "angle": 125 },
+          "shape": {
+            "type": "cone",
+            "angle": 125
+          },
           "range": 3.1,
           "triggerRange": 2.8,
           "cooldown": 2.8,
@@ -675,15 +936,29 @@
       "model": "m9_hac_phap_su",
       "scale": 1.1,
       "radius": 0.58,
-      "stats": { "hp": 12, "atk": 9, "armor": 6, "magicResist": 18, "moveSpeed": 2.25, "aggroRange": 11.5, "leashRange": 42 },
+      "stats": {
+        "hp": 12,
+        "atk": 9,
+        "armor": 6,
+        "magicResist": 18,
+        "moveSpeed": 2.25,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 9.5],
+      "keepDistance": [
+        5.5,
+        9.5
+      ],
       "attacks": [
         {
           "id": "m9_set_den",
           "name": "Vòng tà chú dội sét đen",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 1.85 },
+          "shape": {
+            "type": "circle",
+            "radius": 1.85
+          },
           "range": 10.0,
           "triggerRange": 9.5,
           "cooldown": 3.5,
@@ -697,7 +972,6 @@
       ],
       "exp": 9
     },
-
     {
       "id": "quai_m10_thien_loi_si",
       "name": "Thiên Lôi Giáp Sĩ",
@@ -708,14 +982,26 @@
       "scale": 1.18,
       "radius": 0.78,
       "front": 1.38,
-      "stats": { "hp": 18, "atk": 9, "armor": 18, "magicResist": 14, "moveSpeed": 3.5, "aggroRange": 11, "leashRange": 44 },
+      "stats": {
+        "hp": 18,
+        "atk": 9,
+        "armor": 18,
+        "magicResist": 14,
+        "moveSpeed": 3.5,
+        "aggroRange": 11,
+        "leashRange": 44
+      },
       "ai": "melee_charger",
       "attacks": [
         {
           "id": "m10_chuy_dien",
           "name": "Chùy lôi điện",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 2.5, "center": "self" },
+          "shape": {
+            "type": "circle",
+            "radius": 2.5,
+            "center": "self"
+          },
           "range": 2.5,
           "triggerRange": 2.3,
           "cooldown": 3.0,
@@ -738,15 +1024,29 @@
       "model": "m10_van_loi_dieu",
       "scale": 1.16,
       "radius": 0.64,
-      "stats": { "hp": 13, "atk": 9.5, "armor": 8, "magicResist": 18, "moveSpeed": 3.3, "aggroRange": 12, "leashRange": 44 },
+      "stats": {
+        "hp": 13,
+        "atk": 9.5,
+        "armor": 8,
+        "magicResist": 18,
+        "moveSpeed": 3.3,
+        "aggroRange": 12,
+        "leashRange": 44
+      },
       "ai": "ranged_caster",
-      "keepDistance": [5.5, 9.8],
+      "keepDistance": [
+        5.5,
+        9.8
+      ],
       "attacks": [
         {
           "id": "m10_cot_set",
           "name": "Gọi cột thiên lôi",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 1.9 },
+          "shape": {
+            "type": "circle",
+            "radius": 1.9
+          },
           "range": 10.5,
           "triggerRange": 10.0,
           "cooldown": 3.4,
@@ -760,7 +1060,6 @@
       ],
       "exp": 10
     },
-
     {
       "id": "tinh_anh_m2_thuong_luong",
       "name": "Thuồng Luồng Đá Bạc",
@@ -771,7 +1070,15 @@
       "scale": 1.75,
       "radius": 1.15,
       "front": 1.85,
-      "stats": { "hp": 105, "atk": 12.5, "armor": 16, "magicResist": 12, "moveSpeed": 3.5, "aggroRange": 10.5, "leashRange": 20 },
+      "stats": {
+        "hp": 105,
+        "atk": 12.5,
+        "armor": 16,
+        "magicResist": 12,
+        "moveSpeed": 3.5,
+        "aggroRange": 10.5,
+        "leashRange": 20
+      },
       "ai": "melee_charger",
       "attackGap": 1.15,
       "attacks": [
@@ -779,7 +1086,10 @@
           "id": "ta_m2_1",
           "name": "Càng đá phá suối",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.9 },
+          "shape": {
+            "type": "line",
+            "width": 1.9
+          },
           "range": 5.8,
           "triggerRange": 5.0,
           "cooldown": 3.1,
@@ -794,7 +1104,10 @@
           "id": "ta_m2_2",
           "name": "Xoáy thủy triều",
           "aimType": "direction",
-          "shape": { "type": "cone", "angle": 110 },
+          "shape": {
+            "type": "cone",
+            "angle": 110
+          },
           "range": 4.8,
           "triggerRange": 4.2,
           "cooldown": 5.5,
@@ -806,7 +1119,9 @@
           "vfxId": "ho_tinh_gam"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 42
     },
     {
@@ -819,7 +1134,15 @@
       "scale": 1.62,
       "radius": 1.08,
       "front": 1.8,
-      "stats": { "hp": 102, "atk": 13, "armor": 12, "magicResist": 12, "moveSpeed": 4.2, "aggroRange": 11, "leashRange": 20 },
+      "stats": {
+        "hp": 102,
+        "atk": 13,
+        "armor": 12,
+        "magicResist": 12,
+        "moveSpeed": 4.2,
+        "aggroRange": 11,
+        "leashRange": 20
+      },
       "ai": "melee_charger",
       "attackGap": 1.1,
       "attacks": [
@@ -827,7 +1150,10 @@
           "id": "ta_m3_1",
           "name": "Trúc ảnh phi trảo",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 1.8 },
+          "shape": {
+            "type": "line",
+            "width": 1.8
+          },
           "range": 6.4,
           "triggerRange": 5.5,
           "cooldown": 2.9,
@@ -839,7 +1165,9 @@
           "vfxId": "ho_xam_vo"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 44
     },
     {
@@ -852,7 +1180,15 @@
       "scale": 1.62,
       "radius": 1.22,
       "front": 1.9,
-      "stats": { "hp": 118, "atk": 13, "armor": 22, "magicResist": 12, "moveSpeed": 3.1, "aggroRange": 10.5, "leashRange": 20 },
+      "stats": {
+        "hp": 118,
+        "atk": 13,
+        "armor": 22,
+        "magicResist": 12,
+        "moveSpeed": 3.1,
+        "aggroRange": 10.5,
+        "leashRange": 20
+      },
       "ai": "melee_charger",
       "attackGap": 1.2,
       "attacks": [
@@ -860,7 +1196,11 @@
           "id": "ta_m4_1",
           "name": "Địa chấn cổ động",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 3.6, "center": "self" },
+          "shape": {
+            "type": "circle",
+            "radius": 3.6,
+            "center": "self"
+          },
           "range": 3.6,
           "triggerRange": 3.2,
           "cooldown": 3.8,
@@ -872,7 +1212,9 @@
           "vfxId": "dong_nhan_dam_dat"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 45
     },
     {
@@ -885,7 +1227,15 @@
       "scale": 1.72,
       "radius": 1.2,
       "front": 1.95,
-      "stats": { "hp": 112, "atk": 13, "armor": 16, "magicResist": 12, "moveSpeed": 3.45, "aggroRange": 10.5, "leashRange": 20 },
+      "stats": {
+        "hp": 112,
+        "atk": 13,
+        "armor": 16,
+        "magicResist": 12,
+        "moveSpeed": 3.45,
+        "aggroRange": 10.5,
+        "leashRange": 20
+      },
       "ai": "melee_charger",
       "attackGap": 1.15,
       "attacks": [
@@ -893,7 +1243,10 @@
           "id": "ta_m5_1",
           "name": "Đầm lầy tử hàm",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 2.0 },
+          "shape": {
+            "type": "line",
+            "width": 2.0
+          },
           "range": 6.0,
           "triggerRange": 5.2,
           "cooldown": 3.1,
@@ -905,7 +1258,9 @@
           "vfxId": "ho_xam_vo"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 46
     },
     {
@@ -918,7 +1273,15 @@
       "scale": 1.58,
       "radius": 1.12,
       "front": 1.8,
-      "stats": { "hp": 110, "atk": 13.5, "armor": 16, "magicResist": 12, "moveSpeed": 3.8, "aggroRange": 11, "leashRange": 20 },
+      "stats": {
+        "hp": 110,
+        "atk": 13.5,
+        "armor": 16,
+        "magicResist": 12,
+        "moveSpeed": 3.8,
+        "aggroRange": 11,
+        "leashRange": 20
+      },
       "ai": "melee_charger",
       "attackGap": 1.1,
       "attacks": [
@@ -926,7 +1289,10 @@
           "id": "ta_m6_1",
           "name": "Liệt phong trảm",
           "aimType": "direction",
-          "shape": { "type": "cone", "angle": 130 },
+          "shape": {
+            "type": "cone",
+            "angle": 130
+          },
           "range": 4.4,
           "triggerRange": 3.8,
           "cooldown": 3.2,
@@ -938,7 +1304,9 @@
           "vfxId": "dong_nhan_chem"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 48
     },
     {
@@ -951,7 +1319,15 @@
       "scale": 1.55,
       "radius": 1.05,
       "front": 1.6,
-      "stats": { "hp": 106, "atk": 14, "armor": 12, "magicResist": 18, "moveSpeed": 3.3, "aggroRange": 11, "leashRange": 20 },
+      "stats": {
+        "hp": 106,
+        "atk": 14,
+        "armor": 12,
+        "magicResist": 18,
+        "moveSpeed": 3.3,
+        "aggroRange": 11,
+        "leashRange": 20
+      },
       "ai": "melee_charger",
       "attackGap": 1.15,
       "attacks": [
@@ -959,7 +1335,11 @@
           "id": "ta_m7_1",
           "name": "Vạn điệp hỏa trận",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 3.4, "center": "self" },
+          "shape": {
+            "type": "circle",
+            "radius": 3.4,
+            "center": "self"
+          },
           "range": 3.4,
           "triggerRange": 3.1,
           "cooldown": 3.5,
@@ -971,7 +1351,9 @@
           "vfxId": "dong_nhan_dam_dat"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 48
     },
     {
@@ -984,7 +1366,15 @@
       "scale": 1.6,
       "radius": 1.18,
       "front": 1.85,
-      "stats": { "hp": 118, "atk": 13.5, "armor": 22, "magicResist": 16, "moveSpeed": 3.35, "aggroRange": 11, "leashRange": 20 },
+      "stats": {
+        "hp": 118,
+        "atk": 13.5,
+        "armor": 22,
+        "magicResist": 16,
+        "moveSpeed": 3.35,
+        "aggroRange": 11,
+        "leashRange": 20
+      },
       "ai": "melee_charger",
       "attackGap": 1.15,
       "attacks": [
@@ -992,7 +1382,10 @@
           "id": "ta_m8_1",
           "name": "Cổ ngữ xung kích",
           "aimType": "direction",
-          "shape": { "type": "line", "width": 2.0 },
+          "shape": {
+            "type": "line",
+            "width": 2.0
+          },
           "range": 6.2,
           "triggerRange": 5.4,
           "cooldown": 3.2,
@@ -1004,7 +1397,9 @@
           "vfxId": "dong_nhan_dam_dat"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 50
     },
     {
@@ -1017,7 +1412,15 @@
       "scale": 1.6,
       "radius": 1.15,
       "front": 1.85,
-      "stats": { "hp": 115, "atk": 14, "armor": 18, "magicResist": 14, "moveSpeed": 3.75, "aggroRange": 11, "leashRange": 20 },
+      "stats": {
+        "hp": 115,
+        "atk": 14,
+        "armor": 18,
+        "magicResist": 14,
+        "moveSpeed": 3.75,
+        "aggroRange": 11,
+        "leashRange": 20
+      },
       "ai": "melee_charger",
       "attackGap": 1.1,
       "attacks": [
@@ -1025,7 +1428,10 @@
           "id": "ta_m9_1",
           "name": "Hắc nguyệt hoành tảo",
           "aimType": "direction",
-          "shape": { "type": "cone", "angle": 140 },
+          "shape": {
+            "type": "cone",
+            "angle": 140
+          },
           "range": 4.6,
           "triggerRange": 4.0,
           "cooldown": 3.1,
@@ -1037,7 +1443,9 @@
           "vfxId": "dong_nhan_chem"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 52
     },
     {
@@ -1050,7 +1458,15 @@
       "scale": 1.64,
       "radius": 1.18,
       "front": 1.9,
-      "stats": { "hp": 122, "atk": 14.5, "armor": 20, "magicResist": 18, "moveSpeed": 3.85, "aggroRange": 11.5, "leashRange": 22 },
+      "stats": {
+        "hp": 122,
+        "atk": 14.5,
+        "armor": 20,
+        "magicResist": 18,
+        "moveSpeed": 3.85,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
       "ai": "melee_charger",
       "attackGap": 1.1,
       "attacks": [
@@ -1058,7 +1474,11 @@
           "id": "ta_m10_1",
           "name": "Lôi đình chấn thiên",
           "aimType": "area",
-          "shape": { "type": "circle", "radius": 3.8, "center": "self" },
+          "shape": {
+            "type": "circle",
+            "radius": 3.8,
+            "center": "self"
+          },
           "range": 3.8,
           "triggerRange": 3.3,
           "cooldown": 3.4,
@@ -1070,8 +1490,1343 @@
           "vfxId": "dong_nhan_dam_dat"
         }
       ],
-      "drops": { "seal": 1 },
+      "drops": {
+        "seal": 1
+      },
       "exp": 55
+    },
+    {
+      "id": "quai_m11_thuy_giao",
+      "name": "Thủy Giao Bạch Hạc",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "thuy",
+      "model": "m11_thuy_giao",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 13.5,
+        "atk": 6.8,
+        "armor": 12,
+        "magicResist": 8,
+        "moveSpeed": 3.6,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m11_thuy_giao",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m11_phu_sa_linh",
+      "name": "Phù Sa Thủy Linh",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "thuy",
+      "model": "m11_phu_sa_linh",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 11.5,
+        "atk": 7.4,
+        "armor": 4,
+        "magicResist": 16,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m11_phu_sa_linh",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m11_giao_vuong",
+      "name": "Tam Giang Thủy Giao Vương",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "thuy",
+      "model": "m11_thuy_giao",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 116,
+        "atk": 14.0,
+        "armor": 18,
+        "magicResist": 14,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m11_1",
+          "name": "Đột kích phá trận",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 2.0
+          },
+          "range": 6.3,
+          "triggerRange": 5.4,
+          "cooldown": 3.0,
+          "warningTime": 0.86,
+          "recover": 0.56,
+          "damageType": "physical",
+          "damageCoef": 1.3,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 65
+    },
+    {
+      "id": "quai_m12_sa_giap_giai",
+      "name": "Sa Giáp Cự Giải",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "tho",
+      "model": "m12_sa_giap_giai",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 13.8,
+        "atk": 6.92,
+        "armor": 18,
+        "magicResist": 8,
+        "moveSpeed": 3.25,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m12_sa_giap_giai",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m12_tuong_dat_phu_sa",
+      "name": "Tượng Đất Phù Sa",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "tho",
+      "model": "m12_tuong_dat_phu_sa",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 11.7,
+        "atk": 7.54,
+        "armor": 10,
+        "magicResist": 16,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m12_tuong_dat_phu_sa",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m12_sa_giai_vuong",
+      "name": "Bãi Bồi Cự Giải Vương",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "tho",
+      "model": "m12_sa_giap_giai",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 118,
+        "atk": 14.22,
+        "armor": 24,
+        "magicResist": 14,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m12_1",
+          "name": "Chấn mạch xung kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 3.7,
+            "center": "self"
+          },
+          "range": 3.7,
+          "triggerRange": 3.2,
+          "cooldown": 3.4,
+          "warningTime": 0.9,
+          "recover": 0.6,
+          "damageType": "physical",
+          "damageCoef": 1.38,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 67
+    },
+    {
+      "id": "quai_m13_thien_tam_yeu",
+      "name": "Thiên Tằm Yêu Trùng",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "moc",
+      "model": "m13_thien_tam_yeu",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 14.0,
+        "atk": 7.04,
+        "armor": 13,
+        "magicResist": 12,
+        "moveSpeed": 3.55,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m13_thien_tam_yeu",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m13_bach_diep_nu",
+      "name": "Bạch Điệp Yêu Nữ",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "moc",
+      "model": "m13_bach_diep_nu",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 11.9,
+        "atk": 7.68,
+        "armor": 5,
+        "magicResist": 20,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m13_bach_diep_nu",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m13_thien_tam_vuong",
+      "name": "Bạch Tơ Thiên Tằm Chúa",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "moc",
+      "model": "m13_thien_tam_yeu",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 121,
+        "atk": 14.44,
+        "armor": 19,
+        "magicResist": 18,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m13_1",
+          "name": "Hoành tảo phá vây",
+          "aimType": "direction",
+          "shape": {
+            "type": "cone",
+            "angle": 135
+          },
+          "range": 4.6,
+          "triggerRange": 4.0,
+          "cooldown": 3.1,
+          "warningTime": 0.88,
+          "recover": 0.56,
+          "damageType": "physical",
+          "damageCoef": 1.34,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 69
+    },
+    {
+      "id": "quai_m14_co_loa_giap_ve",
+      "name": "Cổ Loa Đồng Giáp Vệ",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "kim",
+      "model": "m14_co_loa_giap_ve",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 14.2,
+        "atk": 7.16,
+        "armor": 18,
+        "magicResist": 10,
+        "moveSpeed": 3.65,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m14_co_loa_giap_ve",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m14_than_co_xa_thu",
+      "name": "Thần Cơ Khôi Lỗi Xạ Thủ",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "kim",
+      "model": "m14_than_co_xa_thu",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 12.2,
+        "atk": 7.82,
+        "armor": 10,
+        "magicResist": 18,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m14_than_co_xa_thu",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m14_than_co_thong_linh",
+      "name": "Cổ Loa Thần Cơ Thống Lĩnh",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "kim",
+      "model": "m14_co_loa_giap_ve",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 123,
+        "atk": 14.66,
+        "armor": 24,
+        "magicResist": 16,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m14_1",
+          "name": "Hoành tảo phá vây",
+          "aimType": "direction",
+          "shape": {
+            "type": "cone",
+            "angle": 135
+          },
+          "range": 4.6,
+          "triggerRange": 4.0,
+          "cooldown": 3.1,
+          "warningTime": 0.88,
+          "recover": 0.56,
+          "damageType": "physical",
+          "damageCoef": 1.34,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 71
+    },
+    {
+      "id": "quai_m15_hoa_dao_khoi_loi",
+      "name": "Hỏa Đào Khôi Lỗi",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "hoa",
+      "model": "m15_hoa_dao_khoi_loi",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 14.5,
+        "atk": 7.28,
+        "armor": 17,
+        "magicResist": 12,
+        "moveSpeed": 3.35,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m15_hoa_dao_khoi_loi",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m15_huyet_men_linh",
+      "name": "Huyết Men Hỏa Linh",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "hoa",
+      "model": "m15_huyet_men_linh",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 12.4,
+        "atk": 7.96,
+        "armor": 9,
+        "magicResist": 20,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m15_huyet_men_linh",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m15_hoa_dao_vuong",
+      "name": "Bát Tràng Hỏa Đào Cự Linh",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "hoa",
+      "model": "m15_hoa_dao_khoi_loi",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 126,
+        "atk": 14.88,
+        "armor": 23,
+        "magicResist": 18,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m15_1",
+          "name": "Chấn mạch xung kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 3.7,
+            "center": "self"
+          },
+          "range": 3.7,
+          "triggerRange": 3.2,
+          "cooldown": 3.4,
+          "warningTime": 0.9,
+          "recover": 0.6,
+          "damageType": "physical",
+          "damageCoef": 1.38,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 73
+    },
+    {
+      "id": "quai_m16_thiet_nguu_ma",
+      "name": "Thiết Ngưu Ma Hóa",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "tho",
+      "model": "m16_thiet_nguu_ma",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 14.8,
+        "atk": 7.4,
+        "armor": 20,
+        "magicResist": 10,
+        "moveSpeed": 3.5,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m16_thiet_nguu_ma",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m16_xoay_lu_quai",
+      "name": "Xoáy Lũ Thủy Quái",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "tho",
+      "model": "m16_xoay_lu_quai",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 12.6,
+        "atk": 8.1,
+        "armor": 12,
+        "magicResist": 18,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m16_xoay_lu_quai",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m16_thiet_nguu_vuong",
+      "name": "Trấn Đê Hắc Thiết Ngưu Vương",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "tho",
+      "model": "m16_thiet_nguu_ma",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 128,
+        "atk": 15.1,
+        "armor": 26,
+        "magicResist": 16,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m16_1",
+          "name": "Đột kích phá trận",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 2.0
+          },
+          "range": 6.3,
+          "triggerRange": 5.4,
+          "cooldown": 3.0,
+          "warningTime": 0.86,
+          "recover": 0.56,
+          "damageType": "physical",
+          "damageCoef": 1.3,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 75
+    },
+    {
+      "id": "quai_m17_dam_trach_xa",
+      "name": "Đầm Trạch Mãng Xà",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "moc",
+      "model": "m17_dam_trach_xa",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 15.0,
+        "atk": 7.52,
+        "armor": 13,
+        "magicResist": 13,
+        "moveSpeed": 3.85,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m17_dam_trach_xa",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m17_ho_diep_suong",
+      "name": "Hồ Điệp Mê Sương",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "moc",
+      "model": "m17_ho_diep_suong",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 12.8,
+        "atk": 8.24,
+        "armor": 5,
+        "magicResist": 21,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m17_ho_diep_suong",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m17_mang_xa_vuong",
+      "name": "Dạ Trạch Độc Mãng Vương",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "moc",
+      "model": "m17_dam_trach_xa",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 130,
+        "atk": 15.32,
+        "armor": 19,
+        "magicResist": 19,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m17_1",
+          "name": "Đột kích phá trận",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 2.0
+          },
+          "range": 6.3,
+          "triggerRange": 5.4,
+          "cooldown": 3.0,
+          "warningTime": 0.86,
+          "recover": 0.56,
+          "damageType": "physical",
+          "damageCoef": 1.3,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 77
+    },
+    {
+      "id": "quai_m18_am_duong_khach",
+      "name": "Âm Dương Đao Khách",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "hoa",
+      "model": "m18_am_duong_khach",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 15.2,
+        "atk": 7.64,
+        "armor": 14,
+        "magicResist": 14,
+        "moveSpeed": 3.9,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m18_am_duong_khach",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m18_linh_den_keo_quan",
+      "name": "Linh Đèn Kéo Quân",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "hoa",
+      "model": "m18_linh_den_keo_quan",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 13.0,
+        "atk": 8.38,
+        "armor": 6,
+        "magicResist": 22,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m18_linh_den_keo_quan",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m18_am_duong_tuong",
+      "name": "Phố Hiến Dạ Hành Quỷ Tướng",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "hoa",
+      "model": "m18_am_duong_khach",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 133,
+        "atk": 15.54,
+        "armor": 20,
+        "magicResist": 20,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m18_1",
+          "name": "Hoành tảo phá vây",
+          "aimType": "direction",
+          "shape": {
+            "type": "cone",
+            "angle": 135
+          },
+          "range": 4.6,
+          "triggerRange": 4.0,
+          "cooldown": 3.1,
+          "warningTime": 0.88,
+          "recover": 0.56,
+          "damageType": "physical",
+          "damageCoef": 1.34,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 79
+    },
+    {
+      "id": "quai_m19_thuy_quan_ta_hoa",
+      "name": "Thiết Giáp Thủy Quân Tà Hóa",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "kim",
+      "model": "m19_thuy_quan_ta_hoa",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 15.5,
+        "atk": 7.76,
+        "armor": 19,
+        "magicResist": 12,
+        "moveSpeed": 3.7,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m19_thuy_quan_ta_hoa",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m19_hoa_tien_xa",
+      "name": "Hỏa Tiễn Thuyền Xạ",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "kim",
+      "model": "m19_hoa_tien_xa",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 13.3,
+        "atk": 8.52,
+        "armor": 11,
+        "magicResist": 20,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m19_hoa_tien_xa",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m19_dong_a_phan_tuong",
+      "name": "Lục Đầu Thiết Giáp Thủy Tướng",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "kim",
+      "model": "m19_thuy_quan_ta_hoa",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 135,
+        "atk": 15.76,
+        "armor": 25,
+        "magicResist": 18,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m19_1",
+          "name": "Hoành tảo phá vây",
+          "aimType": "direction",
+          "shape": {
+            "type": "cone",
+            "angle": 135
+          },
+          "range": 4.6,
+          "triggerRange": 4.0,
+          "cooldown": 3.1,
+          "warningTime": 0.88,
+          "recover": 0.56,
+          "damageType": "physical",
+          "damageCoef": 1.34,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 81
+    },
+    {
+      "id": "quai_m20_ngu_tinh_chien_giap",
+      "name": "Ngư Tinh Chiến Giáp",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "thuy",
+      "model": "m20_ngu_tinh_chien_giap",
+      "scale": 1.16,
+      "radius": 0.72,
+      "front": 1.3,
+      "stats": {
+        "hp": 15.8,
+        "atk": 7.88,
+        "armor": 18,
+        "magicResist": 15,
+        "moveSpeed": 3.8,
+        "aggroRange": 10.5,
+        "leashRange": 42
+      },
+      "ai": "melee_charger",
+      "attacks": [
+        {
+          "id": "atk_m20_ngu_tinh_chien_giap",
+          "name": "Xung kích",
+          "aimType": "direction",
+          "shape": {
+            "type": "line",
+            "width": 1.35
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 2.85,
+          "warningTime": 0.82,
+          "recover": 0.48,
+          "damageType": "physical",
+          "damageCoef": 1.04,
+          "warningVfx": "canh_bao_duong",
+          "vfxId": "ho_xam_vo"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "quai_m20_hai_yeu_cua_song",
+      "name": "Hải Yêu Cửa Sông",
+      "rank": "normal",
+      "region": "song_nuoc",
+      "element": "thuy",
+      "model": "m20_hai_yeu_cua_song",
+      "scale": 1.12,
+      "radius": 0.62,
+      "stats": {
+        "hp": 13.5,
+        "atk": 8.66,
+        "armor": 10,
+        "magicResist": 23,
+        "moveSpeed": 2.05,
+        "aggroRange": 11.5,
+        "leashRange": 42
+      },
+      "ai": "ranged_caster",
+      "keepDistance": [
+        5.5,
+        8.8
+      ],
+      "attacks": [
+        {
+          "id": "atk_m20_hai_yeu_cua_song",
+          "name": "Pháp kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 1.65
+          },
+          "range": 9.8,
+          "triggerRange": 9.6,
+          "cooldown": 3.6,
+          "warningTime": 0.94,
+          "recover": 0.54,
+          "damageType": "magic",
+          "damageCoef": 1.22,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tinh_linh_cay_goi_re"
+        }
+      ],
+      "exp": 8
+    },
+    {
+      "id": "tinh_anh_m20_ngu_tinh_tien_phong",
+      "name": "Cửa Biển Ngư Tinh Tiên Phong",
+      "rank": "elite",
+      "region": "song_nuoc",
+      "element": "thuy",
+      "model": "m20_ngu_tinh_chien_giap",
+      "scale": 1.62,
+      "radius": 1.15,
+      "front": 1.85,
+      "stats": {
+        "hp": 138,
+        "atk": 15.98,
+        "armor": 24,
+        "magicResist": 21,
+        "moveSpeed": 3.65,
+        "aggroRange": 11.5,
+        "leashRange": 22
+      },
+      "ai": "melee_charger",
+      "attackGap": 1.1,
+      "attacks": [
+        {
+          "id": "ta_m20_1",
+          "name": "Chấn mạch xung kích",
+          "aimType": "area",
+          "shape": {
+            "type": "circle",
+            "radius": 3.7,
+            "center": "self"
+          },
+          "range": 3.7,
+          "triggerRange": 3.2,
+          "cooldown": 3.4,
+          "warningTime": 0.9,
+          "recover": 0.6,
+          "damageType": "physical",
+          "damageCoef": 1.38,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        }
+      ],
+      "drops": {
+        "seal": 1
+      },
+      "exp": 83
     }
   ]
 }

@@ -189,7 +189,7 @@
 /* Thanh máu boss: hình cao 127 px, hiện 44 px */
 #boss-bar {
   top: calc(max(8px, env(safe-area-inset-top)) + 30px);
-  width: clamp(190px, calc(100vw - 2 * (max(12px, env(safe-area-inset-right)) + 292px)), 360px);
+  width: clamp(220px, calc(100vw - 2 * (max(12px, env(safe-area-inset-right)) + 260px)), 440px);
 }
 
 #boss-bar .track {
@@ -222,8 +222,9 @@
 
 #boss-bar .name {
   position: static;
-  margin-top: -8px;
+  margin: -8px -80px 0;
   white-space: nowrap;
+  text-align: center;
 }
 
 /* Bản đồ nhỏ và la bàn */

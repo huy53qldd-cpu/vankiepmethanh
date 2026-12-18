@@ -238,18 +238,139 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
       }
 
       case 'dinh_tan_vien': {
-        // Map 10: Sống Trán Hóa Thạch Đầu Rồng Khổng Lồ trồi giữa Biển Mây (-5.8m):
-        // Sống mũi Đông Nam (+0.25m) leo dần dọc các kẽ đá dung nham qua Trán Giữa (+1.95m)
-        // vươn thẳng lên Đỉnh Sọ Rồng & Đại Đinh Phong Ấn (+3.75m)! Hốc Mắt Rồng bên vách trái sụt sâu (-1.65m).
+        // Map 10: Sống Trán Hóa Thạch Đầu Rồng Khổng Lồ trồi giữa Biển Mây (-5.8m)
         const u = progressNW(x, z);
         const spineClimb = smoothstep(0.05, 0.50, u) * 1.85 + smoothstep(0.50, 0.88, u) * 1.65;
-        // Sống đầu rồng vồng cao ở trục giữa xương sống, thoải dần ra hai gờ vách biển mây
         const spineX = bossC[0] + (startC[0] - bossC[0]) * (1 - u);
         const spineZ = bossC[1] + (startC[1] - bossC[1]) * (1 - u);
         const offSpine = Math.hypot(x - spineX, z - spineZ);
         const crownArch = (1 - smoothstep(6.0, 36.0, offSpine)) * 0.42;
         const h = 0.22 + spineClimb + crownArch + und * 0.34;
         return THREE.MathUtils.lerp(h, 3.75 + und * 0.05, bMask);
+      }
+
+      // ================= HỒI 2: SÔNG NƯỚC (MAP 11 -> MAP 20) =================
+      // Mọi bờ sông & Tử Địa Huyệt Boss Hồi 2 giữ cao độ +0.18m..+1.55m trên mực nước sông/hào/biển (waterY = -0.20m)
+      // để vách sụt quanh đảo & Huyệt Boss chìm trọn xuống dưới mặt nước — 0% răng cưa đen lơ lửng!
+      case 'bach_hac': {
+        const u = progressNW(x, z);
+        let h = 0.22 + Math.sin(x * 0.045) * 0.24 + und * 0.32;
+        h += smoothstep(0.58, 0.84, u) * 0.65;
+        if (bz) {
+          const dx = x - bz.cx;
+          const dz = z - bz.cz;
+          const along = dx * bz.dirX + dz * bz.dirZ;
+          const across = dx * bz.riverDirX + dz * bz.riverDirZ;
+          if (Math.abs(across) < bz.width * 0.85 && Math.abs(along) < bz.span * 0.65) {
+            const arch = Math.cos(clamp01(Math.abs(along) / (bz.span * 0.65)) * Math.PI * 0.5);
+            h = Math.max(h, 0.32 + arch * 0.88);
+          }
+        }
+        return THREE.MathUtils.lerp(h, 0.92 + und * 0.05, bMask);
+      }
+
+      case 'bai_boi_chon_lang': {
+        const u = progressNW(x, z);
+        const duneWave = Math.sin((x + z) * 0.055) * 0.38 + Math.cos((x - z) * 0.042) * 0.28;
+        const dMid = Math.hypot(x - midC[0], z - midC[1]);
+        const buriedRoofMound = (1 - smoothstep(6.0, 22.0, dMid)) * 0.85;
+        const h = 0.28 + duneWave + buriedRoofMound + smoothstep(0.55, 0.86, u) * 0.65 + und * 0.28;
+        return THREE.MathUtils.lerp(h, 1.05 + und * 0.05, bMask);
+      }
+
+      case 'bai_dau_to_trang': {
+        const u = progressNW(x, z);
+        const terrace = smoothstep(0.18, 0.45, u) * 0.58 + smoothstep(0.58, 0.82, u) * 0.55;
+        const h = 0.18 + terrace + und * 0.28;
+        return THREE.MathUtils.lerp(h, 1.12 + und * 0.04, bMask);
+      }
+
+      case 'thanh_co_loa': {
+        // 3 Vòng Thành Đất Xoáy Ốc nâng dần (+0.25m -> +0.88m Đài Nỏ Thần -> +1.42m Nội Thành Boss) bao quanh bởi Hào Nước Cổ Loa (-0.20m)
+        const u = progressNW(x, z);
+        const ring2 = smoothstep(0.22, 0.42, u) * 0.62;
+        const ring3 = smoothstep(0.62, 0.82, u) * 0.55;
+        const dMid = Math.hypot(x - midC[0], z - midC[1]);
+        let h = 0.24 + ring2 + ring3 + und * 0.18;
+        h = THREE.MathUtils.lerp(h, 0.88, 1 - smoothstep(8.0, 17.0, dMid));
+        return THREE.MathUtils.lerp(h, 1.38 + und * 0.04, bMask);
+      }
+
+      case 'gom_bat_trang': {
+        const u = progressNW(x, z);
+        const dMid = Math.hypot(x - midC[0], z - midC[1]);
+        let h = 0.22 + smoothstep(0.12, 0.86, u) * 1.18 + und * 0.22;
+        // San phẳng nhẹ sân Lò Gốm Rồng trung tâm để lò gốm & bình gốm tiếp đất khít 100%
+        h = THREE.MathUtils.lerp(h, 0.78, 1 - smoothstep(8.5, 17.5, dMid));
+        return THREE.MathUtils.lerp(h, 1.35 + und * 0.04, bMask);
+      }
+
+      case 'de_vo': {
+        const u = progressNW(x, z);
+        const breachDip = 1 - Math.abs(u - 0.48) / 0.24;
+        const dip = breachDip > 0 ? smooth01(breachDip) * -0.82 : 0;
+        let h = 1.05 + dip + smoothstep(0.66, 0.86, u) * 0.35 + und * 0.26;
+        if (bz) {
+          const dx = x - bz.cx;
+          const dz = z - bz.cz;
+          const along = dx * bz.dirX + dz * bz.dirZ;
+          const across = dx * bz.riverDirX + dz * bz.riverDirZ;
+          if (Math.abs(across) < bz.width * 0.85 && Math.abs(along) < bz.span * 0.65) {
+            h = Math.max(h, 0.22 + Math.cos(clamp01(Math.abs(along) / (bz.span * 0.65)) * Math.PI * 0.5) * 0.74);
+          }
+        }
+        return THREE.MathUtils.lerp(h, 1.25 + und * 0.05, bMask);
+      }
+
+      case 'dam_da_trach': {
+        const dMid = Math.hypot(x - midC[0], z - midC[1]);
+        const sacredIslet = (1 - smoothstep(6.0, 19.0, dMid)) * 0.82;
+        const u = progressNW(x, z);
+        const h = 0.16 + sacredIslet + smoothstep(0.62, 0.86, u) * 0.62 + und * 0.3;
+        return THREE.MathUtils.lerp(h, 0.88 + und * 0.04, bMask);
+      }
+
+      case 'cho_dem_pho_hien': {
+        const u = progressNW(x, z);
+        let h = 0.22 + smoothstep(0.24, 0.52, u) * 0.48 + smoothstep(0.64, 0.85, u) * 0.42 + und * 0.12;
+        if (bz) {
+          const dx = x - bz.cx;
+          const dz = z - bz.cz;
+          const along = dx * bz.dirX + dz * bz.dirZ;
+          const across = dx * bz.riverDirX + dz * bz.riverDirZ;
+          if (Math.abs(across) < bz.width * 0.88 && Math.abs(along) < bz.span * 0.65) {
+            const arch = Math.cos(clamp01(Math.abs(along) / (bz.span * 0.65)) * Math.PI * 0.5);
+            h = Math.max(h, 0.42 + arch * 0.88);
+          }
+        }
+        return THREE.MathUtils.lerp(h, 1.08 + und * 0.03, bMask);
+      }
+
+      case 'luc_dau_giang': {
+        const u = progressNW(x, z);
+        let h = 0.25 + smoothstep(0.20, 0.50, u) * 0.55 + smoothstep(0.62, 0.85, u) * 0.45 + und * 0.2;
+        if (bz) {
+          const dx = x - bz.cx;
+          const dz = z - bz.cz;
+          const along = dx * bz.dirX + dz * bz.dirZ;
+          const across = dx * bz.riverDirX + dz * bz.riverDirZ;
+          if (Math.abs(across) < bz.width * 0.9 && Math.abs(along) < bz.span * 0.7) {
+            const arch = Math.cos(clamp01(Math.abs(along) / (bz.span * 0.7)) * Math.PI * 0.5);
+            h = Math.max(h, 0.45 + arch * 0.85);
+          }
+        }
+        return THREE.MathUtils.lerp(h, 1.18 + und * 0.04, bMask);
+      }
+
+      case 'cua_bien_ngu_tinh': {
+        // Ghềnh đá bazan cửa biển nhô trên mặt biển Đông cuộn sóng (-0.18m): Bãi cửa sông +0.24m -> Cổng Xương Hàm Cá +0.86m -> Đảo Huyệt Cuống Tim +1.18m!
+        const u = progressNW(x, z);
+        const reefClimb = smoothstep(0.08, 0.52, u) * 0.56 + smoothstep(0.54, 0.88, u) * 0.42;
+        const spineX = bossC[0] + (startC[0] - bossC[0]) * (1 - u);
+        const spineZ = bossC[1] + (startC[1] - bossC[1]) * (1 - u);
+        const crown = (1 - smoothstep(6.0, 34.0, Math.hypot(x - spineX, z - spineZ))) * 0.24;
+        const h = 0.22 + reefClimb + crown + und * 0.26;
+        return THREE.MathUtils.lerp(h, 1.15 + und * 0.04, bMask);
       }
 
       default:

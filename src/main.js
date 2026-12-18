@@ -11,7 +11,7 @@ import { loadHero } from './render/hero.js';
 import { loadGeomancer } from './render/geomancer.js';
 import { loadBronzeBoss } from './render/bronzeBoss.js';
 import { loadRegionalMonsterSprites } from './render/regionalMonsters.js';
-import { loadBiomeLandmarkSprites } from './map/BiomeDecor.js';
+import { loadBiomeLandmarkSprites, getLandmarkIdsForBiome } from './map/BiomeDecor.js';
 import { loadBricks } from './map/FireDecor.js';
 import { loadRoomModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
@@ -38,6 +38,8 @@ import qualityCfg from './data/quality.json';
 import elements from './data/elements.json';
 import eco from './data/economy.json';
 import maps from './data/maps.json';
+import monstersData from './data/monsters.json';
+import bossesData from './data/bosses.json';
 import themes from './data/themes.json';
 import pills from './data/items/pills.json';
 import kiepCfg from './data/tribulation.json';
@@ -53,9 +55,11 @@ import './ui/uiImages.js';
 blockBrowserZoom();
 const save = new Save();
 const bootParams = new URLSearchParams(location.search);
+const isDevMenu = import.meta.env.DEV || bootParams.has('dev');
 if (
   bootParams.has('test_5giai') ||
   bootParams.has('test_boss10') ||
+  bootParams.has('test_boss20') ||
   bootParams.has('xem_coc') ||
   bootParams.has('xem_huyet') ||
   bootParams.has('xem_trong') ||
@@ -67,12 +71,38 @@ if (
 }
 // Các map theo thứ tự tầng. Map mở khi là map đầu hoặc map ngay trước đã qua (việc 3.1)
 const MAPS = [...maps.data].sort((a, b) => a.index - b.index);
+const MONSTERS_BY_ID = Object.fromEntries((monstersData.data || []).map((m) => [m.id, m]));
+const BOSSES_BY_ID = Object.fromEntries((bossesData.data || []).map((b) => [b.id, b]));
 const mapById = (id) => MAPS.find((m) => m.id === id);
 const unlocked = (def) => !!def && (MAPS.indexOf(def) === 0 || save.data.cleared.includes(MAPS[MAPS.indexOf(def) - 1].id));
+
+async function preloadSpritesForMap(def) {
+  if (!def) return;
+  const monModels = new Set();
+  for (const id of def.monsters?.pool || []) {
+    const mdl = MONSTERS_BY_ID[id]?.model;
+    if (mdl) monModels.add(mdl);
+  }
+  for (const id of def.elites?.pool || []) {
+    const mdl = MONSTERS_BY_ID[id]?.model;
+    if (mdl) monModels.add(mdl);
+  }
+  const bossMdl = BOSSES_BY_ID[def.boss]?.model;
+  if (bossMdl) monModels.add(bossMdl);
+  const lmIds = getLandmarkIdsForBiome(def.biome);
+  await Promise.all([loadRegionalMonsterSprites([...monModels]), loadBiomeLandmarkSprites(lmIds)]);
+}
+
 const reqMapParam = bootParams.get('map');
 // Map sẽ vào khi bước qua cổng làng: map đang chơi dở, nếu không có thì map đầu (hoặc ?map=map_XX khi test)
 const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId : MAPS[0].id);
-const startId = bootParams.has('test_boss10') ? 'map_10' : mapById(reqMapParam) ? reqMapParam : currentMapId();
+const startId = bootParams.has('test_boss20')
+  ? 'map_20'
+  : bootParams.has('test_boss10')
+    ? 'map_10'
+    : mapById(reqMapParam)
+      ? reqMapParam
+      : currentMapId();
 const willOpenStartupCarousel = !(
   bootParams.has('audit_weapons') ||
   bootParams.has('xem_coc') ||
@@ -81,12 +111,26 @@ const willOpenStartupCarousel = !(
   bootParams.has('xem_doc') ||
   bootParams.has('test_5giai') ||
   bootParams.has('test_boss10') ||
+  bootParams.has('test_boss20') ||
   bootParams.has('skip_carousel')
 );
 if (willOpenStartupCarousel) document.body.classList.add('carousel-3d-open');
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadAllMonPhu(), loadCarouselWeapons(), loadGeomancer(), loadBronzeBoss(), loadRegionalMonsterSprites(), loadBiomeLandmarkSprites(), loadBricks(themes[mapById(startId).theme])]);
+  const startDef = mapById(startId);
+  await Promise.all([
+    loadModels(),
+    loadTiger(),
+    loadTreeSpirit(),
+    loadRoomModels(['cong_lang']),
+    loadHero(),
+    loadAllMonPhu(),
+    loadCarouselWeapons(),
+    loadGeomancer(),
+    loadBronzeBoss(),
+    preloadSpritesForMap(startDef),
+    loadBricks(themes[startDef.theme]),
+  ]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());
@@ -288,6 +332,7 @@ function moveTo(home) {
 }
 function syncVillageStory() {
   const after10 = save.data.cleared.includes('map_10');
+  village.setWellRestored(after10);
   const npcLines = story.village?.npcs || {};
   for (const s of village.spots) {
     const entry = npcLines[s.id];
@@ -328,6 +373,7 @@ async function enterMap(id, bypassUnlock = false) {
   if (id !== game.mapDef.id || game.finished) {
     switching = true;
     try {
+      await preloadSpritesForMap(def);
       if (def.theme !== game.mapDef.theme) await loadBricks(themes[def.theme]);
       game.loadMap(id, save.mapProgress(id)); // tự bắt đầu lượt chơi
     } catch (e) {
@@ -372,9 +418,12 @@ function showFinish(seconds) {
   if (next) save.setCurrent(next.id);
   const sm = story.maps[game.mapDef.id];
   const stakeDone = sm?.stakeName ? `Đã nhổ ${sm.stakeName}. ` : '';
-  const opened = next
-    ? `Long mạch dẫn sang tầng ${next.index}: ${next.name}.`
-    : 'Đã nhổ đủ 10 cọc Khởi Nguyên — Rồng Tản Viên hé mắt, giếng Làng Thát Đoài đầy nước trở lại!';
+  const opened =
+    game.mapDef.id === 'map_10' && next
+      ? `Rồng Tản Viên hé mở một mắt, giếng Làng Thát Đoài đầy nước mát trở lại! Đã mở Hồi 2 (Sông Nước) — Tầng ${next.index}: ${next.name}.`
+      : next
+        ? `Long mạch dẫn sang tầng ${next.index}: ${next.name}.`
+        : 'Đã phá vỡ Huyệt Cuống Tim Cửa Biển Ngư Tinh — Khép lại Hồi 2 Sông Nước, mở đường tiến vào Kinh Kỳ Hồi 3!';
   showPanel('Long mạch khai thông!', `${stakeDone}Lượt này ${m} phút ${s} giây. ${opened}`, 'Về làng', () => goHome());
 }
 
@@ -427,7 +476,7 @@ const menu = new Menu(
       },
     },
     {
-      label: () => `Chọn Map Khởi Nguyên (Đang ở Tầng ${game.mapDef.index}/10)`,
+      label: () => `Chọn Huyệt Mê Thành (Đang ở Tầng ${game.mapDef.index}/${MAPS.length})`,
       act: () => {
         if (game.bossRoom?.boss?.awake) {
           hud.toast('Đang huyết chiến với Boss, không thể chuyển tầng!');
@@ -435,7 +484,7 @@ const menu = new Menu(
         }
         mapSelectAll = true;
         const mapsNote = document.getElementById('maps-note');
-        if (mapsNote) mapsNote.textContent = 'Chọn bất kỳ Huyệt Mê Thành nào trong 10 tầng Vùng 1 (Khởi Nguyên) để trải nghiệm cảnh quan & quái đặc hữu:';
+        if (mapsNote) mapsNote.textContent = 'Chọn Huyệt Mê Thành trong Hồi 1 (Khởi Nguyên · Tầng 1–10) hoặc Hồi 2 (Sông Nước · Tầng 11–20):';
         mapMenu.open();
         return true;
       },
@@ -521,16 +570,18 @@ const menu = new Menu(
       },
     },
     {
-      // Chỉ có ở bản thử; bản thật đổi hành bằng nhiệm vụ (GDD 4.7)
+      // Chỉ có ở chế độ thử nghiệm dev (?dev=1)
       label: () => `Đổi hành để thử: ${elements.palettes[game.player.element].name}`,
+      show: () => isDevMenu,
       act: () => {
         picker.open(game.player.element, game.player.gender);
         return true;
       },
     },
     {
-      // Chỉ có ở bản thử: đổi nghề nhanh để xem vũ khí nghề (giáo, cung, gậy...)
+      // Chỉ có ở chế độ thử nghiệm dev (?dev=1)
       label: () => `Đổi nghề để thử: ${game.player.job?.name || 'Chưa có'}`,
+      show: () => isDevMenu,
       act: () => {
         const ids = [null, ...classes.data.map((c) => c.id)];
         game.setJob(ids[(ids.indexOf(game.player.job?.id || null) + 1) % ids.length]);
@@ -538,7 +589,7 @@ const menu = new Menu(
     },
     {
       label: () => 'Đo FPS (15 quái)',
-      show: () => !village.active,
+      show: () => isDevMenu && !village.active,
       act: () => {
         startBench();
         return true;
@@ -599,6 +650,7 @@ const langNote = document.querySelector('#ong-lang .panel-note');
 const inv = () => game.player.inventory;
 const HONEY = pills.mat_ong_rung;
 const DAN = pills.dot_pha_dan_dan_linh;
+const DAN_TU_KHI = pills.dot_pha_dan_tu_khi;
 const MPOT = pills.nuoc_gieng_ngoc;
 const recipeText = (r) => Object.entries(r).map(([k, n]) => (k === 'coins' ? `${n} tiền` : `${n} ${pills[k].name} (có ${inv().count(k)})`)).join(' + ');
 const pillMenu = new Menu(
@@ -618,11 +670,25 @@ const pillMenu = new Menu(
       label: () => `Luyện ${DAN.name}: ${recipeText(DAN.recipe)} · có ${inv().count('dot_pha_dan_dan_linh')}`,
       act: () => {
         const ok = inv().brew(DAN.recipe, 'dot_pha_dan_dan_linh');
-        langNote.textContent = ok ? 'Đan đã thành. Tu tới Dẫn Linh tầng 10 rồi vượt thiên kiếp.' : 'Chưa đủ nguyên liệu. Nấm lim xanh rơi từ tinh anh và boss vùng Khởi Nguyên.';
+        langNote.textContent = ok ? 'Đan đã thành. Tu tới Dẫn Linh tầng 10 rồi vượt thiên kiếp lên Tụ Khí.' : 'Chưa đủ nguyên liệu. Nấm lim xanh rơi từ tinh anh và boss vùng Khởi Nguyên (Tầng 1–10).';
         if (ok) {
           sound.play('ren');
           const spot = village.near(game.player.pos);
           weaponGlow.vfx?.play('len_tang', { origin: spot ? new THREE.Vector3(spot.x, 0, spot.z) : game.player.pos, element: 'hoa', radius: 1.1, unscaled: true });
+        }
+        return false;
+      },
+    },
+    {
+      label: () => `Luyện ${DAN_TU_KHI.name}: ${recipeText(DAN_TU_KHI.recipe)} · có ${inv().count('dot_pha_dan_tu_khi')}`,
+      show: () => !!DAN_TU_KHI && (game.realm.realm >= 1 || inv().count('ngoc_phu_sa') > 0),
+      act: () => {
+        const ok = inv().brew(DAN_TU_KHI.recipe, 'dot_pha_dan_tu_khi');
+        langNote.textContent = ok ? 'Đan đã thành. Tu tới Tụ Khí tầng 10 rồi vượt thiên kiếp lên Ngưng Thần.' : 'Chưa đủ nguyên liệu. Ngọc phù sa sông Hồng rơi từ tinh anh và boss Hồi 2 Sông Nước (Tầng 11–20).';
+        if (ok) {
+          sound.play('ren');
+          const spot = village.near(game.player.pos);
+          weaponGlow.vfx?.play('len_tang', { origin: spot ? new THREE.Vector3(spot.x, 0, spot.z) : game.player.pos, element: 'thuy', radius: 1.1, unscaled: true });
         }
         return false;
       },
@@ -714,17 +780,25 @@ const soLongMach = {
   open() {
     const clearedN = MAPS.filter((m) => save.data.cleared.includes(m.id)).length;
     const loreN = MAPS.filter((m) => save.data.lore.includes(m.id)).length;
-    const wellState = save.data.cleared.includes('map_10')
-      ? 'Rồng Tản Viên đã mở một mắt · Giếng Làng Thát Đoài đầy nước mát'
-      : 'Đầu rồng Tản Viên còn bị ghim · Giếng Làng Thát Đoài đang cạn khô';
-    slmEl.querySelector('.slm-sub').textContent = `Đã nhổ ${clearedN}/${MAPS.length} cọc · Thu thập ${loreN}/${MAPS.length} thẻ tre ký ức · ${wellState}`;
+    const dragonState = save.data.cleared.includes('map_20')
+      ? 'Đã phá Huyệt Cuống Tim Cửa Biển Ngư Tinh · Khai mở đường về Kinh Kỳ'
+      : save.data.cleared.includes('map_10')
+        ? 'Rồng Tản Viên đã mở một mắt · Giếng Làng đầy nước · Đang xuôi mạch Sông Hồng'
+        : 'Đầu rồng Tản Viên còn bị ghim · Giếng Làng Thát Đoài đang cạn khô';
+    slmEl.querySelector('.slm-sub').textContent = `Đã nhổ ${clearedN}/${MAPS.length} cọc · Thu thập ${loreN}/${MAPS.length} thẻ tre ký ức · ${dragonState}`;
     const listEl = slmEl.querySelector('.slm-list');
     listEl.innerHTML = MAPS.map((def) => {
       const sm = story.maps[def.id] || {};
       const isCleared = save.data.cleared.includes(def.id);
       const hasLore = save.data.lore.includes(def.id);
       const elemName = elements.palettes[def.element]?.name || def.element;
-      return `<div class="slm-item${isCleared ? ' cleared' : ''}">
+      const actHeader =
+        def.index === 1
+          ? '<div class="slm-act-head" style="margin:2px 0 8px;padding:6px 10px;border-left:3px solid #e6b44c;background:rgba(230,180,76,0.12);color:#ffe29c;font-weight:700;font-size:13px;">HỒI 1 · KHỞI NGUYÊN (Tầng 1–10 · Cảnh giới Dẫn Linh · Tân Thủ)</div>'
+          : def.index === 11
+            ? '<div class="slm-act-head" style="margin:14px 0 8px;padding:6px 10px;border-left:3px solid #4ce8ff;background:rgba(76,232,255,0.12);color:#b8f6ff;font-weight:700;font-size:13px;">HỒI 2 · SÔNG NƯỚC — MẠCH MÁU SÔNG HỒNG (Tầng 11–20 · Cảnh giới Tụ Khí · Hoàng Giai)</div>'
+            : '';
+      return `${actHeader}<div class="slm-item${isCleared ? ' cleared' : ''}">
         <div class="slm-row">
           <span>${sm.stakeName || `Tầng ${def.index}: ${def.name}`} · hành ${elemName}</span>
           <span class="slm-badge">${isCleared ? 'Đã nhổ cọc' : unlocked(def) ? 'Đang trấn yểm' : 'Chưa mở'}</span>
@@ -762,7 +836,7 @@ const mapMenu = new Menu(
       },
     },
     ...MAPS.map((def) => ({
-      label: () => `Tầng ${def.index}: ${def.name}${save.data.cleared.includes(def.id) ? ' · đã nhổ cọc' : ''}`,
+      label: () => `[${def.index <= 10 ? 'Hồi 1' : 'Hồi 2'}] Tầng ${def.index}: ${def.name}${save.data.cleared.includes(def.id) ? ' · đã nhổ cọc' : ''}`,
       show: () => mapSelectAll || unlocked(def),
       act: () => {
         enterMap(def.id, mapSelectAll);
@@ -829,6 +903,7 @@ const skipStartupCarousel =
   urlParams.has('xem_doc') ||
   urlParams.has('test_5giai') ||
   urlParams.has('test_boss10') ||
+  urlParams.has('test_boss20') ||
   urlParams.has('skip_carousel');
 if (!skipStartupCarousel) {
   moveTo(false);
@@ -860,8 +935,8 @@ if (!skipStartupCarousel) {
       game.player.pos.set(px, gyAt(px, pz), pz);
       game.player.obj.rotation.y = Math.PI;
       game.player.hp = game.player.maxHp = 9999;
-      for (let dz = -32; dz <= 16; dz += 3) {
-        for (let dx = -28; dx <= 28; dx += 3) game.fog.reveal(gx + dx, gz + dz);
+      for (let dz = -34; dz <= 32; dz += 3) {
+        for (let dx = -34; dx <= 34; dx += 3) game.fog.reveal(gx + dx, gz + dz);
       }
     } else if (urlParams.has('xem_doc')) {
       const spot = game.maze?.fortressGate
@@ -980,6 +1055,59 @@ if (import.meta.env.DEV) {
             r.boss.wake();
           }
         }
+        rig.snap();
+      }
+    })();
+  }
+  if (urlParams.has('test_boss20')) {
+    (async () => {
+      picker.el.hidden = true;
+      const reqW = urlParams.get('weapon') || 'ds_gi';
+      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
+      const subMap = { phap_su: 'ps_qb', dau_si: 'ds_dg', xa_tien: 'xt_pt' };
+      const jId = jobMap[reqW] || 'dau_si';
+      for (const m of MAPS) save.clearMap(m.id);
+      moveTo(false);
+      applyTheme();
+      game.applyArsenalLoadout({ gender: 'nam', element: 'kim', jobId: jId, weaponId: reqW, subId: subMap[jId] });
+      // Trang bị trọn bộ Hoàng Giai Thượng Phẩm cấp 20 (+6) chuẩn Hồi 2 Tụ Khí để đấu Đại Boss Cự Quái Ngư Tinh Map 20!
+      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
+      const hoangSpecs = [
+        { level: 20, baseId: wBaseMap[reqW] || 'thuong_dong', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
+        { level: 20, baseId: jId === 'phap_su' ? 'phu_qua_bau' : 'phu_dao_gam', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
+        { level: 20, baseId: 'mu_chien_giap', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
+        { level: 20, baseId: 'ao_chien_giap', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
+        { level: 20, baseId: 'quan_chien_giap', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
+        { level: 20, baseId: 'tay_chien_giap', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
+        { level: 20, baseId: 'giay_chien_giap', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
+      ];
+      for (const sp of hoangSpecs) {
+        const it = makeItem(sp);
+        it.upgrade = 6;
+        game.player.inventory.add(it);
+        game.player.inventory.equip(it.uid);
+      }
+      const r = game.bossRoom;
+      if (r) {
+        game.quest.seals = game.quest.need;
+        const side = new THREE.Vector3(-r.faceDir.z, 0, r.faceDir.x);
+        game.player.pos.copy(r.center).addScaledVector(r.faceDir, 4.4).addScaledVector(side, 1.4);
+        if (game.map?.heightAt) game.player.pos.y = game.map.heightAt(game.player.pos.x, game.player.pos.z);
+        game.player.obj.rotation.y = Math.atan2(r.center.x - game.player.pos.x, r.center.z - game.player.pos.z);
+        game.player.hp = game.player.maxHp = 999999;
+        for (let dx = -24; dx <= 24; dx += 3) {
+          for (let dz = -24; dz <= 24; dz += 3) game.fog.reveal(r.center.x + dx, r.center.z + dz);
+        }
+        const dropSamplePos = game.player.pos.clone().addScaledVector(side, -4.2).addScaledVector(r.faceDir, 1.2);
+        if (game.map?.heightAt) dropSamplePos.y = game.map.heightAt(dropSamplePos.x, dropSamplePos.z);
+        game.vfx.play('cot_sang_do_quy', {
+          origin: dropSamplePos,
+          kind: '#f5b841',
+          giaiRank: 1,
+          loop: true,
+          essential: true,
+        });
+        if (r.boss) r.boss.wake();
         rig.snap();
       }
     })();

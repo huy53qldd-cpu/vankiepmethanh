@@ -39,6 +39,24 @@
       "coins": 200
     }
   },
+  "ngoc_phu_sa": {
+    "name": "Ngọc phù sa sông Hồng",
+    "region": "song_nuoc",
+    "kind": "material",
+    "drop": {
+      "elite": 0.28,
+      "boss": 1
+    }
+  },
+  "dot_pha_dan_tu_khi": {
+    "name": "Đột phá đan Tụ Khí",
+    "realm": "tu_khi",
+    "kind": "breakthrough",
+    "recipe": {
+      "ngoc_phu_sa": 5,
+      "coins": 480
+    }
+  },
   "nuoc_gieng_ngoc": {
     "name": "Nước giếng Ngọc",
     "region": "song_nuoc",

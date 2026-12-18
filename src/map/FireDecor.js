@@ -262,6 +262,27 @@ function chooseFixtureKind(biome) {
       return 'temple_censer';
     case 'dinh_tan_vien':
       return 'dragon_brazier';
+    // Hồi 2 Sông Nước (Map 11 -> Map 20): mỗi thắng cảnh sông Hồng dùng đúng đèn bản địa phù hợp (0% cột đèn đường tru_bieu!)
+    case 'bach_hac':
+      return 'bach_dang_lantern';
+    case 'bai_boi_chon_lang':
+      return 'cairn_torch';
+    case 'bai_dau_to_trang':
+      return 'village_lantern';
+    case 'thanh_co_loa':
+      return 'fortress_brazier';
+    case 'gom_bat_trang':
+      return 'cave_brazier';
+    case 'de_vo':
+      return 'bach_dang_lantern';
+    case 'dam_da_trach':
+      return 'lotus_pedestal';
+    case 'cho_dem_pho_hien':
+      return 'village_lantern';
+    case 'luc_dau_giang':
+      return 'fortress_brazier';
+    case 'cua_bien_ngu_tinh':
+      return 'dragon_brazier';
     default:
       return 'tru_bieu';
   }
@@ -291,7 +312,16 @@ export function placeFire(map, theme) {
             biome === 'bach_dang' ||
             biome === 'trang_an' ||
             biome === 'deo_hai_van' ||
-            biome === 'chan_nui_tan_vien';
+            biome === 'chan_nui_tan_vien' ||
+            biome === 'bach_hac' ||
+            biome === 'bai_boi_chon_lang' ||
+            biome === 'bai_dau_to_trang' ||
+            biome === 'thanh_co_loa' ||
+            biome === 'de_vo' ||
+            biome === 'dam_da_trach' ||
+            biome === 'cho_dem_pho_hien' ||
+            biome === 'luc_dau_giang' ||
+            biome === 'cua_bien_ngu_tinh';
           if (inCrater || !allowRimPosts) continue;
         }
         const seen = dx > 0 || dz > 0;

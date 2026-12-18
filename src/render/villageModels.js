@@ -317,7 +317,7 @@ export function makeBanyan() {
   return k.build();
 }
 
-// Giếng làng
+// Giếng làng (mặc định cạn trơ đáy đá sẫm trước khi nhổ đủ 10 cọc Khởi Nguyên; sau Tầng 10 nước ngọc dâng đầy trở lại!)
 export function makeWell() {
   const k = new Kit();
   k.add(new THREE.CylinderGeometry(2.3, 2.35, 0.12, 28), 0xb06a48, at(0, 0.06, 0));
@@ -327,9 +327,24 @@ export function makeWell() {
       k.add(new THREE.BoxGeometry(0.46, 0.27, 0.26), [0xa89c88, 0x948a78, 0xb8ac98][(i + j) % 3], at(Math.sin(a) * 1.08, 0.24 + j * 0.28, Math.cos(a) * 1.08, 0, a));
     }
   }
-  k.add(new THREE.CylinderGeometry(1, 1, 0.05, 20), 0x3a86a0, at(0, 0.6, 0));
-  k.add(new THREE.CylinderGeometry(0.2, 0.15, 0.3, 10), 0x8f6538, at(1.6, 0.27, 0.9)).add(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 10), 0x5aa8c0, at(1.6, 0.43, 0.9));
-  return k.build();
+  // Đáy giếng khô nứt đất đá sẫm (hiện rõ khi giếng cạn)
+  k.add(new THREE.CylinderGeometry(0.98, 0.98, 0.05, 20), 0x261d17, at(0, 0.16, 0));
+  // Gầu gỗ đặt cạnh thành giếng (đáy gầu khô trước Map 10)
+  k.add(new THREE.CylinderGeometry(0.2, 0.15, 0.3, 10), 0x8f6538, at(1.6, 0.27, 0.9));
+  k.add(new THREE.CylinderGeometry(0.16, 0.16, 0.02, 10), 0x3b2918, at(1.6, 0.41, 0.9));
+  const root = k.build();
+
+  const wellWater = new THREE.Group();
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x3a86a0, emissive: 0x0d2f3b, roughness: 0.22, metalness: 0.1 });
+  const mainWater = new THREE.Mesh(new THREE.CylinderGeometry(0.99, 0.99, 0.05, 20), waterMat);
+  mainWater.position.set(0, 0.62, 0);
+  const bucketWater = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 10), waterMat);
+  bucketWater.position.set(1.6, 0.43, 0.9);
+  wellWater.add(mainWater, bucketWater);
+  wellWater.visible = false;
+  root.add(wellWater);
+  root.userData.wellWater = wellWater;
+  return root;
 }
 
 // Ao sen bầu dục, bờ đá. a, b: hai bán kính

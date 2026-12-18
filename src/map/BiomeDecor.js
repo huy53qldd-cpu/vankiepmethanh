@@ -6,6 +6,7 @@ import { getLoadedDecorTextures } from './FireDecor.js';
 import { hasRoomModel, placeRoomModel } from './RoomModels.js';
 import { camera as camCfg } from '../data/render.json';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
+import { initHoi2State, buildHoi2Biome, onHoi2PlayerAttack, updateHoi2Biome } from './BiomeDecorHoi2.js';
 
 const landmarkUrls = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/canh-2d/*.webp', { query: '?url', import: 'default', eager: true })).map(
@@ -14,10 +15,36 @@ const landmarkUrls = Object.fromEntries(
 );
 const _landmarkTexCache = new Map();
 
-export async function loadBiomeLandmarkSprites() {
+const BIOME_LANDMARK_IDS = {
+  bach_dang: ['lm_m03_chien_thuyen_vo'],
+  trang_an: ['lm_m05_thuyen_rong_ham_rong'],
+  deo_hai_van: ['lm_m06_hai_van_quan'],
+  mai_chau: ['lm_m07_nha_san_mai_chau'],
+  chan_nui_tan_vien: ['lm_m09_tam_quan_den_thuong'],
+  dinh_tan_vien: ['lm_m10_dau_rong_hoa_da'],
+  bach_hac: ['lm_m11_ben_do_tam_giang'],
+  bai_boi_chon_lang: ['lm_m12_mai_dinh_chon_cat'],
+  bai_dau_to_trang: ['lm_m13_ken_tam_khong_lo'],
+  thanh_co_loa: ['lm_m14_no_than_co_loa'],
+  gom_bat_trang: ['lm_m15_lo_gom_rong'],
+  de_vo: ['lm_m16_trau_da_tran_thuy'],
+  dam_da_trach: ['lm_m17_non_gay_da_trach'],
+  cho_dem_pho_hien: ['lm_m18_thap_den_keo_quan'],
+  luc_dau_giang: ['lm_m19_soai_thuyen_binh_than'],
+  cua_bien_ngu_tinh: ['lm_m20_cong_ham_ngu_tinh'],
+};
+
+export function getLandmarkIdsForBiome(biome) {
+  return BIOME_LANDMARK_IDS[biome] || [];
+}
+
+export async function loadBiomeLandmarkSprites(onlyIds = null) {
   const loader = new THREE.TextureLoader();
+  const entries = Array.isArray(onlyIds)
+    ? onlyIds.filter((id) => id && landmarkUrls[id]).map((id) => [id, landmarkUrls[id]])
+    : Object.entries(landmarkUrls);
   await Promise.all(
-    Object.entries(landmarkUrls).map(async ([id, url]) => {
+    entries.map(async ([id, url]) => {
       if (_landmarkTexCache.has(id)) return;
       try {
         const t = await loader.loadAsync(url);
@@ -637,6 +664,7 @@ export class BiomeDecor {
     this.ambientMotes = null;
     this.motesData = [];
 
+    initHoi2State(this);
     this._buildBiome();
     this._batchStaticMeshes();
   }
@@ -657,6 +685,23 @@ export class BiomeDecor {
 
   _groundY(x, z) {
     return this.map?.heightAt ? this.map.heightAt(x, z) : 0;
+  }
+
+  _createWaterShaderMat(deepHex, shallowHex, foamHex, speed = 0.36) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uDeep: { value: new THREE.Color(deepHex) },
+        uShallow: { value: new THREE.Color(shallowHex) },
+        uFoam: { value: new THREE.Color(foamHex) },
+        uSpeed: { value: speed },
+      },
+      vertexShader: WATER_DEPTH_VERT,
+      fragmentShader: STREAM_FRAG,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
   }
 
   // Mặt nước 3D chia lưới tự tính độ sâu thực (vDepth = waterY - terrainY) để mép bờ suối/bãi bùn/mạn thuyền tan mượt 100%, 0 răng cưa tam giác!
@@ -714,7 +759,7 @@ export class BiomeDecor {
         emissiveIntensity: opts.emissiveIntensity ?? 0.42,
         roughness: 0.66,
         metalness: 0.08,
-        alphaTest: 0.22,
+        alphaTest: 0.32,
         side: THREE.DoubleSide,
       }),
     );
@@ -828,11 +873,22 @@ export class BiomeDecor {
       map_08: 'dia_dao_cu_chi',
       map_09: 'chan_nui_tan_vien',
       map_10: 'dinh_tan_vien',
+      map_11: 'bach_hac',
+      map_12: 'bai_boi_chon_lang',
+      map_13: 'bai_dau_to_trang',
+      map_14: 'thanh_co_loa',
+      map_15: 'gom_bat_trang',
+      map_16: 'de_vo',
+      map_17: 'dam_da_trach',
+      map_18: 'cho_dem_pho_hien',
+      map_19: 'luc_dau_giang',
+      map_20: 'cua_bien_ngu_tinh',
     };
     return table[id] || 'cuc_phuong';
   }
 
   _buildBiome() {
+    if (buildHoi2Biome(this)) return;
     switch (this.biome) {
       case 'cuc_phuong':
         this._buildMap01CucPhuong();
@@ -3603,6 +3659,7 @@ export class BiomeDecor {
   onPlayerAttack(playerPos, dir, reach) {
     const g = this.gameRef;
     if (!g) return;
+    onHoi2PlayerAttack(this, playerPos, reach);
 
     // Map 3: Đánh vào Trụ Cọc Đồng Trấn Giang -> 8 Mũi cọc ngầm quanh trụ đâm vọt lên khỏi bùn xiên choáng quái!
     for (const ms of this.masterStakes) {
@@ -3707,6 +3764,7 @@ export class BiomeDecor {
     p.biomeMoveMul = 1;
     p.biomeCritBonus = 0;
     p.biomeAtkMul = 1;
+    updateHoi2Biome(this, dt, game);
 
     for (const ob of this.solidObstacles) {
       const dx = p.pos.x - ob.x;

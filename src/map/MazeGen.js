@@ -439,11 +439,28 @@ function generateMythicBiomeMaze(seed, L) {
   const inBounds = (tx, tz, pad = 3) => tx >= pad && tz >= pad && tx < W - pad && tz < H - pad;
 
   const isCutaway = biome === 'dia_dao_cu_chi';
-  const isSummit = biome === 'dinh_tan_vien';
+  const isSummit = biome === 'dinh_tan_vien' || biome === 'cua_bien_ngu_tinh';
   const isCoastal = biome === 'deo_hai_van';
   const isFloodClash = biome === 'chan_nui_tan_vien';
-  const isWaterCross = biome === 'suoi_da_bac' || biome === 'bach_dang' || biome === 'trang_an';
+  const isWaterCross =
+    biome === 'suoi_da_bac' ||
+    biome === 'bach_dang' ||
+    biome === 'trang_an' ||
+    biome === 'bach_hac' ||
+    biome === 'de_vo' ||
+    biome === 'cho_dem_pho_hien' ||
+    biome === 'luc_dau_giang';
   const isCaveRing = biome === 'hang_con_moong';
+  const isOpenRiverland =
+    biome === 'bach_hac' ||
+    biome === 'bai_boi_chon_lang' ||
+    biome === 'bai_dau_to_trang' ||
+    biome === 'thanh_co_loa' ||
+    biome === 'gom_bat_trang' ||
+    biome === 'de_vo' ||
+    biome === 'dam_da_trach' ||
+    biome === 'cho_dem_pho_hien' ||
+    biome === 'luc_dau_giang';
 
   const carveDisc = (cx, cz, radTiles, wildVal = null) => {
     const rCeil = Math.ceil(radTiles + 1);
@@ -889,6 +906,27 @@ function generateMythicBiomeMaze(seed, L) {
         // Thung lũng Mai Châu: bờ kè đá thấp quanh bản nhà sàn & sườn đồi ruộng bậc thang (nhìn xuyên thoáng đãng!)
         const nearVillage = Math.hypot(tx - midCx, tz - midCz) < 18 || Math.hypot(tx - sx, tz - sz) < 13;
         wallKind[k] = nearVillage && n1 > 0.48 ? WALL_KIND_LOW : WALL_KIND_JUNGLE;
+      } else if (isOpenRiverland) {
+        // Hồi 2 Sông Nước (Map 11 -> 19): Tạo lòng sông / kênh / hào nước liền dải mềm mại (KHÔNG tạo ô vũng lẻ tẻ răng cưa!),
+        // hai bên bờ là triền cát / gò đất tự nhiên liền mạch (WALL_KIND_JUNGLE) nối khít C0 xuống mặt nước!
+        const rdx = tx - midCx;
+        const rdz = tz - midCz;
+        const acrossRiver = (rdx + rdz) * Math.SQRT1_2;
+        const alongRiver = (rdx - rdz) * Math.SQRT1_2;
+        const meander = Math.sin(alongRiver * 0.14) * 2.4;
+        if (biome === 'thanh_co_loa' || biome === 'gom_bat_trang') {
+          // Hào nước thành Cổ Loa & bến sông Hồng Bát Tràng ôm dọc mạn Đông Bắc và vòng quanh Huyệt Boss
+          wallKind[k] = tx - tz > 10 || dBoss <= bossRad + 7.5 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
+        } else if (isWaterCross) {
+          // Sông Tam Giang Bạch Hạc / Cửa Đê Vỡ / Kênh Phố Hiến / Lục Đầu Giang: dải sông rộng 26m-30m uốn lượn xuyên qua cầu
+          const inMainRiver = Math.abs(acrossRiver + meander) <= 7.2;
+          const inConfluenceBranch = biome === 'bach_hac' && alongRiver > 6 && Math.abs(acrossRiver - 8.5) <= 5.5;
+          wallKind[k] = inMainRiver || inConfluenceBranch || dBoss <= bossRad + 7.5 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
+        } else {
+          // Bãi Bồi Chôn Làng, Bãi Dâu Tơ Trắng, Đầm Dạ Trạch: nước bao quanh rìa bãi bồi / gò đầm lớn mượt mà
+          const outerMarsh = tx < 14 || tz < 14 || tx > W - 15 || tz > H - 15 || (biome === 'dam_da_trach' && Math.abs(acrossRiver + meander) <= 5.6);
+          wallKind[k] = outerMarsh || dBoss <= bossRad + 7.5 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
+        }
       } else {
         // Map 2 Suối Đá Bạc & Map 5 Thủy Động Tràng An: vách đá rêu hoang vu xen vài cụm phế tích đá cổ sập thấp
         const nearRuin = Math.hypot(tx - sx, tz - sz) < 11 || Math.hypot(tx - nex, tz - nez) < 10;

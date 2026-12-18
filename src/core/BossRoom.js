@@ -34,7 +34,7 @@ export class BossRoom {
       faceDir: this.faceDir,
       roomSpan: span,
     });
-    const isGrandDragonSpike = game.mapDef.index === 10;
+    const isGrandDragonSpike = game.mapDef.index % 10 === 0;
     if (isGrandDragonSpike) {
       this.stake.root.scale.setScalar(1.82);
       this.stake.root.rotation.set(0.06, 0, -0.09);
@@ -117,12 +117,18 @@ export class BossRoom {
     this.game.elementalWake?.flashFloorPool(this.guardPos.x, this.guardPos.z, 'hoa', 8.5, 0.92, 0.85, this.guardPos.y);
     if (!this.dreadAwakeSpoken) {
       this.dreadAwakeSpoken = true;
-      this.game.ui?.whisper?.(
-        'Tàn hồn Sư phụ (Ngọc bội)',
-        'Cẩn thận! Huyết khí vạn năm dưới cọc đồng đã nhập vào Cự Thần — đừng đứng trực diện dưới lưỡi đại kiếm của nó!',
-        'jade',
-        5.5,
-      );
+      const bossId = this.game.mapDef?.boss;
+      const line =
+        bossId === 'boss_ngu_tinh'
+          ? 'Cẩn thận! Huyết phù sa cửa biển đã thức tỉnh Cự Quái Ngư Tinh — coi chừng mũi đinh ba cuồng triều và vòi rồng thủy lôi của nó!'
+          : bossId === 'boss_thuy_giao_ho_coc'
+            ? 'Cẩn thận! Tà khí dưới đáy sông đã hóa thành Hải Giao Hộ Cọc — lướt né luồng đinh ba sóng ngầm của nó!'
+            : bossId === 'boss_co_loa'
+              ? 'Cẩn thận! Tà trận đã chiếm xác Hộ Thành Thần Cơ Cự Tượng Cổ Loa — coi chừng cự kích và mưa tên đồng Liên Châu!'
+              : bossId === 'boss_dinh_tan_vien'
+                ? 'Cẩn thận! Chấp niệm hộ ấn ngàn năm trên Đỉnh Đầu Rồng đã bùng phát — coi chừng Pháp Luân Lôi Điện của Cự Thần!'
+                : 'Cẩn thận! Huyết khí vạn năm dưới cọc đồng đã nhập vào Đồng Nhân — đừng đứng trực diện dưới lưỡi đại kiếm của nó!';
+      this.game.ui?.whisper?.('Tàn hồn Sư phụ (Ngọc bội)', line, 'jade', 5.5);
     }
   }
 

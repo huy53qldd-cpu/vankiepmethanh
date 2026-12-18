@@ -44,7 +44,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'dau_si',
     jobLabel: 'Đấu Sĩ',
     subId: 'ds_dg',
-    subLabel: 'Dao găm đồng (3D)',
+    subLabel: 'Dao găm đồng',
     url: urlDaiKiem,
     targetSpan: 1.38,
     tiltZ: -0.22,
@@ -63,7 +63,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'dau_si',
     jobLabel: 'Đấu Sĩ',
     subId: 'ds_dg',
-    subLabel: 'Dao găm đồng (3D)',
+    subLabel: 'Dao găm đồng',
     url: urlRiu,
     targetSpan: 1.34,
     tiltZ: -0.24,
@@ -82,7 +82,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'dau_si',
     jobLabel: 'Đấu Sĩ',
     subId: 'ds_dg',
-    subLabel: 'Dao găm đồng (3D)',
+    subLabel: 'Dao găm đồng',
     url: urlGiao,
     targetSpan: 1.48,
     tiltZ: -0.26,
@@ -101,7 +101,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'xa_tien',
     jobLabel: 'Xạ Tiễn',
     subId: 'xt_at',
-    subLabel: 'Áo tơi lá ẩn thân (3D)',
+    subLabel: 'Áo tơi lá ẩn thân',
     url: urlCungDo,
     targetSpan: 1.36,
     tiltZ: -0.2,
@@ -120,7 +120,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'xa_tien',
     jobLabel: 'Xạ Tiễn',
     subId: 'xt_at',
-    subLabel: 'Áo tơi lá ẩn thân (3D)',
+    subLabel: 'Áo tơi lá ẩn thân',
     url: null,
     procedural: 'xt_no',
     targetSpan: 1.28,
@@ -140,10 +140,10 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'xa_tien',
     jobLabel: 'Xạ Tiễn',
     subId: 'xt_at',
-    subLabel: 'Áo tơi lá ẩn thân (3D)',
+    subLabel: 'Áo tơi lá ẩn thân',
     url: null,
     procedural: 'xt_pc',
-    targetSpan: 1.12,
+    targetSpan: 0.68,
     tiltZ: -0.22,
     yawBias: 0.2,
     sigMove: 'nhip_1',
@@ -160,7 +160,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'phap_su',
     jobLabel: 'Pháp Sư',
     subId: 'ps_bu',
-    subLabel: 'Bùa giấy dó tốc biến (3D)',
+    subLabel: 'Bùa giấy dó tốc biến',
     url: urlGay,
     targetSpan: 1.42,
     tiltZ: -0.22,
@@ -179,7 +179,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'phap_su',
     jobLabel: 'Pháp Sư',
     subId: 'ps_bu',
-    subLabel: 'Bùa giấy dó tốc biến (3D)',
+    subLabel: 'Bùa giấy dó tốc biến',
     url: urlChuoiCuom,
     targetSpan: 0.88,
     tiltZ: 0.16,
@@ -199,7 +199,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'phap_su',
     jobLabel: 'Pháp Sư',
     subId: 'ps_bu',
-    subLabel: 'Bùa giấy dó tốc biến (3D)',
+    subLabel: 'Bùa giấy dó tốc biến',
     url: null,
     procedural: 'ps_ql',
     targetSpan: 0.86,
@@ -363,7 +363,7 @@ function buildProceduralShortSword() {
 }
 
 // Chuẩn hóa mọi GLB vũ khí: trục dài nhất dựng dọc +Y, mặt bản rộng nhất hướng ra mặt phẳng X (đối diện ống kính), tâm tại (0,0,0)
-function normalizeGlbForDisplay(srcScene, targetSpan = 1.6) {
+function normalizeGlbForDisplay(srcScene, targetSpan = 1.6, addBowstring = false) {
   const holder = new THREE.Group();
   srcScene.updateMatrixWorld(true);
   const rawMeshes = [];
@@ -430,6 +430,63 @@ function normalizeGlbForDisplay(srcScene, targetSpan = 1.6) {
     m.castShadow = true;
     holder.add(m);
   }
+
+  if (addBowstring) {
+    let minY = Infinity;
+    let maxY = -Infinity;
+    holder.traverse((o) => {
+      if (!o.isMesh) return;
+      const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i);
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    });
+    const spanY = maxY - minY;
+    if (spanY > 0.2) {
+      const topSum = new THREE.Vector3();
+      const botSum = new THREE.Vector3();
+      let topN = 0;
+      let botN = 0;
+      holder.traverse((o) => {
+        if (!o.isMesh) return;
+        const p = o.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const y = p.getY(i);
+          if (y >= maxY - spanY * 0.075) {
+            topSum.x += p.getX(i);
+            topSum.y += y;
+            topSum.z += p.getZ(i);
+            topN++;
+          } else if (y <= minY + spanY * 0.075) {
+            botSum.x += p.getX(i);
+            botSum.y += y;
+            botSum.z += p.getZ(i);
+            botN++;
+          }
+        }
+      });
+      if (topN > 0 && botN > 0) {
+        topSum.divideScalar(topN);
+        botSum.divideScalar(botN);
+        const chord = new THREE.Vector3().subVectors(topSum, botSum);
+        const len = chord.length();
+        if (len > 0.2) {
+          const strMat = new THREE.MeshStandardMaterial({
+            color: 0xf7ecd2,
+            emissive: 0x5c4824,
+            roughness: 0.35,
+            metalness: 0.2,
+          });
+          const strMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, len * 0.97, 6), strMat);
+          strMesh.position.lerpVectors(botSum, topSum, 0.5);
+          strMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), chord.normalize());
+          holder.add(strMesh);
+        }
+      }
+    }
+  }
   return holder;
 }
 
@@ -452,8 +509,8 @@ export async function loadCarouselWeapons() {
           protoCache.set(w.id, g);
         } else if (w.procedural === 'xt_pc') {
           const g = buildSilverNeedlesModel().group;
-          g.scale.setScalar(3.2);
-          g.position.y = -0.18;
+          g.scale.setScalar(1.9);
+          g.position.y = -0.14;
           g.rotation.y = Math.PI * 0.5;
           protoCache.set(w.id, g);
         } else {
@@ -462,7 +519,7 @@ export async function loadCarouselWeapons() {
         return;
       }
       const gltf = await loader.loadAsync(w.url);
-      protoCache.set(w.id, normalizeGlbForDisplay(gltf.scene, w.targetSpan));
+      protoCache.set(w.id, normalizeGlbForDisplay(gltf.scene, w.targetSpan, w.id === 'xt_cu' || w.id === 'tt_cg'));
     }),
   );
 }

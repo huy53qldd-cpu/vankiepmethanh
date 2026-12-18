@@ -32,10 +32,13 @@ function getMonsterTexture(id) {
   return tex;
 }
 
-export async function loadRegionalMonsterSprites() {
+export async function loadRegionalMonsterSprites(onlyIds = null) {
   const loader = new THREE.TextureLoader();
+  const entries = onlyIds
+    ? Object.entries(spriteUrls).filter(([id]) => onlyIds.includes(id))
+    : [];
   await Promise.all(
-    Object.entries(spriteUrls).map(async ([id, url]) => {
+    entries.map(async ([id, url]) => {
       if (texCache.has(id)) return;
       try {
         const tex = await loader.loadAsync(url);
@@ -108,6 +111,37 @@ const MONSTER_25D_SPECS = {
   // Map 10 — Đỉnh Đầu Rồng · Đại Phong Ấn Tản Viên
   m10_thien_loi_si: { w: 2.15, h: 2.22, faceSign: 1, hoverY: 0, shadowR: 0.94, style: 'warrior' },
   m10_van_loi_dieu: { w: 2.25, h: 1.98, faceSign: -1, hoverY: 0.62, shadowR: 0.88, style: 'flyer' },
+  // === HỒI 2: SÔNG NƯỚC (MAP 11 -> MAP 20 · MẠCH MÁU SÔNG HỒNG · TỤ KHÍ / HOÀNG GIAI) ===
+  // Map 11 — Ngã ba Bạch Hạc
+  m11_thuy_giao: { w: 2.22, h: 2.12, faceSign: 1, hoverY: 0.04, shadowR: 1.06, style: 'serpent' },
+  m11_phu_sa_linh: { w: 1.92, h: 2.25, faceSign: -1, hoverY: 0.24, shadowR: 0.84, style: 'flyer' },
+  // Map 12 — Bãi bồi chôn làng
+  m12_sa_giap_giai: { w: 2.28, h: 1.78, faceSign: -1, hoverY: 0, shadowR: 1.12, style: 'heavy' },
+  m12_tuong_dat_phu_sa: { w: 1.96, h: 2.18, faceSign: -1, hoverY: 0, shadowR: 0.92, style: 'caster' },
+  // Map 13 — Bãi dâu tơ trắng
+  m13_thien_tam_yeu: { w: 2.25, h: 1.68, faceSign: -1, hoverY: 0, shadowR: 1.08, style: 'beast' },
+  m13_bach_diep_nu: { w: 2.18, h: 2.16, faceSign: 1, hoverY: 0.36, shadowR: 0.86, style: 'flyer' },
+  // Map 14 — Thành Cổ Loa
+  m14_co_loa_giap_ve: { w: 2.02, h: 2.22, faceSign: -1, hoverY: 0, shadowR: 0.92, style: 'warrior' },
+  m14_than_co_xa_thu: { w: 1.98, h: 2.14, faceSign: 1, hoverY: 0, shadowR: 0.88, style: 'caster' },
+  // Map 15 — Làng gốm Bát Tràng
+  m15_hoa_dao_khoi_loi: { w: 2.26, h: 2.25, faceSign: 1, hoverY: 0, shadowR: 1.1, style: 'heavy' },
+  m15_huyet_men_linh: { w: 2.0, h: 2.18, faceSign: -1, hoverY: 0.28, shadowR: 0.84, style: 'flyer' },
+  // Map 16 — Đê vỡ
+  m16_thiet_nguu_ma: { w: 2.32, h: 2.28, faceSign: 1, hoverY: 0, shadowR: 1.14, style: 'heavy' },
+  m16_xoay_lu_quai: { w: 2.18, h: 2.16, faceSign: -1, hoverY: 0.04, shadowR: 1.04, style: 'caster' },
+  // Map 17 — Đầm Dạ Trạch
+  m17_dam_trach_xa: { w: 2.16, h: 2.15, faceSign: 1, hoverY: 0, shadowR: 1.02, style: 'serpent' },
+  m17_ho_diep_suong: { w: 1.98, h: 2.14, faceSign: 1, hoverY: 0.16, shadowR: 0.84, style: 'caster' },
+  // Map 18 — Chợ đêm Phố Hiến
+  m18_am_duong_khach: { w: 2.12, h: 2.18, faceSign: -1, hoverY: 0, shadowR: 0.92, style: 'warrior' },
+  m18_linh_den_keo_quan: { w: 1.88, h: 2.16, faceSign: 1, hoverY: 0.38, shadowR: 0.82, style: 'flyer' },
+  // Map 19 — Bến Bình Than · Lục Đầu Giang
+  m19_thuy_quan_ta_hoa: { w: 2.16, h: 2.22, faceSign: 1, hoverY: 0, shadowR: 0.94, style: 'warrior' },
+  m19_hoa_tien_xa: { w: 2.02, h: 2.14, faceSign: 1, hoverY: 0, shadowR: 0.88, style: 'caster' },
+  // Map 20 — Cửa biển Ngư Tinh
+  m20_ngu_tinh_chien_giap: { w: 2.24, h: 2.24, faceSign: 1, hoverY: 0, shadowR: 1.02, style: 'warrior' },
+  m20_hai_yeu_cua_song: { w: 2.04, h: 2.22, faceSign: -1, hoverY: 0.14, shadowR: 0.88, style: 'caster' },
 };
 
 const CAM_YAW_RAD = THREE.MathUtils.degToRad(camCfg.yaw || 45);
@@ -147,7 +181,7 @@ function buildNanoBanana25DMonster(kind, scale = 1) {
     color: 0xffffff,
     emissive: 0x181410,
     emissiveIntensity: 0.42,
-    alphaTest: 0.22,
+    alphaTest: 0.32,
     side: THREE.DoubleSide,
   });
 
@@ -303,9 +337,157 @@ function buildStormColossusBoss(scale = 1.5, fallbackBossFn) {
   return base;
 }
 
+// Đại Boss Hồi 2 (Hộ Thành Thần Cơ Cự Tượng Cổ Loa & Đại Boss Cự Quái Ngư Tinh Cửa Biển):
+// Kết hợp mô hình PBR 2.5D cỡ lớn (~4.6m-5.2m) với vòng trận pháp 3D xoay dưới chân, mắt thần 3D rực lửa và chuyển động dậm/chém lực nặng!
+function buildHoi2BossModel(kind, scale = 1.45) {
+  const isLeviathan = kind === 'boss_ngu_tinh_tran_hai';
+  const w = isLeviathan ? 3.45 : 3.25;
+  const h = isLeviathan ? 3.55 : 3.35;
+  const faceSign = -1;
+
+  const root = new THREE.Group();
+  root.scale.setScalar(scale);
+
+  const billboardPivot = new THREE.Group();
+  billboardPivot.rotation.y = CAM_YAW_RAD;
+  root.add(billboardPivot);
+
+  const shadowMat = g('mat_mob_shadow_25d', () =>
+    new THREE.MeshBasicMaterial({
+      map: getContactShadowTexture(),
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.85,
+    }),
+  );
+  const shadowGeo = g('geo_mob_shadow_disc', () => new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI * 0.5));
+  const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+  shadowMesh.position.y = 0.035;
+  shadowMesh.scale.set(1.65, 1, 1.15);
+  shadowMesh.renderOrder = 2;
+  billboardPivot.add(shadowMesh);
+
+  // Đế trận pháp 3D xoay dưới chân Boss (Vòng bánh răng Nỏ Thần Cổ Loa hoặc Vòng Xoáy Nước Huyết Phù Sa Ngư Tinh)
+  const ringGroup = new THREE.Group();
+  ringGroup.position.y = 0.09;
+  root.add(ringGroup);
+  const ringMatPrimary = matStd(isLeviathan ? 0x26c6ff : 0xe6b44c, {
+    emissive: isLeviathan ? 0x0a5a8a : 0x7c4a0a,
+    emissiveIntensity: 1.15,
+    metalness: 0.62,
+    roughness: 0.3,
+  });
+  const ringMatAccent = matStd(isLeviathan ? 0xff4d28 : 0x7ce8ff, {
+    emissive: isLeviathan ? 0x8a1806 : 0x1a789e,
+    emissiveIntensity: 1.25,
+    metalness: 0.48,
+    roughness: 0.28,
+  });
+  addPart(ringGroup, g('h2boss_torus_o', () => new THREE.TorusGeometry(1.42, 0.048, 8, 32).rotateX(Math.PI * 0.5)), ringMatPrimary);
+  addPart(ringGroup, g('h2boss_torus_i', () => new THREE.TorusGeometry(1.04, 0.034, 6, 24).rotateX(Math.PI * 0.5)), ringMatAccent);
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    addPart(
+      ringGroup,
+      g('h2boss_fin', () => new THREE.ConeGeometry(0.085, 0.38, 4)),
+      i % 2 === 0 ? ringMatPrimary : ringMatAccent,
+      Math.cos(a) * 1.44,
+      0.16,
+      Math.sin(a) * 1.44,
+      0.32 * Math.sin(a),
+      -a,
+      -0.32 * Math.cos(a),
+    );
+  }
+
+  const tex = getMonsterTexture(kind);
+  const spriteMat = new THREE.MeshLambertMaterial({
+    map: tex,
+    color: new THREE.Color(1.02, 1.04, 1.0),
+    emissive: new THREE.Color(isLeviathan ? 0x163648 : 0x2a2012),
+    emissiveIntensity: 0.62,
+    alphaTest: 0.32,
+    side: THREE.DoubleSide,
+  });
+
+  const motionRig = new THREE.Group();
+  billboardPivot.add(motionRig);
+  const cardMesh = new THREE.Mesh(getBillboardCardGeo(), spriteMat);
+  cardMesh.scale.set(w * faceSign, h, 1);
+  motionRig.add(cardMesh);
+
+  // Cặp mắt thần 3D phát tia đỏ máu khi ngủ phong ấn và rực vàng/lửa khi thức tỉnh (tương thích 100% Boss.look)
+  const eyes = new THREE.Group();
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd92614 });
+  const eyeGeo = g('h2boss_eye', () => new THREE.OctahedronGeometry(0.055, 0));
+  for (const sx of [-0.14, 0.06]) {
+    const em = new THREE.Mesh(eyeGeo, eyeMat);
+    em.position.set(sx, h * 0.78, 0.16);
+    eyes.add(em);
+  }
+  motionRig.add(eyes);
+
+  let spinT = 0;
+  let flipCur = faceSign;
+
+  function setPhaseLook(modeA, modeB = modeA, k = 1) {
+    const colOf = (m) =>
+      m === 'stone'
+        ? new THREE.Color(0.68, 0.7, 0.68)
+        : m === 'hoa'
+          ? new THREE.Color(1.22, 0.88, 0.76)
+          : new THREE.Color(1.06, 1.04, 1.0);
+    const emOf = (m) =>
+      m === 'stone'
+        ? new THREE.Color(0x08090a)
+        : m === 'hoa'
+          ? new THREE.Color(0x4a1608)
+          : new THREE.Color(isLeviathan ? 0x0c2c3e : 0x2c200c);
+    spriteMat.color.lerpColors(colOf(modeA), colOf(modeB), k);
+    spriteMat.emissive.lerpColors(emOf(modeA), emOf(modeB), k);
+  }
+
+  function animate(arm = 0, leg = 0, phase = 0, moveK = 0, info = {}) {
+    const dt = Math.min(info?.dt ?? 0.016, 0.05);
+    spinT += dt;
+    ringGroup.rotation.y = spinT * (1.1 + arm * 2.2 + leg * 2.5);
+    billboardPivot.rotation.y = CAM_YAW_RAD - root.rotation.y;
+
+    const screenDir = Math.sin(root.rotation.y - CAM_YAW_RAD);
+    const wantScreenSign = Math.abs(screenDir) < 0.08 ? Math.sign(flipCur * faceSign) || 1 : screenDir >= 0 ? 1 : -1;
+    const wantFlip = wantScreenSign * faceSign;
+    flipCur += (wantFlip - flipCur) * Math.min(1, dt * 14);
+    const flipSign = flipCur >= 0 ? 1 : -1;
+    const turnSquash = Math.max(0.76, Math.abs(flipCur));
+
+    const breath = Math.sin(spinT * 2.6) * 0.022;
+    const strideBob = Math.abs(Math.sin(phase)) * 0.11 * moveK;
+    const slamJump = leg > 0 ? Math.sin(leg * Math.PI) * 0.34 : 0;
+    const slashLean = arm > 0 ? Math.sin(arm * Math.PI) * 0.16 : 0;
+
+    motionRig.position.y = strideBob + slamJump;
+    motionRig.position.x = flipSign * slashLean * 0.45;
+    cardMesh.scale.set(w * flipSign * turnSquash * (1 + arm * 0.08), h * (1 + breath + leg * 0.08 - strideBob * 0.04), 1);
+    cardMesh.rotation.z = -flipSign * (slashLean - leg * 0.1);
+    eyes.position.x = flipSign < 0 ? 0.08 : -0.04;
+  }
+
+  return {
+    root,
+    animate,
+    setPhaseLook,
+    eyes,
+    flashMats: [spriteMat, ringMatPrimary, ringMatAccent],
+    height: h * scale * 0.92,
+  };
+}
+
 export function makeRegionalMonsterModel(kind, scale = 1, _color = null, fallbacks = {}) {
   if (kind === 'storm_colossus') {
     return buildStormColossusBoss(scale, fallbacks.makeBronzeMan);
+  }
+  if (kind === 'boss_co_loa_cu_tuong' || kind === 'boss_ngu_tinh_tran_hai') {
+    return buildHoi2BossModel(kind, scale);
   }
   if (kind in MONSTER_25D_SPECS) {
     return buildNanoBanana25DMonster(kind, scale);

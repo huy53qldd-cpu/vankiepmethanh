@@ -36,7 +36,8 @@
     }
   ],
   "pills": {
-    "dan_linh": "dot_pha_dan_dan_linh"
+    "dan_linh": "dot_pha_dan_dan_linh",
+    "tu_khi": "dot_pha_dan_tu_khi"
   },
   "_lookNote": "Màu cảnh đỉnh núi tạm (chờ hình đích Gemini): giống themes.json colors.",
   "look": {

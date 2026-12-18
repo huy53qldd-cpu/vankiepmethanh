@@ -231,15 +231,20 @@ export function buildBricks({
         if (fd <= 3.4) {
           const isBossAbyss =
             maze.bossCrater && Math.hypot(x0 - maze.bossCrater.cx, z0 - maze.bossCrater.cz) < maze.bossCrater.radius + 12;
-          const isWaterBed = !isBossAbyss && (bankProfile === 'estuary' || !!maze.bridgeZone);
+          const isWaterBed = bankProfile === 'estuary' || (!isBossAbyss && !!maze.bridgeZone);
+          const touchesNonAbyss = (x, z) => {
+            for (const ox of [-0.42, 0.42]) {
+              for (const oz of [-0.42, 0.42]) {
+                const ntx = Math.floor((x + ox) / ts);
+                const ntz = Math.floor((z + oz) / ts);
+                if (!map.isWallTile(ntx, ntz) || wallKindOf(ntx, ntz) !== WALL_KIND_ABYSS) return true;
+              }
+            }
+            return false;
+          };
           const abyssY = (x, z) => {
             const gy = groundY(x, z);
-            const nearFloor =
-              !map.isWallAt(x - 0.35, z) ||
-              !map.isWallAt(x + 0.35, z) ||
-              !map.isWallAt(x, z - 0.35) ||
-              !map.isWallAt(x, z + 0.35);
-            if (nearFloor) return gy - 0.03;
+            if (touchesNonAbyss(x, z)) return gy - 0.03;
             if (isWaterBed) return -1.05 - noise(x, z, 2.2) * 0.32;
             const drop = bankProfile === 'summit' ? 3.2 : 2.25;
             return gy - drop - noise(x, z, 2.2) * 0.72;
@@ -260,16 +265,22 @@ export function buildBricks({
       if (wk === WALL_KIND_JUNGLE) {
         if (fd <= 3.6) {
           const heightScale = bankProfile === 'cave' ? 1.9 : bankProfile === 'summit' ? 1.6 : bankProfile === 'estuary' ? 0.72 : 1.05;
+          const touchesNonJungle = (x, z) => {
+            for (const ox of [-0.42, 0.42]) {
+              for (const oz of [-0.42, 0.42]) {
+                const ntx = Math.floor((x + ox) / ts);
+                const ntz = Math.floor((z + oz) / ts);
+                if (!map.isWallTile(ntx, ntz) || wallKindOf(ntx, ntz) !== WALL_KIND_JUNGLE) return true;
+              }
+            }
+            return false;
+          };
           const bankPt = (x, z) => {
             const gy = groundY(x, z);
-            const edgeNear =
-              !map.isWallAt(x - 0.4, z) ||
-              !map.isWallAt(x + 0.4, z) ||
-              !map.isWallAt(x, z - 0.4) ||
-              !map.isWallAt(x, z + 0.4);
+            const edgeNear = touchesNonJungle(x, z);
             const rockJagged = noise(x * 1.35 + 17, z * 1.35 + 9, 1.8) * 0.65 + noise(x, z, 3.1) * 0.35;
-            const rise = edgeNear ? 0.03 : (0.54 + rockJagged * 0.88) * heightScale * Math.min(1.6, fd * 0.68);
-            const dark = edgeNear ? 0.76 : Math.max(0.16, 0.56 - fd * 0.11 + (rockJagged - 0.5) * 0.16);
+            const rise = edgeNear ? -0.03 : (0.54 + rockJagged * 0.88) * heightScale * Math.min(1.6, fd * 0.68);
+            const dark = edgeNear ? 0.72 : Math.max(0.22, 0.58 - fd * 0.1 + (rockJagged - 0.5) * 0.16);
             return f(x, z, gy + rise, dark, 1.0);
           };
           const xm = (x0 + x1) * 0.5;
