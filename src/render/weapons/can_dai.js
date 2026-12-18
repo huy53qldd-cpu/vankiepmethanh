@@ -423,6 +423,29 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     poseHand(h, wantQ, w);
   }
 
+  // Thế Bối Thương (cắp giáo dọc sau cẳng tay áp sát lưng khi chạy):
+  // Cổ tay duỗi thẳng 100% theo trục cẳng tay hướng xuống đất (out = fa), lòng bàn tay úp ôm thân thương song song cánh tay!
+  function gripParallelArm(h, atPos, hint, palmNormalHint) {
+    v3.copy(atPos).sub(here(h.arm[0], elbow));
+    if (v3.lengthSq() < 1e-5) v3.set(0, -1, 0);
+    v3.normalize();
+    v4.crossVectors(palmNormalHint, v3);
+    if (v4.lengthSq() < 1e-5) v4.set(1, 0, 0);
+    v4.normalize();
+    face(v4, v3, wantQ);
+    reach(h.arm, goal.copy(atPos).sub(v2.copy(h.hold).applyQuaternion(wantQ)), pole.copy(hint).normalize(), 1);
+    for (let i = 0; i < 3; i++) {
+      here(h.arm[2], fa).sub(here(h.arm[1], elbow)).normalize();
+      // Giữ trục bàn tay (out = wrist -> Middle1) thẳng tắp 100% với trục cẳng tay (fa) => cổ tay thẳng tuyệt đối (~0..5°)!
+      v4.crossVectors(palmNormalHint, fa);
+      if (v4.lengthSq() < 1e-5) v4.set(1, 0, 0);
+      v4.normalize();
+      face(v4, fa, wantQ);
+      reach(h.arm, goal.copy(atPos).sub(v2.copy(h.hold).applyQuaternion(wantQ)), pole.copy(hint).normalize(), 1);
+    }
+    poseHand(h, wantQ, 1);
+  }
+
   const [wElbow, wWrist, wMid, wFa, wHandDir] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
   const [wFixQ, savedWorldHandQ, invRootQ] = [0, 0, 0].map(() => new THREE.Quaternion());
   function unbend(h, recenterAt = null, hint = null, weight = 1) {
@@ -1310,17 +1333,18 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           blade.rotation.y = (1 - flU) * Math.PI * 2;
         }
       } else if (fwdRun > 0.08) {
-        // Chạy vác giáo 1 tay để sau lưng, thân giáo vắt chéo sau lưng chúc chéo ~48° lên phía trên & xuôi khí động học ra sau
+        // Thế Bối Thương chuẩn Wushu khi chạy: tay phải buông thẳng hướng xuống đất ngay dưới vai phải, cổ tay thẳng tắp,
+        // cánh tay phải song song với thân thương, thương áp sát phẳng vào tấm lưng chúc chéo lên trên (0 chạm gót chân đá sau)!
         twoHand = false;
-        wantGripFrac = 0.35;
+        wantGripFrac = 0.17;
         rightThumbSign = 1;
         blade.rotation.y = 0;
-        fromChestDir(-0.74, -0.46, -0.49, rightHint);
-        fromChestDir(0.22, -0.32, -0.92, rightKnuckle);
+        fromChestDir(-0.32, -0.35, -0.88, rightHint);
+        fromChestDir(0.15, 0.12, 0.98, rightKnuckle);
         const strideSin = Math.sin(runClock);
-        const strideBob = Math.abs(Math.cos(runClock)) * 0.018 * fwdRun;
-        fromChestPos(-0.21, -0.14 + strideBob, -0.215 - strideSin * 0.016 * fwdRun, at);
-        fromChestDir(0.44, 0.45 + strideBob * 0.25, -0.777, targetDir);
+        const strideBob = Math.abs(Math.cos(runClock)) * 0.012 * fwdRun;
+        fromChestPos(-0.215, -0.285 + strideBob, -0.18 - strideSin * 0.008 * fwdRun, at);
+        fromChestDir(0.145, 0.987, -0.065, targetDir);
       } else {
         twoHand = false;
         wantGripFrac = 0.46;
@@ -1385,8 +1409,12 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
 
     right.close();
     protract(clavs[0], right, at, activeBeat ? 0.85 : isBehindBackCarry ? 0.0 : 0.35);
-    grip(right, at, dir, rightThumbSign, rightHint, 1, rightKnuckle);
-    unbend(right, at, rightHint, 1);
+    if (isBehindBackCarry) {
+      gripParallelArm(right, at, rightHint, rightKnuckle);
+    } else {
+      grip(right, at, dir, rightThumbSign, rightHint, 1, rightKnuckle);
+      unbend(right, at, rightHint, 1);
+    }
     placeRod();
 
     at.copy(rod.position);

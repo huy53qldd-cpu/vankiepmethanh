@@ -443,10 +443,10 @@ if (bang) {
     clearPreviewVfx();
     for (let k = 0; k < 48; k++) advance(1 / 60);
     const views = [
-      { yaw: Math.PI + 0.12, pitch: 0.14, dist: 7.4, at: 1.15 },
-      { yaw: Math.PI, pitch: (29 * Math.PI) / 180, dist: 7.8, at: 1.12 },
-      { yaw: -1.35, pitch: 0.14, dist: 7.4, at: 1.15 },
-      { yaw: 0.55, pitch: 0.14, dist: 7.4, at: 1.15 },
+      { yaw: Math.PI + 0.12, pitch: 0.14, dist: 8.4, at: 1.24 },
+      { yaw: Math.PI, pitch: (29 * Math.PI) / 180, dist: 8.6, at: 1.22 },
+      { yaw: -1.35, pitch: 0.14, dist: 8.4, at: 1.24 },
+      { yaw: 0.55, pitch: 0.14, dist: 8.4, at: 1.24 },
     ];
     views.forEach((v, idx) => view(v, (idx * W) / 4, 0, W / 4, H));
   } else if (bang === 'giao-chi-tiet') {
