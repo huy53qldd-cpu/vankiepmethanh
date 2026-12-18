@@ -3,9 +3,9 @@
   "active": "tien_canh",
   "looks": {
     "tien_canh": {
-      "name": "Tiên cảnh huyền ảo",
+      "name": "Tiên cảnh huyền ảo & Nắng chiều Xứ Đoài",
       "maze": { "sky": "#8fc4ff", "earth": "#1d2a52", "ambient": 1.5, "sun": 2.0, "sunColor": "#cfe4ff", "rim": 2.6, "rimColor": "#38f0d0", "background": "#0b1230" },
-      "lang": { "sky": "#b4c6ff", "earth": "#3a3f80", "ambient": 1.6, "sun": 2.3, "sunColor": "#ffd2a6", "rim": 0.9, "rimColor": "#5fd8ff", "background": "#4a63a8" }
+      "lang": { "sky": "#ffeac2", "earth": "#825234", "ambient": 1.38, "sun": 2.65, "sunColor": "#ffc875", "rim": 0.85, "rimColor": "#ffe29e", "background": "#e5c488" }
     },
     "ruc_ro": {
       "name": "Rực rỡ ban ngày",

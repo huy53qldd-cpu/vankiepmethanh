@@ -5,7 +5,7 @@
 > - **Click trái 1 lần vào tên file** → Hiện ngay ảnh mẫu nền xám chuẩn `#808080`.
 > - **Click chuột phải vào ảnh** → Bấm **`📋 Copy đường dẫn ảnh (C:\...\*.png)`** → Sang `https://hy3d.tencent.ai` bấm Upload → `Ctrl+V` + `Enter` là nạp xong trong 1 giây!
 
-Tổng số mô hình cần dựng mới: **`88` mô hình** *(đã tách riêng `37` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
+Tổng số mô hình cần dựng mới: **`101` mô hình** *(đã tách riêng `37` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
 
 ---
 

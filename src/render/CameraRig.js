@@ -22,6 +22,7 @@ export class CameraRig {
     this.zoom = 1;
     this.zoomTo = 1;
     this.distance = cfg.distance ?? 14.8;
+    this.villageMode = false;
 
     // Hiệu ứng giật zoom nhẹ màn hình khi nổ Crit / Lướt
     this.fovPunch = 0;
@@ -40,10 +41,18 @@ export class CameraRig {
     const minD = this.cfg.distanceMin ?? 11.0;
     const maxD = this.cfg.distanceMax ?? 19.0;
     this.distance = THREE.MathUtils.clamp(Number(this.distance) || 15.1, minD, maxD);
-    const pitch = THREE.MathUtils.degToRad(this.cfg.pitch);
+    const pitchDeg = this.villageMode ? 24.0 : this.cfg.pitch;
+    const pitch = THREE.MathUtils.degToRad(pitchDeg);
     const yaw = THREE.MathUtils.degToRad(this.cfg.yaw);
     const horiz = Math.cos(pitch) * this.distance;
     this.offset.set(Math.sin(yaw) * horiz, Math.sin(pitch) * this.distance, Math.cos(yaw) * horiz);
+  }
+
+  setVillageMode(on) {
+    const next = !!on;
+    if (this.villageMode === next) return;
+    this.villageMode = next;
+    this.recomputeOffset();
   }
 
   setDistance(dist) {
@@ -74,7 +83,7 @@ export class CameraRig {
   }
 
   computeDesiredLook(out) {
-    const upY = this.cfg.lookUpY ?? 1.05;
+    const upY = this.villageMode ? 2.05 : (this.cfg.lookUpY ?? 1.05);
     return out.set(this.focus.x + this.lookAhead.x, this.focus.y + upY, this.focus.z + this.lookAhead.z);
   }
 
@@ -130,7 +139,7 @@ export class CameraRig {
 
     this.computeDesiredLook(this.lookPoint);
     this.camera.position.copy(this.lookPoint).addScaledVector(this.offset, this.zoom);
-    this.camera.position.y -= this.cfg.lookUpY ?? 1.05;
+    this.camera.position.y -= this.villageMode ? 2.05 : (this.cfg.lookUpY ?? 1.05);
 
     if (this.cinematic) {
       this.cinematic.t += dt;

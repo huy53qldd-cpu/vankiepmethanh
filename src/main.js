@@ -112,6 +112,7 @@ const willOpenStartupCarousel = !(
   bootParams.has('test_5giai') ||
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
+  bootParams.has('lang') ||
   bootParams.has('skip_carousel')
 );
 if (willOpenStartupCarousel) document.body.classList.add('carousel-3d-open');
@@ -304,8 +305,15 @@ hud.onAct = () => {
   }
   const spot = village.near(game.player.pos);
   if (!spot) return;
+  // Tương tác Xoa đầu Quýt / Cụp đáng yêu ngay giữa sân đình
+  if (spot.isDog) {
+    sound.play('nhat_do');
+    const msg = village.petDog(spot.id, game.player.name);
+    if (msg) hud.toast(msg);
+    return;
+  }
   sound.play('nut');
-  // Cổng làng: vào tầng đang đi dở (hoặc tầng mới mở). Thầy địa lý: chọn tầng bất kỳ đã mở (GDD 8, việc 3.1)
+  // Cổng làng: vào tầng đang đi dở (hoặc tầng mới mở). Thầy địa lý: chọn tầng bất kỳ đã mở. Cô lái đò Lam: mở Sổ Long Mạch
   if (spot.id === 'gate') enterMap(currentMapId());
   else if (spot.id === 'ong_lang') {
     langNote.textContent = spot.hello;
@@ -315,8 +323,10 @@ hud.onAct = () => {
     const mapsNote = document.getElementById('maps-note');
     if (mapsNote) mapsNote.textContent = spot.hello;
     mapMenu.open();
-  }
-  else npcPanel.open(spot);
+  } else if (spot.id === 'lam') {
+    if (spot.hello) hud.toast(spot.hello);
+    soLongMach.open();
+  } else npcPanel.open(spot);
 };
 
 // Làng (GDD 8) là cảnh riêng; đèn và nhân vật chuyển qua lại giữa hai cảnh
@@ -324,6 +334,7 @@ const village = new Village();
 const movable = [game.player.obj, game.afterimages.group, game.critFlashes.mesh, game.elementalWake.group, footRing.mesh, sun.target, ...Object.values(lights)];
 function moveTo(home) {
   village.active = home;
+  rig.setVillageMode?.(home);
   (home ? village.scene : scene).add(...movable);
   applyLights(lights, home ? look.lang : game.theme.colors);
   document.body.classList.toggle('lang', home);
@@ -345,7 +356,7 @@ function formatNpcPersonalGreeting(spotId, baseLine) {
 }
 
 function syncVillageStory() {
-  const after10 = save.data.cleared.includes('map_10');
+  const after10 = save.data.cleared.includes('map_10') || bootParams.has('well_restored');
   village.setWellRestored(after10);
   const npcLines = story.village?.npcs || {};
   for (const s of village.spots) {
@@ -376,6 +387,10 @@ function goHome() {
   game.save();
   moveTo(true);
   game.player.reset(...village.spawn);
+  if (typeof village.spawnYaw === 'number') {
+    game.player.targetYaw = village.spawnYaw;
+    game.player.obj.rotation.y = village.spawnYaw;
+  }
   rig.snap();
   hud.toast(village.name);
   syncVillageStory();
@@ -934,6 +949,7 @@ const skipStartupCarousel =
   urlParams.has('test_5giai') ||
   urlParams.has('test_boss10') ||
   urlParams.has('test_boss20') ||
+  urlParams.has('lang') ||
   urlParams.has('skip_carousel');
 if (!skipStartupCarousel) {
   moveTo(false);
@@ -997,9 +1013,11 @@ if (!skipStartupCarousel) {
       }
     }
     rig.snap();
-  } else if (save.data.place !== 'map') goHome();
-  else applyLights(lights, game.theme.colors);
-  if (!save.data.char?.element && !urlParams.has('audit_weapons') && !mapById(reqMapParam) && !urlParams.has('xem_huyet') && !urlParams.has('xem_trong') && !urlParams.has('xem_doc')) picker.open(undefined, game.player.gender);
+  } else if (urlParams.has('lang') || save.data.place !== 'map') {
+    if (urlParams.has('lang') && !save.data.char?.element) game.setElement('hoa');
+    goHome();
+  } else applyLights(lights, game.theme.colors);
+  if (!save.data.char?.element && !urlParams.has('lang') && !urlParams.has('audit_weapons') && !mapById(reqMapParam) && !urlParams.has('xem_huyet') && !urlParams.has('xem_trong') && !urlParams.has('xem_doc')) picker.open(undefined, game.player.gender);
 }
 loading.remove();
 
@@ -1275,7 +1293,7 @@ function frame(now) {
         hud.setDash(game.player.dashCharges, game.player.dashCfg.maxCharges, game.player.dashCdT, game.player.dashCfg.cooldown);
         game.player.updateMp(dt);
         if (needJob() && !panelOpen()) jobMenu.open();
-        village.update(dt);
+        village.update(dt, game.player.pos);
       } else game.update(dt, moveInput, rig.camera);
     }
     footRing.update(dt, game.player);

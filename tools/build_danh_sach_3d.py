@@ -904,6 +904,98 @@ ITEMS = [
         "spec": "Đã tích hợp hoàn chỉnh",
         "prompt": "Đã có file src/assets/vu-khi/ps_bu.glb."
     },
+    # ================= NHÓM LÀNG THÁT ĐOÀI (PHƯƠNG ÁN 1: CÔNG TRÌNH, CHÓ QUÝT & CỤP, 5 NPC DÂN GIAN) — 13 MÓN =================
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · Phương án 1", "name": "Đình Làng Thát Đoài 5 Gian (Mái ngói mũi hài & Đôi Nghê Đá)",
+        "glb": "lang_dinh_5_gian.glb", "destDir": r"src\assets\lang-that-doai", "img": "lang_dinh_5_gian.png",
+        "spec": "13.5m × 6.5m × 8.6m | Đáy nền đá xanh y=0, mặt tiền hướng +Z | 8.500 tris",
+        "prompt": "3D game asset, traditional 5-bay Northern Vietnamese communal temple Dinh Lang, dark ironwood columns, curved reddish-brown mossy fish-scale tiled roof with upturned dragon-tail eaves, carved bluestone plinth with 5 front steps and twin stone Nghe guardian statues, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · Phương án 1", "name": "Cây Đa Cổ Thụ Nghìn Năm & Miếu Gốc Đa",
+        "glb": "lang_cay_da_mieu.glb", "destDir": r"src\assets\lang-that-doai", "img": "lang_cay_da_mieu.png",
+        "spec": "9.5m × 8.8m × 9.5m | Tâm gốc đa y=0, miếu gạch hướng +Z | 7.200 tris",
+        "prompt": "3D game asset, ancient giant Vietnamese village banyan tree Cay Da with gnarled buttress roots, hanging aerial roots, lush golden-lit green canopy, and a weathered small red-brick root shrine with curved tiled roof and bronze incense bowl at its base, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · Phương án 1", "name": "Giếng Nước Đá Ong Tròn Xứ Đoài (Rêu Phong & Gầu Gỗ)",
+        "glb": "lang_gieng_da_ong.glb", "destDir": r"src\assets\lang-that-doai", "img": "lang_gieng_da_ong.png",
+        "spec": "2.6m × 0.96m × 2.6m | Đáy sân đá y=0 | 2.600 tris",
+        "prompt": "3D game asset, round traditional Northern Vietnamese Xu Doai village well built from porous reddish-brown honeycomb laterite stone blocks covered with weathered green moss, carved grey stone rim, wooden water bucket beside well, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · Phương án 1", "name": "Lò Rèn Đa Sỹ (Mái tranh, Ống khói gạch, Lửa bễ, Đe sắt & Giá thương)",
+        "glb": "lang_lo_ren_da_sy.glb", "destDir": r"src\assets\lang-that-doai", "img": "lang_lo_ren_da_sy.png",
+        "spec": "5.8m × 4.2m × 4.3m | Đáy cột y=0, mặt lò hướng +Z | 5.400 tris",
+        "prompt": "3D game asset, traditional Vietnamese village thatched-roof blacksmith forge shed with red-brick furnace glowing with hot coals, brick chimney, heavy iron anvil mounted on a thick tree stump, wooden workbench, and wooden spear weapon rack, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · Phương án 1", "name": "Sạp Chợ Tre Bà Hàng (Mái liếp tre, Thúng mẹt & Chum sành nâu)",
+        "glb": "lang_sap_cho_tre.glb", "destDir": r"src\assets\lang-that-doai", "img": "lang_sap_cho_tre.png",
+        "spec": "4.5m × 2.5m × 3.0m | Đáy cột tre y=0, mặt sạp hướng +Z | 3.800 tris",
+        "prompt": "3D game asset, rustic Vietnamese village slatted bamboo market stall awning, woven bamboo table, round woven bamboo baskets and trays with dried goods, and glossy brown glazed terracotta jars on ground, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · Phương án 1", "name": "Hiên Thuốc Nam Ông Lang (Mái ngói, 5 Mẹt thảo dược & Bầu hồ lô)",
+        "glb": "lang_hien_thuoc_nam.glb", "destDir": r"src\assets\lang-that-doai", "img": "lang_hien_thuoc_nam.png",
+        "spec": "5.9m × 4.1m × 4.7m | Đáy cột y=0, bậc thềm hướng +Z | 5.200 tris",
+        "prompt": "3D game asset, traditional Vietnamese wooden herbalist house porch with weathered reddish-brown fish-scale tiled roof, raised wooden deck with 3 wooden steps, 5 round woven bamboo herb-drying trays with colorful herbs, and hanging dried bottle gourds, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · Chó cỏ sân đình", "name": "Chó Cỏ 'Quýt' (Lông đen pha vàng, 4 mắt, Tai vểnh, Đuôi cong)",
+        "glb": "lang_cho_quyt.glb", "destDir": r"src\assets\lang-that-doai", "img": "lang_cho_quyt.png",
+        "spec": "0.35m × 0.58m × 0.76m | 4 bàn chân y=0, tư thế đứng chuẩn gắn xương 4 chân, mặt hướng +Z | 3.200 tris",
+        "prompt": "3D game character asset, medium native Vietnamese village dog Cho Co named Quyt, black saddle back blending into warm roasted golden-tan muzzle chest and legs, tan eyebrow pips, alert upright pointed prick ears, upward-curved sickle tail, standing symmetrical pose for quadruped rigging, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · Cún con 1 tháng tuổi", "name": "Chó Con 'Cụp' (~1 tháng tuổi, Đen điểm đốm trắng, Tai cụp, Mặt rất hiền)",
+        "glb": "lang_cho_cup.glb", "destDir": r"src\assets\lang-that-doai", "img": "lang_cho_cup.png",
+        "spec": "0.22m × 0.30m × 0.38m | 4 bàn chân y=0, tư thế cún con mũm mĩm mặt hướng +Z | 2.800 tris",
+        "prompt": "3D game character asset, tiny chubby 1-month-old Vietnamese puppy named Cup, soft jet-black fur with small white spots on chest bib four paw tips forehead dot and tail tip, soft drooping floppy puppy ears, big round gentle innocent dark eyes, cute chubby proportions, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · NPC Kho đồ", "name": "Ông Thủ Từ Đình Làng (Áo dài khăn xếp, Râu bạc)",
+        "glb": "npc_thu_tu.glb", "destDir": r"src\assets\nhan-vat", "img": "npc_thu_tu.png",
+        "spec": "Cao 1.68m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris",
+        "prompt": "3D game character asset, kindly elderly Northern Vietnamese village temple keeper Ong Thu Tu in traditional dark crimson-brown long robe ao dai and black khan xep turban, long silver-white goatee beard, symmetrical A-pose for rigging, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · NPC Lò rèn", "name": "Thợ Rèn Đa Sỹ (Áo nâu xắn tay, Tạp dề da, Khăn đỏ buộc đầu)",
+        "glb": "npc_tho_ren.glb", "destDir": r"src\assets\nhan-vat", "img": "npc_tho_ren.png",
+        "spec": "Cao 1.74m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.400 tris",
+        "prompt": "3D game character asset, muscular Vietnamese village blacksmith Tho Ren Da Sy wearing rolled-sleeve brown tunic, worn dark leather forge apron, red cloth sweatband around forehead, sturdy sandals, symmetrical A-pose for rigging, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · NPC Hiên thuốc", "name": "Ông Lang Thuốc Nam (Áo chàm, Khăn vấn, Đeo bầu hồ lô thuốc)",
+        "glb": "npc_ong_lang.glb", "destDir": r"src\assets\nhan-vat", "img": "npc_ong_lang.png",
+        "spec": "Cao 1.67m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris",
+        "prompt": "3D game character asset, wise elderly Vietnamese herbalist doctor Ong Lang wearing indigo-brown traditional robe, dark cloth turban, dried double-bulb medicine gourd tied at waist sash, white goatee, symmetrical A-pose for rigging, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · NPC Chợ phiên", "name": "Bà Hàng Chợ Phiên (Áo tứ thân, Yếm đào, Khăn mỏ quạ)",
+        "glb": "npc_ba_hang.glb", "destDir": r"src\assets\nhan-vat", "img": "npc_ba_hang.png",
+        "spec": "Cao 1.60m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris",
+        "prompt": "3D game character asset, warm middle-aged Northern Vietnamese market woman Ba Hang wearing layered brown-and-plum ao tu than over terracotta-red yem bodice, dark trousers, black crow-beak headscarf khan mo qua, symmetrical A-pose for rigging, PBR"
+    },
+    {
+        "cat": "lang_that_doai", "catLabel": "Làng Thát Đoài (Công trình, Quýt & Cụp, NPC)", "doneGlb": False,
+        "map": "Làng Thát Đoài · NPC Bến đò Ao Sen", "name": "Cô Lái Đò Lam (Áo bà ba chàm ngọc, Tóc tết, Nón lá đeo lưng)",
+        "glb": "npc_co_lai_do_lam.glb", "destDir": r"src\assets\nhan-vat", "img": "npc_co_lai_do_lam.png",
+        "spec": "Cao 1.62m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris",
+        "prompt": "3D game character asset, young Vietnamese river ferrywoman Lam wearing indigo-jade traditional ao ba ba tunic and dark trousers, braided hair over shoulder, conical bamboo hat non la resting on her back, symmetrical A-pose for rigging, PBR"
+    },
 ]
 
 # Kiểm định nghiêm ngặt: 100% ảnh mẫu phải tồn tại thật trên ổ cứng
@@ -1220,7 +1312,9 @@ def build_html(rel_img_prefix: str) -> str:
   /* Cột xem lớn cố định bên phải */
   .preview-dock {{
     position: sticky;
-    top: 112px;
+    top: 224px;
+    max-height: calc(100vh - 238px);
+    overflow-y: auto;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -1373,6 +1467,7 @@ def build_html(rel_img_prefix: str) -> str:
 
   <div class="controls-bar">
     <button class="tab-btn active" data-cat="need_all">🔥 Cần dựng ({need_count})</button>
+    <button class="tab-btn" data-cat="lang_that_doai">🏡 Làng Thát Đoài & Quýt Cụp ({cat_count('lang_that_doai')})</button>
     <button class="tab-btn" data-cat="h1_quai">Quái & Boss Hồi 1 ({cat_count('h1_quai')})</button>
     <button class="tab-btn" data-cat="h2_quai">Quái & Boss Hồi 2 ({cat_count('h2_quai')})</button>
     <button class="tab-btn" data-cat="h1_canh">Kỳ Quan Hồi 1 ({cat_count('h1_canh')})</button>
