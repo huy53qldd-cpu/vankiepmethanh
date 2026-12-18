@@ -9,7 +9,7 @@
   "palettes": {
     "kim":  { "name": "Kim",  "primary": "#f5c43d", "secondary": "#b87b16", "glow": "#fff6cc", "dark": "#3b2708" },
     "moc":  { "name": "Mộc",  "primary": "#18e082", "secondary": "#0a8a52", "glow": "#b8ffe0", "dark": "#052b1a" },
-    "thuy": { "name": "Thủy", "primary": "#22a4ff", "secondary": "#0d52b8", "glow": "#c8f6ff", "dark": "#061b42" },
+    "thuy": { "name": "Thủy", "primary": "#1cc8ff", "secondary": "#0055ff", "glow": "#dffbff", "dark": "#031846" },
     "hoa":  { "name": "Hỏa",  "primary": "#ff420a", "secondary": "#b51204", "glow": "#ffcf68", "dark": "#1f0402" },
     "tho":  { "name": "Thổ",  "primary": "#c95b14", "secondary": "#5c3318", "glow": "#ff9e42", "dark": "#170e08" }
   },

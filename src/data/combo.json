@@ -22,14 +22,14 @@
       { "pose": "ngang", "arc": [95, -205], "range": 2.4, "contact": 0.1, "finisher": true, "vfxId": "ds_kd_attack3" }
     ],
     "ds_rx": [
-      { "pose": "cheo_phai", "swing": 1, "arc": [-100, 100], "range": 2.85, "bladeRadius": 1.98, "maxTargets": 8, "contact": 0.17, "sweep": 0.19, "lockAfter": 0.11, "shake": 0.18, "ignoreCastWait": true },
-      { "pose": "cheo_trai", "swing": -1, "arc": [100, -100], "range": 2.95, "bladeRadius": 2.02, "maxTargets": 8, "time": 1.028, "damage": 1.125, "contact": 0.16, "sweep": 0.19, "lockAfter": 0.11, "shake": 0.2, "ignoreCastWait": true },
-      { "pose": "ngang", "range": 4.6, "maxTargets": 10, "contact": 0.11, "ripple": 0.16, "lockAfter": 0.22, "shake": 0.36, "ignoreCastWait": true, "slamImpact": { "offset": 1.85, "craterRadius": 2.7, "fissureRange": 4.6, "fissureWidth": 1.85, "staggerSec": 0.28 }, "finisher": { "damage": 1.844, "time": 1.444 }, "vfxId": "ds_rx_attack3" }
+      { "pose": "cheo_phai", "swing": 1, "arc": [-105, 105], "range": 2.9, "bladeRadius": 2.02, "maxTargets": 8, "contact": 0.17, "sweep": 0.2, "lockAfter": 0.11, "shake": 0.2, "ignoreCastWait": true },
+      { "pose": "cheo_trai", "swing": -1, "arc": [105, -105], "range": 3.0, "bladeRadius": 2.06, "maxTargets": 8, "time": 1.028, "damage": 1.125, "contact": 0.16, "sweep": 0.2, "lockAfter": 0.11, "shake": 0.22, "ignoreCastWait": true },
+      { "pose": "ngang", "range": 4.6, "maxTargets": 10, "contact": 0.12, "ripple": 0.16, "lockAfter": 0.28, "shake": 0.38, "ignoreCastWait": true, "slamImpact": { "offset": 1.85, "craterRadius": 2.75, "fissureRange": 4.6, "fissureWidth": 1.85, "staggerSec": 0.3 }, "finisher": { "damage": 1.844, "time": 1.444 }, "vfxId": "ds_rx_attack3" }
     ],
     "ds_gi": [
-      { "pose": "cheo_trai", "range": 3.85, "width": 1.15, "maxTargets": 4, "contact": 0.11, "shake": 0.12 },
-      { "pose": "cheo_phai", "swing": -1, "arc": [102, -103], "range": 3.65, "bladeRadius": 2.34, "maxTargets": 7, "contact": 0.1, "sweep": 0.18, "time": 1.087, "damage": 1.143, "shake": 0.17, "vfxId": "ds_rx_attack" },
-      { "pose": "ngang", "range": 5.2, "width": 1.6, "maxTargets": 7, "contact": 0.08, "ripple": 0.14, "staggerSec": 0.24, "lockAfter": 0.2, "shake": 0.28, "finisher": { "damage": 2.095, "time": 1.696 }, "vfxId": "ds_gi_attack3" }
+      { "pose": "cheo_trai", "range": 3.95, "width": 1.15, "maxTargets": 4, "contact": 0.11, "shake": 0.14 },
+      { "pose": "cheo_phai", "swing": -1, "arc": [130, -130], "range": 3.75, "bladeRadius": 2.38, "maxTargets": 8, "contact": 0.1, "sweep": 0.21, "time": 1.087, "damage": 1.143, "shake": 0.18, "vfxId": "ds_rx_attack" },
+      { "pose": "ngang", "range": 5.2, "width": 1.6, "maxTargets": 7, "contact": 0.08, "ripple": 0.14, "staggerSec": 0.24, "lockAfter": 0.22, "shake": 0.28, "finisher": { "damage": 2.095, "time": 1.696 }, "vfxId": "ds_gi_attack3" }
     ],
     "xt_cu": [
       { "pose": "nhip_1", "swing": -1, "contact": 0.24, "lead": 0.72, "shake": 0.04 },

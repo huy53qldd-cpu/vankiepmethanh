@@ -222,6 +222,8 @@ try {
 
       const checkFrame = (label, checkTwoHand) => {
         hero.root.updateMatrixWorld(true);
+        const rodObj = w.kind === 'rod' ? hero.root.getObjectByName(`can_${w.id}`) : null;
+        const activeTwoHand = rodObj ? !!rodObj.userData?.twoHandActive : checkTwoHand;
         const bones = hero.bones;
         const hipsW = getBone(bones, 'Hips').getWorldPosition(new THREE.Vector3());
         const sp1W = getBone(bones, 'Spine1').getWorldPosition(new THREE.Vector3());
@@ -275,8 +277,8 @@ try {
           const elbowChest = sp2Bone.worldToLocal(loW.clone());
           const foreMidW = loW.clone().lerp(haW, 0.52);
 
-          if (checkTwoHand || side === 'Right') {
-            if (w.twoHand) {
+          if (activeTwoHand || (w.twoHand && side === 'Right' && rodObj === null)) {
+            if (activeTwoHand && w.twoHand) {
               if (handChest.z * 100 < stats.minHandChestZCm) {
                 stats.minHandChestZCm = handChest.z * 100;
                 if (handChest.z * 100 < 8) stats.worstIssue = `${label}: ${side}Hand behind chest (chestZ=${(handChest.z * 100).toFixed(1)}cm)`;
@@ -309,7 +311,7 @@ try {
             const orig = rod.getWorldPosition(new THREE.Vector3());
             const dir = new THREE.Vector3(0, 1, 0).applyQuaternion(rod.getWorldQuaternion(new THREE.Quaternion())).normalize();
             stats.gripRCm = Math.max(stats.gripRCm, pointToLineDistCm(palmWorldPos(bones, 'Right'), orig, dir));
-            if (checkTwoHand) {
+            if (activeTwoHand) {
               const gL = pointToLineDistCm(palmWorldPos(bones, 'Left'), orig, dir);
               if (gL > stats.gripLCm) {
                 stats.gripLCm = gL;

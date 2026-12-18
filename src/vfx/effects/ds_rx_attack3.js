@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { createToeHat } from './_khoi/toe_hat.js';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
-import { SLASH_VERT, GLINT_FRAG, RING_FRAG, CRACK_MESH_VERT, CRACK_MESH_FRAG } from '../shaders/ds_rx_shaders.js';
+import { SLASH_VERT, SLASH_FRAG, GLINT_FRAG, RING_FRAG, CRACK_MESH_VERT, CRACK_MESH_FRAG } from '../shaders/ds_rx_shaders.js';
+import { resolveElementIndex } from './_khoi/chem_rong.js';
 
 var _sharedGeos = null;
 var _crackNodes = null;
@@ -477,9 +478,8 @@ export default {
     var elemCount = isWater
       ? (isHigh ? 6 : (isMid ? 6 : 5))
       : (isHigh ? 21 : (isMid ? 15 : 9));
-    // Can doi hat toe_hat de luon nam trong budget { low: 40, mid: 100, high: 220 }
-    var maxBudget = isHigh ? 220 : (isMid ? 100 : 40);
-    var sparkCount = Math.max(10, maxBudget - dustCount - slabCount - elemCount - 2);
+    // Can doi hat toe_hat gon gang, khong tao chum trang loe che mat riu cam dat va giu FPS muot
+    var sparkCount = isHigh ? 46 : (isMid ? 28 : 14);
 
     var geos = getSharedGeos();
     var dummy = new THREE.Object3D();
@@ -571,6 +571,121 @@ export default {
     faceFixedCamera(flashMesh, 0);
     flashMesh.visible = true;
     scene.add(flashMesh);
+
+    // 3b. Dải Vệt Bổ Dọc Từ Đỉnh Đầu Xuống Đất (Vertical Overhead Blade-Smear Ribbon — Clip 1 00:04, 1 DC)
+    var SMEAR_SAMPLES = 40;
+    var smearPosArr = new Float32Array((SMEAR_SAMPLES + 1) * 2 * 3);
+    var smearUvArr = new Float32Array((SMEAR_SAMPLES + 1) * 2 * 2);
+    var smearIdxArr = [];
+    for (var smI = 0; smI <= SMEAR_SAMPLES; smI++) {
+      var smU = smI / SMEAR_SAMPLES;
+      smearUvArr[smI * 4] = smU;
+      smearUvArr[smI * 4 + 1] = 0.0;
+      smearUvArr[smI * 4 + 2] = smU;
+      smearUvArr[smI * 4 + 3] = 1.0;
+      if (smI < SMEAR_SAMPLES) {
+        var sb0 = smI * 2;
+        var sb1 = sb0 + 1;
+        var sb2 = sb0 + 2;
+        var sb3 = sb0 + 3;
+        smearIdxArr.push(sb0, sb2, sb1, sb1, sb2, sb3);
+      }
+    }
+    var vertSmearGeo = new THREE.BufferGeometry();
+    var vertSmearPosAttr = new THREE.BufferAttribute(smearPosArr, 3);
+    vertSmearPosAttr.setUsage(THREE.DynamicDrawUsage);
+    vertSmearGeo.setAttribute('position', vertSmearPosAttr);
+    vertSmearGeo.setAttribute('uv', new THREE.BufferAttribute(smearUvArr, 2));
+    vertSmearGeo.setIndex(smearIdxArr);
+
+    var vertSmearMat = new THREE.ShaderMaterial({
+      vertexShader: SLASH_VERT,
+      fragmentShader: SLASH_FRAG,
+      uniforms: {
+        uPrimary: { value: palette.primary.clone() },
+        uSecondary: { value: palette.secondary.clone() },
+        uGlow: { value: palette.glow.clone() },
+        uDark: { value: palette.dark.clone() },
+        uElement: { value: resolveElementIndex(element) },
+        uTime: { value: 0.0 },
+        uHead: { value: 0.0 },
+        uTail: { value: 0.0 },
+        uOpacity: { value: 0.0 },
+        uSwing: { value: 1.0 },
+        uFinisher: { value: 1.0 },
+        uAeroStyle: { value: 0.0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.NormalBlending
+    });
+    var vertSmearMesh = new THREE.Mesh(vertSmearGeo, vertSmearMat);
+    vertSmearMesh.frustumCulled = false;
+    vertSmearMesh.renderOrder = 10;
+    vertSmearMesh.visible = false;
+    scene.add(vertSmearMesh);
+    var smearCursor = -1;
+
+    function pushSmearSample(inPt, outPt) {
+      var targetIdx = Math.min(SMEAR_SAMPLES, smearCursor + 1);
+      // Vuốt nhọn đầu trên đỉnh nhảy (taper 0.18 -> 1.0) rồi mở rộng bản lưỡi chém dọc dày đầm khi bổ xuống đất (Clip 1 00:04)
+      var taper = Math.min(1.0, 0.18 + (targetIdx / (SMEAR_SAMPLES * 0.42)) * 0.82);
+      var dxS = outPt.x - inPt.x;
+      var dyS = outPt.y - inPt.y;
+      var dzS = outPt.z - inPt.z;
+      var bLen = Math.sqrt(dxS * dxS + dyS * dyS + dzS * dzS) || 0.001;
+      var invBLen = 1.0 / bLen;
+      var ux = dxS * invBLen;
+      var uy = dyS * invBLen;
+      var uz = dzS * invBLen;
+      var innerShift = -bLen * (1.0 - taper) + 0.40 * taper;
+      var outerBoost = 0.09 * taper;
+      var ix = inPt.x - ux * innerShift;
+      var iy = Math.max(origin.y + 0.03, inPt.y - uy * innerShift);
+      var iz = inPt.z - uz * innerShift;
+      var ox = outPt.x + ux * outerBoost;
+      var oy = Math.max(origin.y + 0.04, outPt.y + uy * outerBoost);
+      var oz = outPt.z + uz * outerBoost;
+      var fillFrom = smearCursor < 0 ? 0 : targetIdx;
+      for (var k = fillFrom; k <= SMEAR_SAMPLES; k++) {
+        var o6 = k * 6;
+        smearPosArr[o6] = ix;
+        smearPosArr[o6 + 1] = iy;
+        smearPosArr[o6 + 2] = iz;
+        smearPosArr[o6 + 3] = ox;
+        smearPosArr[o6 + 4] = oy;
+        smearPosArr[o6 + 5] = oz;
+      }
+      smearCursor = targetIdx;
+      vertSmearPosAttr.needsUpdate = true;
+    }
+
+    function buildParametricOverheadSmear() {
+      // Fallback cho vfx-lab.html khi không có nhân vật 3D: dựng cung bổ dọc 125° từ đỉnh đầu (cao 2.85m) bổ sập xuống hố nứt 1.72m trước mặt
+      var pivY = origin.y + 0.95;
+      var pivX = origin.x + dir.x * 0.22;
+      var pivZ = origin.z + dir.z * 0.22;
+      for (var k = 0; k <= SMEAR_SAMPLES; k++) {
+        var u = k / SMEAR_SAMPLES;
+        var ang = THREE.MathUtils.lerp(1.92, -0.46, u); // ~110° trên đỉnh sau đầu -> cắm xuống sàn trước mặt
+        var sinC = Math.cos(ang);
+        var cosC = Math.sin(ang);
+        var rIn = 1.02;
+        var rOut = 1.92;
+        var o6 = k * 6;
+        smearPosArr[o6] = pivX + dir.x * sinC * rIn;
+        smearPosArr[o6 + 1] = Math.max(origin.y + 0.04, pivY + cosC * rIn);
+        smearPosArr[o6 + 2] = pivZ + dir.z * sinC * rIn;
+        smearPosArr[o6 + 3] = pivX + dir.x * sinC * rOut;
+        smearPosArr[o6 + 4] = Math.max(origin.y + 0.05, pivY + cosC * rOut);
+        smearPosArr[o6 + 5] = pivZ + dir.z * sinC * rOut;
+      }
+      vertSmearPosAttr.needsUpdate = true;
+    }
+    if (!hasLiveBlade) {
+      buildParametricOverheadSmear();
+    }
 
     // 4. Hat bui bay len khi tu luc (1 DC)
     var dustMat = new THREE.MeshBasicMaterial({
@@ -844,6 +959,7 @@ export default {
           if (typeof ctx.getOrigin === 'function') ctx.getOrigin(origin);
           root.position.copy(origin);
           if (hasLiveBlade && ctx.sampleBlade(liveIn, liveOut)) {
+            pushSmearSample(liveIn, liveOut);
             headWorldPos.copy(liveIn).lerp(liveOut, 0.78);
             var gy = typeof ctx.getGroundY === 'function' ? ctx.getGroundY(headWorldPos.x, headWorldPos.z) : origin.y;
             impactPoint.set(headWorldPos.x, gy, headWorldPos.z);
@@ -851,6 +967,10 @@ export default {
             var gy2 = typeof ctx.getGroundY === 'function' ? ctx.getGroundY(origin.x + dir.x * impactDist, origin.z + dir.z * impactDist) : origin.y;
             impactPoint.set(origin.x + dir.x * impactDist, gy2, origin.z + dir.z * impactDist);
             headWorldPos.copy(impactPoint);
+          }
+          if (smearCursor >= 2 || !hasLiveBlade) {
+            vertSmearMesh.visible = true;
+            vertSmearMat.uniforms.uHead.value = hasLiveBlade ? Math.max(0.15, smearCursor / SMEAR_SAMPLES) : 1.0;
           }
           impactGroup.position.set(impactPoint.x - origin.x, impactPoint.y - origin.y, impactPoint.z - origin.z);
 
@@ -889,6 +1009,7 @@ export default {
         if (phase === 'fade') {
           flashMesh.visible = false;
           ringMesh.visible = false;
+          vertSmearMesh.visible = false;
         }
       },
 
@@ -897,6 +1018,7 @@ export default {
         phaseElapsed += dt * 1000;
         totalSec += dt;
         crackMat.uniforms.uTime.value = totalSec;
+        vertSmearMat.uniforms.uTime.value = totalSec;
 
         if (phase === 'charge') {
           var pC = Math.min(1.0, phaseElapsed / Math.max(1, chargeMs));
@@ -905,8 +1027,25 @@ export default {
           if (hasLiveBlade && ctx.sampleBlade(liveIn, liveOut)) {
             headWorldPos.copy(liveIn).lerp(liveOut, 0.78);
             flashMesh.position.copy(headWorldPos);
+            if (pC >= 0.44) {
+              pushSmearSample(liveIn, liveOut);
+              if (smearCursor >= 2) {
+                var headFrac = smearCursor / SMEAR_SAMPLES;
+                vertSmearMesh.visible = true;
+                vertSmearMat.uniforms.uHead.value = headFrac;
+                vertSmearMat.uniforms.uTail.value = Math.max(0.0, headFrac - 0.82);
+                vertSmearMat.uniforms.uOpacity.value = Math.min(0.96, (pC - 0.44) / 0.16);
+              }
+            }
           } else {
             flashMesh.position.set(origin.x + dir.x * 0.5, origin.y + 1.4 + pC * 0.65, origin.z + dir.z * 0.5);
+            if (pC >= 0.46) {
+              var downFrac = Math.min(1.0, (pC - 0.46) / 0.54);
+              vertSmearMesh.visible = true;
+              vertSmearMat.uniforms.uHead.value = downFrac;
+              vertSmearMat.uniforms.uTail.value = Math.max(0.0, downFrac - 0.78);
+              vertSmearMat.uniforms.uOpacity.value = Math.min(0.96, downFrac * 2.4);
+            }
           }
           flashMesh.visible = true;
           flashMat.uniforms.uOpacity.value = 0.35 + 0.62 * Math.sin(pC * Math.PI * 0.92);
@@ -935,6 +1074,15 @@ export default {
           crackMat.uniforms.uSpread.value = spreadP;
           crackMat.uniforms.uFadeInward.value = 0.0;
           crackMat.uniforms.uOpacity.value = 0.96;
+
+          if (phaseElapsed < 220 && vertSmearMesh.visible) {
+            var smE = phaseElapsed / 220;
+            var curH = vertSmearMat.uniforms.uHead.value;
+            vertSmearMat.uniforms.uTail.value = Math.min(curH, smE * curH);
+            vertSmearMat.uniforms.uOpacity.value = 0.94 * (1.0 - smE * smE);
+          } else {
+            vertSmearMesh.visible = false;
+          }
 
           if (phaseElapsed < 80) {
             var fP = phaseElapsed / 80;
@@ -1002,6 +1150,9 @@ export default {
       dispose() {
         scene.remove(root);
         scene.remove(flashMesh);
+        scene.remove(vertSmearMesh);
+        vertSmearGeo.dispose();
+        vertSmearMat.dispose();
         crackMat.dispose();
         ringMat.dispose();
         flashMat.dispose();

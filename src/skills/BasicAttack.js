@@ -248,9 +248,10 @@ export class BasicAttack {
       // Cận chiến quét cung rộng (Rìu, Thương nhịp 2): VFX bắt đầu bung đúng khoảnh khắc lưỡi vũ khí bắt đầu quét (a.wait) và quét đồng tốc với vũ khí!
       timing.charge = 0;
       timing.burst = sweep * 1000;
-    } else if (!shoot && !meteor && (vfxId === 'ds_rx_attack3' || vfxId === 'ds_gi_attack3')) {
-      // Đòn kết liễu hạng nặng: Rìu Nhịp 3 (tụ quang trên lưỡi rìu giương đỉnh đầu -> nổ hố nứt đúng lúc cắm đất)
-      // & Thương Nhịp 3 (hút lốc nguyên tố vào mũi thương nén sườn phải -> phóng Đại Thương Khí xoáy ốc 5.2m)!
+    } else if (!shoot && !meteor && (vfxId === 'ds_rx_attack3' || vfxId === 'ds_gi_attack3' || vfxId === 'ds_gi_attack')) {
+      // Đòn đâm/kết liễu cận chiến: Giáo Nhịp 1 (nén vỏ plasma trên mũi thương thu vai -> bung tia xuyên đúng đỉnh đâm),
+      // Rìu Nhịp 3 (tụ quang giương đỉnh đầu + vệt bổ dọc -> nổ hố nứt đúng lúc cắm đất),
+      // & Thương Nhịp 3 (vẽ dải lụa 360° Toàn Tử không trung -> phóng Đại Thương Khí 5.2m)!
       timing.charge = a.wait * 1000;
     }
     if (meteor) {
@@ -281,7 +282,7 @@ export class BasicAttack {
         isPierce: (s.shape.type === 'line_pierce' && !step.arc) || !!a.slamImpact,
       });
     };
-    const deferToApex = (shoot && leadFrac <= 0) || (step.contact && !hasCastTime && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3');
+    const deferToApex = (shoot && leadFrac <= 0) || (step.contact && !hasCastTime && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3' && vfxId !== 'ds_gi_attack');
     // Quy tắc vàng (HUY 2026-12-17): Vũ khí tầm xa có lead=0 và cận chiến có sweep/contact chỉ phát VFX đúng tại đỉnh vung tay / đường quét lưỡi thật!
     const showVfx = () => {
       if (deferToApex || a.wait <= 0.04) triggerWakeAndBiome();
@@ -305,6 +306,8 @@ export class BasicAttack {
       }
       return (a.vfx = g.vfx.play(vfxId, {
         element,
+        weaponId: s.id,
+        aeroStyle: s.id === 'ds_gi',
         origin: a.sky || (a.ground && a.end) || a.tip || a.origin,
         direction: a.fallDir || a.aim || a.dir,
         slopePitch: a.slopePitch || 0,

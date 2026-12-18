@@ -1,17 +1,25 @@
 // src/vfx/effects/ds_gi_attack3.js
+// Truong Thuong Nhip 3 — Phi Khong Lon Thuong Xuyen Van (Clip Giao 00:16 -> 00:19 & 00:37):
+// - Pha Charge (0..windup, nhao lon Toan Tu 360° tren khong): Dai Lua Khi Dong Hoc Ban Trong Suot (Silky Laminar Aero-Ribbon)
+//   bam truc tiep luoi thuong 3D (ctx.sampleBlade) ve vong hao quang xanh blue tren khong trung!
+// - Pha Burst (dap tan Cung Bo dam song thu 5.2m): Ao Khi Xuyen Pha Da Luoi (Multi-Tongue Spearhead Plasma Sheath) om khit mui giao 3D
+//   + Tia Laser Loi Sieu Thanh + Luong Khi Xoan Kep Thanh Thoat + 3 Vong Song Nen Sieu Thanh!
+
 import * as THREE from 'three';
 import { createToeHat } from './_khoi/toe_hat.js';
 import { faceFixedCamera } from './_khoi/camera_facing.js';
 import { resolveElementIndex } from './_khoi/chem_rong.js';
+import { SLASH_VERT, SLASH_FRAG } from '../shaders/ds_rx_shaders.js';
 
 var Z_AXIS = new THREE.Vector3(0, 0, 1);
+var AIR_SEG = 48;
 
-var sharedTipGeo = null;
-var sharedTipMat = null;
-var sharedChargeDotGeo = null;
-var sharedChargeDotMat = null;
-var sharedWindGeo = null;
-var sharedWindMat = null;
+var sharedSheathConeGeo = null;
+var sharedSheathFinsGeo = null;
+var sharedSheathMat = null;
+var sharedCoreLaserGeo = null;
+var sharedSlipGeo = null;
+var sharedSlipMat = null;
 var sharedRingGeo = null;
 var sharedRingMat = null;
 var sharedEndBurstGeo = null;
@@ -22,7 +30,7 @@ var SIMPLE_VERT = [
   'void main() {',
   '  vUv = uv;',
   '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
-  '}'
+  '}',
 ].join('\n');
 
 var INSTANCED_VERT = [
@@ -30,50 +38,16 @@ var INSTANCED_VERT = [
   'void main() {',
   '  vUv = uv;',
   '  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);',
-  '}'
+  '}',
 ].join('\n');
 
-var TIP_FRAG = [
+var SHEATH_HEAVY_FRAG = [
   'uniform vec3 uPrimary;',
   'uniform vec3 uSecondary;',
   'uniform vec3 uGlow;',
-  'uniform float uOpacity;',
-  'uniform float uHot;',
-  'varying vec2 vUv;',
-  'void main() {',
-  '  float baseFade = smoothstep(0.0, 0.28, vUv.y);',
-  '  float tipCore = smoothstep(0.35, 0.95, vUv.y);',
-  '  float streak = 0.75 + 0.25 * sin(vUv.x * 25.1327);',
-  '  float alpha = baseFade * streak * uOpacity;',
-  '  vec3 col = mix(uSecondary, uPrimary, 0.5 + 0.5 * vUv.y);',
-  '  col = mix(col, uGlow, tipCore * (0.55 + 0.35 * uHot));',
-  '  gl_FragColor = vec4(col, alpha);',
-  '  #include <colorspace_fragment>',
-  '}'
-].join('\n');
-
-var CHARGE_DOT_FRAG = [
-  'uniform vec3 uPrimary;',
-  'uniform vec3 uGlow;',
-  'uniform float uOpacity;',
-  'varying vec2 vUv;',
-  'void main() {',
-  '  float d = length(vUv - 0.5);',
-  '  float a = 1.0 - smoothstep(0.08, 0.5, d);',
-  '  vec3 col = mix(uPrimary, uGlow, 1.0 - smoothstep(0.0, 0.26, d));',
-  '  gl_FragColor = vec4(col, a * uOpacity);',
-  '  #include <colorspace_fragment>',
-  '}'
-].join('\n');
-
-var WIND_HEAVY_FRAG = [
-  'uniform vec3 uPrimary;',
-  'uniform vec3 uSecondary;',
-  'uniform vec3 uGlow;',
-  'uniform vec3 uDark;',
   'uniform float uTime;',
   'uniform float uOpacity;',
-  'uniform float uElement;',
+  'uniform float uHot;',
   'varying vec2 vUv;',
   'float hash21(vec2 p) {',
   '  p = fract(p * vec2(127.1, 311.7));',
@@ -88,37 +62,44 @@ var WIND_HEAVY_FRAG = [
   '             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);',
   '}',
   'void main() {',
-  '  float tailFade = smoothstep(0.0, 0.14, vUv.y);',
+  '  float n = vnoise(vec2(vUv.x * 11.0, vUv.y * 7.0 + uTime * 26.0));',
+  '  float t1 = 0.5 + 0.5 * sin(vUv.x * 50.2655 + vUv.y * 6.5 + uTime * 34.0);',
+  '  float t2 = 0.5 + 0.5 * cos(vUv.x * 31.4159 - vUv.y * 5.0 + uTime * 24.0);',
+  '  float tongues = pow(clamp(t1 * 0.62 + t2 * 0.48, 0.0, 1.0), 1.45);',
+  '  float tailCut = smoothstep(0.02, 0.56, vUv.y + (tongues - 0.32) * 0.40 + (n - 0.5) * 0.18);',
+  '  float tipPinch = 1.0 - smoothstep(0.95, 1.0, vUv.y);',
+  '  float tipCore = smoothstep(0.46, 0.96, vUv.y);',
+  '  float alpha = clamp(tailCut * tipPinch * (0.4 + 0.72 * tongues) * uOpacity, 0.0, 1.0);',
+  '  if (alpha < 0.01) discard;',
+  '  vec3 col = mix(uSecondary * 1.08, uPrimary * 1.38, smoothstep(0.1, 0.76, vUv.y));',
+  '  col = mix(col, uGlow * 1.36, clamp(tipCore * (0.65 + 0.35 * uHot) + pow(tongues, 2.6) * 0.3, 0.0, 1.0));',
+  '  gl_FragColor = vec4(col, alpha);',
+  '  #include <colorspace_fragment>',
+  '}',
+].join('\n');
+
+var SLIP_HEAVY_FRAG = [
+  'uniform vec3 uPrimary;',
+  'uniform vec3 uSecondary;',
+  'uniform vec3 uGlow;',
+  'uniform float uTime;',
+  'uniform float uOpacity;',
+  'varying vec2 vUv;',
+  'void main() {',
+  '  float tailFade = pow(smoothstep(0.0, 0.22, vUv.y), 1.25);',
   '  float headFade = 1.0 - smoothstep(0.86, 1.0, vUv.y);',
   '  float env = tailFade * headFade;',
-  '  if (env < 0.008) discard;',
-  '  float n = vnoise(vec2(vUv.x * 10.0, vUv.y * 12.0 - uTime * 22.0));',
-  '  float s1 = sin(vUv.x * 25.1327 + vUv.y * 6.5 - uTime * 36.0);',
-  '  float s2 = sin(vUv.x * 43.9823 - vUv.y * 8.5 - uTime * 46.0);',
-  '  float ribbon = smoothstep(0.06, 0.88, s1 * 0.6 + s2 * 0.4);',
-  '  float darkShadow = 0.30;',
-  '  if (uElement > 2.5 && uElement < 3.5) {',
-  '    ribbon = smoothstep(0.14, 0.86, s1 * 0.45 + n * 0.78);',
-  '    darkShadow = 0.56;',
-  '  } else if (uElement > 3.5) {',
-  '    float crack = pow(1.0 - abs(n * 2.0 - 1.0), 3.0);',
-  '    ribbon = clamp(crack * 1.1 + ribbon * 0.55, 0.0, 1.0);',
-  '    darkShadow = 0.62;',
-  '  } else if (uElement > 1.5 && uElement < 2.5) {',
-  '    float crystal = pow(1.0 - abs(n * 2.0 - 1.0), 2.5);',
-  '    ribbon = clamp(ribbon * 0.65 + crystal * 0.65, 0.0, 1.0);',
-  '  }',
-  '  float axialCore = smoothstep(0.15, 0.94, vUv.y) * (0.45 + 0.55 * ribbon);',
-  '  float darkA = clamp(env * darkShadow * uOpacity, 0.0, 0.74);',
-  '  float hotA = clamp((0.24 + 0.88 * ribbon) * env * uOpacity, 0.0, 1.35);',
-  '  vec3 baseDark = uDark * 0.36;',
-  '  vec3 col = mix(uSecondary, uPrimary * 1.32, 0.4 + 0.6 * ribbon);',
-  '  col = mix(col, uGlow * 1.30, axialCore * 0.72);',
-  '  vec3 premul = baseDark * darkA + col * (hotA * 0.80);',
-  '  float outA = clamp(darkA * 0.8 + hotA * 0.22, 0.0, 0.88);',
-  '  gl_FragColor = vec4(premul, outA);',
+  '  if (env < 0.006) discard;',
+  '  float s1 = 0.5 + 0.5 * sin(vUv.x * 25.1327 + vUv.y * 9.0 - uTime * 38.0);',
+  '  float s2 = 0.5 + 0.5 * sin(vUv.x * 43.9823 - vUv.y * 7.5 - uTime * 46.0);',
+  '  float ribbon = pow(clamp(s1 * 0.6 + s2 * 0.4, 0.0, 1.0), 1.85);',
+  '  float alpha = clamp((0.20 + 0.78 * ribbon) * env * uOpacity, 0.0, 0.86);',
+  '  if (alpha < 0.008) discard;',
+  '  vec3 col = mix(uSecondary * 1.08, uPrimary * 1.34, ribbon);',
+  '  col = mix(col, uGlow * 1.28, smoothstep(0.55, 0.96, vUv.y) * ribbon * 0.72);',
+  '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
-  '}'
+  '}',
 ].join('\n');
 
 var RING_FRAG = [
@@ -128,14 +109,15 @@ var RING_FRAG = [
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'void main() {',
-  '  float band = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.58, 1.0, vUv.y));',
-  '  float rim = smoothstep(0.16, 0.4, vUv.y) * (1.0 - smoothstep(0.4, 0.72, vUv.y));',
+  '  float band = smoothstep(0.0, 0.24, vUv.y) * (1.0 - smoothstep(0.56, 1.0, vUv.y));',
+  '  float rim = smoothstep(0.16, 0.4, vUv.y) * (1.0 - smoothstep(0.4, 0.7, vUv.y));',
   '  float alpha = band * uOpacity;',
-  '  vec3 col = mix(uSecondary, uPrimary, 0.35 + 0.65 * band);',
-  '  col = mix(col, uGlow, rim * 0.6);',
+  '  if (alpha < 0.01) discard;',
+  '  vec3 col = mix(uSecondary, uPrimary * 1.3, 0.35 + 0.65 * band);',
+  '  col = mix(col, uGlow * 1.25, rim * 0.65);',
   '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
-  '}'
+  '}',
 ].join('\n');
 
 var END_BURST_FRAG = [
@@ -149,122 +131,161 @@ var END_BURST_FRAG = [
   '  vec2 p = vUv - 0.5;',
   '  float d = length(p);',
   '  float ang = atan(p.y, p.x);',
-  '  float rays = pow(max(0.0, cos(ang * 4.0)), 4.0) * (1.0 - smoothstep(0.05, 0.49, d));',
-  '  float ringR = 0.14 + uProgress * 0.32;',
-  '  float ring = 1.0 - smoothstep(0.0, 0.065, abs(d - ringR));',
-  '  float core = 1.0 - smoothstep(0.0, 0.22, d);',
-  '  float alpha = clamp(core + rays * 0.8 + ring * 0.75, 0.0, 1.0) * uOpacity;',
-  '  vec3 col = mix(uSecondary, uPrimary, clamp(ring + rays, 0.0, 1.0));',
-  '  col = mix(col, uGlow, core * 0.7);',
+  '  float rays = pow(max(0.0, cos(ang * 4.0)), 5.0) * (1.0 - smoothstep(0.04, 0.49, d));',
+  '  float ringR = 0.12 + uProgress * 0.32;',
+  '  float ring = 1.0 - smoothstep(0.0, 0.05, abs(d - ringR));',
+  '  float core = 1.0 - smoothstep(0.0, 0.19, d);',
+  '  float alpha = clamp(core + rays * 0.85 + ring * 0.72, 0.0, 1.0) * uOpacity;',
+  '  if (alpha < 0.01) discard;',
+  '  vec3 col = mix(uSecondary, uPrimary * 1.28, clamp(ring + rays, 0.0, 1.0));',
+  '  col = mix(col, uGlow * 1.25, core * 0.75);',
   '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
-  '}'
+  '}',
 ].join('\n');
 
-function getTipGeometry() {
-  if (sharedTipGeo) return sharedTipGeo;
-  // Boc luoi giao 19b * 0.8
-  var geo = new THREE.CylinderGeometry(0.0144, 0.1, 0.288, 12, 1, true);
+function buildAirRibbonGeo(segs) {
+  var positions = new Float32Array((segs + 1) * 2 * 3);
+  var uvs = new Float32Array((segs + 1) * 2 * 2);
+  var indices = [];
+  for (var i = 0; i <= segs; i++) {
+    var t = i / segs;
+    var uIdx = i * 4;
+    uvs[uIdx] = t;
+    uvs[uIdx + 1] = 0.0;
+    uvs[uIdx + 2] = t;
+    uvs[uIdx + 3] = 1.0;
+  }
+  for (var j = 0; j < segs; j++) {
+    var a = j * 2;
+    var b = a + 1;
+    var c = a + 2;
+    var d = a + 3;
+    indices.push(a, b, c, b, d, c);
+  }
+  var geo = new THREE.BufferGeometry();
+  var posAttr = new THREE.BufferAttribute(positions, 3);
+  posAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position', posAttr);
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
+}
+
+function getSheathConeGeometry() {
+  if (sharedSheathConeGeo) return sharedSheathConeGeo;
+  var geo = new THREE.CylinderGeometry(0.015, 0.355, 1.48, 18, 1, true);
   geo.rotateX(Math.PI / 2);
-  geo.translate(0, 0, -0.144);
-  sharedTipGeo = geo;
-  return sharedTipGeo;
+  geo.translate(0, 0, -0.64);
+  sharedSheathConeGeo = geo;
+  return sharedSheathConeGeo;
 }
 
-function getChargeDotGeometry() {
-  if (sharedChargeDotGeo) return sharedChargeDotGeo;
-  // Co hat gom luc 19b * 0.8
-  sharedChargeDotGeo = new THREE.PlaneGeometry(0.088, 0.088);
-  return sharedChargeDotGeo;
+function getSheathFinsGeometry() {
+  if (sharedSheathFinsGeo) return sharedSheathFinsGeo;
+  var p1 = new THREE.PlaneGeometry(0.76, 1.54);
+  p1.rotateX(Math.PI / 2);
+  p1.translate(0, 0, -0.66);
+  var p2 = p1.clone();
+  p2.rotateZ(Math.PI / 2);
+  var pos1 = p1.attributes.position.array;
+  var pos2 = p2.attributes.position.array;
+  var uv1 = p1.attributes.uv.array;
+  var uv2 = p2.attributes.uv.array;
+  var idx1 = p1.index.array;
+  var idx2 = p2.index.array;
+  var positions = new Float32Array(pos1.length + pos2.length);
+  positions.set(pos1, 0);
+  positions.set(pos2, pos1.length);
+  var uvs = new Float32Array(uv1.length + uv2.length);
+  uvs.set(uv1, 0);
+  uvs.set(uv2, uv1.length);
+  var vOff = pos1.length / 3;
+  var indices = new Uint16Array(idx1.length + idx2.length);
+  indices.set(idx1, 0);
+  for (var i = 0; i < idx2.length; i++) indices[idx1.length + i] = idx2[i] + vOff;
+  var merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  merged.setIndex(new THREE.BufferAttribute(indices, 1));
+  p1.dispose();
+  p2.dispose();
+  sharedSheathFinsGeo = merged;
+  return sharedSheathFinsGeo;
 }
 
-function getWindGeometry() {
-  if (sharedWindGeo) return sharedWindGeo;
-  // Ban kinh vet xe gio 19b * 0.8
-  var geo = new THREE.CylinderGeometry(0.056, 0.496, 1.0, 18, 1, true);
+function getCoreLaserGeometry() {
+  if (sharedCoreLaserGeo) return sharedCoreLaserGeo;
+  var geo = new THREE.CylinderGeometry(0.032, 0.072, 1.0, 8, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
-  sharedWindGeo = geo;
-  return sharedWindGeo;
+  sharedCoreLaserGeo = geo;
+  return sharedCoreLaserGeo;
+}
+
+function getSlipGeometry() {
+  if (sharedSlipGeo) return sharedSlipGeo;
+  var geo = new THREE.CylinderGeometry(0.055, 0.285, 1.0, 16, 1, true);
+  geo.rotateX(Math.PI / 2);
+  geo.translate(0, 0, 0.5);
+  sharedSlipGeo = geo;
+  return sharedSlipGeo;
 }
 
 function getRingGeometry() {
   if (sharedRingGeo) return sharedRingGeo;
-  // Vong song khi 19b * 0.8
-  var geo = new THREE.CylinderGeometry(0.16, 0.464, 0.24, 18, 1, true);
+  var geo = new THREE.CylinderGeometry(0.11, 0.34, 0.2, 18, 1, true);
   geo.rotateX(Math.PI / 2);
-  geo.translate(0, 0, 0.12);
+  geo.translate(0, 0, 0.1);
   sharedRingGeo = geo;
   return sharedRingGeo;
 }
 
 function getEndBurstGeometry() {
   if (sharedEndBurstGeo) return sharedEndBurstGeo;
-  // Chop cuoi 19b * 0.8
-  sharedEndBurstGeo = new THREE.PlaneGeometry(1.68, 1.68);
+  sharedEndBurstGeo = new THREE.PlaneGeometry(1.45, 1.45);
   return sharedEndBurstGeo;
 }
 
-function getTipBaseMaterial() {
-  if (sharedTipMat) return sharedTipMat;
-  sharedTipMat = new THREE.ShaderMaterial({
+function getSheathBaseMaterial() {
+  if (sharedSheathMat) return sharedSheathMat;
+  sharedSheathMat = new THREE.ShaderMaterial({
     vertexShader: SIMPLE_VERT,
-    fragmentShader: TIP_FRAG,
+    fragmentShader: SHEATH_HEAVY_FRAG,
     uniforms: {
       uPrimary: { value: new THREE.Color() },
       uSecondary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
-      uOpacity: { value: 0 },
-      uHot: { value: 0 }
-    },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending
-  });
-  return sharedTipMat;
-}
-
-function getChargeDotBaseMaterial() {
-  if (sharedChargeDotMat) return sharedChargeDotMat;
-  sharedChargeDotMat = new THREE.ShaderMaterial({
-    vertexShader: INSTANCED_VERT,
-    fragmentShader: CHARGE_DOT_FRAG,
-    uniforms: {
-      uPrimary: { value: new THREE.Color() },
-      uGlow: { value: new THREE.Color() },
-      uOpacity: { value: 0 }
-    },
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  });
-  return sharedChargeDotMat;
-}
-
-function getWindBaseMaterial() {
-  if (sharedWindMat) return sharedWindMat;
-  sharedWindMat = new THREE.ShaderMaterial({
-    vertexShader: SIMPLE_VERT,
-    fragmentShader: WIND_HEAVY_FRAG,
-    uniforms: {
-      uPrimary: { value: new THREE.Color() },
-      uSecondary: { value: new THREE.Color() },
-      uGlow: { value: new THREE.Color() },
-      uDark: { value: new THREE.Color() },
       uTime: { value: 0 },
       uOpacity: { value: 0 },
-      uElement: { value: 0 }
+      uHot: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.CustomBlending,
-    blendEquation: THREE.AddEquation,
-    blendSrc: THREE.OneFactor,
-    blendDst: THREE.OneMinusSrcAlphaFactor
+    blending: THREE.AdditiveBlending,
   });
-  return sharedWindMat;
+  return sharedSheathMat;
+}
+
+function getSlipBaseMaterial() {
+  if (sharedSlipMat) return sharedSlipMat;
+  sharedSlipMat = new THREE.ShaderMaterial({
+    vertexShader: SIMPLE_VERT,
+    fragmentShader: SLIP_HEAVY_FRAG,
+    uniforms: {
+      uPrimary: { value: new THREE.Color() },
+      uSecondary: { value: new THREE.Color() },
+      uGlow: { value: new THREE.Color() },
+      uTime: { value: 0 },
+      uOpacity: { value: 0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  return sharedSlipMat;
 }
 
 function getRingBaseMaterial() {
@@ -276,12 +297,12 @@ function getRingBaseMaterial() {
       uPrimary: { value: new THREE.Color() },
       uSecondary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
-      uOpacity: { value: 0 }
+      uOpacity: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending
+    blending: THREE.AdditiveBlending,
   });
   return sharedRingMat;
 }
@@ -296,123 +317,210 @@ function getEndBurstBaseMaterial() {
       uSecondary: { value: new THREE.Color() },
       uGlow: { value: new THREE.Color() },
       uOpacity: { value: 0 },
-      uProgress: { value: 0 }
+      uProgress: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.AdditiveBlending,
   });
   return sharedEndBurstMat;
 }
 
 export default {
   id: 'ds_gi_attack3',
-  budget: { low: 30, mid: 70, high: 160 },
+  budget: { low: 28, mid: 68, high: 150 },
 
   create: function (ctx) {
     var scene = ctx.scene;
     var quality = ctx.quality || 'mid';
     var palette = ctx.palette;
+    var elIdx = resolveElementIndex(ctx);
     var liveOrigin = ctx.origin;
+    var hasLiveBlade = typeof ctx.sampleBlade === 'function';
     var direction = ctx.direction.clone().normalize();
     var targetPoint = ctx.targetPoint || null;
-    var timing = ctx.timing || { charge: 60, burst: 160, fade: 200 };
+    var timing = ctx.timing || { charge: 280, burst: 165, fade: 210 };
 
     var alignQuat = new THREE.Quaternion().setFromUnitVectors(Z_AXIS, direction);
+    var bladeQuat = alignQuat.clone();
     var burstOrigin = liveOrigin.clone();
     var endPos = new THREE.Vector3();
-    var streakLen = 1.2;
+    var bIn = new THREE.Vector3();
+    var bOut = new THREE.Vector3();
+    var prevIn = new THREE.Vector3();
+    var prevOut = new THREE.Vector3();
+    var bSpan = new THREE.Vector3();
+    var wIn = new THREE.Vector3();
+    var wOut = new THREE.Vector3();
+    var streakLen = 3.6;
     var tmpObj = new THREE.Object3D();
 
-    // Lop 1: Diem sang boc luoi giao ruc hon, bam ctx.origin song
-    var tipMat = getTipBaseMaterial().clone();
-    tipMat.uniforms = {
+    // Lop 0 (Pha nhay lon Toan Tu 360° tren khong): Dai Lua Khi Dong Hoc ve vong xoay Thuong Hoa ruc sang tren khong!
+    var airGeo = buildAirRibbonGeo(AIR_SEG);
+    var airMat = new THREE.ShaderMaterial({
+      vertexShader: SLASH_VERT,
+      fragmentShader: SLASH_FRAG,
+      uniforms: {
+        uPrimary: { value: palette.primary.clone() },
+        uSecondary: { value: palette.secondary.clone() },
+        uGlow: { value: palette.glow.clone() },
+        uDark: { value: palette.dark.clone() },
+        uHead: { value: 0.0 },
+        uTail: { value: 0.0 },
+        uOpacity: { value: 0.0 },
+        uTime: { value: 0.0 },
+        uElement: { value: elIdx },
+        uAeroStyle: { value: 1.0 },
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+    });
+    var airRibbon = new THREE.Mesh(airGeo, airMat);
+    airRibbon.frustumCulled = false;
+    airRibbon.renderOrder = 14;
+    airRibbon.visible = false;
+    scene.add(airRibbon);
+    var airLastIdx = -1;
+
+    function writeAirSlice(idx, pIn, pOut) {
+      bSpan.subVectors(pOut, pIn);
+      var len = bSpan.length();
+      if (len > 1e-4) bSpan.divideScalar(len);
+      else bSpan.set(0, 1, 0);
+      wIn.copy(pIn).addScaledVector(bSpan, -Math.max(0.45, len * 0.65));
+      wOut.copy(pOut).addScaledVector(bSpan, 0.32);
+      var arr = airGeo.attributes.position.array;
+      var o = idx * 6;
+      arr[o] = wIn.x;
+      arr[o + 1] = wIn.y;
+      arr[o + 2] = wIn.z;
+      arr[o + 3] = wOut.x;
+      arr[o + 4] = wOut.y;
+      arr[o + 5] = wOut.z;
+    }
+
+    function syncAirRibbon(prog) {
+      if (!hasLiveBlade || !ctx.sampleBlade(bIn, bOut)) return;
+      var targetIdx = Math.max(0, Math.min(AIR_SEG, Math.round(prog * AIR_SEG)));
+      if (airLastIdx < 0) {
+        for (var k = 0; k <= AIR_SEG; k++) writeAirSlice(k, bIn, bOut);
+        prevIn.copy(bIn);
+        prevOut.copy(bOut);
+        airLastIdx = 0;
+      }
+      if (targetIdx > airLastIdx) {
+        var span = targetIdx - airLastIdx;
+        var tA = new THREE.Vector3();
+        var tB = new THREE.Vector3();
+        for (var s = 1; s <= span; s++) {
+          var f = s / span;
+          tA.lerpVectors(prevIn, bIn, f);
+          tB.lerpVectors(prevOut, bOut, f);
+          writeAirSlice(airLastIdx + s, tA, tB);
+        }
+        for (var r = targetIdx + 1; r <= AIR_SEG; r++) writeAirSlice(r, bIn, bOut);
+        prevIn.copy(bIn);
+        prevOut.copy(bOut);
+        airLastIdx = targetIdx;
+      } else {
+        writeAirSlice(targetIdx, bIn, bOut);
+      }
+      airGeo.attributes.position.needsUpdate = true;
+    }
+
+    // Lop 1: Ao Khi Plasma Da Luoi boc khit dau mui giao 3D that (Clip Giao 00:18 & 00:37)
+    var sheathMat = getSheathBaseMaterial().clone();
+    sheathMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
       uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
+      uTime: { value: 0 },
       uOpacity: { value: 0 },
-      uHot: { value: 0 }
+      uHot: { value: 0 },
     };
-    var tipMesh = new THREE.Mesh(getTipGeometry(), tipMat);
-    tipMesh.position.copy(liveOrigin);
-    tipMesh.quaternion.copy(alignQuat);
-    tipMesh.visible = false;
-    scene.add(tipMesh);
+    var sheathGroup = new THREE.Group();
+    var coneMesh = new THREE.Mesh(getSheathConeGeometry(), sheathMat);
+    var finsMesh = new THREE.Mesh(getSheathFinsGeometry(), sheathMat);
+    coneMesh.renderOrder = 16;
+    finsMesh.renderOrder = 16;
+    sheathGroup.add(coneMesh, finsMesh);
+    sheathGroup.position.copy(liveOrigin);
+    sheathGroup.quaternion.copy(alignQuat);
+    sheathGroup.visible = false;
+    scene.add(sheathGroup);
 
-    // Lop 2 (chi hien luc charge): Hat sang bi hut vao mui giao (quy dao * 0.8)
-    var chargeCounts = { low: 6, mid: 12, high: 20 };
-    var chargeCount = chargeCounts[quality] || 12;
-    var chargeDotMat = getChargeDotBaseMaterial().clone();
-    chargeDotMat.uniforms = {
-      uPrimary: { value: palette.primary.clone() },
-      uGlow: { value: palette.glow.clone() },
-      uOpacity: { value: 0 }
-    };
-    var chargeDots = new THREE.InstancedMesh(getChargeDotGeometry(), chargeDotMat, chargeCount);
-    chargeDots.visible = false;
-    chargeDots.frustumCulled = false;
-    scene.add(chargeDots);
-
-    var chargeSeeds = [];
-    for (var i = 0; i < chargeCount; i++) {
-      var a = (i / chargeCount) * Math.PI * 2.0 + Math.random() * 0.5;
-      var r = 0.44 + Math.random() * 0.4;
-      var zOff = (Math.random() - 0.5) * 0.4;
-      chargeSeeds.push({
-        dx: Math.cos(a) * r,
-        dy: Math.sin(a) * r,
-        dz: zOff,
-        scale: 0.65 + Math.random() * 0.6
-      });
+    function syncSheathToLiveSpear() {
+      if (hasLiveBlade && ctx.sampleBlade(bIn, bOut)) {
+        bSpan.subVectors(bOut, bIn);
+        if (bSpan.lengthSq() > 1e-5) {
+          bSpan.normalize();
+          bladeQuat.setFromUnitVectors(Z_AXIS, bSpan);
+          sheathGroup.position.copy(bIn).lerp(bOut, 0.96);
+          sheathGroup.quaternion.copy(bladeQuat);
+          return;
+        }
+      }
+      sheathGroup.position.copy(liveOrigin);
+      sheathGroup.quaternion.copy(alignQuat);
     }
 
-    var camQuatHelper = new THREE.Object3D();
-    faceFixedCamera(camQuatHelper, 0);
-    var camQuat = camQuatHelper.quaternion.clone();
-
-    // Goc cho vet xe gio va 3 vong song khi (neo tai vi tri bung no)
     var thrustRoot = new THREE.Group();
     thrustRoot.position.copy(liveOrigin);
     thrustRoot.quaternion.copy(alignQuat);
     scene.add(thrustRoot);
 
-    // Lop 3: Vet xe gio xoắn ốc kép (ngoài + lõi ngược chiều) xuyên thẳng 5.2m
-    var windMat = getWindBaseMaterial().clone();
-    windMat.uniforms = {
+    var coreLaserMat = getSheathBaseMaterial().clone();
+    coreLaserMat.uniforms = {
+      uPrimary: { value: palette.primary.clone() },
+      uSecondary: { value: palette.primary.clone() },
+      uGlow: { value: palette.glow.clone() },
+      uTime: { value: 0 },
+      uOpacity: { value: 0 },
+      uHot: { value: 1.0 },
+    };
+    var coreLaserMesh = new THREE.Mesh(getCoreLaserGeometry(), coreLaserMat);
+    coreLaserMesh.renderOrder = 15;
+    coreLaserMesh.visible = false;
+    thrustRoot.add(coreLaserMesh);
+
+    var slipMat = getSlipBaseMaterial().clone();
+    slipMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
       uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
-      uDark: { value: palette.dark.clone() },
       uTime: { value: 0 },
       uOpacity: { value: 0 },
-      uElement: { value: resolveElementIndex(ctx) }
     };
-    var windMesh = new THREE.Mesh(getWindGeometry(), windMat);
-    windMesh.visible = false;
-    thrustRoot.add(windMesh);
+    var slipMesh = new THREE.Mesh(getSlipGeometry(), slipMat);
+    slipMesh.renderOrder = 14;
+    slipMesh.visible = false;
+    thrustRoot.add(slipMesh);
 
-    var coreWindMat = getWindBaseMaterial().clone();
-    coreWindMat.uniforms = {
+    var innerSlipMat = getSlipBaseMaterial().clone();
+    innerSlipMat.uniforms = {
       uPrimary: { value: palette.glow.clone() },
       uSecondary: { value: palette.primary.clone() },
       uGlow: { value: palette.glow.clone() },
-      uDark: { value: palette.primary.clone() },
       uTime: { value: 1.7 },
       uOpacity: { value: 0 },
-      uElement: { value: resolveElementIndex(ctx) }
     };
-    var coreWindMesh = new THREE.Mesh(getWindGeometry(), coreWindMat);
-    coreWindMesh.visible = false;
-    thrustRoot.add(coreWindMesh);
+    var innerSlipMesh = new THREE.Mesh(getSlipGeometry(), innerSlipMat);
+    innerSlipMesh.renderOrder = 15;
+    innerSlipMesh.visible = false;
+    thrustRoot.add(innerSlipMesh);
 
-    // Lop 4: 4 vong song khi hinh non phong doc suot chieu dai 5.2m (1 draw call)
-    var ringCount = 4;
+    var ringCount = 3;
     var ringMat = getRingBaseMaterial().clone();
     ringMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
       uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
-      uOpacity: { value: 0 }
+      uOpacity: { value: 0 },
     };
     var ringsInstanced = new THREE.InstancedMesh(getRingGeometry(), ringMat, ringCount);
     ringsInstanced.visible = false;
@@ -420,52 +528,49 @@ export default {
     thrustRoot.add(ringsInstanced);
 
     var ringConfigs = [
-      { zFrac: 0.04, zTravelFrac: 0.28, baseScale: 0.92, delay: 0.0 },
-      { zFrac: 0.24, zTravelFrac: 0.34, baseScale: 1.24, delay: 0.09 },
-      { zFrac: 0.46, zTravelFrac: 0.36, baseScale: 1.56, delay: 0.18 },
-      { zFrac: 0.68, zTravelFrac: 0.32, baseScale: 1.85, delay: 0.27 }
+      { zFrac: 0.02, zTravelFrac: 0.25, baseScale: 0.85, delay: 0.0 },
+      { zFrac: 0.26, zTravelFrac: 0.3, baseScale: 1.15, delay: 0.1 },
+      { zFrac: 0.54, zTravelFrac: 0.3, baseScale: 1.42, delay: 0.2 },
     ];
 
-    // Lop 5: Chop no ro cuoi duong dam (dat tai ctx.targetPoint)
     var endBurstMat = getEndBurstBaseMaterial().clone();
     endBurstMat.uniforms = {
       uPrimary: { value: palette.primary.clone() },
       uSecondary: { value: palette.secondary.clone() },
       uGlow: { value: palette.glow.clone() },
       uOpacity: { value: 0 },
-      uProgress: { value: 0 }
+      uProgress: { value: 0 },
     };
     var endBurstMesh = new THREE.Mesh(getEndBurstGeometry(), endBurstMat);
     faceFixedCamera(endBurstMesh, 0.39);
     endBurstMesh.visible = false;
     scene.add(endBurstMesh);
 
-    // Lop 6: Tia toe & hat sang troi theo huong dam (dat tai ctx.targetPoint)
     var sparks = null;
-    var sparkCounts = { low: 14, mid: 30, high: 80 };
+    var sparkCounts = { low: 14, mid: 32, high: 76 };
     var phaseElapsed = 0;
     var totalTime = 0;
     var done = false;
 
     function spawnSparks() {
       sparks = createToeHat(scene, {
-        origin: endPos.clone(),
+        origin: sheathGroup.position.clone(),
         direction: direction,
-        count: sparkCounts[quality] || 52,
-        spreadAngle: 22,
+        count: sparkCounts[quality] || 42,
+        spreadAngle: 24,
         verticalSpread: 16,
-        speedMin: 3.6,
-        speedMax: 10.8,
+        speedMin: 4.5,
+        speedMax: 11.8,
         gravity: 1.4,
-        drag: 2.4,
-        sizeMin: 0.028,
-        sizeMax: 0.076,
-        stretch: 3.4,
+        drag: 2.5,
+        sizeMin: 0.032,
+        sizeMax: 0.078,
+        stretch: 4.2,
         lifeMin: 0.16,
-        lifeMax: 0.32,
+        lifeMax: 0.34,
         coreColor: palette.glow,
         color: palette.primary,
-        spawnRadius: 0.304
+        spawnRadius: 0.2,
       });
     }
 
@@ -480,8 +585,8 @@ export default {
           tmpObj.scale.set(0.001, 0.001, 0.001);
         } else {
           var cl = Math.min(1, localT);
-          var ease = 1.0 - Math.pow(1.0 - cl, 2.0);
-          var s = cfg.baseScale * (0.45 + ease * 0.95);
+          var ease = 1.0 - Math.pow(1.0 - cl, 2.1);
+          var s = cfg.baseScale * (0.45 + ease * 0.85);
           tmpObj.position.set(0, 0, zStart + ease * cfg.zTravelFrac * streakLen);
           tmpObj.rotation.set(0, 0, 0);
           tmpObj.scale.set(s, s, 1.0 - ease * 0.28);
@@ -494,46 +599,48 @@ export default {
 
     return {
       getHeadWorldPosition: function (out) {
-        return out.copy(tipMesh.position);
+        return out.copy(liveOrigin);
       },
 
       onPhase: function (phase) {
         phaseElapsed = 0;
         if (phase === 'charge') {
-          tipMesh.visible = true;
-          tipMesh.position.copy(liveOrigin);
-          chargeDots.visible = true;
+          sheathGroup.visible = true;
+          syncSheathToLiveSpear();
+          if (hasLiveBlade) {
+            airRibbon.visible = true;
+            syncAirRibbon(0);
+          }
         } else if (phase === 'burst') {
-          chargeDots.visible = false;
+          syncSheathToLiveSpear();
           burstOrigin.copy(liveOrigin);
           if (ctx.direction) {
             direction.copy(ctx.direction).normalize();
             alignQuat.setFromUnitVectors(Z_AXIS, direction);
             thrustRoot.quaternion.copy(alignQuat);
-            tipMesh.quaternion.copy(alignQuat);
           }
           if (targetPoint) {
             var dist = burstOrigin.distanceTo(targetPoint);
-            streakLen = Math.max(1.2, dist);
+            streakLen = Math.max(1.4, dist);
             endPos.copy(targetPoint);
           } else {
-            streakLen = ctx.range ? Math.max(2.4, ctx.range * 0.78) : 3.8;
+            streakLen = ctx.range ? Math.max(2.6, ctx.range * 0.78) : 3.8;
             endPos.copy(burstOrigin).addScaledVector(direction, streakLen);
           }
 
           thrustRoot.position.copy(burstOrigin);
           endBurstMesh.position.copy(endPos);
 
-          tipMesh.visible = true;
-          windMesh.visible = true;
-          coreWindMesh.visible = true;
+          sheathGroup.visible = true;
+          coreLaserMesh.visible = true;
+          slipMesh.visible = true;
+          innerSlipMesh.visible = true;
           ringsInstanced.visible = true;
           endBurstMesh.visible = true;
           spawnSparks();
           return { shake: 0.22 };
-        } else if (phase === 'fade') {
-          chargeDots.visible = false;
         }
+        return null;
       },
 
       update: function (dt, phase) {
@@ -541,98 +648,110 @@ export default {
         phaseElapsed += dt * 1000;
         totalTime += dt;
 
-        tipMesh.position.copy(liveOrigin);
-        windMat.uniforms.uTime.value = totalTime;
-        coreWindMat.uniforms.uTime.value = totalTime * 1.35 + 1.7;
+        syncSheathToLiveSpear();
+        sheathMat.uniforms.uTime.value = totalTime;
+        coreLaserMat.uniforms.uTime.value = totalTime;
+        slipMat.uniforms.uTime.value = totalTime;
+        innerSlipMat.uniforms.uTime.value = totalTime * 1.35 + 1.7;
+        airMat.uniforms.uTime.value = totalTime;
 
         if (phase === 'charge') {
           var cDur = Math.max(1, timing.charge);
           var ct = Math.min(1, phaseElapsed / cDur);
-          tipMat.uniforms.uOpacity.value = 0.4 + ct * 0.6;
-          tipMat.uniforms.uHot.value = 0.3 + ct * 0.7;
-          var ts = 0.9 + ct * 0.55;
-          tipMesh.scale.set(ts, ts, 1.0 + ct * 0.35);
+          sheathMat.uniforms.uOpacity.value = 0.45 + ct * 0.55;
+          sheathMat.uniforms.uHot.value = 0.35 + ct * 0.65;
+          var ts = 0.78 + ct * 0.42;
+          sheathGroup.scale.set(ts, ts, 0.9 + ct * 0.28);
+          finsMesh.rotation.z = totalTime * 16.0;
 
-          // Hat sang bi hut vao mui giao song
-          var pull = 1.0 - Math.pow(ct, 1.6);
-          chargeDotMat.uniforms.uOpacity.value = Math.sin(ct * Math.PI) * 0.95;
-          for (var j = 0; j < chargeCount; j++) {
-            var sd = chargeSeeds[j];
-            tmpObj.position.set(
-              liveOrigin.x + sd.dx * pull,
-              liveOrigin.y + sd.dy * pull,
-              liveOrigin.z + sd.dz * pull
-            );
-            tmpObj.quaternion.copy(camQuat);
-            var ds = sd.scale * (0.5 + 0.5 * pull);
-            tmpObj.scale.set(ds, ds, 1);
-            tmpObj.updateMatrix();
-            chargeDots.setMatrixAt(j, tmpObj.matrix);
+          if (hasLiveBlade) {
+            var spinFrac = Math.min(1.0, ct / 0.76);
+            if (ct <= 0.78) syncAirRibbon(spinFrac);
+            airMat.uniforms.uHead.value = spinFrac;
+            airMat.uniforms.uTail.value = Math.max(0, spinFrac - 0.78 + Math.max(0, ct - 0.76) * 1.8);
+            airMat.uniforms.uOpacity.value = 0.92 * Math.sin(Math.min(1, spinFrac * 1.35) * Math.PI * 0.5) * (ct > 0.78 ? Math.max(0, 1.0 - (ct - 0.78) / 0.24) : 1.0);
           }
-          chargeDots.instanceMatrix.needsUpdate = true;
         } else if (phase === 'burst') {
           var bDur = Math.max(1, timing.burst);
           var bt = Math.min(1, phaseElapsed / bDur);
 
-          var tipFlare = 1.0 - bt * 0.3;
-          tipMat.uniforms.uOpacity.value = 1.0 * tipFlare;
-          tipMat.uniforms.uHot.value = 1.0 - bt * 0.25;
-          var tScale = 1.65 - bt * 0.3;
-          tipMesh.scale.set(tScale, tScale, 1.35);
+          if (airRibbon.visible) {
+            var airOut = Math.min(1.0, bt / 0.35);
+            airMat.uniforms.uHead.value = 1.0;
+            airMat.uniforms.uTail.value = Math.min(0.995, 0.45 + airOut * 0.55);
+            airMat.uniforms.uOpacity.value = 0.65 * (1.0 - airOut);
+            if (airOut >= 0.98) airRibbon.visible = false;
+          }
 
-          // Luong Dai Thuong Khi xoan oc kep phong thang xuyen toac 5.2m
+          var tipFlare = 1.0 - bt * 0.22;
+          sheathMat.uniforms.uOpacity.value = 1.0 * tipFlare;
+          sheathMat.uniforms.uHot.value = 1.0 - bt * 0.22;
+          var tScale = 1.28 - bt * 0.16;
+          sheathGroup.scale.set(tScale, tScale, 1.22);
+          finsMesh.rotation.z = totalTime * 18.0;
+
           var reach = 1.0 - Math.pow(1.0 - bt, 3.2);
-          var len = Math.max(0.35, streakLen * reach);
-          windMesh.position.z = 0;
-          windMesh.scale.set(1.22, 1.22, len);
-          windMesh.rotation.z = totalTime * 16.0;
-          windMat.uniforms.uOpacity.value = 0.98;
+          var backStart = -1.35;
+          var fullLen = Math.max(0.5, streakLen * reach - backStart);
+          coreLaserMesh.position.z = backStart;
+          coreLaserMesh.scale.set(1.0, 1.0, fullLen);
+          coreLaserMat.uniforms.uOpacity.value = 0.98;
 
-          coreWindMesh.position.z = 0;
-          coreWindMesh.scale.set(0.62, 0.62, len * 1.02);
-          coreWindMesh.rotation.z = -totalTime * 24.0;
-          coreWindMat.uniforms.uOpacity.value = 0.95;
+          slipMesh.position.z = backStart;
+          slipMesh.scale.set(1.0, 1.0, fullLen);
+          slipMesh.rotation.z = totalTime * 18.0;
+          slipMat.uniforms.uOpacity.value = 0.9;
 
-          // 3 vong song khi noi tiep doc duong dam
+          innerSlipMesh.position.z = backStart;
+          innerSlipMesh.scale.set(0.56, 0.56, fullLen * 1.02);
+          innerSlipMesh.rotation.z = -totalTime * 26.0;
+          innerSlipMat.uniforms.uOpacity.value = 0.85;
+
           updateRings(bt);
-          ringMat.uniforms.uOpacity.value = (1.0 - bt * 0.55) * 0.92;
+          ringMat.uniforms.uOpacity.value = (1.0 - bt * 0.55) * 0.88;
 
-          // Chop no ro cuoi duong dam
           var endT = Math.max(0, (bt - 0.35) / 0.65);
           endBurstMat.uniforms.uProgress.value = endT;
-          endBurstMat.uniforms.uOpacity.value = Math.sin(endT * Math.PI) * 0.95;
-          var es = 0.5 + endT * 0.85;
+          endBurstMat.uniforms.uOpacity.value = Math.sin(endT * Math.PI) * 0.92;
+          var es = 0.45 + endT * 0.78;
           endBurstMesh.scale.set(es, es, 1);
         } else if (phase === 'fade') {
           var fDur = Math.max(1, timing.fade);
           var ft = Math.min(1, phaseElapsed / fDur);
           var inv = 1.0 - ft;
+          airRibbon.visible = false;
 
-          tipMat.uniforms.uOpacity.value = inv * 0.65;
-          tipMat.uniforms.uHot.value = inv * 0.4;
-          tipMesh.scale.set(1.2 - ft * 0.4, 1.2 - ft * 0.4, 1.1);
+          sheathMat.uniforms.uOpacity.value = inv * 0.75;
+          sheathMat.uniforms.uHot.value = inv * 0.4;
+          sheathGroup.scale.set(1.1 - ft * 0.4, 1.1 - ft * 0.4, 1.1 - ft * 0.25);
+          finsMesh.rotation.z = totalTime * 18.0;
 
-          // Vet gio co nhe ve phia truoc (streakLen) va tan dan
-          var remain = Math.max(0.08, 1.0 - ft * 0.72);
-          var offsetZ = streakLen * (1.0 - remain);
-          windMesh.position.z = offsetZ;
-          windMesh.scale.set((1.0 - ft * 0.4) * 1.22, (1.0 - ft * 0.4) * 1.22, streakLen * remain);
-          windMesh.rotation.z = totalTime * 16.0;
-          windMat.uniforms.uOpacity.value = inv * 0.9;
+          var totalSpan = streakLen + 1.35;
+          var remain = Math.max(0.08, 1.0 - ft * 0.74);
+          var offsetZ = -1.35 + totalSpan * (1.0 - remain);
+          coreLaserMesh.position.z = offsetZ;
+          coreLaserMesh.scale.set(Math.max(0.1, 1.0 - ft * 0.7), Math.max(0.1, 1.0 - ft * 0.7), totalSpan * remain);
+          coreLaserMat.uniforms.uOpacity.value = inv * 0.9;
 
-          coreWindMesh.position.z = offsetZ;
-          coreWindMesh.scale.set((1.0 - ft * 0.5) * 0.62, (1.0 - ft * 0.5) * 0.62, streakLen * remain);
-          coreWindMesh.rotation.z = -totalTime * 24.0;
-          coreWindMat.uniforms.uOpacity.value = inv * 0.82;
+          slipMesh.position.z = offsetZ;
+          slipMesh.scale.set(1.0 - ft * 0.45, 1.0 - ft * 0.45, totalSpan * remain);
+          slipMesh.rotation.z = totalTime * 18.0;
+          slipMat.uniforms.uOpacity.value = inv * 0.8;
 
-          ringMat.uniforms.uOpacity.value = inv * 0.4;
+          innerSlipMesh.position.z = offsetZ;
+          innerSlipMesh.scale.set((1.0 - ft * 0.55) * 0.56, (1.0 - ft * 0.55) * 0.56, totalSpan * remain);
+          innerSlipMesh.rotation.z = -totalTime * 26.0;
+          innerSlipMat.uniforms.uOpacity.value = inv * 0.72;
+
+          ringMat.uniforms.uOpacity.value = inv * 0.35;
           endBurstMat.uniforms.uProgress.value = 1.0;
-          endBurstMat.uniforms.uOpacity.value = inv * 0.45;
+          endBurstMat.uniforms.uOpacity.value = inv * 0.42;
 
           if (ft >= 1.0) {
-            tipMesh.visible = false;
-            windMesh.visible = false;
-            coreWindMesh.visible = false;
+            sheathGroup.visible = false;
+            coreLaserMesh.visible = false;
+            slipMesh.visible = false;
+            innerSlipMesh.visible = false;
             ringsInstanced.visible = false;
             endBurstMesh.visible = false;
             done = true;
@@ -643,24 +762,25 @@ export default {
       },
 
       isDone: function () {
-        return done;
+        return done && (!sparks || sparks.isFinished());
       },
 
       dispose: function () {
-        scene.remove(tipMesh);
-        scene.remove(chargeDots);
+        scene.remove(airRibbon);
+        scene.remove(sheathGroup);
         scene.remove(thrustRoot);
         scene.remove(endBurstMesh);
-        chargeDots.dispose();
+        airGeo.dispose();
+        airMat.dispose();
         ringsInstanced.dispose();
-        tipMat.dispose();
-        chargeDotMat.dispose();
-        windMat.dispose();
-        coreWindMat.dispose();
+        sheathMat.dispose();
+        coreLaserMat.dispose();
+        slipMat.dispose();
+        innerSlipMat.dispose();
         ringMat.dispose();
         endBurstMat.dispose();
         if (sparks && sparks.dispose) sparks.dispose();
-      }
+      },
     };
-  }
+  },
 };

@@ -10,7 +10,7 @@ import { faceFixedCamera } from './_khoi/camera_facing.js';
 import { resolveElementIndex } from './_khoi/chem_rong.js';
 import { SLASH_VERT, SLASH_FRAG, DUST_ARC_FRAG, GLINT_FRAG } from '../shaders/ds_rx_shaders.js';
 
-var SEG_ARC = 52;
+var SEG_ARC = 72;
 var _sharedQuadGeo = null;
 
 function buildParametricRibbonGeo(segArc, degArc, innerR, outerR, yStart, yEnd, tiltY) {
@@ -97,6 +97,7 @@ export default {
     var swing = ctx.swing === 1 ? 1 : -1;
     var baseYaw = Math.atan2(dir.x, dir.z);
     var hasLiveBlade = typeof ctx.sampleBlade === 'function';
+    var isAeroStyle = !!(ctx.aeroStyle || ctx.weaponId === 'ds_gi');
 
     var chargeMs = ctx.timing && typeof ctx.timing.charge === 'number' ? ctx.timing.charge : 60;
     var burstMs = ctx.timing && ctx.timing.burst ? ctx.timing.burst : 185;
@@ -149,6 +150,7 @@ export default {
         uOpacity: { value: 0.0 },
         uTime: { value: 0.0 },
         uElement: { value: elIdx },
+        uAeroStyle: { value: isAeroStyle ? 1.0 : 0.0 },
       },
       transparent: true,
       depthWrite: false,
@@ -176,6 +178,7 @@ export default {
       uOpacity: { value: 0.0 },
       uTime: { value: 1.5 },
       uElement: { value: elIdx },
+      uAeroStyle: { value: isAeroStyle ? 1.0 : 0.0 },
     };
     var crossMesh = new THREE.Mesh(crossGeo, crossMat);
     if (!hasLiveBlade) crossMesh.scale.set(radius * swing, 1.0, radius);
@@ -227,8 +230,10 @@ export default {
       // Mo rong be ban vet chem om tron ban luoi riu/thuong + luong kiem khi / phu anh sac lem vuon ra ngoai mui (+36cm)
       // de ban kim loai 3D khong che khuat phan luoi sang ruc ro, dong thoi crossGeo mo vuong goc chieu cao +-22cm
       // giup camera 29 do tren cao luon nhin thay ro be day vet chem ke ca khi hat cheo chu V 75 do!
-      var wideIn = interpIn.copy(pIn).addScaledVector(bladeSpan, -Math.max(0.32, spanLen * 0.48));
-      var wideOut = interpOut.copy(pOut).addScaledVector(bladeSpan, 0.36);
+      var inPull = isAeroStyle ? Math.max(0.62, spanLen * 0.82) : Math.max(0.34, spanLen * 0.5);
+      var outPush = isAeroStyle ? 0.42 : 0.36;
+      var wideIn = interpIn.copy(pIn).addScaledVector(bladeSpan, -inPull);
+      var wideOut = interpOut.copy(pOut).addScaledVector(bladeSpan, outPush);
 
       var arcArr = arcGeo.attributes.position.array;
       var o = idx * 6;
@@ -369,8 +374,8 @@ export default {
         if (phase === 'burst') {
           if (hasLiveBlade && lastIdx < 0) syncLiveBlade(0);
           slashMesh.visible = true;
-          crossMesh.visible = true;
-          dustMesh.visible = true;
+          crossMesh.visible = !isAeroStyle;
+          dustMesh.visible = !isAeroStyle;
           glintMesh.visible = true;
           return { shake: 0.1 };
         }
@@ -401,8 +406,8 @@ export default {
           faceFixedCamera(glintMesh, pC * 0.6 * swing);
         } else if (phase === 'burst') {
           var pB = Math.min(1.0, phaseElapsed / Math.max(1, burstMs));
-          var head = Math.min(1.0, Math.pow(pB, 0.78));
-          var tail = Math.max(0.0, head - 0.85);
+          var head = hasLiveBlade ? Math.min(1.0, 1.0 - Math.pow(1.0 - pB, 2.35)) : Math.min(1.0, Math.pow(pB, 0.78));
+          var tail = Math.max(0.0, head - 0.88);
 
           if (hasLiveBlade) {
             syncLiveBlade(head);

@@ -10,7 +10,7 @@ const QUALITY_MUL = { low: 0.5, mid: 0.85, high: 1.0 };
 const VIVID_PAL = {
   kim: { pri: '#f6be3b', sec: '#fff2ad', pool: '#d99b26' },
   moc: { pri: '#19e882', sec: '#a6ffd0', pool: '#12b862' },
-  thuy: { pri: '#24aaff', sec: '#94eeff', pool: '#1685d8' },
+  thuy: { pri: '#1cc8ff', sec: '#ccf8ff', pool: '#0a66f2' },
   hoa: { pri: '#ff420a', sec: '#ff9e24', pool: '#d93206' },
   tho: { pri: '#c95b14', sec: '#ff9e42', pool: '#a84a10' },
 };
@@ -326,7 +326,7 @@ export class ElementalWakePool {
         vz: tz * spd + (Math.random() - 0.5) * 0.85,
         element,
         size: moteSize,
-        stretch: element === 'kim' ? 1.55 : 1.1,
+        stretch: element === 'kim' ? 1.55 : element === 'thuy' ? 1.48 : 1.1,
         life: 1.38 + Math.random() * 0.28,
         floorY: baseY,
       });
@@ -400,7 +400,7 @@ export class ElementalWakePool {
             vz: tz * spd + (Math.random() - 0.5) * 0.65,
             element: sw.element,
             size: (0.04 + Math.random() * 0.044) * (sw.isFinisher ? 1.15 : 1.0),
-            stretch: sw.element === 'kim' ? 1.55 : 1.1,
+            stretch: sw.element === 'kim' ? 1.55 : sw.element === 'thuy' ? 1.48 : 1.1,
             life: 1.42 + Math.random() * 0.26,
             floorY: sw.player.pos?.y ?? 0,
           });
@@ -479,6 +479,7 @@ export class ElementalWakePool {
   }
 
   clear() {
+    if (this.activeBladeWakes) this.activeBladeWakes.length = 0;
     for (let i = 0; i < MAX_MOTES; i++) {
       this.motes[i].active = false;
       this.moteMesh.setMatrixAt(i, _zeroMat);

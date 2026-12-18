@@ -117,6 +117,8 @@ export function runGoldenRuleAudit(heroModel) {
 
       const sampleFrame = (checkLeftGrip = false) => {
         heroModel.root.updateMatrixWorld(true);
+        const rodObj = w.kind === 'rod' ? heroModel.root.getObjectByName(`can_${w.id}`) : null;
+        const effTwoHand = rodObj ? !!rodObj.userData?.twoHandActive : checkLeftGrip;
         const bones = heroModel.bones;
         maxWristRDeg = Math.max(maxWristRDeg, wristAngleDeg(bones, 'Right'));
         maxWristLDeg = Math.max(maxWristLDeg, wristAngleDeg(bones, 'Left'));
@@ -148,7 +150,7 @@ export function runGoldenRuleAudit(heroModel) {
             const fTw = twLen > 1e-6 ? THREE.MathUtils.radToDeg(2 * Math.atan2(Math.abs(qr.y) / twLen, qr.w / twLen)) : 0;
             maxForeTwistDeg = Math.max(maxForeTwistDeg, fTw);
           }
-          if (sp2Bone && w.twoHandAlways) {
+          if (sp2Bone && w.twoHandAlways && effTwoHand) {
             const handChest = sp2Bone.worldToLocal(haW.clone());
             minHandChestZCm = Math.min(minHandChestZCm, handChest.z * 100);
           }
@@ -176,7 +178,7 @@ export function runGoldenRuleAudit(heroModel) {
             const dir = new THREE.Vector3(0, 1, 0).applyQuaternion(rod.getWorldQuaternion(new THREE.Quaternion())).normalize();
             const pR = palmWorldPos(bones, 'Right');
             maxGripRCm = Math.max(maxGripRCm, pointToLineDistCm(pR, orig, dir));
-            if (checkLeftGrip) {
+            if (effTwoHand) {
               const pL = palmWorldPos(bones, 'Left');
               maxGripLCm = Math.max(maxGripLCm, pointToLineDistCm(pL, orig, dir));
             }
