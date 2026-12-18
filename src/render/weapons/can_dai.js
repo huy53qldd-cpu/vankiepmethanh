@@ -482,7 +482,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
   ];
   const headBone = bone('Head');
   const [segA, segB, capP, capQ, ptRod, ptCap, headLocalPos, chestFwdRoot] = [0, 0, 0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
-  function preventRodClip(gripPos, axisDir, keep3DChestNormal = false) {
+  function preventRodClip(gripPos, axisDir, keep3DChestNormal = false, allowBehindBack = false) {
     if (gripPos.y < 0.36) gripPos.y = 0.36;
     // Lấy vector hướng trước ngực thực tế (Spine2 +Z trong root space) để mọi lực đẩy chống xuyên đều đẩy RA TRƯỚC NGỰC!
     root.getWorldQuaternion(q1).invert().multiply(chest.getWorldQuaternion(q2));
@@ -530,8 +530,9 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           if (dist < effRad) {
             const pen = effRad - dist + 0.015;
             v3.subVectors(ptRod, ptCap);
-            // Không bao giờ đẩy vũ khí vòng ra sau lưng (-chestFwdRoot)! Luôn ưu tiên đẩy ra mặt trước ngực!
-            if (v3.dot(chestFwdRoot) < 0.05) v3.addScaledVector(chestFwdRoot, 0.35);
+            // Khi không ở thế vác sau lưng thì ưu tiên đẩy ra mặt trước ngực; khi vác sau lưng thì đẩy lùi ra sau lưng (-chestFwdRoot)!
+            if (!allowBehindBack && v3.dot(chestFwdRoot) < 0.05) v3.addScaledVector(chestFwdRoot, 0.35);
+            else if (allowBehindBack && v3.dot(chestFwdRoot) > -0.05) v3.addScaledVector(chestFwdRoot, -0.35);
             if (v3.lengthSq() < 1e-6) v3.copy(chestFwdRoot);
             v3.normalize();
             gripPos.addScaledVector(v3, pen * 0.85);
@@ -1309,16 +1310,17 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           blade.rotation.y = (1 - flU) * Math.PI * 2;
         }
       } else if (fwdRun > 0.08) {
+        // Chạy vác giáo 1 tay để sau lưng, thân giáo vắt chéo sau lưng chúc chéo ~48° lên phía trên & xuôi khí động học ra sau
         twoHand = false;
-        wantGripFrac = 0.45;
-        rightThumbSign = -1;
+        wantGripFrac = 0.35;
+        rightThumbSign = 1;
         blade.rotation.y = 0;
-        fromChestDir(-0.88, -0.36, -0.3, rightHint);
-        fromChestDir(-0.85, -0.15, 0.5, rightKnuckle);
+        fromChestDir(-0.74, -0.46, -0.49, rightHint);
+        fromChestDir(0.22, -0.32, -0.92, rightKnuckle);
         const strideSin = Math.sin(runClock);
-        const strideBob = Math.abs(Math.cos(runClock)) * 0.02 * fwdRun;
-        fromChestPos(-0.325, -0.18 + strideBob, -0.02 - strideSin * 0.025 * fwdRun, at);
-        targetDir.set(0.08, -0.42 + strideBob * 0.4, -0.904).normalize();
+        const strideBob = Math.abs(Math.cos(runClock)) * 0.018 * fwdRun;
+        fromChestPos(-0.21, -0.14 + strideBob, -0.215 - strideSin * 0.016 * fwdRun, at);
+        fromChestDir(0.44, 0.45 + strideBob * 0.25, -0.777, targetDir);
       } else {
         twoHand = false;
         wantGripFrac = 0.46;
@@ -1377,11 +1379,12 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     }
 
     const isDeepSlam = id === 'ds_rx' && activeBeat && !!beat?.slam;
-    preventRodClip(at, dir, isDeepSlam);
+    const isBehindBackCarry = id === 'ds_gi' && !activeBeat && fwdRun > 0.08;
+    preventRodClip(at, dir, isDeepSlam, isBehindBackCarry);
     rodDir.copy(dir);
 
     right.close();
-    protract(clavs[0], right, at, activeBeat ? 0.85 : 0.35);
+    protract(clavs[0], right, at, activeBeat ? 0.85 : isBehindBackCarry ? 0.0 : 0.35);
     grip(right, at, dir, rightThumbSign, rightHint, 1, rightKnuckle);
     unbend(right, at, rightHint, 1);
     placeRod();

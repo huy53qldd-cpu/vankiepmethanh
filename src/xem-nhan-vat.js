@@ -431,6 +431,24 @@ if (bang) {
       for (let k = 0; k < steps; k++) advance(1 / 60);
       view({ yaw: p.yaw, pitch: p.pitch, dist: p.dist, at: p.at, lookZ: p.lookZ || 0 }, (p.col * W) / 4, p.row * h2, W / 4, h2);
     }
+  } else if (bang === 'giao-chay') {
+    // 4 góc soi kỹ tư thế Chạy vác Giáo 1 tay sau lưng chúc chéo lên trên: [Sau lưng trực diện, Góc camera game 29° sau lưng, Nghiêng sườn phải soi tay nắm sau lưng, Nghiêng trước 3/4]
+    hero.setGender('nam');
+    curWepIdx = WEAPONS.findIndex((w) => w.look === 'ds_gi');
+    hero.setWeapon('tt_dk', 'ds_gi');
+    attack = false;
+    run = 1;
+    calmMode = false;
+    hero.stop();
+    clearPreviewVfx();
+    for (let k = 0; k < 48; k++) advance(1 / 60);
+    const views = [
+      { yaw: Math.PI + 0.12, pitch: 0.14, dist: 7.4, at: 1.15 },
+      { yaw: Math.PI, pitch: (29 * Math.PI) / 180, dist: 7.8, at: 1.12 },
+      { yaw: -1.35, pitch: 0.14, dist: 7.4, at: 1.15 },
+      { yaw: 0.55, pitch: 0.14, dist: 7.4, at: 1.15 },
+    ];
+    views.forEach((v, idx) => view(v, (idx * W) / 4, 0, W / 4, H));
   } else if (bang === 'giao-chi-tiet') {
     // Bảng 2x2 rộng thoáng soi kỹ riêng Giáo theo Clip 2: [Hit 1 Đâm Đường Lực + Vỏ Mũi Thương Xanh Blue, Hit 2 Quét Lụa Khí 260°, Hit 3 Lộn Toàn Tử 360° Không Trung, Hit 3 Thu Thương Vắt Sau Lưng 1H]
     const h2 = H / 2;
