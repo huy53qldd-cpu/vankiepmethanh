@@ -456,7 +456,7 @@ export default {
     }
 
     var radius = ctx.radius || ctx.range || 3.2;
-    var impactDist = 1.1;
+    var impactDist = 1.26;
     var impactPoint = origin.clone().addScaledVector(dir, impactDist);
     var playerClearR = 0.9;
 

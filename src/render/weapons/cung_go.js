@@ -158,9 +158,15 @@ function make(id, { root, bone, mocap }) {
     goalQ.copy(root.getWorldQuaternion(q1)).multiply(at).multiply(h.back);
     h.hand.getWorldPosition(v1).sub(h.fore.getWorldPosition(v2)).normalize();
     part.copy(goalQ).multiply(h.hand.getWorldQuaternion(q2).invert());
+    if (part.w < 0) {
+      part.x = -part.x;
+      part.y = -part.y;
+      part.z = -part.z;
+      part.w = -part.w;
+    }
     let roll = 2 * Math.atan2(part.x * v1.x + part.y * v1.y + part.z * v1.z, part.w);
-    roll = Math.atan2(Math.sin(roll), Math.cos(roll));
-    h.fore.getWorldQuaternion(q2).premultiply(q.setFromAxisAngle(v1, roll * 0.5 * w));
+    roll = Math.max(-0.95, Math.min(0.95, Math.atan2(Math.sin(roll), Math.cos(roll))));
+    h.fore.getWorldQuaternion(q2).premultiply(q.setFromAxisAngle(v1, roll * 0.35 * w));
     h.fore.quaternion.copy(h.fore.parent.getWorldQuaternion(q1).invert().multiply(q2));
     h.fore.updateMatrixWorld(true);
     h.hand.getWorldQuaternion(q2).slerp(goalQ, w);

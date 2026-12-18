@@ -183,14 +183,18 @@ export class ElementalWakePool {
       age: 0,
       life: 0.48,
       x: 0,
+      y: 0,
       z: 0,
       radius: 3.6,
       peak: 0.44,
     }));
     this.poolCursor = 0;
+    this.activeBladeWakes = [];
+    this._wakeBase = new THREE.Vector3();
+    this._wakeTip = new THREE.Vector3();
   }
 
-  flashFloorPool(x, z, element, radius = 3.6, peak = 0.42, life = 0.48) {
+  flashFloorPool(x, z, element, radius = 3.6, peak = 0.42, life = 0.48, y = 0) {
     const idx = this.poolCursor;
     this.poolCursor = (this.poolCursor + 1) % MAX_GLOW_POOLS;
     const g = this.glowPools[idx];
@@ -199,6 +203,7 @@ export class ElementalWakePool {
     g.age = 0;
     g.life = life;
     g.x = x;
+    g.y = y;
     g.z = z;
     g.radius = radius;
     g.peak = peak;
@@ -247,11 +252,12 @@ export class ElementalWakePool {
     });
   }
 
-  beginSwing({ player, dir, element = 'kim', range = 2.4, angleDeg = 120, swing = 1, isFinisher = false, isRanged = false, isPierce = false }) {
+  beginSwing({ player, dir, element = 'kim', range = 2.4, angleDeg = 120, swing = 1, duration = 0.2, isFinisher = false, isRanged = false, isPierce = false }) {
     const qMul = QUALITY_MUL[this.quality] ?? 0.85;
     const sw = swing >= 0 ? 1 : -1;
     const yaw = Math.atan2(dir.x, dir.z);
     const effRange = Math.max(2.0, range);
+    const baseY = player?.pos?.y || 0;
 
     const poolDist = isRanged ? Math.min(3.0, effRange * 0.45) : effRange * 0.65;
     this.flashFloorPool(
@@ -261,10 +267,28 @@ export class ElementalWakePool {
       isFinisher ? 4.2 : 3.1,
       isFinisher ? 0.36 : 0.24,
       isFinisher ? 0.46 : 0.36,
+      baseY,
     );
 
     const baseCount = isFinisher ? 56 : isRanged ? 24 : 38;
     const count = Math.max(12, Math.round(baseCount * qMul));
+
+    // Voi vu khi can chien co bladeSegment: hat nguyen to tan du duoc gieo TRUC TIEP tu luoi vu khi 3D dang quet!
+    if (!isRanged && player?.model?.bladeSegment && player.model.bladeSegment(this._wakeBase, this._wakeTip)) {
+      this.activeBladeWakes.push({
+        player,
+        element,
+        isFinisher,
+        elapsed: 0,
+        dur: Math.max(0.12, duration),
+        budget: count,
+        emitted: 0,
+        prevTip: this._wakeTip.clone(),
+        prevBase: this._wakeBase.clone(),
+      });
+      return;
+    }
+
     const halfRad = THREE.MathUtils.degToRad(isRanged || isPierce ? 20 : Math.min(160, Math.max(70, angleDeg))) * 0.5;
 
     for (let i = 0; i < count; i++) {
@@ -275,7 +299,7 @@ export class ElementalWakePool {
         const spread = (Math.random() - 0.5) * (isPierce ? 0.6 : 0.5);
         px = player.pos.x + dir.x * d - dir.z * spread;
         pz = player.pos.z + dir.z * d + dir.x * spread;
-        py = 0.62 + Math.random() * 0.68;
+        py = baseY + 0.62 + Math.random() * 0.68;
         tx = dir.x;
         tz = dir.z;
       } else {
@@ -283,7 +307,7 @@ export class ElementalWakePool {
         const rad = effRange * (0.58 + 0.46 * Math.random());
         px = player.pos.x + Math.sin(theta) * rad;
         pz = player.pos.z + Math.cos(theta) * rad;
-        py = 0.52 + Math.random() * 0.8;
+        py = baseY + 0.52 + Math.random() * 0.8;
         tx = Math.cos(theta) * sw;
         tz = -Math.sin(theta) * sw;
       }
@@ -332,6 +356,54 @@ export class ElementalWakePool {
     this.quality = quality || 'mid';
     this.time += dt;
     this.moteMat.uniforms.uTime.value = this.time;
+
+    // Gieo hat nguyen to tan du doc theo quy dao luoi vu khi 3D that tren tung frame quet
+    for (let w = this.activeBladeWakes.length - 1; w >= 0; w--) {
+      const sw = this.activeBladeWakes[w];
+      sw.elapsed += dt;
+      const u = Math.min(1, sw.elapsed / sw.dur);
+      const wantCount = Math.round(u * sw.budget);
+      if (sw.player && !sw.player.dead && sw.player.model?.bladeSegment?.(this._wakeBase, this._wakeTip)) {
+        const vxBlade = (this._wakeTip.x - sw.prevTip.x) / Math.max(dt, 0.008);
+        const vyBlade = (this._wakeTip.y - sw.prevTip.y) / Math.max(dt, 0.008);
+        const vzBlade = (this._wakeTip.z - sw.prevTip.z) / Math.max(dt, 0.008);
+        const vLen = Math.hypot(vxBlade, vyBlade, vzBlade) || 1;
+        const tx = vxBlade / vLen;
+        const ty = vyBlade / vLen;
+        const tz = vzBlade / vLen;
+        const toEmit = Math.max(0, wantCount - sw.emitted);
+        for (let k = 0; k < toEmit; k++) {
+          const f = toEmit > 1 ? (k + 1) / toEmit : 1;
+          const bLerp = 0.25 + Math.random() * 0.78;
+          const ix = THREE.MathUtils.lerp(sw.prevBase.x, this._wakeBase.x, f);
+          const iy = THREE.MathUtils.lerp(sw.prevBase.y, this._wakeBase.y, f);
+          const iz = THREE.MathUtils.lerp(sw.prevBase.z, this._wakeBase.z, f);
+          const ox = THREE.MathUtils.lerp(sw.prevTip.x, this._wakeTip.x, f);
+          const oy = THREE.MathUtils.lerp(sw.prevTip.y, this._wakeTip.y, f);
+          const oz = THREE.MathUtils.lerp(sw.prevTip.z, this._wakeTip.z, f);
+          const px = ix + (ox - ix) * bLerp + (Math.random() - 0.5) * 0.08;
+          const py = iy + (oy - iy) * bLerp + (Math.random() - 0.5) * 0.08;
+          const pz = iz + (oz - iz) * bLerp + (Math.random() - 0.5) * 0.08;
+          const spd = 0.55 + Math.random() * 1.45;
+          this.emitMote({
+            x: px,
+            y: py,
+            z: pz,
+            vx: tx * spd + (Math.random() - 0.5) * 0.65,
+            vy: ty * spd * 0.5 + (Math.random() - 0.35) * 0.7,
+            vz: tz * spd + (Math.random() - 0.5) * 0.65,
+            element: sw.element,
+            size: (0.04 + Math.random() * 0.044) * (sw.isFinisher ? 1.15 : 1.0),
+            stretch: sw.element === 'kim' ? 1.55 : 1.1,
+            life: 1.42 + Math.random() * 0.26,
+          });
+        }
+        sw.emitted = wantCount;
+        sw.prevBase.copy(this._wakeBase);
+        sw.prevTip.copy(this._wakeTip);
+      }
+      if (u >= 1) this.activeBladeWakes.splice(w, 1);
+    }
 
     if (camera) _camQ.copy(camera.quaternion);
     const drag = Math.exp(-dt * 3.8);
@@ -386,7 +458,7 @@ export class ElementalWakePool {
       }
       const k = g.age / g.life;
       const env = Math.sin(Math.min(1, k * 3.2) * Math.PI * 0.5) * (1 - Math.pow(k, 1.5));
-      _dummy.position.set(g.x, 0.032, g.z);
+      _dummy.position.set(g.x, (g.y || 0) + 0.032, g.z);
       _dummy.rotation.set(0, 0, 0);
       _dummy.scale.set(g.radius * 2, 1, g.radius * 2);
       _dummy.updateMatrix();

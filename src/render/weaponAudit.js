@@ -9,7 +9,7 @@ const WEAPON_LIST = [
   { id: 'tt_dk', borrow: 'tt_dk', name: 'Đoản kiếm', kind: 'sword', moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
   { id: 'ds_kd', borrow: 'tt_dk', name: 'Đại kiếm đồng (GLB)', kind: 'greatsword', moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
   { id: 'ds_rx', borrow: 'tt_dk', name: 'Rìu xéo (GLB + Mocap)', kind: 'rod', twoHandAlways: true, moves: ['cheo_phai', 'cheo_trai', 'ngang'] },
-  { id: 'ds_gi', borrow: 'tt_dk', name: 'Trường thương (GLB + Mocap)', kind: 'rod', twoHandAttack: true, moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
+  { id: 'ds_gi', borrow: 'tt_dk', name: 'Trường thương (GLB + Mocap)', kind: 'rod', twoHandAlways: true, moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
   { id: 'ps_gt', borrow: 'tt_nt', name: 'Gậy thần (GLB + Mocap)', kind: 'rod', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
   { id: 'tt_cg', borrow: 'tt_cg', name: 'Cung gỗ (GLB + Mocap)', kind: 'bow', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
   { id: 'xt_cu', borrow: 'tt_cg', name: 'Cung đỏ (GLB + Mocap)', kind: 'bow', moves: ['nhip_1', 'nhip_2', 'nhip_3'] },
@@ -46,6 +46,23 @@ function pointToLineDistCm(pt, lineOrigin, lineDir) {
   return perp.length() * 100;
 }
 
+function pointToSegmentDist(pt, a, b) {
+  const ab = b.clone().sub(a);
+  const lenSq = Math.max(1e-6, ab.lengthSq());
+  const t = Math.max(0, Math.min(1, pt.clone().sub(a).dot(ab) / lenSq));
+  return pt.distanceTo(a.clone().addScaledVector(ab, t));
+}
+
+function segToSegDist(p1, q1, p2, q2) {
+  let minD = Infinity;
+  const ptA = new THREE.Vector3();
+  for (let i = 0; i <= 8; i++) {
+    ptA.lerpVectors(p1, q1, i / 8);
+    minD = Math.min(minD, pointToSegmentDist(ptA, p2, q2));
+  }
+  return minD;
+}
+
 function wristAngleDeg(bones, side) {
   const fore = getBone(bones, `${side}ForeArm`)?.getWorldPosition(new THREE.Vector3());
   const hand = getBone(bones, `${side}Hand`)?.getWorldPosition(new THREE.Vector3());
@@ -70,6 +87,10 @@ export function runGoldenRuleAudit(heroModel) {
 
   for (const gender of ['nam', 'nu']) {
     heroModel.setGender(gender);
+    const sc = gender === 'nu' ? 1.06 : 1.12;
+    const bindForeL = getBone(heroModel.bones, 'LeftForeArm')?.quaternion.clone();
+    const bindForeR = getBone(heroModel.bones, 'RightForeArm')?.quaternion.clone();
+
     for (const w of WEAPON_LIST) {
       heroModel.setWeapon(w.borrow, w.id);
       heroModel.stop();
@@ -78,6 +99,11 @@ export function runGoldenRuleAudit(heroModel) {
       let maxGripLCm = 0;
       let maxWristRDeg = 0;
       let maxWristLDeg = 0;
+      let maxForeTwistDeg = 0;
+      let minHandChestZCm = 999;
+      let minForeTorsoCm = 999;
+      let minWeaponBodyCm = 999;
+      let minWeaponHeadCm = 999;
       let minFloorCm = 999;
 
       const sampleFrame = (checkLeftGrip = false) => {
@@ -85,6 +111,45 @@ export function runGoldenRuleAudit(heroModel) {
         const bones = heroModel.bones;
         maxWristRDeg = Math.max(maxWristRDeg, wristAngleDeg(bones, 'Right'));
         maxWristLDeg = Math.max(maxWristLDeg, wristAngleDeg(bones, 'Left'));
+
+        const hipsW = getBone(bones, 'Hips')?.getWorldPosition(new THREE.Vector3());
+        const sp1W = getBone(bones, 'Spine1')?.getWorldPosition(new THREE.Vector3());
+        const sp2Bone = getBone(bones, 'Spine2');
+        const sp2W = sp2Bone?.getWorldPosition(new THREE.Vector3());
+        const neckW = getBone(bones, 'Neck')?.getWorldPosition(new THREE.Vector3());
+        const headW = getBone(bones, 'Head')?.getWorldPosition(new THREE.Vector3());
+        const headCenter = headW ? headW.clone().add(new THREE.Vector3(0, 0.08 * sc, 0)) : null;
+
+        for (const side of ['Right', 'Left']) {
+          const loB = getBone(bones, `${side}ForeArm`);
+          const haB = getBone(bones, `${side}Hand`);
+          if (!loB || !haB) continue;
+          const loW = loB.getWorldPosition(new THREE.Vector3());
+          const haW = haB.getWorldPosition(new THREE.Vector3());
+          const bindFQ = side === 'Right' ? bindForeR : bindForeL;
+          if (bindFQ) {
+            const qr = bindFQ.clone().invert().multiply(loB.quaternion);
+            if (qr.w < 0) {
+              qr.x = -qr.x;
+              qr.y = -qr.y;
+              qr.z = -qr.z;
+              qr.w = -qr.w;
+            }
+            const twLen = Math.hypot(qr.y, qr.w);
+            const fTw = twLen > 1e-6 ? THREE.MathUtils.radToDeg(2 * Math.atan2(Math.abs(qr.y) / twLen, qr.w / twLen)) : 0;
+            maxForeTwistDeg = Math.max(maxForeTwistDeg, fTw);
+          }
+          if (sp2Bone && w.twoHandAlways) {
+            const handChest = sp2Bone.worldToLocal(haW.clone());
+            minHandChestZCm = Math.min(minHandChestZCm, handChest.z * 100);
+          }
+          if (hipsW && sp1W && sp2W && neckW) {
+            const foreMid = loW.clone().lerp(haW, 0.52);
+            const torsoR = (gender === 'nu' ? 0.145 : 0.158) * sc;
+            const dFore = Math.min(pointToSegmentDist(foreMid, hipsW, sp2W), pointToSegmentDist(foreMid, sp1W, neckW)) - torsoR;
+            minForeTorsoCm = Math.min(minForeTorsoCm, dFore * 100);
+          }
+        }
 
         if (w.kind === 'sword' || w.kind === 'greatsword') {
           const sw = heroModel.sword;
@@ -108,6 +173,19 @@ export function runGoldenRuleAudit(heroModel) {
             }
             const muz = heroModel.muzzle(new THREE.Vector3());
             minFloorCm = Math.min(minFloorCm, muz.y * 100);
+            if (hipsW && neckW && headCenter) {
+              const rawButt = rod.userData?.buttLen ?? (w.id === 'ds_rx' ? 0.35 : w.id === 'ds_gi' ? 0.54 : 0.62);
+              const buttW = orig.clone().addScaledVector(dir, -rawButt * sc);
+              const torsoClear = (segToSegDist(buttW, muz, hipsW, neckW) - (gender === 'nu' ? 0.165 : 0.18) * sc) * 100;
+              const headClear = (pointToSegmentDist(headCenter, buttW, muz) - 0.165 * sc) * 100;
+              let headPieceClear = 999;
+              if (w.id === 'ds_rx') {
+                const axeHeadW = muz.clone().addScaledVector(dir, -0.18 * sc);
+                headPieceClear = (pointToSegmentDist(axeHeadW, hipsW, headCenter) - 0.27 * sc) * 100;
+              }
+              minWeaponBodyCm = Math.min(minWeaponBodyCm, torsoClear, headPieceClear);
+              minWeaponHeadCm = Math.min(minWeaponHeadCm, headClear);
+            }
           }
         } else if (w.kind === 'bow') {
           const bow = heroModel.root.getObjectByName(`cung_${w.id}`);
@@ -174,15 +252,42 @@ export function runGoldenRuleAudit(heroModel) {
         }
       }
 
+      const floorOut = minFloorCm === 999 ? 80 : minFloorCm;
+      const pass =
+        maxGripRCm <= 1.65 &&
+        maxGripLCm <= 1.65 &&
+        maxWristRDeg <= 44.5 &&
+        maxWristLDeg <= 44.5 &&
+        maxForeTwistDeg <= 78 &&
+        (!w.twoHandAlways || minHandChestZCm >= 8.0) &&
+        (!w.twoHandAlways || minForeTorsoCm >= -1.8) &&
+        (w.kind !== 'rod' || (minWeaponBodyCm >= -1.0 && minWeaponHeadCm >= -0.5)) &&
+        floorOut >= 10.0;
+
+      const anatTag = [
+        pass ? 'PASS' : 'FAIL',
+        `XoắnCT:${maxForeTwistDeg.toFixed(0)}°`,
+        w.twoHandAlways ? `NgựcZ:+${minHandChestZCm.toFixed(1)}cm` : null,
+        w.kind === 'rod' ? `HởThân:+${minWeaponBodyCm.toFixed(1)}cm` : null,
+      ]
+        .filter(Boolean)
+        .join(' ');
+
       rows.push({
         gender: gender === 'nu' ? 'Nữ' : 'Nam',
         id: w.id,
-        name: w.name,
+        name: `[${anatTag}] ${w.name}`,
+        pass,
         gripRCm: Number(maxGripRCm.toFixed(2)),
         gripLCm: Number(maxGripLCm.toFixed(2)),
         wristRDeg: Number(maxWristRDeg.toFixed(1)),
         wristLDeg: Number(maxWristLDeg.toFixed(1)),
-        minFloorCm: Number((minFloorCm === 999 ? 80 : minFloorCm).toFixed(1)),
+        foreTwistDeg: Number(maxForeTwistDeg.toFixed(1)),
+        minHandChestZCm: minHandChestZCm === 999 ? null : Number(minHandChestZCm.toFixed(1)),
+        minForeTorsoCm: minForeTorsoCm === 999 ? null : Number(minForeTorsoCm.toFixed(1)),
+        minWeaponBodyCm: minWeaponBodyCm === 999 ? null : Number(minWeaponBodyCm.toFixed(1)),
+        minWeaponHeadCm: minWeaponHeadCm === 999 ? null : Number(minWeaponHeadCm.toFixed(1)),
+        minFloorCm: Number(floorOut.toFixed(1)),
       });
     }
   }

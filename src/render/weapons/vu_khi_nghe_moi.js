@@ -166,15 +166,15 @@ export function buildCrossbowModel() {
   foreGrip.rotation.x = 0.22;
   group.add(foreGrip);
 
-  // Hộp tên Liên Châu bằng gỗ lim nẹp đồng đặt trên rãnh nỏ
-  const magBox = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.085, 0.27), ironwood);
-  magBox.position.set(0, 0.165, 0.19);
+  // Hộp tên Liên Châu bằng gỗ lim nẹp đồng đặt gọn trên rãnh nỏ (độ cao tinh gọn để mắt xạ thủ ngắm thẳng qua đỉnh hộp!)
+  const magBox = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.064, 0.26), ironwood);
+  magBox.position.set(0, 0.15, 0.19);
   magBox.castShadow = true;
   group.add(magBox);
 
-  for (const zBand of [0.08, 0.19, 0.3]) {
-    const band = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.091, 0.018), bronze);
-    band.position.set(0, 0.165, zBand);
+  for (const zBand of [0.085, 0.19, 0.295]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.07, 0.017), bronze);
+    band.position.set(0, 0.15, zBand);
     group.add(band);
   }
 
@@ -294,31 +294,33 @@ export function buildSilverNeedlesModel() {
 const MOCAP_CONFIG = {
   ps_ql: {
     beats: {
-      nhip_1: { clip: 'mx_mage_1h1', ready: 0.1, from: 0.3, to: 0.78, end: 1.36, pin: 0.54, step: 0.18 },
-      nhip_2: { clip: 'mx_mage_1h2', ready: 0.08, from: 0.34, to: 0.78, end: 1.34, pin: 0.56, step: 0.18 },
-      nhip_3: { clip: 'mx_mage_2h_beam', ready: 0.16, from: 0.42, to: 1.04, end: 1.54, pin: 0.85, step: 0.16 },
+      // Đỉnh bung quạt (beat.to) căn khớp 1:1 khoảnh khắc bàn tay phải duỗi hết tầm ra phía trước (+Z ~ 0.8..1.05m)
+      nhip_1: { clip: 'mx_mage_1h1', ready: 0.24, from: 0.44, to: 0.73, end: 1.26, pin: 0.62, step: 0.2, recoverDur: 0.28 },
+      nhip_2: { clip: 'mx_mage_1h2', ready: 0.2, from: 0.36, to: 0.62, end: 1.12, pin: 0.52, step: 0.2, recoverDur: 0.28 },
+      nhip_3: { clip: 'mx_mage_2h_beam', ready: 0.62, from: 0.82, to: 1.06, end: 1.46, pin: 0.96, step: 0.22, recoverDur: 0.32 },
     },
   },
   xt_no: {
     idleClip: 'mx_xbow_idle',
-    idleWeight: 0.82,
+    idleWeight: 0.94,
     beats: {
-      nhip_1: { clip: 'mx_xbow_fire', recoil: 1.0 },
-      nhip_2: { clip: 'mx_xbow_fire', recoil: 1.0 },
-      nhip_3: { clip: 'mx_xbow_fire', recoil: 1.45 },
+      nhip_1: { clip: 'mx_xbow_fire', recoil: 1.05 },
+      nhip_2: { clip: 'mx_xbow_fire', recoil: 1.05 },
+      nhip_3: { clip: 'mx_xbow_fire', recoil: 1.52 },
     },
   },
   xt_pc: {
     beats: {
-      // Throw_Object đã cắt đúng khúc đứng vung tay ném phi châm (bỏ hoàn toàn khúc cúi nhặt đồ)
-      nhip_1: { clip: 'mx_throw', ready: 0.1, from: 0.34, to: 0.68, end: 1.08, pin: 0.5, step: 0.18 },
-      nhip_2: { clip: 'mx_mage_1h2', ready: 0.08, from: 0.34, to: 0.76, end: 1.28, pin: 0.56, step: 0.16 },
-      nhip_3: { clip: 'mx_mage_1h1', ready: 0.1, from: 0.3, to: 0.78, end: 1.32, pin: 0.54, step: 0.18 },
+      // Thân pháp ám khí: tay giương cao rồi quất vòng xuống cực gắt (0.105s), vừa chớm điểm thấp phía trước (beat.to) là phi châm rời tay bay ngay!
+      // Thu tay dứt khoát trong 0.22s (recoverDur), tuyệt đối không kéo giãn slow-motion theo hồi chiêu 1.25s!
+      nhip_1: { clip: 'mx_throw', ready: 0.4, from: 0.48, to: 0.74, end: 0.95, pin: 0.62, step: 0.26, recoverDur: 0.22 },
+      nhip_2: { clip: 'mx_mage_1h2', ready: 0.2, from: 0.27, to: 0.58, end: 0.82, pin: 0.48, step: 0.22, recoverDur: 0.22 },
+      nhip_3: { clip: 'mx_throw', ready: 0.36, from: 0.46, to: 0.75, end: 0.98, pin: 0.62, step: 0.32, recoverDur: 0.25 },
     },
   },
 };
 
-function make(id, { root, bone, isFemale = false, mocap }) {
+function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
   const cfg = MOCAP_CONFIG[id];
   const [v1, v2, v3, v4, goal, pole] = [0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
   const [q, q1, q2] = [0, 0, 0].map(() => new THREE.Quaternion());
@@ -326,6 +328,21 @@ function make(id, { root, bone, isFemale = false, mocap }) {
   const [bx, by, bz] = [0, 0, 0].map(() => new THREE.Vector3());
   const face = (up, out, o) => facing(up, out, o, basis, bx, by, bz);
   const { here, turn, reach } = bodyIk(root);
+
+  const bIdx = (n) => {
+    const b = bone(n);
+    return b ? bones.indexOf(b) : -1;
+  };
+  const iHips = bIdx('Hips');
+  const iSpine = bIdx('Spine');
+  const iSpine1 = bIdx('Spine1');
+  const iSpine2 = bIdx('Spine2');
+  const iNeck = bIdx('Neck');
+  const iHead = bIdx('Head');
+  const iRSh = bIdx('RightShoulder');
+  const clavL = bone('LeftShoulder');
+  const clavR = bone('RightShoulder');
+  const X_AXIS = new THREE.Vector3(1, 0, 0);
 
   const built =
     id === 'ps_ql' ? buildFeatherFanModel() : id === 'xt_no' ? buildCrossbowModel() : buildSilverNeedlesModel();
@@ -378,9 +395,15 @@ function make(id, { root, bone, isFemale = false, mocap }) {
     goalQ.copy(root.getWorldQuaternion(q1)).multiply(atQ).multiply(h.back);
     h.hand.getWorldPosition(v1).sub(h.fore.getWorldPosition(v2)).normalize();
     part.copy(goalQ).multiply(h.hand.getWorldQuaternion(q2).invert());
+    if (part.w < 0) {
+      part.x = -part.x;
+      part.y = -part.y;
+      part.z = -part.z;
+      part.w = -part.w;
+    }
     let roll = 2 * Math.atan2(part.x * v1.x + part.y * v1.y + part.z * v1.z, part.w);
-    roll = Math.atan2(Math.sin(roll), Math.cos(roll));
-    h.fore.getWorldQuaternion(q2).premultiply(q.setFromAxisAngle(v1, roll * 0.5 * w));
+    roll = Math.max(-1.25, Math.min(1.25, Math.atan2(Math.sin(roll), Math.cos(roll))));
+    h.fore.getWorldQuaternion(q2).premultiply(q.setFromAxisAngle(v1, roll * 0.42 * w));
     h.fore.quaternion.copy(h.fore.parent.getWorldQuaternion(q1).invert().multiply(q2));
     h.fore.updateMatrixWorld(true);
     h.hand.getWorldQuaternion(q2).slerp(goalQ, w);
@@ -413,6 +436,29 @@ function make(id, { root, bone, isFemale = false, mocap }) {
     poseHand(h, wantQ, w);
   }
 
+  const clavPos = new THREE.Vector3();
+  function protractClav(clav, h, target, w) {
+    if (!clav || w < 0.01) return;
+    here(clav, clavPos);
+    const armLen = here(h.arm[0], v1).distanceTo(here(h.arm[1], v2)) + v2.distanceTo(here(h.arm[2], v3));
+    const d = here(h.arm[0], v1).distanceTo(target);
+    const k = clamp01((d - armLen * 0.74) / (armLen * 0.4)) * w;
+    if (k < 0.01) return;
+    v1.sub(clavPos).normalize();
+    v2.copy(target).sub(clavPos).normalize();
+    const full = new THREE.Quaternion().setFromUnitVectors(v1, v2);
+    const angle = 2 * Math.acos(Math.min(1, Math.abs(full.w)));
+    turn(clav, new THREE.Quaternion().slerp(full, (k * Math.min(angle, 0.3)) / Math.max(angle, 1e-6)));
+  }
+
+  // Đường bao xung giật cơ học của Thần Nỏ Cổ Loa: bật ngược cực gắt trong 26ms ngay khi bật lẫy rồi ghìm hồi phục đầm chắc
+  function xbowRecoilEnv(afterSec) {
+    if (afterSec <= 0) return 0;
+    const rise = clamp01(afterSec / 0.026);
+    const decay = Math.exp(-Math.max(0, afterSec - 0.022) * 8.2);
+    return rise * decay;
+  }
+
   const idlePose = mocap ? mocap.makePose() : null;
   const atkPose = mocap ? mocap.makePose() : null;
   const snapPose = mocap ? mocap.makePose() : null;
@@ -426,24 +472,61 @@ function make(id, { root, bone, isFemale = false, mocap }) {
     const fwdRun = s.backpedal ? 0 : s.run;
 
     if (id === 'xt_no') {
-      // Nỏ Liên Châu: Tư thế giương nỏ ngang vai chuẩn Rifle Aiming Idle + giật nẩy Firing Rifle khi bắn loạt tên
+      // Nỏ Liên Châu: Thế đứng xạ thủ nghiêng vai phải tỳ báng chuẩn Rifle Aiming Idle + giật cả thân trên & vai phải cực đanh khi nhả lẫy!
       if (mocap.clips.mx_xbow_idle) {
         const tIdle = mocap.loop('mx_xbow_idle', s.idleT * 0.8);
         mocap.samplePinned('mx_xbow_idle', tIdle, 0, 0, idlePose);
         const beat = s.move ? cfg.beats[s.move] : null;
-        const release = s.release > 0 ? s.release : 0.22;
-        const busy = beat && s.t < Math.max(release + 0.22, s.until || 0);
+        const release = s.release > 0 ? s.release : 0.08;
+        const recPow = beat ? beat.recoil || 1.05 : 1.0;
+        const after = beat && s.t >= release ? s.t - release : 0;
+        const rec = beat && s.t >= release ? xbowRecoilEnv(after) * recPow : 0;
+        const busy = beat && s.t < Math.max(release + 0.38, Math.min(s.until || 0.45, release + 0.45));
+
         if (busy && s.t >= release && mocap.clips.mx_xbow_fire) {
-          const fireT = Math.min(mocap.clips.mx_xbow_fire.duration - 1e-4, (s.t - release) * 1.1);
+          const fireT = Math.min(mocap.clips.mx_xbow_fire.duration - 1e-4, after * 1.15);
           mocap.samplePinned('mx_xbow_fire', fireT, 0, 0, atkPose);
-          idlePose.mix(atkPose, Math.min(1, 0.85 * (beat.recoil || 1)));
+          idlePose.mix(atkPose, Math.min(1, 0.9 * recPow));
         }
-        // Khi đang chạy bắn hoặc lùi chiến thuật: giữ hoàn toàn chân chạy mượt, thân trên kẹp nỏ ngắm bắn!
+
+        // Tư thế xạ thủ chuyên nghiệp: hơi xoay nghiêng hông/vai 16 độ thêm để vai trái dẫn hướng, báng nỏ tỳ sát hõm vai phải (xóa hẳn dáng đứng vuông ôm bình nước!)
+        const aimStance = busy ? 1 : 1 - fwdRun * 0.72;
+        if (iHips >= 0 && aimStance > 0.02) {
+          idlePose.q[iHips].multiply(q.setFromAxisAngle(Y, -0.22 * aimStance));
+          idlePose.p.y -= 0.024 * aimStance;
+        }
+        if (iSpine >= 0 && aimStance > 0.02) {
+          idlePose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, 0.06 * aimStance));
+        }
+
+        // XUNG GIẬT THÂN TRÊN MẠNH MẼ KHI BẮN NỎ LIÊN CHÂU: báng nỏ thúc thẳng vào vai phải làm ngực ngửa giật về sau + xoắn vai phải!
+        if (rec > 0.004) {
+          idlePose.p.z -= 0.048 * rec;
+          idlePose.p.y -= 0.018 * rec;
+          if (iSpine >= 0) {
+            idlePose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, -0.085 * rec));
+            idlePose.q[iSpine].multiply(q.setFromAxisAngle(Y, -0.055 * rec));
+          }
+          if (iSpine1 >= 0) {
+            idlePose.q[iSpine1].multiply(q.setFromAxisAngle(X_AXIS, -0.115 * rec));
+            idlePose.q[iSpine1].multiply(q.setFromAxisAngle(Y, -0.075 * rec));
+          }
+          if (iSpine2 >= 0) {
+            idlePose.q[iSpine2].multiply(q.setFromAxisAngle(X_AXIS, -0.125 * rec));
+            idlePose.q[iSpine2].multiply(q.setFromAxisAngle(Y, -0.085 * rec));
+          }
+          if (iRSh >= 0) {
+            idlePose.q[iRSh].multiply(q.setFromAxisAngle(Y, -0.14 * rec));
+          }
+          if (iNeck >= 0) idlePose.q[iNeck].multiply(q.setFromAxisAngle(X_AXIS, -0.075 * rec));
+          if (iHead >= 0) idlePose.q[iHead].multiply(q.setFromAxisAngle(X_AXIS, -0.085 * rec));
+        }
+
         const legKeep = busy ? s.run : s.backpedal ? 0.88 : fwdRun;
         mocap.keepLegs(idlePose, base, legKeep, false);
-        const w = busy ? 0.94 : (1 - fwdRun * 0.55) * cfg.idleWeight;
+        const w = busy ? 0.96 : (1 - fwdRun * 0.62) * cfg.idleWeight;
         curIdleW = w;
-        curAtkW = busy ? 0.94 : 0;
+        curAtkW = busy ? 0.96 : 0;
         if (w > 0.01) cur.mix(idlePose, w);
       }
       return;
@@ -463,19 +546,25 @@ function make(id, { root, bone, isFemale = false, mocap }) {
     lastMove = s.move;
     lastT = s.t;
 
-    const release = s.release > 0 ? s.release : 0.18;
-    const windup = Math.min(release * 0.36, 0.065);
-    const strikeDur = Math.max(0.075, release - windup);
-    const restEnd = Math.max(release + HOLD_AFTER, s.until || release + 0.18);
+    const isNeedle = id === 'xt_pc';
+    const release = s.release > 0 ? s.release : isNeedle ? 0.105 : 0.16;
+    const windup = isNeedle ? Math.min(release * 0.3, 0.032) : Math.min(release * 0.34, 0.055);
+    const strikeDur = Math.max(0.055, release - windup);
+    // Tuyệt đối KHÔNG kéo giãn pha thu tay theo s.until (1.25s của Phi Châm) gây hiệu ứng slow-motion!
+    const recovSpan = beat.recoverDur || (isNeedle ? 0.22 : 0.28);
+    const restEnd = release + recovSpan;
+    const backSpan = isNeedle ? 0.16 : BACK_BLEND;
 
     let clipT;
     if (s.t < windup) {
-      clipT = beat.ready + (beat.from - beat.ready) * smooth(clamp01(s.t / windup));
+      clipT = beat.ready + (beat.from - beat.ready) * smooth(clamp01(s.t / Math.max(0.01, windup)));
     } else if (s.t < release) {
+      // Tăng tốc quất tay xuyên tới đúng đỉnh bung lực tại s.t === release (không hãm phanh sớm trước khi phóng đạn!)
       const u = clamp01((s.t - windup) / strikeDur);
-      clipT = beat.from + (beat.to - beat.from) * (1 - (1 - u) ** (isFemale ? 1.85 : 1.65));
+      const whipU = isNeedle ? u ** 1.18 : u ** 1.08;
+      clipT = beat.from + (beat.to - beat.from) * whipU;
     } else {
-      const u = smooth(clamp01((s.t - release) / Math.max(0.12, restEnd - release)));
+      const u = 1 - (1 - clamp01((s.t - release) / Math.max(0.1, recovSpan))) ** 1.85;
       clipT = beat.to + (beat.end - beat.to) * u;
     }
 
@@ -483,12 +572,12 @@ function make(id, { root, bone, isFemale = false, mocap }) {
     mocap.keepLegs(atkPose, base, s.run, false);
 
     if (s.t < windup) {
-      const k = smooth(clamp01(s.t / windup));
+      const k = smooth(clamp01(s.t / Math.max(0.01, windup)));
       cur.copy(snapPose);
       cur.mix(atkPose, k);
       curAtkW = k;
     } else {
-      const w = 1 - smooth(clamp01((s.t - restEnd) / BACK_BLEND));
+      const w = 1 - smooth(clamp01((s.t - restEnd) / backSpan));
       cur.mix(atkPose, w);
       curAtkW = w;
     }
@@ -499,8 +588,11 @@ function make(id, { root, bone, isFemale = false, mocap }) {
   const xbowForePos = new THREE.Vector3();
   const xbowUp = new THREE.Vector3();
   const xbowFwd = new THREE.Vector3();
-  const xbowPoleR = new THREE.Vector3(-0.55, -0.45, -0.7);
-  const xbowPoleL = new THREE.Vector3(0.55, -0.5, -0.65);
+  // Khép gọn hai khuỷu tay chuẩn xạ thủ tỳ vai: tay phải ép dọc sườn, tay trái trụ thẳng từ dưới báng trước (xóa bỏ khuỷu tay khuỳnh ôm bình nước!)
+  const xbowPoleR = new THREE.Vector3(-0.3, -0.88, -0.36);
+  const xbowPoleL = new THREE.Vector3(0.14, -0.94, -0.3);
+  const lShLocal = new THREE.Vector3();
+  const rShLocal = new THREE.Vector3();
   const [wElbow, wWrist, wMid, wFa, wHandDir] = [0, 0, 0, 0, 0].map(() => new THREE.Vector3());
   const [wFixQ, savedWorldHandQ, invRootQ] = [0, 0, 0].map(() => new THREE.Quaternion());
   const muzzleLocal = new THREE.Vector3(0, 1.2, 0.6);
@@ -555,33 +647,59 @@ function make(id, { root, bone, isFemale = false, mocap }) {
         return;
       }
 
-      const release = s.release > 0 ? s.release : 0.22;
+      const release = s.release > 0 ? s.release : 0.08;
       const beat = s.move ? cfg.beats[s.move] : null;
-      const busy = beat && s.t < Math.max(release + 0.22, s.until || 0);
+      const busy = beat && s.t < Math.max(release + 0.36, Math.min(s.until || 0.45, release + 0.45));
       const flying = beat && s.t >= release;
-      if (flying && s.t - dt < release) kick = beat.recoil || 1;
-      kick += (0 - kick) * (1 - Math.exp(-dt * 12));
+      const after = flying ? s.t - release : 0;
+      const targetKick = flying ? xbowRecoilEnv(after) * (beat.recoil || 1.05) : 0;
+      kick = targetKick > kick ? targetKick : kick + (targetKick - kick) * (1 - Math.exp(-dt * 18));
 
       const fwdRun = s.backpedal ? 0 : s.run;
-      const aimW = busy ? 1 : 1 - fwdRun * 0.65;
+      const carryK = busy ? 0 : fwdRun;
+      const aimW = 1 - carryK * 0.75;
 
-      // Giữ đầu nhìn thẳng mục tiêu khi giương nỏ ngắm bắn
+      // Xạ thủ áp má ngắm dọc rãnh nỏ (cheek-weld) + hơi hất cằm theo cú giật nòng nỏ
       q.copy(head.parent.getWorldQuaternion(q2)).invert().multiply(root.getWorldQuaternion(q1)).multiply(aheadHead);
-      head.quaternion.slerp(q, aimW * 0.85);
+      q.multiply(q1.setFromEuler(new THREE.Euler(0.06 * aimW - 0.11 * kick, 0, -0.07 * aimW, 'YXZ')));
+      head.quaternion.slerp(q, aimW * 0.88);
 
-      // Đặt báng cò nỏ ngang ngực-vai phải, nòng nỏ hướng thẳng về mục tiêu (+Z) kèm độ giật kick khi nhả cò
-      const runBob = fwdRun > 0.05 ? Math.sin((s.t || 0) * 10) * 0.015 * fwdRun : 0;
-      xbowGripPos.set(
-        isFemale ? -0.14 : -0.17,
-        (isFemale ? 1.15 : 1.19) - 0.1 * fwdRun * (1 - (busy ? 1 : 0)) + runBob,
-        0.24 - kick * 0.065,
-      );
-      const pitchUp = kick * 0.09 - fwdRun * (busy ? 0 : 0.16);
-      const yawCarry = fwdRun * (busy ? 0 : 0.32);
-      const xbowQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-pitchUp, yawCarry, 0, 'YXZ'));
+      // Báng nỏ (butt tại z - 0.16, y + 0.075) tỳ thẳng vào hõm vai phải (cao ngang vai-cằm, không hạ thấp trước bụng!)
+      // Khi chạy xung kích (carryK > 0): hạ chéo nỏ ôm gọn ngang ngực kiểu High/Low-Ready tác chiến linh hoạt
+      here(right.arm[0], rShLocal);
+      const runBob = carryK > 0.05 ? Math.sin((s.idleT || 0) * 10.5) * 0.016 * carryK : 0;
+      const baseX = (isFemale ? -0.155 : -0.185) + 0.075 * carryK;
+      const baseY = Math.max(isFemale ? 1.195 : 1.245, rShLocal.y - 0.1) - 0.1 * carryK + runBob + kick * 0.024;
+      const baseZ = (isFemale ? 0.195 : 0.215) + 0.068 * carryK - kick * 0.115;
+      xbowGripPos.set(baseX, baseY, baseZ);
+
+      // Góc nòng nỏ: khi bắn giật hất mũi nỏ lên đanh gọn (+15..22 độ); khi chạy xoay chéo 28 độ ngang ngực
+      const pitchUp = kick * 0.27 - carryK * 0.22;
+      const yawCarry = -0.04 * (1 - carryK) + carryK * 0.48;
+      const rollCant = -0.05 * (1 - carryK) + carryK * 0.14;
+      const xbowQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-pitchUp, yawCarry, rollCant, 'YXZ'));
 
       xbowUp.set(0, 1, 0).applyQuaternion(xbowQ);
       xbowFwd.set(0, 0, 1).applyQuaternion(xbowQ);
+
+      // Đảm bảo tay trái luôn vươn tới đúng tay cầm trước (foreGrip) với độ gập khuỷu tự nhiên trên cả Nam & Nữ
+      xbowForePos.set(0, 0.032, 0.27).applyQuaternion(xbowQ).add(xbowGripPos);
+      protractClav(clavL, left, xbowForePos, 0.95);
+      protractClav(clavR, right, xbowGripPos, 0.55);
+      here(left.arm[0], lShLocal);
+      const leftMaxReach =
+        here(left.arm[0], v1).distanceTo(here(left.arm[1], v2)) + v2.distanceTo(here(left.arm[2], v3)) - 0.028;
+      const foreDist = xbowForePos.distanceTo(lShLocal);
+      if (foreDist > leftMaxReach) {
+        v1.subVectors(lShLocal, xbowForePos).normalize();
+        xbowGripPos.addScaledVector(v1, foreDist - leftMaxReach + 0.004);
+      }
+      here(right.arm[0], rShLocal);
+      const rDist = v1.subVectors(xbowGripPos, rShLocal).length();
+      if (rDist < 0.185) {
+        if (rDist < 1e-4) v1.set(-0.1, -0.2, 0.95);
+        xbowGripPos.copy(rShLocal).addScaledVector(v1.normalize(), 0.185);
+      }
 
       // Khóa tay phải vào tay cầm cò nỏ (0,0,0) và khóa cổ tay <= 42 độ kèm recenter
       gripTo(right, xbowGripPos, xbowUp, xbowFwd, xbowPoleR, 1);
@@ -593,17 +711,16 @@ function make(id, { root, bone, isFemale = false, mocap }) {
       prop.position.copy(here(right.hand, v3)).add(v4.copy(right.hold).applyQuaternion(frameNow));
       prop.quaternion.copy(xbowQ);
 
-      // Khóa tay trái đỡ dưới thân nỏ phía trước (foreGrip tại (0, 0.032, 0.27) trong khung nỏ) bằng vector riêng xbowUp/xbowFwd không bị ghi đè!
+      // Khóa tay trái đỡ thẳng từ dưới thân nỏ phía trước (foreGrip tại (0, 0.032, 0.27))
       xbowForePos.set(0, 0.032, 0.27).applyQuaternion(prop.quaternion).add(prop.position);
       gripTo(left, xbowForePos, xbowUp, xbowFwd, xbowPoleL, 1);
       unbendRecenter(left, xbowForePos, xbowPoleL);
 
-      // Co giãn dây nỏ & hiện mũi tên đồng
-      const after = flying ? s.t - release : 0;
-      const drawAmt = busy && !flying ? 0.16 * clamp01(s.t / Math.max(0.06, release * 0.75)) : !busy ? 0.14 : 0;
-      const ring = flying ? Math.exp(-after * 16) * Math.cos(after * 90) : 0;
+      // Co giãn cánh đồng & dây nỏ + rung dây tần số cao sau khi bật lẫy
+      const drawAmt = busy && !flying ? 0.16 * clamp01(s.t / Math.max(0.04, release * 0.8)) : !busy ? 0.15 : 0;
+      const ring = flying ? Math.exp(-after * 14) * Math.cos(after * 105) : 0;
       built.updateString(drawAmt, ring);
-      built.boltGroup.visible = !flying || after > 0.18;
+      built.boltGroup.visible = !flying || after > 0.2;
 
       muzzleLocal.set(0, 0.13, 0.58).applyQuaternion(prop.quaternion).add(prop.position);
       return;
@@ -624,11 +741,24 @@ function make(id, { root, bone, isFemale = false, mocap }) {
     if (!s.dead && prop.position.y < 0.22) prop.position.y = 0.22;
     if (s.dead && prop.position.y < 0.06) prop.position.y = 0.06;
 
-    const release = s.release > 0 ? s.release : 0.18;
+    const release = s.release > 0 ? s.release : id === 'xt_pc' ? 0.105 : 0.16;
     const charge = s.move && s.t < release ? clamp01(s.t / release) : 0;
-    built.glowMat.emissiveIntensity = 0.75 + charge * 0.85;
+    built.glowMat.emissiveIntensity = 0.78 + charge * 0.95;
 
-    muzzleLocal.set(0, id === 'ps_ql' ? 0.36 : 0.22, 0.12).applyQuaternion(prop.quaternion).add(prop.position);
+    // Quy tắc vàng đồng bộ tay & vũ khí phóng: ngay khoảnh khắc tay quất tới release, chùm phi châm rời khỏi kẽ tay phóng đi,
+    // sau 0.24s thu tay qua tà áo mới rút chùm ngân châm mới ra kẹp giữa ngón tay!
+    if (id === 'xt_pc') {
+      const inFlightHide = s.move && s.t >= release && s.t < release + 0.28;
+      if (inFlightHide) {
+        const redraw = clamp01((s.t - (release + 0.2)) / 0.08);
+        const sc = Math.max(0.001, redraw);
+        prop.scale.setScalar(sc);
+      } else {
+        prop.scale.setScalar(1);
+      }
+    }
+
+    muzzleLocal.set(0, id === 'ps_ql' ? 0.36 : 0.2, 0.14).applyQuaternion(prop.quaternion).add(prop.position);
     if (muzzleLocal.y < 0.28) muzzleLocal.y = 0.28;
   }
 

@@ -25,6 +25,7 @@ Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, là
 - Chưa chạy thử thì chưa tính là xong: mỗi việc phải chạy được và có ảnh chụp màn hình game làm bằng chứng.
 - **QUY TẮC VÀNG (HUY chốt 2026-12-13, bất di bất dịch):** tay nhân vật luôn phải NẮM VÀO vũ khí, trong mọi động tác và mọi khung hình. Thêm hoặc sửa vũ khí, động tác thì phải đo khoảng cách lòng bàn tay (cả tay phụ nếu cầm hai tay) tới cán ở nhiều thời điểm của mỗi nhịp, có số đo và ảnh cận tay rồi mới báo xong.
   - Bổ sung (HUY chốt 2026-12-13): mọi vũ khí phải chuyển động theo hướng cầm của bàn tay (tay vung, cổ tay xoay thì vũ khí lắc lư theo, không đứng cứng một hướng), và cổ tay không được bẻ góc dị dạng. Đo thêm góc gập cổ tay (giữa cẳng tay và bàn tay) ở mọi trạng thái: nghỉ, chạy các hướng, từng nhịp đánh.
+  - Bổ sung Quy tắc vàng đồng bộ vung tay & chiêu thức (HUY chốt 2026-12-17): mọi chiêu thức tung ra phải hợp lý tuyệt đối so với hành trình tay — tay phải vung ra tới đúng điểm bung lực (release apex) rồi vũ khí / đạn / kiếm khí tầm xa mới rời tay phóng đi (tuyệt đối không để đạn hiện lơ lửng trước khi vung tay, cũng không để tay vung hết hành trình rồi đạn mới bay ra trễ); với cận chiến, vệt chém nguyên tố phải bám sát đúng bán kính và mặt phẳng quét của lưỡi vũ khí thật (không bay lệch cách xa vũ khí).
 - Không lưu mật khẩu, khóa API hay file bí mật vào repo.
 
 ## Khi xong một việc

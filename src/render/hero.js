@@ -287,9 +287,44 @@ function buildRig(root, gltf, scale, isFemale = false) {
   }
   const slots = ['mu', 'giap_tay'].filter((s) => pieces.some((o) => o.name.startsWith(s)));
   for (const s of slots) wear(s, false);
-  const bone = (n) => bones.find((b) => b.name === `mixamorig${n}` || b.name === `mixamorig:${n}`);
+  const bone = (n) => bones.find((b) => b.name === `mixamorig${n}` || b.name === `mixamorig:${n}` || b.name === n);
   const hips = bone('Hips');
   const hipY = hips.position.clone();
+  root.updateMatrixWorld(true);
+  // Khởi tạo 4 xương chống xoắn ống tay áo (Bone_020/018 bắp tay gần vai, Bone_030/028 cẳng tay gần cổ tay)
+  const twistBind = {
+    lArm: [bone('LeftArm'), bone('Bone_020'), bone('LeftArm')?.quaternion.clone()],
+    rArm: [bone('RightArm'), bone('Bone_018'), bone('RightArm')?.quaternion.clone()],
+    lFore: [bone('LeftHand'), bone('Bone_030'), bone('LeftHand')?.quaternion.clone()],
+    rFore: [bone('RightHand'), bone('Bone_028'), bone('RightHand')?.quaternion.clone()],
+  };
+  const twRelQ = new THREE.Quaternion();
+  function applyLimbTwistBones() {
+    for (const [key, [refB, twB, refBindQ]] of Object.entries(twistBind)) {
+      if (!refB || !twB || !refBindQ) continue;
+      twRelQ.copy(refBindQ).invert().multiply(refB.quaternion);
+      if (twRelQ.w < 0) {
+        twRelQ.x = -twRelQ.x;
+        twRelQ.y = -twRelQ.y;
+        twRelQ.z = -twRelQ.z;
+        twRelQ.w = -twRelQ.w;
+      }
+      const len = Math.hypot(twRelQ.y, twRelQ.w);
+      const angY = len > 1e-6 ? 2 * Math.atan2(twRelQ.y / len, twRelQ.w / len) : 0;
+      // Bắp tay gần vai xoay ngược -55% để vai áo đứng êm; cẳng tay gần cổ tay xoay thuận +55% theo bàn tay
+      const k = key.endsWith('Arm') ? -0.55 : 0.55;
+      twB.quaternion.setFromAxisAngle(Y, angY * k);
+    }
+  }
+  const footTmp = new THREE.Vector3();
+  const soleProbes = ['LeftFoot', 'LeftToeBase', 'RightFoot', 'RightToeBase']
+    .map((n) => {
+      const fb = bone(n);
+      if (!fb) return null;
+      const bindY = root.worldToLocal(fb.getWorldPosition(new THREE.Vector3())).y;
+      return [fb, Math.max(0.012, bindY * 0.88)];
+    })
+    .filter(Boolean);
 
   const clips = {};
   const extraMocap = mocapClips ? mocapClips[isFemale ? 'nu' : 'nam'] || [] : [];
@@ -943,6 +978,19 @@ function buildRig(root, gltf, scale, isFemale = false) {
       bones.forEach((b, i) => b.quaternion.copy(cur.q[i]));
       hips.position.copy(cur.p);
       if (isFemale && !dead) applyFemaleGrace(m);
+      if (!dead && soleProbes.length) {
+        root.updateMatrixWorld(true);
+        let minSoleSink = 0;
+        for (const [fb, soleY] of soleProbes) {
+          const dy = root.worldToLocal(fb.getWorldPosition(footTmp)).y - soleY;
+          if (dy < minSoleSink) minSoleSink = dy;
+        }
+        if (minSoleSink < -0.001 && hips.parent) {
+          root.worldToLocal(hips.getWorldPosition(footTmp));
+          footTmp.y -= minSoleSink;
+          hips.position.copy(hips.parent.worldToLocal(root.localToWorld(footTmp)));
+        }
+      }
       if (arm) {
         if (!arm.applyBodyMocap) {
           shot.t += dt;
@@ -950,7 +998,8 @@ function buildRig(root, gltf, scale, isFemale = false) {
         } else if (dead) {
           shot.move = null;
         }
-        arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), backpedal: st.back > 0.5, dashing: st.dash, calm: st.calm, dead, glow });
+        arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), backpedal: st.back > 0.5, dashing: st.dash, calm: st.calm, idleT: st.idle, phase: st.phase, dead, glow });
+        if (!dead) applyLimbTwistBones();
         return;
       }
       if (dead) sword.quaternion.copy(held);
@@ -958,6 +1007,7 @@ function buildRig(root, gltf, scale, isFemale = false) {
         pointSword(dt, m, st.w);
         // Giữ cổ tay trái tự nhiên ≤ 42° ở mọi động tác vung tay / chạy / chém
         clampWristWorld(lForeArm, lHandBone, lMid1, 0.73);
+        applyLimbTwistBones();
       }
       steel.emissive.set(glow).multiplyScalar(0.12 + st.w * 0.95);
       if (bronzeMat) {

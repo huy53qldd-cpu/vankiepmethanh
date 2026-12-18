@@ -110,11 +110,16 @@ export class BasicAttack {
       const a = this.pending;
       this.follow(a); // hiệu ứng vận sức đi theo người
       a.wait -= dt;
-      if (a.showVfx && a.wait <= a.lead) {
+      if (a.showVfx && a.lead > 0 && a.wait <= a.lead) {
         a.showVfx();
         a.showVfx = null;
       }
       if (a.wait <= 0) {
+        this.follow(a); // cập nhật chuẩn tọa độ bàn tay (muzzle) ngay tại đỉnh vung tay trước khi bung đạn / VFX!
+        if (a.showVfx) {
+          a.showVfx();
+          a.showVfx = null;
+        }
         this.pending = null;
         this.strike(a);
       }
@@ -141,10 +146,11 @@ export class BasicAttack {
     // time, damage của riêng từng nhịp (giáo múa lâu hơn nên mỗi đòn mạnh hơn tương ứng)
     const windup = base * ((step.time || fin?.time || 1) - 1);
     this.cooldown = base + windup;
-    const castWait = s.castTime > 0 ? Math.min(this.cooldown * 0.72, s.castTime * (base * s.attackSpeed)) : 0;
-    const contact = Math.max(castWait, Math.min(step.contact || 0, base * 0.42)); // tốc đánh cao thì ra đòn sớm theo; Chuỗi cườm tôn trọng castTime 0.5s
+    const hasCastTime = s.castTime > 0 && !step.ignoreCastWait;
+    const castWait = hasCastTime ? Math.min(this.cooldown * 0.72, s.castTime * (base * s.attackSpeed)) : 0;
+    const contact = Math.max(castWait, Math.min(step.contact || 0, base * 0.48)); // tốc đánh cao thì ra đòn sớm theo; Chuỗi cườm tôn trọng castTime 0.5s
     const [from, to] = step.arc || [0, 0];
-    const sweep = Math.min(step.sweep || 0, this.cooldown * 0.42); // rìu: lưỡi quét hết cung trong bao lâu
+    const sweep = Math.min(step.sweep || 0, this.cooldown * 0.45); // rìu: lưỡi quét hết cung trong bao lâu
     const angle = step.arc ? Math.abs(to - from) : s.shape.angle * (fin ? fin.hitbox : 1);
 
     const target = this.findTarget(range);
@@ -163,7 +169,30 @@ export class BasicAttack {
     if (isFan) this.fansLeft = Math.max(0, (this.fansLeft ?? 3) - 1);
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
     const attackToken = { counted: false, forceCrit: false, ambushUsed: false, ambushPct: 0 };
-    const a = { dir, look: tmpDir.clone(), origin: p.clone(), angle, range, width: step.width, shoot, isFan, attackToken, target, size: fin ? fin.hitbox : 1, coef: s.damageCoef * (step.damage || fin?.damage || 1), wait: windup + contact, shake: step.shake, vfxId: null, sweep, ripple: step.ripple || 0, arc: step.arc };
+    const a = {
+      dir,
+      look: tmpDir.clone(),
+      origin: p.clone(),
+      angle,
+      range,
+      vfxRadius: step.bladeRadius || range,
+      speedMul: step.speedMul || 1,
+      stagger: typeof step.stagger === 'number' ? step.stagger : 0.8,
+      spreadDeg: step.spreadDeg || 0,
+      width: step.width,
+      shoot,
+      isFan,
+      attackToken,
+      target,
+      size: fin ? fin.hitbox : 1,
+      coef: s.damageCoef * (step.damage || fin?.damage || 1),
+      wait: windup + contact,
+      shake: step.shake,
+      vfxId: null,
+      sweep,
+      ripple: step.ripple || 0,
+      arc: step.arc,
+    };
     // Giáo: hiệu ứng mọc ra từ mũi giáo thật (bám theo từng khung), hướng chếch lên/xuống theo động tác đâm (phiên 19b)
     if (meteor) this.aimMeteor(a, true);
     // Gậy thần hành Thổ: gai đất trồi dưới chân quái (bám theo quái tới lúc trồi), đầu gậy sáng lúc cast
@@ -181,34 +210,43 @@ export class BasicAttack {
       this.tipEnd(a);
     }
     // Trụ chân đứng yên tại chỗ khi vung chém, bắn tên hoặc tung chưởng (HUY chốt 2026-12-10, kiểu LMHT; trừ chiêu ghi rõ moveWhileCasting)
-    if (!s.moveWhileCasting) player.lockMove(a.wait + (shoot ? 0.06 : fin ? 0.14 : 0.1) + sweep);
+    const lockExtra = typeof step.lockAfter === 'number' ? step.lockAfter : shoot ? 0.06 : fin ? 0.14 : 0.1;
+    if (!s.moveWhileCasting) player.lockMove(a.wait + lockExtra + sweep);
     // Nhịp 3 có VFX riêng nhưng chưa có bản thật thì dùng VFX đang mượn
     const vfxId = step.vfxId && (g.vfx.hasReal(step.vfxId) || this.baseVfx === s.vfxId) ? step.vfxId : this.baseVfx;
     a.vfxId = vfxId;
     const timing = { ...VFX_TIMING[vfxId] };
     if (windup) timing.charge = windup * 1000;
-    if (s.castTime > 0) timing.charge = a.wait * 1000;
-    if (sweep) timing.burst = sweep * 1000;
+    if (hasCastTime) timing.charge = a.wait * 1000;
+    if (sweep) {
+      // Cận chiến quét cung rộng (Rìu, Thương nhịp 2): VFX bắt đầu bung đúng khoảnh khắc lưỡi vũ khí bắt đầu quét (a.wait) và quét đồng tốc với vũ khí!
+      timing.charge = 0;
+      timing.burst = sweep * 1000;
+    } else if (!shoot && !meteor && vfxId === 'ds_rx_attack3') {
+      // Đòn bổ đất (Rìu nhịp 3, Thương nhịp 3): tụ bụi suốt pha bật nhảy trên không và nổ nứt đất đúng khoảnh khắc lưỡi bổ chạm đất (a.wait)!
+      timing.charge = a.wait * 1000;
+    }
     if (meteor) {
       timing.charge = a.wait * 1000;
       timing.burst = METEOR.fall * 1000;
       player.lockFacingT = Math.max(player.lockFacingT, a.wait + 0.15);
     }
+    const leadFrac = typeof step.lead === 'number' ? step.lead : 1;
     if (shoot) {
-      timing.charge = a.wait * 1000 * (step.lead || 1);
-      player.lockFacingT = Math.max(player.lockFacingT, a.wait + 0.15);
+      timing.charge = leadFrac > 0 ? a.wait * 1000 * leadFrac : 0;
+      player.lockFacingT = Math.max(player.lockFacingT, a.wait + (typeof step.lockAfter === 'number' ? 0.06 : 0.15));
       this.follow(a);
     }
     a.lead = timing.charge / 1000;
     const element = player.attackElement;
-    // Lóe sáng trước, vệt chém và sát thương ra đúng lúc lưỡi kiếm quét tới (combo.json: contact)
+    // Quy tắc vàng (HUY 2026-12-17): Vũ khí tầm xa có lead=0 và cận chiến có sweep/contact chỉ phát VFX đúng tại đỉnh vung tay / đường quét lưỡi thật!
     const showVfx = () => {
       g.map?.biome?.onPlayerAttack?.(player.pos, a.look || a.dir, Math.max(3.2, range + 0.8), element);
       g.elementalWake?.beginSwing({
         player,
         dir: a.look || a.dir,
         element,
-        range,
+        range: a.vfxRadius || range,
         angleDeg: angle || 110,
         swing: step.swing || Math.sign(to - from) || 1,
         duration: Math.max(0.18, sweep || 0.24),
@@ -222,9 +260,14 @@ export class BasicAttack {
         direction: a.fallDir || a.aim || a.dir,
         ...(a.end && { targetPoint: a.end }),
         ...(a.staff && { tip: a.staff }),
+        ...(!shoot && !meteor && player?.model?.bladeSegment && {
+          sampleBlade: (outInner, outOuter) => player.model.bladeSegment(outInner, outOuter),
+          getOrigin: (outPos) => outPos.copy(player.pos),
+          getGroundY: (x, z) => g.map?.heightAt?.(x, z) ?? player.pos.y ?? 0,
+        }),
         angle,
-        range,
-        radius: shoot || meteor ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : range,
+        range: a.vfxRadius || range,
+        radius: shoot || meteor ? (s.shape.width / 2) * a.size * (s.id === 'tt_cg' ? comboData.arrowScale : 1) : a.vfxRadius || range,
         live: shoot || !!a.end || s.shape.type === 'line_pierce',
         ...(shoot && { loop: true }),
         size: a.size,
@@ -233,7 +276,8 @@ export class BasicAttack {
         timing,
       }));
     };
-    if (step.contact && !(s.castTime > 0)) a.showVfx = showVfx;
+    const deferToApex = (shoot && leadFrac <= 0) || (step.contact && !hasCastTime && vfxId !== 'ds_rx_attack3');
+    if (deferToApex) a.showVfx = showVfx;
     else showVfx();
     if (a.tip) this.tip = a;
     if (a.wait > 0) this.pending = a;
@@ -325,10 +369,11 @@ export class BasicAttack {
       if (volley?.once) volley.procced.add(m);
       this.damage([m], dir, a.coef, s, first, a.attackToken, skipProc);
     };
+    const projSpeed = s.projectileSpeed * (a.speedMul || 1);
     this.shots.add({
       pos: a.origin,
       dir: a.dir,
-      speed: s.projectileSpeed,
+      speed: projSpeed,
       range: a.range,
       width: s.shape.width * a.size,
       maxTargets: s.maxTargets,
@@ -338,18 +383,27 @@ export class BasicAttack {
       vfx: a.vfx,
       onHit: (m, dir, first) => hitBullet(m, dir, first),
     });
-    // Nỏ: thêm mũi tên toả hình nón; Phi châm: thêm phi châm nối đuôi (GDD 5.2, việc 3.10)
+    // Nỏ: thêm mũi tên toả hình nón; Phi châm: 3 ngân châm phóng liền sát đầu ngón tay (không bao giờ mọc sau lưng nhân vật!)
     const n = s.hitsPerAttack || 1;
+    const stagger = typeof a.stagger === 'number' ? a.stagger : 0.8;
+    const spreadDeg = a.spreadDeg || 0;
     for (let i = 1; i < n; i++) {
       const dir = a.dir.clone();
       const pos = a.origin.clone();
-      if (s.shape.type === 'cone_volley') dir.applyAxisAngle(UP, THREE.MathUtils.degToRad(s.shape.angle) * ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) / (n - 1));
-      else pos.addScaledVector(dir, -0.8 * i);
+      if (s.shape.type === 'cone_volley') {
+        dir.applyAxisAngle(UP, THREE.MathUtils.degToRad(s.shape.angle) * ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) / (n - 1));
+      } else {
+        if (spreadDeg > 0) {
+          const sign = i % 2 ? 1 : -1;
+          dir.applyAxisAngle(UP, THREE.MathUtils.degToRad(spreadDeg * sign * Math.ceil(i / 2)));
+        }
+        pos.addScaledVector(a.dir, -stagger * i);
+      }
       this.shots.add({
         pos,
         dir,
-        speed: s.projectileSpeed,
-        range: a.range + (s.shape.type === 'cone_volley' ? 0 : 0.8 * i),
+        speed: projSpeed,
+        range: a.range + (s.shape.type === 'cone_volley' ? 0 : stagger * i),
         width: s.shape.width ?? 0.3,
         maxTargets: s.maxTargets,
         target: s.homing && s.shape.type !== 'cone_volley' ? a.target : null,
