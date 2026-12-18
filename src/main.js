@@ -65,6 +65,7 @@ if (
   bootParams.has('test_kiep') ||
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
+  bootParams.has('test_boss30') ||
   bootParams.has('xem_coc') ||
   bootParams.has('xem_huyet') ||
   bootParams.has('xem_trong') ||
@@ -101,13 +102,15 @@ async function preloadSpritesForMap(def) {
 const reqMapParam = bootParams.get('map');
 // Map sẽ vào khi bước qua cổng làng: map đang chơi dở, nếu không có thì map đầu (hoặc ?map=map_XX khi test)
 const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId : MAPS[0].id);
-const startId = bootParams.has('test_boss20')
-  ? 'map_20'
-  : bootParams.has('test_boss10')
-    ? 'map_10'
-    : mapById(reqMapParam)
-      ? reqMapParam
-      : currentMapId();
+const startId = bootParams.has('test_boss30')
+  ? 'map_30'
+  : bootParams.has('test_boss20')
+    ? 'map_20'
+    : bootParams.has('test_boss10')
+      ? 'map_10'
+      : mapById(reqMapParam)
+        ? reqMapParam
+        : currentMapId();
 const willOpenStartupCarousel = !(
   bootParams.has('audit_weapons') ||
   bootParams.has('xem_coc') ||
@@ -119,6 +122,7 @@ const willOpenStartupCarousel = !(
   bootParams.has('test_kiep') ||
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
+  bootParams.has('test_boss30') ||
   bootParams.has('lang') ||
   bootParams.has('skip_carousel')
 );
@@ -496,9 +500,11 @@ function showFinish(seconds) {
   const opened =
     game.mapDef.id === 'map_10' && next
       ? `Rồng Tản Viên hé mở một mắt, giếng Làng Thát Đoài đầy nước mát trở lại! Đã mở Hồi 2 (Sông Nước) — Tầng ${next.index}: ${next.name}.`
-      : next
-        ? `Long mạch dẫn sang tầng ${next.index}: ${next.name}.`
-        : 'Đã phá vỡ Huyệt Cuống Tim Cửa Biển Ngư Tinh — Khép lại Hồi 2 Sông Nước, mở đường tiến vào Kinh Kỳ Hồi 3!';
+      : game.mapDef.id === 'map_20' && next
+        ? `Huyệt Cuống Tim Cửa Biển đã thông, phù sa đỏ tuôn ra khơi! Đã mở Hồi 3 (Biển Đảo) — Tầng ${next.index}: ${next.name}.`
+        : next
+          ? `Long mạch dẫn sang tầng ${next.index}: ${next.name}.`
+          : 'Đã đoạt lại Long Châu Đáy Vực Hạ Long — Khép lại Hồi 3 Biển Đảo, phơi bày bí mật "Trận đè lên trận" trước ngưỡng Hồi 4 Hỏa Diệm!';
   showPanel('Long mạch khai thông!', `${stakeDone}Lượt này ${m} phút ${s} giây. ${opened}`, 'Về làng', () => goHome());
 }
 
@@ -958,6 +964,7 @@ if (!skipStartupCarousel) {
     !urlParams.has('test_5giai') &&
     !urlParams.has('test_boss10') &&
     !urlParams.has('test_boss20') &&
+    !urlParams.has('test_boss30') &&
     !urlParams.has('xem_coc') &&
     !urlParams.has('audit_weapons') &&
     !mapById(reqMapParam) &&
@@ -980,6 +987,7 @@ if (import.meta.env.DEV) {
     pInv.scrap = 240;
     pInv.pills.nam_lim_xanh = 5;
     pInv.pills.ngoc_phu_sa = 5;
+    pInv.pills.ngoc_trai_ha_long = 5;
     for (const sp of [
       { level: 8, baseId: 'mu_chien_giap', rarity: 'tan_thu', quality: 'thuong', mapElement: 'hoa' },
       { level: 12, baseId: 'ao_dao_bao', rarity: 'hoang', quality: 'trung', mapElement: 'moc' },
@@ -1134,6 +1142,58 @@ if (import.meta.env.DEV) {
           origin: dropSamplePos,
           kind: '#f5b841',
           giaiRank: 1,
+          loop: true,
+          essential: true,
+        });
+        if (r.boss) r.boss.wake();
+        rig.snap();
+      }
+    })();
+  }
+  if (urlParams.has('test_boss30')) {
+    (async () => {
+      picker.close();
+      const reqW = urlParams.get('weapon') || 'ds_gi';
+      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
+      const subMap = { phap_su: 'ps_qb', dau_si: 'ds_kh', xa_tien: 'xt_pt' };
+      const jId = jobMap[reqW] || 'dau_si';
+      for (const m of MAPS) save.clearMap(m.id);
+      moveTo(false);
+      applyTheme();
+      game.applyArsenalLoadout({ name: 'Trần Minh Khôi', gender: 'nam', element: 'thuy', jobId: jId, weaponId: reqW, subId: subMap[jId] });
+      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
+      const huyenSpecs = [
+        { level: 30, baseId: wBaseMap[reqW] || 'thuong_dong', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
+        { level: 30, baseId: jId === 'phap_su' ? 'phu_qua_bau' : 'phu_khien_dong', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
+        { level: 30, baseId: 'mu_chien_giap', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
+        { level: 30, baseId: 'ao_chien_giap', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
+        { level: 30, baseId: 'quan_chien_giap', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
+        { level: 30, baseId: 'tay_chien_giap', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
+        { level: 30, baseId: 'giay_chien_giap', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
+      ];
+      for (const sp of huyenSpecs) {
+        const it = makeItem(sp);
+        it.upgrade = 9;
+        game.player.inventory.add(it);
+        game.player.inventory.equip(it.uid);
+      }
+      const r = game.bossRoom;
+      if (r) {
+        game.quest.seals = game.quest.need;
+        const side = new THREE.Vector3(-r.faceDir.z, 0, r.faceDir.x);
+        game.player.pos.copy(r.center).addScaledVector(r.faceDir, 4.8).addScaledVector(side, 1.6);
+        if (game.map?.heightAt) game.player.pos.y = game.map.heightAt(game.player.pos.x, game.player.pos.z);
+        game.player.obj.rotation.y = Math.atan2(r.center.x - game.player.pos.x, r.center.z - game.player.pos.z);
+        game.player.hp = game.player.maxHp = 999999;
+        for (let dx = -26; dx <= 26; dx += 3) {
+          for (let dz = -26; dz <= 26; dz += 3) game.fog.reveal(r.center.x + dx, r.center.z + dz);
+        }
+        const dropSamplePos = game.player.pos.clone().addScaledVector(side, -4.4).addScaledVector(r.faceDir, 1.3);
+        if (game.map?.heightAt) dropSamplePos.y = game.map.heightAt(dropSamplePos.x, dropSamplePos.z);
+        game.vfx.play('cot_sang_do_quy', {
+          origin: dropSamplePos,
+          kind: '#3ae8ff',
+          giaiRank: 2,
           loop: true,
           essential: true,
         });

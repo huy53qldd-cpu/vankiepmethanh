@@ -3682,10 +3682,18 @@ body.carousel-3d-open .joystick {
 .slm-legend {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 7px;
   padding-top: 4px;
-  font-size: 9.8px;
+  font-size: 9.4px;
   color: rgba(236, 218, 188, 0.78);
+}
+
+.slm-legend span {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
 }
 
 .slm-legend .lg {

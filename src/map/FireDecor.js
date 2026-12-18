@@ -203,6 +203,54 @@ function getBiomeFixtureSpec(kind) {
     flameY = 0.96;
     radius = 0.11;
     range = 0.22;
+  } else if (kind === 'pearl_clam_lamp') {
+    // Hồi 3 (Map 24 San Hô & Map 30 Vực Hạ Long): Trai Ngọc Lưu Ly phát sáng lam ngọc dưới đáy biển (không lửa khói)
+    pushColoredGeo(parts, new THREE.DodecahedronGeometry(0.42, 0).scale(1.15, 0.42, 1.1).translate(0, 0.16, 0), '#2d4c5e');
+    pushColoredGeo(parts, new THREE.SphereGeometry(0.34, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.55).rotateX(Math.PI).translate(0, 0.42, 0), '#4a7a8c');
+    pushColoredGeo(parts, new THREE.SphereGeometry(0.34, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.52).rotateX(-0.78).translate(0, 0.58, -0.14), '#6ea4b8');
+    pushColoredGeo(parts, new THREE.SphereGeometry(0.15, 10, 8).translate(0, 0.46, 0.04), '#7cfaff', 1.25);
+    flameY = 0.52;
+    useFlameVfx = false;
+  } else if (kind === 'blue_fire_beacon') {
+    // Hồi 3 (Map 25 Đảo Hải Đăng): Đài Đá Bazan & Đồng Đông Sơn đốt Thanh Liên Linh Hỏa
+    pushColoredGeo(parts, new THREE.CylinderGeometry(0.34, 0.44, 0.42, 8).translate(0, 0.21, 0), '#2a3642');
+    pushColoredGeo(parts, new THREE.CylinderGeometry(0.22, 0.28, 0.62, 8).translate(0, 0.72, 0), '#384c5c');
+    pushColoredGeo(parts, new THREE.TorusGeometry(0.28, 0.045, 6, 12).rotateX(Math.PI * 0.5).translate(0, 1.05, 0), '#c89a40');
+    pushColoredGeo(parts, new THREE.OctahedronGeometry(0.2, 0).translate(0, 1.2, 0), '#46ffe0', 1.3);
+    flameY = 1.24;
+    useFlameVfx = false;
+  } else if (kind === 'shipwreck_lantern') {
+    // Hồi 3 (Map 21 Rừng Đước & Map 23 Nghĩa Địa Thuyền Cổ): Đà gỗ thuyền đắm bọc đồng treo đèn bão hàng hải
+    pushColoredGeo(parts, new THREE.BoxGeometry(0.22, 1.92, 0.22).rotateZ(0.09).translate(0, 0.94, -0.05), '#483424');
+    pushColoredGeo(parts, new THREE.TorusGeometry(0.16, 0.038, 6, 10).rotateX(Math.PI * 0.5).translate(-0.04, 1.42, -0.05), '#568c7a');
+    pushColoredGeo(parts, new THREE.BoxGeometry(0.1, 0.1, 0.64).translate(-0.06, 1.78, 0.22), '#5a402c');
+    pushColoredGeo(parts, new THREE.CylinderGeometry(0.16, 0.13, 0.32, 8).translate(-0.06, 1.5, 0.44), '#ffb24c', 1.05);
+    pushColoredGeo(parts, new THREE.ConeGeometry(0.22, 0.14, 8).translate(-0.06, 1.7, 0.44), '#3c5e56');
+    flameY = 1.5;
+    flameFwd = 0.44;
+    radius = 0.08;
+    range = 0.18;
+  } else if (kind === 'kelp_glow_pod') {
+    // Hồi 3 (Map 27 Vườn Rong Biển Sâu): Búp tảo ngọc phát quang sinh học dưới đáy biển
+    pushColoredGeo(parts, new THREE.DodecahedronGeometry(0.36, 0).scale(1.1, 0.45, 1.1).translate(0, 0.15, 0), '#20483e');
+    pushColoredGeo(parts, new THREE.CylinderGeometry(0.07, 0.11, 1.08, 7).rotateZ(0.08).translate(0, 0.68, 0), '#26785e');
+    pushColoredGeo(parts, new THREE.SphereGeometry(0.22, 10, 8).scale(0.88, 1.28, 0.88).translate(-0.05, 1.28, 0), '#7cffc4', 1.25);
+    flameY = 1.28;
+    useFlameVfx = false;
+  } else if (kind === 'storm_rod_brazier') {
+    // Hồi 3 (Map 28 Núi Lửa Ngầm & Map 29 Mắt Bão): Trụ Đinh Ba Đồng Thu Lôi & Đá Hắc Diện
+    pushColoredGeo(parts, new THREE.CylinderGeometry(0.36, 0.46, 0.34, 7).translate(0, 0.17, 0), '#242834');
+    pushColoredGeo(parts, new THREE.CylinderGeometry(0.11, 0.15, 1.12, 7).translate(0, 0.88, 0), '#9c7a38');
+    for (const s of [-1, 0, 1]) {
+      pushColoredGeo(
+        parts,
+        new THREE.ConeGeometry(0.07, 0.48, 5).rotateZ(-s * 0.34).translate(s * 0.18, 1.56, 0),
+        s === 0 ? '#84e8ff' : '#e2b44c',
+        s === 0 ? 1.3 : 1.05,
+      );
+    }
+    flameY = 1.52;
+    useFlameVfx = false;
   } else {
     // Map 10 (dragon_brazier): Vuốt Sừng Rồng Hắc Diện Thạch Ôm Ngọc Lửa Nham Thạch (3 vuốt cong bất đối xứng, 0% trụ cột!)
     pushColoredGeo(parts, new THREE.DodecahedronGeometry(0.46, 0).scale(1.18, 0.36, 1.18).translate(0, 0.14, 0), '#202430');
@@ -283,6 +331,27 @@ function chooseFixtureKind(biome) {
       return 'fortress_brazier';
     case 'cua_bien_ngu_tinh':
       return 'dragon_brazier';
+    // Hồi 3 Biển Đảo (Map 21 -> Map 30): đèn hàng hải, trai ngọc phát sáng, lửa xanh hải đăng & trụ thu lôi (0% tru_bieu!)
+    case 'rung_duoc_cua_song':
+      return 'shipwreck_lantern';
+    case 'nui_da_voi_ha_long':
+      return 'cairn_torch';
+    case 'nghia_dia_thuyen_co':
+      return 'shipwreck_lantern';
+    case 'rung_san_ho':
+      return 'pearl_clam_lamp';
+    case 'dao_hai_dang':
+      return 'blue_fire_beacon';
+    case 'dao_hoa_da':
+      return 'temple_censer';
+    case 'vuon_rong_sau':
+      return 'kelp_glow_pod';
+    case 'nui_lua_ngam':
+      return 'dragon_brazier';
+    case 'mat_bao_bien_dong':
+      return 'storm_rod_brazier';
+    case 'vuc_ha_long':
+      return 'pearl_clam_lamp';
     default:
       return 'tru_bieu';
   }
@@ -321,7 +390,17 @@ export function placeFire(map, theme) {
             biome === 'dam_da_trach' ||
             biome === 'cho_dem_pho_hien' ||
             biome === 'luc_dau_giang' ||
-            biome === 'cua_bien_ngu_tinh';
+            biome === 'cua_bien_ngu_tinh' ||
+            biome === 'rung_duoc_cua_song' ||
+            biome === 'nui_da_voi_ha_long' ||
+            biome === 'nghia_dia_thuyen_co' ||
+            biome === 'rung_san_ho' ||
+            biome === 'dao_hai_dang' ||
+            biome === 'dao_hoa_da' ||
+            biome === 'vuon_rong_sau' ||
+            biome === 'nui_lua_ngam' ||
+            biome === 'mat_bao_bien_dong' ||
+            biome === 'vuc_ha_long';
           if (inCrater || !allowRimPosts) continue;
         }
         const seen = dx > 0 || dz > 0;

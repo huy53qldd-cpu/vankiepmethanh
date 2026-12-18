@@ -996,6 +996,234 @@ ITEMS = [
         "spec": "Cao 1.62m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris",
         "prompt": "3D game character asset, young Vietnamese river ferrywoman Lam wearing indigo-jade traditional ao ba ba tunic and dark trousers, braided hair over shoulder, conical bamboo hat non la resting on her back, symmetrical A-pose for rigging, PBR"
     },
+
+    # ================= NHÓM 8: QUÁI & ĐẠI BOSS HỒI 3 BIỂN ĐẢO (MAP 21 -> MAP 30) — 22 MÓN CẦN DỰNG =================
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 21 · Rừng đước cửa sông", "name": "Thiết Giáp Hải Giải (Cận chiến · Mộc)",
+        "glb": "quai_m21_cua_bien_giap.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m21_cua_bien_giap.png",
+        "spec": "2.2m × 1.5m × 1.8m | Đáy chân y=0, đối xứng 6 chân 2 càng | 5.200 tris",
+        "prompt": "3D game asset, giant armored mangrove sea-crab monster with dark jade carapace and antique Dong Son bronze pincers, glowing emerald eyes, symmetrical stance, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 21 · Rừng đước cửa sông", "name": "Đước Rễ Ma Tinh (Đánh xa · Mộc)",
+        "glb": "quai_m21_moc_duoc_yeu.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m21_moc_duoc_yeu.png",
+        "spec": "1.6m × 2.3m × 1.6m | Đáy 4 rễ nơm y=0 | 5.400 tris",
+        "prompt": "3D game asset, mystical mangrove stilt-root treant monster standing on four arching wooden root legs with twisted bark torso and glowing emerald spore canopy, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 22 · Mê cung núi đá vôi", "name": "Thạch Lân Khôi Lỗi (Cận chiến · Thổ)",
+        "glb": "quai_m22_thach_lan_giap.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m22_thach_lan_giap.png",
+        "spec": "1.5m × 2.3m × 1.2m | Giữa 2 chân y=0, A-pose | 5.800 tris",
+        "prompt": "3D game asset, ancient Ha Long limestone dragon-scale golem warrior wearing layered grey karst plates embossed with amber veins, wielding a stone cleaver, symmetrical A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 22 · Mê cung núi đá vôi", "name": "Thạch Vũ Hải Điểu (Đánh xa · Thổ)",
+        "glb": "quai_m22_hai_au_da.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m22_hai_au_da.png",
+        "spec": "2.8m × 1.3m × 1.6m | Tâm ngực (0,0,0), T-wing sải phẳng | 4.200 tris",
+        "prompt": "3D game asset, stone-feathered sea raptor monster with amber-grey layered limestone plumage and glowing golden crest, wings spread flat horizontally in T-wing pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 23 · Nghĩa địa thuyền cổ", "name": "Trầm Chu Thiết Giáp Linh (Cận chiến · Kim · 0% xương sọ)",
+        "glb": "quai_m23_thiet_mao_linh.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m23_thiet_mao_linh.png",
+        "spec": "1.4m × 2.2m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris",
+        "prompt": "3D game asset, ancient Vietnamese sect sunken-ship bronze armor sentinel with an ENCLOSED green-patina Dong Son Lac-bird helmet (strictly NO skull or human bones), holding a broken verdigris bronze broadsword, A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 23 · Nghĩa địa thuyền cổ", "name": "Hồn Pháo Thuyền Cổ (Đánh xa · Kim)",
+        "glb": "quai_m23_phao_dong_co.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m23_phao_dong_co.png",
+        "spec": "1.2m × 1.5m × 1.8m | Đáy vòng pháp trận y=0, nòng hướng +Z | 4.600 tris",
+        "prompt": "3D game asset, floating enchanted verdigris Dong Son bronze naval cannon bound with bronze anchor chains and glowing cyan muzzle core above a golden rune ring, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 24 · Rừng san hô đáy vịnh", "name": "San Hô Chiến Giáp (Cận chiến · Thủy)",
+        "glb": "quai_m24_san_ho_giap.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m24_san_ho_giap.png",
+        "spec": "1.5m × 2.2m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris",
+        "prompt": "3D game asset, deep-bay coral-armored warrior wearing turquoise and crimson reef plates with enclosed pearl-visor helm, holding a spiked coral mace, A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 24 · Rừng san hô đáy vịnh", "name": "Sứa Lưu Ly Đáy Vịnh (Đánh xa · Thủy)",
+        "glb": "quai_m24_sua_linh_quang.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m24_sua_linh_quang.png",
+        "spec": "1.3m × 2.1m × 1.3m | Đầu xúc tu y=0 | 4.400 tris",
+        "prompt": "3D game asset, bioluminescent translucent crystal sea-jellyfish monster with glowing aqua-pink bell dome and six hanging luminous tentacles, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 25 · Đảo Hải Đăng Lửa Xanh", "name": "Thanh Hỏa Thủ Vệ (Cận chiến · Hỏa)",
+        "glb": "quai_m25_thanh_hoa_ve.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m25_thanh_hoa_ve.png",
+        "spec": "1.4m × 2.25m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris",
+        "prompt": "3D game asset, nocturnal lighthouse guardian warrior in dark basalt-and-bronze armor with enclosed visor helm holding a halberd burning with emerald-cyan spirit flame, A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 25 · Đảo Hải Đăng Lửa Xanh", "name": "Thanh Liên Hỏa Linh (Đánh xa · Hỏa)",
+        "glb": "quai_m25_linh_hoa_dang.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m25_linh_hoa_dang.png",
+        "spec": "1.3m × 2.0m × 1.3m | Đáy lơ lửng y=0 | 4.500 tris",
+        "prompt": "3D game asset, floating antique Dong Son bronze lighthouse lantern spirit surrounded by three glowing emerald-turquoise lotus flame petals, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 25 · Tiểu Boss Đảo Hải Đăng", "name": "Hộ Đèn Thanh Hỏa Cự Tượng (Boss Map 25 & 29)",
+        "glb": "boss_hai_dang_cu_tuong.glb", "destDir": r"src\assets\quai-vat", "img": "boss_hai_dang_cu_tuong.png",
+        "spec": "3.2m × 4.8m × 2.6m | Giữa 2 chân y=0, Heavy A-pose | 12.000 tris",
+        "prompt": "3D game asset, colossal 4.8m bronze-and-basalt lighthouse guardian boss with enclosed Dong Son Lac-bird helmet, glowing turquoise-emerald flame furnace in chest, holding a massive bronze anchor-halberd, heavy A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 26 · Đảo Hóa Đá · Hòn Vọng Phu", "name": "Thạch Hóa Hải Tà (Cận chiến · Thổ)",
+        "glb": "quai_m26_thach_hoa_binh.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m26_thach_hoa_binh.png",
+        "spec": "1.5m × 2.2m × 1.15m | Giữa 2 chân y=0, A-pose | 5.400 tris",
+        "prompt": "3D game asset, petrified grey coastal stone warrior golem covered in weathered rock texture wielding a heavy stone warhammer with amber runes, strictly NO skulls, A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 26 · Đảo Hóa Đá · Hòn Vọng Phu", "name": "Hóa Thạch Tà Phù (Đánh xa · Thổ)",
+        "glb": "quai_m26_am_thach_phu.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m26_am_thach_phu.png",
+        "spec": "1.3m × 2.1m × 1.3m | Đáy lơ lửng y=0 | 4.200 tris",
+        "prompt": "3D game asset, floating hexagonal petrified stone rune monolith spirit orbited by four small glowing amber Dong Son stone talismans, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 27 · Vườn rong biển sâu", "name": "Hải Xà Rong Xanh (Cận chiến · Mộc)",
+        "glb": "quai_m27_hai_xa_rong.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m27_hai_xa_rong.png",
+        "spec": "1.5m × 2.1m × 2.4m | Bụng chạm y=0, Coiled S-pose | 5.400 tris",
+        "prompt": "3D game asset, coiled deep-sea emerald kelp serpent monster with luminous green fin crest and golden eyes, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 27 · Vườn rong biển sâu", "name": "Linh Tảo Tiên Ngư (Đánh xa · Mộc)",
+        "glb": "quai_m27_linh_tao_nu.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m27_linh_tao_nu.png",
+        "spec": "1.4m × 2.2m × 1.2m | Đáy dải tảo y=0, Hovering A-pose | 5.600 tris",
+        "prompt": "3D game asset, graceful deep-ocean kelp siren spirit with flowing emerald seaweed robe-ribbons and pearl crown, hovering symmetrical A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 28 · Núi lửa ngầm ngoài khơi", "name": "Dung Nham Cự Giải (Cận chiến · Hỏa)",
+        "glb": "quai_m28_nham_giap_giai.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m28_nham_giap_giai.png",
+        "spec": "2.3m × 1.6m × 1.9m | Đáy 6 chân y=0 | 5.500 tris",
+        "prompt": "3D game asset, giant submarine volcanic crab monster with black obsidian shell cracked with glowing orange magma veins and molten pincers, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 28 · Núi lửa ngầm ngoài khơi", "name": "Hải Hỏa Nham Linh (Đánh xa · Hỏa)",
+        "glb": "quai_m28_hoa_hai_linh.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m28_hoa_hai_linh.png",
+        "spec": "1.4m × 2.1m × 1.4m | Đáy xoáy đá y=0 | 4.600 tris",
+        "prompt": "3D game asset, swirling submarine volcanic magma elemental formed of black basalt chunks orbiting a blazing orange lava core, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 29 · Mắt bão biển Đông", "name": "Lôi Hải Thiết Kỵ (Cận chiến · Kim)",
+        "glb": "quai_m29_loi_hai_giap.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m29_loi_hai_giap.png",
+        "spec": "1.45m × 2.28m × 1.1m | Giữa 2 chân y=0, A-pose | 5.800 tris",
+        "prompt": "3D game asset, storm-eye sea knight in dark navy-and-gold Dong Son plate armor with enclosed visor helm wielding an electric cyan lightning lance, A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 29 · Mắt bão biển Đông", "name": "Bão Lôi Hải Điểu (Đánh xa · Kim)",
+        "glb": "quai_m29_loi_dieu_bao.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m29_loi_dieu_bao.png",
+        "spec": "2.9m × 1.35m × 1.7m | Tâm ngực (0,0,0), T-wing sải phẳng | 4.200 tris",
+        "prompt": "3D game asset, mythical storm-sea thunder bird spirit with burnished gold and electric-blue feathers, wings spread flat horizontally in T-wing pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 30 · Vực Hạ Long", "name": "Long Uyên Hộ Vệ (Cận chiến · Thủy)",
+        "glb": "quai_m30_long_ve_vuc.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m30_long_ve_vuc.png",
+        "spec": "1.5m × 2.3m × 1.15m | Giữa 2 chân y=0, A-pose | 6.000 tris",
+        "prompt": "3D game asset, abyssal Ha Long dragon-scale royal guard warrior in sapphire-jade scale armor and enclosed golden dragon-crest helmet wielding an azure polearm glaive, symmetrical A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 30 · Vực Hạ Long", "name": "Vực Thẳm Huyền Thủy Sư (Đánh xa · Thủy)",
+        "glb": "quai_m30_huyen_thuy_su.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m30_huyen_thuy_su.png",
+        "spec": "1.4m × 2.25m × 1.3m | Đáy xoáy nước y=0, A-pose | 5.600 tris",
+        "prompt": "3D game asset, abyssal Vietnamese water-sage spirit in deep-blue and gold ceremonial robes hovering over a small water vortex ring with five orbiting glowing cyan pearls, A-pose, PBR"
+    },
+    {
+        "cat": "h3_quai", "catLabel": "Quái & Boss Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 30 · Đại Boss Vực Hạ Long", "name": "Đại Boss Giao Long Hộ Châu (Trấn Ải Vực Hạ Long · Map 30)",
+        "glb": "boss_giao_long_ha_long.glb", "destDir": r"src\assets\quai-vat", "img": "boss_giao_long_ha_long.png",
+        "spec": "3.8m × 5.8m × 4.2m | Đáy xoáy rồng y=0, Coiled upright battle pose | 15.000 tris",
+        "prompt": "3D game asset, colossal 5.8m Vietnamese Eastern Sea-Dragon boss Giao Long coiled upright in majestic battle stance, emerald-sapphire dragon scales, golden coral antlers, glowing cyan-gold dual-ring Dong Son seal halo behind its back, holding a sea-halberd and glowing Dragon Pearl, AAA ARPG boss PBR"
+    },
+
+    # ================= NHÓM 9: 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 3 BIỂN ĐẢO (MAP 21 -> MAP 30) — 10 MÓN CẦN DỰNG =================
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 21 · Rừng đước cửa sông", "name": "Cổ Đước Rễ Nơm Khổng Lồ Đi Bằng Rễ Như Đôi Chân",
+        "glb": "lm_m21_cay_duoc_re_nom.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m21_cay_duoc_re_nom.png",
+        "spec": "9.0m × 10.5m × 9.0m | Đáy 10 chân rễ y=0 | 8.500 tris",
+        "prompt": "3D game environment asset, giant ancient Vietnamese mangrove tree standing high on ten thick arching stilt-roots like walking legs with lush emerald canopy and glowing green seed pods, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 22 · Mê cung núi đá vôi", "name": "Đảo Đá Vảy Rồng Xếp Lớp Như Mái Ngói Cổ",
+        "glb": "lm_m22_dao_da_vay_rong.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m22_dao_da_vay_rong.png",
+        "spec": "8.0m × 11.5m × 8.0m | Đáy chân đảo y=0 | 7.500 tris",
+        "prompt": "3D game environment asset, towering Ha Long Bay karst rock pinnacle made of layered curved grey limestone slabs stacked like giant fossilized dragon scales with golden mineral veins, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 23 · Nghĩa địa thuyền cổ", "name": "Chiến Thuyền Cổ Tông Môn Gãy Đôi Dựng Đứng (0% xương người)",
+        "glb": "lm_m23_thuyen_co_gay_doi.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m23_thuyen_co_gay_doi.png",
+        "spec": "7.5m × 13.0m × 8.5m | Đáy ghềnh đá y=0 | 9.500 tris",
+        "prompt": "3D game environment asset, ancient Vietnamese wooden sect warship broken in half with the verdigris bronze Lac-bird prow jutting steeply upward from a rocky reef base, strictly NO human bones or skulls, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 24 · Rừng san hô đáy vịnh", "name": "Cự Trai Ngọc Khổng Lồ Há Miệng Trống Ngọc",
+        "glb": "lm_m24_cu_trai_trong_ngoc.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m24_cu_trai_trong_ngoc.png",
+        "spec": "8.5m × 6.5m × 7.5m | Đáy bệ đá san hô y=0 | 8.000 tris",
+        "prompt": "3D game environment asset, giant open prehistoric sea pearl-clam monument on a crimson-and-cyan coral rock base, iridescent nacre interior with an empty glowing aqua pearl socket, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 25 · Đảo Hải Đăng Lửa Xanh", "name": "Ngọn Hải Đăng Đá Cổ Cháy Bùng Lửa Xanh Lam Ngọc",
+        "glb": "lm_m25_hai_dang_lua_xanh.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m25_hai_dang_lua_xanh.png",
+        "spec": "6.8m × 14.5m × 6.8m | Đáy bệ tháp y=0 | 8.500 tris",
+        "prompt": "3D game environment asset, ancient Vietnamese black-basalt and verdigris-bronze coastal lighthouse tower embossed with Dong Son sun motifs, crowned with a blazing emerald-cyan spirit flame, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 26 · Đảo Hóa Đá · Hòn Vọng Phu", "name": "Tượng Đá Hòn Vọng Phu Uy Nghiêm Ngóng Biển",
+        "glb": "lm_m26_hon_vong_phu.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m26_hon_vong_phu.png",
+        "spec": "6.5m × 13.5m × 6.5m | Đáy bệ vách đá y=0 | 8.000 tris",
+        "prompt": "3D game environment asset, revered towering natural coastal cliff rock statue shaped like a traditional Vietnamese mother cradling her child gazing out to sea Hon Vong Phu on a stone plinth with subtle warm golden aura runes at base, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 27 · Vườn rong biển sâu", "name": "Cụm Đại Lâm Rong Biển Khổng Lồ Cao Như Rừng Tre",
+        "glb": "lm_m27_rung_rong_bien_sau.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m27_rung_rong_bien_sau.png",
+        "spec": "6.0m × 11.0m × 6.0m | Đáy rạn đá rêu y=0 | 6.800 tris",
+        "prompt": "3D game environment asset, cluster of towering underwater giant emerald sea-kelp stalks with luminous green blades swaying upward from a mossy coral-stone seabed plinth, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 28 · Núi lửa ngầm ngoài khơi", "name": "Miệng Núi Lửa Ngầm Đỏ Rực & Bia Cọc Hai Tầng Chữ",
+        "glb": "lm_m28_mieng_nui_lua_ngam.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m28_mieng_nui_lua_ngam.png",
+        "spec": "10.0m × 5.2m × 10.0m | Đáy hắc diện thạch y=0 | 8.200 tris",
+        "prompt": "3D game environment asset, submarine volcanic crater cone made of black obsidian rock with glowing molten orange magma pool inside the rim and a dual-layered bronze seal tablet beside it, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 29 · Mắt bão biển Đông", "name": "Đài Mắt Bão & Cột Sét Kim Quang Đứng Yên",
+        "glb": "lm_m29_cot_set_mat_bao.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m29_cot_set_mat_bao.png",
+        "spec": "6.5m × 15.0m × 6.5m | Đáy đài đá bazan y=0 | 7.600 tris",
+        "prompt": "3D game environment asset, ancient dark basalt storm-eye altar pedestal supporting a stationary crackling golden-cyan lightning pillar encircled by floating bronze chain rings, PBR"
+    },
+    {
+        "cat": "h3_canh", "catLabel": "10 Đại Kỳ Quan Hồi 3 (Map 21–30)", "doneGlb": False,
+        "map": "Map 30 · Vực Hạ Long", "name": "Long Đài & Viên Ngọc Rồng (Long Châu) To Bằng Mặt Trăng",
+        "glb": "lm_m30_long_chau_day_vuc.glb", "destDir": r"src\assets\phe-tich", "img": "lm_m30_long_chau_day_vuc.png",
+        "spec": "10.5m × 11.5m × 10.5m | Đáy bệ Long Đài y=0 | 9.500 tris",
+        "prompt": "3D game environment asset, monumental abyssal Dragon Altar supporting a giant luminous moon-sized cyan-gold Dragon Pearl Long Chau encircled by two intersecting ancient Dong Son bronze seal rings, PBR"
+    },
 ]
 
 # Kiểm định nghiêm ngặt: 100% ảnh mẫu phải tồn tại thật trên ổ cứng
@@ -1123,9 +1351,9 @@ def build_html(rel_img_prefix: str) -> str:
   }}
   .workspace {{
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 430px;
-    gap: 18px;
-    padding: 16px 20px 60px;
+    grid-template-columns: minmax(0, 1fr) 365px;
+    gap: 14px;
+    padding: 14px 16px 60px;
     align-items: start;
   }}
   @media (max-width: 1120px) {{
@@ -1152,10 +1380,10 @@ def build_html(rel_img_prefix: str) -> str:
   }}
   .row-main {{
     display: grid;
-    grid-template-columns: 42px 34px minmax(230px, 1.15fr) minmax(200px, 1.25fr) 155px auto;
+    grid-template-columns: 34px 24px minmax(242px, 1.32fr) minmax(150px, 1.12fr) 128px auto;
     align-items: center;
-    gap: 10px;
-    padding: 9px 14px;
+    gap: 9px;
+    padding: 8px 11px;
   }}
   @media (max-width: 820px) {{
     .row-main {{
@@ -1181,17 +1409,21 @@ def build_html(rel_img_prefix: str) -> str:
     border: 1px solid rgba(87, 209, 201, 0.35);
     color: #7ef0e8;
     font-family: Consolas, "Courier New", monospace;
-    font-size: 13.5px;
+    font-size: 12.8px;
     font-weight: 700;
-    padding: 6px 11px;
+    padding: 6px 10px;
     border-radius: 7px;
     cursor: pointer;
     text-align: left;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     width: fit-content;
+    min-width: 0;
     max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     transition: all 0.12s ease;
   }}
   .file-btn:hover {{
@@ -1470,9 +1702,11 @@ def build_html(rel_img_prefix: str) -> str:
     <button class="tab-btn" data-cat="lang_that_doai">🏡 Làng Thát Đoài & Quýt Cụp ({cat_count('lang_that_doai')})</button>
     <button class="tab-btn" data-cat="h1_quai">Quái & Boss Hồi 1 ({cat_count('h1_quai')})</button>
     <button class="tab-btn" data-cat="h2_quai">Quái & Boss Hồi 2 ({cat_count('h2_quai')})</button>
+    <button class="tab-btn" data-cat="h3_quai">🌊 Quái & Boss Hồi 3 ({cat_count('h3_quai')})</button>
     <button class="tab-btn" data-cat="h1_canh">Kỳ Quan Hồi 1 ({cat_count('h1_canh')})</button>
     <button class="tab-btn" data-cat="h1_den">Đèn Hồi 1 ({cat_count('h1_den')})</button>
     <button class="tab-btn" data-cat="h2_canh">Kỳ Quan Hồi 2 ({cat_count('h2_canh')})</button>
+    <button class="tab-btn" data-cat="h3_canh">🐉 Kỳ Quan Hồi 3 ({cat_count('h3_canh')})</button>
     <button class="tab-btn" data-cat="vukhi_giap">Vũ Khí & Giáp ({cat_count('vukhi_giap')})</button>
     <button class="tab-btn" data-cat="da_co_glb">✅ Đã có GLB ({done_count})</button>
 
@@ -1878,13 +2112,16 @@ def build_markdown() -> str:
     ]
 
     groups = [
+        ("lang_that_doai", f"## 0. LÀNG THÁT ĐOÀI, ĐÔI CHÓ QUÝT & CỤP VÀ CÁC NPC — {cat_count('lang_that_doai')} MÔ HÌNH"),
         ("h1_quai", f"## I. QUÁI & ĐẠI BOSS HỒI 1 CÒN LẠI (MAP 7 → MAP 10) — {cat_count('h1_quai')} MÔ HÌNH"),
         ("h2_quai", f"## II. QUÁI & ĐẠI BOSS HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_quai')} MÔ HÌNH"),
-        ("h1_canh", f"## III. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_canh')} MÔ HÌNH"),
-        ("h1_den", f"## IV. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_den')} MÔ HÌNH"),
-        ("h2_canh", f"## V. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_canh')} MÔ HÌNH"),
-        ("vukhi_giap", f"## VI. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — {cat_count('vukhi_giap')} MÔ HÌNH"),
-        ("da_co_glb", f"## VII. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — {done_count} MÔ HÌNH"),
+        ("h3_quai", f"## III. QUÁI & ĐẠI BOSS HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — {cat_count('h3_quai')} MÔ HÌNH"),
+        ("h1_canh", f"## IV. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_canh')} MÔ HÌNH"),
+        ("h1_den", f"## V. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_den')} MÔ HÌNH"),
+        ("h2_canh", f"## VI. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_canh')} MÔ HÌNH"),
+        ("h3_canh", f"## VII. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — {cat_count('h3_canh')} MÔ HÌNH"),
+        ("vukhi_giap", f"## VIII. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — {cat_count('vukhi_giap')} MÔ HÌNH"),
+        ("da_co_glb", f"## IX. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — {done_count} MÔ HÌNH"),
     ]
 
     for cat_key, heading in groups:

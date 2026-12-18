@@ -52,9 +52,29 @@
     "name": "Đột phá đan Tụ Khí",
     "realm": "tu_khi",
     "kind": "breakthrough",
+    "note": "Luyện từ 5 viên Ngọc phù sa sông Hồng, hộ tâm vượt Thiên Kiếp từ Tụ Khí bước lên cảnh giới Ngưng Thần.",
     "recipe": {
       "ngoc_phu_sa": 5,
       "coins": 480
+    }
+  },
+  "ngoc_trai_ha_long": {
+    "name": "Ngọc trai vịnh Hạ Long",
+    "region": "bien_dao",
+    "kind": "material",
+    "drop": {
+      "elite": 0.3,
+      "boss": 1
+    }
+  },
+  "dot_pha_dan_ngung_than": {
+    "name": "Đột phá đan Ngưng Thần",
+    "realm": "ngung_than",
+    "kind": "breakthrough",
+    "note": "Kết tinh từ 5 viên Ngọc trai vịnh Hạ Long hấp thụ hơi thở Long Châu đáy vực, hộ mệnh vượt Thiên Kiếp tiến lên Hóa Đạo.",
+    "recipe": {
+      "ngoc_trai_ha_long": 5,
+      "coins": 960
     }
   },
   "nuoc_gieng_ngoc": {

@@ -372,7 +372,10 @@ export class Village {
     for (const n of data.npcs) {
       const npc = n.id === 'thay_dia_ly' ? makeGeomancer() : M.makeNpc(n.model || n.id);
       put(npc.root, n.x, n.z, n.face);
-      const lbl = addFloatingLabel(n.name, n.role, n.x, 2.68, n.z);
+      const lblX = n.id === 'lam' ? n.x + 0.52 : n.x;
+      const lblY = n.id === 'lam' ? 3.16 : n.id === 'tho_ren' ? 2.34 : 2.68;
+      const lblZ = n.id === 'lam' ? n.z - 0.48 : n.z;
+      const lbl = addFloatingLabel(n.name, n.role, lblX, lblY, lblZ);
       this.people.push(npc);
 
       if (n.id === 'lam') {

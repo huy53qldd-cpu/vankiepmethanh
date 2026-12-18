@@ -120,15 +120,21 @@ export class BossRoom {
       this.dreadAwakeSpoken = true;
       const bossId = this.game.mapDef?.boss;
       const line =
-        bossId === 'boss_ngu_tinh'
-          ? 'Cẩn thận! Huyết phù sa cửa biển đã thức tỉnh Cự Quái Ngư Tinh — coi chừng mũi đinh ba cuồng triều và vòi rồng thủy lôi của nó!'
-          : bossId === 'boss_thuy_giao_ho_coc'
-            ? 'Cẩn thận! Tà khí dưới đáy sông đã hóa thành Hải Giao Hộ Cọc — lướt né luồng đinh ba sóng ngầm của nó!'
-            : bossId === 'boss_co_loa'
-              ? 'Cẩn thận! Tà trận đã chiếm xác Hộ Thành Thần Cơ Cự Tượng Cổ Loa — coi chừng cự kích và mưa tên đồng Liên Châu!'
-              : bossId === 'boss_dinh_tan_vien'
-                ? 'Cẩn thận! Chấp niệm hộ ấn ngàn năm trên Đỉnh Đầu Rồng đã bùng phát — coi chừng Pháp Luân Lôi Điện của Cự Thần!'
-                : 'Cẩn thận! Huyết khí vạn năm dưới cọc đồng đã nhập vào Đồng Nhân — đừng đứng trực diện dưới lưỡi đại kiếm của nó!';
+        bossId === 'boss_giao_long_ha_long'
+          ? 'Cẩn thận! Hai tầng xiềng xích dưới đáy Vực Hạ Long đã rạn nứt — Giao Long Hộ Châu vừa trỗi dậy giữ viên Ngọc Rồng!'
+          : bossId === 'boss_hai_dang_ho_an'
+            ? 'Cẩn thận! Thanh Liên Linh Hỏa trên đỉnh Hải Đăng đã kích hoạt Cự Tượng Hộ Ấn — lướt né luồng kích lửa xanh của nó!'
+            : bossId === 'boss_hai_yeu_ho_coc'
+              ? 'Cẩn thận! Oán khí biển Đông đã nhập vào Trấn Hải Đồng Giáp Vệ — coi chừng đòn trọng kích phá sóng của nó!'
+              : bossId === 'boss_ngu_tinh'
+                ? 'Cẩn thận! Huyết phù sa cửa biển đã thức tỉnh Cự Quái Ngư Tinh — coi chừng mũi đinh ba cuồng triều và vòi rồng thủy lôi của nó!'
+                : bossId === 'boss_thuy_giao_ho_coc'
+                  ? 'Cẩn thận! Tà khí dưới đáy sông đã hóa thành Hải Giao Hộ Cọc — lướt né luồng đinh ba sóng ngầm của nó!'
+                  : bossId === 'boss_co_loa'
+                    ? 'Cẩn thận! Tà trận đã chiếm xác Hộ Thành Thần Cơ Cự Tượng Cổ Loa — coi chừng cự kích và mưa tên đồng Liên Châu!'
+                    : bossId === 'boss_dinh_tan_vien'
+                      ? 'Cẩn thận! Chấp niệm hộ ấn ngàn năm trên Đỉnh Đầu Rồng đã bùng phát — coi chừng Pháp Luân Lôi Điện của Cự Thần!'
+                      : 'Cẩn thận! Huyết khí vạn năm dưới cọc đồng đã nhập vào Đồng Nhân — đừng đứng trực diện dưới lưỡi đại kiếm của nó!';
       this.game.ui?.whisper?.('Tàn hồn Sư phụ (Ngọc bội)', line, 'jade', 5.5);
     }
   }

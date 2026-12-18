@@ -196,6 +196,76 @@
       "afterStake": "ẦM! Cọc đại phong ấn số 20 nổ tung — dòng phù sa đỏ ấm áp cuộn trào ra biển cả! Nhưng dưới đáy sóng vừa vẳng lên một giọng nam nhân lịch thiệp khẽ khen: 'Đa tạ tiểu hữu...'",
       "bambooTitle": "Vảy ngược ánh kim của Ngư Tinh Cửa Biển",
       "bambooText": "Hai mươi cọc đầu và mạch máu rồng đã thông, Làng Thát Đoài sắp mở hội bên bến nước. Nhưng tiếng cười điềm đạm dưới đáy vực chính là tàn hồn Cao Biền vừa tỉnh lại một phần..."
+    },
+    "map_21": {
+      "stakeName": "Cọc 21 · Rừng đước cửa sông (Khởi đầu Hồi 3: Biển Đảo)",
+      "enter": "Ba người đóng bè vượt cửa biển ra khơi! Cây đước cổ thụ xòe chùm rễ nơm như đôi chân bước trên bãi triều — dùng Lướt Tàn Ảnh vượt bùn lầy và chém Quả Đước Linh Mộc trói bầy Hải Giải!",
+      "afterStake": "Cọc thứ hai mươi mốt bật khỏi bãi triều! Thủy triều trong xanh nâng chiếc bè tre lướt thẳng ra vịnh đá ngàn đảo ngoài khơi.",
+      "bambooTitle": "Mảnh ván bè khắc dấu Lam ở cửa biển",
+      "bambooText": "Ghi chép của Lam khi nghe mạch nước mặn: 'Từ cửa sông ra tới đáy Vực Hạ Long có mười huyệt biển khóa chặt viên Long Châu của rồng thần.'"
+    },
+    "map_22": {
+      "stakeName": "Cọc 22 · Mê cung núi đá vôi",
+      "enter": "Hàng ngàn đảo đá vôi nhô lên giữa vịnh biển biếc — nhìn kỹ kìa, từng lớp phiến đá xếp khít như vảy lưng rồng hóa thạch! Chém vào Trụ Thạch Lân để cộng hưởng sóng chấn phá giáp khôi lỗi đá!",
+      "afterStake": "Sóng chấn ấm áp lan khắp dãy đảo vảy rồng! Mặt nước vịnh xanh ngọc bốc hơi sương nhẹ, mở lối vào vùng ghềnh đá ngầm cổ xưa.",
+      "bambooTitle": "Mảnh đá vảy rồng giữa vịnh ngàn đảo",
+      "bambooText": "Vân đá tự nhiên xếp chồng như mái ngói cổ: cả vịnh biển mênh mông này chính là tấm lưng rồng hộ quốc ngủ say suốt ngàn năm."
+    },
+    "map_23": {
+      "stakeName": "Cọc 23 · Nghĩa địa thuyền cổ",
+      "enter": "Chiến thuyền cổ mang cờ hiệu tông môn gãy làm đôi dựng đứng trên ghềnh đá ngầm! Đánh vang Mỏ Neo Đồng Trấn Hải để phóng sét kim quang siêu độ những bộ giáp đồng tà hóa!",
+      "afterStake": "Tiếng đồng ngân vang tiễn biệt các bậc tiền bối bản môn từng ra khơi gia cố đai cọc thuở trước. Dưới sườn thuyền vỡ lộ lối lặn xuống đáy vịnh san hô...",
+      "bambooTitle": "Hải đồ bọc sáp ong trong khoang thuyền vỡ",
+      "bambooText": "Nhật ký hàng hải của trưởng lão đời thứ ba: 'Đai vàng tổ sư đang mòn dần vì nước mặn. Tuyệt đối không được nhổ suông nếu chưa giữ vững ngọc tâm thứ năm mươi!'"
+    },
+    "map_24": {
+      "stakeName": "Cọc 24 · Rừng san hô đáy vịnh",
+      "enter": "Bước dưới đáy vịnh rực rỡ san hô lưu ly, vỏ Cự Trai Khổng Lồ há miệng nhưng bệ ngọc bên trong đã trống rỗng! Chạm vào cột bong bóng hơi thở rồng ấm áp để hồi phục sinh lực và linh khí!",
+      "afterStake": "Cọc đồng găm giữa rạn san hô vỡ nát! Hơi thở rồng sủi bong bóng ấm rực cả đáy vịnh, chỉ thẳng về phía hòn đảo có ngọn lửa xanh trong sương chiều.",
+      "bambooTitle": "Mảnh xà cừ trong lòng Cự Trai trống ngọc",
+      "bambooText": "Vết cạy trên bệ trai cổ cho thấy Cao Biền đã dời viên Long Châu xuống đáy vực sâu nhất của vịnh biển để lấy linh khí ngọc rồng nuôi chính tàn hồn hắn."
+    },
+    "map_25": {
+      "stakeName": "Cọc 25 · Đảo Hải Đăng Lửa Xanh",
+      "enter": "Ngọn hải đăng đá cổ trên mũi đảo bùng cháy linh hỏa xanh lam ngọc! Chém kích hoạt Đài Kính Đồng để hội tụ luồng Thanh Liên Linh Hỏa thiêu rụi tà ma giữa sương biển!",
+      "afterStake": "Lửa xanh trên đỉnh hải đăng sáng trong vắt! Bóng ký ức ông lão gác đèn hiện lên: 'Bốn mươi năm trước, lão chưởng môn từng dắt cậu thiếu niên tên Khải ra đây kiểm tra đai ấn...'",
+      "bambooTitle": "Sổ gác đèn ố muối trên Đảo Hải Đăng",
+      "bambooText": "Nét bút cũ của người gác đèn hải đăng: 'Cậu bé Khải năm ấy cứ hỏi mãi làm sao cứu được người thân đã khuất nếu hồn họ bị giam vào trận pháp họ Cao...'"
+    },
+    "map_26": {
+      "stakeName": "Cọc 26 · Đảo Hóa Đá · Hòn Vọng Phu",
+      "enter": "Tà khí làm cả xóm chài ven đảo đông cứng thành đá lạnh, chỉ có tượng Hòn Vọng Phu uy nghiêm trên đỉnh vách vẫn tỏa kim quang che chở! Đứng trong vòng sáng Hộ Tâm để hóa giải sương hóa đá!",
+      "afterStake": "Cọc tà nhổ lên, hơi ấm hồng hào lan khắp đảo đá — những bức tượng dân chài khẽ cử động ngón tay sống lại dưới ánh mắt dịu dàng của Hòn Vọng Phu!",
+      "bambooTitle": "Lời khấn khắc dưới chân vách Vọng Phu",
+      "bambooText": "Lòng chung thủy và tình thương của bậc tiền nhân hóa thành linh khí bất khuất trên đảo đá, ngay cả tà chú độc địa của Cao Biền cũng không thể xâm phạm."
+    },
+    "map_27": {
+      "stakeName": "Cọc 27 · Vườn rong biển sâu",
+      "enter": "Rừng rong biển khổng lồ cao như rừng tre đung đưa dưới những luồng nắng xuyên mặt nước! Bước vào Giếng Nắng Xuyên Hải để hồi sức, nghe Lam khẽ tâm sự chuyện ngày sông cạn...",
+      "afterStake": "Ánh sáng mặt nước rọi bừng cả khu rừng rong xanh thẳm. Lam nắm chặt Sổ Long Mạch dặn khẽ: 'Sau này nếu ngọc bội sư phụ có bề gì, cứ áp tay xuống đất, em sẽ nghe mạch nước dẫn đường!'",
+      "bambooTitle": "Sợi dây gai kết vỏ ốc của cô lái đò Lam",
+      "bambooText": "Lời hẹn của Lam giữa vườn rong biển sâu: 'Mạch nước đại dương hay mạch suối đầu nguồn đều chảy về một nhịp tim. Người giữ tâm sáng thì biển sâu cũng mở lối.'"
+    },
+    "map_28": {
+      "stakeName": "Cọc 28 · Núi lửa ngầm ngoài khơi",
+      "enter": "Đêm buông trên biển khơi, miệng núi lửa ngầm đỏ rực dung nham sủi bọt hơi nước trắng xóa! Lướt Tàn Ảnh né các mạch phun hỏa sơn và nhìn kỹ hai tầng chữ khắc chồng trên thân cọc!",
+      "afterStake": "Lớp vỏ rỉ đen bong ra, lộ rõ sự thật chấn động trên thân cọc: tầng chữ dưới là bùa Cao Biền yểm rồng, còn tầng đai vàng Đông Sơn bên trên của tổ sư lại dùng để khóa ngược chính họ Cao!",
+      "bambooTitle": "Mảnh đai đồng hai tầng chữ Núi Lửa Ngầm",
+      "bambooText": "Chữ khắc chồng hai lớp rõ mồn một: 'Trận dưới khóa Long Châu rồng Việt — Trận trên mượn oai rồng khóa chặt tàn hồn Cao Biền vĩnh viễn dưới đáy biển.'"
+    },
+    "map_29": {
+      "stakeName": "Cọc 29 · Mắt bão biển Đông",
+      "enter": "Bức tường giông tố gào thét vây quanh khoảng lặng Mắt Bão, nơi Cột Sét Kim Quang khổng lồ đứng yên nối liền trời biển! Chém vào Trụ Đồng Thu Lôi để dẫn chớp giật tan bầy lôi yêu!",
+      "afterStake": "Khe cọc thứ hai mươi chín vừa nứt toạc, trong tiếng sấm rền vang rõ mồn một giọng nam nhân điềm đạm từ đáy vực: 'Đa tạ tiểu hữu đã vất vả mở giúp bản tọa nửa tòa lồng!'",
+      "bambooTitle": "Mảnh xích cháy sém sét giữa tâm Mắt Bão",
+      "bambooText": "Sư huynh Khải tái mặt lùi nửa bước trong mưa bão, còn giọng sư phụ trong ngọc bội run lên: 'Không xong rồi... Dưới Vực Hạ Long, Giao Long hộ ấn sắp không kìm nổi nữa!'"
+    },
+    "map_30": {
+      "stakeName": "Cọc 30 · Vực Hạ Long · Long Châu Đáy Vực (Lõi Phong Ấn Số 3)",
+      "enter": "Đáy vực Hạ Long tối thẳm bừng sáng bởi Viên Ngọc Rồng (Long Châu) khổng lồ to bằng mặt trăng! Đại Boss Giao Long Hộ Ấn đã trỗi dậy giữa hai tầng xiềng xích — quyết chiến đoạt lại Long Châu!",
+      "afterStake": "ẦM! Đại cọc số 30 vỡ nát — Rồng Thần nuốt lại viên Long Châu sáng rực cả biển Đông! Nhưng Giao Long trước khi hóa quang đã gầm toạc sự thật 'Trận đè lên trận': rồng lấy lại ngọc, hồn Cao Biền cũng lấy lại nửa thân!",
+      "bambooTitle": "Vảy ngọc Long Châu đáy Vực Hạ Long",
+      "bambooText": "Ba mươi huyệt Bắc Bộ và Vịnh Biển đã mở trọn! Rồng thần lấy lại minh châu, nhưng nửa tàn hồn Cao Biền đã thoát khỏi lồng biển, bay về dãy núi lửa miền Trung chờ người mở chốt..."
     }
   }
 }

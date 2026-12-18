@@ -146,12 +146,13 @@ export class LongMachPanel {
 
   _renderDragonVeinSvg() {
     const total = this.maps.length;
-    // Bố trí đường cong chữ S Long Mạch từ Núi Tản Viên -> Châu Thổ Sông Hồng -> Vịnh Biển Đông
+    const svgH = total > 22 ? 495 : 320;
+    // Bố trí đường cong chữ S Long Mạch mượt đều từ Núi Tản Viên -> Châu Thổ Sông Hồng -> Quần đảo Vịnh Hạ Long
     const pts = this.maps.map((m, i) => {
       const t = total > 1 ? i / (total - 1) : 0;
-      const y = 26 + t * 268;
-      const sCurve = Math.sin(t * Math.PI * 2.15 + 0.45) * 58;
-      const x = 115 + sCurve;
+      const y = 24 + t * (svgH - 48);
+      const sCurve = Math.sin(t * Math.PI * 2.3 + 0.35) * 68;
+      const x = 120 + sCurve;
       const cleared = this.save.data.cleared.includes(m.id);
       const open = this.allowAll || this.isUnlocked(m);
       return { m, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, cleared, open };
@@ -164,20 +165,21 @@ export class LongMachPanel {
     const nodesSvg = pts
       .map((p) => {
         const isBoss = p.m.index % 10 === 0;
-        const r = isBoss ? 8.2 : 5.6;
+        const r = isBoss ? 7.2 : 4.8;
         const cls = p.cleared ? 'cleared' : p.open ? 'open' : 'locked';
         const sel = p.m.id === this.focusMapId ? ' focused' : '';
+        const labelLeft = p.x > 120;
         return `
           <g class="slm-svg-node ${cls}${sel}" data-node-map="${p.m.id}">
-            <circle cx="${p.x}" cy="${p.y}" r="${r + 3}" class="ring" />
+            <circle cx="${p.x}" cy="${p.y}" r="${r + 2.6}" class="ring" />
             <circle cx="${p.x}" cy="${p.y}" r="${r}" class="core" />
-            <text x="${p.x + (p.x > 115 ? -13 : 13)}" y="${p.y + 3.5}" text-anchor="${p.x > 115 ? 'end' : 'start'}">${p.m.index}</text>
+            <text x="${p.x + (labelLeft ? -11.5 : 11.5)}" y="${p.y + 3.2}" text-anchor="${labelLeft ? 'end' : 'start'}">${p.m.index}</text>
           </g>`;
       })
       .join('');
 
     return `
-      <svg viewBox="0 0 230 320" class="slm-dragon-svg" role="img" aria-label="Địa đồ Long Mạch">
+      <svg viewBox="0 0 240 ${svgH}" class="slm-dragon-svg" role="img" aria-label="Địa đồ Long Mạch">
         <path d="${pathD}" class="vein-base" fill="none" />
         ${activeD ? `<path d="${activeD}" class="vein-lit" fill="none" />` : ''}
         ${nodesSvg}

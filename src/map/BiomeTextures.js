@@ -1282,6 +1282,429 @@ export function getBiomeTextureSet(biome, baseTex) {
         }),
       };
 
+    // ================= HỒI 3: BIỂN ĐẢO (MAP 21 -> MAP 30) =================
+    // MAP 21: RỪNG ĐƯỚC CỬA SÔNG — Bùn phù sa mặn đan chằng chịt rễ đước nâu đỏ & vệt hàu trắng
+    case 'rung_duoc_cua_song':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m21_mangrove_root_mud', (g, W, H) => {
+          const rnd = seededRand(212101);
+          g.fillStyle = '#2d2b24';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 48; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 62, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 24 + rnd() * 28, 16 + rnd() * 20, 7, rnd, 0.28);
+              g.fillStyle = i % 2 === 0 ? 'rgba(64, 74, 52, 0.45)' : 'rgba(42, 34, 26, 0.5)';
+              g.fill();
+            });
+          }
+          // Gân rễ đước bò ngang mặt bùn cửa sông
+          for (let i = 0; i < 28; i++) {
+            let rx = rnd() * W;
+            let ry = rnd() * H;
+            g.strokeStyle = 'rgba(112, 74, 48, 0.52)';
+            g.lineWidth = 3.2;
+            g.beginPath();
+            g.moveTo(rx, ry);
+            for (let s = 0; s < 4; s++) {
+              rx += (rnd() - 0.5) * 52;
+              ry += (rnd() - 0.5) * 52;
+              g.lineTo(rx, ry);
+            }
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.08);
+        }),
+        wildFloor: buildCanvasTexture('m21_tidal_estuary_silt', (g, W, H) => {
+          const rnd = seededRand(212102);
+          g.fillStyle = '#222b26';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+        wall: buildCanvasTexture('m21_mangrove_bank_wall', (g, W, H) => {
+          const rnd = seededRand(212103);
+          g.fillStyle = '#2a3328';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 22: MÊ CUNG NÚI ĐÁ VÔI — Phiến đá vôi xám bạc xếp lớp như vảy lưng rồng & rêu ngọc vịnh biển
+    case 'nui_da_voi_ha_long':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m22_dragon_scale_karst', (g, W, H) => {
+          const rnd = seededRand(222201);
+          g.fillStyle = '#333d42';
+          g.fillRect(0, 0, W, H);
+          // Họa tiết phiến đá xếp lớp hình vảy rồng tự nhiên
+          for (let row = 0; row < 8; row++) {
+            const y = (row / 8) * H;
+            for (let col = 0; col < 6; col++) {
+              const x = ((col + (row % 2) * 0.5) / 6) * W;
+              drawWrapped(g, W, H, x, y, 56, () => {
+                const l = Math.round(74 + rnd() * 34);
+                drawIrregularPoly(g, 28, 20, 7, rnd, 0.16);
+                g.fillStyle = `rgb(${l - 4},${l + 4},${l + 8})`;
+                g.fill();
+                g.lineWidth = 2.4;
+                g.strokeStyle = '#1b2428';
+                g.stroke();
+              });
+            }
+          }
+          addGrain(g, W, H, rnd, 0.15, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m22_karst_emerald_moss', (g, W, H) => {
+          const rnd = seededRand(222202);
+          g.fillStyle = '#26383a';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.17, 0.08);
+        }),
+        wall: buildCanvasTexture('m22_layered_limestone_wall', (g, W, H) => {
+          const rnd = seededRand(222203);
+          g.fillStyle = '#2c363c';
+          g.fillRect(0, 0, W, H);
+          for (let y = 8; y < H; y += 22) {
+            g.fillStyle = 'rgba(18, 24, 28, 0.55)';
+            g.fillRect(0, y, W, 3);
+          }
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 23: NGHĨA ĐỊA THUYỀN CỔ — Đá ngầm bám hàu xen ván gỗ lim mục & đinh đồng gỉ xanh
+    case 'nghia_dia_thuyen_co':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m23_shipwreck_plank_reef', (g, W, H) => {
+          const rnd = seededRand(232301);
+          g.fillStyle = '#2a2e34';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 36; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 72, () => {
+              g.rotate((rnd() - 0.5) * 0.45);
+              g.fillStyle = i % 3 === 0 ? '#4e3928' : '#3a424a';
+              g.fillRect(-32, -10, 64, 20);
+              g.strokeStyle = '#181c20';
+              g.lineWidth = 2;
+              g.strokeRect(-32, -10, 64, 20);
+            });
+          }
+          addGrain(g, W, H, rnd, 0.17, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m23_barnacle_shoal', (g, W, H) => {
+          const rnd = seededRand(232302);
+          g.fillStyle = '#22282e';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.1);
+        }),
+        wall: buildCanvasTexture('m23_shoal_rock_wall', (g, W, H) => {
+          const rnd = seededRand(232303);
+          g.fillStyle = '#242b32';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 24: RỪNG SAN HÔ ĐÁY VỊNH — Cát xà cừ trắng lam xen mảnh san hô hồng đỏ & vân lưu ly
+    case 'rung_san_ho':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m24_coral_pearl_seabed', (g, W, H) => {
+          const rnd = seededRand(242401);
+          g.fillStyle = '#203c4c';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 54; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 58, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 20 + rnd() * 26, 15 + rnd() * 20, 7, rnd, 0.25);
+              g.fillStyle = i % 4 === 0 ? 'rgba(186, 84, 118, 0.36)' : 'rgba(64, 138, 162, 0.42)';
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.14, 0.1);
+        }),
+        wildFloor: buildCanvasTexture('m24_biolum_coral_sand', (g, W, H) => {
+          const rnd = seededRand(242402);
+          g.fillStyle = '#1a3242';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wall: buildCanvasTexture('m24_coral_reef_wall', (g, W, H) => {
+          const rnd = seededRand(242403);
+          g.fillStyle = '#1c3444';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.09);
+        }),
+      };
+
+    // MAP 25: ĐẢO HẢI ĐĂNG LỬA XANH — Phiến đá bazan đen ướt sóng phản chiếu mạch lửa xanh lam ngọc
+    case 'dao_hai_dang':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m25_lighthouse_basalt_flagstone', (g, W, H) => {
+          const rnd = seededRand(252501);
+          g.fillStyle = '#1e2832';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 48; i++) {
+            const l = Math.round(52 + rnd() * 32);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 68, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 28 + rnd() * 28, 20 + rnd() * 22, 6, rnd, 0.16);
+              g.fillStyle = `rgb(${l - 6},${l + 6},${l + 12})`;
+              g.fill();
+              g.lineWidth = 2.6;
+              g.strokeStyle = '#0e161e';
+              g.stroke();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.15, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m25_wet_headland_rock', (g, W, H) => {
+          const rnd = seededRand(252502);
+          g.fillStyle = '#18222c';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wall: buildCanvasTexture('m25_headland_cliff_wall', (g, W, H) => {
+          const rnd = seededRand(252503);
+          g.fillStyle = '#1a242e';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 26: ĐẢO HÓA ĐÁ · HÒN VỌNG PHU — Đá xám hóa thạch trầm mặc đan mạch kim quang ấm áp
+    case 'dao_hoa_da':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m26_petrified_village_stone', (g, W, H) => {
+          const rnd = seededRand(262601);
+          g.fillStyle = '#383a40';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 50; i++) {
+            const l = Math.round(78 + rnd() * 32);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 66, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 26 + rnd() * 28, 20 + rnd() * 22, 6, rnd, 0.2);
+              g.fillStyle = `rgb(${l},${l},${l + 4})`;
+              g.fill();
+              g.lineWidth = 2.4;
+              g.strokeStyle = '#202228';
+              g.stroke();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m26_ashen_shingle', (g, W, H) => {
+          const rnd = seededRand(262602);
+          g.fillStyle = '#2c2e34';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+        wall: buildCanvasTexture('m26_monolith_cliff_wall', (g, W, H) => {
+          const rnd = seededRand(262603);
+          g.fillStyle = '#303238';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 27: VƯỜN RONG BIỂN SÂU — Cát biển xanh ngọc bích vương lá tảo bẹ & đốm nắng lọt từ mặt nước
+    case 'vuon_rong_sau':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m27_deep_kelp_seabed', (g, W, H) => {
+          const rnd = seededRand(272701);
+          g.fillStyle = '#1b3a34';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 48; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 60, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 24 + rnd() * 28, 16 + rnd() * 20, 7, rnd, 0.26);
+              g.fillStyle = i % 2 === 0 ? 'rgba(46, 114, 96, 0.44)' : 'rgba(28, 76, 68, 0.48)';
+              g.fill();
+            });
+          }
+          for (let i = 0; i < 30; i++) {
+            const x = rnd() * W;
+            const y = rnd() * H;
+            g.strokeStyle = 'rgba(116, 224, 172, 0.32)';
+            g.lineWidth = 3;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.quadraticCurveTo(x + 14, y - 12, x + 28, y + 4);
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.15, 0.09);
+        }),
+        wildFloor: buildCanvasTexture('m27_kelp_moss_sand', (g, W, H) => {
+          const rnd = seededRand(272702);
+          g.fillStyle = '#152e2a';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.16, 0.08);
+        }),
+        wall: buildCanvasTexture('m27_kelp_trench_wall', (g, W, H) => {
+          const rnd = seededRand(272703);
+          g.fillStyle = '#18342e';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 28: NÚI LỬA NGẦM NGOÀI KHƠI — Đá hắc diện thạch đen bóng rạn khe dung nham đỏ cam dưới đáy biển
+    case 'nui_lua_ngam':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m28_submarine_magma_obsidian', (g, W, H) => {
+          const rnd = seededRand(282801);
+          g.fillStyle = '#1e1616';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 50; i++) {
+            const l = Math.round(42 + rnd() * 28);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 68, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 28 + rnd() * 30, 20 + rnd() * 24, 6, rnd, 0.24);
+              g.fillStyle = `rgb(${l + 6},${l - 2},${l - 2})`;
+              g.fill();
+              g.lineWidth = 2.6;
+              g.strokeStyle = '#0d0808';
+              g.stroke();
+            });
+          }
+          for (let i = 0; i < 24; i++) {
+            let cx = rnd() * W;
+            let cy = rnd() * H;
+            g.strokeStyle = 'rgba(255, 98, 32, 0.56)';
+            g.lineWidth = 2.4;
+            g.beginPath();
+            g.moveTo(cx, cy);
+            for (let s = 0; s < 4; s++) {
+              cx += (rnd() - 0.5) * 44;
+              cy += (rnd() - 0.5) * 44;
+              g.lineTo(cx, cy);
+            }
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.16, 0.1);
+        }),
+        wildFloor: buildCanvasTexture('m28_volcanic_ash_crust', (g, W, H) => {
+          const rnd = seededRand(282802);
+          g.fillStyle = '#281814';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.09);
+        }),
+        wall: buildCanvasTexture('m28_obsidian_crag_wall', (g, W, H) => {
+          const rnd = seededRand(282803);
+          g.fillStyle = '#1c1212';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 29: MẮT BÃO BIỂN ĐÔNG — Đá phiến xanh lam sẫm khắc vết sét cháy kim quang
+    case 'mat_bao_bien_dong':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m29_storm_eye_lightning_slate', (g, W, H) => {
+          const rnd = seededRand(292901);
+          g.fillStyle = '#1a2232';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 48; i++) {
+            const l = Math.round(54 + rnd() * 34);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 68, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 28 + rnd() * 30, 20 + rnd() * 24, 6, rnd, 0.2);
+              g.fillStyle = `rgb(${l - 6},${l + 2},${l + 16})`;
+              g.fill();
+              g.lineWidth = 2.6;
+              g.strokeStyle = '#0c121c';
+              g.stroke();
+            });
+          }
+          for (let i = 0; i < 18; i++) {
+            let cx = rnd() * W;
+            let cy = rnd() * H;
+            g.strokeStyle = 'rgba(130, 224, 255, 0.45)';
+            g.lineWidth = 2.0;
+            g.beginPath();
+            g.moveTo(cx, cy);
+            for (let s = 0; s < 3; s++) {
+              cx += (rnd() - 0.5) * 42;
+              cy += (rnd() - 0.5) * 42;
+              g.lineTo(cx, cy);
+            }
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.15, 0.1);
+        }),
+        wildFloor: buildCanvasTexture('m29_tempest_wet_slate', (g, W, H) => {
+          const rnd = seededRand(292902);
+          g.fillStyle = '#151c2a';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.16, 0.09);
+        }),
+        wall: buildCanvasTexture('m29_storm_basalt_wall', (g, W, H) => {
+          const rnd = seededRand(292903);
+          g.fillStyle = '#161e2c';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
+    // MAP 30: VỰC HẠ LONG · LONG CHÂU ĐÁY VỰC — Đá ngọc bích thâm hải khảm vân Long Châu vàng kim & lam quang
+    case 'vuc_ha_long':
+      return {
+        ...baseTex,
+        floor: buildCanvasTexture('m30_halong_abyss_jade_stone', (g, W, H) => {
+          const rnd = seededRand(303001);
+          g.fillStyle = '#142636';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 52; i++) {
+            const l = Math.round(52 + rnd() * 36);
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 70, () => {
+              g.rotate(rnd() * Math.PI);
+              drawIrregularPoly(g, 28 + rnd() * 32, 22 + rnd() * 26, 7, rnd, 0.2);
+              g.fillStyle = `rgb(${l - 10},${l + 10},${l + 22})`;
+              g.fill();
+              g.lineWidth = 2.6;
+              g.strokeStyle = '#09141e';
+              g.stroke();
+            });
+          }
+          // Vân linh mạch Long Châu ánh vàng kim & lam ngọc dưới đáy vực
+          for (let i = 0; i < 20; i++) {
+            let cx = rnd() * W;
+            let cy = rnd() * H;
+            g.strokeStyle = i % 2 === 0 ? 'rgba(92, 238, 255, 0.44)' : 'rgba(246, 198, 92, 0.38)';
+            g.lineWidth = 2.2;
+            g.beginPath();
+            g.moveTo(cx, cy);
+            for (let s = 0; s < 4; s++) {
+              cx += (rnd() - 0.5) * 46;
+              cy += (rnd() - 0.5) * 46;
+              g.lineTo(cx, cy);
+            }
+            g.stroke();
+          }
+          addGrain(g, W, H, rnd, 0.15, 0.1);
+        }),
+        wildFloor: buildCanvasTexture('m30_dragon_pearl_abyss_floor', (g, W, H) => {
+          const rnd = seededRand(303002);
+          g.fillStyle = '#10202e';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.16, 0.1);
+        }),
+        wall: buildCanvasTexture('m30_abyssal_trench_wall', (g, W, H) => {
+          const rnd = seededRand(303003);
+          g.fillStyle = '#101e2c';
+          g.fillRect(0, 0, W, H);
+          addGrain(g, W, H, rnd, 0.18, 0.08);
+        }),
+      };
+
     default:
       return baseTex;
   }

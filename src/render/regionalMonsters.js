@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { camera as camCfg } from '../data/render.json';
 import { bronzeBossReady, makeBronzeColossus } from './bronzeBoss.js';
+import { makeHoi3MonsterModel } from './hoi3Monsters.js';
 
 // Bộ Quái Đặc Hữu Vùng 1 & Vùng 2:
 // - Map 1 Cúc Phương: 3D GLB gốc (ho_xam.glb, tinh_linh_cay.glb).
@@ -736,6 +737,8 @@ export function makeRegionalMonsterModel(kind, scale = 1, color = null, fallback
   if (kind === 'boss_co_loa_cu_tuong' || kind === 'boss_ngu_tinh_tran_hai') {
     return buildHoi2BossModel(kind, scale);
   }
+  const hoi3 = makeHoi3MonsterModel(kind, scale);
+  if (hoi3) return hoi3;
   if (kind in MONSTER_3D_SPECS) {
     return build3DGlbMonster(kind, scale, color);
   }

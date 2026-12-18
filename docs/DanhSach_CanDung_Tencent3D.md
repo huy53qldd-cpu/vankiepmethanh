@@ -5,7 +5,7 @@
 > - **Click trái 1 lần vào tên file** → Hiện ngay ảnh mẫu nền xám chuẩn `#808080`.
 > - **Click chuột phải vào ảnh** → Bấm **`📋 Copy đường dẫn ảnh (C:\...\*.png)`** → Sang `https://hy3d.tencent.ai` bấm Upload → `Ctrl+V` + `Enter` là nạp xong trong 1 giây!
 
-Tổng số mô hình cần dựng mới: **`101` mô hình** *(đã tách riêng `37` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
+Tổng số mô hình cần dựng mới: **`133` mô hình** *(đã tách riêng `37` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
 
 ---
 
@@ -13,6 +13,166 @@ Tổng số mô hình cần dựng mới: **`101` mô hình** *(đã tách riên
 - **Chế độ:** `Image-to-3D` → `Single Image` → `3DGeneration-V3.1` → `Model face count: 50k`.
 - **Nén & đưa vào game:** Toàn bộ ảnh mẫu dưới đây đã được đặt trùng tên với file `.glb` đích tại `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\<ten_file>.png`.
 - Ngay trong file Markdown này, anh Huy cũng có thể **click thẳng vào từng dòng tên file (`▶ ...glb`)** để bung ảnh xem tại chỗ.
+
+---
+
+## 0. LÀNG THÁT ĐOÀI, ĐÔI CHÓ QUÝT & CỤP VÀ CÁC NPC — 13 MÔ HÌNH
+
+<details>
+<summary><b>01.</b> <code>lang_dinh_5_gian.glb</code> — <b>Đình Làng Thát Đoài 5 Gian (Mái ngói mũi hài &amp; Đôi Nghê Đá)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_dinh_5_gian.png" alt="Đình Làng Thát Đoài 5 Gian (Mái ngói mũi hài &amp; Đôi Nghê Đá)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_dinh_5_gian.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_dinh_5_gian.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 13.5m × 6.5m × 8.6m | Đáy nền đá xanh y=0, mặt tiền hướng +Z | 8.500 tris
+- **Prompt tiếng Anh:** `3D game asset, traditional 5-bay Northern Vietnamese communal temple Dinh Lang, dark ironwood columns, curved reddish-brown mossy fish-scale tiled roof with upturned dragon-tail eaves, carved bluestone plinth with 5 front steps and twin stone Nghe guardian statues, PBR`
+
+</details>
+
+<details>
+<summary><b>02.</b> <code>lang_cay_da_mieu.glb</code> — <b>Cây Đa Cổ Thụ Nghìn Năm &amp; Miếu Gốc Đa</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_cay_da_mieu.png" alt="Cây Đa Cổ Thụ Nghìn Năm &amp; Miếu Gốc Đa" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cay_da_mieu.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cay_da_mieu.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 9.5m × 8.8m × 9.5m | Tâm gốc đa y=0, miếu gạch hướng +Z | 7.200 tris
+- **Prompt tiếng Anh:** `3D game asset, ancient giant Vietnamese village banyan tree Cay Da with gnarled buttress roots, hanging aerial roots, lush golden-lit green canopy, and a weathered small red-brick root shrine with curved tiled roof and bronze incense bowl at its base, PBR`
+
+</details>
+
+<details>
+<summary><b>03.</b> <code>lang_gieng_da_ong.glb</code> — <b>Giếng Nước Đá Ong Tròn Xứ Đoài (Rêu Phong &amp; Gầu Gỗ)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_gieng_da_ong.png" alt="Giếng Nước Đá Ong Tròn Xứ Đoài (Rêu Phong &amp; Gầu Gỗ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_gieng_da_ong.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_gieng_da_ong.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 2.6m × 0.96m × 2.6m | Đáy sân đá y=0 | 2.600 tris
+- **Prompt tiếng Anh:** `3D game asset, round traditional Northern Vietnamese Xu Doai village well built from porous reddish-brown honeycomb laterite stone blocks covered with weathered green moss, carved grey stone rim, wooden water bucket beside well, PBR`
+
+</details>
+
+<details>
+<summary><b>04.</b> <code>lang_lo_ren_da_sy.glb</code> — <b>Lò Rèn Đa Sỹ (Mái tranh, Ống khói gạch, Lửa bễ, Đe sắt &amp; Giá thương)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_lo_ren_da_sy.png" alt="Lò Rèn Đa Sỹ (Mái tranh, Ống khói gạch, Lửa bễ, Đe sắt &amp; Giá thương)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_lo_ren_da_sy.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_lo_ren_da_sy.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 5.8m × 4.2m × 4.3m | Đáy cột y=0, mặt lò hướng +Z | 5.400 tris
+- **Prompt tiếng Anh:** `3D game asset, traditional Vietnamese village thatched-roof blacksmith forge shed with red-brick furnace glowing with hot coals, brick chimney, heavy iron anvil mounted on a thick tree stump, wooden workbench, and wooden spear weapon rack, PBR`
+
+</details>
+
+<details>
+<summary><b>05.</b> <code>lang_sap_cho_tre.glb</code> — <b>Sạp Chợ Tre Bà Hàng (Mái liếp tre, Thúng mẹt &amp; Chum sành nâu)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_sap_cho_tre.png" alt="Sạp Chợ Tre Bà Hàng (Mái liếp tre, Thúng mẹt &amp; Chum sành nâu)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_sap_cho_tre.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_sap_cho_tre.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 4.5m × 2.5m × 3.0m | Đáy cột tre y=0, mặt sạp hướng +Z | 3.800 tris
+- **Prompt tiếng Anh:** `3D game asset, rustic Vietnamese village slatted bamboo market stall awning, woven bamboo table, round woven bamboo baskets and trays with dried goods, and glossy brown glazed terracotta jars on ground, PBR`
+
+</details>
+
+<details>
+<summary><b>06.</b> <code>lang_hien_thuoc_nam.glb</code> — <b>Hiên Thuốc Nam Ông Lang (Mái ngói, 5 Mẹt thảo dược &amp; Bầu hồ lô)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_hien_thuoc_nam.png" alt="Hiên Thuốc Nam Ông Lang (Mái ngói, 5 Mẹt thảo dược &amp; Bầu hồ lô)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_hien_thuoc_nam.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_hien_thuoc_nam.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 5.9m × 4.1m × 4.7m | Đáy cột y=0, bậc thềm hướng +Z | 5.200 tris
+- **Prompt tiếng Anh:** `3D game asset, traditional Vietnamese wooden herbalist house porch with weathered reddish-brown fish-scale tiled roof, raised wooden deck with 3 wooden steps, 5 round woven bamboo herb-drying trays with colorful herbs, and hanging dried bottle gourds, PBR`
+
+</details>
+
+<details>
+<summary><b>07.</b> <code>lang_cho_quyt.glb</code> — <b>Chó Cỏ &#x27;Quýt&#x27; (Lông đen pha vàng, 4 mắt, Tai vểnh, Đuôi cong)</b> <i>(Làng Thát Đoài · Chó cỏ sân đình)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_cho_quyt.png" alt="Chó Cỏ &#x27;Quýt&#x27; (Lông đen pha vàng, 4 mắt, Tai vểnh, Đuôi cong)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cho_quyt.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cho_quyt.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 0.35m × 0.58m × 0.76m | 4 bàn chân y=0, tư thế đứng chuẩn gắn xương 4 chân, mặt hướng +Z | 3.200 tris
+- **Prompt tiếng Anh:** `3D game character asset, medium native Vietnamese village dog Cho Co named Quyt, black saddle back blending into warm roasted golden-tan muzzle chest and legs, tan eyebrow pips, alert upright pointed prick ears, upward-curved sickle tail, standing symmetrical pose for quadruped rigging, PBR`
+
+</details>
+
+<details>
+<summary><b>08.</b> <code>lang_cho_cup.glb</code> — <b>Chó Con &#x27;Cụp&#x27; (~1 tháng tuổi, Đen điểm đốm trắng, Tai cụp, Mặt rất hiền)</b> <i>(Làng Thát Đoài · Cún con 1 tháng tuổi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_cho_cup.png" alt="Chó Con &#x27;Cụp&#x27; (~1 tháng tuổi, Đen điểm đốm trắng, Tai cụp, Mặt rất hiền)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cho_cup.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cho_cup.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 0.22m × 0.30m × 0.38m | 4 bàn chân y=0, tư thế cún con mũm mĩm mặt hướng +Z | 2.800 tris
+- **Prompt tiếng Anh:** `3D game character asset, tiny chubby 1-month-old Vietnamese puppy named Cup, soft jet-black fur with small white spots on chest bib four paw tips forehead dot and tail tip, soft drooping floppy puppy ears, big round gentle innocent dark eyes, cute chubby proportions, PBR`
+
+</details>
+
+<details>
+<summary><b>09.</b> <code>npc_thu_tu.glb</code> — <b>Ông Thủ Từ Đình Làng (Áo dài khăn xếp, Râu bạc)</b> <i>(Làng Thát Đoài · NPC Kho đồ)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/npc_thu_tu.png" alt="Ông Thủ Từ Đình Làng (Áo dài khăn xếp, Râu bạc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_thu_tu.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_thu_tu.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.68m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris
+- **Prompt tiếng Anh:** `3D game character asset, kindly elderly Northern Vietnamese village temple keeper Ong Thu Tu in traditional dark crimson-brown long robe ao dai and black khan xep turban, long silver-white goatee beard, symmetrical A-pose for rigging, PBR`
+
+</details>
+
+<details>
+<summary><b>10.</b> <code>npc_tho_ren.glb</code> — <b>Thợ Rèn Đa Sỹ (Áo nâu xắn tay, Tạp dề da, Khăn đỏ buộc đầu)</b> <i>(Làng Thát Đoài · NPC Lò rèn)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/npc_tho_ren.png" alt="Thợ Rèn Đa Sỹ (Áo nâu xắn tay, Tạp dề da, Khăn đỏ buộc đầu)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_tho_ren.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_tho_ren.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.74m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.400 tris
+- **Prompt tiếng Anh:** `3D game character asset, muscular Vietnamese village blacksmith Tho Ren Da Sy wearing rolled-sleeve brown tunic, worn dark leather forge apron, red cloth sweatband around forehead, sturdy sandals, symmetrical A-pose for rigging, PBR`
+
+</details>
+
+<details>
+<summary><b>11.</b> <code>npc_ong_lang.glb</code> — <b>Ông Lang Thuốc Nam (Áo chàm, Khăn vấn, Đeo bầu hồ lô thuốc)</b> <i>(Làng Thát Đoài · NPC Hiên thuốc)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/npc_ong_lang.png" alt="Ông Lang Thuốc Nam (Áo chàm, Khăn vấn, Đeo bầu hồ lô thuốc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_ong_lang.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_ong_lang.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.67m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris
+- **Prompt tiếng Anh:** `3D game character asset, wise elderly Vietnamese herbalist doctor Ong Lang wearing indigo-brown traditional robe, dark cloth turban, dried double-bulb medicine gourd tied at waist sash, white goatee, symmetrical A-pose for rigging, PBR`
+
+</details>
+
+<details>
+<summary><b>12.</b> <code>npc_ba_hang.glb</code> — <b>Bà Hàng Chợ Phiên (Áo tứ thân, Yếm đào, Khăn mỏ quạ)</b> <i>(Làng Thát Đoài · NPC Chợ phiên)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/npc_ba_hang.png" alt="Bà Hàng Chợ Phiên (Áo tứ thân, Yếm đào, Khăn mỏ quạ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_ba_hang.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_ba_hang.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.60m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris
+- **Prompt tiếng Anh:** `3D game character asset, warm middle-aged Northern Vietnamese market woman Ba Hang wearing layered brown-and-plum ao tu than over terracotta-red yem bodice, dark trousers, black crow-beak headscarf khan mo qua, symmetrical A-pose for rigging, PBR`
+
+</details>
+
+<details>
+<summary><b>13.</b> <code>npc_co_lai_do_lam.glb</code> — <b>Cô Lái Đò Lam (Áo bà ba chàm ngọc, Tóc tết, Nón lá đeo lưng)</b> <i>(Làng Thát Đoài · NPC Bến đò Ao Sen)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/npc_co_lai_do_lam.png" alt="Cô Lái Đò Lam (Áo bà ba chàm ngọc, Tóc tết, Nón lá đeo lưng)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_co_lai_do_lam.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_co_lai_do_lam.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.62m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris
+- **Prompt tiếng Anh:** `3D game character asset, young Vietnamese river ferrywoman Lam wearing indigo-jade traditional ao ba ba tunic and dark trousers, braided hair over shoulder, conical bamboo hat non la resting on her back, symmetrical A-pose for rigging, PBR`
+
+</details>
 
 ---
 
@@ -396,7 +556,275 @@ Tổng số mô hình cần dựng mới: **`101` mô hình** *(đã tách riên
 
 ---
 
-## III. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — 28 MÔ HÌNH
+## III. QUÁI & ĐẠI BOSS HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — 22 MÔ HÌNH
+
+<details>
+<summary><b>01.</b> <code>quai_m21_cua_bien_giap.glb</code> — <b>Thiết Giáp Hải Giải (Cận chiến · Mộc)</b> <i>(Map 21 · Rừng đước cửa sông)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m21_cua_bien_giap.png" alt="Thiết Giáp Hải Giải (Cận chiến · Mộc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m21_cua_bien_giap.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m21_cua_bien_giap.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 2.2m × 1.5m × 1.8m | Đáy chân y=0, đối xứng 6 chân 2 càng | 5.200 tris
+- **Prompt tiếng Anh:** `3D game asset, giant armored mangrove sea-crab monster with dark jade carapace and antique Dong Son bronze pincers, glowing emerald eyes, symmetrical stance, PBR`
+
+</details>
+
+<details>
+<summary><b>02.</b> <code>quai_m21_moc_duoc_yeu.glb</code> — <b>Đước Rễ Ma Tinh (Đánh xa · Mộc)</b> <i>(Map 21 · Rừng đước cửa sông)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m21_moc_duoc_yeu.png" alt="Đước Rễ Ma Tinh (Đánh xa · Mộc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m21_moc_duoc_yeu.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m21_moc_duoc_yeu.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.6m × 2.3m × 1.6m | Đáy 4 rễ nơm y=0 | 5.400 tris
+- **Prompt tiếng Anh:** `3D game asset, mystical mangrove stilt-root treant monster standing on four arching wooden root legs with twisted bark torso and glowing emerald spore canopy, PBR`
+
+</details>
+
+<details>
+<summary><b>03.</b> <code>quai_m22_thach_lan_giap.glb</code> — <b>Thạch Lân Khôi Lỗi (Cận chiến · Thổ)</b> <i>(Map 22 · Mê cung núi đá vôi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m22_thach_lan_giap.png" alt="Thạch Lân Khôi Lỗi (Cận chiến · Thổ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m22_thach_lan_giap.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m22_thach_lan_giap.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.3m × 1.2m | Giữa 2 chân y=0, A-pose | 5.800 tris
+- **Prompt tiếng Anh:** `3D game asset, ancient Ha Long limestone dragon-scale golem warrior wearing layered grey karst plates embossed with amber veins, wielding a stone cleaver, symmetrical A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>04.</b> <code>quai_m22_hai_au_da.glb</code> — <b>Thạch Vũ Hải Điểu (Đánh xa · Thổ)</b> <i>(Map 22 · Mê cung núi đá vôi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m22_hai_au_da.png" alt="Thạch Vũ Hải Điểu (Đánh xa · Thổ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m22_hai_au_da.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m22_hai_au_da.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 2.8m × 1.3m × 1.6m | Tâm ngực (0,0,0), T-wing sải phẳng | 4.200 tris
+- **Prompt tiếng Anh:** `3D game asset, stone-feathered sea raptor monster with amber-grey layered limestone plumage and glowing golden crest, wings spread flat horizontally in T-wing pose, PBR`
+
+</details>
+
+<details>
+<summary><b>05.</b> <code>quai_m23_thiet_mao_linh.glb</code> — <b>Trầm Chu Thiết Giáp Linh (Cận chiến · Kim · 0% xương sọ)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m23_thiet_mao_linh.png" alt="Trầm Chu Thiết Giáp Linh (Cận chiến · Kim · 0% xương sọ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m23_thiet_mao_linh.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m23_thiet_mao_linh.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.2m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris
+- **Prompt tiếng Anh:** `3D game asset, ancient Vietnamese sect sunken-ship bronze armor sentinel with an ENCLOSED green-patina Dong Son Lac-bird helmet (strictly NO skull or human bones), holding a broken verdigris bronze broadsword, A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>06.</b> <code>quai_m23_phao_dong_co.glb</code> — <b>Hồn Pháo Thuyền Cổ (Đánh xa · Kim)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m23_phao_dong_co.png" alt="Hồn Pháo Thuyền Cổ (Đánh xa · Kim)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m23_phao_dong_co.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m23_phao_dong_co.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.2m × 1.5m × 1.8m | Đáy vòng pháp trận y=0, nòng hướng +Z | 4.600 tris
+- **Prompt tiếng Anh:** `3D game asset, floating enchanted verdigris Dong Son bronze naval cannon bound with bronze anchor chains and glowing cyan muzzle core above a golden rune ring, PBR`
+
+</details>
+
+<details>
+<summary><b>07.</b> <code>quai_m24_san_ho_giap.glb</code> — <b>San Hô Chiến Giáp (Cận chiến · Thủy)</b> <i>(Map 24 · Rừng san hô đáy vịnh)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m24_san_ho_giap.png" alt="San Hô Chiến Giáp (Cận chiến · Thủy)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m24_san_ho_giap.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m24_san_ho_giap.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.2m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris
+- **Prompt tiếng Anh:** `3D game asset, deep-bay coral-armored warrior wearing turquoise and crimson reef plates with enclosed pearl-visor helm, holding a spiked coral mace, A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>08.</b> <code>quai_m24_sua_linh_quang.glb</code> — <b>Sứa Lưu Ly Đáy Vịnh (Đánh xa · Thủy)</b> <i>(Map 24 · Rừng san hô đáy vịnh)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m24_sua_linh_quang.png" alt="Sứa Lưu Ly Đáy Vịnh (Đánh xa · Thủy)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m24_sua_linh_quang.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m24_sua_linh_quang.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.3m × 2.1m × 1.3m | Đầu xúc tu y=0 | 4.400 tris
+- **Prompt tiếng Anh:** `3D game asset, bioluminescent translucent crystal sea-jellyfish monster with glowing aqua-pink bell dome and six hanging luminous tentacles, PBR`
+
+</details>
+
+<details>
+<summary><b>09.</b> <code>quai_m25_thanh_hoa_ve.glb</code> — <b>Thanh Hỏa Thủ Vệ (Cận chiến · Hỏa)</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m25_thanh_hoa_ve.png" alt="Thanh Hỏa Thủ Vệ (Cận chiến · Hỏa)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m25_thanh_hoa_ve.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m25_thanh_hoa_ve.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.25m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris
+- **Prompt tiếng Anh:** `3D game asset, nocturnal lighthouse guardian warrior in dark basalt-and-bronze armor with enclosed visor helm holding a halberd burning with emerald-cyan spirit flame, A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>10.</b> <code>quai_m25_linh_hoa_dang.glb</code> — <b>Thanh Liên Hỏa Linh (Đánh xa · Hỏa)</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m25_linh_hoa_dang.png" alt="Thanh Liên Hỏa Linh (Đánh xa · Hỏa)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m25_linh_hoa_dang.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m25_linh_hoa_dang.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.3m × 2.0m × 1.3m | Đáy lơ lửng y=0 | 4.500 tris
+- **Prompt tiếng Anh:** `3D game asset, floating antique Dong Son bronze lighthouse lantern spirit surrounded by three glowing emerald-turquoise lotus flame petals, PBR`
+
+</details>
+
+<details>
+<summary><b>11.</b> <code>boss_hai_dang_cu_tuong.glb</code> — <b>Hộ Đèn Thanh Hỏa Cự Tượng (Boss Map 25 &amp; 29)</b> <i>(Map 25 · Tiểu Boss Đảo Hải Đăng)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/boss_hai_dang_cu_tuong.png" alt="Hộ Đèn Thanh Hỏa Cự Tượng (Boss Map 25 &amp; 29)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\boss_hai_dang_cu_tuong.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\boss_hai_dang_cu_tuong.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 3.2m × 4.8m × 2.6m | Giữa 2 chân y=0, Heavy A-pose | 12.000 tris
+- **Prompt tiếng Anh:** `3D game asset, colossal 4.8m bronze-and-basalt lighthouse guardian boss with enclosed Dong Son Lac-bird helmet, glowing turquoise-emerald flame furnace in chest, holding a massive bronze anchor-halberd, heavy A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>12.</b> <code>quai_m26_thach_hoa_binh.glb</code> — <b>Thạch Hóa Hải Tà (Cận chiến · Thổ)</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m26_thach_hoa_binh.png" alt="Thạch Hóa Hải Tà (Cận chiến · Thổ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m26_thach_hoa_binh.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m26_thach_hoa_binh.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.2m × 1.15m | Giữa 2 chân y=0, A-pose | 5.400 tris
+- **Prompt tiếng Anh:** `3D game asset, petrified grey coastal stone warrior golem covered in weathered rock texture wielding a heavy stone warhammer with amber runes, strictly NO skulls, A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>13.</b> <code>quai_m26_am_thach_phu.glb</code> — <b>Hóa Thạch Tà Phù (Đánh xa · Thổ)</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m26_am_thach_phu.png" alt="Hóa Thạch Tà Phù (Đánh xa · Thổ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m26_am_thach_phu.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m26_am_thach_phu.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.3m × 2.1m × 1.3m | Đáy lơ lửng y=0 | 4.200 tris
+- **Prompt tiếng Anh:** `3D game asset, floating hexagonal petrified stone rune monolith spirit orbited by four small glowing amber Dong Son stone talismans, PBR`
+
+</details>
+
+<details>
+<summary><b>14.</b> <code>quai_m27_hai_xa_rong.glb</code> — <b>Hải Xà Rong Xanh (Cận chiến · Mộc)</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m27_hai_xa_rong.png" alt="Hải Xà Rong Xanh (Cận chiến · Mộc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m27_hai_xa_rong.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m27_hai_xa_rong.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.1m × 2.4m | Bụng chạm y=0, Coiled S-pose | 5.400 tris
+- **Prompt tiếng Anh:** `3D game asset, coiled deep-sea emerald kelp serpent monster with luminous green fin crest and golden eyes, PBR`
+
+</details>
+
+<details>
+<summary><b>15.</b> <code>quai_m27_linh_tao_nu.glb</code> — <b>Linh Tảo Tiên Ngư (Đánh xa · Mộc)</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m27_linh_tao_nu.png" alt="Linh Tảo Tiên Ngư (Đánh xa · Mộc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m27_linh_tao_nu.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m27_linh_tao_nu.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.2m × 1.2m | Đáy dải tảo y=0, Hovering A-pose | 5.600 tris
+- **Prompt tiếng Anh:** `3D game asset, graceful deep-ocean kelp siren spirit with flowing emerald seaweed robe-ribbons and pearl crown, hovering symmetrical A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>16.</b> <code>quai_m28_nham_giap_giai.glb</code> — <b>Dung Nham Cự Giải (Cận chiến · Hỏa)</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m28_nham_giap_giai.png" alt="Dung Nham Cự Giải (Cận chiến · Hỏa)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m28_nham_giap_giai.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m28_nham_giap_giai.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 2.3m × 1.6m × 1.9m | Đáy 6 chân y=0 | 5.500 tris
+- **Prompt tiếng Anh:** `3D game asset, giant submarine volcanic crab monster with black obsidian shell cracked with glowing orange magma veins and molten pincers, PBR`
+
+</details>
+
+<details>
+<summary><b>17.</b> <code>quai_m28_hoa_hai_linh.glb</code> — <b>Hải Hỏa Nham Linh (Đánh xa · Hỏa)</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m28_hoa_hai_linh.png" alt="Hải Hỏa Nham Linh (Đánh xa · Hỏa)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m28_hoa_hai_linh.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m28_hoa_hai_linh.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.1m × 1.4m | Đáy xoáy đá y=0 | 4.600 tris
+- **Prompt tiếng Anh:** `3D game asset, swirling submarine volcanic magma elemental formed of black basalt chunks orbiting a blazing orange lava core, PBR`
+
+</details>
+
+<details>
+<summary><b>18.</b> <code>quai_m29_loi_hai_giap.glb</code> — <b>Lôi Hải Thiết Kỵ (Cận chiến · Kim)</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m29_loi_hai_giap.png" alt="Lôi Hải Thiết Kỵ (Cận chiến · Kim)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m29_loi_hai_giap.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m29_loi_hai_giap.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.45m × 2.28m × 1.1m | Giữa 2 chân y=0, A-pose | 5.800 tris
+- **Prompt tiếng Anh:** `3D game asset, storm-eye sea knight in dark navy-and-gold Dong Son plate armor with enclosed visor helm wielding an electric cyan lightning lance, A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>19.</b> <code>quai_m29_loi_dieu_bao.glb</code> — <b>Bão Lôi Hải Điểu (Đánh xa · Kim)</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m29_loi_dieu_bao.png" alt="Bão Lôi Hải Điểu (Đánh xa · Kim)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m29_loi_dieu_bao.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m29_loi_dieu_bao.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 2.9m × 1.35m × 1.7m | Tâm ngực (0,0,0), T-wing sải phẳng | 4.200 tris
+- **Prompt tiếng Anh:** `3D game asset, mythical storm-sea thunder bird spirit with burnished gold and electric-blue feathers, wings spread flat horizontally in T-wing pose, PBR`
+
+</details>
+
+<details>
+<summary><b>20.</b> <code>quai_m30_long_ve_vuc.glb</code> — <b>Long Uyên Hộ Vệ (Cận chiến · Thủy)</b> <i>(Map 30 · Vực Hạ Long)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m30_long_ve_vuc.png" alt="Long Uyên Hộ Vệ (Cận chiến · Thủy)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m30_long_ve_vuc.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m30_long_ve_vuc.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.3m × 1.15m | Giữa 2 chân y=0, A-pose | 6.000 tris
+- **Prompt tiếng Anh:** `3D game asset, abyssal Ha Long dragon-scale royal guard warrior in sapphire-jade scale armor and enclosed golden dragon-crest helmet wielding an azure polearm glaive, symmetrical A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>21.</b> <code>quai_m30_huyen_thuy_su.glb</code> — <b>Vực Thẳm Huyền Thủy Sư (Đánh xa · Thủy)</b> <i>(Map 30 · Vực Hạ Long)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/quai_m30_huyen_thuy_su.png" alt="Vực Thẳm Huyền Thủy Sư (Đánh xa · Thủy)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m30_huyen_thuy_su.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m30_huyen_thuy_su.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.25m × 1.3m | Đáy xoáy nước y=0, A-pose | 5.600 tris
+- **Prompt tiếng Anh:** `3D game asset, abyssal Vietnamese water-sage spirit in deep-blue and gold ceremonial robes hovering over a small water vortex ring with five orbiting glowing cyan pearls, A-pose, PBR`
+
+</details>
+
+<details>
+<summary><b>22.</b> <code>boss_giao_long_ha_long.glb</code> — <b>Đại Boss Giao Long Hộ Châu (Trấn Ải Vực Hạ Long · Map 30)</b> <i>(Map 30 · Đại Boss Vực Hạ Long)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/boss_giao_long_ha_long.png" alt="Đại Boss Giao Long Hộ Châu (Trấn Ải Vực Hạ Long · Map 30)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\boss_giao_long_ha_long.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\boss_giao_long_ha_long.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 3.8m × 5.8m × 4.2m | Đáy xoáy rồng y=0, Coiled upright battle pose | 15.000 tris
+- **Prompt tiếng Anh:** `3D game asset, colossal 5.8m Vietnamese Eastern Sea-Dragon boss Giao Long coiled upright in majestic battle stance, emerald-sapphire dragon scales, golden coral antlers, glowing cyan-gold dual-ring Dong Son seal halo behind its back, holding a sea-halberd and glowing Dragon Pearl, AAA ARPG boss PBR`
+
+</details>
+
+---
+
+## IV. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — 28 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>m02_vach_thac_da_bac.glb</code> — <b>Vách Đá Thác Đá Bạc Thượng Nguồn</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
@@ -736,7 +1164,7 @@ Tổng số mô hình cần dựng mới: **`101` mô hình** *(đã tách riên
 
 ---
 
-## IV. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — 9 MÔ HÌNH
+## V. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — 9 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>den_m02_chong_cuoi_duoc.glb</code> — <b>Chồng Đá Cuội Cắm Đuốc Dầu (cairn_torch)</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
@@ -848,7 +1276,7 @@ Tổng số mô hình cần dựng mới: **`101` mô hình** *(đã tách riên
 
 ---
 
-## V. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 2 (MAP 11 → MAP 20) — 10 MÔ HÌNH
+## VI. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 2 (MAP 11 → MAP 20) — 10 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>m11_ben_do_tam_giang.glb</code> — <b>Bến Đò Gỗ Cổ &amp; Thuyền Nan Cô Lái Đò Lam</b> <i>(Map 11 · Ngã ba Bạch Hạc)</i></summary>
@@ -972,7 +1400,131 @@ Tổng số mô hình cần dựng mới: **`101` mô hình** *(đã tách riên
 
 ---
 
-## VI. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — 10 MÔ HÌNH
+## VII. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — 10 MÔ HÌNH
+
+<details>
+<summary><b>01.</b> <code>lm_m21_cay_duoc_re_nom.glb</code> — <b>Cổ Đước Rễ Nơm Khổng Lồ Đi Bằng Rễ Như Đôi Chân</b> <i>(Map 21 · Rừng đước cửa sông)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m21_cay_duoc_re_nom.png" alt="Cổ Đước Rễ Nơm Khổng Lồ Đi Bằng Rễ Như Đôi Chân" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m21_cay_duoc_re_nom.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m21_cay_duoc_re_nom.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 9.0m × 10.5m × 9.0m | Đáy 10 chân rễ y=0 | 8.500 tris
+- **Prompt tiếng Anh:** `3D game environment asset, giant ancient Vietnamese mangrove tree standing high on ten thick arching stilt-roots like walking legs with lush emerald canopy and glowing green seed pods, PBR`
+
+</details>
+
+<details>
+<summary><b>02.</b> <code>lm_m22_dao_da_vay_rong.glb</code> — <b>Đảo Đá Vảy Rồng Xếp Lớp Như Mái Ngói Cổ</b> <i>(Map 22 · Mê cung núi đá vôi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m22_dao_da_vay_rong.png" alt="Đảo Đá Vảy Rồng Xếp Lớp Như Mái Ngói Cổ" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m22_dao_da_vay_rong.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m22_dao_da_vay_rong.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 8.0m × 11.5m × 8.0m | Đáy chân đảo y=0 | 7.500 tris
+- **Prompt tiếng Anh:** `3D game environment asset, towering Ha Long Bay karst rock pinnacle made of layered curved grey limestone slabs stacked like giant fossilized dragon scales with golden mineral veins, PBR`
+
+</details>
+
+<details>
+<summary><b>03.</b> <code>lm_m23_thuyen_co_gay_doi.glb</code> — <b>Chiến Thuyền Cổ Tông Môn Gãy Đôi Dựng Đứng (0% xương người)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m23_thuyen_co_gay_doi.png" alt="Chiến Thuyền Cổ Tông Môn Gãy Đôi Dựng Đứng (0% xương người)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m23_thuyen_co_gay_doi.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m23_thuyen_co_gay_doi.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 7.5m × 13.0m × 8.5m | Đáy ghềnh đá y=0 | 9.500 tris
+- **Prompt tiếng Anh:** `3D game environment asset, ancient Vietnamese wooden sect warship broken in half with the verdigris bronze Lac-bird prow jutting steeply upward from a rocky reef base, strictly NO human bones or skulls, PBR`
+
+</details>
+
+<details>
+<summary><b>04.</b> <code>lm_m24_cu_trai_trong_ngoc.glb</code> — <b>Cự Trai Ngọc Khổng Lồ Há Miệng Trống Ngọc</b> <i>(Map 24 · Rừng san hô đáy vịnh)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m24_cu_trai_trong_ngoc.png" alt="Cự Trai Ngọc Khổng Lồ Há Miệng Trống Ngọc" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m24_cu_trai_trong_ngoc.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m24_cu_trai_trong_ngoc.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 8.5m × 6.5m × 7.5m | Đáy bệ đá san hô y=0 | 8.000 tris
+- **Prompt tiếng Anh:** `3D game environment asset, giant open prehistoric sea pearl-clam monument on a crimson-and-cyan coral rock base, iridescent nacre interior with an empty glowing aqua pearl socket, PBR`
+
+</details>
+
+<details>
+<summary><b>05.</b> <code>lm_m25_hai_dang_lua_xanh.glb</code> — <b>Ngọn Hải Đăng Đá Cổ Cháy Bùng Lửa Xanh Lam Ngọc</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m25_hai_dang_lua_xanh.png" alt="Ngọn Hải Đăng Đá Cổ Cháy Bùng Lửa Xanh Lam Ngọc" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m25_hai_dang_lua_xanh.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m25_hai_dang_lua_xanh.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 6.8m × 14.5m × 6.8m | Đáy bệ tháp y=0 | 8.500 tris
+- **Prompt tiếng Anh:** `3D game environment asset, ancient Vietnamese black-basalt and verdigris-bronze coastal lighthouse tower embossed with Dong Son sun motifs, crowned with a blazing emerald-cyan spirit flame, PBR`
+
+</details>
+
+<details>
+<summary><b>06.</b> <code>lm_m26_hon_vong_phu.glb</code> — <b>Tượng Đá Hòn Vọng Phu Uy Nghiêm Ngóng Biển</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m26_hon_vong_phu.png" alt="Tượng Đá Hòn Vọng Phu Uy Nghiêm Ngóng Biển" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m26_hon_vong_phu.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m26_hon_vong_phu.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 6.5m × 13.5m × 6.5m | Đáy bệ vách đá y=0 | 8.000 tris
+- **Prompt tiếng Anh:** `3D game environment asset, revered towering natural coastal cliff rock statue shaped like a traditional Vietnamese mother cradling her child gazing out to sea Hon Vong Phu on a stone plinth with subtle warm golden aura runes at base, PBR`
+
+</details>
+
+<details>
+<summary><b>07.</b> <code>lm_m27_rung_rong_bien_sau.glb</code> — <b>Cụm Đại Lâm Rong Biển Khổng Lồ Cao Như Rừng Tre</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m27_rung_rong_bien_sau.png" alt="Cụm Đại Lâm Rong Biển Khổng Lồ Cao Như Rừng Tre" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m27_rung_rong_bien_sau.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m27_rung_rong_bien_sau.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 6.0m × 11.0m × 6.0m | Đáy rạn đá rêu y=0 | 6.800 tris
+- **Prompt tiếng Anh:** `3D game environment asset, cluster of towering underwater giant emerald sea-kelp stalks with luminous green blades swaying upward from a mossy coral-stone seabed plinth, PBR`
+
+</details>
+
+<details>
+<summary><b>08.</b> <code>lm_m28_mieng_nui_lua_ngam.glb</code> — <b>Miệng Núi Lửa Ngầm Đỏ Rực &amp; Bia Cọc Hai Tầng Chữ</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m28_mieng_nui_lua_ngam.png" alt="Miệng Núi Lửa Ngầm Đỏ Rực &amp; Bia Cọc Hai Tầng Chữ" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m28_mieng_nui_lua_ngam.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m28_mieng_nui_lua_ngam.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 10.0m × 5.2m × 10.0m | Đáy hắc diện thạch y=0 | 8.200 tris
+- **Prompt tiếng Anh:** `3D game environment asset, submarine volcanic crater cone made of black obsidian rock with glowing molten orange magma pool inside the rim and a dual-layered bronze seal tablet beside it, PBR`
+
+</details>
+
+<details>
+<summary><b>09.</b> <code>lm_m29_cot_set_mat_bao.glb</code> — <b>Đài Mắt Bão &amp; Cột Sét Kim Quang Đứng Yên</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m29_cot_set_mat_bao.png" alt="Đài Mắt Bão &amp; Cột Sét Kim Quang Đứng Yên" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m29_cot_set_mat_bao.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m29_cot_set_mat_bao.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 6.5m × 15.0m × 6.5m | Đáy đài đá bazan y=0 | 7.600 tris
+- **Prompt tiếng Anh:** `3D game environment asset, ancient dark basalt storm-eye altar pedestal supporting a stationary crackling golden-cyan lightning pillar encircled by floating bronze chain rings, PBR`
+
+</details>
+
+<details>
+<summary><b>10.</b> <code>lm_m30_long_chau_day_vuc.glb</code> — <b>Long Đài &amp; Viên Ngọc Rồng (Long Châu) To Bằng Mặt Trăng</b> <i>(Map 30 · Vực Hạ Long)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lm_m30_long_chau_day_vuc.png" alt="Long Đài &amp; Viên Ngọc Rồng (Long Châu) To Bằng Mặt Trăng" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m30_long_chau_day_vuc.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m30_long_chau_day_vuc.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 10.5m × 11.5m × 10.5m | Đáy bệ Long Đài y=0 | 9.500 tris
+- **Prompt tiếng Anh:** `3D game environment asset, monumental abyssal Dragon Altar supporting a giant luminous moon-sized cyan-gold Dragon Pearl Long Chau encircled by two intersecting ancient Dong Son bronze seal rings, PBR`
+
+</details>
+
+---
+
+## VIII. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — 10 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>tt_nb.glb</code> — <b>Ngọc Bội Hộ Tâm Đông Sơn (tt_nb)</b> <i>(Pháp bảo phụ · Tán Tu)</i></summary>
@@ -1096,7 +1648,7 @@ Tổng số mô hình cần dựng mới: **`101` mô hình** *(đã tách riên
 
 ---
 
-## VII. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — 37 MÔ HÌNH
+## IX. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — 37 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>quai_m2_giap_giai.glb</code> — <b>Giáp Giải Đá (Cận chiến · Thủy)</b> <i>(Map 2 · Suối Đá Bạc (ĐÃ XONG))</i></summary>

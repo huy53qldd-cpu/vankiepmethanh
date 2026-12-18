@@ -7,6 +7,7 @@ import { hasRoomModel, placeRoomModel } from './RoomModels.js';
 import { camera as camCfg } from '../data/render.json';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
 import { initHoi2State, buildHoi2Biome, onHoi2PlayerAttack, updateHoi2Biome } from './BiomeDecorHoi2.js';
+import { initHoi3State, buildHoi3Biome, onHoi3PlayerAttack, updateHoi3Biome } from './BiomeDecorHoi3.js';
 
 const landmarkUrls = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/canh-2d/*.webp', { query: '?url', import: 'default', eager: true })).map(
@@ -665,6 +666,7 @@ export class BiomeDecor {
     this.motesData = [];
 
     initHoi2State(this);
+    initHoi3State(this);
     this._buildBiome();
     this._batchStaticMeshes();
   }
@@ -883,12 +885,23 @@ export class BiomeDecor {
       map_18: 'cho_dem_pho_hien',
       map_19: 'luc_dau_giang',
       map_20: 'cua_bien_ngu_tinh',
+      map_21: 'rung_duoc_cua_song',
+      map_22: 'nui_da_voi_ha_long',
+      map_23: 'nghia_dia_thuyen_co',
+      map_24: 'rung_san_ho',
+      map_25: 'dao_hai_dang',
+      map_26: 'dao_hoa_da',
+      map_27: 'vuon_rong_sau',
+      map_28: 'nui_lua_ngam',
+      map_29: 'mat_bao_bien_dong',
+      map_30: 'vuc_ha_long',
     };
     return table[id] || 'cuc_phuong';
   }
 
   _buildBiome() {
     if (buildHoi2Biome(this)) return;
+    if (buildHoi3Biome(this)) return;
     switch (this.biome) {
       case 'cuc_phuong':
         this._buildMap01CucPhuong();
@@ -3660,6 +3673,7 @@ export class BiomeDecor {
     const g = this.gameRef;
     if (!g) return;
     onHoi2PlayerAttack(this, playerPos, reach);
+    onHoi3PlayerAttack(this, playerPos, reach);
 
     // Map 3: Đánh vào Trụ Cọc Đồng Trấn Giang -> 8 Mũi cọc ngầm quanh trụ đâm vọt lên khỏi bùn xiên choáng quái!
     for (const ms of this.masterStakes) {
@@ -3765,6 +3779,7 @@ export class BiomeDecor {
     p.biomeCritBonus = 0;
     p.biomeAtkMul = 1;
     updateHoi2Biome(this, dt, game);
+    updateHoi3Biome(this, dt, game);
 
     for (const ob of this.solidObstacles) {
       const dx = p.pos.x - ob.x;

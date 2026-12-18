@@ -439,7 +439,11 @@ function generateMythicBiomeMaze(seed, L) {
   const inBounds = (tx, tz, pad = 3) => tx >= pad && tz >= pad && tx < W - pad && tz < H - pad;
 
   const isCutaway = biome === 'dia_dao_cu_chi';
-  const isSummit = biome === 'dinh_tan_vien' || biome === 'cua_bien_ngu_tinh';
+  const isSummit =
+    biome === 'dinh_tan_vien' ||
+    biome === 'cua_bien_ngu_tinh' ||
+    biome === 'mat_bao_bien_dong' ||
+    biome === 'vuc_ha_long';
   const isCoastal = biome === 'deo_hai_van';
   const isFloodClash = biome === 'chan_nui_tan_vien';
   const isWaterCross =
@@ -449,7 +453,10 @@ function generateMythicBiomeMaze(seed, L) {
     biome === 'bach_hac' ||
     biome === 'de_vo' ||
     biome === 'cho_dem_pho_hien' ||
-    biome === 'luc_dau_giang';
+    biome === 'luc_dau_giang' ||
+    biome === 'rung_duoc_cua_song' ||
+    biome === 'nghia_dia_thuyen_co' ||
+    biome === 'nui_lua_ngam';
   const isCaveRing = biome === 'hang_con_moong';
   const isOpenRiverland =
     biome === 'bach_hac' ||
@@ -461,6 +468,15 @@ function generateMythicBiomeMaze(seed, L) {
     biome === 'dam_da_trach' ||
     biome === 'cho_dem_pho_hien' ||
     biome === 'luc_dau_giang';
+  const isArchipelago =
+    biome === 'rung_duoc_cua_song' ||
+    biome === 'nui_da_voi_ha_long' ||
+    biome === 'nghia_dia_thuyen_co' ||
+    biome === 'rung_san_ho' ||
+    biome === 'dao_hai_dang' ||
+    biome === 'dao_hoa_da' ||
+    biome === 'vuon_rong_sau' ||
+    biome === 'nui_lua_ngam';
 
   const carveDisc = (cx, cz, radTiles, wildVal = null) => {
     const rCeil = Math.ceil(radTiles + 1);
@@ -906,6 +922,32 @@ function generateMythicBiomeMaze(seed, L) {
         // Thung lũng Mai Châu: bờ kè đá thấp quanh bản nhà sàn & sườn đồi ruộng bậc thang (nhìn xuyên thoáng đãng!)
         const nearVillage = Math.hypot(tx - midCx, tz - midCz) < 18 || Math.hypot(tx - sx, tz - sz) < 13;
         wallKind[k] = nearVillage && n1 > 0.48 ? WALL_KIND_LOW : WALL_KIND_JUNGLE;
+      } else if (isArchipelago) {
+        // Hồi 3 Biển Đảo (Map 21 -> 28): Quần đảo vịnh biển, rạn san hô, hải đăng & núi lửa ngầm (0% tường gạch đỏ!)
+        const rdx = tx - midCx;
+        const rdz = tz - midCz;
+        const acrossSea = (rdx + rdz) * Math.SQRT1_2;
+        const alongSea = (rdx - rdz) * Math.SQRT1_2;
+        const seaWave = Math.sin(alongSea * 0.15) * 2.5;
+        if (biome === 'dao_hai_dang' || biome === 'dao_hoa_da') {
+          // Mũi Đảo Hải Đăng & Vách Đảo Hòn Vọng Phu: toàn bộ sườn Đông Bắc và rìa đảo mở thẳng ra mặt biển Đông sóng vỗ
+          const openCoast = tx - tz > 8 || tx < 13 || tz < 13 || tx > W - 14 || tz > H - 14;
+          wallKind[k] = openCoast || dBoss <= bossRad + 7.8 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
+        } else if (isWaterCross) {
+          // Cửa biển Rừng Đước / Lạch ghềnh Nghĩa Địa Thuyền / Khe Dung Nham Núi Lửa Ngầm
+          const inChannel = Math.abs(acrossSea + seaWave) <= 7.4 || tx < 12 || tz < 12 || tx > W - 13 || tz > H - 13;
+          wallKind[k] = inChannel || dBoss <= bossRad + 7.8 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
+        } else {
+          // Vịnh núi đá vôi Hạ Long / Rừng San Hô / Vườn Rong Biển Sâu: các đảo đá vảy rồng & gò san hô nổi giữa mặt biển/lòng vịnh
+          const seaLagoon =
+            tx < 14 ||
+            tz < 14 ||
+            tx > W - 15 ||
+            tz > H - 15 ||
+            n1 < 0.36 ||
+            Math.abs(acrossSea + seaWave) <= 4.8;
+          wallKind[k] = seaLagoon || dBoss <= bossRad + 7.8 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
+        }
       } else if (isOpenRiverland) {
         // Hồi 2 Sông Nước (Map 11 -> 19): Tạo lòng sông / kênh / hào nước liền dải mềm mại (KHÔNG tạo ô vũng lẻ tẻ răng cưa!),
         // hai bên bờ là triền cát / gò đất tự nhiên liền mạch (WALL_KIND_JUNGLE) nối khít C0 xuống mặt nước!

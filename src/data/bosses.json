@@ -512,6 +512,310 @@
         }
       ],
       "exp": 300
+    },
+    {
+      "id": "boss_hai_yeu_ho_coc",
+      "name": "Trấn Hải Đồng Giáp Vệ · Biển Đông",
+      "rank": "boss",
+      "element": "map",
+      "model": "boss_hai_dang_cu_tuong",
+      "scale": 1.38,
+      "radius": 1.45,
+      "stats": {
+        "hp": 780,
+        "atk": 16.8,
+        "armor": 18,
+        "magicResist": 18,
+        "moveSpeed": 4.22,
+        "aggroRange": 32,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "thuy",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m23_thiet_mao_linh",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.2
+        }
+      },
+      "attacks": [
+        {
+          "id": "tran_hai_quet_dao",
+          "name": "Phá Lãng Trọng Kích",
+          "shape": {
+            "type": "cone",
+            "angle": 135
+          },
+          "range": 5.1,
+          "triggerRange": 4.5,
+          "cooldown": 1.58,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.06,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "tran_hai_chan_vuc",
+          "name": "Hải Triều Xung Chấn",
+          "shape": {
+            "type": "circle",
+            "radius": 4.8,
+            "center": "self"
+          },
+          "range": 4.8,
+          "triggerRange": 4.1,
+          "cooldown": 4.5,
+          "warningTime": 0.85,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.33,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "tran_hai_mua_loi",
+          "name": "Hải Lôi Xoáy Vũ",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.65,
+            "drops": [
+              4,
+              5
+            ],
+          "interval": 0.38,
+            "spread": 1.9
+          },
+          "range": 15,
+          "triggerRange": 15,
+          "cooldown": 6.8,
+          "warningTime": 0.84,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.76,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        }
+      ],
+      "exp": 340
+    },
+    {
+      "id": "boss_hai_dang_ho_an",
+      "name": "Hộ Đèn Thanh Hỏa Cự Tượng · Đảo Hải Đăng",
+      "rank": "boss",
+      "element": "hoa",
+      "model": "boss_hai_dang_cu_tuong",
+      "scale": 1.48,
+      "radius": 1.52,
+      "stats": {
+        "hp": 840,
+        "atk": 17.5,
+        "armor": 20,
+        "magicResist": 20,
+        "moveSpeed": 4.25,
+        "aggroRange": 33,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.38
+      },
+      "phase2": {
+        "at": 0.52,
+        "element": "kim",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.28,
+        "summon": {
+          "id": "quai_m25_thanh_hoa_ve",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.3
+        }
+      },
+      "attacks": [
+        {
+          "id": "thanh_hoa_tram",
+          "name": "Thanh Liên Hỏa Kích",
+          "shape": {
+            "type": "cone",
+            "angle": 140
+          },
+          "range": 5.3,
+          "triggerRange": 4.6,
+          "cooldown": 1.55,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "magic",
+          "damageCoef": 1.08,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "thanh_hoa_chan",
+          "name": "Hải Đăng Quang Bạo",
+          "shape": {
+            "type": "circle",
+            "radius": 5.0,
+            "center": "self"
+          },
+          "range": 5.0,
+          "triggerRange": 4.3,
+          "cooldown": 4.4,
+          "warningTime": 0.86,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.35,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "thanh_hoa_thien_vu",
+          "name": "Thanh Hỏa Lưu Tinh",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.72,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.37,
+            "spread": 2.05
+          },
+          "range": 15.5,
+          "triggerRange": 15.5,
+          "cooldown": 6.7,
+          "warningTime": 0.84,
+          "castTime": 0.48,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.78,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 380
+    },
+    {
+      "id": "boss_giao_long_ha_long",
+      "name": "Đại Boss Trấn Ải Vực Hạ Long · Giao Long Hộ Châu",
+      "rank": "boss",
+      "element": "thuy",
+      "model": "boss_giao_long_ha_long",
+      "scale": 1.62,
+      "radius": 1.68,
+      "stats": {
+        "hp": 1020,
+        "atk": 18.8,
+        "armor": 20,
+        "magicResist": 22,
+        "moveSpeed": 4.4,
+        "aggroRange": 35,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "backAura": "tan_vien_phap_luan",
+      "attackGap": 0.25,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.42
+      },
+      "phase2": {
+        "at": 0.55,
+        "element": "kim",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.32,
+        "summon": {
+          "id": "quai_m30_long_ve_vuc",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.8
+        }
+      },
+      "attacks": [
+        {
+          "id": "giao_long_ảo_trao",
+          "name": "Long Uyên Phá Hải Trảo",
+          "shape": {
+            "type": "cone",
+            "angle": 150
+          },
+          "range": 5.8,
+          "triggerRange": 5.0,
+          "cooldown": 1.52,
+          "warningTime": 0.85,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.12,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "giao_long_chan_chau",
+          "name": "Long Châu Cộng Hưởng Vực Thẳm",
+          "shape": {
+            "type": "circle",
+            "radius": 5.6,
+            "center": "self"
+          },
+          "range": 5.6,
+          "triggerRange": 4.8,
+          "cooldown": 4.2,
+          "warningTime": 0.88,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.38,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "giao_long_cuu_hai_loi",
+          "name": "Cửu Hải Long Lôi Vũ",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.85,
+            "drops": [
+              5,
+              7
+            ],
+            "interval": 0.35,
+            "spread": 2.3
+          },
+          "range": 16.5,
+          "triggerRange": 16.5,
+          "cooldown": 6.5,
+          "warningTime": 0.85,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.82,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 520
     }
   ]
 }

@@ -373,6 +373,125 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
         return THREE.MathUtils.lerp(h, 1.15 + und * 0.04, bMask);
       }
 
+      // ================= HỒI 3: BIỂN ĐẢO (MAP 21 -> MAP 30) =================
+      case 'rung_duoc_cua_song': {
+        // Map 21: Bãi triều bùn cửa biển nhấp nhô gò rễ đước (+0.20m..+0.95m) & Cầu Bè Gỗ Rễ Nơm vồng qua lạch nước mặn
+        const u = progressNW(x, z);
+        let h = 0.2 + Math.sin(x * 0.05) * 0.18 + smoothstep(0.54, 0.86, u) * 0.62 + und * 0.28;
+        if (bz) {
+          const dx = x - bz.cx;
+          const dz = z - bz.cz;
+          const along = dx * bz.dirX + dz * bz.dirZ;
+          const across = dx * bz.riverDirX + dz * bz.riverDirZ;
+          if (Math.abs(across) < bz.width * 0.88 && Math.abs(along) < bz.span * 0.68) {
+            const arch = Math.cos(clamp01(Math.abs(along) / (bz.span * 0.68)) * Math.PI * 0.5);
+            h = Math.max(h, 0.34 + arch * 0.92);
+          }
+        }
+        return THREE.MathUtils.lerp(h, 0.96 + und * 0.04, bMask);
+      }
+
+      case 'nui_da_voi_ha_long': {
+        // Map 22: Các bậc đảo đá vôi xếp lớp như vảy lưng rồng (+0.25m -> +1.15m -> +1.85m) nổi giữa Vịnh Hạ Long xanh lục bảo
+        const u = progressNW(x, z);
+        const scaleStep1 = smoothstep(0.18, 0.38, u) * 0.72;
+        const scaleStep2 = smoothstep(0.56, 0.78, u) * 0.74;
+        const ridge = Math.sin((x - z) * 0.07) * 0.22;
+        const h = 0.26 + scaleStep1 + scaleStep2 + ridge + und * 0.26;
+        return THREE.MathUtils.lerp(h, 1.72 + und * 0.05, bMask);
+      }
+
+      case 'nghia_dia_thuyen_co': {
+        // Map 23: Rạn đá ngầm & xác chiến thuyền cổ làm cầu nghiêng vươn qua lạch biển mù sương
+        const u = progressNW(x, z);
+        let h = 0.22 + smoothstep(0.22, 0.85, u) * 0.88 + und * 0.28;
+        if (bz) {
+          const dx = x - bz.cx;
+          const dz = z - bz.cz;
+          const along = dx * bz.dirX + dz * bz.dirZ;
+          const across = dx * bz.riverDirX + dz * bz.riverDirZ;
+          if (Math.abs(across) < bz.width * 0.88 && Math.abs(along) < bz.span * 0.68) {
+            const arch = Math.cos(clamp01(Math.abs(along) / (bz.span * 0.68)) * Math.PI * 0.5);
+            h = Math.max(h, 0.42 + arch * 1.12);
+          }
+        }
+        return THREE.MathUtils.lerp(h, 1.18 + und * 0.04, bMask);
+      }
+
+      case 'rung_san_ho': {
+        // Map 24: Thềm rạn san hô đa tầng dưới đáy vịnh (+0.22m..+1.35m), trũng nhẹ quanh lòng Cự Trai Ngọc trung tâm
+        const u = progressNW(x, z);
+        const dMid = Math.hypot(x - midC[0], z - midC[1]);
+        const clamBasin = (1 - smoothstep(4.5, 14.5, dMid)) * -0.22;
+        const h = 0.28 + smoothstep(0.16, 0.84, u) * 0.96 + clamBasin + und * 0.26;
+        return THREE.MathUtils.lerp(h, 1.24 + und * 0.04, bMask);
+      }
+
+      case 'dao_hai_dang': {
+        // Map 25: Mũi đá bazan Đảo Hải Đăng leo dốc rõ rệt từ bến đá (+0.25m) -> Sân Tháp Hải Đăng Lửa Xanh (+1.95m) -> Đỉnh Mũi Đảo Boss (+3.15m)
+        const u = progressNW(x, z);
+        const headland = smoothstep(0.1, 0.48, u) * 1.65 + smoothstep(0.55, 0.88, u) * 1.2;
+        const dMid = Math.hypot(x - midC[0], z - midC[1]);
+        let h = 0.26 + headland + und * 0.24;
+        h = THREE.MathUtils.lerp(h, 1.92, (1 - smoothstep(7.0, 16.0, dMid)) * 0.8);
+        return THREE.MathUtils.lerp(h, 3.12 + und * 0.05, bMask);
+      }
+
+      case 'dao_hoa_da': {
+        // Map 26: Ba bậc thềm đá xóm chài cổ leo lên vách núi Hòn Vọng Phu (+0.24m -> +1.65m -> +2.85m)
+        const u = progressNW(x, z);
+        const t1 = smoothstep(0.18, 0.38, u) * 1.38;
+        const t2 = smoothstep(0.58, 0.8, u) * 1.22;
+        const dMid = Math.hypot(x - midC[0], z - midC[1]);
+        let h = 0.24 + t1 + t2 + und * 0.22;
+        h = THREE.MathUtils.lerp(h, 1.62, (1 - smoothstep(7.5, 16.5, dMid)) * 0.78);
+        return THREE.MathUtils.lerp(h, 2.84 + und * 0.04, bMask);
+      }
+
+      case 'vuon_rong_sau': {
+        // Map 27: Đồi cát & thảm tảo biển uốn sóng mềm mại dưới đáy đại dương (+0.22m..+1.32m)
+        const u = progressNW(x, z);
+        const swell = Math.sin(x * 0.055) * 0.22 + Math.cos(z * 0.052) * 0.2;
+        const h = 0.26 + swell + smoothstep(0.2, 0.86, u) * 0.88 + und * 0.24;
+        return THREE.MathUtils.lerp(h, 1.18 + und * 0.04, bMask);
+      }
+
+      case 'nui_lua_ngam': {
+        // Map 28: Sườn đá hắc diện thạch leo lên vành Miệng Núi Lửa Ngầm (+0.26m -> +1.58m cầu nham thạch -> +2.15m Huyệt Đai Đồng 2 Tầng Chữ)
+        const u = progressNW(x, z);
+        let h = 0.26 + smoothstep(0.12, 0.86, u) * 1.78 + und * 0.28;
+        if (bz) {
+          const dx = x - bz.cx;
+          const dz = z - bz.cz;
+          const along = dx * bz.dirX + dz * bz.dirZ;
+          const across = dx * bz.riverDirX + dz * bz.riverDirZ;
+          if (Math.abs(across) < bz.width * 0.88 && Math.abs(along) < bz.span * 0.68) {
+            const arch = Math.cos(clamp01(Math.abs(along) / (bz.span * 0.68)) * Math.PI * 0.5);
+            h = Math.max(h, 0.52 + arch * 1.05);
+          }
+        }
+        return THREE.MathUtils.lerp(h, 2.08 + und * 0.05, bMask);
+      }
+
+      case 'mat_bao_bien_dong': {
+        // Map 29: Bệ đá cổ trồi giữa tâm Mắt Bão biển Đông (+0.30m -> +1.55m Đài Cột Sét Đứng Yên -> +2.45m Đàn Lôi Ấn)
+        const u = progressNW(x, z);
+        const climb = smoothstep(0.08, 0.5, u) * 1.2 + smoothstep(0.54, 0.88, u) * 0.95;
+        const h = 0.28 + climb + und * 0.26;
+        return THREE.MathUtils.lerp(h, 2.42 + und * 0.05, bMask);
+      }
+
+      case 'vuc_ha_long': {
+        // Map 30: Thềm cổ thạch đáy Vực Hạ Long dẫn lên Tế Đàn Long Châu To Bằng Mặt Trăng (+0.28m -> +1.45m -> +2.35m)
+        const u = progressNW(x, z);
+        const abyssClimb = smoothstep(0.08, 0.48, u) * 1.12 + smoothstep(0.52, 0.88, u) * 0.92;
+        const spineX = bossC[0] + (startC[0] - bossC[0]) * (1 - u);
+        const spineZ = bossC[1] + (startC[1] - bossC[1]) * (1 - u);
+        const crown = (1 - smoothstep(6.0, 34.0, Math.hypot(x - spineX, z - spineZ))) * 0.28;
+        const h = 0.26 + abyssClimb + crown + und * 0.24;
+        return THREE.MathUtils.lerp(h, 2.32 + und * 0.04, bMask);
+      }
+
       default:
         return und * 0.35;
     }
