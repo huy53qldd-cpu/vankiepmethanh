@@ -1,50 +1,50 @@
 import * as THREE from 'three';
 
-// Mây mù (GDD 2.1): che phần map chưa khám phá. Đi tới đâu tan tới đó.
+// Mây mù (GDD 2.1): che phần map chưa khám phá. Đi tới đâu tan tới đó, bám sát cao độ địa hình 3D (heightAt).
 // explored[tz*W+tx] = 0..255 (mức đã khám phá của từng ô), dùng chung cho minimap
 // và cho việc "chỉ tự nhắm quái nhìn thấy được" (GDD 9.2).
 
-const vert = /* glsl */ `
-  varying vec3 vWorld;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorld = wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
+const vert = [
+  'varying vec3 vWorld;',
+  'void main() {',
+  '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+  '  vWorld = wp.xyz;',
+  '  gl_Position = projectionMatrix * viewMatrix * wp;',
+  '}',
+].join('\n');
 
-const frag = /* glsl */ `
-  uniform sampler2D uMask;
-  uniform vec2 uMapSize;
-  uniform float uTime;
-  uniform vec3 uColorA;
-  uniform vec3 uColorB;
-  varying vec3 vWorld;
-
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float noise(vec2 p) {
-    vec2 i = floor(p); vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-  }
-  float fbm(vec2 p) {
-    float v = 0.0; float a = 0.5;
-    for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
-    return v;
-  }
-
-  void main() {
-    vec2 uv = vWorld.xz / uMapSize;
-    float m = texture2D(uMask, uv).r; // ngoài mép map lấy theo ô ở mép
-    float n = fbm(vWorld.xz * 0.09 + vec2(uTime * 0.03, uTime * 0.017));
-    float edge = smoothstep(0.05, 0.95, m + (n - 0.5) * 0.35);
-    float a = (1.0 - edge) * (0.9 + 0.1 * n);
-    if (a < 0.01) discard;
-    vec3 col = mix(uColorA, uColorB, n);
-    gl_FragColor = vec4(col, a);
-  }
-`;
+const frag = [
+  'uniform sampler2D uMask;',
+  'uniform vec2 uMapSize;',
+  'uniform float uTime;',
+  'uniform vec3 uColorA;',
+  'uniform vec3 uColorB;',
+  'varying vec3 vWorld;',
+  '',
+  'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+  'float noise(vec2 p) {',
+  '  vec2 i = floor(p); vec2 f = fract(p);',
+  '  vec2 u = f * f * (3.0 - 2.0 * f);',
+  '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),',
+  '             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);',
+  '}',
+  'float fbm(vec2 p) {',
+  '  float v = 0.0; float a = 0.5;',
+  '  for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }',
+  '  return v;',
+  '}',
+  '',
+  'void main() {',
+  '  vec2 uv = vWorld.xz / uMapSize;',
+  '  float m = texture2D(uMask, uv).r;',
+  '  float n = fbm(vWorld.xz * 0.09 + vec2(uTime * 0.03, uTime * 0.017));',
+  '  float edge = smoothstep(0.05, 0.95, m + (n - 0.5) * 0.35);',
+  '  float a = (1.0 - edge) * (0.9 + 0.1 * n);',
+  '  if (a < 0.01) discard;',
+  '  vec3 col = mix(uColorA, uColorB, n);',
+  '  gl_FragColor = vec4(col, a);',
+  '}',
+].join('\n');
 
 export class Fog {
   constructor(scene, mapView, layout, mist) {
@@ -63,13 +63,28 @@ export class Fog {
     this.texture.needsUpdate = true;
 
     const margin = 30;
-    const geo = new THREE.PlaneGeometry(mapView.sizeX + margin * 2, mapView.sizeZ + margin * 2);
+    const cx = mapView.sizeX * 0.5;
+    const cz = mapView.sizeZ * 0.5;
+    const geo = new THREE.PlaneGeometry(mapView.sizeX + margin * 2, mapView.sizeZ + margin * 2, 72, 72);
+    geo.rotateX(-Math.PI / 2);
+    const posAttr = geo.attributes.position;
+    const isCutaway = mapView.cutawayCrustY !== null && mapView.cutawayCrustY !== undefined;
+    for (let i = 0; i < posAttr.count; i++) {
+      const wx = cx + posAttr.getX(i);
+      const wz = cz + posAttr.getZ(i);
+      const gy = isCutaway
+        ? mapView.cutawayCrustY + 0.18
+        : (mapView.heightAt ? mapView.heightAt(wx, wz) : 0) + 0.32;
+      posAttr.setY(i, gy);
+    }
+    geo.computeBoundingSphere();
+
     this.material = new THREE.ShaderMaterial({
       vertexShader: vert,
       fragmentShader: frag,
       transparent: true,
       depthWrite: false,
-      depthTest: true, // Sương là là mặt đất theo chiều sâu 3D Hướng A, không che khuất mốc cảnh quan cao phía xa
+      depthTest: true,
       uniforms: {
         uMask: { value: this.texture },
         uMapSize: { value: new THREE.Vector2(mapView.sizeX, mapView.sizeZ) },
@@ -79,8 +94,8 @@ export class Fog {
       },
     });
     this.mesh = new THREE.Mesh(geo, this.material);
-    this.mesh.rotation.x = -Math.PI / 2;
-    this.mesh.position.set(mapView.sizeX / 2, 0.28, mapView.sizeZ / 2);
+    this.mesh.position.set(cx, 0, cz);
+    this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 22;
     this.mesh.visible = this.enabled;
     scene.add(this.mesh);
@@ -96,7 +111,6 @@ export class Fog {
     const rT = Math.max(this.radius, 18) / ts;
     const rFwd = Math.max(this.radius + 9, 26) / ts;
     const span = Math.ceil(rFwd + 2);
-    // Trục tiến màn hình của Camera chéo 45° là hướng Tây Bắc (-1/sqrt2, -1/sqrt2)
     const invSqrt2 = Math.SQRT1_2;
     let changed = false;
     for (let dz = -span; dz <= span; dz++) {
@@ -124,7 +138,6 @@ export class Fog {
     return changed;
   }
 
-  // Mức đã khám phá vừa được nạp lại từ bản lưu
   refresh() {
     this.lastTile = '';
     this.texture.needsUpdate = true;

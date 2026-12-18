@@ -600,6 +600,7 @@ export class Game {
     const element = def.element === 'map' ? this.mapElement : def.element;
     const m = new Monster(def, element, new THREE.Vector3(x, 0, z), this, opts);
     this.map.resolveCircle(m.pos, m.radius);
+    if (this.map.heightAt) m.pos.y = this.map.heightAt(m.pos.x, m.pos.z);
     m.home.copy(m.pos);
     this.monsters.push(m);
     return m;
@@ -715,7 +716,7 @@ export class Game {
         this.player.applyGear();
       }
     }
-    this.player.reset(sx, sz);
+    this.player.reset(sx, sz, this.map.heightAt ? this.map.heightAt(sx, sz) : 0);
     this.time = 0;
     this.deadT = 0;
     this.ui.showDeath(false);
@@ -810,7 +811,7 @@ export class Game {
     const target = this.player.dead ? null : this.attack.findTarget(playerCfg.targetRingRange);
     this.targetRing.visible = !!target;
     if (target) {
-      this.targetRing.position.set(target.pos.x, 0.05, target.pos.z);
+      this.targetRing.position.set(target.pos.x, (target.pos.y || 0) + 0.05, target.pos.z);
       this.targetRing.scale.setScalar(target.radius * 1.4);
     }
 
@@ -915,11 +916,16 @@ export class Game {
           const k = a.boss ? -1 : 1;
           who.x += (dx / d) * (min - d) * k;
           who.z += (dz / d) * (min - d) * k;
-          if (a.boss) this.map.resolveCircle(p.pos, p.radius);
-          else moved.add(a);
+          if (a.boss) {
+            this.map.resolveCircle(p.pos, p.radius);
+            if (this.map.heightAt) p.pos.y = this.map.heightAt(p.pos.x, p.pos.z);
+          } else moved.add(a);
         }
       }
-      if (moved.has(a)) this.map.resolveCircle(a.pos, a.radius);
+      if (moved.has(a)) {
+        this.map.resolveCircle(a.pos, a.radius);
+        if (this.map.heightAt) a.pos.y = this.map.heightAt(a.pos.x, a.pos.z);
+      }
     }
   }
 }

@@ -108,6 +108,7 @@ export default {
     var mainAngleRad = (baseAngleDeg + 26) * DEG2RAD;
     var groundAngleRad = (baseAngleDeg + 14) * DEG2RAD;
     var yaw = Math.atan2(ctx.direction.x, ctx.direction.z);
+    var slopePitch = ctx.slopePitch || 0;
 
     var originX = ctx.origin.x;
     var originY = ctx.origin.y;
@@ -135,7 +136,8 @@ export default {
       renderOrder: 13
     });
     mainSlash.mesh.position.set(originX, originY + centerH, originZ);
-    mainSlash.mesh.rotation.set(0, yaw, rotZ);
+    mainSlash.mesh.rotation.order = 'YXZ';
+    mainSlash.mesh.rotation.set(-slopePitch, yaw, rotZ);
 
     // 2. Song chan phu giao cheo tao do day khoi cua Dai Kiem Dong
     var bevelWave = createChemRongMesh(scene, {
@@ -153,7 +155,8 @@ export default {
       renderOrder: 12
     });
     bevelWave.mesh.position.set(originX, originY + centerH - 0.05, originZ);
-    bevelWave.mesh.rotation.set(0, yaw, -rotZ * 0.45);
+    bevelWave.mesh.rotation.order = 'YXZ';
+    bevelWave.mesh.rotation.set(-slopePitch, yaw, -rotZ * 0.45);
 
     // 3. Ranh nang luong cay xoi tren mat dat
     var groundSlash = createChemRongMesh(scene, {
@@ -171,7 +174,8 @@ export default {
       renderOrder: 8
     });
     groundSlash.mesh.position.set(originX, originY + 0.06, originZ);
-    groundSlash.mesh.rotation.set(0, yaw, 0);
+    groundSlash.mesh.rotation.order = 'YXZ';
+    groundSlash.mesh.rotation.set(-slopePitch, yaw, 0);
 
     // 4. Tu luc hoa van Dong Son + Chop mui trong kiem bam dinh uHead
     var chargeMat = getChargeBaseMaterial().clone();
@@ -183,7 +187,8 @@ export default {
     };
     var chargeMesh = new THREE.Mesh(getChargeGeometry(), chargeMat);
     chargeMesh.position.set(originX, originY + centerH, originZ);
-    chargeMesh.rotation.set(0, yaw, rotZ);
+    chargeMesh.rotation.order = 'YXZ';
+    chargeMesh.rotation.set(-slopePitch, yaw, rotZ);
     chargeMesh.scale.set(range * mainAngleRad, 1, range);
     chargeMesh.renderOrder = 15;
     chargeMesh.visible = false;

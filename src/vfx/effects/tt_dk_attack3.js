@@ -30,6 +30,7 @@ export default {
     const mainAngleRad = mainAngleDeg * DEG2RAD;
     const groundAngleRad = baseAngleDeg * DEG2RAD;
     const yaw = Math.atan2(ctx.direction.x, ctx.direction.z);
+    const slopePitch = ctx.slopePitch || 0;
     const dirX = ctx.direction.x;
     const dirZ = ctx.direction.z;
     const cosY = Math.cos(yaw);
@@ -53,7 +54,8 @@ export default {
       additive: false,
       renderOrder: 13
     });
-    mainSlash.mesh.rotation.set(0, yaw, -0.16 * swing);
+    mainSlash.mesh.rotation.order = 'YXZ';
+    mainSlash.mesh.rotation.set(-slopePitch, yaw, -0.16 * swing);
 
     // Tang kiem khi xoan cheo nguoc goc tao loc kiem 3D
     const crossSlash = createChemRongMesh(scene, {
@@ -70,7 +72,8 @@ export default {
       additive: true,
       renderOrder: 12
     });
-    crossSlash.mesh.rotation.set(0, yaw, 0.14 * swing);
+    crossSlash.mesh.rotation.order = 'YXZ';
+    crossSlash.mesh.rotation.set(-slopePitch, yaw, 0.14 * swing);
 
     const groundScratch = createChemRongMesh(scene, {
       element: element,
@@ -86,7 +89,8 @@ export default {
       additive: true,
       renderOrder: 8
     });
-    groundScratch.mesh.rotation.set(0, yaw, 0);
+    groundScratch.mesh.rotation.order = 'YXZ';
+    groundScratch.mesh.rotation.set(-slopePitch, yaw, 0);
 
     // Song kiem khi bung toa ra xa o cuoi vong xoay
     const waveBlade = createChemRongMesh(scene, {
@@ -103,7 +107,8 @@ export default {
       additive: false,
       renderOrder: 15
     });
-    waveBlade.mesh.rotation.set(0, yaw, -0.06 * swing);
+    waveBlade.mesh.rotation.order = 'YXZ';
+    waveBlade.mesh.rotation.set(-slopePitch, yaw, -0.06 * swing);
 
     const glintMat = cloneTiaLoeMaterial();
     glintMat.uniforms.uColor.value.copy(palette.primary);

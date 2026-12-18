@@ -114,6 +114,11 @@ export function buildChuoiCuomEffect(ctx, isFinisher) {
     _dir.y = 0;
     if (_dir.lengthSq() < 1e-5) _dir.set(0, 0, 1);
     else _dir.normalize();
+    const pitch = THREE.MathUtils.clamp(ctx.slopePitch || 0, -0.60, 0.60);
+    if (Math.abs(pitch) > 0.005) {
+      const cosP = Math.cos(pitch);
+      _dir.set(_dir.x * cosP, Math.sin(pitch), _dir.z * cosP).normalize();
+    }
     root.position.set(pos.x + _dir.x * 0.45, pos.y + 1.08, pos.z + _dir.z * 0.45);
     _quat.setFromUnitVectors(Z_AXIS, _dir);
     root.quaternion.copy(_quat);

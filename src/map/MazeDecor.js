@@ -15,18 +15,19 @@ function poolTexture() {
   return t;
 }
 
-// Quầng sáng hắt xuống đất. spots: [x, z, đường kính, màu]
+// Quầng sáng hắt xuống đất theo đúng cao độ 3D. spots: [x, z, đường kính, màu, cao_độ_sàn?]
 export function glowPools(spots) {
   const m = new THREE.InstancedMesh(
     new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
     spots.length,
   );
-  spots.forEach(([x, z, s, color], i) => {
-    m.setMatrixAt(i, new THREE.Matrix4().makeScale(s, 1, s).setPosition(x, 0.07, z));
+  spots.forEach(([x, z, s, color, y = 0], i) => {
+    m.setMatrixAt(i, new THREE.Matrix4().makeScale(s, 1, s).setPosition(x, y + 0.075, z));
     m.setColorAt(i, new THREE.Color(color));
   });
   m.computeBoundingSphere();
+  m.frustumCulled = false;
   m.renderOrder = 1;
   return m;
 }

@@ -58,14 +58,16 @@ export class SubSkill {
     this.effects = [];
   }
 
-  // Quái trong bán kính r không bị tường chắn (mặc định bỏ boss)
-  near(x, z, r, withBoss = false) {
-    const { map, monsters } = this.game;
+  // Quái trong bán kính r không bị tường chắn & cùng tầng độ cao (mặc định bỏ boss)
+  near(x, z, r, withBoss = false, refY = null) {
+    const { map, monsters, player } = this.game;
+    const baseY = typeof refY === 'number' ? refY : map?.heightAt ? map.heightAt(x, z) : player?.pos?.y || 0;
     return monsters.filter(
       (m) =>
         !m.dead &&
         !m.immune &&
         (withBoss || !m.boss) &&
+        Math.abs((m.pos.y || 0) - baseY) <= 2.75 &&
         Math.hypot(m.pos.x - x, m.pos.z - z) <= r + m.radius &&
         map.hasLineOfSight(x, z, m.pos.x, m.pos.z),
     );
@@ -105,12 +107,13 @@ export class SubSkill {
       landedHits++;
       g.ui.damageNumber(m.pos, amount, `${s.damageType || 'physical'}${crit ? ' crit' : ''}`);
       const hitY = Math.min(1.85, Math.max(0.62, (m.radius || 0.6) * (m.boss ? 1.15 : 1.05)));
-      const hitPos = new THREE.Vector3(m.pos.x, hitY, m.pos.z);
+      const mobGroundY = m.pos.y || 0;
+      const hitPos = new THREE.Vector3(m.pos.x, mobGroundY + hitY, m.pos.z);
       if (crit) {
         hasCrit = true;
         g.critFlashes?.spawn(hitPos, skillEl, m.boss ? 1.45 : 1.05);
       }
-      g.elementalWake?.spawnHitBurst(hitPos, hitDir, skillEl, crit);
+      g.elementalWake?.spawnHitBurst(hitPos, hitDir, skillEl, crit, mobGroundY);
       g.vfx.play('tia_trung_don', {
         element: skillEl,
         origin: hitPos,
@@ -224,7 +227,10 @@ export class SubSkill {
         const dir = target ? tmp.set(target.pos.x - at.x, 0, target.pos.z - at.z).normalize() : p.getFacing(tmp);
         const want = target ? Math.min(s.range || 6, Math.hypot(target.pos.x - at.x, target.pos.z - at.z)) : s.range || 6;
         const safeDist = Math.max(0.4, g.map.castRay(at.x, at.z, dir.x, dir.z, want) - 0.3);
-        const to = new THREE.Vector3(at.x + dir.x * safeDist, 0, at.z + dir.z * safeDist);
+        const tx = at.x + dir.x * safeDist;
+        const tz = at.z + dir.z * safeDist;
+        const ty = g.map.heightAt ? g.map.heightAt(tx, tz) : at.y || 0;
+        const to = new THREE.Vector3(tx, ty, tz);
         const r = s.radius || 3;
         const vfx = this.fx(at, r, { targetPoint: to, live: true, timing: { charge: 450, burst: 280, fade: 420 } });
         this.orbs.push({ from: at.clone(), to, pos: at.clone(), r, t: 0, dur: 0.45, vfx, skill: s });
@@ -290,6 +296,7 @@ export class SubSkill {
       p.x = x;
       p.z = z;
       g.map.resolveCircle(p, pr);
+      if (g.map.heightAt) p.y = g.map.heightAt(p.x, p.z);
       g.traps?.checkPoint(p.x, p.z);
       if (g.player.dead) break;
     }
@@ -316,11 +323,18 @@ export class SubSkill {
       o.t += dt;
       const k = Math.min(1, o.t / o.dur);
       o.pos.lerpVectors(o.from, o.to, k);
-      const touched = g.monsters.find((m) => !m.dead && !m.immune && Math.hypot(m.pos.x - o.pos.x, m.pos.z - o.pos.z) <= m.radius + 0.45);
+      if (g.map?.heightAt) o.pos.y = g.map.heightAt(o.pos.x, o.pos.z) + Math.sin(k * Math.PI) * 0.62;
+      const touched = g.monsters.find(
+        (m) =>
+          !m.dead &&
+          !m.immune &&
+          Math.abs((m.pos.y || 0) - (o.pos.y || 0)) <= 2.4 &&
+          Math.hypot(m.pos.x - o.pos.x, m.pos.z - o.pos.z) <= m.radius + 0.45,
+      );
       if (!touched && k < 1) continue;
       this.orbs.splice(i, 1);
       if (touched && k < 1) {
-        o.to.set(o.pos.x, 0, o.pos.z);
+        o.to.set(o.pos.x, g.map?.heightAt ? g.map.heightAt(o.pos.x, o.pos.z) : 0, o.pos.z);
         if (o.vfx && o.vfx.phase === 'charge') g.vfx.callPhase(o.vfx, 'burst');
       }
       this.hurt(this.near(o.to.x, o.to.z, o.r, true), o.skill.damageCoef, o.skill);

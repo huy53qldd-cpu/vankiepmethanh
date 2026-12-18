@@ -31,9 +31,10 @@ export class SealQuest {
     this.hinted = false;
     if (gate) {
       game.map.setClosed(gate.tiles, true);
+      const gy = game.map.heightAt ? game.map.heightAt(gate.center[0], gate.center[1]) : 0;
       this.gateVfx = new NearVfx(game, 'ket_gioi_phong_boss', {
         element: game.mapElement,
-        origin: new THREE.Vector3(gate.center[0], 0, gate.center[1]),
+        origin: new THREE.Vector3(gate.center[0], gy, gate.center[1]),
         direction: new THREE.Vector3(gate.dir[0], 0, gate.dir[1]),
         radius: gate.halfWidth,
         range: 2.6,
@@ -109,6 +110,7 @@ export class SealQuest {
     const g = this.game;
     const pos = new THREE.Vector3(x, 0, z);
     g.map.resolveCircle(pos, 0.5);
+    if (g.map.heightAt) pos.y = g.map.heightAt(pos.x, pos.z);
     const drop = { kind, pos, t: 0, item };
     if (kind === 'seal') {
       drop.vfx = new NearVfx(g, 'an_trien_roi', {
@@ -155,7 +157,7 @@ export class SealQuest {
       const d = this.drops[i];
       d.t += dt;
       if (d.obj) {
-        d.obj.position.y = 0.15 + Math.sin(d.t * 3) * 0.08;
+        d.obj.position.y = d.pos.y + 0.15 + Math.sin(d.t * 3) * 0.08;
         d.obj.rotation.y += dt * 1.5;
         if (d.beamVfx) d.beamVfx.update(true);
       } else d.vfx.update(true);

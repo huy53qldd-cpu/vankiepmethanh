@@ -79,10 +79,10 @@ export function makeRoots(spots, { height, width = 3.4, out = 1.5, over = 0.4, c
   const mat = new THREE.MeshLambertMaterial({ map, color, emissive, emissiveMap: map, alphaTest: 0.4, alphaToCoverage: true, depthWrite: false });
   const m = new THREE.InstancedMesh(geo, mat, spots.length);
   const o = new THREE.Object3D();
-  spots.forEach(({ x, z, dx = 0, dz = 1, scale = 1 }, i) => {
-    o.position.set(x, 0, z);
+  spots.forEach(({ x, y = 0, z, dx = 0, dz = 1, scale = 1, scaleY = 1 }, i) => {
+    o.position.set(x, y, z);
     o.rotation.y = Math.atan2(dx, dz);
-    o.scale.set(scale, 1, 1); // chỉ đổi bề rộng, chiều cao phải khớp tường
+    o.scale.set(scale, scaleY, 1); // chiều cao co giãn vừa khít độ cao bờ tường / gờ đất tại chỗ
     o.updateMatrix();
     m.setMatrixAt(i, o.matrix);
   });

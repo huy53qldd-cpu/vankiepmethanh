@@ -134,6 +134,7 @@ export default {
     const baseAngle = Math.max(270, ctx.angle || 300);
     const arcRad = Math.min(340, baseAngle + 18) * DEG2RAD;
     const yaw = Math.atan2(ctx.direction.x, ctx.direction.z);
+    const slopePitch = ctx.slopePitch || 0;
 
     const ox = ctx.origin.x;
     const oy = ctx.origin.y;
@@ -154,7 +155,8 @@ export default {
       renderOrder: 14
     });
     mainSlash.mesh.position.set(ox, oy + 1.02, oz);
-    mainSlash.mesh.rotation.set(0, yaw, -0.16 * swing);
+    mainSlash.mesh.rotation.order = 'YXZ';
+    mainSlash.mesh.rotation.set(-slopePitch, yaw, -0.16 * swing);
 
     const echoSlash = createChemRongMesh(scene, {
       element: element,
@@ -171,7 +173,8 @@ export default {
       renderOrder: 12
     });
     echoSlash.mesh.position.set(ox, oy + 0.96, oz);
-    echoSlash.mesh.rotation.set(0, yaw, 0.12 * swing);
+    echoSlash.mesh.rotation.order = 'YXZ';
+    echoSlash.mesh.rotation.set(-slopePitch, yaw, 0.12 * swing);
 
     const sunMat = sharedSunMat.clone();
     sunMat.uniforms.uPrimary.value.copy(palette.primary);
@@ -180,6 +183,8 @@ export default {
     sunMat.uniforms.uDark.value.copy(palette.dark);
     const sunMesh = new THREE.Mesh(sharedSunGeo, sunMat);
     sunMesh.position.set(ox, oy + 0.045, oz);
+    sunMesh.rotation.order = 'YXZ';
+    sunMesh.rotation.set(-slopePitch, yaw, 0);
     sunMesh.scale.setScalar(range * 0.52);
     sunMesh.renderOrder = 7;
     scene.add(sunMesh);

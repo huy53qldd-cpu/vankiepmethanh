@@ -43,10 +43,13 @@ export class Traps {
       const columns = [];
       for (let i = 0; i < cfg.columns; i++) {
         const off = (i - (cfg.columns - 1) / 2) * cfg.spacing;
-        const pos = new THREE.Vector3(s.x + (s.axis === 'x' ? off : 0), 0, s.z + (s.axis === 'z' ? off : 0));
+        const px = s.x + (s.axis === 'x' ? off : 0);
+        const pz = s.z + (s.axis === 'z' ? off : 0);
+        const py = game.map?.heightAt ? game.map.heightAt(px, pz) : 0;
+        const pos = new THREE.Vector3(px, py, pz);
         const mark = new THREE.Mesh(geo, mat);
         mark.rotation.x = -Math.PI / 2;
-        mark.position.set(pos.x, 0.02, pos.z);
+        mark.position.set(pos.x, py + 0.028, pos.z);
         game.map.group.add(mark);
         columns.push({ pos, t: -i * cfg.stagger, state: 'wait', hit: false });
       }

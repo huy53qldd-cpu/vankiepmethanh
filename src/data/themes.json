@@ -21,7 +21,7 @@
         "bump": 0,
         "edge": 42
       },
-      "posts": { "gap": 10.2, "inset": 0.3, "color": "#ffe6c8", "emissive": "#d47934" },
+      "posts": { "gap": 14.6, "inset": 0.3, "color": "#ffe6c8", "emissive": "#d47934" },
       "light": {
         "color": "#ffa652",
         "heroColor": "#ffd29a",
@@ -56,76 +56,467 @@
       }
     },
     "suoi_da_bac": {
-      "background": "#071e2b",
-      "fog": [25, 54],
-      "mist": ["#061621", "#16445e"],
-      "bricks": { "floorTint": "#b8d4de", "wallTint": "#9ab8c4", "topTint": "#88c2b8", "moss": "#58b8a8" },
-      "light": { "color": "#8ce8ff", "heroColor": "#ccf6ff" },
-      "colors": { "sky": "#82c8e8", "earth": "#244454", "ambient": 2.2, "sunColor": "#c2f0ff", "sun": 2.0, "rimColor": "#7ee8ff", "rim": 1.6 }
+      "background": "#04111a",
+      "fog": [22, 56],
+      "mist": ["#030c14", "#0c2838"],
+      "bricks": {
+        "floorTint": "#7a929e",
+        "wildTint": "#9ab2bf",
+        "wallTint": "#708894",
+        "topTint": "#3c5e58",
+        "moss": "#468a7a",
+        "patch": 0.44,
+        "bump": 0,
+        "edge": 42,
+        "bankProfile": "estuary"
+      },
+      "posts": { "gap": 10.6, "inset": 0.3, "color": "#ffe6c8", "emissive": "#d47d38" },
+      "light": {
+        "color": "#ffac5c",
+        "heroColor": "#ffd9a8",
+        "power": 52,
+        "gloss": 0.22,
+        "distance": 19.5,
+        "flicker": 0.14,
+        "hero": 15.2,
+        "heroDistance": 16.5,
+        "out": 1.1,
+        "pool": "#7a3b12"
+      },
+      "colors": {
+        "sky": "#4d7f9e",
+        "earth": "#14222b",
+        "ambient": 1.2,
+        "sunColor": "#8ad4f5",
+        "sun": 1.34,
+        "rimColor": "#6ed6f5",
+        "rim": 1.38
+      },
+      "dread": {
+        "radius": 44,
+        "background": "#03070d",
+        "sky": "#1b2838",
+        "earth": "#060b12",
+        "ambient": 0.58,
+        "sunColor": "#3d7699",
+        "sun": 0.75,
+        "rimColor": "#28b8e8",
+        "rim": 1.42
+      }
     },
-    "rung_truc": {
-      "background": "#0a241b",
-      "fog": [22, 48],
-      "mist": ["#081c15", "#1c4d3b"],
-      "bricks": { "floorTint": "#88ab82", "wallTint": "#6e9668", "topTint": "#58a864", "moss": "#4cd470" },
-      "light": { "color": "#9effbe", "heroColor": "#ccffdc" },
-      "colors": { "sky": "#84d8a8", "earth": "#1f422e", "ambient": 2.15, "sunColor": "#b8ffd0", "sun": 1.85, "rimColor": "#7effb2", "rim": 1.5 }
+    "bach_dang": {
+      "background": "#050b12",
+      "fog": [21, 55],
+      "mist": ["#04080e", "#10212e"],
+      "bricks": {
+        "floorTint": "#6e685c",
+        "wildTint": "#827c70",
+        "wallTint": "#635c50",
+        "topTint": "#3d4a44",
+        "moss": "#3f6356",
+        "patch": 0.46,
+        "bump": 0,
+        "edge": 44,
+        "bankProfile": "estuary"
+      },
+      "jungle": { "mode": "none" },
+      "roots": null,
+      "drums": { "disabled": true, "gap": 16, "color": "#b8a070", "glow": 0.2 },
+      "posts": { "gap": 11.4, "inset": 0.3, "color": "#ffd9b0", "emissive": "#d96b24" },
+      "light": {
+        "color": "#ff9842",
+        "heroColor": "#ffcc94",
+        "power": 54,
+        "gloss": 0.26,
+        "distance": 19.5,
+        "flicker": 0.16,
+        "hero": 15.5,
+        "heroDistance": 16.5,
+        "out": 1.1,
+        "pool": "#8a380c"
+      },
+      "colors": {
+        "sky": "#4a667a",
+        "earth": "#16181c",
+        "ambient": 1.16,
+        "sunColor": "#7eb4d4",
+        "sun": 1.28,
+        "rimColor": "#68b8d8",
+        "rim": 1.35
+      },
+      "dread": {
+        "radius": 44,
+        "background": "#070406",
+        "sky": "#2b161a",
+        "earth": "#0a0506",
+        "ambient": 0.55,
+        "sunColor": "#82382c",
+        "sun": 0.72,
+        "rimColor": "#c93b22",
+        "rim": 1.38
+      }
     },
     "hang_con_moong": {
-      "background": "#140d07",
-      "fog": [22, 48],
-      "mist": ["#100a05", "#362412"],
-      "bricks": { "floorTint": "#8c755c", "wallTint": "#786048", "topTint": "#544232", "moss": "#8a6d3b" },
-      "light": { "color": "#ffb458", "heroColor": "#ffd494" },
-      "colors": { "sky": "#9e7b56", "earth": "#362718", "ambient": 1.95, "sunColor": "#ffc878", "sun": 1.65, "rimColor": "#ffa84c", "rim": 1.45 }
+      "background": "#05080d",
+      "fog": [19, 50],
+      "mist": ["#04060a", "#101b26"],
+      "bricks": {
+        "floorTint": "#6c7a88",
+        "wildTint": "#8090a0",
+        "wallTint": "#586573",
+        "topTint": "#26303a",
+        "moss": "#466e72",
+        "patch": 0.48,
+        "bump": 0,
+        "edge": 42,
+        "bankProfile": "cave"
+      },
+      "jungle": { "mode": "none" },
+      "roots": null,
+      "drums": { "disabled": true, "gap": 16, "color": "#d8a860", "glow": 0.3 },
+      "posts": { "gap": 12.2, "inset": 0.32, "color": "#ffd9a8", "emissive": "#e87824" },
+      "light": {
+        "color": "#ffc078",
+        "heroColor": "#ffdca8",
+        "power": 36,
+        "gloss": 0.24,
+        "distance": 18.5,
+        "flicker": 0.16,
+        "hero": 13.8,
+        "heroDistance": 16.5,
+        "out": 1.1,
+        "pool": "#4a2c12"
+      },
+      "colors": {
+        "sky": "#4a6278",
+        "earth": "#0e151d",
+        "ambient": 1.08,
+        "sunColor": "#8cb6d6",
+        "sun": 1.15,
+        "rimColor": "#72b8e8",
+        "rim": 1.34
+      },
+      "dread": {
+        "radius": 44,
+        "background": "#060202",
+        "sky": "#29100c",
+        "earth": "#080302",
+        "ambient": 0.5,
+        "sunColor": "#8a2c18",
+        "sun": 0.68,
+        "rimColor": "#d43c1c",
+        "rim": 1.4
+      }
     },
-    "dam_van_long": {
-      "background": "#0a0d1c",
-      "fog": [22, 50],
-      "mist": ["#080a17", "#1e2445"],
-      "bricks": { "floorTint": "#626e82", "wallTint": "#545e73", "topTint": "#4a586e", "moss": "#5a688a" },
-      "light": { "color": "#9eb8ff", "heroColor": "#c8d8ff" },
-      "colors": { "sky": "#6c7eb8", "earth": "#1d2238", "ambient": 2.0, "sunColor": "#b0c6ff", "sun": 1.75, "rimColor": "#96b8ff", "rim": 1.55 }
+    "trang_an": {
+      "background": "#040812",
+      "fog": [21, 54],
+      "mist": ["#03060e", "#0e1c2e"],
+      "bricks": {
+        "floorTint": "#66787e",
+        "wildTint": "#82989e",
+        "wallTint": "#566870",
+        "topTint": "#344d46",
+        "moss": "#3c7a64",
+        "patch": 0.46,
+        "bump": 0,
+        "edge": 44,
+        "bankProfile": "cave"
+      },
+      "jungle": { "mode": "karst", "tint": "#8fb8a6", "bright": 0.85 },
+      "drums": { "disabled": true, "gap": 16, "color": "#b8a070", "glow": 0.2 },
+      "posts": { "gap": 10.8, "inset": 0.3, "color": "#ffe2ba", "emissive": "#d68232" },
+      "light": {
+        "color": "#ffa84c",
+        "heroColor": "#ffd49e",
+        "power": 52,
+        "gloss": 0.24,
+        "distance": 19.5,
+        "flicker": 0.15,
+        "hero": 15.2,
+        "heroDistance": 16.5,
+        "out": 1.1,
+        "pool": "#7c3b10"
+      },
+      "colors": {
+        "sky": "#466885",
+        "earth": "#111824",
+        "ambient": 1.14,
+        "sunColor": "#7eb4e2",
+        "sun": 1.24,
+        "rimColor": "#6ac4f0",
+        "rim": 1.38
+      },
+      "dread": {
+        "radius": 44,
+        "background": "#04030a",
+        "sky": "#1f1533",
+        "earth": "#070510",
+        "ambient": 0.54,
+        "sunColor": "#583c8c",
+        "sun": 0.72,
+        "rimColor": "#7a4cff",
+        "rim": 1.4
+      }
     },
-    "deo_da_deo": {
-      "background": "#1a1c21",
-      "fog": [24, 52],
-      "mist": ["#14161a", "#383d47"],
-      "bricks": { "floorTint": "#9ea4ad", "wallTint": "#878e99", "topTint": "#6e747d", "moss": "#7d858f" },
-      "light": { "color": "#ffe0b2", "heroColor": "#fff0d4" },
-      "colors": { "sky": "#9aa4b2", "earth": "#353942", "ambient": 2.15, "sunColor": "#ffe6c2", "sun": 1.95, "rimColor": "#d4e4ff", "rim": 1.5 }
+    "deo_hai_van": {
+      "background": "#080d16",
+      "fog": [23, 58],
+      "mist": ["#060a12", "#1a2838"],
+      "bricks": {
+        "floorTint": "#848c96",
+        "wildTint": "#a3acb8",
+        "wallTint": "#757d87",
+        "topTint": "#4c5952",
+        "moss": "#52705a",
+        "patch": 0.42,
+        "bump": 0,
+        "edge": 44,
+        "bankProfile": "cave"
+      },
+      "jungle": { "mode": "karst", "tint": "#9cb0a0", "bright": 0.88 },
+      "roots": null,
+      "drums": { "disabled": true, "gap": 16, "color": "#b8a070", "glow": 0.2 },
+      "posts": { "gap": 10.5, "inset": 0.3, "color": "#ffe4c2", "emissive": "#e07228" },
+      "light": {
+        "color": "#ff9e44",
+        "heroColor": "#ffd4a0",
+        "power": 54,
+        "gloss": 0.16,
+        "distance": 19.5,
+        "flicker": 0.17,
+        "hero": 15.4,
+        "heroDistance": 16.5,
+        "out": 1.1,
+        "pool": "#8a3a0e"
+      },
+      "colors": {
+        "sky": "#5a718a",
+        "earth": "#1a2029",
+        "ambient": 1.22,
+        "sunColor": "#9cc0de",
+        "sun": 1.36,
+        "rimColor": "#8cc8f0",
+        "rim": 1.42
+      },
+      "dread": {
+        "radius": 44,
+        "background": "#080406",
+        "sky": "#2e181c",
+        "earth": "#0c0608",
+        "ambient": 0.56,
+        "sunColor": "#8c3826",
+        "sun": 0.74,
+        "rimColor": "#d64224",
+        "rim": 1.42
+      }
     },
     "mai_chau": {
-      "background": "#211019",
-      "fog": [24, 54],
-      "mist": ["#1a0c14", "#4a2233"],
-      "bricks": { "floorTint": "#b89b6c", "wallTint": "#a38258", "topTint": "#bd9648", "moss": "#c9a23f" },
-      "light": { "color": "#ff9e58", "heroColor": "#ffd09e" },
-      "colors": { "sky": "#cc7a6e", "earth": "#452824", "ambient": 2.1, "sunColor": "#ffb870", "sun": 1.95, "rimColor": "#ff9868", "rim": 1.55 }
+      "background": "#100b14",
+      "fog": [22, 56],
+      "mist": ["#0c0810", "#261b2c"],
+      "bricks": {
+        "floorTint": "#7c8474",
+        "wildTint": "#98a386",
+        "wallTint": "#6b7062",
+        "topTint": "#68703c",
+        "moss": "#9ca642",
+        "patch": 0.44,
+        "bump": 0,
+        "edge": 42,
+        "bankProfile": "forest"
+      },
+      "roots": null,
+      "drums": { "disabled": true, "gap": 16, "color": "#d8a860", "glow": 0.2 },
+      "posts": { "gap": 11.4, "inset": 0.3, "color": "#ffd6b0", "emissive": "#e05c28" },
+      "light": {
+        "color": "#ffc482",
+        "heroColor": "#ffe0b2",
+        "power": 34,
+        "gloss": 0.14,
+        "distance": 18.5,
+        "flicker": 0.12,
+        "hero": 13.6,
+        "heroDistance": 16.5,
+        "out": 1.1,
+        "pool": "#4a2814"
+      },
+      "colors": {
+        "sky": "#74627a",
+        "earth": "#1b1d18",
+        "ambient": 1.2,
+        "sunColor": "#e2c48e",
+        "sun": 1.28,
+        "rimColor": "#f0b878",
+        "rim": 1.34
+      },
+      "dread": {
+        "radius": 44,
+        "background": "#0a0308",
+        "sky": "#331224",
+        "earth": "#0d0409",
+        "ambient": 0.54,
+        "sunColor": "#8c2c48",
+        "sun": 0.72,
+        "rimColor": "#d4386c",
+        "rim": 1.38
+      }
     },
-    "dong_nguoi_xua": {
-      "background": "#051714",
-      "fog": [22, 48],
-      "mist": ["#041210", "#0e3b32"],
-      "bricks": { "floorTint": "#587870", "wallTint": "#46665e", "topTint": "#2f544b", "moss": "#24cc8e" },
-      "light": { "color": "#4cffb4", "heroColor": "#a8ffe0" },
-      "colors": { "sky": "#4eb89a", "earth": "#14332c", "ambient": 2.05, "sunColor": "#7affcc", "sun": 1.8, "rimColor": "#38ffb0", "rim": 1.65 }
+    "dia_dao_cu_chi": {
+      "background": "#0a0503",
+      "fog": [18, 48],
+      "mist": ["#080402", "#24120a"],
+      "bricks": {
+        "floorTint": "#9c5e3e",
+        "wildTint": "#b8744e",
+        "wallTint": "#8a4b2d",
+        "topTint": "#382a1e",
+        "moss": "#59432a",
+        "patch": 0.46,
+        "bump": 0,
+        "edge": 42,
+        "bankProfile": "cutaway"
+      },
+      "jungle": { "mode": "cutaway_crust", "tint": "#8aa37c", "bright": 0.72 },
+      "roots": null,
+      "drums": { "disabled": true, "gap": 16, "color": "#c89050", "glow": 0.25 },
+      "posts": { "gap": 9.6, "inset": 0.24, "color": "#ffd49e", "emissive": "#e86e1c" },
+      "light": {
+        "color": "#ff9234",
+        "heroColor": "#ffc888",
+        "power": 58,
+        "gloss": 0.12,
+        "distance": 18.8,
+        "flicker": 0.19,
+        "hero": 16.0,
+        "heroDistance": 16.5,
+        "out": 0.95,
+        "pool": "#96380a"
+      },
+      "colors": {
+        "sky": "#6e4730",
+        "earth": "#1c0e08",
+        "ambient": 1.08,
+        "sunColor": "#d98848",
+        "sun": 1.15,
+        "rimColor": "#ff8830",
+        "rim": 1.36
+      },
+      "dread": {
+        "radius": 42,
+        "background": "#080201",
+        "sky": "#330e06",
+        "earth": "#0a0301",
+        "ambient": 0.5,
+        "sunColor": "#99280e",
+        "sun": 0.7,
+        "rimColor": "#ff4214",
+        "rim": 1.45
+      }
     },
-    "den_thuong": {
-      "background": "#171824",
-      "fog": [25, 56],
-      "mist": ["#12131d", "#32364f"],
-      "bricks": { "floorTint": "#b8b4a6", "wallTint": "#a6a295", "topTint": "#8d9688", "moss": "#88a37a" },
-      "light": { "color": "#ffd878", "heroColor": "#fff0bd" },
-      "colors": { "sky": "#a8b0cc", "earth": "#363848", "ambient": 2.2, "sunColor": "#ffe69e", "sun": 2.05, "rimColor": "#ffd678", "rim": 1.6 }
+    "chan_nui_tan_vien": {
+      "background": "#080e17",
+      "fog": [23, 58],
+      "mist": ["#060b12", "#18283b"],
+      "bricks": {
+        "floorTint": "#949894",
+        "wildTint": "#adb5b0",
+        "wallTint": "#838884",
+        "topTint": "#586b5a",
+        "moss": "#5e805a",
+        "patch": 0.38,
+        "bump": 0,
+        "edge": 44,
+        "bankProfile": "summit"
+      },
+      "jungle": { "mode": "karst", "tint": "#a8bfa8", "bright": 0.9 },
+      "roots": null,
+      "drums": { "disabled": true, "gap": 16, "color": "#ffd268", "glow": 0.3 },
+      "posts": { "gap": 10.8, "inset": 0.3, "color": "#fff0c8", "emissive": "#e0a034" },
+      "light": {
+        "color": "#ffc658",
+        "heroColor": "#ffe8a8",
+        "power": 52,
+        "gloss": 0.18,
+        "distance": 19.5,
+        "flicker": 0.12,
+        "hero": 15.2,
+        "heroDistance": 16.5,
+        "out": 1.1,
+        "pool": "#855612"
+      },
+      "colors": {
+        "sky": "#607591",
+        "earth": "#1a202c",
+        "ambient": 1.24,
+        "sunColor": "#ebd08e",
+        "sun": 1.38,
+        "rimColor": "#ffd26e",
+        "rim": 1.42
+      },
+      "dread": {
+        "radius": 44,
+        "background": "#040812",
+        "sky": "#162942",
+        "earth": "#060b14",
+        "ambient": 0.58,
+        "sunColor": "#487aa8",
+        "sun": 0.76,
+        "rimColor": "#38c8ff",
+        "rim": 1.45
+      }
     },
     "dinh_tan_vien": {
-      "background": "#0b132b",
-      "fog": [26, 60],
-      "mist": ["#080e21", "#1d2e5c"],
-      "bricks": { "floorTint": "#94a6c4", "wallTint": "#7c8fad", "topTint": "#6a7e9e", "moss": "#68a8d8" },
-      "light": { "color": "#7ce8ff", "heroColor": "#d4f6ff" },
-      "colors": { "sky": "#749ee0", "earth": "#1e2b4a", "ambient": 2.25, "sunColor": "#b8ecff", "sun": 2.15, "rimColor": "#6ce4ff", "rim": 1.75 }
+      "background": "#080c1a",
+      "fog": [25, 64],
+      "mist": ["#060914", "#182442"],
+      "bricks": {
+        "floorTint": "#7c8494",
+        "wildTint": "#949dad",
+        "wallTint": "#687080",
+        "topTint": "#4c5463",
+        "moss": "#c86e28",
+        "patch": 0.42,
+        "bump": 0,
+        "edge": 0,
+        "bankProfile": "summit"
+      },
+      "jungle": { "mode": "none" },
+      "roots": null,
+      "drums": { "disabled": true, "gap": 16, "color": "#ffd268", "glow": 0.35 },
+      "posts": { "gap": 12.0, "inset": 0.3, "color": "#ffe6b8", "emissive": "#e88424" },
+      "light": {
+        "color": "#ffaa44",
+        "heroColor": "#ffe2ad",
+        "power": 54,
+        "gloss": 0.2,
+        "distance": 20.5,
+        "flicker": 0.15,
+        "hero": 15.8,
+        "heroDistance": 17.5,
+        "out": 1.1,
+        "pool": "#8f420c"
+      },
+      "colors": {
+        "sky": "#5c76a8",
+        "earth": "#181d2e",
+        "ambient": 1.26,
+        "sunColor": "#f2be7e",
+        "sun": 1.44,
+        "rimColor": "#6ce4ff",
+        "rim": 1.55
+      },
+      "dread": {
+        "radius": 48,
+        "background": "#09050c",
+        "sky": "#2e1929",
+        "earth": "#0d060a",
+        "ambient": 0.62,
+        "sunColor": "#cc5a28",
+        "sun": 0.85,
+        "rimColor": "#58e0ff",
+        "rim": 1.62
+      }
     }
   },
   "gach_lua": {

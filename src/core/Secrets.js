@@ -17,8 +17,10 @@ export class Secrets {
     this.solved = false;
     this.opened = false;
     this.openT = -1;
-    this.drumPos = new THREE.Vector3(drumSpot.x, 0, drumSpot.z);
-    this.jarPos = new THREE.Vector3(jarSpot.x, 0, jarSpot.z);
+    const drumY = game.map?.heightAt ? game.map.heightAt(drumSpot.x, drumSpot.z) : 0;
+    const jarY = game.map?.heightAt ? game.map.heightAt(jarSpot.x, jarSpot.z) : 0;
+    this.drumPos = new THREE.Vector3(drumSpot.x, drumY, drumSpot.z);
+    this.jarPos = new THREE.Vector3(jarSpot.x, jarY, jarSpot.z);
     this.drum = makeDrum();
     this.drum.position.copy(this.drumPos);
     this.jar = makeJar();

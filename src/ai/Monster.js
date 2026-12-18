@@ -47,10 +47,11 @@ export class Monster {
     this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
     this.baseColor = this.flashMats.map((m) => m.color.clone());
     this.obj.position.copy(pos);
+    if (game.map?.heightAt) this.obj.position.y = game.map.heightAt(pos.x, pos.z);
     // Chiều cao thân (m); truyền cho VFX qua ctx.range (hào quang, phá giáp, quái chết)
     this.height = model.height;
     this.obj.rotation.y = game.rng.range(0, Math.PI * 2);
-    this.home = pos.clone();
+    this.home = this.obj.position.clone();
     game.scene.add(this.obj);
 
     this.state = 'idle';
@@ -196,6 +197,10 @@ export class Monster {
     this.stateT = 0;
     g.map.resolveCircle(this.pos, this.radius);
     g.map.resolveCircle(twin.pos, twin.radius);
+    if (g.map?.heightAt) {
+      this.pos.y = g.map.heightAt(this.pos.x, this.pos.z);
+      twin.pos.y = g.map.heightAt(twin.pos.x, twin.pos.z);
+    }
     twin.home.copy(this.home);
     twin.maxHp = this.maxHp;
     twin.hp = this.hp;
@@ -284,6 +289,7 @@ export class Monster {
         this.pos.x += this.flinchDir.x * speed * stepDt;
         this.pos.z += this.flinchDir.z * speed * stepDt;
         this.game.map?.resolveCircle(this.pos, this.radius);
+        if (this.game.map?.heightAt) this.pos.y = this.game.map.heightAt(this.pos.x, this.pos.z);
       }
       const baseS = this.def.scale;
       this.obj.scale.set(baseS * (1 + fk * 0.14), baseS * (1 - fk * 0.09), baseS * (1 + fk * 0.14));
@@ -335,6 +341,7 @@ export class Monster {
         if (this.state === 'windup') this.cancelAttack();
         this.moveTowards(q.x, q.z, q.speed, dt);
         g.map.resolveCircle(this.pos, this.radius);
+        if (g.map?.heightAt) this.pos.y = g.map.heightAt(this.pos.x, this.pos.z);
         this.obj.position.copy(this.pos);
         return true;
       }
@@ -447,6 +454,7 @@ export class Monster {
       this.pos.addScaledVector(this.velocity, dt);
     }
     g.map.resolveCircle(this.pos, this.radius);
+    if (g.map?.heightAt) this.pos.y = g.map.heightAt(this.pos.x, this.pos.z);
 
     this.dir.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y));
 
@@ -545,9 +553,10 @@ export class Monster {
               timing,
             });
     } else {
-      // center "self": vòng quanh chính nó (Dậm đất); mặc định đặt dưới chân người chơi
+      // center "self": vòng quanh chính nó (Dậm đất); mặc định đặt dưới chân người chơi ở đúng cao độ 3D
       const at = atk.shape.center === 'self' ? this.pos : p;
-      const center = new THREE.Vector3(at.x, 0, at.z);
+      const cy = g.map?.heightAt ? g.map.heightAt(at.x, at.z) : at.y || 0;
+      const center = new THREE.Vector3(at.x, cy, at.z);
       this.strike = { kind: 'circle', center, radius: atk.shape.radius };
       this.warnVfx = g.vfx.play(atk.warningVfx, {
         element: this.def.id === 'quai_tinh_linh_cay' ? 'moc' : this.element,
@@ -570,21 +579,26 @@ export class Monster {
     }
     const p = g.player.pos;
     const pr = g.player.radius;
+    const maxDy = this.boss ? 3.5 : 2.45;
     let hit = false;
     if (s.kind === 'line') {
-      // Người chơi còn trong hình chữ nhật cảnh báo không?
+      // Người chơi còn trong hình chữ nhật cảnh báo & cùng tầng độ cao không?
       const rx = p.x - s.origin.x;
       const rz = p.z - s.origin.z;
       const along = rx * s.dir.x + rz * s.dir.z;
       const side = Math.abs(rx * s.dir.z - rz * s.dir.x);
-      hit = along >= -pr && along <= s.len + this.radius + pr && side <= s.width / 2 + pr;
+      hit =
+        Math.abs((p.y || 0) - (this.pos.y || 0)) <= maxDy &&
+        along >= -pr &&
+        along <= s.len + this.radius + pr &&
+        side <= s.width / 2 + pr;
       let stop = s.len - this.radius * 0.5;
-      // Trúng người thì mũi dừng ngay trước người, không lao xuyên qua
       if (hit) stop = Math.min(stop, along - pr - (this.def.front || this.radius));
       stop = Math.max(0, stop);
       s.hit = hit;
       this.strike.from = this.pos.clone();
       this.strike.to = s.origin.clone().addScaledVector(s.dir, stop);
+      if (g.map?.heightAt) this.strike.to.y = g.map.heightAt(this.strike.to.x, this.strike.to.z);
       this.state = 'lunge';
       this.stateT = 0;
       g.vfx.play(atk.vfxId, {
@@ -603,6 +617,7 @@ export class Monster {
       const along = rx * s.dir.x + rz * s.dir.z;
       const half = THREE.MathUtils.degToRad(s.angle) / 2;
       hit =
+        Math.abs((p.y || 0) - (s.origin.y || 0)) <= maxDy &&
         d <= s.range + pr * 0.5 &&
         (d < this.radius || Math.acos(Math.max(-1, Math.min(1, along / d))) <= half) &&
         g.map.hasLineOfSight(s.origin.x, s.origin.z, p.x, p.z);
@@ -610,7 +625,7 @@ export class Monster {
       this.stateT = 0;
       g.vfx.play(atk.vfxId, { element: this.element, origin: s.origin, direction: s.dir, angle: s.angle, range: s.range, radius: s.range, essential: true, ...atk.vfxOpts, ...this.strikeVfxOpts() });
     } else {
-      hit = Math.hypot(p.x - s.center.x, p.z - s.center.z) <= s.radius + pr * 0.5;
+      hit = Math.abs((p.y || 0) - (s.center.y || 0)) <= maxDy && Math.hypot(p.x - s.center.x, p.z - s.center.z) <= s.radius + pr * 0.5;
       this.state = 'recover';
       this.stateT = 0;
       g.vfx.play(atk.vfxId, { element: this.element, targetPoint: s.center, origin: s.center, radius: s.radius, essential: true });

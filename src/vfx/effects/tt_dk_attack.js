@@ -31,6 +31,7 @@ export default {
     const mainAngleRad = (baseAngleDeg + 22) * DEG2RAD;
     const groundAngleRad = (baseAngleDeg + 8) * DEG2RAD;
     const yaw = Math.atan2(ctx.direction.x, ctx.direction.z);
+    const slopePitch = ctx.slopePitch || 0;
 
     const originX = ctx.origin.x;
     const originY = ctx.origin.y;
@@ -57,7 +58,8 @@ export default {
       renderOrder: 13
     });
     mainSlash.mesh.position.set(originX, originY + centerH, originZ);
-    mainSlash.mesh.rotation.set(0, yaw, rotZ);
+    mainSlash.mesh.rotation.order = 'YXZ';
+    mainSlash.mesh.rotation.set(-slopePitch, yaw, rotZ);
 
     // Lop song kiem giao cheo 3D tao do day the tich khi nhin tu camera 36 do
     const crossRib = createChemRongMesh(scene, {
@@ -75,7 +77,8 @@ export default {
       renderOrder: 12
     });
     crossRib.mesh.position.set(originX, originY + centerH - 0.04, originZ);
-    crossRib.mesh.rotation.set(0, yaw, -rotZ * 0.52);
+    crossRib.mesh.rotation.order = 'YXZ';
+    crossRib.mesh.rotation.set(-slopePitch, yaw, -rotZ * 0.52);
 
     const groundSlash = createChemRongMesh(scene, {
       element: element,
@@ -92,7 +95,8 @@ export default {
       renderOrder: 8
     });
     groundSlash.mesh.position.set(originX, originY + 0.055, originZ);
-    groundSlash.mesh.rotation.set(0, yaw, 0);
+    groundSlash.mesh.rotation.order = 'YXZ';
+    groundSlash.mesh.rotation.set(-slopePitch, yaw, 0);
 
     const glintMat = cloneTiaLoeMaterial();
     glintMat.uniforms.uColor.value.copy(palette.primary);

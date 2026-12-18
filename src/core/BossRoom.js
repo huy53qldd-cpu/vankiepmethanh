@@ -17,7 +17,8 @@ export class BossRoom {
     const ts = map.ts;
     this.rect = { x0: tx0 * ts, z0: tz0 * ts, x1: (tx1 + 1) * ts, z1: (tz1 + 1) * ts };
     const [x, z] = maze.bossRoom.center;
-    this.center = new THREE.Vector3(x, 0, z);
+    const centerGroundY = map.heightAt ? map.heightAt(x, z) : 0;
+    this.center = new THREE.Vector3(x, centerGroundY, z);
     const span = Math.min(this.rect.x1 - this.rect.x0, this.rect.z1 - this.rect.z0);
     map.addDrumMark([x, z], span * 0.38, '#c98a3a');
     const d = maze.bossGate?.dir || [0, 1];
@@ -25,6 +26,7 @@ export class BossRoom {
     // Boss đứng án ngữ trước cọc 4.2 m giữa Tế Đàn Cổ lộ thiên 46m, bị 3 xiềng xích đồng đen ghìm chặt vào Cọc Trấn Yểm
     const standDist = span >= 32 ? 4.2 : 2.5;
     this.guardPos = this.center.clone().addScaledVector(this.faceDir, standDist);
+    if (map.heightAt) this.guardPos.y = map.heightAt(this.guardPos.x, this.guardPos.z);
 
     this.stake = makeStake({
       mapIndex: game.mapDef.index,
@@ -32,6 +34,12 @@ export class BossRoom {
       faceDir: this.faceDir,
       roomSpan: span,
     });
+    const isGrandDragonSpike = game.mapDef.index === 10;
+    if (isGrandDragonSpike) {
+      this.stake.root.scale.setScalar(1.82);
+      this.stake.root.rotation.set(0.06, 0, -0.09);
+      this.stake.radius = 1.18;
+    }
     this.stake.root.position.copy(this.center);
     game.scene.add(this.stake.root);
 
@@ -39,7 +47,7 @@ export class BossRoom {
     this.shackleGroup = new THREE.Group();
     this.shackleLinks = [];
     this.shackleBurstT = -1;
-    this._buildBossShackles(span);
+    this._buildBossShackles(span, isGrandDragonSpike);
     game.scene.add(this.shackleGroup);
 
     this.heartbeatT = 1.6;
@@ -52,22 +60,27 @@ export class BossRoom {
     this.left = false;
   }
 
-  _buildBossShackles(span) {
-    const linkGeo = new THREE.TorusGeometry(0.18, 0.052, 7, 14);
+  _buildBossShackles(span, isGrandDragonSpike = false) {
+    const linkGeo = new THREE.TorusGeometry(isGrandDragonSpike ? 0.22 : 0.18, isGrandDragonSpike ? 0.064 : 0.052, 7, 14);
     const linkMat = new THREE.MeshStandardMaterial({
-      color: 0x2a1f1b,
-      emissive: 0x5c1108,
-      emissiveIntensity: 0.75,
+      color: isGrandDragonSpike ? 0x3d2a16 : 0x2a1f1b,
+      emissive: isGrandDragonSpike ? 0x9e3b0c : 0x5c1108,
+      emissiveIntensity: isGrandDragonSpike ? 0.95 : 0.75,
       metalness: 0.72,
       roughness: 0.38,
     });
     this.shackleMat = linkMat;
     const side = new THREE.Vector3(-this.faceDir.z, 0, this.faceDir.x);
-    const bossChest = this.guardPos.clone().setY(2.85);
+    const map = this.game.map;
+    const bossChest = this.guardPos.clone().setY(this.guardPos.y + (isGrandDragonSpike ? 3.25 : 2.85));
+    const anchorL = this.guardPos.clone().addScaledVector(side, -(span >= 32 ? 5.8 : 3.2)).addScaledVector(this.faceDir, -1.6);
+    anchorL.y = (map.heightAt ? map.heightAt(anchorL.x, anchorL.z) : this.center.y) + 0.18;
+    const anchorR = this.guardPos.clone().addScaledVector(side, span >= 32 ? 5.8 : 3.2).addScaledVector(this.faceDir, -1.6);
+    anchorR.y = (map.heightAt ? map.heightAt(anchorR.x, anchorR.z) : this.center.y) + 0.18;
     const anchors = [
-      this.center.clone().setY(2.35),
-      this.guardPos.clone().addScaledVector(side, -(span >= 32 ? 5.8 : 3.2)).addScaledVector(this.faceDir, -1.6).setY(0.18),
-      this.guardPos.clone().addScaledVector(side, span >= 32 ? 5.8 : 3.2).addScaledVector(this.faceDir, -1.6).setY(0.18),
+      this.center.clone().setY(this.center.y + (isGrandDragonSpike ? 3.95 : 2.35)),
+      anchorL,
+      anchorR,
     ];
     const targetOffsets = [
       new THREE.Vector3(0, 0.35, 0),
@@ -101,7 +114,7 @@ export class BossRoom {
 
   onBossAwaken() {
     this.shackleBurstT = 0;
-    this.game.elementalWake?.flashFloorPool(this.guardPos.x, this.guardPos.z, 'hoa', 8.5, 0.92, 0.85);
+    this.game.elementalWake?.flashFloorPool(this.guardPos.x, this.guardPos.z, 'hoa', 8.5, 0.92, 0.85, this.guardPos.y);
     if (!this.dreadAwakeSpoken) {
       this.dreadAwakeSpoken = true;
       this.game.ui?.whisper?.(
@@ -221,7 +234,7 @@ export class BossRoom {
             this.heartbeatT = distToBoss < 22 ? 2.2 : 3.0;
             const closeness = Math.max(0, 1 - distToBoss / 42);
             g.vfx.shake(0.045 + closeness * 0.075);
-            g.elementalWake?.flashFloorPool(this.guardPos.x, this.guardPos.z, 'hoa', 5.6, 0.45 + closeness * 0.35, 0.75);
+            g.elementalWake?.flashFloorPool(this.guardPos.x, this.guardPos.z, 'hoa', 5.6, 0.45 + closeness * 0.35, 0.75, this.guardPos.y);
           }
         }
       } else {

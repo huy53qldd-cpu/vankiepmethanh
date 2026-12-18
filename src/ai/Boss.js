@@ -184,6 +184,7 @@ export class Boss extends Monster {
         const a = this.obj.rotation.y + Math.PI / 2 + (i * Math.PI * 2) / s.count;
         const v = new THREE.Vector3(this.pos.x + Math.sin(a) * s.distance, 0, this.pos.z + Math.cos(a) * s.distance);
         this.clampToRoom(v, 1);
+        if (g.map?.heightAt) v.y = g.map.heightAt(v.x, v.z);
         g.vfx.play('quai_xuat_hien', { element: g.mapElement, origin: v.clone(), radius: 0.8, range: 1.2 });
         return v;
       });
@@ -304,6 +305,7 @@ export class Boss extends Monster {
         const off = d.first ? 0 : Math.random() * s.spread;
         d.center = new THREE.Vector3(p.x + Math.cos(a) * off, 0, p.z + Math.sin(a) * off);
         this.clampToRoom(d.center, 0.5);
+        if (g.map?.heightAt) d.center.y = g.map.heightAt(d.center.x, d.center.z);
         d.wait = d.atk.warningTime;
         d.warn = g.vfx.play(d.atk.warningVfx, {
           element: this.element,
@@ -422,6 +424,7 @@ export class Boss extends Monster {
     this.pose(arm, leg, dt);
     this.pos.addScaledVector(this.velocity, dt);
     this.clampToRoom(this.pos, this.radius);
+    if (g.map?.heightAt) this.pos.y = g.map.heightAt(this.pos.x, this.pos.z);
     this.dir.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y));
     return true;
   }

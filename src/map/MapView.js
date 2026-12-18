@@ -3,6 +3,7 @@ import { WALL } from './MazeGen.js';
 import { disposeTree } from '../render/disposeTree.js';
 import { FireDecor, placeFire } from './FireDecor.js';
 import { BiomeDecor } from './BiomeDecor.js';
+import { createTerrainSampler } from './TerrainHeight.js';
 
 // Dựng hình 3D cho map theo phong cách của map (themes.json) và cung cấp:
 // va chạm hình tròn với tường, kiểm tra tầm nhìn (tường chắn), đổi tọa độ, cùng Cảnh quan & Cơ chế đặc trưng 10 Map (BiomeDecor).
@@ -11,6 +12,8 @@ export class MapView {
   constructor(scene, maze, layout, theme, mapDef = null) {
     this.maze = maze;
     this.mapDef = mapDef;
+    this.biomeId = mapDef?.biome || maze?.biome || 'cuc_phuong';
+    this.biome = this.biomeId;
     this.W = maze.W;
     this.H = maze.H;
     this.ts = maze.tileSize;
@@ -23,6 +26,12 @@ export class MapView {
     const sizeZ = this.H * this.ts;
     this.sizeX = sizeX;
     this.sizeZ = sizeZ;
+
+    // Lưới độ cao địa hình 3D liên tục & pháp tuyến mặt dốc riêng cho từng thắng cảnh
+    const sampler = createTerrainSampler(maze, this.biome);
+    this.heightAt = sampler.heightAt;
+    this.normalAt = sampler.normalAt;
+    this.cutawayCrustY = sampler.cutawayCrustY;
 
     // Bản cũ lấy một số ngẫu nhiên cho mỗi ô tường; giữ nguyên để chỗ đứng của quái không đổi
     for (const t of maze.tiles) if (t === WALL) maze.rng.next();
@@ -86,12 +95,29 @@ export class MapView {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    const geo = new THREE.PlaneGeometry(radius * 2, radius * 2, 14, 14);
+    geo.rotateX(-Math.PI / 2);
+    const posAttr = geo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const lx = posAttr.getX(i);
+      const lz = posAttr.getZ(i);
+      const gy = this.heightAt ? this.heightAt(x + lx, z + lz) : 0;
+      posAttr.setY(i, gy + 0.024);
+    }
+    geo.computeVertexNormals();
     const mesh = new THREE.Mesh(
-      new THREE.CircleGeometry(radius, 48),
-      new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6, metalness: 0.2 }),
+      geo,
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        transparent: true,
+        alphaTest: 0.03,
+        depthWrite: false,
+        roughness: 0.6,
+        metalness: 0.2,
+      }),
     );
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set(x, 0.015, z);
+    mesh.position.set(x, 0, z);
+    mesh.renderOrder = 2;
     mesh.receiveShadow = true;
     this.group.add(mesh);
     return mesh;

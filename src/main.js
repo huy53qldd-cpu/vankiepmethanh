@@ -10,6 +10,8 @@ import { loadTreeSpirit } from './render/treeSpirit.js';
 import { loadHero } from './render/hero.js';
 import { loadGeomancer } from './render/geomancer.js';
 import { loadBronzeBoss } from './render/bronzeBoss.js';
+import { loadRegionalMonsterSprites } from './render/regionalMonsters.js';
+import { loadBiomeLandmarkSprites } from './map/BiomeDecor.js';
 import { loadBricks } from './map/FireDecor.js';
 import { loadRoomModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
@@ -64,6 +66,7 @@ const willOpenStartupCarousel = !(
   bootParams.has('xem_coc') ||
   bootParams.has('xem_huyet') ||
   bootParams.has('xem_trong') ||
+  bootParams.has('xem_doc') ||
   bootParams.has('test_5giai') ||
   bootParams.has('test_boss10') ||
   bootParams.has('skip_carousel')
@@ -71,7 +74,7 @@ const willOpenStartupCarousel = !(
 if (willOpenStartupCarousel) document.body.classList.add('carousel-3d-open');
 const loading = document.getElementById('loading');
 try {
-  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadAllMonPhu(), loadCarouselWeapons(), loadGeomancer(), loadBronzeBoss(), loadBricks(themes[mapById(startId).theme])]);
+  await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadAllMonPhu(), loadCarouselWeapons(), loadGeomancer(), loadBronzeBoss(), loadRegionalMonsterSprites(), loadBiomeLandmarkSprites(), loadBricks(themes[mapById(startId).theme])]);
 } catch (e) {
   loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
   loading.addEventListener('click', () => location.reload());
@@ -811,6 +814,7 @@ const skipStartupCarousel =
   urlParams.has('xem_coc') ||
   urlParams.has('xem_huyet') ||
   urlParams.has('xem_trong') ||
+  urlParams.has('xem_doc') ||
   urlParams.has('test_5giai') ||
   urlParams.has('test_boss10') ||
   urlParams.has('skip_carousel');
@@ -823,22 +827,48 @@ if (!skipStartupCarousel) {
     weaponId: save.data.char?.weapon || game.weapon || 'ds_kd',
   });
 } else {
-  if (mapById(reqMapParam) || urlParams.has('xem_huyet') || urlParams.has('xem_trong')) {
+  if (mapById(reqMapParam) || urlParams.has('xem_huyet') || urlParams.has('xem_trong') || urlParams.has('xem_doc')) {
     if (!save.data.char?.element) game.setElement('hoa');
+    const reqW = urlParams.get('weapon');
+    if (reqW) {
+      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
+      const subMap = { phap_su: 'ps_qb', dau_si: 'ds_dg', xa_tien: 'xt_pt' };
+      const jId = jobMap[reqW];
+      if (jId) game.applyArsenalLoadout({ gender: save.data.char?.gender || 'nam', element: 'hoa', jobId: jId, weaponId: reqW, subId: subMap[jId] });
+      else game.setWeapon(reqW);
+    }
     moveTo(false);
     applyTheme();
+    const gyAt = (px, pz) => (game.map?.heightAt ? game.map.heightAt(px, pz) : 0);
     if (urlParams.has('xem_huyet') && game.maze?.bossGate) {
       const [gx, gz] = game.maze.bossGate.center;
+      const px = gx;
+      const pz = gz + 6.8;
       game.quest.seals = game.quest.need;
-      game.player.pos.set(gx, 0, gz + 6.8);
+      game.player.pos.set(px, gyAt(px, pz), pz);
       game.player.obj.rotation.y = Math.PI;
       game.player.hp = game.player.maxHp = 9999;
       for (let dz = -32; dz <= 16; dz += 3) {
         for (let dx = -28; dx <= 28; dx += 3) game.fog.reveal(gx + dx, gz + dz);
       }
+    } else if (urlParams.has('xem_doc')) {
+      const spot = game.maze?.fortressGate
+        ? { x: game.maze.fortressGate.cx + (game.maze.fortressGate.dirX || 0) * -4.2, z: game.maze.fortressGate.cz + (game.maze.fortressGate.dirZ || 1) * -4.2 }
+        : game.maze?.bridgeZone
+          ? { x: game.maze.bridgeZone.cx, z: game.maze.bridgeZone.cz }
+          : game.maze?.landmarkDrum || { x: game.player.pos.x, z: game.player.pos.z };
+      game.map.resolveCircle(spot, game.player.radius);
+      game.player.pos.set(spot.x, gyAt(spot.x, spot.z), spot.z);
+      game.player.obj.rotation.y = -Math.PI * 0.75;
+      game.player.hp = game.player.maxHp = 99999;
+      for (let dz = -24; dz <= 24; dz += 3) {
+        for (let dx = -24; dx <= 24; dx += 3) game.fog.reveal(spot.x + dx, spot.z + dz);
+      }
     } else if (urlParams.has('xem_trong') && game.maze?.landmarkDrum) {
       const { x, z } = game.maze.landmarkDrum;
-      game.player.pos.set(x + 4.8, 0, z + 4.8);
+      const px = x + 4.8;
+      const pz = z + 4.8;
+      game.player.pos.set(px, gyAt(px, pz), pz);
       game.player.obj.rotation.y = -Math.PI * 0.75;
       game.player.hp = game.player.maxHp = 9999;
       for (let dz = -18; dz <= 18; dz += 3) {
@@ -848,7 +878,7 @@ if (!skipStartupCarousel) {
     rig.snap();
   } else if (save.data.place !== 'map') goHome();
   else applyLights(lights, game.theme.colors);
-  if (!save.data.char?.element && !urlParams.has('audit_weapons') && !mapById(reqMapParam) && !urlParams.has('xem_huyet') && !urlParams.has('xem_trong')) picker.open(undefined, game.player.gender);
+  if (!save.data.char?.element && !urlParams.has('audit_weapons') && !mapById(reqMapParam) && !urlParams.has('xem_huyet') && !urlParams.has('xem_trong') && !urlParams.has('xem_doc')) picker.open(undefined, game.player.gender);
 }
 loading.remove();
 
@@ -908,6 +938,7 @@ if (import.meta.env.DEV) {
         game.quest.seals = game.quest.need;
         const side = new THREE.Vector3(-r.faceDir.z, 0, r.faceDir.x);
         game.player.pos.copy(r.center).addScaledVector(r.faceDir, 4.2).addScaledVector(side, 1.4);
+        if (game.map?.heightAt) game.player.pos.y = game.map.heightAt(game.player.pos.x, game.player.pos.z);
         game.player.obj.rotation.y = Math.atan2(r.center.x - game.player.pos.x, r.center.z - game.player.pos.z);
         game.player.hp = game.player.maxHp = 999999;
         for (let dx = -22; dx <= 22; dx += 3) {
@@ -915,6 +946,7 @@ if (import.meta.env.DEV) {
         }
         // Đặt 1 Cột sáng Thiên Giai 7 màu tách thoáng sang bên trái nhân vật (cách xa chân Boss) để Graphic Tester soi trực tiếp
         const dropSamplePos = game.player.pos.clone().addScaledVector(side, -4.4).addScaledVector(r.faceDir, 1.4);
+        if (game.map?.heightAt) dropSamplePos.y = game.map.heightAt(dropSamplePos.x, dropSamplePos.z);
         game.vfx.play('cot_sang_do_quy', {
           origin: dropSamplePos,
           kind: 'thien',
@@ -962,6 +994,7 @@ if (import.meta.env.DEV) {
       // Đặt nhân vật đứng lệch nhẹ sang bên để thấy trọn Boss Trống Đồng 3D và Cây Cọc Trấn Yểm phía sau
       const side = new THREE.Vector3(-r.faceDir.z, 0, r.faceDir.x);
       game.player.pos.copy(r.center).addScaledVector(r.faceDir, 4.4).addScaledVector(side, 2.2);
+      if (game.map?.heightAt) game.player.pos.y = game.map.heightAt(game.player.pos.x, game.player.pos.z);
       game.player.obj.rotation.y = Math.atan2(r.center.x - game.player.pos.x, r.center.z - game.player.pos.z);
       game.player.hp = 99999;
       game.player.maxHp = 99999;

@@ -148,6 +148,7 @@ export class ElementalWakePool {
       vz: 0,
       buoyancy: 0,
       swayAmp: 0.4,
+      floorMinY: -99,
       size: 0.06,
       stretch: 1.0,
     }));
@@ -214,7 +215,7 @@ export class ElementalWakePool {
 
   spawnScar() {}
 
-  emitMote({ x, y, z, vx, vy, vz, element = 'kim', size = 0.06, stretch = 1.0, life = 1.5 }) {
+  emitMote({ x, y, z, vx, vy, vz, element = 'kim', size = 0.06, stretch = 1.0, life = 1.5, floorY = null }) {
     const idx = this.moteCursor;
     this.moteCursor = (this.moteCursor + 1) % MAX_MOTES;
     const p = this.motes[idx];
@@ -227,8 +228,10 @@ export class ElementalWakePool {
     p.life = life;
     p.seed = Math.random();
     p.twinkle = mode === 0 ? 22 + Math.random() * 12 : mode === 3 ? 16 + Math.random() * 10 : 9 + Math.random() * 7;
+    const minFloor = typeof floorY === 'number' ? floorY + 0.06 : Math.min(0.06, y - 0.65);
+    p.floorMinY = minFloor;
     p.x = x;
-    p.y = Math.max(0.08, y);
+    p.y = Math.max(minFloor, y);
     p.z = z;
     p.vx = vx;
     p.vy = vy;
@@ -325,14 +328,16 @@ export class ElementalWakePool {
         size: moteSize,
         stretch: element === 'kim' ? 1.55 : 1.1,
         life: 1.38 + Math.random() * 0.28,
+        floorY: baseY,
       });
     }
   }
 
-  spawnHitBurst(hitPos, dir, element = 'kim', isCrit = false) {
+  spawnHitBurst(hitPos, dir, element = 'kim', isCrit = false, groundY = null) {
     const qMul = QUALITY_MUL[this.quality] ?? 0.85;
     const count = Math.max(10, Math.round((isCrit ? 36 : 22) * qMul));
-    this.flashFloorPool(hitPos.x, hitPos.z, element, isCrit ? 3.8 : 2.8, isCrit ? 0.38 : 0.26, 0.38);
+    const gy = typeof groundY === 'number' ? groundY : hitPos.y - 0.85;
+    this.flashFloorPool(hitPos.x, hitPos.z, element, isCrit ? 3.8 : 2.8, isCrit ? 0.38 : 0.26, 0.38, gy);
 
     for (let i = 0; i < count; i++) {
       const ang = Math.atan2(dir.x, dir.z) + (Math.random() - 0.5) * 2.8;
@@ -348,6 +353,7 @@ export class ElementalWakePool {
         size: (0.04 + Math.random() * 0.045) * (isCrit ? 1.12 : 1.0),
         stretch: element === 'kim' ? 1.65 : 1.12,
         life: 1.36 + Math.random() * 0.3,
+        floorY: gy,
       });
     }
   }
@@ -396,6 +402,7 @@ export class ElementalWakePool {
             size: (0.04 + Math.random() * 0.044) * (sw.isFinisher ? 1.15 : 1.0),
             stretch: sw.element === 'kim' ? 1.55 : 1.1,
             life: 1.42 + Math.random() * 0.26,
+            floorY: sw.player.pos?.y ?? 0,
           });
         }
         sw.emitted = wantCount;
@@ -427,7 +434,7 @@ export class ElementalWakePool {
       const swayX = Math.sin(this.time * 3.4 + p.seed * 29.0) * p.swayAmp * dt;
       const swayZ = Math.cos(this.time * 3.1 + p.seed * 41.0) * p.swayAmp * dt;
       p.x += p.vx * dt + swayX;
-      p.y = Math.max(0.06, p.y + p.vy * dt);
+      p.y = Math.max(p.floorMinY ?? -99, p.y + p.vy * dt);
       p.z += p.vz * dt + swayZ;
 
       const k = Math.max(0, Math.min(1, (prog - 0.55) / 0.45));

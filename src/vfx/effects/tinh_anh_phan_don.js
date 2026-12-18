@@ -62,8 +62,8 @@ function getSharedSpikeMat() {
 
 function getSharedShellGeo() {
   if (!sharedShellGeo) {
-    const geo = new THREE.BoxGeometry(1.14, 0.96, 2.2);
-    geo.translate(0, 0.975, 0);
+    const geo = new THREE.CylinderGeometry(0.86, 0.98, 0.38, 20, 1, true);
+    geo.translate(0, 0.26, 0);
     sharedShellGeo = geo;
   }
   return sharedShellGeo;
@@ -117,80 +117,24 @@ function getSharedSparkMat() {
 }
 
 function buildSpikeLayout(count, scale) {
+  // Vòng Kiếm Vũ Phản Đòn 360° bao quanh chân & eo quái 2.5D/3D (tuyệt đối không đâm xuyên qua mặt sprite quái!)
   const list = [];
-  const spineCount = Math.max(4, Math.round(count * 0.28));
-  const edgePairCount = Math.max(3, Math.round(count * 0.22));
-  const flankTotal = Math.max(2, count - spineCount - edgePairCount * 2);
-  const flankPerSide = Math.max(1, Math.floor(flankTotal / 2));
-
-  for (let i = 0; i < spineCount; i++) {
-    const t = spineCount === 1 ? 0.5 : i / (spineCount - 1);
-    const z = (-0.92 + t * 1.84) * scale;
-    const len = (0.56 + (i % 2) * 0.12) * scale;
+  const ringR = 0.96 * scale;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2;
+    const tier = i % 2;
+    const r = ringR * (tier === 0 ? 1.0 : 0.86);
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
     list.push({
-      localF: z,
-      localR: 0,
-      localY: 1.4 * scale,
-      outF: (t - 0.5) * 0.22,
-      outR: 0,
-      outY: 1.0,
-      len: len,
-      thick: (0.95 + (i % 3) * 0.08) * scale
-    });
-  }
-
-  for (let i = 0; i < edgePairCount; i++) {
-    const t = edgePairCount === 1 ? 0.5 : i / (edgePairCount - 1);
-    const z = (-0.88 + t * 1.76) * scale;
-    const len = (0.48 + ((i + 1) % 2) * 0.14) * scale;
-    for (let s = -1; s <= 1; s += 2) {
-      list.push({
-        localF: z,
-        localR: s * 0.48 * scale,
-        localY: 1.38 * scale,
-        outF: (t - 0.5) * 0.18,
-        outR: s * 0.52,
-        outY: 0.85,
-        len: len,
-        thick: (0.92 + (i % 2) * 0.1) * scale
-      });
-    }
-  }
-
-  for (let i = 0; i < flankPerSide; i++) {
-    const t = flankPerSide === 1 ? 0.5 : i / (flankPerSide - 1);
-    const z = (-0.85 + t * 1.7) * scale;
-    const y = (0.76 + (i % 2) * 0.36) * scale;
-    const len = (0.46 + (i % 3) * 0.08) * scale;
-    for (let s = -1; s <= 1; s += 2) {
-      list.push({
-        localF: z,
-        localR: s * 0.52 * scale,
-        localY: y,
-        outF: (t - 0.5) * 0.15,
-        outR: s * 0.86,
-        outY: 0.52,
-        len: len,
-        thick: (0.88 + (i % 2) * 0.12) * scale
-      });
-    }
-  }
-
-  while (list.length > count) {
-    list.pop();
-  }
-  while (list.length < count) {
-    const idx = list.length;
-    const s = idx % 2 === 0 ? 1 : -1;
-    list.push({
-      localF: 0,
-      localR: s * 0.52 * scale,
-      localY: 1.05 * scale,
-      outF: 0,
-      outR: s * 0.85,
-      outY: 0.55,
-      len: 0.54 * scale,
-      thick: 0.95 * scale
+      localF: ca * r,
+      localR: sa * r,
+      localY: (0.24 + tier * 0.28) * scale,
+      outF: ca * 0.82,
+      outR: sa * 0.82,
+      outY: 0.56 + tier * 0.14,
+      len: (0.38 + (i % 3) * 0.07) * scale,
+      thick: (0.72 + tier * 0.1) * scale
     });
   }
   return list;

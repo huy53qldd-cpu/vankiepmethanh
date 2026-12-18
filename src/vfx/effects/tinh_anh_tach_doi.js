@@ -73,32 +73,27 @@ function mergeBoxGeos(geos) {
 
 function getSharedTigerBoxGeo() {
   if (!sharedTigerBoxGeo) {
+    // 2 Huyễn Ảnh Song Linh Đông Sơn thanh thoát (vòng trận pháp ngọc bích + tháp linh hồn 6 cạnh mở rỗng, tuyệt đối không dùng hộp vuông!)
     const parts = [];
 
-    const torso = new THREE.BoxGeometry(1.05, 0.9, 2.1);
-    torso.translate(0, 0.975, 0);
-    parts.push(torso);
+    const baseRing = new THREE.TorusGeometry(0.42, 0.038, 6, 18);
+    baseRing.rotateX(Math.PI * 0.5);
+    baseRing.translate(0, 0.12, 0);
+    parts.push(baseRing);
 
-    const head = new THREE.BoxGeometry(0.825, 0.75, 0.75);
-    head.translate(0, 1.275, 1.275);
-    parts.push(head);
+    const midRing = new THREE.TorusGeometry(0.32, 0.028, 6, 16);
+    midRing.rotateX(Math.PI * 0.5);
+    midRing.rotateZ(0.28);
+    midRing.translate(0, 0.72, 0);
+    parts.push(midRing);
 
-    const legCoords = [
-      [-0.375, 0.33, 0.75],
-      [0.375, 0.33, 0.75],
-      [-0.375, 0.33, -0.75],
-      [0.375, 0.33, -0.75]
-    ];
-    for (let i = 0; i < legCoords.length; i++) {
-      const leg = new THREE.BoxGeometry(0.27, 0.675, 0.27);
-      leg.translate(legCoords[i][0], legCoords[i][1], legCoords[i][2]);
-      parts.push(leg);
-    }
+    const mantle = new THREE.CylinderGeometry(0.11, 0.34, 1.18, 6, 1, true);
+    mantle.translate(0, 0.68, 0);
+    parts.push(mantle);
 
-    const tail = new THREE.BoxGeometry(0.15, 0.15, 1.05);
-    tail.rotateX(-0.5);
-    tail.translate(0, 1.2, -1.425);
-    parts.push(tail);
+    const spire = new THREE.ConeGeometry(0.16, 0.46, 6);
+    spire.translate(0, 1.42, 0);
+    parts.push(spire);
 
     sharedTigerBoxGeo = mergeBoxGeos(parts);
   }
@@ -434,9 +429,9 @@ export default {
     }
 
     function updateCloneEyes(ox, oy, oz, offL, offR, alphaL, alphaR, pulse) {
-      const eyeFwd = 1.68 * cloneScale;
-      const eyeY = 1.43 * cloneScale;
-      const eyeHalfSep = 0.2 * cloneScale;
+      const eyeFwd = 0.14 * cloneScale;
+      const eyeY = 1.18 * cloneScale;
+      const eyeHalfSep = 0.11 * cloneScale;
 
       const lx = ox - tmpRight.x * offL + tmpFwd.x * eyeFwd;
       const lz = oz - tmpRight.z * offL + tmpFwd.z * eyeFwd;

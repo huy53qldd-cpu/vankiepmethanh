@@ -50,8 +50,8 @@ function getSharedRibbonMat() {
 
 function getSharedShellGeo() {
   if (!sharedShellGeo) {
-    const geo = new THREE.BoxGeometry(1.18, 1.0, 2.24);
-    geo.translate(0, 0.975, 0);
+    const geo = new THREE.CylinderGeometry(0.84, 0.96, 0.72, 20, 1, true);
+    geo.translate(0, 0.48, 0);
     sharedShellGeo = geo;
   }
   return sharedShellGeo;
@@ -172,8 +172,8 @@ export default {
         yBase: (isHighArch ? (1.62 + i * 0.14) : (0.95 + (i - 2) * 0.28)) * scale,
         yAmp: (isHighArch ? 0.24 : 0.32) * scale,
         width: (0.15 + (i % 2) * 0.025) * scale,
-        radR: (isHighArch ? 0.85 : 0.98) * scale,
-        radF: (isHighArch ? 1.65 : 1.78) * scale
+        radR: (isHighArch ? 0.88 : 1.02) * scale,
+        radF: (isHighArch ? 0.88 : 1.02) * scale
       });
     }
 

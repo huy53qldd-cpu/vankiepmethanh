@@ -74,14 +74,18 @@ export class BasicAttack {
     return 1 / Math.min(3, this.skill.attackSpeed * (1 + (this.game.player.gear?.attackSpeed || 0) + this.game.player.buffSpeed));
   }
 
-  // Quái được nhắm (dùng cho cả vòng đỏ cam dưới chân)
+  // Quái được nhắm (dùng cho cả vòng đỏ cam dưới chân; kiểm tra chênh lệch độ cao |dy| để đứng dưới hào sâu không khóa nhầm quái tít trên vách cao)
   findTarget(maxRange) {
     const g = this.game;
     const p = g.player.pos;
+    const s = this.skill;
+    const isRangedSkill = typeof s?.projectileSpeed === 'number' || s?.shape?.type === 'meteor' || s?.shape?.type === 'ground_instant' || maxRange > 5.0;
+    const maxDy = isRangedSkill ? 6.5 : 2.38;
     let best = null;
     let bestD = Infinity;
     for (const m of g.monsters) {
       if (m.dead || m.immune) continue;
+      if (Math.abs((m.pos.y || 0) - (p.y || 0)) > maxDy) continue;
       const d = Math.hypot(m.pos.x - p.x, m.pos.z - p.z) - m.radius;
       if (d > maxRange || d >= bestD) continue;
       if (!g.fog.isExploredAt(m.pos.x, m.pos.z)) continue;
@@ -168,10 +172,22 @@ export class BasicAttack {
     const isFan = s.id === 'ps_ql';
     if (isFan) this.fansLeft = Math.max(0, (this.fansLeft ?? 3) - 1);
     const dir = tmpDir.clone().applyAxisAngle(UP, THREE.MathUtils.degToRad((from + to) / 2));
+    // Góc nghiêng mặt dốc / chênh lệch độ cao Người chơi <-> Mục tiêu atan2(dy, distXZ)
+    let slopePitch = 0;
+    if (target) {
+      const distXZ = Math.max(0.7, Math.hypot(target.pos.x - p.x, target.pos.z - p.z));
+      const dy = (target.pos.y || 0) - (p.y || 0);
+      slopePitch = THREE.MathUtils.clamp(Math.atan2(dy, distXZ), -0.60, 0.60);
+    } else if (g.map?.heightAt) {
+      const hAhead = g.map.heightAt(p.x + tmpDir.x * 2.2, p.z + tmpDir.z * 2.2);
+      const hBehind = g.map.heightAt(p.x - tmpDir.x * 1.0, p.z - tmpDir.z * 1.0);
+      slopePitch = THREE.MathUtils.clamp(Math.atan2(hAhead - hBehind, 3.2), -0.54, 0.54);
+    }
     const attackToken = { counted: false, forceCrit: false, ambushUsed: false, ambushPct: 0 };
     const a = {
       dir,
       look: tmpDir.clone(),
+      slopePitch,
       origin: p.clone(),
       angle,
       range,
@@ -199,13 +215,16 @@ export class BasicAttack {
     if (s.shape.type === 'ground_instant') {
       a.ground = true;
       a.staff = player.model.muzzle(new THREE.Vector3());
-      a.end = target ? new THREE.Vector3(target.pos.x, 0, target.pos.z) : new THREE.Vector3(p.x + tmpDir.x * METEOR.noTarget, 0, p.z + tmpDir.z * METEOR.noTarget);
+      const endX = target ? target.pos.x : p.x + tmpDir.x * METEOR.noTarget;
+      const endZ = target ? target.pos.z : p.z + tmpDir.z * METEOR.noTarget;
+      const endY = target ? (target.pos.y || 0) : (g.map?.heightAt ? g.map.heightAt(endX, endZ) : p.y || 0);
+      a.end = new THREE.Vector3(endX, endY, endZ);
     }
     const lean = shoot || meteor ? null : player.model.thrust?.(step.pose);
     if (typeof lean === 'number') {
       a.tip = player.model.muzzle(new THREE.Vector3());
-      a.aim = dir.clone().multiplyScalar(Math.cos(lean)).setY(Math.sin(lean));
-      // Điểm cuối đường đâm, đi theo mũi giáo thật mỗi khung (tipEnd); VFX đọc lúc bung (phiên 19c)
+      const totalPitch = THREE.MathUtils.clamp(lean + slopePitch, -0.68, 0.68);
+      a.aim = dir.clone().multiplyScalar(Math.cos(totalPitch)).setY(Math.sin(totalPitch));
       a.end = new THREE.Vector3();
       this.tipEnd(a);
     }
@@ -258,6 +277,7 @@ export class BasicAttack {
         element,
         origin: a.sky || (a.ground && a.end) || a.tip || a.origin,
         direction: a.fallDir || a.aim || a.dir,
+        slopePitch: a.slopePitch || 0,
         ...(a.end && { targetPoint: a.end }),
         ...(a.staff && { tip: a.staff }),
         ...(!shoot && !meteor && player?.model?.bladeSegment && {
@@ -302,12 +322,16 @@ export class BasicAttack {
       a.fallDir = new THREE.Vector3();
       a.staff = this.game.player.model.muzzle(new THREE.Vector3());
       a.locked = false;
-      if (t) a.end.set(t.pos.x, 0, t.pos.z);
-      else a.end.set(p.x + a.look.x * METEOR.noTarget, 0, p.z + a.look.z * METEOR.noTarget);
+      if (t) a.end.set(t.pos.x, t.pos.y || 0, t.pos.z);
+      else {
+        const mx = p.x + a.look.x * METEOR.noTarget;
+        const mz = p.z + a.look.z * METEOR.noTarget;
+        a.end.set(mx, this.game.map?.heightAt ? this.game.map.heightAt(mx, mz) : p.y || 0, mz);
+      }
     }
     if (t && !t.dead && !a.locked) {
       if (t.state === 'lunge') a.locked = true;
-      else a.end.set(t.pos.x, 0, t.pos.z);
+      else a.end.set(t.pos.x, t.pos.y || 0, t.pos.z);
     }
     if (first || !a.falling) {
       // Hướng rơi theo hướng từ người tới điểm rơi (rơi về phía địch, xa người chơi)
@@ -342,7 +366,7 @@ export class BasicAttack {
     const { player } = this.game;
     if (a.staff) player.model.muzzle(a.staff);
     if (a.sky) this.aimMeteor(a);
-    if (a.ground && a.target && !a.target.dead) a.end.set(a.target.pos.x, 0, a.target.pos.z);
+    if (a.ground && a.target && !a.target.dead) a.end.set(a.target.pos.x, a.target.pos.y || 0, a.target.pos.z);
     if (a.shoot) player.model.muzzle(a.origin);
     else a.origin.copy(player.pos);
   }
@@ -355,7 +379,14 @@ export class BasicAttack {
     // Tay cầm vũ khí thò qua tường thì bắn từ chỗ đứng
     if (!g.map.hasLineOfSight(p.x, p.z, a.origin.x, a.origin.z) || g.map.isWallAt(a.origin.x, a.origin.z)) a.origin.set(p.x, a.origin.y, p.z);
     const aim = a.target && !a.target.dead ? a.target.pos : null;
-    if (aim) a.dir.set(aim.x - a.origin.x, 0, aim.z - a.origin.z).normalize();
+    if (aim) {
+      const aimY = (aim.y || 0) + Math.min(1.4, Math.max(0.6, (a.target.height || 1.35) * 0.55));
+      a.dir.set(aim.x - a.origin.x, aimY - a.origin.y, aim.z - a.origin.z).normalize();
+    } else if (a.slopePitch) {
+      const horiz = tmpDir.set(a.dir.x, 0, a.dir.z).normalize();
+      const cosP = Math.cos(a.slopePitch);
+      a.dir.set(horiz.x * cosP, Math.sin(a.slopePitch), horiz.z * cosP).normalize();
+    }
     const isBoomerang = s.shape.type === 'boomerang';
     // Nỏ: tối đa hitsPerTarget mũi trúng cùng 1 mục tiêu và chỉ kích hoạt hiệu ứng hành tối đa 1 lần mỗi loạt (volley_once)
     const volley = s.shape.type === 'cone_volley' ? { hits: new Map(), maxPerMob: s.hitsPerTarget || 2, procced: new Set(), once: s.elementProcPer === 'volley_once' } : null;
@@ -435,6 +466,7 @@ export class BasicAttack {
     const hits = [];
     for (const m of g.monsters) {
       if (m.dead || m.immune) continue;
+      if (Math.abs((m.pos.y || 0) - (p.y || 0)) > 2.38) continue;
       const dx = m.pos.x - p.x;
       const dz = m.pos.z - p.z;
       const d = Math.hypot(dx, dz);
@@ -480,6 +512,7 @@ export class BasicAttack {
     const hits = [];
     for (const m of g.monsters) {
       if (m.dead || m.immune) continue;
+      if (Math.abs((m.pos.y || 0) - (p.y || 0)) > 2.45) continue;
       const dx = m.pos.x - p.x;
       const dz = m.pos.z - p.z;
       const along = dx * dir.x + dz * dir.z;
@@ -570,14 +603,15 @@ export class BasicAttack {
               ? 'pierce'
               : 'slash';
       const hitY = Math.min(1.85, Math.max(0.62, (m.radius || 0.6) * (m.boss ? 1.15 : 1.05)));
-      const hitPos = new THREE.Vector3(m.pos.x, hitY, m.pos.z);
+      const mobGroundY = m.pos.y || 0;
+      const hitPos = new THREE.Vector3(m.pos.x, mobGroundY + hitY, m.pos.z);
       if (crit) {
         hasCrit = true;
         critOrigin.copy(hitPos);
         g.critFlashes?.spawn(hitPos, me.element, m.boss ? 1.45 : 1.05);
       }
-      // C.2: Mục tiêu trúng đòn tóe bùng chùm hạt nguyên tố rực rỡ + ánh sáng nguyên tố hắt sàn!
-      g.elementalWake?.spawnHitBurst(hitPos, dir, me.element, crit);
+      // C.2: Mục tiêu trúng đòn tóe bùng chùm hạt nguyên tố rực rỡ + ánh sáng nguyên tố hắt sàn ở đúng cao độ 3D!
+      g.elementalWake?.spawnHitBurst(hitPos, dir, me.element, crit, mobGroundY);
       g.vfx.play('tia_trung_don', {
         element: me.element,
         origin: hitPos,

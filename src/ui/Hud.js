@@ -397,7 +397,7 @@ export class Hud {
     this.numbers.push({
       el,
       x: pos.x + (Math.random() - 0.5) * 0.6,
-      y: 2.0,
+      y: (pos.y || 0) + 2.0,
       z: pos.z + (Math.random() - 0.5) * 0.6,
       t: 0,
       crit: kind.includes('crit'),
@@ -473,7 +473,7 @@ export class Hud {
         this.barLayer.appendChild(bar);
         this.bars.set(m, bar);
       }
-      v.set(m.pos.x, 2.3 * m.def.scale, m.pos.z).project(camera);
+      v.set(m.pos.x, (m.pos.y || 0) + 2.3 * m.def.scale, m.pos.z).project(camera);
       bar.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px) translate(-50%, -50%)`;
       bar.firstChild.style.transform = `scaleX(${Math.max(0, m.hp / m.maxHp)})`;
       if (m.elite) bar.children[1].style.transform = `scaleX(${m.maxShield ? m.shield / m.maxShield : 0})`;

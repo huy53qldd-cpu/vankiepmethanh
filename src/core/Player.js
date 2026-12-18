@@ -52,6 +52,7 @@ export class Player {
     this.biomeMoveMul = 1;
     this.biomeCritBonus = 0;
     this.biomeAtkMul = 1;
+    this.groundNormal = new THREE.Vector3(0, 1, 0);
 
     // Trạng thái Lướt Tàn Ảnh (đọc toàn bộ thông số từ player.json)
     const dCfg = cfg.dash || { maxCharges: 2, cooldown: 2.4, duration: 0.22, distance: 5.4, invulnSec: 0.28, perfectRange: 4.4, perfectRefundSec: 1.0, bulletTimeScale: 0.28, bulletTimeSec: 0.55, afterimages: 4 };
@@ -413,7 +414,7 @@ export class Player {
     }
   }
 
-  reset(x, z) {
+  reset(x, z, y = null) {
     this.clearFadeMats();
     this.hp = this.maxHp;
     this.mp = this.maxMp;
@@ -428,6 +429,7 @@ export class Player {
     this.biomeMoveMul = 1;
     this.biomeCritBonus = 0;
     this.biomeAtkMul = 1;
+    this.groundNormal = new THREE.Vector3(0, 1, 0);
     this.dashCharges = this.dashCfg.maxCharges;
     this.dashCdT = 0;
     this.dashActiveT = 0;
@@ -436,7 +438,8 @@ export class Player {
     this.dead = false;
     this.castLockT = 0;
     this.velocity.set(0, 0, 0);
-    this.obj.position.set(x, 0, z);
+    this.groundNormal.set(0, 1, 0);
+    this.obj.position.set(x, typeof y === 'number' ? y : 0, z);
     // Hướng mặc định nhìn chéo Tây Bắc (-X, -Z) thuận theo trục Camera chéo 45°
     this.obj.rotation.set(0, -Math.PI * 0.75, 0);
     this.model.stop();
@@ -468,7 +471,14 @@ export class Player {
       const dashSpeed = (dCfg.distance / dCfg.duration) * burstFactor;
       this.velocity.copy(this.dashDir).multiplyScalar(dashSpeed);
       this.obj.position.addScaledVector(this.velocity, stepDt);
-      if (map) map.resolveCircle(this.obj.position, this.radius);
+      if (map) {
+        map.resolveCircle(this.obj.position, this.radius);
+        if (map.heightAt) {
+          const gy = map.heightAt(this.obj.position.x, this.obj.position.z);
+          this.obj.position.y = Math.abs(gy - this.obj.position.y) > 2.2 ? gy : this.obj.position.y + (gy - this.obj.position.y) * Math.min(1, dt * 32);
+        }
+        map.normalAt?.(this.obj.position.x, this.obj.position.z, this.groundNormal);
+      }
 
       this.dashGhostT += stepDt;
       if (this.dashGhostsLeft > 0 && this.dashGhostT >= this.dashGhostGap) {
@@ -514,7 +524,16 @@ export class Player {
     const k = 1 - Math.exp(-(planted ? 36 : this.cfg.accel) * dt);
     this.velocity.lerp(wish, k);
     this.obj.position.addScaledVector(this.velocity, dt);
-    if (map) map.resolveCircle(this.obj.position, this.radius);
+    if (map) {
+      map.resolveCircle(this.obj.position, this.radius);
+      if (map.heightAt) {
+        const gy = map.heightAt(this.obj.position.x, this.obj.position.z);
+        this.obj.position.y = Math.abs(gy - this.obj.position.y) > 2.2 ? gy : this.obj.position.y + (gy - this.obj.position.y) * Math.min(1, dt * 28);
+      } else {
+        this.obj.position.y = 0;
+      }
+      map.normalAt?.(this.obj.position.x, this.obj.position.z, this.groundNormal);
+    }
 
     const speed = this.velocity.length();
     this.stillT = speed < 0.15 ? this.stillT + dt : 0;

@@ -147,6 +147,9 @@ const STAR_FRAG = [
 
 const STAR_COUNT = 14;
 const _dummy = new THREE.Object3D();
+const _upAxis = new THREE.Vector3(0, 1, 0);
+const _slopeQ = new THREE.Quaternion();
+const _yawQ = new THREE.Quaternion();
 
 export class HeroFootRing {
   constructor(scene) {
@@ -259,7 +262,13 @@ export class HeroFootRing {
 
     const ringScale = 1.0 + giaiRank * 0.055;
     this.ringMesh.scale.setScalar(ringScale);
-    this.ringMesh.rotation.y = player.facing;
+    if (player.groundNormal) {
+      _slopeQ.setFromUnitVectors(_upAxis, player.groundNormal);
+      _yawQ.setFromAxisAngle(_upAxis, player.facing);
+      this.ringMesh.quaternion.copy(_slopeQ).multiply(_yawQ);
+    } else {
+      this.ringMesh.rotation.set(0, player.facing, 0);
+    }
     this.mesh.position.set(player.pos.x, player.pos.y || 0, player.pos.z);
 
     // Màn Cực Quang Lưu Ly 7 Màu ở Thiên Giai
