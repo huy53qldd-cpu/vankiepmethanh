@@ -30,12 +30,13 @@ export class ElementPicker {
       })
       .join('');
     el.innerHTML = `<div class="nh-chu trai">
-        <p class="panel-title">Khởi tạo nhân vật</p>
+        <p class="panel-title">Bản mệnh Ngũ Hành</p>
         <div class="gt-chon" role="group" aria-label="Chọn giới tính">
           <button type="button" data-gt="nam" class="on">Nam</button>
           <button type="button" data-gt="nu">Nữ</button>
         </div>
         <p>Chạm một hành để xem</p>
+        <button type="button" data-do="close-picker" style="margin-top:8px;padding:6px 14px;border-radius:6px;border:1px solid rgba(232,182,84,0.45);background:rgba(24,16,12,0.88);color:#ffe4a0;font-weight:700;cursor:pointer;">Đóng</button>
       </div>
       <div class="sao"><div class="sao-hinh"></div>${spots}</div>
       <div class="nh-chu phai"><p class="sinh">Mũi tên vàng: tương sinh</p><p class="khac">Mũi tên đỏ: tương khắc</p></div>
@@ -45,6 +46,12 @@ export class ElementPicker {
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       e.preventDefault();
+      if (e.target.closest('[data-do="close-picker"]')) {
+        onClick();
+        this.zoom(null);
+        this.el.hidden = true;
+        return;
+      }
       const gtBtn = e.target.closest('[data-gt]');
       if (gtBtn) {
         onClick();

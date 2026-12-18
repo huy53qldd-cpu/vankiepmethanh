@@ -92,7 +92,7 @@ export class Game {
     this.vfx = new VfxManager(scene, { quality: 'mid' });
 
     const initGender = char?.gender === 'nu' ? 'nu' : playerCfg.gender || 'nam';
-    this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender });
+    this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender, name: char?.name || '' });
     this.subVisual = new SubWeaponVisual(this.player, () => this.sub);
     this.critFlashes = new CritFlashPool(scene);
     this.elementalWake = new ElementalWakePool(scene);
@@ -144,7 +144,16 @@ export class Game {
     });
     this.saveChar = () => {
       this.realmDirty = false;
-      onSaveChar?.({ ...this.player.inventory.state(), element: this.player.element, gender: this.player.gender, weapon: this.weapon, realm: this.realm.state(), job: this.player.job?.id || null, sub: this.sub });
+      onSaveChar?.({
+        ...this.player.inventory.state(),
+        name: this.player.name || '',
+        element: this.player.element,
+        gender: this.player.gender,
+        weapon: this.weapon,
+        realm: this.realm.state(),
+        job: this.player.job?.id || null,
+        sub: this.sub,
+      });
     };
     this.player.element = char?.element || playerCfg.element;
     this.player.job = classes.data.find((c) => c.id === char?.job) || null;
@@ -330,8 +339,19 @@ export class Game {
     this.saveChar();
   }
 
-  // Áp dụng đồng bộ Giới tính + Ngũ hành + Nghề + Vũ khí chính 3D + Pháp bảo phụ 3D từ Đài Thần Binh 3D
-  applyArsenalLoadout({ gender, element, jobId, weaponId, subId }) {
+  setPlayerName(name) {
+    const clean = String(name || '').trim().slice(0, 16);
+    if (!clean) return;
+    this.player.name = clean;
+    this.ui.setHeroIdentity?.(this.player.name, this.player.element, this.player.job?.name || '');
+    this.saveChar();
+  }
+
+  // Áp dụng đồng bộ Tên + Giới tính + Ngũ hành + Nghề + Vũ khí chính 3D + Pháp bảo phụ 3D từ Đài Thần Binh 3D
+  applyArsenalLoadout({ name, gender, element, jobId, weaponId, subId }) {
+    if (name && String(name).trim()) {
+      this.player.name = String(name).trim().slice(0, 16);
+    }
     if (gender && gender !== this.player.gender) this.player.setGender(gender);
     if (element) {
       this.player.element = element;
@@ -356,6 +376,8 @@ export class Game {
     this.player.baseEmissive = this.player.flashMats.map((m) => m.emissive.clone());
     this.player.mp = this.player.maxMp;
     this.player.hp = this.player.maxHp;
+    this.ui.setHeroIdentity?.(this.player.name, this.player.element, this.player.job?.name || '');
+    this.saveChar();
   }
 
   // Bẫy, trống đồng, kho báu: vị trí cố định theo seed. Trống và kho báu nằm ở đường cụt.

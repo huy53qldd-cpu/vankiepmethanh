@@ -93,6 +93,8 @@ export class Hud {
         this[cb]?.();
       });
       window.addEventListener('keydown', (e) => {
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
         if (e.code === key && !e.repeat && !el.hidden) this[cb]?.();
       });
     }
@@ -107,6 +109,8 @@ export class Hud {
       this.onPill?.();
     });
     window.addEventListener('keydown', (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
       if (e.code === 'KeyQ' && !e.repeat && !this.pillBtn.hidden) this.onPill?.();
     });
     this.bossEl = document.getElementById('boss-bar');
@@ -136,6 +140,8 @@ export class Hud {
     this.keyAttack = false;
     this.attackPulseT = 0;
     window.addEventListener('keydown', (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
       if (e.code === 'KeyE' && !e.repeat && !this.actBtn.hidden) this.onAct?.();
       if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') && !e.repeat) this.onDash?.();
       if (e.code === 'Space' || e.code === 'KeyJ') {
@@ -166,6 +172,24 @@ export class Hud {
     this.keyAttack = false;
     this.attackPulseT = 0;
     document.getElementById('btn-attack')?.classList.remove('down');
+  }
+
+  // Bảng tên hiệp khách & bản mệnh Ngũ Hành hiển thị trang trọng ngay trên thanh máu
+  setHeroIdentity(name, elementId = 'kim', jobName = '') {
+    this.nameplateEl ||= document.getElementById('hero-nameplate');
+    if (!this.nameplateEl) return;
+    const clean = (name || '').trim();
+    if (!clean) {
+      this.nameplateEl.hidden = true;
+      return;
+    }
+    const pal = ELEMENTS[elementId] || ELEMENTS.kim;
+    const key = `${clean}|${elementId}|${jobName}`;
+    if (key === this.lastHeroIdentity) return;
+    this.lastHeroIdentity = key;
+    this.nameplateEl.hidden = false;
+    this.nameplateEl.style.setProperty('--el-col', pal.primary);
+    this.nameplateEl.innerHTML = `<i class="hn-dot"></i><b class="hn-name">${clean.replace(/[<>&]/g, '')}</b><span class="hn-meta">${jobName ? `${jobName} · ` : ''}${pal.name}</span>`;
   }
 
   // Thanh tu vi (GDD 3.1): hiện % là chính, số EXP nhỏ bên cạnh

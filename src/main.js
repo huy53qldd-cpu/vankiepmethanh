@@ -330,13 +330,30 @@ function moveTo(home) {
   save.setPlace(home ? 'lang' : 'map');
   quality.restartMeasure();
 }
+function formatNpcPersonalGreeting(spotId, baseLine) {
+  const heroName = (game.player.name || '').trim();
+  if (!heroName || !baseLine) return baseLine;
+  const prefixes = {
+    thu_tu: `${heroName} cháu ta đấy ư! `,
+    tho_ren: `${heroName} vào xem mẻ thép mới nào! `,
+    ong_lang: `${heroName} lại hiên thuốc lão bắt mạch cho! `,
+    ba_hang: `Này ${heroName}, phiên chợ hôm nay nhiều món quý lắm! `,
+    thay_dia_ly: `${heroName} thiếu hiệp, long mạch đang chờ người khai mở! `,
+    lam: `${heroName} thiếu hiệp muốn xuống bến đò xuôi dòng ư? `,
+  };
+  return (prefixes[spotId] || `${heroName} thiếu hiệp! `) + baseLine;
+}
+
 function syncVillageStory() {
   const after10 = save.data.cleared.includes('map_10');
   village.setWellRestored(after10);
   const npcLines = story.village?.npcs || {};
   for (const s of village.spots) {
     const entry = npcLines[s.id];
-    if (entry) s.hello = after10 ? entry.after10 : entry.before10;
+    if (entry) {
+      const base = after10 ? entry.after10 : entry.before10;
+      s.hello = formatNpcPersonalGreeting(s.id, base);
+    }
   }
   if (after10 && !save.data.story?.wellRestored) {
     save.setStoryFlag('wellRestored', true);
@@ -471,7 +488,18 @@ const menu = new Menu(
           hud.toast('Đang huyết chiến với Boss, không thể mở Đài Thần Binh!');
           return false;
         }
-        carousel.open();
+        carousel.open({ startStep: 'weapon' });
+        return true;
+      },
+    },
+    {
+      label: () => `Mật Thất Tổ Sư (Đạo Hiệu: ${game.player.name || 'Chưa đặt'} · Bản Mệnh)`,
+      act: () => {
+        if (game.bossRoom?.boss?.awake) {
+          hud.toast('Đang huyết chiến với Boss, không thể vào Mật Thất!');
+          return false;
+        }
+        carousel.open({ startStep: 'name' });
         return true;
       },
     },
@@ -861,9 +889,11 @@ const carousel = new WeaponCarousel3D({
       applyTheme();
     }
   },
-  onLaunched: (wCfg, el) => {
+  onLaunched: (wCfg, el, _gender, heroName) => {
     const elName = elements.palettes[el]?.name || el;
-    hud.toast(`Xuất chiến · ${wCfg.title} (Hành ${elName}) — Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
+    const who = heroName ? `${heroName} · ` : '';
+    hud.setHeroIdentity?.(game.player.name, game.player.element, game.player.job?.name || 'Tán Tu');
+    hud.toast(`${who}Xuất chiến · ${wCfg.title} (Hành ${elName}) — Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
     const sm = story.maps[game.mapDef.id];
     if (sm?.enter) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.enter, 'jade', 6.0);
   },
@@ -908,9 +938,13 @@ const skipStartupCarousel =
 if (!skipStartupCarousel) {
   moveTo(false);
   applyTheme();
+  const savedName = (save.data.char?.name || '').trim();
+  const reqStep = urlParams.get('step');
   carousel.open({
+    startStep: reqStep || (savedName ? 'weapon' : 'name'),
+    name: savedName,
     gender: save.data.char?.gender || game.player.gender,
-    element: save.data.char?.element || game.player.element || 'hoa',
+    element: save.data.char?.element || game.player.element || 'kim',
     weaponId: save.data.char?.weapon || game.weapon || 'ds_kd',
   });
 } else {
@@ -1263,6 +1297,7 @@ function frame(now) {
     sun.target.position.copy(p);
 
     hud.setHp(game.player.hp, game.player.maxHp);
+    hud.setHeroIdentity?.(game.player.name, game.player.element, game.player.job?.name || 'Tán Tu');
     hud.setMp(game.player.mp, game.player.maxMp);
     hud.setSeals(game.quest.seals, game.quest.need);
     hud.setCoins(game.player.inventory.coins);

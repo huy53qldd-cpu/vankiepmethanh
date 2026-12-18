@@ -2,7 +2,11 @@
 export class Keyboard {
   constructor() {
     this.down = new Set();
-    window.addEventListener('keydown', (e) => this.down.add(e.code));
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
+      this.down.add(e.code);
+    });
     window.addEventListener('keyup', (e) => this.down.delete(e.code));
     window.addEventListener('blur', () => this.down.clear());
   }

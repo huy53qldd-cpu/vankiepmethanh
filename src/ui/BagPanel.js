@@ -17,6 +17,7 @@ export class BagPanel {
     this.gridEl = el.querySelector('.grid');
     this.infoEl = el.querySelector('.info');
     this.statEl = el.querySelector('.stats');
+    this.titleEl = el.querySelector('.bag-head b');
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       const t = e.target.closest('[data-uid],[data-do]');
@@ -80,6 +81,9 @@ export class BagPanel {
 
   draw() {
     const { inv, player: p, selected: it } = this;
+    if (this.titleEl) {
+      this.titleEl.textContent = p.name ? `Túi đồ · ${p.name}` : 'Túi đồ';
+    }
     this.wornEl.innerHTML = wornCells(inv, it);
     this.gridEl.innerHTML = cells(inv.bag, BAG_SIZE, it);
     const physRed = Math.round(reductionPercent(p.armor));

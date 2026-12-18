@@ -22,6 +22,7 @@ export class Player {
     this.flashMats = model.flashMats;
     this.baseEmissive = this.flashMats.map((m) => m.emissive.clone());
     this.cfg = cfg;
+    this.name = cfg.name || 'Hiệp Khách';
     this.radius = cfg.radius;
     this.gender = cfg.gender || 'nam';
     this.element = cfg.element;
