@@ -52,14 +52,26 @@ import './ui/uiImages.js';
 
 blockBrowserZoom();
 const save = new Save();
+const bootParams = new URLSearchParams(location.search);
+if (
+  bootParams.has('test_5giai') ||
+  bootParams.has('test_boss10') ||
+  bootParams.has('xem_coc') ||
+  bootParams.has('xem_huyet') ||
+  bootParams.has('xem_trong') ||
+  bootParams.has('xem_doc') ||
+  bootParams.has('audit_weapons') ||
+  (bootParams.has('map') && import.meta.env.DEV)
+) {
+  save.locked = true;
+}
 // Các map theo thứ tự tầng. Map mở khi là map đầu hoặc map ngay trước đã qua (việc 3.1)
 const MAPS = [...maps.data].sort((a, b) => a.index - b.index);
 const mapById = (id) => MAPS.find((m) => m.id === id);
 const unlocked = (def) => !!def && (MAPS.indexOf(def) === 0 || save.data.cleared.includes(MAPS[MAPS.indexOf(def) - 1].id));
-const reqMapParam = new URLSearchParams(location.search).get('map');
+const reqMapParam = bootParams.get('map');
 // Map sẽ vào khi bước qua cổng làng: map đang chơi dở, nếu không có thì map đầu (hoặc ?map=map_XX khi test)
 const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId : MAPS[0].id);
-const bootParams = new URLSearchParams(location.search);
 const startId = bootParams.has('test_boss10') ? 'map_10' : mapById(reqMapParam) ? reqMapParam : currentMapId();
 const willOpenStartupCarousel = !(
   bootParams.has('audit_weapons') ||
@@ -956,11 +968,16 @@ if (import.meta.env.DEV) {
           essential: true,
         });
         if (r.boss) {
-          r.boss.wake();
           if (urlParams.get('phase') === '2') {
-            r.boss.stateT = 2.0;
-            r.boss.update(0.05);
+            game.bossRoom?.onBossAwaken?.(r.boss);
+            r.boss.shown = true;
+            r.boss.state = 'chase';
+            r.boss.stateT = 0;
+            r.boss.playerOutside = false;
+            r.boss.immune = false;
             r.boss.takeHit(r.boss.maxHp * 0.5);
+          } else {
+            r.boss.wake();
           }
         }
         rig.snap();

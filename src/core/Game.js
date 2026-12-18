@@ -462,10 +462,14 @@ export class Game {
     const p = this.player.pos;
     let n = 0;
     for (const m of this.monsters) if (!m.dead && m.aggro) n++;
-    for (; n < this.benchmarking; n++) {
+    const minBenchHp = Math.max(120, Math.round(this.player.atk * 16));
+    let spawnedThisFrame = 0;
+    for (; n < this.benchmarking && spawnedThisFrame < 4; n++, spawnedThisFrame++) {
       const a = Math.random() * Math.PI * 2;
       const d = 3 + Math.random() * 2.5;
-      this.spawnMonster(this.rng.pick(this.mapDef.monsters.pool), p.x + Math.cos(a) * d, p.z + Math.sin(a) * d).aggro = true;
+      const m = this.spawnMonster(this.rng.pick(this.mapDef.monsters.pool), p.x + Math.cos(a) * d, p.z + Math.sin(a) * d);
+      m.aggro = true;
+      if (m.maxHp < minBenchHp) m.maxHp = m.hp = minBenchHp;
     }
   }
 

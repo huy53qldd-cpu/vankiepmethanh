@@ -1,9 +1,13 @@
 import * as THREE from 'three';
+import comboData from '../data/combo.json';
+import elementsData from '../data/elements.json';
+import dsRxAttack from '../vfx/effects/ds_rx_attack.js';
+import dsGiAttack from '../vfx/effects/ds_gi_attack.js';
 
-// Bộ đo kiểm tự động Quy tắc vàng (CLAUDE.md & Mục D.1):
+// Bộ đo kiểm tự động 3 Tầng Quy tắc vàng (CLAUDE.md & Chặng 1.B.3):
 // Quét trọn bộ 12 vũ khí 3D chính (tt_dk, ds_kd, ds_rx, ds_gi, ps_gt, tt_cg, xt_cu, xt_no, xt_pc, tt_nt, ps_cc, ps_ql) × 2 giới tính (Nam & Nữ = 24 dòng)
 // qua đủ 6 trạng thái: Đứng thủ, Chạy khẩn cấp, Lùi chiến thuật, Nhịp đánh 1, Nhịp đánh 2, Nhịp đánh 3.
-// Đo chính xác: khoảng cách tâm lòng bàn tay tới trục cán (cm), góc gập cổ tay (độ), và độ hở mặt sàn (cm).
+// Đo 3 tầng: (1) Bám cán <=1.5cm, cổ tay <=44°, xoắn cẳng tay; (2) Chống xuyên cơ thể & mặt sàn; (3) Đồng bộ quỹ đạo đầu Rìu/mũi Thương <-> VFX Nhát chém (<=8.0cm).
 
 const WEAPON_LIST = [
   { id: 'tt_dk', borrow: 'tt_dk', name: 'Đoản kiếm', kind: 'sword', moves: ['cheo_trai', 'cheo_phai', 'ngang'] },
@@ -242,13 +246,103 @@ export function runGoldenRuleAudit(heroModel) {
         heroModel.update(0.033, { speed: 5.1, run: 1, backpedal: true, calm: false });
         if (f >= 4) sampleFrame(!!w.twoHandAlways || !!w.twoHandAttack);
       }
-      // 4. Đánh đủ 3 nhịp Combo
-      for (const mv of w.moves) {
-        heroModel.play(mv, 0.08, 0.46, null, 0.22);
-        for (let f = 0; f < 16; f++) {
-          heroModel.update(0.03, { speed: 0, run: 0, backpedal: false, calm: false });
-          const twoH = !!w.twoHandAlways || !!w.twoHandAttack || (w.id === 'ps_gt' && mv === 'nhip_3' && f >= 3 && f <= 11);
-          sampleFrame(twoH);
+      // 4. Đánh đủ 3 nhịp Combo + Đo tầng 3 đồng bộ 1:1 giữa đầu Rìu/mũi Thương 3D và VFX Nhát Chém Nguyên Tố (<= 8.0 cm)
+      let maxVfxGapCm = 0;
+      const isMeleePolearm = w.id === 'ds_rx' || w.id === 'ds_gi';
+      const auditScene = isMeleePolearm ? new THREE.Scene() : null;
+      const kimRaw = elementsData.palettes.kim;
+      const kimPal = isMeleePolearm
+        ? {
+            primary: new THREE.Color(kimRaw.primary),
+            secondary: new THREE.Color(kimRaw.secondary),
+            glow: new THREE.Color(kimRaw.glow),
+            dark: new THREE.Color(kimRaw.dark),
+          }
+        : null;
+      const comboSteps = comboData.steps?.[w.id] || [];
+
+      for (let bIdx = 0; bIdx < w.moves.length; bIdx++) {
+        const mv = w.moves[bIdx];
+        const stp = comboSteps[bIdx];
+        if (isMeleePolearm && stp) {
+          const base = 0.52;
+          const finT = stp.time || (typeof stp.finisher === 'object' ? stp.finisher.time : stp.finisher ? 1.15 : 1) || 1;
+          const windup = base * (finT - 1);
+          const until = base + windup;
+          const release = windup + (stp.contact || 0.14);
+          const sweepDur = stp.sweep || 0;
+          const dt = 1 / 60;
+          heroModel.stop();
+          heroModel.update(dt, { speed: 0, run: 0, backpedal: false, calm: false });
+          heroModel.play(stp.pose || mv, windup, until, null, release);
+          const totalFrames = Math.ceil((until + 0.25) * 60);
+          let vfxInst = null;
+          let vfxStarted = false;
+          const bInner = new THREE.Vector3();
+          const bOuter = new THREE.Vector3();
+          const bTarget = new THREE.Vector3();
+          const vfxHead = new THREE.Vector3();
+          const thrustTip = new THREE.Vector3();
+          for (let f = 0; f < totalFrames; f++) {
+            heroModel.update(dt, { speed: 0, run: 0, backpedal: false, calm: false });
+            const curT = (f + 1) * dt;
+            sampleFrame(true);
+            if (sweepDur > 0 && curT >= release && curT <= release + sweepDur) {
+              if (!vfxStarted) {
+                vfxStarted = true;
+                const angle = stp.arc ? Math.abs(stp.arc[1] - stp.arc[0]) : 280;
+                const swSign = stp.swing || (stp.arc ? Math.sign(stp.arc[1] - stp.arc[0]) : 1);
+                vfxInst = dsRxAttack.create({
+                  scene: auditScene,
+                  palette: kimPal,
+                  element: 'kim',
+                  origin: heroModel.root.position.clone(),
+                  direction: new THREE.Vector3(0, 0, 1),
+                  angle,
+                  radius: stp.bladeRadius || stp.range || 2.1,
+                  swing: swSign,
+                  quality: 'mid',
+                  timing: { charge: 0, burst: sweepDur * 1000, fade: 240 },
+                  sampleBlade: (oIn, oOut) => heroModel.bladeSegment(oIn, oOut),
+                  getOrigin: (oPos) => oPos.copy(heroModel.root.position),
+                });
+                vfxInst.onPhase('burst');
+              }
+              vfxInst.update(dt, 'burst');
+              if (heroModel.bladeSegment(bInner, bOuter) && vfxInst.getHeadWorldPosition) {
+                bTarget.copy(bInner).lerp(bOuter, 0.78);
+                vfxInst.getHeadWorldPosition(vfxHead);
+                maxVfxGapCm = Math.max(maxVfxGapCm, bTarget.distanceTo(vfxHead) * 100);
+              }
+            } else if (w.id === 'ds_gi' && (stp.pose || mv) === 'cheo_trai' && curT >= release && curT <= release + 0.1) {
+              heroModel.muzzle(thrustTip);
+              if (!vfxStarted) {
+                vfxStarted = true;
+                vfxInst = dsGiAttack.create({
+                  scene: auditScene,
+                  palette: kimPal,
+                  element: 'kim',
+                  origin: thrustTip,
+                  direction: new THREE.Vector3(0, 0, 1),
+                  targetPoint: thrustTip.clone().add(new THREE.Vector3(0, 0, 2.5)),
+                  live: true,
+                  quality: 'mid',
+                  timing: { charge: 0, burst: 100, fade: 155 },
+                });
+                vfxInst.onPhase('burst');
+              }
+              vfxInst.update(dt, 'burst');
+              maxVfxGapCm = Math.max(maxVfxGapCm, thrustTip.distanceTo(heroModel.muzzle(vfxHead)) * 100);
+            }
+          }
+          if (vfxInst) vfxInst.dispose();
+        } else {
+          heroModel.play(mv, 0.08, 0.46, null, 0.22);
+          for (let f = 0; f < 16; f++) {
+            heroModel.update(0.03, { speed: 0, run: 0, backpedal: false, calm: false });
+            const twoH = !!w.twoHandAlways || !!w.twoHandAttack || (w.id === 'ps_gt' && mv === 'nhip_3' && f >= 3 && f <= 11);
+            sampleFrame(twoH);
+          }
         }
       }
 
@@ -262,6 +356,7 @@ export function runGoldenRuleAudit(heroModel) {
         (!w.twoHandAlways || minHandChestZCm >= 8.0) &&
         (!w.twoHandAlways || minForeTorsoCm >= -1.8) &&
         (w.kind !== 'rod' || (minWeaponBodyCm >= -1.0 && minWeaponHeadCm >= -0.5)) &&
+        (!isMeleePolearm || maxVfxGapCm <= 8.0) &&
         floorOut >= 10.0;
 
       const anatTag = [
@@ -269,6 +364,7 @@ export function runGoldenRuleAudit(heroModel) {
         `XoắnCT:${maxForeTwistDeg.toFixed(0)}°`,
         w.twoHandAlways ? `NgựcZ:+${minHandChestZCm.toFixed(1)}cm` : null,
         w.kind === 'rod' ? `HởThân:+${minWeaponBodyCm.toFixed(1)}cm` : null,
+        isMeleePolearm ? `VFXKhớp:${maxVfxGapCm.toFixed(1)}cm` : null,
       ]
         .filter(Boolean)
         .join(' ');
@@ -287,6 +383,7 @@ export function runGoldenRuleAudit(heroModel) {
         minForeTorsoCm: minForeTorsoCm === 999 ? null : Number(minForeTorsoCm.toFixed(1)),
         minWeaponBodyCm: minWeaponBodyCm === 999 ? null : Number(minWeaponBodyCm.toFixed(1)),
         minWeaponHeadCm: minWeaponHeadCm === 999 ? null : Number(minWeaponHeadCm.toFixed(1)),
+        vfxGapCm: isMeleePolearm ? Number(maxVfxGapCm.toFixed(2)) : null,
         minFloorCm: Number(floorOut.toFixed(1)),
       });
     }

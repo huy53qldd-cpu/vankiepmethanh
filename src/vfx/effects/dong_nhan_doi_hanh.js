@@ -106,8 +106,9 @@ const EMBER_FRAG = [
   '  if (r > 1.0) discard;',
   '  float core = exp(-r * r * 9.0);',
   '  float soft = pow(1.0 - smoothstep(0.0, 1.0, r), 2.0);',
-  '  float alpha = clamp(core * 0.7 + soft * 0.65, 0.0, 1.0) * uOpacity;',
-  '  vec3 col = mix(vColor, vec3(1.0, 0.96, 0.85), core * 0.65);',
+  '  float alpha = clamp(core * 0.62 + soft * 0.52, 0.0, 1.0) * uOpacity;',
+  '  if (alpha < 0.02) discard;',
+  '  vec3 col = mix(vColor, vec3(1.0, 0.96, 0.85), core * 0.55);',
   '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
   '}'
@@ -229,7 +230,7 @@ function ensureShared() {
   _camQuat.copy(_dummy.quaternion);
 }
 
-const BUDGET = { low: 60, mid: 150, high: 400 };
+const BUDGET = { low: 24, mid: 48, high: 84 };
 
 export default {
   id: 'dong_nhan_doi_hanh',
@@ -333,14 +334,14 @@ export default {
           _burstOrigin.set(ctx.origin.x, ctx.origin.y + range * 0.5, ctx.origin.z);
           vongNo = createVongNo(scene, {
             origin: _burstOrigin,
-            radius: radius * 4.0,
+            radius: radius * 2.2,
             color: palette.primary,
             coreColor: palette.glow,
-            rayCount: quality === 'low' ? 8 : (quality === 'mid' ? 14 : 20),
-            flashSize: radius * 2.8,
+            rayCount: quality === 'low' ? 6 : 8,
+            flashSize: radius * 0.92,
             ground: true,
             maxParticles: burstParticles,
-            particleLife: (burstSec + fadeSec * 0.75),
+            particleLife: (burstSec + fadeSec * 0.65),
             gravity: 4.5,
             quality: quality
           });

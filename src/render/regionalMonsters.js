@@ -143,15 +143,13 @@ function buildNanoBanana25DMonster(kind, scale = 1) {
   shadowMesh.renderOrder = 2;
   billboardPivot.add(shadowMesh);
 
-  // Tấm nhân vật 2.5D tách nền sắc nét, đổ bóng alpha thật & nháy nguyên tố trực tiếp qua flashMats
+  // Tấm nhân vật 2.5D tách nền sắc nét, dùng MeshLambertMaterial siêu nhẹ + bóng tiếp đất mềm dưới chân để khóa cứng 60 FPS khi quần chiến 15+ quái!
   const tex = getMonsterTexture(kind);
-  const spriteMat = new THREE.MeshStandardMaterial({
+  const spriteMat = new THREE.MeshLambertMaterial({
     map: tex,
     color: 0xffffff,
-    emissive: 0x161210,
-    emissiveIntensity: 0.45,
-    roughness: 0.64,
-    metalness: 0.08,
+    emissive: 0x181410,
+    emissiveIntensity: 0.42,
     alphaTest: 0.22,
     side: THREE.DoubleSide,
   });
@@ -162,7 +160,7 @@ function buildNanoBanana25DMonster(kind, scale = 1) {
 
   const cardMesh = new THREE.Mesh(getBillboardCardGeo(), spriteMat);
   cardMesh.scale.set(spec.w * spec.faceSign, spec.h, 1);
-  cardMesh.castShadow = true;
+  cardMesh.castShadow = false;
   cardMesh.receiveShadow = false;
   motionRig.add(cardMesh);
 

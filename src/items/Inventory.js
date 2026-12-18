@@ -73,7 +73,8 @@ export class Inventory {
     return true;
   }
 
-  equip(it) {
+  equip(itOrUid) {
+    const it = typeof itOrUid === 'string' ? this.bag.find((x) => x.uid === itOrUid) : itOrUid;
     const i = this.bag.indexOf(it);
     if (i < 0) return;
     const slot = slotOf(it);

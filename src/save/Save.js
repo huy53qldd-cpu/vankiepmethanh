@@ -34,6 +34,11 @@ export class Save {
     // maps: tiến độ từng map; cleared: các map đã qua (mở khóa map sau, việc 3.1)
     const fresh = { saveVersion: SAVE_VERSION, settings: {}, char: null, mapId: null, map: null, maps: {}, cleared: [], lore: [], story: {}, place: null };
     try {
+      const search = globalThis.location?.search || '';
+      if (search && new URLSearchParams(search).has('reset_save')) {
+        this.store.clear();
+        return fresh;
+      }
       const raw = this.store.read();
       let d;
       try {
@@ -62,6 +67,53 @@ export class Save {
       out.cleared = Array.isArray(d.cleared) ? d.cleared : [];
       out.lore = Array.isArray(d.lore) ? d.lore : [];
       out.story = d.story && typeof d.story === 'object' ? { ...d.story } : {};
+      // Tự khử nhiễm dữ liệu dev-test cũ (?test_5giai / ?test_boss10 / ?xem_coc) lỡ ghi đồ Thiên/Địa/Huyền +15 hoặc mở trắng 10 map ở Dẫn Linh tầng 1
+      let sanitized = false;
+      const rIdx = out.char?.realm?.realm ?? 0;
+      const rTier = out.char?.realm?.tier ?? 1;
+      if (out.char && rIdx === 0) {
+        const isDevItem = (it) =>
+          !!it && (it.rarity === 'huyen' || it.rarity === 'dia' || it.rarity === 'thien' || (it.upgrade || 0) >= 12 || (it.level || 0) > 15);
+        if (Array.isArray(out.char.bag) && out.char.bag.some(isDevItem)) {
+          out.char.bag = out.char.bag.filter((it) => !isDevItem(it));
+          sanitized = true;
+        }
+        if (Array.isArray(out.char.store) && out.char.store.some(isDevItem)) {
+          out.char.store = out.char.store.filter((it) => !isDevItem(it));
+          sanitized = true;
+        }
+        if (out.char.equipped && typeof out.char.equipped === 'object') {
+          for (const [slot, it] of Object.entries(out.char.equipped)) {
+            if (isDevItem(it)) {
+              delete out.char.equipped[slot];
+              sanitized = true;
+            }
+          }
+        }
+      }
+      const devMapPolluted =
+        rIdx === 0 && rTier < 8 && (out.cleared.length >= 8 || out.mapId === 'map_10' || out.cleared.includes('map_10'));
+      if (sanitized || devMapPolluted) {
+        out.cleared = [];
+        out.mapId = 'map_01';
+        out.map = null;
+        out.maps = {};
+        out.lore = [];
+        if (out.char && rIdx === 0 && rTier < 8) {
+          out.char.realm = { realm: 0, tier: 1, xp: 0 };
+        }
+        if (out.settings && Math.abs((out.settings.camDist ?? 15.1) - 15.1) > 0.05) {
+          out.settings.camDist = 15.1;
+        }
+        sanitized = true;
+      }
+      if (sanitized && !this.locked) {
+        try {
+          this.store.write(JSON.stringify(out));
+        } catch {
+          // bỏ qua
+        }
+      }
       return out;
     } catch {
       return fresh; // bản lưu hỏng hoặc trình duyệt chặn lưu (chế độ riêng tư): chơi từ đầu

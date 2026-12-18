@@ -1185,10 +1185,17 @@ export class WeaponCarousel3D {
     const curEq = this.game.player?.inventory?.equipped || {};
     const simEq = { ...starter };
     for (const [slot, it] of Object.entries(curEq)) {
-      if (it && !it.starter) simEq[slot] = it;
+      if (!it || it.starter) continue;
+      if (slot === 'vu_khi_chinh') {
+        if (BASES[it.base]?.weaponSkill === w.id) simEq[slot] = it;
+        continue;
+      }
+      if (slot === 'vu_khi_phu') {
+        if (BASES[it.base]?.subSkill === w.subId) simEq[slot] = it;
+        continue;
+      }
+      simEq[slot] = it;
     }
-    if (simEq.vu_khi_chinh?.starter) simEq.vu_khi_chinh = starter.vu_khi_chinh;
-    if (starter.vu_khi_phu && (!simEq.vu_khi_phu || simEq.vu_khi_phu.starter)) simEq.vu_khi_phu = starter.vu_khi_phu;
 
     const gear = sumStats(simEq, this.element);
     const realm = this.game.realm;
