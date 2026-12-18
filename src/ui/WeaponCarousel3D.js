@@ -1,14 +1,17 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import urlDaiKiem from '../assets/vu-khi/dai_kiem_dong.glb?url';
+import urlDoanKiem from '../assets/vu-khi/tt_dk.glb?url';
 import urlRiu from '../assets/vu-khi/ds_rx.glb?url';
 import urlGiao from '../assets/vu-khi/ds_gi.glb?url';
 import urlCungDo from '../assets/vu-khi/xt_cu.glb?url';
 import urlCungGo from '../assets/vu-khi/cung_go.glb?url';
 import urlGay from '../assets/vu-khi/ps_gt.glb?url';
 import urlChuoiCuom from '../assets/vu-khi/ps_cc.glb?url';
+import urlQuatLong from '../assets/vu-khi/ps_ql.glb?url';
+import urlPhiCham from '../assets/vu-khi/xt_pc.glb?url';
 import urlNgoc from '../assets/vu-khi/ngoc_tho.glb?url';
-import { buildFeatherFanModel, buildCrossbowModel, buildSilverNeedlesModel } from '../render/weapons/vu_khi_nghe_moi.js';
+import { loadProfWeapons, buildFeatherFanModel, buildCrossbowModel, buildSilverNeedlesModel } from '../render/weapons/vu_khi_nghe_moi.js';
 import elementsData from '../data/elements.json';
 import mainWeaponsData from '../data/skills/main_weapons.json';
 import classesData from '../data/classes.json';
@@ -43,8 +46,8 @@ export const CAROUSEL_WEAPONS = [
     shortName: 'Đại Kiếm',
     jobId: 'dau_si',
     jobLabel: 'Đấu Sĩ',
-    subId: 'ds_dg',
-    subLabel: 'Dao găm đồng',
+    subId: 'ds_kh',
+    subLabel: 'Khiên đồng Đông Sơn',
     url: urlDaiKiem,
     targetSpan: 1.38,
     tiltZ: -0.22,
@@ -135,21 +138,20 @@ export const CAROUSEL_WEAPONS = [
   },
   {
     id: 'xt_pc',
-    title: 'Phi Châm Bạc Lạc Việt',
+    title: 'Phi Châm Đồng Đuôi Đỏ',
     shortName: 'Phi Châm',
     jobId: 'xa_tien',
     jobLabel: 'Xạ Tiễn',
     subId: 'xt_at',
     subLabel: 'Áo tơi lá ẩn thân',
-    url: null,
-    procedural: 'xt_pc',
-    targetSpan: 0.68,
-    tiltZ: -0.22,
-    yawBias: 0.2,
+    url: urlPhiCham,
+    targetSpan: 0.54,
+    tiltZ: -0.18,
+    yawBias: 0.14,
     sigMove: 'nhip_1',
     sigCast: 0.22,
     sigDur: 1.18,
-    tagline: 'Chùm ba ngân châm điểm huyệt vừa chạy vừa vung ném liên hoàn, bách phát bách trúng.',
+    tagline: 'Chùm ba phi châm đồng khắc cổ ngữ buộc chỉ đỏ, vừa di chuyển vừa phóng nhanh điểm huyệt.',
     scopeText: 'Liên châm đuổi mục tiêu 11m',
     iconSvg: '<path d="M12 2L13.5 16L12 21L10.5 16ZM7 4L9.5 16L8.2 20L6.5 16ZM17 4L17.5 16L15.8 20L14.5 16Z"/>',
   },
@@ -194,33 +196,32 @@ export const CAROUSEL_WEAPONS = [
   },
   {
     id: 'ps_ql',
-    title: 'Quạt Lông Chim Lạc',
+    title: 'Quạt Lông Chim Hạc & Trĩ',
     shortName: 'Quạt Lông',
     jobId: 'phap_su',
     jobLabel: 'Pháp Sư',
     subId: 'ps_bu',
     subLabel: 'Bùa giấy dó tốc biến',
-    url: null,
-    procedural: 'ps_ql',
-    targetSpan: 0.86,
-    tiltZ: -0.16,
-    yawBias: 0.24,
+    url: urlQuatLong,
+    targetSpan: 1.04,
+    tiltZ: -0.14,
+    yawBias: 0.14,
     sigMove: 'nhip_2',
     sigCast: 0.26,
     sigDur: 1.24,
-    tagline: 'Quạt chín lông vũ Chim Lạc cán đồng Đông Sơn, phất quạt phóng phong luân bay vòng khứ hồi.',
+    tagline: 'Quạt lông chim Hạc & Trĩ cán đồng Đông Sơn, phất quạt phóng phong luân xoay khứ hồi.',
     scopeText: 'Quạt xoay boomerang 9m',
     iconSvg: '<path d="M12 19L4 9C8 5 16 5 20 9ZM11 18H13V22H11Z"/>',
   },
   {
     id: 'tt_dk',
-    title: 'Đoản Kiếm Tán Tu',
+    title: 'Đoản Kiếm Đông Sơn',
     shortName: 'Đoản Kiếm',
     jobId: null,
     jobLabel: 'Tán Tu',
     subId: null,
     subLabel: 'Thân pháp tự do',
-    url: null,
+    url: urlDoanKiem,
     targetSpan: 1.24,
     tiltZ: -0.24,
     yawBias: 0.22,
@@ -492,26 +493,27 @@ function normalizeGlbForDisplay(srcScene, targetSpan = 1.6, addBowstring = false
 
 export async function loadCarouselWeapons() {
   const loader = new GLTFLoader();
+  await loadProfWeapons();
   await Promise.all(
     CAROUSEL_WEAPONS.map(async (w) => {
       if (protoCache.has(w.id)) return;
       if (!w.url) {
         if (w.procedural === 'ps_ql') {
           const g = buildFeatherFanModel().group;
-          g.scale.setScalar(2.15);
-          g.position.y = -0.52;
+          g.scale.setScalar(1.52);
+          g.position.y = -0.34;
           protoCache.set(w.id, g);
         } else if (w.procedural === 'xt_no') {
           const g = buildCrossbowModel().group;
-          g.scale.setScalar(1.65);
-          g.rotation.x = -Math.PI * 0.36;
-          g.position.set(0, -0.12, -0.2);
+          g.scale.setScalar(1.38);
+          g.rotation.x = -Math.PI * 0.34;
+          g.position.set(0, -0.06, -0.14);
           protoCache.set(w.id, g);
         } else if (w.procedural === 'xt_pc') {
           const g = buildSilverNeedlesModel().group;
-          g.scale.setScalar(1.9);
-          g.position.y = -0.14;
-          g.rotation.y = Math.PI * 0.5;
+          g.scale.setScalar(2.15);
+          g.position.y = -0.04;
+          g.rotation.y = Math.PI * 0.45;
           protoCache.set(w.id, g);
         } else {
           protoCache.set(w.id, buildProceduralShortSword());

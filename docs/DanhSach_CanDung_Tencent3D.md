@@ -5,7 +5,7 @@
 > - **Click trái 1 lần vào tên file** → Hiện ngay ảnh mẫu nền xám chuẩn `#808080`.
 > - **Click chuột phải vào ảnh** → Bấm **`📋 Copy đường dẫn ảnh (C:\...\*.png)`** → Sang `https://hy3d.tencent.ai` bấm Upload → `Ctrl+V` + `Enter` là nạp xong trong 1 giây!
 
-Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng `32` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
+Tổng số mô hình cần dựng mới: **`88` mô hình** *(đã tách riêng `37` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
 
 ---
 
@@ -972,58 +972,10 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 
 ---
 
-## VI. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — 15 MÔ HÌNH
+## VI. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — 10 MÔ HÌNH
 
 <details>
-<summary><b>01.</b> <code>tt_dk.glb</code> — <b>Đoản Kiếm Đồng Thau (tt_dk)</b> <i>(Vũ khí chính · Tán Tu)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/tt_dk.png" alt="Đoản Kiếm Đồng Thau (tt_dk)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\tt_dk.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\tt_dk.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Dài 0.78m | Pivot (0,0,0) tại tâm chuôi cầm tay phải, mũi hướng +Y | 2.000 tris
-- **Prompt tiếng Anh:** `Single 3D game weapon prop, ancient Vietnamese Dong Son bronze short sword (doan kiem), leaf-shaped verdigris bronze blade with central ridge, hemp-wrapped dark ironwood grip, upright along Y axis, PBR`
-
-</details>
-
-<details>
-<summary><b>02.</b> <code>xt_no.glb</code> — <b>Nỏ Liên Châu Âu Lạc (xt_no)</b> <i>(Vũ khí chính · Xạ Tiễn)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/xt_no.png" alt="Nỏ Liên Châu Âu Lạc (xt_no)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\xt_no.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\xt_no.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Dài 0.88m × Rộng 0.72m | Pivot tại báng cầm, hướng bắn +Z (không dựng dây) | 2.800 tris
-- **Prompt tiếng Anh:** `Single 3D game weapon prop, ancient Vietnamese Au Lac repeating crossbow (no lien chau), dark ironwood stock, verdigris Dong Son bronze trigger mechanism, curved wooden bow arms without string, PBR`
-
-</details>
-
-<details>
-<summary><b>03.</b> <code>xt_pc.glb</code> — <b>Phi Châm Đồng Đuôi Chỉ Đỏ (xt_pc)</b> <i>(Vũ khí chính · Xạ Tiễn)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/xt_pc.png" alt="Phi Châm Đồng Đuôi Chỉ Đỏ (xt_pc)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\xt_pc.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\xt_pc.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Dài 0.34m | Pivot tại tâm thân châm, mũi nhọn hướng +Y | 1.200 tris
-- **Prompt tiếng Anh:** `Single 3D game weapon prop, bundle of three ancient Vietnamese Dong Son bronze throwing needles (phi cham) with engraved shafts and short red silk thread tails, PBR`
-
-</details>
-
-<details>
-<summary><b>04.</b> <code>ps_ql.glb</code> — <b>Quạt Lông Chim Hạc &amp; Trĩ (ps_ql — Bản Huy duyệt)</b> <i>(Vũ khí chính · Pháp Sư)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/ps_ql.png" alt="Quạt Lông Chim Hạc &amp; Trĩ (ps_ql — Bản Huy duyệt)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\ps_ql.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\ps_ql.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 0.68m × Rộng 0.64m | Pivot tại cán đồng tay phải, tán quạt hướng +Y | 2.400 tris
-- **Prompt tiếng Anh:** `Single 3D game weapon prop, large ancient Vietnamese shaman feather fan (quat long) made of white crane inner feathers and barred brown pheasant outer tips mounted on an engraved verdigris Dong Son bronze handle with tassel, PBR`
-
-</details>
-
-<details>
-<summary><b>05.</b> <code>tt_nb.glb</code> — <b>Ngọc Bội Hộ Tâm Đông Sơn (tt_nb)</b> <i>(Pháp bảo phụ · Tán Tu)</i></summary>
+<summary><b>01.</b> <code>tt_nb.glb</code> — <b>Ngọc Bội Hộ Tâm Đông Sơn (tt_nb)</b> <i>(Pháp bảo phụ · Tán Tu)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/tt_nb.png" alt="Ngọc Bội Hộ Tâm Đông Sơn (tt_nb)" width="340" /></p>
 
@@ -1035,19 +987,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>06.</b> <code>ds_kh.glb</code> — <b>Khiên Tròn Trống Đồng Đông Sơn (ds_kh — Bản Huy chốt)</b> <i>(Pháp bảo phụ · Đấu Sĩ)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/ds_kh.png" alt="Khiên Tròn Trống Đồng Đông Sơn (ds_kh — Bản Huy chốt)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\ds_kh.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\ds_kh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Đường kính 0.82m | Pivot mặt sau quai cầm cẳng tay trái | 2.000 tris
-- **Prompt tiếng Anh:** `Single 3D game shield prop, round ancient Vietnamese Dong Son verdigris bronze war shield embossed with raised 12-ray sun-star center and concentric rings of flying Lac birds, PBR`
-
-</details>
-
-<details>
-<summary><b>07.</b> <code>ds_tv.glb</code> — <b>Tù Và Sừng Trâu Bọc Đồng (ds_tv)</b> <i>(Pháp bảo phụ · Đấu Sĩ)</i></summary>
+<summary><b>02.</b> <code>ds_tv.glb</code> — <b>Tù Và Sừng Trâu Bọc Đồng (ds_tv)</b> <i>(Pháp bảo phụ · Đấu Sĩ)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_tv.png" alt="Tù Và Sừng Trâu Bọc Đồng (ds_tv)" width="340" /></p>
 
@@ -1059,7 +999,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>08.</b> <code>xt_pt.glb</code> — <b>Phi Tiễn Đồng Dây Trói (xt_pt)</b> <i>(Pháp bảo phụ · Xạ Tiễn)</i></summary>
+<summary><b>03.</b> <code>xt_pt.glb</code> — <b>Phi Tiễn Đồng Dây Trói (xt_pt)</b> <i>(Pháp bảo phụ · Xạ Tiễn)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_pt.png" alt="Phi Tiễn Đồng Dây Trói (xt_pt)" width="340" /></p>
 
@@ -1071,7 +1011,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>09.</b> <code>xt_lc.glb</code> — <b>Lôi Châu Đất Nung Bọc Lưới Mây (xt_lc)</b> <i>(Pháp bảo phụ · Xạ Tiễn)</i></summary>
+<summary><b>04.</b> <code>xt_lc.glb</code> — <b>Lôi Châu Đất Nung Bọc Lưới Mây (xt_lc)</b> <i>(Pháp bảo phụ · Xạ Tiễn)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_lc.png" alt="Lôi Châu Đất Nung Bọc Lưới Mây (xt_lc)" width="340" /></p>
 
@@ -1083,7 +1023,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>10.</b> <code>ps_qb.glb</code> — <b>Quả Bầu Hồ Lô Thu Yêu (ps_qb)</b> <i>(Pháp bảo phụ · Pháp Sư)</i></summary>
+<summary><b>05.</b> <code>ps_qb.glb</code> — <b>Quả Bầu Hồ Lô Thu Yêu (ps_qb)</b> <i>(Pháp bảo phụ · Pháp Sư)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_qb.png" alt="Quả Bầu Hồ Lô Thu Yêu (ps_qb)" width="340" /></p>
 
@@ -1095,7 +1035,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>11.</b> <code>ps_mt.glb</code> — <b>Hình Nhân Rơm Thế Mạng Dán Bùa (ps_mt — Bản Huy chốt)</b> <i>(Pháp bảo phụ · Pháp Sư)</i></summary>
+<summary><b>06.</b> <code>ps_mt.glb</code> — <b>Hình Nhân Rơm Thế Mạng Dán Bùa (ps_mt — Bản Huy chốt)</b> <i>(Pháp bảo phụ · Pháp Sư)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_mt.png" alt="Hình Nhân Rơm Thế Mạng Dán Bùa (ps_mt — Bản Huy chốt)" width="340" /></p>
 
@@ -1107,7 +1047,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>12.</b> <code>bo_chien_giap_hoang.glb</code> — <b>Bộ Chiến Giáp Đồng Đông Sơn (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 2 Hoàng Giai)</i></summary>
+<summary><b>07.</b> <code>bo_chien_giap_hoang.glb</code> — <b>Bộ Chiến Giáp Đồng Đông Sơn (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 2 Hoàng Giai)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/bo_chien_giap_hoang.png" alt="Bộ Chiến Giáp Đồng Đông Sơn (A-Pose chuẩn Mixamo)" width="340" /></p>
 
@@ -1119,7 +1059,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>13.</b> <code>bo_dao_bao_hoang.glb</code> — <b>Bộ Đạo Bào Vải Gai Khăn Xếp (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 2 Hoàng Giai)</i></summary>
+<summary><b>08.</b> <code>bo_dao_bao_hoang.glb</code> — <b>Bộ Đạo Bào Vải Gai Khăn Xếp (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 2 Hoàng Giai)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/bo_dao_bao_hoang.png" alt="Bộ Đạo Bào Vải Gai Khăn Xếp (A-Pose chuẩn Mixamo)" width="340" /></p>
 
@@ -1131,7 +1071,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>14.</b> <code>bo_chien_giap_huyen.glb</code> — <b>Bộ Hàn Thiết Chiến Giáp Ngân Văn (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 3 Huyền Giai)</i></summary>
+<summary><b>09.</b> <code>bo_chien_giap_huyen.glb</code> — <b>Bộ Hàn Thiết Chiến Giáp Ngân Văn (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 3 Huyền Giai)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/bo_chien_giap_huyen.png" alt="Bộ Hàn Thiết Chiến Giáp Ngân Văn (A-Pose chuẩn Mixamo)" width="340" /></p>
 
@@ -1143,7 +1083,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>15.</b> <code>bo_dao_bao_huyen.glb</code> — <b>Bộ Huyền Y Thêu Linh Phù Lam Quang (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 3 Huyền Giai)</i></summary>
+<summary><b>10.</b> <code>bo_dao_bao_huyen.glb</code> — <b>Bộ Huyền Y Thêu Linh Phù Lam Quang (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 3 Huyền Giai)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/bo_dao_bao_huyen.png" alt="Bộ Huyền Y Thêu Linh Phù Lam Quang (A-Pose chuẩn Mixamo)" width="340" /></p>
 
@@ -1156,7 +1096,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 
 ---
 
-## VII. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — 32 MÔ HÌNH
+## VII. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — 37 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>quai_m2_giap_giai.glb</code> — <b>Giáp Giải Đá (Cận chiến · Thủy)</b> <i>(Map 2 · Suối Đá Bạc (ĐÃ XONG))</i></summary>
@@ -1279,7 +1219,67 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>11.</b> <code>ho_xam.glb</code> — <b>Mãnh Hổ Xám — Đã tích hợp ho_xam.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>11.</b> <code>tt_dk.glb</code> — <b>Đoản Kiếm Đồng Thau — Đã tích hợp tt_dk.glb</b> <i>(Vũ khí chính · Tán Tu (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/tt_dk.png" alt="Đoản Kiếm Đồng Thau — Đã tích hợp tt_dk.glb" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\tt_dk.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\tt_dk.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã tích hợp hoàn chỉnh (0.34m × 1.06m × 0.11m · 2.500 tris · 227 KB)
+- **Prompt tiếng Anh:** `Đã nén và tích hợp src/assets/vu-khi/tt_dk.glb vào nhân vật & Đài Thần Binh.`
+
+</details>
+
+<details>
+<summary><b>12.</b> <code>xt_no.glb</code> — <b>Nỏ Liên Châu Âu Lạc — Đã tích hợp xt_no.glb + Dây nỏ 3D động</b> <i>(Vũ khí chính · Xạ Tiễn (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/xt_no.png" alt="Nỏ Liên Châu Âu Lạc — Đã tích hợp xt_no.glb + Dây nỏ 3D động" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\xt_no.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\xt_no.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã tích hợp hoàn chỉnh kèm dây nỏ 3D co giãn (0.82m × 0.20m × 0.86m · 3.000 tris · 203 KB)
+- **Prompt tiếng Anh:** `Đã nén và tích hợp src/assets/vu-khi/xt_no.glb vào Xạ Tiễn & Đài Thần Binh.`
+
+</details>
+
+<details>
+<summary><b>13.</b> <code>xt_pc.glb</code> — <b>Phi Châm Đồng Đuôi Chỉ Đỏ — Đã tích hợp xt_pc.glb</b> <i>(Vũ khí chính · Xạ Tiễn (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/xt_pc.png" alt="Phi Châm Đồng Đuôi Chỉ Đỏ — Đã tích hợp xt_pc.glb" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\xt_pc.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\xt_pc.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã tích hợp hoàn chỉnh trên tay & đạn phóng 3D (0.15m × 0.08m × 0.34m · 2.400 tris · 208 KB)
+- **Prompt tiếng Anh:** `Đã nén và tích hợp src/assets/vu-khi/xt_pc.glb vào Xạ Tiễn & Đài Thần Binh.`
+
+</details>
+
+<details>
+<summary><b>14.</b> <code>ps_ql.glb</code> — <b>Quạt Lông Chim Hạc &amp; Trĩ — Đã tích hợp ps_ql.glb</b> <i>(Vũ khí chính · Pháp Sư (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/ps_ql.png" alt="Quạt Lông Chim Hạc &amp; Trĩ — Đã tích hợp ps_ql.glb" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\ps_ql.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\ps_ql.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã tích hợp hoàn chỉnh trên tay & boomerang xoay 3D (0.55m × 0.72m × 0.06m · 3.058 tris · 261 KB)
+- **Prompt tiếng Anh:** `Đã nén và tích hợp src/assets/vu-khi/ps_ql.glb vào Pháp Sư & Đài Thần Binh.`
+
+</details>
+
+<details>
+<summary><b>15.</b> <code>ds_kh.glb</code> — <b>Khiên Tròn Trống Đồng Đông Sơn — Đã tích hợp ds_kh.glb</b> <i>(Pháp bảo phụ · Đấu Sĩ (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/ds_kh.png" alt="Khiên Tròn Trống Đồng Đông Sơn — Đã tích hợp ds_kh.glb" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\ds_kh.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\ds_kh.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã tích hợp hoàn chỉnh trên cẳng tay trái Đấu Sĩ (0.72m × 0.72m × 0.10m · 2.800 tris · 164 KB)
+- **Prompt tiếng Anh:** `Đã nén và tích hợp src/assets/vu-khi/ds_kh.glb vào cẳng tay trái Đấu Sĩ.`
+
+</details>
+
+<details>
+<summary><b>16.</b> <code>ho_xam.glb</code> — <b>Mãnh Hổ Xám — Đã tích hợp ho_xam.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ho_xam.png" alt="Mãnh Hổ Xám — Đã tích hợp ho_xam.glb" width="340" /></p>
 
@@ -1291,7 +1291,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>12.</b> <code>tinh_linh_cay.glb</code> — <b>Tinh Linh Ma Cây Cổ Thụ — Đã tích hợp tinh_linh_cay.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>17.</b> <code>tinh_linh_cay.glb</code> — <b>Tinh Linh Ma Cây Cổ Thụ — Đã tích hợp tinh_linh_cay.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/tinh_linh_cay.png" alt="Tinh Linh Ma Cây Cổ Thụ — Đã tích hợp tinh_linh_cay.glb" width="340" /></p>
 
@@ -1303,7 +1303,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>13.</b> <code>boss_dong_nhan.glb</code> — <b>Boss Đồng Nhân Kim Quang — Đã tích hợp boss_dong_nhan.glb</b> <i>(Huyệt Boss (ĐÃ XONG))</i></summary>
+<summary><b>18.</b> <code>boss_dong_nhan.glb</code> — <b>Boss Đồng Nhân Kim Quang — Đã tích hợp boss_dong_nhan.glb</b> <i>(Huyệt Boss (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/boss_dong_nhan.png" alt="Boss Đồng Nhân Kim Quang — Đã tích hợp boss_dong_nhan.glb" width="340" /></p>
 
@@ -1315,7 +1315,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>14.</b> <code>thay_dia_ly.glb</code> — <b>NPC Thầy Địa Lý — Đã tích hợp thay_dia_ly.glb</b> <i>(Làng Thát Đoài (ĐÃ XONG))</i></summary>
+<summary><b>19.</b> <code>thay_dia_ly.glb</code> — <b>NPC Thầy Địa Lý — Đã tích hợp thay_dia_ly.glb</b> <i>(Làng Thát Đoài (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/thay_dia_ly.png" alt="NPC Thầy Địa Lý — Đã tích hợp thay_dia_ly.glb" width="340" /></p>
 
@@ -1327,7 +1327,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>15.</b> <code>cong_lang.glb</code> — <b>Cổng Làng Đá Ong — Đã tích hợp cong_lang.glb</b> <i>(Làng Thát Đoài (ĐÃ XONG))</i></summary>
+<summary><b>20.</b> <code>cong_lang.glb</code> — <b>Cổng Làng Đá Ong — Đã tích hợp cong_lang.glb</b> <i>(Làng Thát Đoài (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/cong_lang.png" alt="Cổng Làng Đá Ong — Đã tích hợp cong_lang.glb" width="340" /></p>
 
@@ -1339,7 +1339,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>16.</b> <code>tru_bieu.glb</code> — <b>Trụ Biểu Đá Hoa Sen — Đã tích hợp tru_bieu.glb</b> <i>(Map 1 · Phế Tích (ĐÃ XONG))</i></summary>
+<summary><b>21.</b> <code>tru_bieu.glb</code> — <b>Trụ Biểu Đá Hoa Sen — Đã tích hợp tru_bieu.glb</b> <i>(Map 1 · Phế Tích (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/tru_bieu.png" alt="Trụ Biểu Đá Hoa Sen — Đã tích hợp tru_bieu.glb" width="340" /></p>
 
@@ -1351,7 +1351,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>17.</b> <code>1_trong_dong_co_chim_dat.glb</code> — <b>Cổ Trống Đồng Đông Sơn Chìm Đất — 1_trong_dong_co_chim_dat.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>22.</b> <code>1_trong_dong_co_chim_dat.glb</code> — <b>Cổ Trống Đồng Đông Sơn Chìm Đất — 1_trong_dong_co_chim_dat.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/1_trong_dong_co_chim_dat.png" alt="Cổ Trống Đồng Đông Sơn Chìm Đất — 1_trong_dong_co_chim_dat.glb" width="340" /></p>
 
@@ -1363,7 +1363,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>18.</b> <code>2_cong_thanh_da_ong_sap.glb</code> — <b>Cổng Thành Đá Ong Đổ Sập — 2_cong_thanh_da_ong_sap.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>23.</b> <code>2_cong_thanh_da_ong_sap.glb</code> — <b>Cổng Thành Đá Ong Đổ Sập — 2_cong_thanh_da_ong_sap.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/2_cong_thanh_da_ong_sap.png" alt="Cổng Thành Đá Ong Đổ Sập — 2_cong_thanh_da_ong_sap.glb" width="340" /></p>
 
@@ -1375,7 +1375,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>19.</b> <code>3_goc_da_co_thu_re_banh.glb</code> — <b>Gốc Đa Cổ Thụ Rễ Bạnh — 3_goc_da_co_thu_re_banh.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>24.</b> <code>3_goc_da_co_thu_re_banh.glb</code> — <b>Gốc Đa Cổ Thụ Rễ Bạnh — 3_goc_da_co_thu_re_banh.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/3_goc_da_co_thu_re_banh.png" alt="Gốc Đa Cổ Thụ Rễ Bạnh — 3_goc_da_co_thu_re_banh.glb" width="340" /></p>
 
@@ -1387,7 +1387,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>20.</b> <code>4_bia_da_tran_yem_gay.glb</code> — <b>Bia Đá Trấn Yểm Gãy Quấn Xích — 4_bia_da_tran_yem_gay.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>25.</b> <code>4_bia_da_tran_yem_gay.glb</code> — <b>Bia Đá Trấn Yểm Gãy Quấn Xích — 4_bia_da_tran_yem_gay.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/4_bia_da_tran_yem_gay.png" alt="Bia Đá Trấn Yểm Gãy Quấn Xích — 4_bia_da_tran_yem_gay.glb" width="340" /></p>
 
@@ -1399,7 +1399,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>21.</b> <code>5_than_cay_muc_da_reu.glb</code> — <b>Thân Cây Mục &amp; Đá Rêu — 5_than_cay_muc_da_reu.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>26.</b> <code>5_than_cay_muc_da_reu.glb</code> — <b>Thân Cây Mục &amp; Đá Rêu — 5_than_cay_muc_da_reu.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/5_than_cay_muc_da_reu.png" alt="Thân Cây Mục &amp; Đá Rêu — 5_than_cay_muc_da_reu.glb" width="340" /></p>
 
@@ -1411,7 +1411,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>22.</b> <code>cung_go.glb</code> — <b>Cung Gỗ Tân Thủ — cung_go.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>27.</b> <code>cung_go.glb</code> — <b>Cung Gỗ Tân Thủ — cung_go.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/cung_go.png" alt="Cung Gỗ Tân Thủ — cung_go.glb" width="340" /></p>
 
@@ -1423,7 +1423,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>23.</b> <code>ngoc_tho.glb</code> — <b>Mảnh Ngọc Cổ — ngoc_tho.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>28.</b> <code>ngoc_tho.glb</code> — <b>Mảnh Ngọc Cổ — ngoc_tho.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ngoc_tho.png" alt="Mảnh Ngọc Cổ — ngoc_tho.glb" width="340" /></p>
 
@@ -1435,7 +1435,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>24.</b> <code>dai_kiem_dong.glb</code> — <b>Đại Kiếm Đồng — dai_kiem_dong.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>29.</b> <code>dai_kiem_dong.glb</code> — <b>Đại Kiếm Đồng — dai_kiem_dong.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/dai_kiem_dong.png" alt="Đại Kiếm Đồng — dai_kiem_dong.glb" width="340" /></p>
 
@@ -1447,7 +1447,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>25.</b> <code>ds_rx.glb</code> — <b>Rìu Xéo Đông Sơn — ds_rx.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>30.</b> <code>ds_rx.glb</code> — <b>Rìu Xéo Đông Sơn — ds_rx.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_rx.png" alt="Rìu Xéo Đông Sơn — ds_rx.glb" width="340" /></p>
 
@@ -1459,7 +1459,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>26.</b> <code>ds_gi.glb</code> — <b>Trường Thương Đông Sơn — ds_gi.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>31.</b> <code>ds_gi.glb</code> — <b>Trường Thương Đông Sơn — ds_gi.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_gi.png" alt="Trường Thương Đông Sơn — ds_gi.glb" width="340" /></p>
 
@@ -1471,7 +1471,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>27.</b> <code>xt_cu.glb</code> — <b>Cung Đỏ Chim Lạc — xt_cu.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>32.</b> <code>xt_cu.glb</code> — <b>Cung Đỏ Chim Lạc — xt_cu.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_cu.png" alt="Cung Đỏ Chim Lạc — xt_cu.glb" width="340" /></p>
 
@@ -1483,7 +1483,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>28.</b> <code>ps_cc.glb</code> — <b>Chuỗi Cườm Ngọc — ps_cc.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>33.</b> <code>ps_cc.glb</code> — <b>Chuỗi Cườm Ngọc — ps_cc.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_cc.png" alt="Chuỗi Cườm Ngọc — ps_cc.glb" width="340" /></p>
 
@@ -1495,7 +1495,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>29.</b> <code>ps_gt.glb</code> — <b>Gậy Thần Chim Lạc — ps_gt.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>34.</b> <code>ps_gt.glb</code> — <b>Gậy Thần Chim Lạc — ps_gt.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_gt.png" alt="Gậy Thần Chim Lạc — ps_gt.glb" width="340" /></p>
 
@@ -1507,7 +1507,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>30.</b> <code>ds_dg.glb</code> — <b>Dao Găm Đồng — ds_dg.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>35.</b> <code>ds_dg.glb</code> — <b>Dao Găm Đồng — ds_dg.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_dg.png" alt="Dao Găm Đồng — ds_dg.glb" width="340" /></p>
 
@@ -1519,7 +1519,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>31.</b> <code>xt_at.glb</code> — <b>Áo Tơi Lá — xt_at.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>36.</b> <code>xt_at.glb</code> — <b>Áo Tơi Lá — xt_at.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_at.png" alt="Áo Tơi Lá — xt_at.glb" width="340" /></p>
 
@@ -1531,7 +1531,7 @@ Tổng số mô hình cần dựng mới: **`93` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>32.</b> <code>ps_bu.glb</code> — <b>Bùa Chú Chu Sa — ps_bu.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>37.</b> <code>ps_bu.glb</code> — <b>Bùa Chú Chu Sa — ps_bu.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_bu.png" alt="Bùa Chú Chu Sa — ps_bu.glb" width="340" /></p>
 

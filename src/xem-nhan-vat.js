@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { loadHero, makeHero } from './render/hero.js';
+import { loadAllMonPhu } from './render/mon_phu.js';
+import { SubWeaponVisual } from './render/SubWeaponVisual.js';
 import comboData from './data/combo.json';
 import mainWeaponsData from './data/skills/main_weapons.json';
 import VFX_TIMING from './data/vfx_timing.json';
@@ -42,9 +44,32 @@ const ELEMENTS = [
 let curElemIdx = Math.max(0, ELEMENTS.findIndex((e) => e.id === new URLSearchParams(location.search).get('he')));
 let showVfxEnabled = new URLSearchParams(location.search).get('vfx') !== '0';
 // ?cu: xem nhân vật cũ; ?nu: bắt đầu ở nhân vật nữ
-await loadHero(location.search === '?cu' ? new URL('./assets/nhan_vat.glb', import.meta.url).href : undefined);
+await Promise.all([
+  loadHero(location.search === '?cu' ? new URL('./assets/nhan_vat.glb', import.meta.url).href : undefined),
+  loadAllMonPhu(),
+]);
 const hero = makeHero(location.search.includes('nu') ? 'nu' : 'nam');
 scene.add(hero.root);
+const SUB_LIST = [
+  { id: null, label: 'Không đeo' },
+  { id: 'ds_kh', label: 'Khiên Đồng (ds_kh)' },
+  { id: 'ds_dg', label: 'Dao Găm (ds_dg)' },
+  { id: 'xt_at', label: 'Áo Tơi (xt_at)' },
+  { id: 'ps_bu', label: 'Bùa Chú (ps_bu)' },
+];
+const initSubParam = new URLSearchParams(location.search).get('phu');
+let curSubIdx = Math.max(0, SUB_LIST.findIndex((s) => s.id === initSubParam));
+const previewPlayer = {
+  obj: hero.root,
+  model: hero,
+  get gender() { return hero.gender; },
+  get element() { return ELEMENTS[curElemIdx]?.id || 'kim'; },
+  dead: false,
+  guard: null,
+  hidden: 0,
+  fade: 0.45,
+};
+const subVis = new SubWeaponVisual(previewPlayer, () => SUB_LIST[curSubIdx]?.id || null);
 const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 const CHAIN_SWORD = ['cheo_trai', 'cheo_phai', 'ngang'];
 const CHAIN_RANGED = ['nhip_1', 'nhip_2', 'nhip_3'];
@@ -112,10 +137,12 @@ const muzzleVec = new THREE.Vector3();
 const tipEndVec = new THREE.Vector3();
 let pendingPreviewVfx = null;
 let liveTipState = null;
+const previewShots = [];
 
 function clearPreviewVfx() {
   pendingPreviewVfx = null;
   liveTipState = null;
+  previewShots.length = 0;
   while (vfx.active.length) vfx.stop(vfx.active[0]);
   wake.clear?.();
 }
@@ -124,7 +151,7 @@ function triggerBeatVfx(cur) {
   if (!showVfxEnabled) return;
   const realId = cur.realId;
   const wepSkill = WEAPON_MAP[realId] || WEAPON_MAP[WEAPONS[curWepIdx].id];
-  if (!wepSkill || typeof wepSkill.projectileSpeed === 'number' || wepSkill.shape?.type === 'meteor' || wepSkill.shape?.type === 'ground_instant') return;
+  if (!wepSkill || wepSkill.shape?.type === 'meteor' || wepSkill.shape?.type === 'ground_instant') return;
   const stp = cur.step || {};
   const vfxId = stp.vfxId || wepSkill.vfxId;
   if (!vfxId) return;
@@ -134,6 +161,59 @@ function triggerBeatVfx(cur) {
   const range = stp.range || wepSkill.range || 2.8;
   const vfxRadius = stp.bladeRadius || range;
   const element = ELEMENTS[curElemIdx].id;
+
+  if (typeof wepSkill.projectileSpeed === 'number') {
+    const launchProjectiles = () => {
+      hero.root.updateMatrixWorld(true);
+      const startOrigin = hero.muzzle ? hero.muzzle(new THREE.Vector3()) : new THREE.Vector3(0, 1.1, 0.4);
+      const projSpeed = wepSkill.projectileSpeed * (stp.speedMul || 1);
+      const isBoomerang = wepSkill.shape?.type === 'boomerang';
+      const n = wepSkill.hitsPerAttack || 1;
+      const stagger = typeof stp.stagger === 'number' ? stp.stagger : 0.65;
+      const spreadDeg = stp.spreadDeg || 0;
+      const upAxis = new THREE.Vector3(0, 1, 0);
+      for (let i = 0; i < n; i++) {
+        const shotDir = fwdVec.clone();
+        const shotPos = startOrigin.clone();
+        if (i > 0) {
+          if (wepSkill.shape?.type === 'cone_volley') {
+            shotDir.applyAxisAngle(
+              upAxis,
+              (THREE.MathUtils.degToRad(wepSkill.shape.angle || 26) * ((i % 2 ? 1 : -1) * Math.ceil(i / 2))) / Math.max(1, n - 1),
+            );
+          } else {
+            if (spreadDeg > 0) {
+              const sign = i % 2 ? 1 : -1;
+              shotDir.applyAxisAngle(upAxis, THREE.MathUtils.degToRad(spreadDeg * sign * Math.ceil(i / 2)));
+            }
+            shotPos.addScaledVector(fwdVec, -stagger * i);
+          }
+        }
+        const inst = vfx.play(vfxId, {
+          element,
+          weaponId: realId,
+          origin: shotPos,
+          direction: shotDir,
+          radius: ((wepSkill.shape?.width ?? 0.4) / 2) * (stp.finisher ? 1.18 : 1),
+          live: true,
+          loop: true,
+          essential: true,
+          timing: { charge: 0, burst: 450, fade: 260 },
+        });
+        previewShots.push({
+          pos: shotPos,
+          dir: shotDir,
+          speed: projSpeed,
+          left: range,
+          boomerang: isBoomerang,
+          returning: false,
+          vfx: inst,
+        });
+      }
+    };
+    pendingPreviewVfx = { wait: Math.max(0.01, cur.release), fn: launchProjectiles };
+    return;
+  }
   const dir = fwdVec.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad((from + to) / 2));
   const timing = { ...(VFX_TIMING[vfxId] || { charge: 60, burst: 160, fade: 280 }) };
   if (sweep) {
@@ -229,6 +309,34 @@ function advance(dt) {
     }
   }
   hero.update(dt, { run, speed: run * 5, calm: !attack && !run && calmMode });
+  subVis.update(dt);
+  for (let i = previewShots.length - 1; i >= 0; i--) {
+    const s = previewShots[i];
+    if (s.returning) {
+      const target = new THREE.Vector3(0, 1.05, 0.25);
+      const toHero = target.sub(s.pos);
+      const dist = toHero.length();
+      if (dist <= Math.max(0.35, s.speed * dt * 1.15)) {
+        if (s.vfx) vfx.release(s.vfx);
+        previewShots.splice(i, 1);
+        continue;
+      }
+      s.dir.copy(toHero.divideScalar(dist));
+      s.pos.addScaledVector(s.dir, s.speed * dt * 1.15);
+    } else {
+      const step = Math.min(s.left, s.speed * dt);
+      s.pos.addScaledVector(s.dir, step);
+      s.left -= step;
+      if (s.left <= 0) {
+        if (s.boomerang) {
+          s.returning = true;
+        } else {
+          if (s.vfx) vfx.release(s.vfx);
+          previewShots.splice(i, 1);
+        }
+      }
+    }
+  }
   if (liveTipState) {
     if (!vfx.isAlive(liveTipState.inst)) liveTipState = null;
     else if (hero.muzzle) {
@@ -318,6 +426,11 @@ button('VFX: ' + (showVfxEnabled ? 'BẬT' : 'TẮT'), function () {
   showVfxEnabled = !showVfxEnabled;
   this.textContent = 'VFX: ' + (showVfxEnabled ? 'BẬT' : 'TẮT');
   if (!showVfxEnabled) clearPreviewVfx();
+});
+button('Pháp bảo: ' + SUB_LIST[curSubIdx].label, function () {
+  curSubIdx = (curSubIdx + 1) % SUB_LIST.length;
+  this.textContent = 'Pháp bảo: ' + SUB_LIST[curSubIdx].label;
+  if (SUB_LIST[curSubIdx].id) subVis.triggerCast(SUB_LIST[curSubIdx].id);
 });
 let worn = false;
 button('Mặc mũ/giáp', () => {
@@ -492,6 +605,32 @@ if (bang) {
       const steps = Math.round(p.t * 60);
       for (let k = 0; k < steps; k++) advance(1 / 60);
       view({ yaw: p.yaw, pitch: p.pitch || 0.16, dist: p.dist || 5.2, at: p.at || 0.98, lookZ: p.lookZ || 0 }, (p.col * W) / 3, p.row * h2, W / 3, h2);
+    }
+  } else if (bang === '5glb') {
+    // 6 ô nghiệm thu cận cảnh 5 model .glb mới (tt_dk, xt_no + dây nỏ 3D, xt_pc, ps_ql + 1/4 lông, ds_kh trên cẳng tay trái & đỡ khiên)
+    live = false;
+    const h2 = H / 2;
+    const panels = [
+      { col: 0, row: 1, wep: 'tt_dk', sub: null, atk: true, t: 0.115, yaw: 0.36, pitch: 0.22, dist: 4.35, at: 0.96 },
+      { col: 1, row: 1, wep: 'xt_no', sub: 'xt_at', atk: false, t: 0.35, yaw: 0.54, pitch: 0.24, dist: 3.65, at: 1.04 },
+      { col: 2, row: 1, wep: 'xt_pc', sub: null, atk: false, t: 0.35, yaw: 0.62, pitch: 0.16, dist: 3.92, at: 0.95 },
+      { col: 0, row: 0, wep: 'ps_ql', sub: 'ps_bu', atk: true, t: 0.36, yaw: 0.44, pitch: 0.26, dist: 5.1, at: 0.98, lookZ: 1.25 },
+      { col: 1, row: 0, wep: 'ds_kd', sub: 'ds_kh', atk: false, t: 0.35, yaw: -0.92, pitch: 0.16, dist: 3.7, at: 1.0 },
+      { col: 2, row: 0, wep: 'ds_kd', sub: 'ds_kh', castShield: true, atk: false, t: 0.24, yaw: -0.45, pitch: 0.18, dist: 3.75, at: 1.02 },
+    ];
+    for (const p of panels) {
+      curWepIdx = Math.max(0, WEAPONS.findIndex((w) => (w.look || w.id) === p.wep));
+      curSubIdx = Math.max(0, SUB_LIST.findIndex((s) => s.id === p.sub));
+      previewPlayer.guard = p.castShield ? { t: 2 } : null;
+      hero.setWeapon(WEAPONS[curWepIdx].id, WEAPONS[curWepIdx].look);
+      attack = p.atk;
+      run = 0;
+      calmMode = false;
+      restart();
+      if (p.castShield) subVis.triggerCast('ds_kh');
+      const steps = Math.round(p.t * 60);
+      for (let k = 0; k < steps; k++) advance(1 / 60);
+      view({ yaw: p.yaw, pitch: p.pitch, dist: p.dist, at: p.at, lookZ: p.lookZ || 0 }, (p.col * W) / 3, p.row * h2, W / 3, h2);
     }
   } else if (bang === 'goc-game') {
     // 8 ô nhìn từ góc camera chéo trên cao trong game (pitch 52°): Hàng trên = Đứng thẳng ngực ưỡn vai (Kiếm, Ngọc, Cung, Đứng thủ); Hàng dưới = Chạy phiêu dật (Kiếm 2 góc, Ngọc, Cung)

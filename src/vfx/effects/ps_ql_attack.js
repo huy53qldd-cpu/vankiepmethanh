@@ -11,6 +11,7 @@ import {
   PS_SIMPLE_VERT,
   PS_FAN_DISC_FRAG,
 } from '../shaders/phap_su_shaders.js';
+import { createBoomerangFanMesh } from '../../render/weapons/vu_khi_nghe_moi.js';
 
 const FEATHER_VERT = [
   'attribute float aAlpha;',
@@ -164,7 +165,7 @@ const _travelDir = new THREE.Vector3(0, 0, 1);
 
 export default {
   id: 'ps_ql_attack',
-  budget: { low: 14, mid: 28, high: 46 },
+  budget: { low: 4, mid: 8, high: 12 },
 
   create(ctx) {
     ensureMats();
@@ -175,6 +176,16 @@ export default {
     const discGroup = new THREE.Group();
     discGroup.position.copy(ctx.origin);
     scene.add(discGroup);
+
+    // Gắn trực tiếp model 3D quạt lông hạc & trĩ (ps_ql.glb) xoay tít boomerang giữa tâm đĩa gió
+    const realFan = createBoomerangFanMesh();
+    if (realFan) {
+      realFan.mat.emissive.copy(palette.primary).multiplyScalar(0.28);
+      realFan.mat.emissive.r += 0.24;
+      realFan.mat.emissive.g += 0.21;
+      realFan.mat.emissive.b += 0.18;
+      discGroup.add(realFan.mesh);
+    }
 
     const fanMat = _baseFanMat.clone();
     fanMat.uniforms.uPrimary.value.copy(palette.primary);
@@ -206,8 +217,8 @@ export default {
     windRingB.renderOrder = 16;
     discGroup.add(windRingA, windRingB);
 
-    // Hệ hạt Lông Vũ Linh Khí bất quy tắc (tồn tại đúng ~1.5s sau khi rời cánh quạt)
-    const fCount = quality === 'low' ? 16 : quality === 'mid' ? 30 : 46;
+    // Hệ hạt Lông Vũ Linh Khí bất quy tắc: giảm xuống đúng 1/4 (4 / 8 / 12) để đường quạt 3D thoáng đãng, thanh thoát
+    const fCount = quality === 'low' ? 4 : quality === 'mid' ? 8 : 12;
     const fGeo = _curvedFeatherGeo.clone();
     const alphaArr = new Float32Array(fCount);
     const kindArr = new Float32Array(fCount);
@@ -346,23 +357,35 @@ export default {
         if (curPhase === 'charge') {
           const p = Math.min(1, elapsed / chargeSec);
           discGroup.position.copy(ctx.origin);
+          if (realFan) {
+            realFan.mesh.rotation.z = elapsed * 14.0;
+            realFan.mesh.scale.setScalar(0.75 + 0.55 * p);
+          }
           fanMesh.scale.setScalar(discSize * (0.24 + 0.34 * p));
-          fanMat.uniforms.uOpacity.value = p * 0.88;
-          windMat.uniforms.uOpacity.value = p * 0.72;
+          fanMat.uniforms.uOpacity.value = p * 0.72;
+          windMat.uniforms.uOpacity.value = p * 0.66;
         } else if (curPhase === 'burst') {
           discGroup.position.copy(ctx.origin);
           discGroup.rotation.y = elapsed * 4.2;
-          fanMesh.scale.setScalar(discSize * 0.62);
-          fanMat.uniforms.uOpacity.value = 0.95;
-          windMat.uniforms.uOpacity.value = 0.86;
+          if (realFan) {
+            realFan.mesh.rotation.z = elapsed * 21.0;
+            realFan.mesh.scale.setScalar(1.32);
+          }
+          fanMesh.scale.setScalar(discSize * 0.60);
+          fanMat.uniforms.uOpacity.value = realFan ? 0.68 : 0.92;
+          windMat.uniforms.uOpacity.value = 0.84;
         } else if (curPhase === 'fade') {
           fadeElapsed += safeDt;
           const dp = Math.min(1, fadeElapsed / discCollapseSec);
           const invD = 1 - dp;
           discGroup.visible = dp < 1;
           if (discGroup.visible) {
-            fanMesh.scale.setScalar(discSize * (0.62 - dp * 0.42));
-            fanMat.uniforms.uOpacity.value = invD * invD * 0.92;
+            if (realFan) {
+              realFan.mesh.rotation.z = elapsed * 21.0;
+              realFan.mesh.scale.setScalar(1.32 * invD);
+            }
+            fanMesh.scale.setScalar(discSize * (0.60 - dp * 0.42));
+            fanMat.uniforms.uOpacity.value = invD * invD * (realFan ? 0.68 : 0.92);
             windMat.uniforms.uOpacity.value = invD * invD * 0.85;
           }
         }
@@ -462,6 +485,7 @@ export default {
         fanMat.dispose();
         windMat.dispose();
         fMat.dispose();
+        if (realFan) realFan.mat.dispose();
       },
     };
   },

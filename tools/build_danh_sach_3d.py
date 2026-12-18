@@ -644,32 +644,32 @@ ITEMS = [
 
     # ================= NHÓM 6: VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB (15 MÓN CỐT LÕI) =================
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Vũ khí chính · Tán Tu", "name": "Đoản Kiếm Đồng Thau (tt_dk)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Vũ khí chính · Tán Tu (ĐÃ XONG)", "name": "Đoản Kiếm Đồng Thau — Đã tích hợp tt_dk.glb",
         "glb": "tt_dk.glb", "destDir": r"src\assets\vu-khi", "img": "tt_dk.png",
-        "spec": "Dài 0.78m | Pivot (0,0,0) tại tâm chuôi cầm tay phải, mũi hướng +Y | 2.000 tris",
-        "prompt": "Single 3D game weapon prop, ancient Vietnamese Dong Son bronze short sword (doan kiem), leaf-shaped verdigris bronze blade with central ridge, hemp-wrapped dark ironwood grip, upright along Y axis, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (0.34m × 1.06m × 0.11m · 2.500 tris · 227 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/tt_dk.glb vào nhân vật & Đài Thần Binh."
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Vũ khí chính · Xạ Tiễn", "name": "Nỏ Liên Châu Âu Lạc (xt_no)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Vũ khí chính · Xạ Tiễn (ĐÃ XONG)", "name": "Nỏ Liên Châu Âu Lạc — Đã tích hợp xt_no.glb + Dây nỏ 3D động",
         "glb": "xt_no.glb", "destDir": r"src\assets\vu-khi", "img": "xt_no.png",
-        "spec": "Dài 0.88m × Rộng 0.72m | Pivot tại báng cầm, hướng bắn +Z (không dựng dây) | 2.800 tris",
-        "prompt": "Single 3D game weapon prop, ancient Vietnamese Au Lac repeating crossbow (no lien chau), dark ironwood stock, verdigris Dong Son bronze trigger mechanism, curved wooden bow arms without string, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh kèm dây nỏ 3D co giãn (0.82m × 0.20m × 0.86m · 3.000 tris · 203 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/xt_no.glb vào Xạ Tiễn & Đài Thần Binh."
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Vũ khí chính · Xạ Tiễn", "name": "Phi Châm Đồng Đuôi Chỉ Đỏ (xt_pc)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Vũ khí chính · Xạ Tiễn (ĐÃ XONG)", "name": "Phi Châm Đồng Đuôi Chỉ Đỏ — Đã tích hợp xt_pc.glb",
         "glb": "xt_pc.glb", "destDir": r"src\assets\vu-khi", "img": "xt_pc.png",
-        "spec": "Dài 0.34m | Pivot tại tâm thân châm, mũi nhọn hướng +Y | 1.200 tris",
-        "prompt": "Single 3D game weapon prop, bundle of three ancient Vietnamese Dong Son bronze throwing needles (phi cham) with engraved shafts and short red silk thread tails, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh trên tay & đạn phóng 3D (0.15m × 0.08m × 0.34m · 2.400 tris · 208 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/xt_pc.glb vào Xạ Tiễn & Đài Thần Binh."
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Vũ khí chính · Pháp Sư", "name": "Quạt Lông Chim Hạc & Trĩ (ps_ql — Bản Huy duyệt)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Vũ khí chính · Pháp Sư (ĐÃ XONG)", "name": "Quạt Lông Chim Hạc & Trĩ — Đã tích hợp ps_ql.glb",
         "glb": "ps_ql.glb", "destDir": r"src\assets\vu-khi", "img": "ps_ql.png",
-        "spec": "Cao 0.68m × Rộng 0.64m | Pivot tại cán đồng tay phải, tán quạt hướng +Y | 2.400 tris",
-        "prompt": "Single 3D game weapon prop, large ancient Vietnamese shaman feather fan (quat long) made of white crane inner feathers and barred brown pheasant outer tips mounted on an engraved verdigris Dong Son bronze handle with tassel, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh trên tay & boomerang xoay 3D (0.55m × 0.72m × 0.06m · 3.058 tris · 261 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/ps_ql.glb vào Pháp Sư & Đài Thần Binh."
     },
     {
         "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
@@ -679,11 +679,11 @@ ITEMS = [
         "prompt": "Single 3D game prop, ancient Vietnamese carved emerald-jade and verdigris-bronze circular Dong Son talisman pendant embossed with Lac bird and 12-ray sun star, red silk tassel, PBR"
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Pháp bảo phụ · Đấu Sĩ", "name": "Khiên Tròn Trống Đồng Đông Sơn (ds_kh — Bản Huy chốt)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Pháp bảo phụ · Đấu Sĩ (ĐÃ XONG)", "name": "Khiên Tròn Trống Đồng Đông Sơn — Đã tích hợp ds_kh.glb",
         "glb": "ds_kh.glb", "destDir": r"src\assets\vu-khi", "img": "ds_kh.png",
-        "spec": "Đường kính 0.82m | Pivot mặt sau quai cầm cẳng tay trái | 2.000 tris",
-        "prompt": "Single 3D game shield prop, round ancient Vietnamese Dong Son verdigris bronze war shield embossed with raised 12-ray sun-star center and concentric rings of flying Lac birds, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh trên cẳng tay trái Đấu Sĩ (0.72m × 0.72m × 0.10m · 2.800 tris · 164 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/ds_kh.glb vào cẳng tay trái Đấu Sĩ."
     },
     {
         "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,

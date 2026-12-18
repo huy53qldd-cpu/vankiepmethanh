@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import urlNam from '../assets/do-mac/nhan_vat_do_mac.glb?url';
 import urlNu from '../assets/do-mac/nhan_vat_nu_do_mac.glb?url';
+import urlDoanKiem from '../assets/vu-khi/tt_dk.glb?url';
 import urlDaiKiem from '../assets/vu-khi/dai_kiem_dong.glb?url';
 import urlMocapBin from '../assets/do-mac/mocap_vu_khi.bin?url';
 import mocapMeta from '../assets/do-mac/mocap_vu_khi.json';
@@ -88,6 +89,7 @@ function swingTo(v, to, k) {
 
 const gltfs = { nam: null, nu: null };
 let customGltf = null;
+let shortSwordProto = null;
 let greatSwordProto = null;
 let mocapClips = null;
 
@@ -130,8 +132,8 @@ function decodeMocapPack(ab) {
   return out;
 }
 
-// Chuẩn hóa mô hình đại kiếm đồng Đông Sơn (ds_kd): tâm nắm tay tượng người ở gốc (0,0,0), lưỡi dọc +Z, cạnh sắc ±Y, mặt phẳng ±X
-function prepareGreatSword(scene) {
+// Chuẩn hóa mô hình Đoản kiếm Đông Sơn (tt_dk) & Đại kiếm đồng (ds_kd): tâm nắm tay ở gốc (0,0,0), lưỡi dọc +Z, cạnh sắc ±Y, mặt phẳng ±X
+function prepareSwordProto(scene, targetLen = 1.38, gripRatio = 0.175) {
   let srcMesh = null;
   scene.updateMatrixWorld(true);
   scene.traverse((o) => {
@@ -144,15 +146,14 @@ function prepareGreatSword(scene) {
   const H = max.y - min.y;
   const cx = (min.x + max.x) * 0.5;
   const cz = (min.z + max.z) * 0.5;
-  const gripY = min.y + H * 0.175;
-  const targetLen = 1.38;
+  const gripY = min.y + H * gripRatio;
   const s = targetLen / H;
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const yRaw = pos.getY(i);
     const h = (yRaw - min.y) / H;
-    // Thon nhẹ phần chuôi cầm (10%..24%) để ngón tay nắm khít quanh chuôi tượng người
-    const waist = h > 0.09 && h < 0.25 ? 1 - 0.32 * Math.sin(((h - 0.09) / 0.16) * Math.PI) : 1;
+    // Thon nhẹ phần chuôi cầm (8%..24%) để ngón tay nắm khít quanh chuôi đồng/gỗ lim
+    const waist = h > 0.08 && h < 0.24 ? 1 - 0.30 * Math.sin(((h - 0.08) / 0.16) * Math.PI) : 1;
     const x = (pos.getX(i) - cx) * s * waist;
     const y = (yRaw - gripY) * s;
     const z = (pos.getZ(i) - cz) * s * waist;
@@ -167,10 +168,10 @@ function prepareGreatSword(scene) {
     map: baseMat.map || null,
     normalMap: baseMat.normalMap || null,
     emissiveMap: baseMat.map || null,
-    color: new THREE.Color(1.45, 1.38, 1.28),
+    color: new THREE.Color(1.46, 1.40, 1.30),
     emissive: new THREE.Color(0.38, 0.34, 0.28),
-    roughness: 0.55,
-    metalness: 0.25,
+    roughness: 0.52,
+    metalness: 0.28,
   });
   return { geo, mat };
 }
@@ -188,9 +189,13 @@ export async function loadHero(src) {
     gltfs.nam = nam;
     gltfs.nu = nu;
   }
+  if (!shortSwordProto) {
+    const ss = await loader.loadAsync(urlDoanKiem);
+    shortSwordProto = prepareSwordProto(ss.scene, 1.12, 0.155);
+  }
   if (!greatSwordProto) {
     const gs = await loader.loadAsync(urlDaiKiem);
-    greatSwordProto = prepareGreatSword(gs.scene);
+    greatSwordProto = prepareSwordProto(gs.scene, 1.38, 0.175);
   }
   if (!mocapClips) {
     const res = await fetch(urlMocapBin);
@@ -216,26 +221,35 @@ class Pose {
   }
 }
 
-// Đoản kiếm (tt_dk) và Đại kiếm đồng (ds_kd): tâm nắm tay ở gốc, lưỡi dọc +Z, cạnh sắc ±Y
+// Đoản kiếm Đông Sơn (tt_dk.glb) và Đại kiếm đồng (dai_kiem_dong.glb): tâm nắm tay ở gốc, lưỡi dọc +Z, cạnh sắc ±Y
 function makeSword() {
   const root = new THREE.Group();
   const shortGroup = new THREE.Group();
-  const steel = new THREE.MeshStandardMaterial({ color: 0xe6edf7, metalness: 0.25, roughness: 0.3, flatShading: true });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xe0a83c, roughness: 0.45 });
-  const red = new THREE.MeshStandardMaterial({ color: 0xa8231c, roughness: 0.8 });
-  const add = (geo, mat, z) => {
-    const m = new THREE.Mesh(geo.rotateX(Math.PI / 2), mat);
-    m.position.z = z;
-    m.castShadow = true;
-    shortGroup.add(m);
-    return m;
-  };
-  const flat = (geo) => geo.scale(0.3, 1, 1);
-  add(flat(new THREE.CylinderGeometry(0.036, 0.048, 0.72, 4)), steel, 0.46);
-  add(flat(new THREE.ConeGeometry(0.036, 0.16, 4)), steel, 0.9);
-  add(new THREE.BoxGeometry(0.045, 0.035, 0.2), gold, 0.09);
-  add(new THREE.CylinderGeometry(0.019, 0.019, 0.2, 8), red, -0.02);
-  add(new THREE.SphereGeometry(0.032, 8, 6), gold, -0.13);
+  let steel = new THREE.MeshStandardMaterial({ color: 0xe6edf7, metalness: 0.25, roughness: 0.3, flatShading: true });
+  let shortBronzeMat = null;
+  if (shortSwordProto) {
+    shortBronzeMat = shortSwordProto.mat.clone();
+    steel = shortBronzeMat;
+    const shortMesh = new THREE.Mesh(shortSwordProto.geo, shortBronzeMat);
+    shortMesh.castShadow = true;
+    shortGroup.add(shortMesh);
+  } else {
+    const gold = new THREE.MeshStandardMaterial({ color: 0xe0a83c, roughness: 0.45 });
+    const red = new THREE.MeshStandardMaterial({ color: 0xa8231c, roughness: 0.8 });
+    const add = (geo, mat, z) => {
+      const m = new THREE.Mesh(geo.rotateX(Math.PI / 2), mat);
+      m.position.z = z;
+      m.castShadow = true;
+      shortGroup.add(m);
+      return m;
+    };
+    const flat = (geo) => geo.scale(0.3, 1, 1);
+    add(flat(new THREE.CylinderGeometry(0.036, 0.048, 0.72, 4)), steel, 0.46);
+    add(flat(new THREE.ConeGeometry(0.036, 0.16, 4)), steel, 0.9);
+    add(new THREE.BoxGeometry(0.045, 0.035, 0.2), gold, 0.09);
+    add(new THREE.CylinderGeometry(0.019, 0.019, 0.2, 8), red, -0.02);
+    add(new THREE.SphereGeometry(0.032, 8, 6), gold, -0.13);
+  }
   root.add(shortGroup);
 
   let greatMesh = null;
@@ -247,13 +261,13 @@ function makeSword() {
     greatMesh.visible = false;
     root.add(greatMesh);
   }
-  return { root, shortGroup, greatMesh, steel, bronzeMat };
+  return { root, shortGroup, greatMesh, steel, shortBronzeMat, bronzeMat };
 }
 
 function buildRig(root, gltf, scale, isFemale = false) {
   while (root.children.length) root.remove(root.children[0]);
   root.scale.setScalar(scale);
-  const { root: sword, shortGroup, greatMesh, steel, bronzeMat } = makeSword();
+  const { root: sword, shortGroup, greatMesh, steel, shortBronzeMat, bronzeMat } = makeSword();
   const body = cloneSkeleton(gltf.scene);
   root.add(body);
   const bones = [];
@@ -1036,7 +1050,14 @@ function buildRig(root, gltf, scale, isFemale = false) {
         clampWristWorld(lForeArm, lHandBone, lMid1, 0.73);
         applyLimbTwistBones();
       }
-      steel.emissive.set(glow).multiplyScalar(0.12 + st.w * 0.95);
+      if (shortBronzeMat) {
+        shortBronzeMat.emissive.set(glow).multiplyScalar(0.22 + st.w * 0.72);
+        shortBronzeMat.emissive.r += 0.24;
+        shortBronzeMat.emissive.g += 0.21;
+        shortBronzeMat.emissive.b += 0.17;
+      } else {
+        steel.emissive.set(glow).multiplyScalar(0.12 + st.w * 0.95);
+      }
       if (bronzeMat) {
         bronzeMat.emissive.set(glow).multiplyScalar(0.22 + st.w * 0.72);
         bronzeMat.emissive.r += 0.24;

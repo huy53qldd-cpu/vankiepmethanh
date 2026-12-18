@@ -1857,10 +1857,10 @@ body.carousel-3d-open #numbers {
 .wc-header {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
+  left: max(18px, env(safe-area-inset-left));
+  max-width: calc(100vw - 540px);
   z-index: 3;
-  text-align: center;
+  text-align: left;
   pointer-events: none;
 }
 

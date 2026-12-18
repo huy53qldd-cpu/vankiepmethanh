@@ -1,10 +1,166 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import urlNo from '../../assets/vu-khi/xt_no.glb?url';
+import urlPhiCham from '../../assets/vu-khi/xt_pc.glb?url';
+import urlQuatLong from '../../assets/vu-khi/ps_ql.glb?url';
 import { bodyIk } from '../bodyIk.js';
 
-// Ba vũ khí nghề chuyên biệt (không còn mượn hình cung gỗ hay mảnh ngọc):
-// 1. ps_ql — Quạt Lông Chim Lạc (Pháp sư): Quạt 9 lông vũ Chim Lạc cán đồng Đông Sơn cầm tay phải, múa quạt Mocap Mixamo.
-// 2. xt_no — Nỏ Liên Châu Đông Sơn / Thần Nỏ Cổ Loa (Xạ tiễn): Báng gỗ lim, hộp tên liên châu, cánh nỏ đồng 2 bên, ngắm bắn Mocap Rifle/Crossbow.
-// 3. xt_pc — Chùm Phi Châm Bạc Lạc Việt (Xạ tiễn): 3 mũi ngân châm kẹp giữa các ngón tay phải, vung ném Mocap Throw Object & Magic Flick.
+// Ba vũ khí nghề chuyên biệt (model 3D .glb thật từ Tencent HY 3D):
+// 1. ps_ql — Quạt Lông Chim Hạc & Trĩ (Pháp sư): ps_ql.glb gắn cán đồng Đông Sơn tay phải + đồng bộ quạt 3D xoay boomerang khi phóng.
+// 2. xt_no — Nỏ Liên Châu Âu Lạc (Xạ tiễn): xt_no.glb tích hợp dây nỏ 3D co giãn đàn hồi thật khi kéo & bắn + tên đồng phát quang.
+// 3. xt_pc — Phi Châm Đồng Đuôi Chỉ Đỏ (Xạ tiễn): xt_pc.glb kẹp gọn trên tay phải + phi châm 3D bay sắc lẹm khi phóng.
+
+let fanProto = null;
+let crossbowProto = null;
+let needleProto = null;
+let profLoadJob = null;
+
+function extractSingleMesh(scene) {
+  let src = null;
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (o.isMesh && !src) src = o;
+  });
+  return src;
+}
+
+function makeRichPbrMat(baseMat) {
+  return new THREE.MeshStandardMaterial({
+    map: baseMat?.map || null,
+    normalMap: baseMat?.normalMap || null,
+    emissiveMap: baseMat?.map || null,
+    color: new THREE.Color(1.42, 1.36, 1.28),
+    emissive: new THREE.Color(0.34, 0.31, 0.27),
+    roughness: 0.54,
+    metalness: 0.24,
+  });
+}
+
+export function loadProfWeapons() {
+  if (profLoadJob) return profLoadJob;
+  const loader = new GLTFLoader();
+  profLoadJob = Promise.all([
+    loader.loadAsync(urlQuatLong).catch(() => null),
+    loader.loadAsync(urlNo).catch(() => null),
+    loader.loadAsync(urlPhiCham).catch(() => null),
+  ]).then(([qlGltf, noGltf, pcGltf]) => {
+    if (qlGltf) {
+      const mesh = extractSingleMesh(qlGltf.scene);
+      if (mesh) {
+        const handGeo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+        // Cán đồng nằm ở y = 0.072..0.216 -> dịch tâm nắm tay về đúng gốc (0, 0, 0), xoay mặt quạt mở dọc lòng bàn tay
+        handGeo.translate(0, -0.145, 0);
+        handGeo.rotateY(Math.PI * 0.46);
+        handGeo.computeBoundingBox();
+        handGeo.computeVertexNormals();
+
+        const boomGeo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+        boomGeo.translate(0, -0.37, 0);
+        boomGeo.rotateX(-Math.PI * 0.5);
+        boomGeo.computeBoundingBox();
+        boomGeo.computeVertexNormals();
+
+        fanProto = { handGeo, boomGeo, mat: makeRichPbrMat(mesh.material) };
+      }
+    }
+    if (noGltf) {
+      const mesh = extractSingleMesh(noGltf.scene);
+      if (mesh) {
+        const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+        // Đưa tay cầm cò nỏ sau về đúng gốc (0, 0, 0) và báng đỡ trước khớp (0, 0.032, 0.27)
+        geo.translate(0, -0.032, 0.185);
+        geo.computeBoundingBox();
+        geo.computeVertexNormals();
+
+        // Đo tự động tọa độ 2 đầu mút cánh nỏ đồng để buộc dây nỏ 3D co giãn chính xác 100%
+        const pos = geo.attributes.position;
+        const maxX = geo.boundingBox.max.x;
+        let rx = 0, ry = 0, rz = 0, rn = 0;
+        let lx = 0, ly = 0, lz = 0, ln = 0;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const z = pos.getZ(i);
+          if (x > maxX * 0.92) {
+            rx += x; ry += y; rz += z; rn++;
+          } else if (x < -maxX * 0.92) {
+            lx += x; ly += y; lz += z; ln++;
+          }
+        }
+        const tipX = rn && ln ? (rx / rn - lx / ln) * 0.5 : 0.398;
+        const tipY = rn && ln ? (ry / rn + ly / ln) * 0.5 : 0.092;
+        const tipZ = rn && ln ? (rz / rn + lz / ln) * 0.5 : 0.334;
+        crossbowProto = {
+          geo,
+          mat: makeRichPbrMat(mesh.material),
+          tipR: new THREE.Vector3(tipX * 0.985, tipY, tipZ),
+          tipL: new THREE.Vector3(-tipX * 0.985, tipY, tipZ),
+        };
+      }
+    }
+    if (pcGltf) {
+      const mesh = extractSingleMesh(pcGltf.scene);
+      if (mesh) {
+        const baseGeo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+        const handGeo = baseGeo.clone();
+        // Tâm thân 3 mũi phi châm tại (0, 0, 0), thu thanh mảnh 0.78x vừa khít kẽ tay, mũi hướng +Y, đuôi chỉ đỏ phía sau -Y
+        handGeo.translate(0, -0.0375, -0.015);
+        handGeo.scale(0.76, 0.76, 0.78);
+        handGeo.rotateX(-Math.PI * 0.5);
+        handGeo.rotateY(Math.PI * 0.46);
+        handGeo.computeBoundingBox();
+        handGeo.computeVertexNormals();
+
+        // Tách riêng 1 mũi phi châm trung tâm (|x| < 0.036) hướng mũi nhọn về +Z để phóng trên không trung
+        let flyGeo = null;
+        const pos = baseGeo.attributes.position;
+        const idx = baseGeo.index ? baseGeo.index.array : null;
+        if (idx) {
+          const kept = [];
+          for (let t = 0; t < idx.length; t += 3) {
+            const i0 = idx[t], i1 = idx[t + 1], i2 = idx[t + 2];
+            if (Math.abs(pos.getX(i0)) < 0.038 && Math.abs(pos.getX(i1)) < 0.038 && Math.abs(pos.getX(i2)) < 0.038) {
+              kept.push(i0, i1, i2);
+            }
+          }
+          if (kept.length >= 300) {
+            flyGeo = baseGeo.clone();
+            flyGeo.setIndex(kept);
+            flyGeo.translate(0, -0.0375, 0);
+            flyGeo.scale(1.35, 1.35, 1.42);
+            flyGeo.computeBoundingBox();
+          }
+        }
+        if (!flyGeo) {
+          flyGeo = baseGeo.clone();
+          flyGeo.translate(0, -0.0375, 0);
+          flyGeo.scale(0.55, 1.15, 1.35);
+          flyGeo.computeBoundingBox();
+        }
+        needleProto = { handGeo, flyGeo, mat: makeRichPbrMat(mesh.material) };
+      }
+    }
+  });
+  return profLoadJob;
+}
+
+export function createBoomerangFanMesh() {
+  if (!fanProto) return null;
+  const mat = fanProto.mat.clone();
+  mat.side = THREE.DoubleSide;
+  const mesh = new THREE.Mesh(fanProto.boomGeo, mat);
+  mesh.scale.setScalar(1.32);
+  mesh.renderOrder = 17;
+  return { mesh, mat };
+}
+
+export function createFlyingNeedleMesh() {
+  if (!needleProto) return null;
+  const mat = needleProto.mat.clone();
+  const mesh = new THREE.Mesh(needleProto.flyGeo, mat);
+  mesh.renderOrder = 14;
+  return { mesh, mat };
+}
 
 const FIST = { fingers: [1.02, 1.25, 0.88], thumb: 0.48, back: -0.012 };
 const PINCH = { fingers: [0.55, 0.72, 0.45], thumb: 0.62, back: -0.008 };
@@ -23,9 +179,26 @@ function facing(up, out, q, basis, bx, by, bz) {
   return q.setFromRotationMatrix(basis.makeBasis(bx, by, bz.crossVectors(bx, by)));
 }
 
-// 1. Dựng mô hình 3D Quạt Lông Chim Lạc (gốc nắm tay tại (0,0,0), trục cán dọc +Y, mặt quạt mở trong mặt phẳng Y-Z)
+// 1. Dựng mô hình 3D Quạt Lông Chim Hạc & Trĩ (ưu tiên ps_ql.glb thật; gốc nắm tay tại (0,0,0), trục cán dọc +Y)
 export function buildFeatherFanModel() {
   const group = new THREE.Group();
+  const glowTipMat = new THREE.MeshStandardMaterial({
+    color: 0xffdf9a,
+    emissive: 0xd9a441,
+    emissiveIntensity: 0.55,
+    roughness: 0.35,
+    side: THREE.DoubleSide,
+  });
+
+  if (fanProto) {
+    const fanMat = fanProto.mat.clone();
+    fanMat.side = THREE.DoubleSide;
+    const mesh = new THREE.Mesh(fanProto.handGeo, fanMat);
+    mesh.castShadow = true;
+    group.add(mesh);
+    return { group, glowMat: glowTipMat, pbrMat: fanMat };
+  }
+
   const bronzeMat = new THREE.MeshStandardMaterial({
     color: 0xd8a243,
     emissive: 0x3b2608,
@@ -41,13 +214,6 @@ export function buildFeatherFanModel() {
     color: 0xe9dfd0,
     emissive: 0x2c251c,
     roughness: 0.55,
-    side: THREE.DoubleSide,
-  });
-  const glowTipMat = new THREE.MeshStandardMaterial({
-    color: 0xffdf9a,
-    emissive: 0xd9a441,
-    emissiveIntensity: 0.85,
-    roughness: 0.35,
     side: THREE.DoubleSide,
   });
 
@@ -110,15 +276,9 @@ export function buildFeatherFanModel() {
   return { group, glowMat: glowTipMat };
 }
 
-// 2. Dựng mô hình 3D Nỏ Liên Châu Đông Sơn (gốc (0,0,0) tại tay cầm cò nỏ dọc +Y, thân nỏ chĩa về +Z)
+// 2. Dựng mô hình 3D Nỏ Liên Châu Âu Lạc (xt_no.glb thật + dây nỏ 3D co giãn đàn hồi thật & mũi tên đồng phát sáng)
 export function buildCrossbowModel() {
   const group = new THREE.Group();
-  const ironwood = new THREE.MeshStandardMaterial({
-    color: 0x3b2314,
-    emissive: 0x140a04,
-    roughness: 0.62,
-    metalness: 0.12,
-  });
   const bronze = new THREE.MeshStandardMaterial({
     color: 0xd8a03e,
     emissive: 0x3d2808,
@@ -126,15 +286,69 @@ export function buildCrossbowModel() {
     roughness: 0.34,
   });
   const hemp = new THREE.MeshStandardMaterial({
-    color: 0xe6dac0,
-    emissive: 0x5c5240,
-    roughness: 0.9,
+    color: 0xf4ead2,
+    emissive: 0x6e6048,
+    roughness: 0.72,
   });
   const glowMat = new THREE.MeshStandardMaterial({
     color: 0xffe49c,
     emissive: 0xd9a441,
     emissiveIntensity: 0.95,
     roughness: 0.28,
+  });
+
+  if (crossbowProto) {
+    const xbowMat = crossbowProto.mat.clone();
+    const xbowMesh = new THREE.Mesh(crossbowProto.geo, xbowMat);
+    xbowMesh.castShadow = true;
+    group.add(xbowMesh);
+
+    const strandGeo = new THREE.CylinderGeometry(0.0052, 0.0052, 1, 6);
+    const strL = new THREE.Mesh(strandGeo, hemp);
+    const strR = new THREE.Mesh(strandGeo, hemp);
+    group.add(strL, strR);
+
+    const tipL = crossbowProto.tipL.clone();
+    const tipR = crossbowProto.tipR.clone();
+    tipL.y += 0.012;
+    tipR.y += 0.012;
+    const railY = tipR.y + 0.012;
+
+    const boltGroup = new THREE.Group();
+    boltGroup.position.set(0, railY, 0.31);
+    const boltShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.34, 6).rotateX(Math.PI * 0.5), bronze);
+    const boltHead = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.072, 4).rotateX(Math.PI * 0.5), glowMat);
+    boltHead.position.z = 0.195;
+    boltGroup.add(boltShaft, boltHead);
+    group.add(boltGroup);
+
+    const restNockZ = tipR.z - 0.012;
+    function updateString(drawZ, ring = 0) {
+      // Cánh nỏ hơi ép nhẹ vào trong khi kéo căng dây, và bật rung tần số cao sau khi nhả lẫy
+      const flex = drawZ * 0.11 - ring * 0.025;
+      xbowMesh.scale.set(1 - Math.abs(flex) * 0.28, 1, 1 + flex * 0.08);
+      const nock = new THREE.Vector3(0, tipR.y + 0.002, restNockZ - drawZ * 1.15 + ring * 0.046);
+      for (const [mesh, tip] of [
+        [strL, tipL],
+        [strR, tipR],
+      ]) {
+        const tScaled = new THREE.Vector3(tip.x * xbowMesh.scale.x, tip.y, tip.z * xbowMesh.scale.z);
+        const seg = tScaled.clone().sub(nock);
+        mesh.scale.y = Math.max(0.02, seg.length());
+        mesh.position.copy(nock).addScaledVector(seg, 0.5);
+        mesh.quaternion.setFromUnitVectors(Y, seg.normalize());
+      }
+      boltGroup.position.z = restNockZ + 0.04 - drawZ * 0.72;
+    }
+    updateString(0.16, 0);
+    return { group, glowMat, pbrMat: xbowMat, boltGroup, updateString };
+  }
+
+  const ironwood = new THREE.MeshStandardMaterial({
+    color: 0x3b2314,
+    emissive: 0x140a04,
+    roughness: 0.62,
+    metalness: 0.12,
   });
 
   // Tay cầm cò nỏ sau (RightHand nắm tại (0,0,0), trục dọc +Y để khớp chuẩn lòng bàn tay <= 1.1 cm!)
@@ -236,9 +450,24 @@ export function buildCrossbowModel() {
   return { group, glowMat, boltGroup, updateString };
 }
 
-// 3. Dựng mô hình 3D Chùm Phi Châm Bạc (3 mũi ngân châm xòe quạt qua tâm lòng bàn tay phải (0,0,0))
+// 3. Dựng mô hình 3D Phi Châm Đồng Đuôi Chỉ Đỏ (xt_pc.glb thật kẹp gọn qua tâm lòng bàn tay phải (0,0,0))
 export function buildSilverNeedlesModel() {
   const group = new THREE.Group();
+  const glowTipMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0xd9a441,
+    emissiveIntensity: 0.95,
+    roughness: 0.25,
+  });
+
+  if (needleProto) {
+    const nMat = needleProto.mat.clone();
+    const mesh = new THREE.Mesh(needleProto.handGeo, nMat);
+    mesh.castShadow = true;
+    group.add(mesh);
+    return { group, glowMat: glowTipMat, pbrMat: nMat };
+  }
+
   const silverMat = new THREE.MeshStandardMaterial({
     color: 0xeef4ff,
     emissive: 0x354052,
@@ -250,12 +479,6 @@ export function buildSilverNeedlesModel() {
     emissive: 0x3b2608,
     metalness: 0.55,
     roughness: 0.34,
-  });
-  const glowTipMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0xd9a441,
-    emissiveIntensity: 0.95,
-    roughness: 0.25,
   });
   const tasselMat = new THREE.MeshStandardMaterial({
     color: 0xb82920,
@@ -634,6 +857,12 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     root.updateMatrixWorld(true);
     const glowHex = s.glow || '#d9a441';
     built.glowMat.emissive.set(glowHex);
+    if (built.pbrMat) {
+      built.pbrMat.emissive.set(glowHex).multiplyScalar(0.18);
+      built.pbrMat.emissive.r += 0.28;
+      built.pbrMat.emissive.g += 0.25;
+      built.pbrMat.emissive.b += 0.22;
+    }
 
     if (id === 'xt_no') {
       right.close();
@@ -791,6 +1020,6 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
 
 export default ['ps_ql', 'xt_no', 'xt_pc'].map((id) => ({
   id,
-  load: async () => {},
+  load: loadProfWeapons,
   make: (a) => make(id, a),
 }));

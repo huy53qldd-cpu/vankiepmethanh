@@ -27,10 +27,15 @@ const MON = {
   ds_gi: { mat: 2500, cao: 2.0, anh: 512, muc: 'vu-khi' },
   ds_rx: { mat: 3000, cao: 1.45, anh: 512, muc: 'vu-khi' },
   ds_dg: { mat: 1500, cao: 0.4, anh: 512, muc: 'vu-khi' },
+  ds_kh: { mat: 2800, cao: 0.72, anh: 512, muc: 'vu-khi' },
+  tt_dk: { mat: 2500, cao: 1.06, anh: 512, muc: 'vu-khi' },
   xt_cu: { mat: 3000, cao: 1.3, anh: 512, muc: 'vu-khi' },
+  xt_no: { mat: 3000, dai: 0.86, xoay: 90, anh: 512, muc: 'vu-khi' },
+  xt_pc: { mat: 2400, dai: 0.34, anh: 512, muc: 'vu-khi' },
   xt_at: { mat: 3000, cao: 1.0, anh: 512, muc: 'vu-khi' },
   ps_cc: { mat: 2500, cao: 0.7, anh: 512, muc: 'vu-khi' },
   ps_gt: { mat: 2500, cao: 1.5, anh: 512, muc: 'vu-khi' },
+  ps_ql: { mat: 2800, cao: 0.72, anh: 512, muc: 'vu-khi' },
   ps_bu: { mat: 1200, cao: 0.3, anh: 512, muc: 'vu-khi' },
   // Quái đặc hữu 3D Map 2 -> Map 6 (Tencent HY 3D -> src/assets/quai-vat/)
   quai_m2_giap_giai: { mat: 3600, cao: 1.38, anh: 512, muc: 'quai-vat' },
@@ -46,12 +51,14 @@ const MON = {
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { mat: { type: 'string' }, cao: { type: 'string' }, anh: { type: 'string' }, xoay: { type: 'string' } },
+  options: { mat: { type: 'string' }, cao: { type: 'string' }, dai: { type: 'string' }, anh: { type: 'string' }, xoay: { type: 'string' } },
 });
 const [name, SRC] = positionals;
 if (!/^[a-z0-9_]+$/.test(name || '') || !SRC) throw new Error('Cách chạy: node tools/nen_do_vat.mjs <tên> <file gốc.glb>');
 const opt = { xoay: 0, muc: 'do-vat', ...MON[name], ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])) };
-for (const k of ['mat', 'cao', 'anh']) if (!(opt[k] > 0)) throw new Error(`"${name}" không có trong bảng MON, cần thêm --${k}`);
+if (!(opt.mat > 0) || !(opt.anh > 0) || (!(opt.cao > 0) && !(opt.dai > 0))) {
+  throw new Error(`"${name}" không có đủ thông số trong bảng MON, cần --mat, --anh và --cao (hoặc --dai)`);
+}
 
 const buf = fs.readFileSync(SRC);
 if (buf.toString('latin1', 0, 4) !== 'glTF') throw new Error('Không phải file GLB');
@@ -101,7 +108,8 @@ for (let i = 0; i < count; i++) {
   }
   v3.fromArray(N, i * 3).applyMatrix3(turn).normalize().toArray(N, i * 3);
 }
-const scale = opt.cao / (max[1] - min[1]);
+const maxSpan = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+const scale = opt.dai > 0 ? opt.dai / maxSpan : opt.cao / (max[1] - min[1]);
 const origin = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
 for (let i = 0; i < P.length; i++) P[i] = (P[i] - origin[i % 3]) * scale;
 

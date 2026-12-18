@@ -93,7 +93,7 @@ export class Game {
 
     const initGender = char?.gender === 'nu' ? 'nu' : playerCfg.gender || 'nam';
     this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender });
-    this.subVisual = new SubWeaponVisual(this.player);
+    this.subVisual = new SubWeaponVisual(this.player, () => this.sub);
     this.critFlashes = new CritFlashPool(scene);
     this.elementalWake = new ElementalWakePool(scene);
     this.afterimages = new ShadowAfterimagePool(scene);

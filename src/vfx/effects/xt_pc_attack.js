@@ -9,6 +9,7 @@ import {
   XT_TRAIL_FRAG,
   XT_STAR_FRAG,
 } from '../shaders/xa_tien_shaders.js';
+import { createFlyingNeedleMesh } from '../../render/weapons/vu_khi_nghe_moi.js';
 
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const _dir = new THREE.Vector3();
@@ -71,6 +72,14 @@ export function buildPhiChamEffect(ctx, isFinisher) {
   const needleMat = base.needle.clone();
   needleMat.color.copy(palette.glow);
   const needleMesh = new THREE.Mesh(geos.needle, needleMat);
+  const realNeedle = createFlyingNeedleMesh();
+  if (realNeedle) {
+    realNeedle.mat.emissive.copy(palette.primary).multiplyScalar(0.32);
+    realNeedle.mat.emissive.r += 0.25;
+    realNeedle.mat.emissive.g += 0.22;
+    realNeedle.mat.emissive.b += 0.19;
+    root.add(realNeedle.mesh);
+  }
 
   const trailMat = base.trail.clone();
   trailMat.uniforms.uPrimary.value.copy(palette.primary);
@@ -178,6 +187,7 @@ export function buildPhiChamEffect(ctx, isFinisher) {
       needleMat.dispose();
       trailMat.dispose();
       starMat.dispose();
+      if (realNeedle) realNeedle.mat.dispose();
     },
   };
 }

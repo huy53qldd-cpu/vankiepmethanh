@@ -29,9 +29,9 @@ Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ng�
 
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-08 từ hình **Google Gemini** vẽ (`docs/hinh-dich/VuKhi_CungGo.md`, `VuKhi_NgocTho.md`). Đã sửa: giảm số mặt, thu nhỏ ảnh (`tools/nen_do_vat.mjs`). Dây cung vẽ bằng code.
 
-## Vũ khí nghề (Giáo, Rìu xéo, Cung đỏ, Gậy thần)
+## Vũ khí nghề (Giáo, Rìu xéo, Cung đỏ, Gậy thần, Chuỗi cườm, Quạt lông, Nỏ liên châu, Phi châm) và Pháp bảo phụ (Dao găm, Khiên đồng Đông Sơn, Áo tơi lá, Bùa chú)
 
-Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-12 và 2026-12-13 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_VuKhiNghe.md`). Đã sửa: giảm số mặt, thu nhỏ ảnh (`tools/nen_do_vat.mjs`); cán rìu thon lại bằng code.
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-12, 2026-12-13 và 2026-12-18 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_VuKhiNghe.md`, `docs/hinh-dich/tencent-3d/`). Đã sửa: giảm còn 1.200–3.058 mặt, thu nhỏ ảnh `512×512` (`tools/nen_do_vat.mjs` -> `src/assets/vu-khi/tt_dk.glb`, `xt_no.glb`, `xt_pc.glb`, `ps_ql.glb`, `ds_kh.glb`, `ds_gi.glb`, `ds_rx.glb`, `xt_cu.glb`, `ps_gt.glb`, `ps_cc.glb`, `ds_dg.glb`, `xt_at.glb`, `ps_bu.glb`); dây cung và dây nỏ 3D co giãn đàn hồi dựng bằng code.
 
 ## 10 Quái đặc hữu 3D Map 2 -> Map 6 (Giáp Giải Đá, Tinh Linh Suối Bạc, Thủy Quỷ Giáp Sắt, Giao Ngư Cửa Biển, Thạch Giáp Khôi Lỗi, Dơi Huyết Cổ, Ngạc Ngư Cổ Động, Ma Trơi Hoa Đăng, Thiết Giáp Trấn Quan, Hải Đông Thanh Ưng Yêu)
 
