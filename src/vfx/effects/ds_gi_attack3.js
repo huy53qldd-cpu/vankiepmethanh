@@ -62,10 +62,11 @@ var SHEATH_HEAVY_FRAG = [
   '             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);',
   '}',
   'void main() {',
-  '  float n = vnoise(vec2(vUv.x * 11.0, vUv.y * 7.0 + uTime * 26.0));',
-  '  float t1 = 0.5 + 0.5 * sin(vUv.x * 50.2655 + vUv.y * 6.5 + uTime * 34.0);',
-  '  float t2 = 0.5 + 0.5 * cos(vUv.x * 31.4159 - vUv.y * 5.0 + uTime * 24.0);',
-  '  float tongues = pow(clamp(t1 * 0.62 + t2 * 0.48, 0.0, 1.0), 1.45);',
+  '  float n = vnoise(vec2(vUv.x * 11.0, vUv.y * 7.0 + uTime * 28.0));',
+  '  float t1 = 0.5 + 0.5 * sin(vUv.x * 50.2655);',
+  '  float t2 = 0.5 + 0.5 * cos(vUv.x * 31.4159);',
+  '  float rush = 0.76 + 0.24 * sin(vUv.y * 12.0 + uTime * 38.0);',
+  '  float tongues = pow(clamp(t1 * 0.62 + t2 * 0.48, 0.0, 1.0), 1.45) * rush;',
   '  float tailCut = smoothstep(0.02, 0.56, vUv.y + (tongues - 0.32) * 0.40 + (n - 0.5) * 0.18);',
   '  float tipPinch = 1.0 - smoothstep(0.95, 1.0, vUv.y);',
   '  float tipCore = smoothstep(0.46, 0.96, vUv.y);',
@@ -86,17 +87,18 @@ var SLIP_HEAVY_FRAG = [
   'uniform float uOpacity;',
   'varying vec2 vUv;',
   'void main() {',
-  '  float tailFade = pow(smoothstep(0.0, 0.22, vUv.y), 1.25);',
-  '  float headFade = 1.0 - smoothstep(0.86, 1.0, vUv.y);',
+  '  float tailFade = pow(smoothstep(0.0, 0.24, vUv.y), 1.25);',
+  '  float headFade = 1.0 - smoothstep(0.78, 1.0, vUv.y);',
   '  float env = tailFade * headFade;',
   '  if (env < 0.006) discard;',
-  '  float s1 = 0.5 + 0.5 * sin(vUv.x * 25.1327 + vUv.y * 9.0 - uTime * 38.0);',
-  '  float s2 = 0.5 + 0.5 * sin(vUv.x * 43.9823 - vUv.y * 7.5 - uTime * 46.0);',
-  '  float ribbon = pow(clamp(s1 * 0.6 + s2 * 0.4, 0.0, 1.0), 1.85);',
-  '  float alpha = clamp((0.20 + 0.78 * ribbon) * env * uOpacity, 0.0, 0.86);',
+  '  float s1 = 0.5 + 0.5 * sin(vUv.x * 37.6991);',
+  '  float s2 = 0.5 + 0.5 * cos(vUv.x * 62.8318);',
+  '  float rush = 0.72 + 0.28 * sin(vUv.y * 14.0 - uTime * 42.0);',
+  '  float streak = pow(clamp(s1 * 0.58 + s2 * 0.42, 0.0, 1.0), 2.1) * rush;',
+  '  float alpha = clamp((0.14 + 0.82 * streak) * env * uOpacity, 0.0, 0.88);',
   '  if (alpha < 0.008) discard;',
-  '  vec3 col = mix(uSecondary * 1.08, uPrimary * 1.34, ribbon);',
-  '  col = mix(col, uGlow * 1.28, smoothstep(0.55, 0.96, vUv.y) * ribbon * 0.72);',
+  '  vec3 col = mix(uSecondary * 1.08, uPrimary * 1.36, streak);',
+  '  col = mix(col, uGlow * 1.32, smoothstep(0.35, 0.92, vUv.y) * streak * 0.78);',
   '  gl_FragColor = vec4(col, alpha);',
   '  #include <colorspace_fragment>',
   '}',
@@ -216,7 +218,7 @@ function getSheathFinsGeometry() {
 
 function getCoreLaserGeometry() {
   if (sharedCoreLaserGeo) return sharedCoreLaserGeo;
-  var geo = new THREE.CylinderGeometry(0.032, 0.072, 1.0, 8, 1, true);
+  var geo = new THREE.CylinderGeometry(0.004, 0.062, 1.0, 8, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
   sharedCoreLaserGeo = geo;
@@ -225,7 +227,7 @@ function getCoreLaserGeometry() {
 
 function getSlipGeometry() {
   if (sharedSlipGeo) return sharedSlipGeo;
-  var geo = new THREE.CylinderGeometry(0.055, 0.285, 1.0, 16, 1, true);
+  var geo = new THREE.CylinderGeometry(0.006, 0.245, 1.0, 16, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
   sharedSlipGeo = geo;
@@ -634,9 +636,9 @@ export default {
           sheathGroup.visible = true;
           coreLaserMesh.visible = true;
           slipMesh.visible = true;
-          innerSlipMesh.visible = true;
-          ringsInstanced.visible = true;
-          endBurstMesh.visible = true;
+          innerSlipMesh.visible = false;
+          ringsInstanced.visible = false;
+          endBurstMesh.visible = false;
           spawnSparks();
           return { shake: 0.22 };
         }
@@ -660,9 +662,9 @@ export default {
           var ct = Math.min(1, phaseElapsed / cDur);
           sheathMat.uniforms.uOpacity.value = 0.45 + ct * 0.55;
           sheathMat.uniforms.uHot.value = 0.35 + ct * 0.65;
-          var ts = 0.78 + ct * 0.42;
-          sheathGroup.scale.set(ts, ts, 0.9 + ct * 0.28);
-          finsMesh.rotation.z = totalTime * 16.0;
+          var ts = 0.78 + ct * 0.36;
+          sheathGroup.scale.set(ts, ts, 0.9 + ct * 0.25);
+          finsMesh.rotation.z = 0;
 
           if (hasLiveBlade) {
             var spinFrac = Math.min(1.0, ct / 0.76);
@@ -686,9 +688,9 @@ export default {
           var tipFlare = 1.0 - bt * 0.22;
           sheathMat.uniforms.uOpacity.value = 1.0 * tipFlare;
           sheathMat.uniforms.uHot.value = 1.0 - bt * 0.22;
-          var tScale = 1.28 - bt * 0.16;
-          sheathGroup.scale.set(tScale, tScale, 1.22);
-          finsMesh.rotation.z = totalTime * 18.0;
+          var tScale = 1.16 - bt * 0.16;
+          sheathGroup.scale.set(tScale, tScale, 1.24);
+          finsMesh.rotation.z = 0;
 
           var reach = 1.0 - Math.pow(1.0 - bt, 3.2);
           var backStart = -1.35;
@@ -699,22 +701,8 @@ export default {
 
           slipMesh.position.z = backStart;
           slipMesh.scale.set(1.0, 1.0, fullLen);
-          slipMesh.rotation.z = totalTime * 18.0;
-          slipMat.uniforms.uOpacity.value = 0.9;
-
-          innerSlipMesh.position.z = backStart;
-          innerSlipMesh.scale.set(0.56, 0.56, fullLen * 1.02);
-          innerSlipMesh.rotation.z = -totalTime * 26.0;
-          innerSlipMat.uniforms.uOpacity.value = 0.85;
-
-          updateRings(bt);
-          ringMat.uniforms.uOpacity.value = (1.0 - bt * 0.55) * 0.88;
-
-          var endT = Math.max(0, (bt - 0.35) / 0.65);
-          endBurstMat.uniforms.uProgress.value = endT;
-          endBurstMat.uniforms.uOpacity.value = Math.sin(endT * Math.PI) * 0.92;
-          var es = 0.45 + endT * 0.78;
-          endBurstMesh.scale.set(es, es, 1);
+          slipMesh.rotation.z = 0;
+          slipMat.uniforms.uOpacity.value = 0.88;
         } else if (phase === 'fade') {
           var fDur = Math.max(1, timing.fade);
           var ft = Math.min(1, phaseElapsed / fDur);
@@ -723,8 +711,8 @@ export default {
 
           sheathMat.uniforms.uOpacity.value = inv * 0.75;
           sheathMat.uniforms.uHot.value = inv * 0.4;
-          sheathGroup.scale.set(1.1 - ft * 0.4, 1.1 - ft * 0.4, 1.1 - ft * 0.25);
-          finsMesh.rotation.z = totalTime * 18.0;
+          sheathGroup.scale.set(1.0 - ft * 0.35, 1.0 - ft * 0.35, 1.15 - ft * 0.25);
+          finsMesh.rotation.z = 0;
 
           var totalSpan = streakLen + 1.35;
           var remain = Math.max(0.08, 1.0 - ft * 0.74);
@@ -735,17 +723,8 @@ export default {
 
           slipMesh.position.z = offsetZ;
           slipMesh.scale.set(1.0 - ft * 0.45, 1.0 - ft * 0.45, totalSpan * remain);
-          slipMesh.rotation.z = totalTime * 18.0;
-          slipMat.uniforms.uOpacity.value = inv * 0.8;
-
-          innerSlipMesh.position.z = offsetZ;
-          innerSlipMesh.scale.set((1.0 - ft * 0.55) * 0.56, (1.0 - ft * 0.55) * 0.56, totalSpan * remain);
-          innerSlipMesh.rotation.z = -totalTime * 26.0;
-          innerSlipMat.uniforms.uOpacity.value = inv * 0.72;
-
-          ringMat.uniforms.uOpacity.value = inv * 0.35;
-          endBurstMat.uniforms.uProgress.value = 1.0;
-          endBurstMat.uniforms.uOpacity.value = inv * 0.42;
+          slipMesh.rotation.z = 0;
+          slipMat.uniforms.uOpacity.value = inv * 0.78;
 
           if (ft >= 1.0) {
             sheathGroup.visible = false;

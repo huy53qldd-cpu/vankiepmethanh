@@ -1272,7 +1272,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           fromChestDir(0.52, 0.42, 0.74, v1);
           v2.set(0.01, 0.015, 1).normalize();
           targetDir.copy(v1).lerp(v2, p).normalize();
-          blade.rotation.y = Math.PI * 1.6 + p * Math.PI * 4;
+          blade.rotation.y = (1 - p) * Math.PI * 1.6;
         } else {
           const after = s.t - release;
           const recSpan = Math.max(0.22, (s.until || 0.78) - release - stickDur);

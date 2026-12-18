@@ -55,10 +55,11 @@ var SHEATH_FRAG = [
   '',
   'void main() {',
   '  // vUv.y = 1.0 tai chop mui nhon (+Z), vUv.y = 0.0 tai duoi co giao (-Z)',
-  '  float n = vnoise(vec2(vUv.x * 9.0, vUv.y * 6.0 + uTime * 22.0));',
-  '  float tongueWave = 0.5 + 0.5 * sin(vUv.x * 43.9823 + vUv.y * 5.5 + uTime * 28.0);',
-  '  float tongue2 = 0.5 + 0.5 * cos(vUv.x * 25.1327 - vUv.y * 4.0 + uTime * 20.0);',
-  '  float tongues = pow(clamp(tongueWave * 0.65 + tongue2 * 0.45, 0.0, 1.0), 1.55);',
+  '  float n = vnoise(vec2(vUv.x * 9.0, vUv.y * 6.0 + uTime * 26.0));',
+  '  float tongueWave = 0.5 + 0.5 * sin(vUv.x * 43.9823);',
+  '  float tongue2 = 0.5 + 0.5 * cos(vUv.x * 25.1327);',
+  '  float rush = 0.78 + 0.22 * sin(vUv.y * 12.0 + uTime * 34.0);',
+  '  float tongues = pow(clamp(tongueWave * 0.65 + tongue2 * 0.45, 0.0, 1.0), 1.55) * rush;',
   '',
   '  // Duoi ao khi tua thanh nhung luoi lua/gio nhon bay nguoc ve sau!',
   '  float tailCut = smoothstep(0.02, 0.54, vUv.y + (tongues - 0.35) * 0.36 + (n - 0.5) * 0.16);',
@@ -89,9 +90,10 @@ var SLIP_FRAG = [
   '  float headFade = 1.0 - smoothstep(0.86, 1.0, vUv.y);',
   '  float env = tailFade * headFade;',
   '  if (env < 0.006) discard;',
-  '  float s1 = 0.5 + 0.5 * sin(vUv.x * 18.8495 + vUv.y * 8.0 - uTime * 34.0);',
-  '  float s2 = 0.5 + 0.5 * sin(vUv.x * 37.6991 - vUv.y * 6.0 - uTime * 42.0);',
-  '  float line = pow(clamp(s1 * 0.6 + s2 * 0.4, 0.0, 1.0), 2.1);',
+  '  float s1 = 0.5 + 0.5 * sin(vUv.x * 25.1327);',
+  '  float s2 = 0.5 + 0.5 * cos(vUv.x * 50.2655);',
+  '  float rush = 0.74 + 0.26 * sin(vUv.y * 14.0 - uTime * 40.0);',
+  '  float line = pow(clamp(s1 * 0.6 + s2 * 0.4, 0.0, 1.0), 2.1) * rush;',
   '  float alpha = clamp((0.18 + 0.76 * line) * env * uOpacity, 0.0, 0.85);',
   '  if (alpha < 0.008) discard;',
   '  vec3 col = mix(uSecondary * 1.05, uPrimary * 1.3, line);',
@@ -184,7 +186,7 @@ function getSheathFinsGeometry() {
 
 function getCoreBeamGeometry() {
   if (sharedCoreBeamGeo) return sharedCoreBeamGeo;
-  var geo = new THREE.CylinderGeometry(0.022, 0.052, 1.0, 8, 1, true);
+  var geo = new THREE.CylinderGeometry(0.004, 0.048, 1.0, 8, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
   sharedCoreBeamGeo = geo;
@@ -193,7 +195,7 @@ function getCoreBeamGeometry() {
 
 function getSlipGeometry() {
   if (sharedSlipGeo) return sharedSlipGeo;
-  var geo = new THREE.CylinderGeometry(0.042, 0.215, 1.0, 14, 1, true);
+  var geo = new THREE.CylinderGeometry(0.006, 0.195, 1.0, 14, 1, true);
   geo.rotateX(Math.PI / 2);
   geo.translate(0, 0, 0.5);
   sharedSlipGeo = geo;
@@ -464,8 +466,8 @@ export default {
           sheathGroup.visible = true;
           coreMesh.visible = true;
           slipMesh.visible = true;
-          ringMesh.visible = true;
-          endGlint.visible = true;
+          ringMesh.visible = false;
+          endGlint.visible = false;
           spawnSparks();
           return { shake: 0.06 };
         } else if (phase === 'fade') {
@@ -498,9 +500,9 @@ export default {
           var tipFlare = 1.0 - bt * 0.24;
           sheathMat.uniforms.uOpacity.value = 0.98 * tipFlare;
           sheathMat.uniforms.uHot.value = 1.0 - bt * 0.3;
-          var tScale = 1.18 - bt * 0.16;
+          var tScale = 1.12 - bt * 0.16;
           sheathGroup.scale.set(tScale, tScale, 1.18);
-          finsMesh.rotation.z = totalTime * 14.0;
+          finsMesh.rotation.z = 0;
 
           var reach = 1.0 - Math.pow(1.0 - bt, 3.2);
           var backStart = -1.25;
@@ -511,19 +513,8 @@ export default {
 
           slipMesh.position.z = backStart;
           slipMesh.scale.set(1.0, 1.0, fullLen * 0.98);
-          slipMesh.rotation.z = totalTime * 16.0;
-          slipMat.uniforms.uOpacity.value = 0.88;
-
-          var rt = Math.min(1, bt * 1.45);
-          var rScale = 0.55 + rt * 1.15;
-          ringMesh.position.z = -0.1 + rt * 0.65;
-          ringMesh.scale.set(rScale, rScale, 1.0 - rt * 0.35);
-          ringMat.uniforms.uOpacity.value = (1.0 - rt) * 0.85;
-
-          var endT = Math.max(0, (bt - 0.34) / 0.66);
-          endGlintMat.uniforms.uOpacity.value = Math.sin(endT * Math.PI) * 0.88;
-          var es = 0.38 + endT * 0.72;
-          endGlint.scale.set(es, es, 1);
+          slipMesh.rotation.z = 0;
+          slipMat.uniforms.uOpacity.value = 0.86;
         } else if (phase === 'fade') {
           var fDur = Math.max(1, timing.fade);
           var ft = Math.min(1, phaseElapsed / fDur);
@@ -532,7 +523,7 @@ export default {
           sheathMat.uniforms.uOpacity.value = inv * 0.78;
           sheathMat.uniforms.uHot.value = inv * 0.35;
           sheathGroup.scale.set(1.02 - ft * 0.35, 1.02 - ft * 0.35, 1.1 - ft * 0.25);
-          finsMesh.rotation.z = totalTime * 14.0;
+          finsMesh.rotation.z = 0;
 
           var totalSpan = streakLen + 1.25;
           var remain = Math.max(0.08, 1.0 - ft * 0.82);
@@ -543,10 +534,8 @@ export default {
 
           slipMesh.position.z = offsetZ;
           slipMesh.scale.set(1.0 - ft * 0.52, 1.0 - ft * 0.52, totalSpan * remain);
-          slipMesh.rotation.z = totalTime * 16.0;
+          slipMesh.rotation.z = 0;
           slipMat.uniforms.uOpacity.value = inv * 0.75;
-
-          endGlintMat.uniforms.uOpacity.value = inv * 0.4;
           if (ft >= 1.0) {
             sheathGroup.visible = false;
             coreMesh.visible = false;
