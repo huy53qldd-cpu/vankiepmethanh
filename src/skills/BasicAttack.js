@@ -285,7 +285,24 @@ export class BasicAttack {
     // Quy tắc vàng (HUY 2026-12-17): Vũ khí tầm xa có lead=0 và cận chiến có sweep/contact chỉ phát VFX đúng tại đỉnh vung tay / đường quét lưỡi thật!
     const showVfx = () => {
       if (deferToApex || a.wait <= 0.04) triggerWakeAndBiome();
-      else a.onStrikeWake = triggerWakeAndBiome;
+      else {
+        a.onStrikeWake = triggerWakeAndBiome;
+        // Thương Nhịp 3 Phi Long Tại Thiên: vẽ dải lụa nguyên tố xoay Thương Hoa 360° trên không trung suốt pha bật nhảy tụ lốc!
+        if (vfxId === 'ds_gi_attack3') {
+          g.elementalWake?.beginSwing({
+            player,
+            dir: a.look || a.dir,
+            element,
+            range: 2.3,
+            angleDeg: 220,
+            swing: 1,
+            duration: Math.max(0.2, a.wait * 0.92),
+            isFinisher: true,
+            isRanged: false,
+            isPierce: false,
+          });
+        }
+      }
       return (a.vfx = g.vfx.play(vfxId, {
         element,
         origin: a.sky || (a.ground && a.end) || a.tip || a.origin,

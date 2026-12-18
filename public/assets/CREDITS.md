@@ -33,6 +33,10 @@ Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ng�
 
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-12 và 2026-12-13 từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_VuKhiNghe.md`). Đã sửa: giảm số mặt, thu nhỏ ảnh (`tools/nen_do_vat.mjs`); cán rìu thon lại bằng code.
 
+## 10 Quái đặc hữu 3D Map 2 -> Map 6 (Giáp Giải Đá, Tinh Linh Suối Bạc, Thủy Quỷ Giáp Sắt, Giao Ngư Cửa Biển, Thạch Giáp Khôi Lỗi, Dơi Huyết Cổ, Ngạc Ngư Cổ Động, Ma Trơi Hoa Đăng, Thiết Giáp Trấn Quan, Hải Đông Thanh Ưng Yêu)
+
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-18 từ bộ ảnh mẫu nền xám `docs/hinh-dich/tencent-3d/quai_m2..m6_*.png`. Đã sửa: giảm còn 2.700–6.600 mặt, thu nhỏ ảnh `512×512` (`tools/nen_do_vat.mjs` -> `src/assets/quai-vat/quai_m*.glb`) và gắn shader chuyển động sinh học 3D GPU trong `src/render/regionalMonsters.js`.
+
 ## Rễ đa
 
 Hình do AI tạo: **Google Gemini** vẽ ngày 2026-12-08 (`docs/hinh-dich/DoVat3D.md`). Đã sửa: tách nền (`tools/anh_do_vat.py`).

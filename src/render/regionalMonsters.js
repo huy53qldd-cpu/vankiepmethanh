@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { camera as camCfg } from '../data/render.json';
 import { bronzeBossReady, makeBronzeColossus } from './bronzeBoss.js';
 
-// Bộ 20 Quái Đặc Hữu Vùng 1 (Map 1 -> Map 10) dựng chuẩn Billboard 2.5D từ bộ tranh Nano Banana tách nền sắc nét
-// + Đại Boss Cự Thần Lôi Ấn 3D (Map 10 Đỉnh Đầu Rồng Tản Viên).
-// - Đổ bóng cắt alpha thật xuống địa hình cao-thấp 3D, bắt sáng đèn bản địa, nháy nguyên tố khi trúng đòn (flashMats),
-//   nhịp thở, bước phóng, gồng báo đòn, lật hướng mượt theo góc camera 45° và giữ cứng 60 FPS (shared geometry/texture).
+// Bộ Quái Đặc Hữu Vùng 1 & Vùng 2:
+// - Map 1 Cúc Phương: 3D GLB gốc (ho_xam.glb, tinh_linh_cay.glb).
+// - Map 2 -> Map 6 (10 loài quái + 5 Tinh anh vùng): 3D GLB Tencent HY 3D thật (src/assets/quai-vat/quai_m*.glb)
+//   kèm Shader biến dạng sinh học GPU 60 FPS (vỗ cánh 3D, quẫy đuôi chữ S, kẹp càng đá, sải chân & vung binh khí, xoáy linh khí)!
+// - Map 7 -> Map 20 (các loài chưa có GLB): Billboard 2.5D Nano Banana tách nền sắc nét.
 
 const spriteUrls = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/quai-2d/*.webp', { query: '?url', import: 'default', eager: true })).map(
@@ -13,8 +15,34 @@ const spriteUrls = Object.fromEntries(
   ),
 );
 
+const glbUrls = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/quai-vat/*.glb', { query: '?url', import: 'default', eager: true })).map(
+    ([p, url]) => [p.match(/([^/]+)\.glb$/)[1], url],
+  ),
+);
+
+// Bảng cấu hình 10 Quái 3D GLB thật (Map 2 -> Map 6):
+// animMode: 0 = biped_warrior (sải chân + xoay thân vung đòn), 1 = flyer_wing (vỗ đôi cánh 3D + lao bổ),
+//           2 = serpent_swim (uốn sóng thân/đuôi chữ S + táp mồi), 3 = crab_scuttle (bò ngang + giương 2 càng đá bổ xuống),
+//           4 = elemental_vortex (xoắn lốc dải nước / cánh sen 3D + lơ lửng phát sáng)
+const MONSTER_3D_SPECS = {
+  m2_giap_giai: { glb: 'quai_m2_giap_giai', animMode: 3, height: 1.38, hoverY: 0, shadowR: 1.05, selfLight: 0.76 },
+  m2_tinh_linh_suoi: { glb: 'quai_m2_tinh_linh_suoi', animMode: 4, height: 2.02, hoverY: 0.14, shadowR: 0.76, selfLight: 0.42 },
+  m3_son_mieu: { glb: 'quai_m3_son_mieu', animMode: 0, height: 1.92, hoverY: 0, shadowR: 0.82, selfLight: 0.82 },
+  m3_truc_tien_hau: { glb: 'quai_m3_truc_tien_hau', animMode: 2, height: 1.82, hoverY: 0.06, shadowR: 0.96, selfLight: 0.76 },
+  m4_thach_giap: { glb: 'quai_m4_thach_giap', animMode: 0, height: 2.12, hoverY: 0, shadowR: 1.12, selfLight: 0.8 },
+  m4_doi_huyet: { glb: 'quai_m4_doi_huyet', animMode: 1, height: 1.42, hoverY: 0.56, shadowR: 0.78, selfLight: 0.84 },
+  m5_ngac_ngu: { glb: 'quai_m5_ngac_ngu', animMode: 2, height: 0.85, hoverY: 0, shadowR: 1.18, selfLight: 0.82 },
+  m5_ma_troi: { glb: 'quai_m5_ma_troi', animMode: 4, height: 1.12, meshScale: 0.62, hoverY: 0.42, shadowR: 0.56, selfLight: 0.3 },
+  m6_cuong_phong: { glb: 'quai_m6_cuong_phong', animMode: 0, height: 1.98, hoverY: 0, shadowR: 0.94, selfLight: 0.78 },
+  m6_ung_yeu: { glb: 'quai_m6_ung_yeu', animMode: 1, height: 1.62, hoverY: 0.62, shadowR: 0.84, selfLight: 0.72 },
+};
+
 const texCache = new Map();
+const glbCache = new Map();
+const glbLoading = new Map();
 const sharedGeo = new Map();
+const gltfLoader = new GLTFLoader();
 
 function g(key, factory) {
   if (!sharedGeo.has(key)) sharedGeo.set(key, factory());
@@ -32,13 +60,49 @@ function getMonsterTexture(id) {
   return tex;
 }
 
+function ensureMonsterGlb(kind) {
+  const spec = MONSTER_3D_SPECS[kind];
+  if (!spec) return Promise.resolve(null);
+  if (glbCache.has(kind)) return Promise.resolve(glbCache.get(kind));
+  if (glbLoading.has(kind)) return glbLoading.get(kind);
+  const url = glbUrls[spec.glb];
+  if (!url) return Promise.resolve(null);
+  const p = gltfLoader
+    .loadAsync(url)
+    .then((gltf) => {
+      let srcMesh = null;
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse((o) => {
+        if (o.isMesh && !srcMesh) srcMesh = o;
+      });
+      if (!srcMesh) return null;
+      const geo = srcMesh.geometry.clone().applyMatrix4(srcMesh.matrixWorld);
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+      const proto = {
+        geo,
+        map: srcMesh.material?.map || null,
+        normalMap: srcMesh.material?.normalMap || null,
+        bbox: geo.boundingBox,
+      };
+      glbCache.set(kind, proto);
+      return proto;
+    })
+    .catch(() => null);
+  glbLoading.set(kind, p);
+  return p;
+}
+
 export async function loadRegionalMonsterSprites(onlyIds = null) {
   const loader = new THREE.TextureLoader();
+  const targetIds = onlyIds || [];
+  const glbJobs = targetIds.filter((id) => id in MONSTER_3D_SPECS).map((id) => ensureMonsterGlb(id));
   const entries = onlyIds
-    ? Object.entries(spriteUrls).filter(([id]) => onlyIds.includes(id))
+    ? Object.entries(spriteUrls).filter(([id]) => onlyIds.includes(id) && !(id in MONSTER_3D_SPECS))
     : [];
-  await Promise.all(
-    entries.map(async ([id, url]) => {
+  await Promise.all([
+    ...glbJobs,
+    ...entries.map(async ([id, url]) => {
       if (texCache.has(id)) return;
       try {
         const tex = await loader.loadAsync(url);
@@ -49,7 +113,7 @@ export async function loadRegionalMonsterSprites(onlyIds = null) {
         // Fallback lazy loader handles missing network glitch
       }
     }),
-  );
+  ]);
 }
 
 function getContactShadowTexture() {
@@ -82,7 +146,190 @@ function getBillboardCardGeo() {
   });
 }
 
-// Thông số chuẩn cho 18 Quái Đặc Hữu Map 2 -> Map 10 chưa có .glb (Map 1 Cúc Phương dùng nguyên bản 3D .glb ho_xam.glb & tinh_linh_cay.glb)
+// Dựng Quái 3D GLB thật (Map 2 -> Map 6) kèm Shader biến dạng sinh học GPU 60 FPS (zero CPU skinning!)
+function build3DGlbMonster(kind, scale = 1, tint = null) {
+  const spec = MONSTER_3D_SPECS[kind];
+  if (!spec) return null;
+
+  const root = new THREE.Group();
+  root.scale.setScalar(scale);
+
+  // Đĩa bóng tiếp đất mềm dưới chân (đặc biệt quan trọng cho Dơi Huyết, Ưng Yêu, Ma Trơi bay lơ lửng để rõ tâm hitbox XZ!)
+  const shadowMat = g('mat_mob_shadow_25d', () =>
+    new THREE.MeshBasicMaterial({
+      map: getContactShadowTexture(),
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.76,
+    }),
+  );
+  const shadowGeo = g('geo_mob_shadow_disc', () => new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI * 0.5));
+  const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+  shadowMesh.position.y = 0.03;
+  shadowMesh.scale.set(spec.shadowR, 1, spec.shadowR * 0.85);
+  shadowMesh.renderOrder = 2;
+  root.add(shadowMesh);
+
+  const motionRig = new THREE.Group();
+  motionRig.position.y = spec.hoverY;
+  root.add(motionRig);
+
+  const uPhase = { value: Math.random() * 6.28 };
+  const uMoveK = { value: 0 };
+  const uWindupK = { value: 0 };
+  const uStrikeK = { value: 0 };
+
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  mat.color.setRGB(1.32, 1.26, 1.2);
+  if (tint) mat.color.lerp(new THREE.Color(tint).multiplyScalar(3.4), 0.58);
+
+  const modeInt = spec.animMode;
+  const maxH = Math.max(0.5, spec.height);
+  const selfL = spec.selfLight.toFixed(2);
+  mat.customProgramCacheKey = () => `mob3d_bio_${modeInt}_${selfL}`;
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uBioPhase = uPhase;
+    sh.uniforms.uBioMove = uMoveK;
+    sh.uniforms.uBioWind = uWindupK;
+    sh.uniforms.uBioStrike = uStrikeK;
+    sh.vertexShader =
+      `uniform float uBioPhase;\nuniform float uBioMove;\nuniform float uBioWind;\nuniform float uBioStrike;\n` +
+      sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float hNorm = clamp(transformed.y / ${maxH.toFixed(2)}, 0.0, 1.0);
+        if (${modeInt} == 1) {
+          // Dơi Huyết & Ưng Yêu: vỗ đôi cánh 3D mềm mại quanh khớp bả vai + cụp lao bổ khi tung đòn!
+          float wingSpan = max(0.0, abs(transformed.x) - 0.14);
+          float flap = sin(uBioPhase) * (0.28 + 0.18 * uBioMove) + uBioWind * 0.36 - uBioStrike * 0.42;
+          transformed.y += flap * pow(wingSpan, 1.28) * 1.35;
+          transformed.z += flap * wingSpan * 0.22;
+        } else if (${modeInt} == 2) {
+          // Giao Ngư & Ngạc Ngư: uốn sóng sống lưng & quẫy đuôi chữ S sinh học dọc trục Z + vươn hàm đớp!
+          float tailMask = smoothstep(0.45, -1.15, transformed.z);
+          float headMask = smoothstep(0.15, 1.05, transformed.z);
+          float wave = sin(transformed.z * 2.75 - uBioPhase * 1.35) * (0.09 + 0.16 * uBioMove);
+          transformed.x += wave * (0.22 + 0.88 * tailMask);
+          transformed.z += headMask * (uBioStrike * 0.26 - uBioWind * 0.16);
+          transformed.y += headMask * (uBioWind * 0.12 - uBioStrike * 0.06);
+        } else if (${modeInt} == 3) {
+          // Giáp Giải Đá: chân đá bò nhịp lệch pha + giương cao 2 càng đá khổng lồ phía trước bổ sập xuống!
+          float clawMask = smoothstep(0.10, 0.48, transformed.z) * smoothstep(0.08, 0.55, abs(transformed.x));
+          float legMask = (1.0 - smoothstep(0.0, 0.45, hNorm)) * smoothstep(0.18, 0.72, abs(transformed.x));
+          transformed.y += legMask * sin(uBioPhase * 1.8 + transformed.z * 7.0 + sign(transformed.x) * 1.57) * 0.075 * uBioMove;
+          transformed.y += clawMask * (uBioWind * 0.32 - uBioStrike * 0.22 + sin(uBioPhase * 0.8) * 0.035);
+          transformed.z += clawMask * (uBioStrike * 0.24 - uBioWind * 0.10);
+        } else if (${modeInt} == 4) {
+          // Tinh Linh Suối Bạc & Ma Trơi Hoa Đăng: xoắn lốc dải nước / cánh sen 3D quanh trục đứng!
+          float swirl = (hNorm - 0.35) * (0.26 * sin(uBioPhase * 0.85) + uBioWind * 0.48 - uBioStrike * 0.55);
+          float cs = cos(swirl);
+          float sn = sin(swirl);
+          vec2 xz = vec2(transformed.x * cs - transformed.z * sn, transformed.x * sn + transformed.z * cs);
+          float pulse = 1.0 + sin(uBioPhase * 1.5 + hNorm * 4.0) * 0.038 + uBioWind * 0.08;
+          transformed.x = xz.x * pulse;
+          transformed.z = xz.y * pulse;
+        } else {
+          // Thủy Quỷ Giáp Sắt, Thạch Giáp Khôi Lỗi & Thiết Giáp Trấn Quan: sải chân trái/phải + vặn vai vung binh khí bổ mạnh!
+          float legK = 1.0 - smoothstep(0.05, 0.48, hNorm);
+          float sideS = sign(transformed.x + 0.001);
+          float stride = sin(uBioPhase) * sideS * legK * 0.24 * uBioMove;
+          transformed.z += stride;
+          transformed.y += max(0.0, stride) * 0.28;
+          float upperK = smoothstep(0.38, 0.88, hNorm);
+          float twist = upperK * (sin(uBioPhase) * 0.14 * uBioMove - uBioWind * 0.46 + uBioStrike * 0.62);
+          float ct = cos(twist);
+          float st = sin(twist);
+          vec2 uxz = vec2(transformed.x * ct - transformed.z * st, transformed.x * st + transformed.z * ct);
+          transformed.x = uxz.x;
+          transformed.z = uxz.y + upperK * (uBioStrike * 0.22 - uBioWind * 0.14);
+        }`,
+      );
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ${selfL};`,
+    );
+  };
+
+  let mesh = null;
+  const attachProto = (proto) => {
+    if (!proto || mesh) return;
+    if (proto.map) {
+      proto.map.colorSpace = THREE.SRGBColorSpace;
+      mat.map = proto.map;
+    }
+    if (proto.normalMap) mat.normalMap = proto.normalMap;
+    mat.needsUpdate = true;
+    mesh = new THREE.Mesh(proto.geo, mat);
+    if (spec.meshScale) mesh.scale.setScalar(spec.meshScale);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    motionRig.add(mesh);
+  };
+
+  const cached = glbCache.get(kind);
+  if (cached) attachProto(cached);
+  else ensureMonsterGlb(kind).then(attachProto);
+
+  let phase = Math.random() * 6.28;
+  let strikeDecay = 0;
+
+  function animate(dt, { speed = 0, windup = 0, lunge = 0, strike = false } = {}) {
+    const isFlyer = modeInt === 1 || modeInt === 4;
+    const isHeavy = kind === 'm4_thach_giap' || kind === 'm2_giap_giai';
+    const moveK = Math.min(1, speed / (isHeavy ? 2.5 : 3.6));
+    phase += dt * (modeInt === 1 ? 8.2 + moveK * 4.2 : modeInt === 4 ? 3.8 + moveK * 2.5 : 3.2 + moveK * 7.6);
+
+    if (lunge > 0) strikeDecay = Math.sin(lunge * Math.PI);
+    else if (strike) strikeDecay = Math.max(strikeDecay, 0.85);
+    else strikeDecay = Math.max(0, strikeDecay - dt * 5.2);
+
+    uPhase.value = phase;
+    uMoveK.value = moveK;
+    uWindupK.value = windup;
+    uStrikeK.value = strikeDecay;
+
+    let bobY = spec.hoverY;
+    let pitchX = 0;
+    let rollZ = 0;
+    let surgeZ = 0;
+
+    if (isFlyer) {
+      bobY += Math.sin(phase * 0.65) * 0.11;
+      rollZ = Math.sin(phase * 0.45) * 0.06 * (0.4 + moveK);
+      pitchX = moveK * 0.14;
+    } else if (moveK > 0.06) {
+      const stepBounce = Math.abs(Math.sin(phase));
+      bobY += stepBounce * (isHeavy ? 0.055 : 0.09) * moveK;
+      rollZ = Math.sin(phase) * (modeInt === 3 ? 0.065 : 0.035) * moveK;
+      pitchX = moveK * (modeInt === 2 ? 0.03 : 0.08);
+    } else {
+      bobY += Math.sin(phase * 0.8) * 0.018;
+    }
+
+    if (windup > 0) {
+      pitchX -= windup * (modeInt === 1 ? 0.24 : 0.16);
+      surgeZ = -windup * 0.14;
+      bobY += modeInt === 1 ? windup * 0.14 : -windup * 0.05;
+    } else if (strikeDecay > 0.01) {
+      pitchX += strikeDecay * (modeInt === 1 ? 0.34 : 0.22);
+      surgeZ = strikeDecay * 0.24;
+      if (modeInt === 1) bobY -= strikeDecay * 0.18;
+    }
+
+    motionRig.position.set(0, bobY, surgeZ);
+    motionRig.rotation.set(pitchX, 0, rollZ);
+
+    const shadowScale = Math.max(0.65, 1 - (bobY - spec.hoverY) * 0.38);
+    shadowMesh.scale.set(spec.shadowR * shadowScale, 1, spec.shadowR * 0.85 * shadowScale);
+  }
+
+  return {
+    root,
+    animate,
+    flashMats: [mat],
+    height: (spec.height + spec.hoverY) * scale,
+  };
+}
 const MONSTER_25D_SPECS = {
   // Map 2 — Khe suối Đá Bạc
   m2_giap_giai: { w: 2.1, h: 1.65, faceSign: -1, hoverY: 0, shadowR: 1.05, style: 'heavy' },
@@ -482,12 +729,15 @@ function buildHoi2BossModel(kind, scale = 1.45) {
   };
 }
 
-export function makeRegionalMonsterModel(kind, scale = 1, _color = null, fallbacks = {}) {
+export function makeRegionalMonsterModel(kind, scale = 1, color = null, fallbacks = {}) {
   if (kind === 'storm_colossus') {
     return buildStormColossusBoss(scale, fallbacks.makeBronzeMan);
   }
   if (kind === 'boss_co_loa_cu_tuong' || kind === 'boss_ngu_tinh_tran_hai') {
     return buildHoi2BossModel(kind, scale);
+  }
+  if (kind in MONSTER_3D_SPECS) {
+    return build3DGlbMonster(kind, scale, color);
   }
   if (kind in MONSTER_25D_SPECS) {
     return buildNanoBanana25DMonster(kind, scale);

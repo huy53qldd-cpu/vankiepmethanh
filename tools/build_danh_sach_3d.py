@@ -14,78 +14,78 @@ import html
 ROOT = r"C:\Users\PC\Desktop\VanKiepMeThanh"
 IMG_DIR = os.path.join(ROOT, "docs", "hinh-dich", "tencent-3d")
 
-# Danh mục chuẩn 125 mô hình (103 cần dựng mới + 22 đã có GLB sẵn)
+# Danh mục chuẩn 125 mô hình (93 cần dựng mới + 32 đã có GLB sẵn)
 ITEMS = [
-    # ================= NHÓM 1: QUÁI & ĐẠI BOSS HỒI 1 (MAP 2 -> MAP 10) — 19 MÓN CẦN DỰNG =================
+    # ================= NHÓM 1: QUÁI & ĐẠI BOSS HỒI 1 CÒN LẠI (MAP 7 -> MAP 10) — 9 MÓN CẦN DỰNG =================
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 2 · Suối Đá Bạc", "name": "Giáp Giải Đá (Cận chiến · Thủy)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 2 · Suối Đá Bạc (ĐÃ XONG)", "name": "Giáp Giải Đá (Cận chiến · Thủy)",
         "glb": "quai_m2_giap_giai.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m2_giap_giai.png",
-        "spec": "1.65m × 1.22m × 1.85m | Đáy 6 chân y=0, 2 càng mở 30° | 3.600 tris",
-        "prompt": "3D game asset, giant armored river boulder crab monster, wide layered slate-grey rock carapace overgrown with wet green stream moss, two massive jagged stone pincer claws in front, six segmented rock legs, glowing cyan eyes, stylized dark fantasy PBR, isolated"
+        "spec": "Đã tích hợp hoàn chỉnh (1.64m × 1.34m × 1.02m · 3.840 tris · 303 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m2_giap_giai.glb vào Map 2."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 2 · Suối Đá Bạc", "name": "Tinh Linh Suối Bạc (Đánh xa · Thủy)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 2 · Suối Đá Bạc (ĐÃ XONG)", "name": "Tinh Linh Suối Bạc (Đánh xa · Thủy)",
         "glb": "quai_m2_tinh_linh_suoi.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m2_tinh_linh_suoi.png",
-        "spec": "1.05m × 1.95m × 1.05m | Đáy xoáy nước y=0, lõi ngọc lam | 3.200 tris",
-        "prompt": "3D game asset, floating mountain stream water elemental spirit, three swirling helical translucent sapphire-cyan water ribbons orbiting a blazing white-blue crystal diamond core, foamy water vortex base, magical ARPG monster PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (1.31m × 2.02m × 0.79m · 3.200 tris · 247 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m2_tinh_linh_suoi.glb vào Map 2."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 3 · Bãi Cọc Bạch Đằng", "name": "Thủy Quỷ Giáp Sắt (Cận chiến · Thủy)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 3 · Bãi Cọc Bạch Đằng (ĐÃ XONG)", "name": "Thủy Quỷ Giáp Sắt (Cận chiến · Thủy)",
         "glb": "quai_m3_son_mieu.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m3_son_mieu.png",
-        "spec": "1.28m × 2.08m × 0.95m | Giữa 2 chân y=0, A-pose | 4.000 tris",
-        "prompt": "3D game asset, cursed sunken naval invader ghost warrior risen from estuary mud, corroded barnacle-crusted dark iron lamellar armor, spiked conical iron war hat, glowing ghostly teal eyes and chest core, holding heavy notched iron broadsword, NO human skull or bones, A-pose, dark historical fantasy PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (1.45m × 1.90m × 0.95m · 6.642 tris · 438 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m3_son_mieu.glb vào Map 3."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 3 · Bãi Cọc Bạch Đằng", "name": "Giao Ngư Cửa Biển (Đánh xa · Thủy)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 3 · Bãi Cọc Bạch Đằng (ĐÃ XONG)", "name": "Giao Ngư Cửa Biển (Đánh xa · Thủy)",
         "glb": "quai_m3_truc_tien_hau.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m3_truc_tien_hau.png",
-        "spec": "1.10m × 1.35m × 2.65m | Bụng y=0, thân thẳng trục -Z | 3.600 tris",
-        "prompt": "3D game asset, fierce armored estuary sea-serpent leviathan fish, dark slate-teal scales, glowing bioluminescent cyan dorsal fin spines, whiskered fanged dragon-fish head, straight body aligned along Z axis for swimming rig, dark fantasy PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (1.49m × 1.82m × 1.76m · 3.600 tris · 277 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m3_truc_tien_hau.glb vào Map 3."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 4 · Hang Con Moong", "name": "Thạch Giáp Khôi Lỗi (Cận chiến · Thổ)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 4 · Hang Con Moong (ĐÃ XONG)", "name": "Thạch Giáp Khôi Lỗi (Cận chiến · Thổ)",
         "glb": "quai_m4_thach_giap.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m4_thach_giap.png",
-        "spec": "1.65m × 2.35m × 1.25m | Giữa 2 chân y=0, A-pose | 4.200 tris",
-        "prompt": "3D game asset, colossal prehistoric cavern limestone golem, angular wet stalactite shoulder spikes, glowing golden-bronze Dong Son deer petroglyph engraved on dark rock chest plate, heavy boulder fists, standing in A-pose, strictly NO human skulls or bones, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (2.04m × 2.12m × 1.44m · 4.200 tris · 283 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m4_thach_giap.glb vào Map 4."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 4 · Hang Con Moong", "name": "Dơi Huyết Cổ (Đánh xa · Hỏa)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 4 · Hang Con Moong (ĐÃ XONG)", "name": "Dơi Huyết Cổ (Đánh xa · Hỏa)",
         "glb": "quai_m4_doi_huyet.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m4_doi_huyet.png",
-        "spec": "2.30m × 0.95m × 1.05m | Tâm ngực (0,0,0), T-wing sải ngang | 2.800 tris",
-        "prompt": "3D game asset, giant prehistoric cave vampire bat demon, dark crimson webbed leathery bat-membrane wings with three finger bones stretched flat horizontally in T-pose, pointed radar ears, glowing ruby sonic orb at throat, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (2.23m × 1.41m × 1.13m · 4.506 tris · 318 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m4_doi_huyet.glb vào Map 4."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 5 · Thủy Động Tràng An", "name": "Ngạc Ngư Cổ Động (Cận chiến · Thủy)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 5 · Thủy Động Tràng An (ĐÃ XONG)", "name": "Ngạc Ngư Cổ Động (Cận chiến · Thủy)",
         "glb": "quai_m5_ngac_ngu.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m5_ngac_ngu.png",
-        "spec": "1.18m × 0.82m × 3.15m | Bụng/4 chân y=0, đuôi thẳng -Z | 3.800 tris",
-        "prompt": "3D game asset, ancient karst cavern crocodile monster, dark moss-covered black-olive limestone scales, double row of sharp dorsal rock ridges, glowing amber reptile eyes, jaws cracked open 10 degrees, straight tail, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (1.46m × 0.54m × 2.61m · 3.800 tris · 308 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m5_ngac_ngu.glb vào Map 5."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 5 · Thủy Động Tràng An", "name": "Ma Trơi Hoa Đăng (Đánh xa · Thủy)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 5 · Thủy Động Tràng An (ĐÃ XONG)", "name": "Ma Trơi Hoa Đăng (Đánh xa · Thủy)",
         "glb": "quai_m5_ma_troi.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m5_ma_troi.png",
-        "spec": "0.95m × 1.50m × 0.95m | Tâm lồng đèn (0,0,0), bay lơ lửng | 2.500 tris",
-        "prompt": "3D game asset, haunted floating antique Vietnamese bronze lotus lantern spirit, eight sculpted verdigris bronze lotus petals enclosing a cold blazing cyan-violet ghostly flame core, trailing mist tassels, NO skull, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (2.02m × 1.52m × 1.93m · 2.700 tris · 239 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m5_ma_troi.glb vào Map 5."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 6 · Đèo Hải Vân", "name": "Thiết Giáp Trấn Quan (Cận chiến · Kim)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 6 · Đèo Hải Vân (ĐÃ XONG)", "name": "Thiết Giáp Trấn Quan (Cận chiến · Kim)",
         "glb": "quai_m6_cuong_phong.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m6_cuong_phong.png",
-        "spec": "1.35m × 2.15m × 1.00m | Giữa 2 chân y=0, A-pose | 4.200 tris",
-        "prompt": "3D game asset, elite ancient Vietnamese mountain-pass iron guardian warrior, heavy dark iron and bronze sun-emblem chest armor, feathered iron war helmet, tattered crimson cape, wielding long double-crescent battle halberd axe, A-pose, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (1.73m × 1.98m × 1.47m · 4.490 tris · 308 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m6_cuong_phong.glb vào Map 6."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 6 · Đèo Hải Vân", "name": "Hải Đông Thanh Ưng Yêu (Đánh xa · Kim)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 6 · Đèo Hải Vân (ĐÃ XONG)", "name": "Hải Đông Thanh Ưng Yêu (Đánh xa · Kim)",
         "glb": "quai_m6_ung_yeu.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m6_ung_yeu.png",
-        "spec": "2.70m × 1.15m × 1.45m | Tâm ức (0,0,0), T-wing sải phẳng | 3.400 tris",
-        "prompt": "3D game asset, giant coastal storm sea-eagle demon, dark slate-blue and silver-cyan wind feathers, golden hooked beak and talons, wings stretched flat horizontally in T-pose for rigging, glowing cyan storm eyes, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (2.28m × 1.62m × 1.27m · 5.650 tris · 429 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m6_ung_yeu.glb vào Map 6."
     },
     {
         "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
@@ -915,6 +915,7 @@ for idx, it in enumerate(ITEMS, 1):
 
 need_count = sum(1 for x in ITEMS if not x["doneGlb"])
 done_count = sum(1 for x in ITEMS if x["doneGlb"])
+cat_count = lambda c: sum(1 for x in ITEMS if x["cat"] == c)
 print(f"Validated {len(ITEMS)} items ({need_count} need 3D build, {done_count} already have GLB).")
 
 
@@ -1372,12 +1373,12 @@ def build_html(rel_img_prefix: str) -> str:
 
   <div class="controls-bar">
     <button class="tab-btn active" data-cat="need_all">🔥 Cần dựng ({need_count})</button>
-    <button class="tab-btn" data-cat="h1_quai">Quái & Boss Hồi 1 (19)</button>
-    <button class="tab-btn" data-cat="h2_quai">Quái & Boss Hồi 2 (22)</button>
-    <button class="tab-btn" data-cat="h1_canh">Kỳ Quan Hồi 1 (28)</button>
-    <button class="tab-btn" data-cat="h1_den">Đèn Hồi 1 (9)</button>
-    <button class="tab-btn" data-cat="h2_canh">Kỳ Quan Hồi 2 (10)</button>
-    <button class="tab-btn" data-cat="vukhi_giap">Vũ Khí & Giáp (15)</button>
+    <button class="tab-btn" data-cat="h1_quai">Quái & Boss Hồi 1 ({cat_count('h1_quai')})</button>
+    <button class="tab-btn" data-cat="h2_quai">Quái & Boss Hồi 2 ({cat_count('h2_quai')})</button>
+    <button class="tab-btn" data-cat="h1_canh">Kỳ Quan Hồi 1 ({cat_count('h1_canh')})</button>
+    <button class="tab-btn" data-cat="h1_den">Đèn Hồi 1 ({cat_count('h1_den')})</button>
+    <button class="tab-btn" data-cat="h2_canh">Kỳ Quan Hồi 2 ({cat_count('h2_canh')})</button>
+    <button class="tab-btn" data-cat="vukhi_giap">Vũ Khí & Giáp ({cat_count('vukhi_giap')})</button>
     <button class="tab-btn" data-cat="da_co_glb">✅ Đã có GLB ({done_count})</button>
 
     <input id="search-box" class="search-input" type="search" placeholder="🔍 Tìm tên file, quái, map..." />
@@ -1782,13 +1783,13 @@ def build_markdown() -> str:
     ]
 
     groups = [
-        ("h1_quai", "## I. QUÁI & ĐẠI BOSS HỒI 1 (MAP 2 → MAP 10) — 19 MÔ HÌNH"),
-        ("h2_quai", "## II. QUÁI & ĐẠI BOSS HỒI 2 (MAP 11 → MAP 20) — 22 MÔ HÌNH"),
-        ("h1_canh", "## III. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — 28 MÔ HÌNH"),
-        ("h1_den", "## IV. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — 9 MÔ HÌNH"),
-        ("h2_canh", "## V. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 2 (MAP 11 → MAP 20) — 10 MÔ HÌNH"),
-        ("vukhi_giap", "## VI. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — 15 MÔ HÌNH"),
-        ("da_co_glb", "## VII. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — 22 MÔ HÌNH"),
+        ("h1_quai", f"## I. QUÁI & ĐẠI BOSS HỒI 1 CÒN LẠI (MAP 7 → MAP 10) — {cat_count('h1_quai')} MÔ HÌNH"),
+        ("h2_quai", f"## II. QUÁI & ĐẠI BOSS HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_quai')} MÔ HÌNH"),
+        ("h1_canh", f"## III. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_canh')} MÔ HÌNH"),
+        ("h1_den", f"## IV. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_den')} MÔ HÌNH"),
+        ("h2_canh", f"## V. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_canh')} MÔ HÌNH"),
+        ("vukhi_giap", f"## VI. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — {cat_count('vukhi_giap')} MÔ HÌNH"),
+        ("da_co_glb", f"## VII. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — {done_count} MÔ HÌNH"),
     ]
 
     for cat_key, heading in groups:

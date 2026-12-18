@@ -32,6 +32,17 @@ const MON = {
   ps_cc: { mat: 2500, cao: 0.7, anh: 512, muc: 'vu-khi' },
   ps_gt: { mat: 2500, cao: 1.5, anh: 512, muc: 'vu-khi' },
   ps_bu: { mat: 1200, cao: 0.3, anh: 512, muc: 'vu-khi' },
+  // Quái đặc hữu 3D Map 2 -> Map 6 (Tencent HY 3D -> src/assets/quai-vat/)
+  quai_m2_giap_giai: { mat: 3600, cao: 1.38, anh: 512, muc: 'quai-vat' },
+  quai_m2_tinh_linh_suoi: { mat: 3200, cao: 2.02, anh: 512, muc: 'quai-vat' },
+  quai_m3_son_mieu: { mat: 4000, cao: 1.92, anh: 512, muc: 'quai-vat' },
+  quai_m3_truc_tien_hau: { mat: 3600, cao: 1.82, anh: 512, muc: 'quai-vat' },
+  quai_m4_thach_giap: { mat: 4200, cao: 2.12, anh: 512, muc: 'quai-vat' },
+  quai_m4_doi_huyet: { mat: 2900, cao: 1.42, anh: 512, muc: 'quai-vat' },
+  quai_m5_ngac_ngu: { mat: 3800, cao: 0.54, anh: 512, muc: 'quai-vat' },
+  quai_m5_ma_troi: { mat: 2700, cao: 1.52, anh: 512, muc: 'quai-vat' },
+  quai_m6_cuong_phong: { mat: 4200, cao: 1.98, anh: 512, muc: 'quai-vat' },
+  quai_m6_ung_yeu: { mat: 3400, cao: 1.62, anh: 512, muc: 'quai-vat' },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -150,7 +161,11 @@ const primitive = {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'do-vat-'));
 let files;
 try {
-  execFileSync('python', ['-I', '-X', 'utf8', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)], { stdio: 'inherit' });
+  const pyCmd = process.platform === 'win32' ? 'py' : 'python';
+  const pyArgs = process.platform === 'win32'
+    ? ['-3.13', '-I', '-X', 'utf8', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)]
+    : ['-I', '-X', 'utf8', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)];
+  execFileSync(pyCmd, pyArgs, { stdio: 'inherit' });
   files = ['mau.jpg', 'noi.jpg'].map((f) => path.join(tmp, f)).filter(fs.existsSync).map((f) => fs.readFileSync(f));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

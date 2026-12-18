@@ -254,12 +254,12 @@ if (bang) {
     // & đủ 3 nhịp Trường thương mới (hàng dưới: Trực Đột 3.8m, Tà Khiêu chữ V 75°, Long Đằng Xuyên Vân xoáy thương 5.2m)
     const h2 = H / 2;
     const panels = [
-      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 0.27, yaw: 0.56, dist: 5.2, row: 1, col: 0 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 1.00, yaw: -0.52, dist: 5.2, row: 1, col: 1 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 1.92, yaw: 0.66, dist: 5.2, row: 1, col: 2 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.16, yaw: 0.68, dist: 7.45, lookZ: 0.85, row: 0, col: 0 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.67, yaw: 0.48, dist: 7.15, lookZ: 0.68, row: 0, col: 1 },
-      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 1.40, yaw: 0.88, pitch: 0.21, dist: 7.55, lookZ: 0.92, row: 0, col: 2 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 0.30, yaw: 0.45, dist: 5.5, row: 1, col: 0 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 1.05, yaw: -0.45, dist: 5.5, row: 1, col: 1 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_rx', t: 1.73, yaw: 0.62, pitch: 0.14, dist: 8.4, at: 1.82, row: 1, col: 2 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.16, yaw: 0.72, dist: 7.55, lookZ: 0.95, row: 0, col: 0 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 0.69, yaw: 0.45, dist: 7.35, lookZ: 0.72, row: 0, col: 1 },
+      { g: 'nam', id: 'tt_dk', look: 'ds_gi', t: 1.12, yaw: 0.68, pitch: 0.14, dist: 8.6, at: 1.78, lookZ: 0.42, row: 0, col: 2 },
     ];
     for (const p of panels) {
       hero.setGender(p.g);
@@ -271,7 +271,7 @@ if (bang) {
       restart();
       const steps = Math.round(p.t * 60);
       for (let k = 0; k < steps; k++) advance(1 / 60);
-      view({ yaw: p.yaw, pitch: p.pitch || 0.16, dist: p.dist || 5.2, at: 0.98, lookZ: p.lookZ || 0 }, (p.col * W) / 3, p.row * h2, W / 3, h2);
+      view({ yaw: p.yaw, pitch: p.pitch || 0.16, dist: p.dist || 5.2, at: p.at || 0.98, lookZ: p.lookZ || 0 }, (p.col * W) / 3, p.row * h2, W / 3, h2);
     }
   } else if (bang === 'goc-game') {
     // 8 ô nhìn từ góc camera chéo trên cao trong game (pitch 52°): Hàng trên = Đứng thẳng ngực ưỡn vai (Kiếm, Ngọc, Cung, Đứng thủ); Hàng dưới = Chạy phiêu dật (Kiếm 2 góc, Ngọc, Cung)
