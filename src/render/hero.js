@@ -285,6 +285,33 @@ function buildRig(root, gltf, scale, isFemale = false) {
     for (const o of pieces) if (o.name.startsWith(slot)) o.visible = on;
     if (slot === 'mu') skin.geometry.setDrawRange(0, on ? skin.userData.khongBuiToc : Infinity);
   }
+  function applyGearLook(_equipped, giaiRank = 0, archetype = 'chien_giap') {
+    // Tân Thủ (rank 0): sắc vải nâu/chàm mộc mạc; càng lên Hoàng -> Huyền -> Địa -> Thiên sắc giáp/đạo bào càng sáng & ánh kim
+    const isDaoBao = archetype === 'dao_bao';
+    const r = Math.min(4, Math.max(0, giaiRank | 0));
+    const tintByRank = isDaoBao
+      ? [
+          [1.62, 1.54, 1.48], // Tân Thủ: vải thô nâu sòng
+          [1.56, 1.58, 1.66], // Hoàng: vải gai đạo sĩ
+          [1.42, 1.68, 1.88], // Huyền: huyền y lam ngọc
+          [1.68, 1.54, 1.92], // Địa: thiên tằm tím kim
+          [1.92, 1.86, 2.02], // Thiên: tiên vũ lưu ly
+        ][r]
+      : [
+          [1.7, 1.55, 1.45],  // Tân Thủ: áo vải thô nẹp tre
+          [1.82, 1.62, 1.38], // Hoàng: đồng thau Đông Sơn
+          [1.58, 1.68, 1.82], // Huyền: hàn thiết ngân văn
+          [1.84, 1.64, 1.86], // Địa: cổ đồng linh lân
+          [2.04, 1.88, 1.56], // Thiên: long lân hoàng kim
+        ][r];
+    const emMul = 0.31 + r * 0.045;
+    for (const m of mats) {
+      m.color.setRGB(tintByRank[0], tintByRank[1], tintByRank[2]);
+      m.emissive.setRGB(tintByRank[0] * emMul, tintByRank[1] * emMul, tintByRank[2] * emMul);
+      if ('metalness' in m) m.metalness = isDaoBao ? 0.06 + r * 0.05 : 0.1 + r * 0.1;
+      if ('roughness' in m) m.roughness = Math.max(0.28, 0.78 - r * 0.11);
+    }
+  }
   const slots = ['mu', 'giap_tay'].filter((s) => pieces.some((o) => o.name.startsWith(s)));
   for (const s of slots) wear(s, false);
   const bone = (n) => bones.find((b) => b.name === `mixamorig${n}` || b.name === `mixamorig:${n}` || b.name === n);
@@ -1076,6 +1103,7 @@ export function makeHero(initialGender = 'nam') {
       return rig.glow;
     },
     wear: (slot, on) => rig.wear(slot, on),
+    applyGearLook: (eq, rank, arch) => rig.applyGearLook?.(eq, rank, arch),
     setWeapon: (id, look) => rig.setWeapon(id, look),
     muzzle: (out) => rig.muzzle(out),
     bladeSegment: (b, t) => rig.bladeSegment(b, t),

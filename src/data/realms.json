@@ -113,10 +113,11 @@
     "treasure": 0,
     "lowerRealmMul": 0.1
   },
-  "_tierStatsNote": "Chỉ số cộng thêm mỗi tầng (tầng 1 Dẫn Linh cộng 0; bậc = cảnh giới x 10 + tầng - 1; HUY chốt 2026-12-16: +10 máu, +2 công, +1 giáp mỗi tầng).",
+  "_tierStatsNote": "Chỉ số gốc cộng thêm mỗi tầng cấp độ (tầng 1 Dẫn Linh cộng 0; bậc = cảnh giới x 10 + tầng - 1; chuẩn hóa kháng phép gốc song hành với giáp chuẩn LMHT: +10 máu, +2 công, +1 giáp, +1 kháng phép mỗi cấp).",
   "tierStats": {
     "maxHp": 10,
     "atk": 2,
-    "armor": 1
+    "armor": 1,
+    "magicResist": 1
   }
 }

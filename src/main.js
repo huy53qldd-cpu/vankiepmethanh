@@ -31,6 +31,7 @@ import { DrumPuzzle } from './ui/DrumPuzzle.js';
 import { Quality } from './render/Quality.js';
 import { Sound } from './audio/Sound.js';
 import { Save } from './save/Save.js';
+import { makeItem } from './items/items.js';
 import qualityCfg from './data/quality.json';
 import elements from './data/elements.json';
 import eco from './data/economy.json';
@@ -57,6 +58,16 @@ const reqMapParam = new URLSearchParams(location.search).get('map');
 // Map sẽ vào khi bước qua cổng làng: map đang chơi dở, nếu không có thì map đầu (hoặc ?map=map_XX khi test)
 const currentMapId = () => (unlocked(mapById(save.data.mapId)) ? save.data.mapId : MAPS[0].id);
 const startId = mapById(reqMapParam) ? reqMapParam : currentMapId();
+const bootParams = new URLSearchParams(location.search);
+const willOpenStartupCarousel = !(
+  bootParams.has('audit_weapons') ||
+  bootParams.has('xem_coc') ||
+  bootParams.has('xem_huyet') ||
+  bootParams.has('xem_trong') ||
+  bootParams.has('test_5giai') ||
+  bootParams.has('skip_carousel')
+);
+if (willOpenStartupCarousel) document.body.classList.add('carousel-3d-open');
 const loading = document.getElementById('loading');
 try {
   await Promise.all([loadModels(), loadTiger(), loadTreeSpirit(), loadRoomModels(['cong_lang']), loadHero(), loadAllMonPhu(), loadCarouselWeapons(), loadGeomancer(), loadBronzeBoss(), loadBricks(themes[mapById(startId).theme])]);
@@ -564,7 +575,7 @@ const npcPanel = new NpcPanel(
       weaponGlow.vfx.play('tho_ren_dap_de', { origin: pos, kind: id === 'ren_hong' ? 'fail' : 'ok', unscaled: true });
     }
   },
-  () => game.mapDef.index,
+  () => Math.max(1, ...MAPS.filter(unlocked).map((m) => m.index)),
 );
 // Chọn map ở cổng làng: chỉ hiện map đã mở (việc 3.1)
 // Ông lang (việc 3.7): mua Mật ong rừng, luyện Đột phá đan. Số ở src/data/items/pills.json
@@ -799,6 +810,7 @@ const skipStartupCarousel =
   urlParams.has('xem_coc') ||
   urlParams.has('xem_huyet') ||
   urlParams.has('xem_trong') ||
+  urlParams.has('test_5giai') ||
   urlParams.has('skip_carousel');
 if (!skipStartupCarousel) {
   moveTo(false);
@@ -840,6 +852,27 @@ loading.remove();
 
 // Đường tắt xem nhanh Cọc Trấn Yểm ở chế độ dev (tự loại bỏ hoàn toàn khi build bản thật)
 if (import.meta.env.DEV) {
+  if (urlParams.has('test_5giai')) {
+    picker.el.hidden = true;
+    game.applyArsenalLoadout({ gender: 'nam', element: 'hoa', jobId: 'dau_si', weaponId: 'ds_gi', subId: 'ds_dg' });
+    moveTo(false);
+    applyTheme();
+    rig.snap();
+    const demoSpecs = [
+      { level: 8, baseId: 'mu_chien_giap', rarity: 'tan_thu', quality: 'thuong', mapElement: 'kim' },
+      { level: 16, baseId: 'ao_dao_bao', rarity: 'hoang', quality: 'trung', mapElement: 'moc' },
+      { level: 26, baseId: 'thuong_dong', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
+      { level: 36, baseId: 'phu_qua_bau', rarity: 'dia', quality: 'thuong', mapElement: 'tho' },
+      { level: 48, baseId: 'ao_chien_giap', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+      { level: 50, baseId: 'kiem_dong', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
+    ];
+    for (const sp of demoSpecs) {
+      const it = makeItem(sp);
+      if (sp.rarity === 'thien') it.upgrade = 15;
+      game.player.inventory.add(it);
+    }
+    bag.open();
+  }
   const xemCoc = new URLSearchParams(location.search).get('xem_coc');
   if (xemCoc) {
     (async () => {

@@ -12,7 +12,7 @@
   "maxHp": 100,
   "atk": 20,
   "armor": 10,
-  "magicResist": 0,
+  "magicResist": 10,
   "targetRingRange": 11,
   "pickupRadius": 1.4,
   "dash": {

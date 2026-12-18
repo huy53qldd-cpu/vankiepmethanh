@@ -3,7 +3,7 @@ import affixData from '../data/elite_affixes.json';
 import playerCfg from '../data/player.json';
 import { NearVfx } from '../vfx/NearVfx.js';
 import { makeCoins, makeLoot } from '../render/models.js';
-import { RARITY, itemName, rollDrops } from '../items/items.js';
+import { RARITY, itemName, itemQualityLabel, rollDrops } from '../items/items.js';
 import { rollCoins } from '../items/economy.js';
 import eco from '../data/economy.json';
 
@@ -123,9 +123,9 @@ export class SealQuest {
       drop.obj.position.copy(pos);
       g.scene.add(drop.obj);
     } else {
-      const r = RARITY[item.rarity];
+      const r = RARITY[item.rarity] || RARITY.tan_thu;
       drop.color = r.color;
-      const isRare = r.rank >= RARITY.huyen.rank;
+      const isRare = r.rank >= RARITY.huyen.rank || item.quality === 'thuong';
       drop.obj = makeLoot(r.color, isRare);
       drop.obj.position.copy(pos);
       g.scene.add(drop.obj);
@@ -134,6 +134,8 @@ export class SealQuest {
           element: item.element || g.mapElement,
           origin: pos,
           kind: r.color,
+          giaiRank: r.rank,
+          prismatic: !!r.prismatic,
           loop: true,
         });
       }
@@ -175,7 +177,8 @@ export class SealQuest {
           d.told = true;
           continue; // đầy túi thì để lại trên đất
         }
-        g.ui.toast(`Nhặt được ${itemName(d.item)} (${RARITY[d.item.rarity].name})`);
+        const rInfo = RARITY[d.item.rarity] || RARITY.tan_thu;
+        g.ui.toast(`Nhặt được ${itemName(d.item)} (${rInfo.shortName || rInfo.name} · ${itemQualityLabel(d.item)})`);
         if (d.beamVfx) d.beamVfx.release();
         d.obj.removeFromParent();
         g.vfx.play('nhat_tien', { origin: d.pos, element: d.item.element || 'kim' });

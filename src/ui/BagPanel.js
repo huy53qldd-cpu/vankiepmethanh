@@ -1,4 +1,5 @@
 import { BAG_SIZE } from '../items/items.js';
+import { reductionPercent } from '../combat/damage.js';
 import { cells, infoHtml, purseHtml, wornCells } from './itemView.js';
 
 // Màn túi đồ: trái = đồ đang mặc, giữa = túi, phải = chi tiết món đang chọn (so với món đang mặc).
@@ -81,7 +82,12 @@ export class BagPanel {
     const { inv, player: p, selected: it } = this;
     this.wornEl.innerHTML = wornCells(inv, it);
     this.gridEl.innerHTML = cells(inv.bag, BAG_SIZE, it);
-    this.statEl.innerHTML = `Máu ${p.maxHp} · Công ${Math.round(p.atk * 10) / 10} · Giáp ${Math.round(p.armor)} · Kháng phép ${Math.round(p.magicResist)} ${purseHtml(inv)}`;
+    const physRed = Math.round(reductionPercent(p.armor));
+    const magRed = Math.round(reductionPercent(p.magicResist));
+    const totalAtk = Math.round(p.atk * 10) / 10;
+    const baseAtk = Math.round((p.baseAtk || 0) * 10) / 10;
+    const bonusAtk = Math.round((p.bonusAtk || 0) * 10) / 10;
+    this.statEl.innerHTML = `Máu ${p.maxHp} · Công ${totalAtk} <small>(${baseAtk}+${bonusAtk})</small> · Giáp ${Math.round(p.armor)} <small>(−${physRed}% VL)</small> · Kháng phép ${Math.round(p.magicResist)} <small>(−${magRed}% Phép)</small> ${purseHtml(inv)}`;
     if (!it) {
       this.infoEl.innerHTML = `<p>${inv.bag.length || Object.keys(inv.equipped).length ? 'Chạm một món để xem.' : 'Túi trống. Hạ quái để nhặt đồ.'}</p>`;
       return;

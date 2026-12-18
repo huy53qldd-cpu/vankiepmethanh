@@ -1,14 +1,14 @@
 {
-  "_note": "Dòng phụ ngẫu nhiên (GDD 7.2). range: giá trị 1 dòng. cap: trần tổng (GDD 7.3). maxMp, mpRegen (GDD 4.6, sheet MP, đã duyệt): byRealm là giá trị cố định theo cảnh giới của món đồ [Dẫn Linh, Tụ Khí, Ngưng Thần, Hóa Đạo, Chân Tiên], 0 thì không ra dòng này; capOfBase là trần tổng so với chỉ số gốc của nghề. Giảm hồi chiêu chưa làm. resist: kháng sát thương 1 hành ngẫu nhiên.",
-  "_pending": ["range", "dodge.cap", "resist.cap"],
+  "_note": "Dòng phụ ngẫu nhiên chuẩn toán học Liên Minh Huyền Thoại (chống lạm phát chỉ số ở Map 30–50). penetration là % Xuyên Giáp/Phép (trần 40%), lethality là Sát Lực / Xuyên Phẳng theo Cảnh giới (trần 36), critDamage cộng vào bội số gốc 150% (trần +50% -> tối đa 200%).",
   "data": [
-    { "id": "critChance", "name": "Bạo kích", "range": [0.03, 0.06], "cap": 0.6 },
-    { "id": "critDamage", "name": "Sát thương bạo kích", "range": [0.06, 0.12], "cap": 0.5 },
-    { "id": "dodge", "name": "Né", "range": [0.02, 0.04], "cap": 0.3 },
-    { "id": "penetration", "name": "Xuyên phòng", "range": [0.03, 0.06], "cap": 0.4 },
-    { "id": "lifesteal", "name": "Hút máu", "range": [0.01, 0.02], "cap": 0.2 },
-    { "id": "resist", "name": "Kháng", "range": [0.04, 0.08], "cap": 0.5, "perElement": true },
-    { "id": "maxMp", "name": "MP tối đa", "byRealm": [0, 10, 20, 30, 40], "capOfBase": 0.5 },
-    { "id": "mpRegen", "name": "Hồi MP mỗi giây", "byRealm": [0, 0.5, 1, 1.5, 2], "capOfBase": 1 }
+    { "id": "critChance", "name": "Tỷ lệ bạo kích", "range": [0.03, 0.06], "cap": 0.6 },
+    { "id": "critDamage", "name": "Sát thương bạo kích", "range": [0.05, 0.1], "cap": 0.5 },
+    { "id": "penetration", "name": "Xuyên Giáp & Phép", "range": [0.04, 0.08], "cap": 0.4 },
+    { "id": "lethality", "name": "Sát lực / Xuyên phẳng", "byRealm": [1.5, 3.5, 6, 9, 13], "cap": 36 },
+    { "id": "lifesteal", "name": "Hút máu", "range": [0.015, 0.03], "cap": 0.2 },
+    { "id": "dodge", "name": "Thân pháp né tránh", "range": [0.02, 0.04], "cap": 0.25 },
+    { "id": "resist", "name": "Kháng nguyên tố", "range": [0.03, 0.06], "cap": 0.35, "perElement": true },
+    { "id": "maxMp", "name": "Linh lực tối đa", "byRealm": [6, 12, 20, 30, 42], "capOfBase": 0.5 },
+    { "id": "mpRegen", "name": "Hồi linh lực/giây", "byRealm": [0.25, 0.5, 1.0, 1.5, 2.0], "capOfBase": 1.0 }
   ]
 }

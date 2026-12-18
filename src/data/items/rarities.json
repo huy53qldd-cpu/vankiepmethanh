@@ -1,11 +1,79 @@
 {
-  "_note": "Phẩm cấp (GDD 7.3, đã duyệt). dropRate: tỷ lệ khi quái thường rơi đồ. Tiên chưa rơi vì hiệu ứng đặc biệt chưa thiết kế.",
+  "_note": "5 Lớp Phẩm Giai phân bổ nghiêm ngặt xuyên suốt 50 Map (mỗi Giai làm chủ 10 Map / 1 Cảnh giới, chia 3 bậc Hạ / Trung / Thượng Phẩm nội giai). Tuyệt đối không rơi vượt Giai ở tầng thấp (chỉ Đại Boss tầng 10/20/30/40 có tỷ lệ nhỏ đột phá rơi Hạ Phẩm của Giai kế tiếp).",
   "data": [
-    { "id": "pham", "name": "Phàm", "color": "#cfcfcf", "mainStatMul": 1.0, "affixes": 0, "dropRate": 0.6 },
-    { "id": "linh", "name": "Linh", "color": "#5fd16b", "mainStatMul": 1.1, "affixes": 1, "dropRate": 0.28 },
-    { "id": "huyen", "name": "Huyền", "color": "#4aa3ff", "mainStatMul": 1.2, "affixes": 2, "dropRate": 0.09 },
-    { "id": "dia", "name": "Địa", "color": "#b06bff", "mainStatMul": 1.3, "affixes": 3, "dropRate": 0.025 },
-    { "id": "thien", "name": "Thiên", "color": "#ffb43a", "mainStatMul": 1.4, "affixes": 4, "dropRate": 0.005 },
-    { "id": "tien", "name": "Tiên", "color": "#ff4a3a", "mainStatMul": 1.5, "affixes": 4, "dropRate": 0 }
-  ]
+    {
+      "id": "tan_thu",
+      "name": "Tân Thủ · Phàm Giai",
+      "shortName": "Tân Thủ",
+      "realm": "dan_linh",
+      "maps": [1, 10],
+      "color": "#cfc5b4",
+      "mainStatMul": 1.0,
+      "affixesByQuality": { "ha": 0, "trung": 1, "thuong": 1 },
+      "affixes": 1,
+      "auraRank": 0
+    },
+    {
+      "id": "hoang",
+      "name": "Hoàng Giai",
+      "shortName": "Hoàng Giai",
+      "realm": "tu_khi",
+      "maps": [11, 20],
+      "color": "#e6a845",
+      "mainStatMul": 1.15,
+      "affixesByQuality": { "ha": 1, "trung": 2, "thuong": 2 },
+      "affixes": 2,
+      "auraRank": 1
+    },
+    {
+      "id": "huyen",
+      "name": "Huyền Giai",
+      "shortName": "Huyền Giai",
+      "realm": "ngung_than",
+      "maps": [21, 30],
+      "color": "#3ec4ff",
+      "mainStatMul": 1.32,
+      "affixesByQuality": { "ha": 2, "trung": 2, "thuong": 3 },
+      "affixes": 3,
+      "auraRank": 2
+    },
+    {
+      "id": "dia",
+      "name": "Địa Giai",
+      "shortName": "Địa Giai",
+      "realm": "hoa_dao",
+      "maps": [31, 40],
+      "color": "#c471ff",
+      "mainStatMul": 1.5,
+      "affixesByQuality": { "ha": 3, "trung": 3, "thuong": 4 },
+      "affixes": 4,
+      "auraRank": 3
+    },
+    {
+      "id": "thien",
+      "name": "Thiên Giai",
+      "shortName": "Thiên Giai",
+      "realm": "chan_tien",
+      "maps": [41, 50],
+      "color": "#ffd95e",
+      "prismatic": true,
+      "mainStatMul": 1.72,
+      "affixesByQuality": { "ha": 4, "trung": 4, "thuong": 4 },
+      "affixes": 4,
+      "auraRank": 4
+    }
+  ],
+  "qualities": {
+    "ha": { "id": "ha", "name": "Hạ Phẩm", "short": "Hạ", "mul": 1.0 },
+    "trung": { "id": "trung", "name": "Trung Phẩm", "short": "Trung", "mul": 1.07 },
+    "thuong": { "id": "thuong", "name": "Thượng Phẩm", "short": "Thượng", "mul": 1.14 }
+  },
+  "legacyMap": {
+    "pham": "tan_thu",
+    "linh": "hoang",
+    "huyen": "huyen",
+    "dia": "dia",
+    "thien": "thien",
+    "tien": "thien"
+  }
 }

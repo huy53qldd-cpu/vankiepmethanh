@@ -1,32 +1,330 @@
 {
-  "_note": "Khuôn món đồ theo ô (GDD 7.1). Món nào cũng có Máu. Số ở map 1, mỗi map sau cộng thêm growth (tuyến tính). Đủ 6 món Phàm ở map 1: +110 máu, +5 công. Ô vu_khi_chinh có đủ 3 vũ khí Tán tu và 9 vũ khí chính của 3 nghề; sinh đồ chọn ô trước rồi mới chọn món hợp nghề để tỉ lệ rơi giáp/vũ khí luôn cân bằng 1/6.",
-  "_pending": ["mainStat", "growth"],
-  "growth": 0.25,
+  "_note": "Hệ thống khuôn trang bị toàn diện 50 Tầng (5 Phẩm Giai: Tân Thủ -> Hoàng -> Huyền -> Địa -> Thiên): 7 Ô mặc gồm 5 Ô Phòng Cụ tách 2 nhánh khắc chế (Chiến Giáp chuyên Giáp+Máu vs Đạo Bào chuyên Kháng Phép+Linh lực/Thân pháp), 12 dòng Vũ Khí Chính và 10 dòng Vũ Khí Phụ / Pháp Bảo. growth áp cho hp/atk, defGrowth áp cho armor/magicResist để chống bùng nổ bình phương EHP kiểu LMHT.",
+  "growth": 0.11,
+  "defGrowth": 0.045,
+  "mpGrowth": 0.055,
   "slots": [
-    { "id": "mu", "name": "Mũ" },
-    { "id": "ao", "name": "Áo" },
-    { "id": "quan", "name": "Quần" },
-    { "id": "giap_tay", "name": "Giáp tay" },
-    { "id": "giap_chan", "name": "Giáp chân" },
-    { "id": "vu_khi_chinh", "name": "Vũ khí" }
+    { "id": "mu", "name": "Mũ / Khăn" },
+    { "id": "ao", "name": "Áo / Giáp" },
+    { "id": "quan", "name": "Quần / Thường" },
+    { "id": "giap_tay", "name": "Hộ uyển / Tụ" },
+    { "id": "giap_chan", "name": "Giày / Ngoa" },
+    { "id": "vu_khi_chinh", "name": "Vũ khí chính" },
+    { "id": "vu_khi_phu", "name": "Pháp bảo phụ" }
   ],
   "data": [
-    { "id": "mu", "slot": "mu", "name": "Mũ", "mainStat": { "hp": 18, "atk": 1, "armor": 2, "magicResist": 2 } },
-    { "id": "ao", "slot": "ao", "name": "Áo", "mainStat": { "hp": 26, "armor": 4, "magicResist": 3 } },
-    { "id": "quan", "slot": "quan", "name": "Quần", "mainStat": { "hp": 22, "armor": 3, "magicResist": 3 } },
-    { "id": "giap_tay", "slot": "giap_tay", "name": "Giáp tay", "mainStat": { "hp": 16, "armor": 2, "attackSpeed": 0.03 } },
-    { "id": "giap_chan", "slot": "giap_chan", "name": "Giáp chân", "mainStat": { "hp": 16, "armor": 2, "moveSpeed": 0.03 } },
-    { "id": "doan_kiem", "slot": "vu_khi_chinh", "class": "tan_tu", "name": "Đoản kiếm", "weaponSkill": "tt_dk", "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } },
-    { "id": "cung_go", "slot": "vu_khi_chinh", "class": "tan_tu", "name": "Cung gỗ", "weaponSkill": "tt_cg", "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } },
-    { "id": "manh_ngoc", "slot": "vu_khi_chinh", "class": "tan_tu", "name": "Mảnh ngọc tàn phiến", "weaponSkill": "tt_nt", "mainStat": { "hp": 12, "atk": 4, "attackSpeed": 0.02 } },
-    { "id": "kiem_dong", "slot": "vu_khi_chinh", "class": "dau_si", "name": "Kiếm đồng", "weaponSkill": "ds_kd", "mainStat": { "hp": 14, "atk": 4.5, "attackSpeed": 0.02 } },
-    { "id": "riu_xeo", "slot": "vu_khi_chinh", "class": "dau_si", "name": "Rìu xéo", "weaponSkill": "ds_rx", "mainStat": { "hp": 16, "atk": 4.8, "attackSpeed": 0.015 } },
-    { "id": "thuong_dong", "slot": "vu_khi_chinh", "class": "dau_si", "name": "Thương đồng", "weaponSkill": "ds_gi", "mainStat": { "hp": 14, "atk": 4.5, "attackSpeed": 0.025 } },
-    { "id": "cung_do", "slot": "vu_khi_chinh", "class": "xa_tien", "name": "Cung chim Lạc", "weaponSkill": "xt_cu", "mainStat": { "hp": 12, "atk": 4.6, "attackSpeed": 0.025 } },
-    { "id": "no_lien_chau", "slot": "vu_khi_chinh", "class": "xa_tien", "name": "Nỏ liên châu", "weaponSkill": "xt_no", "mainStat": { "hp": 12, "atk": 4.6, "attackSpeed": 0.02 } },
-    { "id": "phi_cham", "slot": "vu_khi_chinh", "class": "xa_tien", "name": "Phi châm", "weaponSkill": "xt_pc", "mainStat": { "hp": 11, "atk": 4.5, "attackSpeed": 0.03 } },
-    { "id": "chuoi_cuom", "slot": "vu_khi_chinh", "class": "phap_su", "name": "Chuỗi cườm", "weaponSkill": "ps_cc", "mainStat": { "hp": 13, "atk": 4.6, "attackSpeed": 0.02 } },
-    { "id": "quat_long", "slot": "vu_khi_chinh", "class": "phap_su", "name": "Quạt lông", "weaponSkill": "ps_ql", "mainStat": { "hp": 12, "atk": 4.5, "attackSpeed": 0.025 } },
-    { "id": "gay_than", "slot": "vu_khi_chinh", "class": "phap_su", "name": "Gậy thần", "weaponSkill": "ps_gt", "mainStat": { "hp": 13, "atk": 4.8, "attackSpeed": 0.02 } }
+    {
+      "id": "mu_chien_giap",
+      "slot": "mu",
+      "armorType": "chien_giap",
+      "icon": "mu",
+      "name": "Chiến Khôi",
+      "tierNames": ["Nón Rơm Đai Tre", "Mũ Da Đính Đồng Đông Sơn", "Thiết Khôi Ngân Văn", "Linh Thú Lân Giáp Khôi", "Long Lân Hộ Quốc Thần Khôi"],
+      "mainStat": { "hp": 22, "atk": 0.5, "armor": 8 }
+    },
+    {
+      "id": "ao_chien_giap",
+      "slot": "ao",
+      "armorType": "chien_giap",
+      "icon": "ao_chien_giap",
+      "name": "Chiến Giáp",
+      "tierNames": ["Áo Vải Thô Nẹp Tre", "Giáp Đồng Thau Đông Sơn", "Hàn Thiết Chiến Giáp", "Cổ Đồng Linh Lân Giáp", "Long Lân Hoàng Kim Thần Giáp"],
+      "mainStat": { "hp": 36, "armor": 15 }
+    },
+    {
+      "id": "quan_chien_giap",
+      "slot": "quan",
+      "armorType": "chien_giap",
+      "icon": "quan",
+      "name": "Chiến Quần",
+      "tierNames": ["Quần Vải Chàm Quấn Xà Cạp", "Quần Da Thú Bọc Đồng", "Hàn Thiết Chiến Quần", "Linh Lân Hộ Hạ Giáp", "Long Lân Thiên Uy Chiến Quần"],
+      "mainStat": { "hp": 28, "armor": 11 }
+    },
+    {
+      "id": "tay_chien_giap",
+      "slot": "giap_tay",
+      "armorType": "chien_giap",
+      "icon": "giap_tay",
+      "name": "Chiến Uyển",
+      "tierNames": ["Băng Tay Dây Gai Da Thô", "Hộ Uyển Đồng Đông Sơn", "Hàn Thiết Hộ Uyển", "Bảo Ngọc Kim Cang Uyển", "Long Trảo Thần Uyển"],
+      "mainStat": { "hp": 17, "armor": 7, "attackSpeed": 0.025 }
+    },
+    {
+      "id": "chan_chien_giap",
+      "slot": "giap_chan",
+      "armorType": "chien_giap",
+      "icon": "giap_chan",
+      "name": "Chiến Ngoa",
+      "tierNames": ["Giày Cỏ Đế Da Thô", "Ủng Da Bọc Đồng", "Hàn Thiết Chiến Ngoa", "Linh Thú Trấn Địa Ngoa", "Long Hành Đạp Vân Thần Ngoa"],
+      "mainStat": { "hp": 17, "armor": 6, "moveSpeed": 0.025 }
+    },
+
+    {
+      "id": "mu_dao_bao",
+      "slot": "mu",
+      "armorType": "dao_bao",
+      "icon": "mu_dao_bao",
+      "name": "Pháp Quan",
+      "tierNames": ["Khăn Vấn Vải Thô", "Khăn Xếp Lụa Đạo Sĩ", "Huyền Y Linh Phù Quan", "Thiên Tằm Bảo Ngọc Quan", "Tiên Gia Thất Sắc Vũ Quan"],
+      "mainStat": { "hp": 18, "atk": 0.6, "magicResist": 9, "maxMp": 4 }
+    },
+    {
+      "id": "ao_dao_bao",
+      "slot": "ao",
+      "armorType": "dao_bao",
+      "icon": "ao_dao_bao",
+      "name": "Đạo Bào",
+      "tierNames": ["Áo Vải Thô Nâu Sòng", "Áo Tăng Đạo Bào Vải Gai", "Huyền Y Thêu Linh Phù", "Thiên Tằm Bảo Ngọc Đạo Bào", "Tiên Vũ Lưu Ly Thần Y"],
+      "mainStat": { "hp": 31, "armor": 1, "magicResist": 17, "maxMp": 8 }
+    },
+    {
+      "id": "quan_dao_bao",
+      "slot": "quan",
+      "armorType": "dao_bao",
+      "icon": "quan_dao_bao",
+      "name": "Pháp Thường",
+      "tierNames": ["Quần Vải Thô Mộc Mạc", "Quần Lụa Đạo Gia", "Huyền Ti Linh Văn Quần", "Thiên Tằm Lưu Quang Thường", "Tiên Vũ Thất Sắc Pháp Thường"],
+      "mainStat": { "hp": 23, "magicResist": 12, "mpRegen": 0.18 }
+    },
+    {
+      "id": "tay_dao_bao",
+      "slot": "giap_tay",
+      "armorType": "dao_bao",
+      "icon": "tay_dao_bao",
+      "name": "Linh Tụ",
+      "tierNames": ["Vòng Cổ Tay Dây Gai", "Ống Tay Lụa Khắc Chú", "Huyền Ti Linh Phù Tụ", "Thiên Tằm Bảo Ngọc Tụ", "Tiên Gia Lưu Ly Thần Tụ"],
+      "mainStat": { "hp": 15, "magicResist": 8, "mpRegen": 0.22, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "chan_dao_bao",
+      "slot": "giap_chan",
+      "armorType": "dao_bao",
+      "icon": "chan_dao_bao",
+      "name": "Linh Hài",
+      "tierNames": ["Dép Rơm Giày Cỏ Mềm", "Hài Vải Gai Đạo Sĩ", "Huyền Vân Linh Hài", "Thiên Tằm Ngự Phong Hài", "Tiên Vũ Bộ Hư Thần Hài"],
+      "mainStat": { "hp": 15, "magicResist": 7, "moveSpeed": 0.042 }
+    },
+
+    {
+      "id": "doan_kiem",
+      "slot": "vu_khi_chinh",
+      "class": "tan_tu",
+      "icon": "vu_khi_chinh",
+      "name": "Đoản Kiếm",
+      "weaponSkill": "tt_dk",
+      "tierNames": ["Đoản Kiếm Sắt Thô", "Đoản Kiếm Đồng Thau", "Hàn Thiết Đoản Kiếm", "Ngọc Lũ Linh Kiếm", "Thiên Quang Thần Kiếm"],
+      "mainStat": { "hp": 12, "atk": 4.8, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "cung_go",
+      "slot": "vu_khi_chinh",
+      "class": "tan_tu",
+      "icon": "vk_cung_no",
+      "name": "Cung Gỗ",
+      "weaponSkill": "tt_cg",
+      "tierNames": ["Cung Tre Dây Gai", "Cung Gỗ Sơn Thau", "Thiết Thai Linh Cung", "Bích Ngọc Trường Cung", "Nhật Nguyệt Thần Cung"],
+      "mainStat": { "hp": 11, "atk": 4.8, "attackSpeed": 0.025 }
+    },
+    {
+      "id": "manh_ngoc",
+      "slot": "vu_khi_chinh",
+      "class": "tan_tu",
+      "icon": "vk_quat_phap",
+      "name": "Mảnh Ngọc",
+      "weaponSkill": "tt_nt",
+      "tierNames": ["Đá Cuội Linh Khí", "Mảnh Ngọc Tàn Phiến", "Hàn Ngọc Linh Phiến", "Cổ Ngọc Giao Long Ấn", "Hồng Hoang Thiên Ngọc"],
+      "mainStat": { "hp": 11, "atk": 4.8, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "kiem_dong",
+      "slot": "vu_khi_chinh",
+      "class": "dau_si",
+      "icon": "vu_khi_chinh",
+      "name": "Đại Kiếm",
+      "weaponSkill": "ds_kd",
+      "tierNames": ["Trọng Kiếm Sắt Rèn", "Đại Kiếm Đồng Tượng Người", "Huyền Thiết Trọng Kiếm", "Trấn Nhạc Bảo Kiếm", "Thuận Thiên Thần Kiếm"],
+      "mainStat": { "hp": 15, "atk": 5.4, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "riu_xeo",
+      "slot": "vu_khi_chinh",
+      "class": "dau_si",
+      "icon": "vk_thuong_riu",
+      "name": "Rìu Xéo",
+      "weaponSkill": "ds_rx",
+      "tierNames": ["Rìu Đá Thô Sơ", "Rìu Xéo Đồng Đông Sơn", "Hàn Thiết Chiến Phủ", "Cổ Đồng Bảo Ngọc Phủ", "Khai Thiên Thần Phủ"],
+      "mainStat": { "hp": 17, "atk": 5.7, "attackSpeed": 0.015 }
+    },
+    {
+      "id": "thuong_dong",
+      "slot": "vu_khi_chinh",
+      "class": "dau_si",
+      "icon": "vk_thuong_riu",
+      "name": "Trường Thương",
+      "weaponSkill": "ds_gi",
+      "tierNames": ["Giáo Tre Mũi Sắt", "Trường Thương Đồng Lạc Việt", "Ngân Văn Hàn Thương", "Long Lân Phá Trận Thương", "Thiên Uy Thần Thương"],
+      "mainStat": { "hp": 15, "atk": 5.4, "attackSpeed": 0.025 }
+    },
+    {
+      "id": "cung_do",
+      "slot": "vu_khi_chinh",
+      "class": "xa_tien",
+      "icon": "vk_cung_no",
+      "name": "Cung Chim Lạc",
+      "weaponSkill": "xt_cu",
+      "tierNames": ["Cung Gỗ Cánh Ngắn", "Cung Đỏ Chim Lạc", "Ngân Dực Huyền Cung", "Chu Tước Bảo Cung", "Cửu Nhật Lạc Hồng Cung"],
+      "mainStat": { "hp": 12, "atk": 5.5, "attackSpeed": 0.025 }
+    },
+    {
+      "id": "no_lien_chau",
+      "slot": "vu_khi_chinh",
+      "class": "xa_tien",
+      "icon": "vk_cung_no",
+      "name": "Nỏ Liên Châu",
+      "weaponSkill": "xt_no",
+      "tierNames": ["Nỏ Tre Đơn Sơ", "Nỏ Đồng Liên Châu", "Hàn Thiết Liên Nỏ", "Kim Quy Thần Cơ Nỏ", "Cổ Loa Thiên Cơ Thần Nỏ"],
+      "mainStat": { "hp": 12, "atk": 5.5, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "phi_cham",
+      "slot": "vu_khi_chinh",
+      "class": "xa_tien",
+      "icon": "vk_cung_no",
+      "name": "Phi Châm",
+      "weaponSkill": "xt_pc",
+      "tierNames": ["Gai Tre Vót Nhọn", "Phi Châm Đồng Thau", "Ngân Quang Điểm Huyệt Châm", "Tử Ngọc Truy Hồn Châm", "Thất Sắc Lưu Ly Thần Châm"],
+      "mainStat": { "hp": 11, "atk": 5.4, "attackSpeed": 0.03 }
+    },
+    {
+      "id": "chuoi_cuom",
+      "slot": "vu_khi_chinh",
+      "class": "phap_su",
+      "icon": "vk_quat_phap",
+      "name": "Chuỗi Cườm",
+      "weaponSkill": "ps_cc",
+      "tierNames": ["Chuỗi Hạt Gỗ Mộc", "Chuỗi Cườm Đồng Cổ", "Ngân Châu Tụ Linh Tràng", "Lưu Ly Bảo Châu", "Thái Cực Hỗn Nguyên Châu"],
+      "mainStat": { "hp": 13, "atk": 5.5, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "quat_long",
+      "slot": "vu_khi_chinh",
+      "class": "phap_su",
+      "icon": "vk_quat_phap",
+      "name": "Quạt Lông",
+      "weaponSkill": "ps_ql",
+      "tierNames": ["Quạt Lá Cọ Khô", "Quạt Lông Chim Lạc", "Ngân Vũ Phong Phiến", "Khổng Tước Linh Vũ Phiến", "Cửu Thiên Phượng Vũ Thần Phiến"],
+      "mainStat": { "hp": 12, "atk": 5.4, "attackSpeed": 0.025 }
+    },
+    {
+      "id": "gay_than",
+      "slot": "vu_khi_chinh",
+      "class": "phap_su",
+      "icon": "vk_quat_phap",
+      "name": "Gậy Thần",
+      "weaponSkill": "ps_gt",
+      "tierNames": ["Gậy Gỗ Rừng Già", "Trượng Đồng Khắc Phù", "Hàn Thiết Linh Trượng", "Bích Ngọc Long Đầu Trượng", "Vạn Pháp Thiên Tôn Quyền Trượng"],
+      "mainStat": { "hp": 13, "atk": 5.7, "attackSpeed": 0.02 }
+    },
+
+    {
+      "id": "phu_ngoc_boi",
+      "slot": "vu_khi_phu",
+      "class": "tan_tu",
+      "icon": "vu_khi_phu",
+      "name": "Hộ Phù Tán Tu",
+      "subSkill": null,
+      "tierNames": ["Bùa Gỗ Bình An", "Ngọc Bội Thô Đông Sơn", "Huyền Ngọc Hộ Tâm Bội", "Địa Linh Giao Long Bội", "Thiên Mệnh Hồng Hoang Ấn"],
+      "mainStat": { "hp": 10, "atk": 2.0, "armor": 2, "magicResist": 2 }
+    },
+    {
+      "id": "phu_dao_gam",
+      "slot": "vu_khi_phu",
+      "class": "dau_si",
+      "icon": "pb_bua_dao",
+      "name": "Dao Găm",
+      "subSkill": "ds_dg",
+      "tierNames": ["Dao Găm Sắt Thô", "Dao Găm Đồng Đông Sơn", "Hàn Thiết Song Đoản Đao", "Bích Huyết Linh Đao", "Phá Không Thần Chủy"],
+      "mainStat": { "hp": 10, "atk": 2.4, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "phu_khien_dong",
+      "slot": "vu_khi_phu",
+      "class": "dau_si",
+      "icon": "vu_khi_phu",
+      "name": "Khiên Đồng",
+      "subSkill": "ds_kh",
+      "tierNames": ["Khiên Gỗ Bọc Da", "Khiên Trống Đồng", "Huyền Thiết Hộ Thuẫn", "Kim Quy Trấn Nhạc Thuẫn", "Bất Động Thiên Cang Thần Thuẫn"],
+      "mainStat": { "hp": 16, "atk": 1.6, "armor": 4, "magicResist": 2 }
+    },
+    {
+      "id": "phu_tu_va",
+      "slot": "vu_khi_phu",
+      "class": "dau_si",
+      "icon": "vu_khi_phu",
+      "name": "Tù Và",
+      "subSkill": "ds_tv",
+      "tierNames": ["Tù Và Sừng Trâu", "Tù Và Bọc Đồng", "Ngân Văn Chiến Giốc", "Long Ngâm Cổ Giốc", "Chấn Thiên Hống Thần Giốc"],
+      "mainStat": { "hp": 14, "atk": 1.9, "armor": 2, "magicResist": 2 }
+    },
+    {
+      "id": "phu_phi_tien",
+      "slot": "vu_khi_phu",
+      "class": "xa_tien",
+      "icon": "pb_bua_dao",
+      "name": "Phi Tiễn",
+      "subSkill": "xt_pt",
+      "tierNames": ["Phi Tiêu Tre Sắt", "Phi Tiễn Đồng Lạc Việt", "Hàn Tinh Tỏa Hồn Tiễn", "Tử Kim Truy Mệnh Tiễn", "Thiên La Địa Võng Thần Tiễn"],
+      "mainStat": { "hp": 9, "atk": 2.3, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "phu_loi_chau",
+      "slot": "vu_khi_phu",
+      "class": "xa_tien",
+      "icon": "vu_khi_phu",
+      "name": "Lôi Châu",
+      "subSkill": "xt_lc",
+      "tierNames": ["Hỏa Cầu Đá Lửa", "Lôi Châu Đồng Thau", "Huyền Lôi Tinh Châu", "Tử Điện Chấn Thiên Châu", "Cửu Tiêu Thần Lôi Châu"],
+      "mainStat": { "hp": 9, "atk": 2.5, "maxMp": 4 }
+    },
+    {
+      "id": "phu_ao_toi",
+      "slot": "vu_khi_phu",
+      "class": "xa_tien",
+      "icon": "vu_khi_phu",
+      "name": "Áo Tơi Lá",
+      "subSkill": "xt_at",
+      "tierNames": ["Áo Tơi Lá Cọ", "Áo Tơi Kết Tơ Đồng", "Vân Vụ Ẩn Hình Y", "Ám Ảnh Linh Vũ Y", "Vô Ảnh Hư Không Thần Y"],
+      "mainStat": { "hp": 11, "atk": 2.0, "moveSpeed": 0.025 }
+    },
+    {
+      "id": "phu_qua_bau",
+      "slot": "vu_khi_phu",
+      "class": "phap_su",
+      "icon": "vu_khi_phu",
+      "name": "Quả Bầu",
+      "subSkill": "ps_qb",
+      "tierNames": ["Quả Bầu Khô Buộc Dây", "Hồ Lô Khảm Đồng", "Ngân Văn Thu Yêu Hồ Lô", "Tử Kim Linh Lung Bầu", "Thôn Thiên Tạo Hóa Hồ Lô"],
+      "mainStat": { "hp": 11, "atk": 2.1, "magicResist": 3, "maxMp": 5 }
+    },
+    {
+      "id": "phu_bua_chu",
+      "slot": "vu_khi_phu",
+      "class": "phap_su",
+      "icon": "pb_bua_dao",
+      "name": "Bùa Chú",
+      "subSkill": "ps_bu",
+      "tierNames": ["Bùa Giấy Dó Mực Than", "Linh Phù Chu Sa", "Ngân Triện Độn Không Phù", "Tử Kim Thông Thiên Phù", "Thái Thượng Tiên Thiên Thần Phù"],
+      "mainStat": { "hp": 9, "atk": 2.3, "mpRegen": 0.2, "moveSpeed": 0.02 }
+    },
+    {
+      "id": "phu_hinh_nhan",
+      "slot": "vu_khi_phu",
+      "class": "phap_su",
+      "icon": "vu_khi_phu",
+      "name": "Hình Nhân Thế Mạng",
+      "subSkill": "ps_mt",
+      "tierNames": ["Hình Nhân Rơm Bện", "Hình Nhân Gỗ Khắc Phù", "Huyền Mộc Thế Mạng Ngẫu", "Ngọc Cốt Linh Hồn Ngẫu", "Tiên Thiên Hóa Thân Thần Ngẫu"],
+      "mainStat": { "hp": 10, "atk": 2.5, "maxMp": 6 }
+    }
   ]
 }

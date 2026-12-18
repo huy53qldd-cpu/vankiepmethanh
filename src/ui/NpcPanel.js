@@ -139,7 +139,7 @@ export class NpcPanel {
     const { inv, selected: it, npc } = this;
     this.statEl.innerHTML = `${purseHtml(inv)}${this.note ? `<em>${this.note}</em>` : ''}`;
     if (npc.id === 'tho_ren') this.leftEl.innerHTML = wornCells(inv, it);
-    else this.leftEl.innerHTML = cells(this.left, npc.id === 'thu_tu' ? STORE_SIZE : SLOTS.length, it);
+    else this.leftEl.innerHTML = cells(this.left, npc.id === 'thu_tu' ? STORE_SIZE : Math.max(SLOTS.length, this.left.length), it);
     this.gridEl.innerHTML = cells(inv.bag, BAG_SIZE, it);
     this.infoEl.innerHTML = it ? infoHtml(it, this.player, this.offer(it)) : `<p>${HINT[npc.id]}</p>`;
   }

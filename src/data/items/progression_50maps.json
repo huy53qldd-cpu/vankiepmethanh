@@ -1,0 +1,10 @@
+{
+  "_note": "Đường cong độ khó Quái & Boss xuyên suốt 50 Map (5 Vùng × 10 Tầng) khớp toán học không lạm phát Liên Minh Huyền Thoại. Tránh hoàn toàn mũ 1.12^49 = 258x; cân khớp chính xác với tăng trưởng DPS (~15x) và EHP (~38x) của người chơi để TTK Boss luôn mượt trong dải 34s–56s và quái tầng cao đủ sức ép chiến thuật Chiến Giáp vs Đạo Bào.",
+  "regions": [
+    { "region": 0, "id": "khoi_nguyen", "name": "Khởi Nguyên · Dẫn Linh", "maps": [1, 10], "giai": "tan_thu", "hpRange": [1.0, 2.25], "atkRange": [1.0, 2.55], "defAddRange": [0, 12] },
+    { "region": 1, "id": "vung_2", "name": "Cổ Trạch · Tụ Khí", "maps": [11, 20], "giai": "hoang", "hpRange": [2.45, 3.25], "atkRange": [2.95, 5.4], "defAddRange": [15, 28] },
+    { "region": 2, "id": "vung_3", "name": "Hàn Sơn · Ngưng Thần", "maps": [21, 30], "giai": "huyen", "hpRange": [3.65, 5.35], "atkRange": [6.1, 9.8], "defAddRange": [32, 48] },
+    { "region": 3, "id": "vung_4", "name": "Long Uyên · Hóa Đạo", "maps": [31, 40], "giai": "dia", "hpRange": [5.95, 7.95], "atkRange": [10.8, 16.5], "defAddRange": [53, 72] },
+    { "region": 4, "id": "vung_5", "name": "Thiên Môn · Chân Tiên", "maps": [41, 50], "giai": "thien", "hpRange": [8.65, 11.4], "atkRange": [18.0, 27.5], "defAddRange": [78, 98] }
+  ]
+}

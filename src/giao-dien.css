@@ -354,7 +354,13 @@ body.lang #minimap-box {
 }
 
 .bag-head {
-  padding: 0 0 0 30px;
+  padding: 0 0 0 14px;
+  gap: 10px;
+}
+
+.bag-head .stats {
+  font-size: 11.4px;
+  white-space: nowrap;
 }
 
 .bag-box .cell {
@@ -416,6 +422,143 @@ body.lang #minimap-box {
 
 .do.vu_khi_chinh {
   background-image: url('./assets/giao-dien/vu_khi_chinh.webp');
+}
+
+.do.vu_khi_thien {
+  background-image: url('./assets/giao-dien/vu_khi_thien.webp');
+}
+
+.do.vu_khi_phu {
+  background-image: url('./assets/giao-dien/vu_khi_phu.webp');
+}
+
+.do.vk_thuong_riu {
+  background-image: url('./assets/giao-dien/vk_thuong_riu.webp');
+}
+
+.do.vk_cung_no {
+  background-image: url('./assets/giao-dien/vk_cung_no.webp');
+}
+
+.do.vk_quat_phap {
+  background-image: url('./assets/giao-dien/vk_quat_phap.webp');
+}
+
+.do.pb_bua_dao {
+  background-image: url('./assets/giao-dien/pb_bua_dao.webp');
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.bag-head .stats em {
+  display: inline-block;
+  margin-left: 10px;
+  max-width: 440px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-style: italic;
+  color: #e6cba0;
+  opacity: 0.92;
+}
+
+.do.ao_chien_giap {
+  background-image: url('./assets/giao-dien/ao_chien_giap.webp');
+}
+
+.do.mu_dao_bao {
+  background-image: url('./assets/giao-dien/mu_dao_bao.webp');
+}
+
+.do.ao_dao_bao {
+  background-image: url('./assets/giao-dien/ao_dao_bao.webp');
+}
+
+.do.quan_dao_bao {
+  background-image: url('./assets/giao-dien/quan_dao_bao.webp');
+}
+
+.do.tay_dao_bao {
+  background-image: url('./assets/giao-dien/tay_dao_bao.webp');
+}
+
+.do.chan_dao_bao {
+  background-image: url('./assets/giao-dien/chan_dao_bao.webp');
+}
+
+.bag-box .cell .q-tag {
+  position: absolute;
+  bottom: 2px;
+  left: 3px;
+  z-index: 2;
+  padding: 1px 3px;
+  border-radius: 2px;
+  font: 800 9px/1 system-ui, sans-serif;
+  font-style: normal;
+  color: #fff6dc;
+  background: rgba(14, 8, 5, 0.82);
+  border: 1px solid rgba(255, 224, 138, 0.35);
+}
+
+.bag-box .cell .q-tag.q-thuong {
+  color: #ffe382;
+  border-color: #f4c44e;
+}
+
+.bag-box .info .arch-badge {
+  display: inline-block;
+  margin: 2px 0 4px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 11px;
+  opacity: 1;
+}
+
+.bag-box .info .arch-phys {
+  color: #ffd89a;
+  background: rgba(168, 92, 28, 0.38);
+  border: 1px solid rgba(235, 168, 72, 0.55);
+}
+
+.bag-box .info .arch-magic {
+  color: #a6f0ff;
+  background: rgba(24, 98, 138, 0.42);
+  border: 1px solid rgba(86, 208, 255, 0.55);
+}
+
+.bag-box .info .arch-wpn {
+  color: #ffe8a6;
+  background: rgba(140, 36, 24, 0.42);
+  border: 1px solid rgba(240, 184, 76, 0.55);
+}
+
+@keyframes prismaticShift {
+  0% { filter: hue-rotate(0deg) brightness(1.08); }
+  50% { filter: hue-rotate(165deg) brightness(1.22); }
+  100% { filter: hue-rotate(360deg) brightness(1.08); }
+}
+
+.bag-box .cell[data-r='3'] {
+  box-shadow: 0 0 8px rgba(196, 113, 255, 0.45), inset 0 0 6px rgba(255, 212, 118, 0.25);
+}
+
+.bag-box .cell.prismatic {
+  border-image: linear-gradient(135deg, #ffd95e, #ff6bd6, #4de8ff, #6dff9e, #ffd95e) 1;
+  box-shadow: 0 0 12px rgba(255, 217, 94, 0.65), inset 0 0 10px rgba(120, 232, 255, 0.35);
+  animation: prismaticShift 4.5s linear infinite;
+}
+
+.prismatic-text,
+.pham.prismatic {
+  background: linear-gradient(90deg, #ffe37e, #ff8ae2, #6df0ff, #8bffad, #ffe37e);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .bag-box .row button,
@@ -1623,12 +1766,14 @@ body.lang #btn-dash {
    CHẶNG 4: ĐÀI THẦN BINH & NHÂN VẬT VÒNG XOAY 3D (VIDEO MẪU 2 — ZERO BLACK CUT)
    ============================================================================ */
 body.carousel-3d-open #hud,
+body.carousel-3d-open #hud,
 body.carousel-3d-open #controls,
 body.carousel-3d-open #mob-bars,
 body.carousel-3d-open #numbers {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: none !important;
 }
 
 #hud,

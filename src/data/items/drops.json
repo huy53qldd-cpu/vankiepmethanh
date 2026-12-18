@@ -1,11 +1,31 @@
 {
-  "_note": "Rơi đồ theo nguồn. Quái đông gấp 3 nên mỗi con rơi còn khoảng 1/3, thủ lĩnh 15% (HUY duyệt 2026-12-08). chance: tỷ lệ rơi mỗi lần; count: số món; min: phẩm thấp nhất (kho báu ẩn từ Huyền trở lên, GDD 7.3). elementMap: tỷ lệ món mang đúng hành của map, còn lại ngẫu nhiên 5 hành. bag: số ô túi đồ.",
-  "_pending": ["elite.min", "boss", "elementMap", "bag"],
-  "normal": { "chance": 0.03, "count": 1, "min": "pham" },
-  "leader": { "chance": 0.15, "count": 1, "min": "pham" },
-  "elite": { "chance": 1, "count": 1, "min": "linh" },
-  "boss": { "chance": 1, "count": 2, "min": "linh" },
-  "treasure": { "chance": 1, "count": 1, "min": "huyen" },
+  "_note": "Bảng rơi trang bị khóa chặt theo Phẩm Giai của tầng Map (1..50). Trong mỗi vùng 10 tầng, chất lượng phân hóa qua Hạ / Trung / Thượng Phẩm nội giai. Riêng Đại Boss cuối vùng (Tầng 10/20/30/40) có breakthroughChance rơi 1 món Hạ Phẩm của Giai kế tiếp.",
+  "normal": {
+    "chance": 0.04,
+    "count": 1,
+    "qualityWeights": { "ha": 0.7, "trung": 0.25, "thuong": 0.05 }
+  },
+  "leader": {
+    "chance": 0.18,
+    "count": 1,
+    "qualityWeights": { "ha": 0.42, "trung": 0.45, "thuong": 0.13 }
+  },
+  "elite": {
+    "chance": 1,
+    "count": 1,
+    "qualityWeights": { "ha": 0, "trung": 0.65, "thuong": 0.35 }
+  },
+  "boss": {
+    "chance": 1,
+    "count": 2,
+    "qualityWeights": { "ha": 0, "trung": 0.5, "thuong": 0.5 },
+    "breakthroughChance": 0.22
+  },
+  "treasure": {
+    "chance": 1,
+    "count": 1,
+    "qualityWeights": { "ha": 0, "trung": 0, "thuong": 1.0 }
+  },
   "elementMap": 0.4,
   "bag": 24
 }

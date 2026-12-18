@@ -1,24 +1,38 @@
 import eco from '../data/economy.json';
-import { BAG_SIZE, BASES, slotOf, sumStats } from './items.js';
+import { BAG_SIZE, BASES, freshUid, giaiOf, normalizeItem, slotOf, sumStats } from './items.js';
 import { deathLoss, makeStock, salvageValue, sellPrice, buyPrice, today, upgradeCost } from './economy.js';
 
 export const STORE_SIZE = eco.store;
-const valid = (list) => (list || []).filter((it) => it && BASES[it.base]);
+const valid = (list) => (list || []).map(normalizeItem).filter((it) => it && BASES[it.base]);
 
-// Túi đồ, đồ đang mặc, tiền đồng, đồng vụn, kho ở làng, hàng chợ phiên. Giữ khi chết và khi chơi lại map (GDD 2.3).
+// Túi đồ, đồ đang mặc (7 ô), tiền đồng, đồng vụn, kho ở làng, hàng chợ phiên khóa theo Phẩm Giai.
 export class Inventory {
   constructor(saved, onChange) {
-    this.bag = valid(saved?.bag);
-    this.store = valid(saved?.store);
+    const seen = new Set();
+    const ensureUnique = (it) => {
+      if (!it) return null;
+      if (!it.uid || seen.has(it.uid)) it.uid = freshUid();
+      seen.add(it.uid);
+      return it;
+    };
+    this.bag = valid(saved?.bag).map(ensureUnique);
+    this.store = valid(saved?.store).map(ensureUnique);
     this.equipped = {};
-    for (const [slot, it] of Object.entries(saved?.equipped || {})) if (it && BASES[it.base]) this.equipped[slot] = it;
+    for (const [slot, rawIt] of Object.entries(saved?.equipped || {})) {
+      const it = ensureUnique(normalizeItem(rawIt));
+      if (it && BASES[it.base]) this.equipped[slot] = it;
+    }
     this.coins = saved?.coins || 0;
     this.scrap = saved?.scrap || 0;
-    // Đan dược, nguyên liệu (việc 3.7): { id: số lượng }
     this.pills = { ...(saved?.pills || {}) };
-    this.shop = { day: saved?.shop?.day || '', items: valid(saved?.shop?.items) };
+    this.shop = {
+      day: saved?.shop?.day || '',
+      giai: saved?.shop?.giai || '',
+      job: saved?.shop?.job || '',
+      items: valid(saved?.shop?.items).map(ensureUnique),
+    };
     this.onChange = onChange;
-    this.unseen = false; // có món mới chưa xem
+    this.unseen = false;
   }
 
   get full() {
@@ -44,13 +58,14 @@ export class Inventory {
 
   add(it) {
     if (this.full) return false;
-    this.bag.push(it);
+    const norm = normalizeItem(it);
+    if (!norm) return false;
+    this.bag.push(norm);
     this.unseen = true;
     this.onChange();
     return true;
   }
 
-  // Lấy món ra khỏi túi; false nếu không có trong túi
   take(it) {
     const i = this.bag.indexOf(it);
     if (i < 0) return false;
@@ -86,14 +101,12 @@ export class Inventory {
     this.onChange();
   }
 
-  // Chết: mất một phần tiền đang mang (GDD 2.3). Trả về số tiền mất
   loseCoins() {
     const n = deathLoss(this.coins);
     if (n) this.addCoins(-n);
     return n;
   }
 
-  // Ông thủ từ: cất vào kho / lấy ra
   toStore(it) {
     if (this.storeFull || !this.take(it)) return;
     this.store.push(it);
@@ -108,7 +121,6 @@ export class Inventory {
     this.onChange();
   }
 
-  // Thợ rèn. Trả về 'ok' | 'fail' | null (không đủ tiền, đồng vụn, hoặc đã tối đa)
   upgrade(it, rng = Math.random) {
     const c = upgradeCost(it);
     if (!c || this.coins < c.coin || this.scrap < c.scrap) return null;
@@ -130,10 +142,13 @@ export class Inventory {
     return n;
   }
 
-  // Bà hàng chợ phiên: sang ngày mới thì đổi hàng
+  // Bà hàng chợ phiên: đổi hàng khi sang ngày mới HOẶC khi người chơi đột phá sang Phẩm Giai / Nghề mới
   openShop(level, jobId = null) {
-    if (this.shop.day === today()) return;
-    this.shop = { day: today(), items: makeStock(level, jobId) };
+    const gId = giaiOf(level).id;
+    const jKey = jobId || 'tan_tu';
+    const hasOutOfTier = this.shop.items.some((it) => it.rarity !== gId);
+    if (this.shop.day === today() && this.shop.giai === gId && this.shop.job === jKey && this.shop.items.length > 0 && !hasOutOfTier) return;
+    this.shop = { day: today(), giai: gId, job: jKey, items: makeStock(level, jobId) };
     this.onChange();
   }
 
@@ -155,7 +170,6 @@ export class Inventory {
     return true;
   }
 
-  // Số đan / nguyên liệu đang có
   count(id) {
     return this.pills[id] || 0;
   }
@@ -165,7 +179,6 @@ export class Inventory {
     this.onChange?.();
   }
 
-  // Mua ở Ông lang: đủ tiền và chưa mang tối đa
   buyPill(def, id) {
     if (this.coins < def.price || this.count(id) >= def.carry) return false;
     this.coins -= def.price;
@@ -173,7 +186,6 @@ export class Inventory {
     return true;
   }
 
-  // Luyện theo công thức { nguyên liệu: số, coins: tiền }
   canBrew(recipe) {
     return Object.entries(recipe).every(([k, n]) => (k === 'coins' ? this.coins : this.count(k)) >= n);
   }

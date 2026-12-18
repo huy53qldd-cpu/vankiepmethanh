@@ -641,10 +641,10 @@ body {
 
 .bag-box {
   display: grid;
-  grid-template: auto minmax(0, 1fr) / 150px minmax(0, 1fr) 210px;
+  grid-template: auto minmax(0, 1fr) / 154px minmax(0, 1fr) 252px;
   gap: 8px 12px;
-  width: min(760px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px));
-  height: min(340px, calc(100dvh - 16px));
+  width: min(850px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 20px));
+  height: min(378px, calc(100dvh - 14px));
   padding: 10px 14px;
   border: 2px solid var(--vang-kim);
   border-radius: 8px;
@@ -681,7 +681,7 @@ body {
 }
 
 .bag-box .worn {
-  grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr;
+  grid-template: repeat(4, minmax(0, 1fr)) / 1fr 1fr;
 }
 
 .bag-box .grid {
@@ -721,7 +721,8 @@ body {
 
 .bag-box .info {
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
   font-size: 12px;
   line-height: 1.35;
 }

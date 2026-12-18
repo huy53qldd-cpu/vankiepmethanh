@@ -14,7 +14,7 @@ import { makeHero } from '../render/hero.js';
 import { Monster } from '../ai/Monster.js';
 import { BasicAttack } from '../skills/BasicAttack.js';
 import { VfxManager } from '../vfx/VfxManager.js';
-import { computeDamage } from '../combat/damage.js';
+import { computeDamage, floorDifficulty } from '../combat/damage.js';
 import { SealQuest } from './SealQuest.js';
 import { BossRoom } from './BossRoom.js';
 import { Secrets } from './Secrets.js';
@@ -23,7 +23,7 @@ import { Traps } from '../map/Traps.js';
 import { Nav } from '../map/Nav.js';
 import { makeRng } from './rng.js';
 import { Inventory } from '../items/Inventory.js';
-import { BASES } from '../items/items.js';
+import { BASES, makeStarterLoadout } from '../items/items.js';
 import { Realm } from './Realm.js';
 import pills from '../data/items/pills.json';
 import classes from '../data/classes.json';
@@ -120,12 +120,20 @@ export class Game {
     this.realm = this.player.realm = new Realm(char?.realm);
     this.player.inventory = new Inventory(char, () => {
       this.player.applyGear();
+      this.player.baseEmissive = this.player.flashMats.map((m) => m.emissive.clone());
       const wornWeapon = this.player.inventory.equipped.vu_khi_chinh;
       const wornSkill = wornWeapon && BASES[wornWeapon.base]?.weaponSkill;
-      if (wornSkill && this.weapons?.includes(wornSkill) && wornSkill !== this.weapon) {
+      if (wornSkill && SKILLS[wornSkill] && wornSkill !== this.weapon) {
         this.weapon = wornSkill;
         this.player.model.setWeapon(BORROW[wornSkill] || wornSkill, wornSkill);
         this.player.onWeaponChanged();
+      }
+      const wornSub = this.player.inventory.equipped.vu_khi_phu;
+      const wornSubSkill = wornSub && BASES[wornSub.base]?.subSkill;
+      if (wornSubSkill && SUBS[wornSubSkill] && (!this.player.job || SUBS[wornSubSkill].class === this.player.job.id) && wornSubSkill !== this.sub) {
+        this.sub = wornSubSkill;
+        napMonPhu(this.sub);
+        this.subSkill?.reset();
       }
       // Đổi vũ khí khác hành: Gậy thần đổi dạng đòn theo (thiên thạch / gai đất)
       if (this.attack) {
@@ -148,10 +156,11 @@ export class Game {
     this.player.model.setWeapon(BORROW[this.weapon] || this.weapon, this.weapon);
     this.player.onWeaponChanged();
     this.attack = new BasicAttack(this.skillFor(this.weapon), this);
-    // Vũ khí phụ (việc 3.11): 1 món của nghề, đổi trong menu
+    // Vũ khí phụ (việc 3.11): 1 món của nghề, đổi trong menu hoặc qua ô Pháp bảo phụ trong Túi đồ
     this.sub = SUBS[char?.sub] && SUBS[char.sub].class === this.player.job?.id ? char.sub : this.subs[0] || null;
     this.subSkill = new SubSkill(this);
     napMonPhu(this.sub);
+    this.ensureStarterGear(false);
 
     // Vòng đỏ cam dưới chân quái đang được tự nhắm (GDD 9.2)
     this.targetRing = new THREE.Mesh(
@@ -252,9 +261,41 @@ export class Game {
 
   setSub(id) {
     this.sub = id;
+    if (id && this.player.inventory?.equipped?.vu_khi_phu) {
+      const matchBase = Object.values(BASES).find((b) => b.slot === 'vu_khi_phu' && b.subSkill === id);
+      if (matchBase) {
+        this.player.inventory.equipped.vu_khi_phu.base = matchBase.id;
+        this.player.inventory.equipped.vu_khi_phu.element = this.player.element;
+        this.player.applyGear();
+        this.player.baseEmissive = this.player.flashMats.map((m) => m.emissive.clone());
+      }
+    }
     napMonPhu(id);
     this.subSkill.reset();
     this.saveChar();
+  }
+
+  // Bảo đảm nhân vật Cấp 1 luôn khoác đúng bộ trang bị Tân Thủ mộc mạc (áo vải thô, giày cỏ, vũ khí tân thủ)
+  ensureStarterGear(replaceStarter = false) {
+    const eq = this.player.inventory?.equipped;
+    if (!eq) return;
+    const starter = makeStarterLoadout({
+      weaponSkill: this.weapon,
+      subSkill: this.sub,
+      jobId: this.player.job?.id || null,
+      element: this.player.element,
+    });
+    let changed = false;
+    for (const [slot, item] of Object.entries(starter)) {
+      if (!eq[slot] || (replaceStarter && eq[slot].starter && (eq[slot].upgrade || 0) === 0)) {
+        eq[slot] = item;
+        changed = true;
+      }
+    }
+    if (changed) {
+      this.player.applyGear();
+      this.player.baseEmissive = this.player.flashMats.map((m) => m.emissive.clone());
+    }
   }
 
   // Nút skill vũ khí phụ; moveDir: hướng joystick (Bùa)
@@ -297,17 +338,24 @@ export class Game {
       if (this.player.inventory?.equipped?.vu_khi_chinh) {
         this.player.inventory.equipped.vu_khi_chinh.element = element;
       }
+      if (this.player.inventory?.equipped?.vu_khi_phu) {
+        this.player.inventory.equipped.vu_khi_phu.element = element;
+      }
     }
     this.player.job = jobId ? classes.data.find((c) => c.id === jobId) || null : null;
-    this.player.applyGear();
-    this.player.mp = this.player.maxMp;
-    this.player.hp = this.player.maxHp;
     const targetSub = subId && SUBS[subId] && SUBS[subId].class === this.player.job?.id ? subId : this.subs[0] || null;
     this.sub = targetSub;
     napMonPhu(this.sub);
     this.subSkill.reset();
     const targetWeapon = weaponId && SKILLS[weaponId] ? weaponId : this.weapons[0];
+    this.weapon = targetWeapon;
+    this.ensureStarterGear(true);
     this.setWeapon(targetWeapon);
+    if (this.sub) this.setSub(this.sub);
+    this.player.applyGear();
+    this.player.baseEmissive = this.player.flashMats.map((m) => m.emissive.clone());
+    this.player.mp = this.player.maxMp;
+    this.player.hp = this.player.maxHp;
   }
 
   // Bẫy, trống đồng, kho báu: vị trí cố định theo seed. Trống và kho báu nằm ở đường cụt.
@@ -527,11 +575,24 @@ export class Game {
     if (this.onFinish) this.onFinish(this.time);
   }
 
-  // Độ khó tăng dần theo map (maps.json: difficulty, việc 3.6): nhân máu và công của quái, boss
+  // Đường cong độ khó không lạm phát xuyên suốt 50 Map chuẩn LMHT (progression_50maps.json)
   harder(def) {
-    const d = this.mapDef.difficulty;
-    if (!d || (d.hp === 1 && d.atk === 1)) return def;
-    return { ...def, stats: { ...def.stats, hp: Math.round(def.stats.hp * d.hp), atk: def.stats.atk * d.atk } };
+    const fd = floorDifficulty(this.mapDef?.index || 1);
+    if (fd.hp === 1 && fd.atk === 1 && fd.defAdd === 0) return def;
+    const baseArmor = def.stats.armor || 0;
+    const baseMr = def.stats.magicResist || 0;
+    const armorWeight = baseArmor >= baseMr ? 1.0 : 0.45;
+    const mrWeight = baseMr >= baseArmor ? 1.0 : 0.45;
+    return {
+      ...def,
+      stats: {
+        ...def.stats,
+        hp: Math.max(1, Math.round(def.stats.hp * fd.hp)),
+        atk: +(def.stats.atk * fd.atk).toFixed(2),
+        armor: +(baseArmor + fd.defAdd * armorWeight).toFixed(1),
+        magicResist: +(baseMr + fd.defAdd * mrWeight).toFixed(1),
+      },
+    };
   }
 
   spawnMonster(id, x, z, opts) {
@@ -644,11 +705,15 @@ export class Game {
     const [sx, sz] = this.maze.startRoom.center;
     this.player.mapBoostMul = 1;
     this.player.applyGear();
-    const needScale = Math.max(1, (this.mapDef.difficulty?.hp || 1) * 0.88);
-    const curRatio = this.player.maxHp / ((this.player.cfg.maxHp || 100) * (this.player.job?.stats?.hpMul || 1));
-    if (this.mapDef.index > 1 && curRatio < needScale) {
-      this.player.mapBoostMul = needScale / Math.max(1, curRatio);
-      this.player.applyGear();
+    // Hộ Mạch Long Khí chỉ hỗ trợ khi người chơi nhảy cóc từ Menu sang tầng cao hơn cấp hiện tại để xem trước map
+    if (this.mapDef.index > this.player.level + 2) {
+      const fd = floorDifficulty(this.mapDef.index);
+      const needScale = Math.max(1, fd.hp * 0.78);
+      const curRatio = this.player.maxHp / ((this.player.cfg.maxHp || 100) * (this.player.job?.stats?.hpMul || 1));
+      if (curRatio < needScale) {
+        this.player.mapBoostMul = needScale / Math.max(1, curRatio);
+        this.player.applyGear();
+      }
     }
     this.player.reset(sx, sz);
     this.time = 0;

@@ -1,7 +1,6 @@
 {
-  "_note": "Tiền đồng, đồng vụn, rèn, buôn bán (GDD 2.3, 7.3, 8). Mọi giá ở map 1, map sau nhân (1 + growth x (số map - 1)). coins: chance = tỷ lệ rơi, range = số tiền mỗi lần. deathLoss: phần tiền mất khi chết (GDD 2.3).",
-  "_pending": ["coins", "growth", "upgrade.coin", "upgrade.scrap", "upgrade.chance", "salvage", "sell", "shop", "store", "townCalm"],
-  "growth": 0.25,
+  "_note": "Kinh tế, Chợ Làng & Tôi Luyện 5 Giai (chống lạm phát xuyên suốt 50 Map). Chợ Làng khóa chặt theo Phẩm Giai cao nhất người chơi đã mở khóa, phân bổ Hạ / Trung / Thượng Phẩm nội giai.",
+  "growth": 0.12,
   "deathLoss": 0.1,
   "coins": {
     "normal": { "chance": 0.25, "range": [2, 5] },
@@ -11,12 +10,41 @@
     "treasure": { "chance": 1, "range": [50, 70] }
   },
   "coinRadius": 2.4,
-  "_upgradeNote": "Tôi luyện (GDD 7.3): mỗi cấp +perLevel chỉ số chính, tối đa max. Lên cấp n tốn coin x n tiền và scrap x n đồng vụn. chance: tỷ lệ thành công khi lên cấp đó, không ghi = chắc chắn. Thất bại: giữ cấp, mất đồng vụn, không mất tiền. totalCap: trần tổng % tăng.",
-  "upgrade": { "max": 15, "perLevel": 0.03, "totalCap": 1, "coin": 15, "scrap": 1, "chance": { "11": 0.8, "12": 0.7, "13": 0.6, "14": 0.5, "15": 0.4 } },
-  "salvage": { "pham": 1, "linh": 2, "huyen": 4, "dia": 8, "thien": 16, "tien": 30 },
-  "sell": { "pham": 8, "linh": 15, "huyen": 40, "dia": 120, "thien": 400, "tien": 1000 },
-  "shop": { "slots": 6, "price": { "pham": 40, "linh": 90, "huyen": 260, "dia": 800 }, "weight": { "pham": 0.35, "linh": 0.45, "huyen": 0.18, "dia": 0.02 } },
+  "_upgradeNote": "Tôi luyện +1 -> +15: mỗi cấp +2.5% chỉ số chính của món đồ (tối đa +37.5% ở +15, trần tổng hợp mệnh + tôi luyện +48%) để tránh nhân lạm phát cấp số nhân.",
+  "upgrade": {
+    "max": 15,
+    "perLevel": 0.025,
+    "totalCap": 0.48,
+    "coin": 14,
+    "scrap": 1,
+    "chance": { "11": 0.8, "12": 0.7, "13": 0.6, "14": 0.5, "15": 0.4 }
+  },
+  "salvage": {
+    "tan_thu": 1,
+    "hoang": 3,
+    "huyen": 6,
+    "dia": 12,
+    "thien": 24
+  },
+  "sell": {
+    "tan_thu": 10,
+    "hoang": 26,
+    "huyen": 65,
+    "dia": 150,
+    "thien": 340
+  },
+  "shop": {
+    "slots": 8,
+    "price": {
+      "tan_thu": 45,
+      "hoang": 115,
+      "huyen": 280,
+      "dia": 640,
+      "thien": 1420
+    },
+    "qualityMul": { "ha": 1.0, "trung": 1.35, "thuong": 1.85 },
+    "qualityWeights": { "ha": 0.45, "trung": 0.42, "thuong": 0.13 }
+  },
   "store": 36,
-  "_townNote": "Hồi thành: phải qua townCalm giây không đánh trúng và không bị đánh.",
   "townCalm": 4
 }

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import elements from '../data/elements.json';
 import classes from '../data/classes.json';
 import passivesData from '../data/passives.json';
-import { BASES, mpCap } from '../items/items.js';
+import { BASES, RARITY, mpCap } from '../items/items.js';
 
 const PASSIVES = passivesData.data;
 
@@ -167,29 +167,45 @@ export class Player {
     const s = this.gear;
     return {
       atk: this.atk,
+      baseAtk: this.baseAtk,
+      bonusAtk: this.bonusAtk,
       element: this.attackElement,
       armor: this.armor,
       magicResist: this.magicResist,
-      critChance: (s?.critChance || 0) + (this.biomeCritBonus || 0),
-      critMul: 1.5 + (s?.critDamage || 0),
-      penetration: s?.penetration || 0,
+      critChance: Math.min(0.75, (s?.critChance || 0) + (this.biomeCritBonus || 0)),
+      critMul: Math.min(2.05, 1.5 + (s?.critDamage || 0)),
+      penetration: Math.min(0.4, s?.penetration || 0),
+      lethality: Math.min(36, s?.lethality || 0),
       resist: s?.resist,
     };
   }
 
+  // Công Cơ Bản (Base ATK theo cấp độ & nghề — không nhân chồng với trang bị)
+  get baseAtk() {
+    return (this.cfg.atk + (this.realm?.stat('atk') || 0)) * (this.job?.stats?.atkMul || 1);
+  }
+
+  // Công Cộng Thêm (Bonus ATK từ Vũ khí chính, Pháp bảo phụ & Trang bị)
+  get bonusAtk() {
+    return this.gear?.atk || 0;
+  }
+
+  // Tổng Công Kích chuẩn LMHT: (Base ATK + Bonus ATK) × (1 + tổng_%_tăng_công_tuyến_tính)
   get atk() {
-    const base = (this.cfg.atk + (this.realm?.stat('atk') || 0)) * (this.job?.stats?.atkMul || 1) + (this.gear?.atk || 0);
     const hoaBonus = this.element === 'hoa' && this.hoaStacks > 0 ? this.hoaStacks * (PASSIVES.hoa?.atkPerStack || 0.03) : 0;
-    return base * (1 + hoaBonus) * (this.biomeAtkMul || 1) * (this.mapBoostMul || 1);
+    const biomeBonus = (this.biomeAtkMul || 1) - 1;
+    const boostBonus = (this.mapBoostMul || 1) - 1;
+    const additivePct = Math.max(0, hoaBonus + biomeBonus + boostBonus);
+    return (this.baseAtk + this.bonusAtk) * (1 + additivePct);
   }
 
   get armor() {
     const a = this.cfg.armor + (this.gear?.armor || 0) + (this.realm?.stat('armor') || 0);
-    let mul = 1 + (this.guard ? this.guard.armor : 0);
+    let addPct = this.guard ? this.guard.armor : 0;
     if (this.element === 'tho' && PASSIVES.tho) {
-      mul += this.stillT >= PASSIVES.tho.standSec ? PASSIVES.tho.standArmorPct : PASSIVES.tho.baseArmorPct;
+      addPct += this.stillT >= PASSIVES.tho.standSec ? PASSIVES.tho.standArmorPct : PASSIVES.tho.baseArmorPct;
     }
-    return a * mul;
+    return a * (1 + addPct);
   }
 
   lifestealRate(isRanged = false) {
@@ -204,7 +220,47 @@ export class Player {
   }
 
   get magicResist() {
-    return this.cfg.magicResist + (this.gear?.magicResist || 0);
+    const mr = (this.cfg.magicResist ?? 10) + (this.gear?.magicResist || 0) + (this.realm?.stat('magicResist') || 0);
+    const addPct = this.guard ? (this.guard.armor || 0) * 0.5 : 0;
+    return mr * (1 + addPct);
+  }
+
+  // Bậc Phẩm Giai cao nhất của Vũ khí và Trang bị đang mặc (0 = Tân Thủ .. 4 = Thiên Giai) dùng cho VFX hào quang
+  get weaponGiaiRank() {
+    const w = this.inventory?.equipped?.vu_khi_chinh;
+    return w ? RARITY[w.rarity]?.rank ?? 0 : 0;
+  }
+
+  get equippedGiaiRank() {
+    const eq = this.inventory?.equipped;
+    if (!eq) return 0;
+    let sum = 0;
+    let n = 0;
+    let hi = 0;
+    for (const it of Object.values(eq)) {
+      if (!it) continue;
+      const r = RARITY[it.rarity]?.rank ?? 0;
+      sum += r;
+      n++;
+      if (r > hi) hi = r;
+    }
+    return n ? Math.max(hi, Math.round(sum / n)) : 0;
+  }
+
+  // Nhánh phòng thủ chủ đạo đang vận: 'chien_giap' | 'dao_bao' | 'hon_hop'
+  get defenseArchetype() {
+    const eq = this.inventory?.equipped;
+    if (!eq) return 'chien_giap';
+    let cg = 0;
+    let db = 0;
+    for (const slot of ['mu', 'ao', 'quan', 'giap_tay', 'giap_chan']) {
+      const b = eq[slot] && BASES[eq[slot].base];
+      if (b?.armorType === 'chien_giap') cg++;
+      else if (b?.armorType === 'dao_bao') db++;
+    }
+    if (db > cg) return 'dao_bao';
+    if (cg > db) return 'chien_giap';
+    return cg > 0 ? 'hon_hop' : 'chien_giap';
   }
 
   get moveSpeed() {
@@ -215,9 +271,10 @@ export class Player {
   applyGear() {
     this.gear = this.inventory.stats(this.element);
     const baseHp = (this.cfg.maxHp + (this.realm?.stat('maxHp') || 0)) * (this.job?.stats?.hpMul || 1);
-    this.maxHp = Math.round((baseHp + this.gear.hp) * (this.mapBoostMul || 1));
+    this.maxHp = Math.round((baseHp + (this.gear?.hp || 0)) * (this.mapBoostMul || 1));
     this.hp = Math.min(this.hp, this.maxHp);
     for (const slot of this.model.slots) this.model.wear(slot, !!this.inventory.equipped[slot]);
+    this.model.applyGearLook?.(this.inventory.equipped, this.equippedGiaiRank, this.defenseArchetype);
   }
 
   stir() {

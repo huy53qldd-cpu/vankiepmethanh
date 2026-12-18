@@ -13,6 +13,8 @@ import elementsData from '../data/elements.json';
 import mainWeaponsData from '../data/skills/main_weapons.json';
 import classesData from '../data/classes.json';
 import playerCfg from '../data/player.json';
+import { BASES, RARITY, itemTierBaseName, makeStarterLoadout, sumStats } from '../items/items.js';
+import { reductionPercent } from '../combat/damage.js';
 
 // Chặng 4 — Đài Thần Binh & Nhân Vật Vòng Xoay 3D (3D Weapon & Hero Carousel) theo chuẩn Video mẫu 2:
 // - Dựng sảnh phế tích cổ Đông Sơn đuốc cháy huyền ảo trực tiếp trong không gian 3D của màn chơi.
@@ -200,7 +202,7 @@ export const CAROUSEL_WEAPONS = [
     subLabel: 'Bùa giấy dó tốc biến (3D)',
     url: null,
     procedural: 'ps_ql',
-    targetSpan: 1.18,
+    targetSpan: 0.86,
     tiltZ: -0.16,
     yawBias: 0.24,
     sigMove: 'nhip_2',
@@ -1172,28 +1174,53 @@ export class WeaponCarousel3D {
     };
     const em = elMods[this.element] || elMods.hoa;
     const genderCrit = this.gender === 'nu' ? 2 : 0;
-    const realmSt = this.game.realm?.stats || { hp: 0, atk: 0 };
-    const gearHp = this.game.player?.gear?.hp || 0;
-    const gearAtk = this.game.player?.gear?.atk || 0;
-    // Khớp chính xác 100% với thanh Máu & Công thực chiến trên HUD khi vừa Xuất Chiến!
-    const hp = Math.round(((playerCfg.maxHp || 100) + realmSt.hp) * (cls?.stats?.hpMul || 1) + gearHp);
-    const rawAtk = Math.round(((playerCfg.atk || 20) + realmSt.atk) * (cls?.stats?.atkMul || 1) + gearAtk);
+
+    // Mô phỏng chính xác 100% bộ trang bị Tân Thủ (hoặc đồ đang mặc nếu đã cày lên Giai cao) theo toán học LMHT
+    const starter = makeStarterLoadout({
+      weaponSkill: w.id,
+      subSkill: w.subId,
+      jobId: w.jobId,
+      element: this.element,
+    });
+    const curEq = this.game.player?.inventory?.equipped || {};
+    const simEq = { ...starter };
+    for (const [slot, it] of Object.entries(curEq)) {
+      if (it && !it.starter) simEq[slot] = it;
+    }
+    if (simEq.vu_khi_chinh?.starter) simEq.vu_khi_chinh = starter.vu_khi_chinh;
+    if (starter.vu_khi_phu && (!simEq.vu_khi_phu || simEq.vu_khi_phu.starter)) simEq.vu_khi_phu = starter.vu_khi_phu;
+
+    const gear = sumStats(simEq, this.element);
+    const realm = this.game.realm;
+    const rHp = realm?.stat?.('maxHp') || 0;
+    const rAtk = realm?.stat?.('atk') || 0;
+    const rArmor = realm?.stat?.('armor') || 0;
+    const rMr = realm?.stat?.('magicResist') || 0;
+
+    const hp = Math.round(((playerCfg.maxHp || 100) + rHp) * (cls?.stats?.hpMul || 1) + gear.hp);
+    const baseAtk = ((playerCfg.atk || 20) + rAtk) * (cls?.stats?.atkMul || 1);
+    const rawAtk = Math.round(baseAtk + gear.atk);
+    const armor = Math.round((playerCfg.armor || 10) + rArmor + gear.armor);
+    const mr = Math.round((playerCfg.magicResist ?? 10) + rMr + gear.magicResist);
+    const physRed = Math.round(reductionPercent(armor));
+    const magRed = Math.round(reductionPercent(mr));
     const skillDmg = Math.round(rawAtk * (sk.damageCoef || 0.4) * (sk.hitsPerAttack || 1));
     const aps = Number(sk.attackSpeed || 1.8).toFixed(1);
-    const rangeM = `${sk.range || 2.5}m`;
-    const critVal = Math.round(8 + (w.jobId === 'xa_tien' ? 11 : w.jobId === 'dau_si' ? 6 : 8) + em.crit + genderCrit);
-    const critPct = `${critVal}%`;
-    const power = Math.round(hp * 2.2 + rawAtk * 16 + skillDmg * 12 + Number(aps) * 95 + critVal * 9 + em.syn + (sk.range || 2.5) * 18);
+    const critVal = Math.round(8 + (w.jobId === 'xa_tien' ? 11 : w.jobId === 'dau_si' ? 6 : 8) + em.crit + genderCrit + (gear.critChance || 0) * 100);
+    const starterWeaponName = itemTierBaseName(simEq.vu_khi_chinh);
+    const giaiName = RARITY[simEq.vu_khi_chinh.rarity]?.shortName || 'Tân Thủ';
+    const archName = BASES[simEq.ao?.base]?.armorType === 'dao_bao' ? 'Đạo Bào (Kháng Phép)' : 'Chiến Giáp (Kháng VL)';
+    const power = Math.round(hp * 1.9 + rawAtk * 15 + (armor + mr) * 3.5 + skillDmg * 11 + Number(aps) * 90 + critVal * 8 + em.syn);
 
     return [
+      ['Binh khí khởi đầu', `${starterWeaponName} (${giaiName})`],
+      ['Y phục hộ thân', `${archName}`],
       ['Sinh lực tối đa', hp],
-      ['Công kích (Sát thương đòn)', `${rawAtk} (${skillDmg}/đòn)`],
-      ['Tốc độ xuất chiêu', `${aps} đòn/s`],
-      ['Tầm chiến đấu', rangeM],
-      ['Phạm vi sát thương', w.scopeText],
-      ['Tỷ lệ Bạo kích', critPct],
+      ['Công kích (Gốc + Đồ)', `${rawAtk} (${Math.round(baseAtk)}+${Math.round(gear.atk)}) · ${skillDmg}/đòn`],
+      ['Giáp VL / Kháng Phép', `${armor} (−${physRed}%) / ${mr} (−${magRed}%)`],
+      ['Tốc đánh & Tầm đánh', `${aps} đòn/s · ${sk.range || 2.5}m`],
       ['Nội tại Ngũ Hành', em.passive],
-      ['Pháp bảo hộ thân', w.subLabel],
+      ['Pháp bảo phụ', w.subLabel],
       ['Lực chiến tổng', power, true],
     ];
   }
