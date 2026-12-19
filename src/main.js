@@ -133,6 +133,8 @@ const willOpenStartupCarousel = !(
 );
 if (willOpenStartupCarousel) document.body.classList.add('carousel-3d-open');
 const loading = document.getElementById('loading');
+// Dựng xong menu và các bảng chưa. Mở game lúc đang cầm dọc thì onChange chạy trước khi có menu: chưa được gọi tới
+let booted = false;
 try {
   const startDef = mapById(startId);
   await Promise.all([
@@ -217,7 +219,7 @@ document.addEventListener('visibilitychange', () => {
       hud.toast('Đã dừng đo FPS vì chuyển sang ứng dụng khác');
     }
     game.save();
-    if (!panelOpen()) menu.open();
+    if (booted && !panelOpen()) menu.open();
   } else if (!orientation.isPortrait()) {
     sound.unlock();
   }
@@ -317,7 +319,7 @@ const orientation = setupOrientationGuard(document.getElementById('rotate-overla
       sound.suspend();
       hud.autoAttackOff();
       joystick.release();
-      if (!panelOpen()) menu.open();
+      if (booted && !panelOpen()) menu.open();
     } else if (!document.hidden) {
       sound.unlock();
     }
@@ -570,13 +572,13 @@ const menu = new Menu(
       },
     },
     {
-      label: () => `Mật Thất Tổ Sư (${game.player.name || 'Đặt Tên'} · Ngũ Hành)`,
+      label: () => 'Mật Thất Tổ Sư (Nam / Nữ · Ngũ Hành)',
       act: () => {
         if (game.bossRoom?.boss?.awake) {
           hud.toast('Đang huyết chiến với Boss, không thể vào Mật Thất!');
           return false;
         }
-        carousel.open({ startStep: 'name' });
+        carousel.open();
         return true;
       },
     },
@@ -903,7 +905,7 @@ if (!skipStartupCarousel) {
   const savedName = (save.data.char?.name || '').trim();
   const reqStep = urlParams.get('step');
   carousel.open({
-    startStep: reqStep || (savedName ? 'weapon' : 'name'),
+    startStep: reqStep || (save.data.char?.element ? 'weapon' : undefined),
     name: savedName,
     gender: save.data.char?.gender || game.player.gender,
     element: save.data.char?.element || game.player.element || 'kim',
@@ -989,6 +991,7 @@ if (!skipStartupCarousel) {
   }
 }
 loading.remove();
+booted = true;
 
 // Đường tắt xem nhanh Cọc Trấn Yểm ở chế độ dev (tự loại bỏ hoàn toàn khi build bản thật)
 if (import.meta.env.DEV) {

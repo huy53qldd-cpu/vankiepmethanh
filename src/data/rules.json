@@ -58,5 +58,6 @@
   "death": {
     "showDelaySec": 0.8,
     "retryGuardSec": 0.9
-  }
+  },
+  "heroCreate": { "_note": "askName: hỏi tên nhân vật khi tạo mới. HUY 2026-12-19: tắt khi còn thử, bật lúc ra bản chính thức.", "askName": false }
 }

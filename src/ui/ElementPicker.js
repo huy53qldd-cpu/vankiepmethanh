@@ -4,7 +4,7 @@ import elements from '../data/elements.json';
 // Chạm một hành: ô tròn sáng lên, phóng vào giữa, bảng giải thích hiện bên dưới. Bấm "Chọn" mới nhận, chạm ra ngoài bảng thì về lại ngôi sao.
 // Hiện lần đầu vào game; bản thử cho đổi lại trong menu.
 // Lời giới thiệu HUY duyệt 2026-12-09
-const TEXT = {
+export const HANH_TEXT = {
   kim: 'Cao thủ phá giáp, đến từ thành cổ Cổ Loa, nơi lò đúc đồng đỏ lửa ngày đêm, rèn nên những kim tu mà không áo giáp nào cản nổi.',
   moc: 'Cao thủ dụng độc, đến từ vùng núi Tây Bắc, nơi sản sinh ra những độc tu vang danh khắp Đại Việt.',
   thuy: 'Cao thủ ngự thủy, đến từ cửa sông Bạch Đằng, nơi những thủy tu mượn sức con nước, ghìm bước muôn quân.',
@@ -13,7 +13,7 @@ const TEXT = {
 };
 
 // Tâm từng ô tròn trong hình ngu_hanh.webp (0..1)
-const SPOT = { kim: [0.5, 0.161], thuy: [0.857, 0.419], moc: [0.72, 0.839], hoa: [0.279, 0.839], tho: [0.143, 0.419] };
+export const HANH_SPOT = { kim: [0.5, 0.161], thuy: [0.857, 0.419], moc: [0.72, 0.839], hoa: [0.279, 0.839], tho: [0.143, 0.419] };
 
 const nameOf = (id) => elements.palettes[id].name;
 
@@ -25,7 +25,7 @@ export class ElementPicker {
     this.gender = 'nam';
     const spots = elements.order
       .map((id) => {
-        const [x, y] = SPOT[id];
+        const [x, y] = HANH_SPOT[id];
         return `<div class="hanh" data-el="${id}" style="--x:${x};--y:${y};--c:${elements.palettes[id].primary}"><b>${nameOf(id)}</b></div>`;
       })
       .join('');
@@ -100,11 +100,11 @@ export class ElementPicker {
     this.el.classList.toggle('xem', !!id);
     for (const b of this.el.querySelectorAll('.hanh')) b.classList.toggle('sang', b.dataset.el === id);
     if (!id) return;
-    const [x, y] = SPOT[id];
+    const [x, y] = HANH_SPOT[id];
     this.star.style.setProperty('--px', x);
     this.star.style.setProperty('--py', y);
     this.info.style.setProperty('--c', elements.palettes[id].primary);
-    this.info.innerHTML = `<p class="panel-title">${nameOf(id)}</p><p class="nh-ta">${TEXT[id]}</p>
+    this.info.innerHTML = `<p class="panel-title">${nameOf(id)}</p><p class="nh-ta">${HANH_TEXT[id]}</p>
       <div class="row">
         <div class="gt-chon">
           <button type="button" data-gt="nam" class="${this.gender === 'nam' ? 'on' : ''}">Nam</button>

@@ -17,6 +17,19 @@
   <body>
     <div id="game"></div>
     <div id="loading">Đang tải…</div>
+    <script>
+      // Lỗi trong lúc mở game: báo cho người chơi chạm tải lại, không đứng im ở "Đang tải…"
+      (function () {
+        function fail(e) {
+          var el = document.getElementById('loading');
+          if (!el || (e.target && e.target !== window && e.target.tagName !== 'SCRIPT')) return;
+          el.textContent = 'Game gặp lỗi khi mở. Chạm để tải lại.';
+          el.onclick = function () { location.reload(); };
+        }
+        window.addEventListener('error', fail, true);
+        window.addEventListener('unhandledrejection', fail);
+      })();
+    </script>
 
     <div id="mob-bars"></div>
     <div id="numbers"></div>
