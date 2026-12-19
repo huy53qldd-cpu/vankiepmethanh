@@ -15,6 +15,21 @@
     "meleeMaxDy": 2.38,
     "rangedMaxDy": 6.5
   },
+  "highGround": {
+    "minDy": 1.15,
+    "bonusPct": 0.12,
+    "climbSlowMax": 0.085,
+    "descendFastMax": 0.125
+  },
+  "fieldBoss": {
+    "wallRadiusMax": 0.95,
+    "giantSurpriseChance": 0.08,
+    "giantSurpriseMax": 3,
+    "uniqueKills": 14,
+    "giant": { "size": 1.65, "hp": 4.4, "atk": 1.52, "resist": 4 },
+    "partyLeader": { "size": 1.38, "hp": 3.1, "atk": 1.36, "resist": 3 },
+    "unique": { "size": 1.9, "hp": 8.2, "atk": 1.75, "resist": 8 }
+  },
   "sealGate": {
     "slotStepSec": 0.45,
     "openDelaySec": 0.7,

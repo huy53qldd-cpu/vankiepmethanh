@@ -16,14 +16,31 @@ export function rollCoins(source, level) {
 
 export const deathLoss = (coins) => Math.floor(coins * eco.deathLoss);
 
-export function upgradeCost(it) {
+// Phân tầng Cảnh Giới Binh Khí theo cấp Luyện Khí Thuật (+0 -> +15)
+export function luyenKhiStage(upg = 0) {
+  const n = Math.max(0, Math.round(upg || 0));
+  if (n >= 12) return { tier: 5, name: 'Hóa Cảnh Thần Binh', color: '#ff6e40' };
+  if (n >= 9) return { tier: 4, name: 'Tử Điện Huyền Vũ', color: '#c77dff' };
+  if (n >= 7) return { tier: 3, name: 'Kim Tinh Hoàng Kim', color: '#ffd166' };
+  if (n >= 5) return { tier: 2, name: 'Tụ Linh Lam Ngọc', color: '#48cae4' };
+  if (n >= 3) return { tier: 1, name: 'Khai Quang Ngân Tinh', color: '#e2ecf5' };
+  return { tier: 0, name: 'Phàm Thiết', color: '#b5ada2' };
+}
+
+export function upgradeCost(it, opts = {}) {
   const n = (it.upgrade || 0) + 1;
   if (n > UPGRADE.max) return null;
+  const baseChance = UPGRADE.chance[n] ?? 1;
+  const bonusChance = opts.useChanHoa && baseChance < 1 ? 0.2 : 0;
+  const chance = Math.min(1, +(baseChance + bonusChance).toFixed(2));
+  const riskDrop = n >= 7; // Từ mốc đập lên +7 trở đi, nếu không gắn Linh Phù Hộ Khí khi hụt sẽ lùi 1 cấp
   return {
     level: n,
     coin: Math.round(UPGRADE.coin * n * scale(it.level)),
     scrap: UPGRADE.scrap * n,
-    chance: UPGRADE.chance[n] ?? 1,
+    baseChance,
+    chance,
+    riskDrop,
   };
 }
 

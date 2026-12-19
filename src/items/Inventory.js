@@ -122,17 +122,39 @@ export class Inventory {
     this.onChange();
   }
 
-  upgrade(it, rng = Math.random) {
-    const c = upgradeCost(it);
+  // Luyện Khí Thuật (+1 -> +15): hỗ trợ Chân Hỏa Tinh Hoa (+20% tỷ lệ) & Linh Phù Hộ Khí (giữ cấp không tụt từ +7 trở lên)
+  upgrade(it, optsOrRng = {}, maybeRng = Math.random) {
+    const isFn = typeof optsOrRng === 'function';
+    const opts = isFn ? {} : optsOrRng || {};
+    const rng = isFn ? optsOrRng : maybeRng;
+    const useChanHoa = !!opts.useChanHoa && this.count('chan_hoa_tinh_hoa') > 0;
+    const useHoKhi = !!opts.useHoKhi && this.count('linh_phu_ho_khi') > 0;
+    const c = upgradeCost(it, { useChanHoa });
     if (!c || this.coins < c.coin || this.scrap < c.scrap) return null;
     this.scrap -= c.scrap;
+    if (useChanHoa && c.baseChance < 1) this.addPill('chan_hoa_tinh_hoa', -1);
     const ok = rng() < c.chance;
+    let outcome = 'ok';
     if (ok) {
       this.coins -= c.coin;
       it.upgrade = c.level;
+      outcome = 'ok';
+    } else {
+      this.coins -= Math.max(1, Math.floor(c.coin * 0.35));
+      if (c.riskDrop) {
+        if (useHoKhi) {
+          this.addPill('linh_phu_ho_khi', -1);
+          outcome = 'protected';
+        } else {
+          it.upgrade = Math.max(0, (it.upgrade || 0) - 1);
+          outcome = 'dropped';
+        }
+      } else {
+        outcome = 'fail';
+      }
     }
     this.onChange();
-    return ok ? 'ok' : 'fail';
+    return outcome;
   }
 
   salvage(it) {

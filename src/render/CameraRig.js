@@ -23,6 +23,8 @@ export class CameraRig {
     this.zoomTo = 1;
     this.distance = cfg.distance ?? 14.8;
     this.villageMode = false;
+    this.elevZoom = 1;
+    this.slopeLookBias = 0;
 
     // Hiệu ứng giật zoom nhẹ màn hình khi nổ Crit / Lướt
     this.fovPunch = 0;
@@ -83,7 +85,8 @@ export class CameraRig {
   }
 
   computeDesiredLook(out) {
-    const upY = this.villageMode ? 2.05 : (this.cfg.lookUpY ?? 1.05);
+    const baseUp = this.villageMode ? 2.05 : (this.cfg.lookUpY ?? 1.05);
+    const upY = baseUp + this.slopeLookBias;
     return out.set(this.focus.x + this.lookAhead.x, this.focus.y + upY, this.focus.z + this.lookAhead.z);
   }
 
@@ -93,6 +96,8 @@ export class CameraRig {
       const yaw = this.target.rotation?.y ?? -Math.PI * 0.75;
       this.lookAhead.set(Math.sin(yaw) * 1.1, 0, Math.cos(yaw) * 1.1);
     }
+    this.elevZoom = 1;
+    this.slopeLookBias = 0;
     this.computeDesiredLook(this.lookPoint);
     this.camera.position.copy(this.focus).add(this.lookAhead).addScaledVector(this.offset, this.zoom);
     this.camera.lookAt(this.lookPoint);
@@ -106,8 +111,23 @@ export class CameraRig {
 
   update(dt, moveVel = null, bossPos = null) {
     if (!this.target) return;
-    const k = 1 - Math.exp(-this.cfg.followLerp * dt);
-    this.focus.lerp(this.target.position, k);
+    const kXZ = 1 - Math.exp(-this.cfg.followLerp * dt);
+    // Tách quán tính trục dọc Y êm hơn trục ngang XZ (2.5/s thay vì 12/s) để nhân vật leo dốc dâng cao rõ rệt trong khung hình,
+    // đổ dốc hạ thấp tự nhiên thay vì bị khóa cứng chính tâm màn hình!
+    const kY = this.villageMode ? kXZ : 1 - Math.exp(-2.55 * dt);
+    this.focus.x += (this.target.position.x - this.focus.x) * kXZ;
+    this.focus.z += (this.target.position.z - this.focus.z) * kXZ;
+    const dyGap = this.target.position.y - this.focus.y;
+    this.focus.y = Math.abs(dyGap) > 5.5 ? this.target.position.y : this.focus.y + dyGap * kY;
+
+    // Cảm ứng Cao Địa: đứng trên gò cao mở nhẹ tầm zoom (+10%) và chúc ống kính nhìn bao quát xuống bãi quái thung lũng bên dưới
+    const relY = this.villageMode ? 0 : THREE.MathUtils.clamp(this.target.position.y, -2.5, 6.0);
+    const wantElevZoom = relY > 0.45 ? 1 + Math.min(0.105, (relY - 0.45) * 0.03) : relY < -0.5 ? 1 - Math.min(0.04, (-relY - 0.5) * 0.018) : 1;
+    this.elevZoom += (wantElevZoom - this.elevZoom) * (1 - Math.exp(-2.2 * dt));
+    const climbRate = THREE.MathUtils.clamp(dyGap, -1.4, 1.4);
+    const wantBias = this.villageMode ? 0 : climbRate * 0.24 - Math.max(0, relY - 0.8) * 0.09;
+    this.slopeLookBias += (wantBias - this.slopeLookBias) * (1 - Math.exp(-3.0 * dt));
+
     this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-2.8 * dt));
 
     // Dynamic Look-Ahead 360°: trượt tâm ống kính dẫn trước 3.4m theo hướng chạy để mở rộng tầm nhìn ở mọi ngả rẽ mê cung;
@@ -138,8 +158,9 @@ export class CameraRig {
     this.lookAhead.lerp(this.wantAhead, ak);
 
     this.computeDesiredLook(this.lookPoint);
-    this.camera.position.copy(this.lookPoint).addScaledVector(this.offset, this.zoom);
-    this.camera.position.y -= this.villageMode ? 2.05 : (this.cfg.lookUpY ?? 1.05);
+    const effZoom = this.zoom * this.elevZoom;
+    this.camera.position.copy(this.lookPoint).addScaledVector(this.offset, effZoom);
+    this.camera.position.y -= (this.villageMode ? 2.05 : (this.cfg.lookUpY ?? 1.05)) + this.slopeLookBias;
 
     if (this.cinematic) {
       this.cinematic.t += dt;

@@ -184,6 +184,35 @@ export class MapView {
     }
   }
 
+  // Như resolveCircle nhưng chống văng khỏi map: thân to bị hai vách ép mà tâm lọt vào ô tường thì
+  // trả về chỗ đứng hợp lệ gần nhất (safe). Dùng cho quái, nhất là Cự Yêu và Đại Yêu.
+  settleCircle(pos, r, safe) {
+    this.resolveCircle(pos, r);
+    if (!this.isWallAt(pos.x, pos.z)) {
+      safe.x = pos.x;
+      safe.z = pos.z;
+    } else if (!this.isWallAt(safe.x, safe.z)) {
+      pos.x = safe.x;
+      pos.z = safe.z;
+    } else {
+      // Vừa sinh ra đã kẹt trong tường: đưa tới tâm ô đi được gần nhất
+      const [tx, tz] = this.tileAt(pos.x, pos.z);
+      let best = Infinity;
+      for (let dz = -6; dz <= 6; dz++)
+        for (let dx = -6; dx <= 6; dx++) {
+          const d = dx * dx + dz * dz;
+          if (d >= best || this.isWallTile(tx + dx, tz + dz)) continue;
+          best = d;
+          safe.x = (tx + dx + 0.5) * this.ts;
+          safe.z = (tz + dz + 0.5) * this.ts;
+        }
+      if (best < Infinity) {
+        pos.x = safe.x;
+        pos.z = safe.z;
+      }
+    }
+  }
+
   // Có nhìn thẳng được từ a tới b không (tường chắn thì không) – GDD 9.2
   hasLineOfSight(ax, az, bx, bz) {
     const dx = bx - ax;

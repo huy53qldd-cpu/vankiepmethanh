@@ -96,5 +96,15 @@
       ]
     }
   },
+  "linh_phu_ho_khi": {
+    "name": "Linh Phù Hộ Khí",
+    "kind": "luyen_khi",
+    "note": "Bùa đồng khắc ấn Đông Sơn bảo hộ thần binh: khi Luyện Khí Thuật thất bại từ Cộng 7 trở lên sẽ giữ nguyên cấp, không bị tụt bậc."
+  },
+  "chan_hoa_tinh_hoa": {
+    "name": "Chân Hỏa Tinh Hoa",
+    "kind": "luyen_khi",
+    "note": "Linh hỏa kết tinh từ Cự Yêu và Đại Yêu, tiếp thêm 20 phần trăm tỷ lệ thành công khi tôi luyện binh khí tại lò rèn Đa Sỹ."
+  },
   "_mpNote": "Bình MP (GDD 2.6, việc 3.11): hồi tức thì restore x MP tối đa, rồi hồi thêm over.perSecond mỗi giây trong over.seconds giây (sheet MP mục 4), tinh anh rơi thêm drop.elite bình [ít nhất, nhiều nhất] khi nhân vật đã có MP, hồi chiêu cooldown giây, mang tối đa carry (đã duyệt trong GDD); giá CHƯA CHỐT. Bán ở Ông lang khi đã có nghề."
 }

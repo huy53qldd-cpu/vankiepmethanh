@@ -34,6 +34,7 @@ const SHEATH_FRAG = [
   'uniform vec3 uGlow;',
   'uniform float uElement;',
   'uniform float uGiai;',
+  'uniform float uUpgrade;',
   'uniform float uTime;',
   'uniform float uSurge;',
   'varying vec2 vUv;',
@@ -82,32 +83,57 @@ const SHEATH_FRAG = [
   '    aura = exp(-across * 4.6) * (0.42 + 0.88 * magma);',
   '  }',
   '',
-  '  // Hệ số tiến hóa theo 5 Phẩm Giai (0 = Tân Thủ mộc mạc -> 4 = Thiên Giai rực rỡ)',
-  '  float giaiScale = mix(0.42, 1.18, clamp(uGiai / 4.0, 0.0, 1.0));',
-  '  float runeBands = uGiai >= 2.5 ? pow(0.5 + 0.5 * sin(along * 26.0 - uTime * 6.0), 6.0) * exp(-across * 3.2) * 0.55 : 0.0;',
-  '  float intensity = (0.52 * giaiScale + uSurge * 0.88) * taper;',
-  '  float alpha = clamp((spine * 0.74 + (aura + runeBands) * 0.68) * intensity, 0.0, 0.90);',
+  '  // Hệ số tiến hóa kết hợp Phẩm Giai (0..4) và 6 bậc Luyện Khí Thuật (+0..+15):',
+  '  // +0..+2: Phàm Thiết | +3..+4: Khai Quang Ngân Tinh | +5..+6: Tụ Linh Lam Ngọc | +7..+8: Kim Tinh Hoàng Kim | +9..+11: Tử Điện | +12..+15: Hóa Cảnh Xích Kim',
+  '  float upgBoost = smoothstep(2.0, 15.0, uUpgrade);',
+  '  float giaiScale = mix(0.42, 1.24, clamp(max(uGiai / 4.0, upgBoost * 1.05), 0.0, 1.0));',
+  '  float runeBands = (uGiai >= 2.5 || uUpgrade >= 7.0) ? pow(0.5 + 0.5 * sin(along * 26.0 - uTime * 6.0), 6.0) * exp(-across * 3.2) * 0.55 : 0.0;',
+  '  // Tia chớp điện mảnh chạy dọc sống binh khí từ mốc Tử Điện (+9) trở lên',
+  '  float zig = sin(along * 34.0 - uTime * 16.0 + n2 * 6.5) * 0.26;',
+  '  float boltArc = uUpgrade >= 9.0 ? exp(-abs(across - abs(zig)) * 15.0) * (0.55 + 0.45 * sin(uTime * 21.0 + along * 19.0)) : 0.0;',
+  '  float silkHelix = (uGiai >= 3.5 || uUpgrade >= 12.0) ? exp(-abs(across - (0.18 + 0.46 * abs(sin(along * 11.0 - uTime * 5.4)))) * 7.2) : 0.0;',
+  '  aura = max(aura, max(boltArc * 1.05, silkHelix * 1.1));',
+  '  float intensity = (0.52 * giaiScale + uSurge * 0.88 + upgBoost * 0.28) * taper;',
+  '  float alpha = clamp((spine * 0.76 + (aura + runeBands) * 0.70) * intensity, 0.0, 0.92);',
   '  if (alpha < 0.012) discard;',
   '',
   '  vec3 col = mix(uSecondary, uPrimary * 1.22, clamp(aura + spine * 0.5, 0.0, 1.0));',
-  '  if (uGiai >= 0.5 && uGiai < 1.5) {',
-  '    // Hoàng Giai: ánh đồng thau Đông Sơn ấm',
-  '    col = mix(col, vec3(0.95, 0.70, 0.28), 0.32 * spine);',
-  '  } else if (uGiai >= 1.5 && uGiai < 2.5) {',
-  '    // Huyền Giai: vân linh khí lam ngọc lưu chuyển',
-  '    float vein = pow(0.5 + 0.5 * sin(along * 18.0 - uTime * 7.5 + across * 5.0), 4.0);',
-  '    col = mix(col, vec3(0.32, 0.86, 1.0), vein * 0.42);',
-  '  } else if (uGiai >= 2.5 && uGiai < 3.5) {',
-  '    // Địa Giai: kim tử quang tôn quý',
-  '    col = mix(col, vec3(0.84, 0.48, 1.0), runeBands * 0.75);',
+  '  // Sắc thái Luyện Khí Thuật đặc trưng theo mốc +Cấp (ưu tiên hiển thị rõ cấp cường hóa trên tay nhân vật):',
+  '  if (uUpgrade >= 12.0) {',
+  '    // +12..+15 Hóa Cảnh Thần Binh: Lõi Xích Kim rực lửa + Dải lụa cực quang lưu ly + Chớp điện hoàng kim',
+  '    vec3 crimsonFlame = vec3(1.0, 0.34, 0.12);',
+  '    vec3 royalGold = vec3(1.0, 0.86, 0.36);',
+  '    vec3 prism = prismatic7(along * 2.2 - uTime * 0.75 + across * 0.5 + n * 0.2);',
+  '    col = mix(col, crimsonFlame * 1.25, 0.52);',
+  '    col = mix(col, prism * 1.22, clamp(silkHelix * 0.82, 0.0, 0.78));',
+  '    col = mix(col, royalGold * 1.3, clamp(spine * 0.68 + boltArc * 0.85, 0.0, 0.92));',
+  '  } else if (uUpgrade >= 9.0) {',
+  '    // +9..+11 Tử Điện Huyền Vũ: Khí tím đế vương quấn tia chớp điện bạc-lam',
+  '    col = mix(col, vec3(0.72, 0.30, 1.0), 0.62);',
+  '    col = mix(col, vec3(0.86, 0.94, 1.0) * 1.25, clamp(boltArc * 0.92 + spine * 0.35, 0.0, 0.9));',
+  '  } else if (uUpgrade >= 7.0) {',
+  '    // +7..+8 Kim Tinh Hoàng Kim: Hào quang vàng kim rực ấm',
+  '    col = mix(col, vec3(1.0, 0.76, 0.22), 0.66);',
+  '    col = mix(col, vec3(1.0, 0.95, 0.68), spine * 0.48 + runeBands * 0.5);',
+  '  } else if (uUpgrade >= 5.0) {',
+  '    // +5..+6 Tụ Linh Lam Ngọc: Dòng linh khí lam ngọc lưu chuyển êm',
+  '    float wave = 0.5 + 0.5 * sin(along * 16.0 - uTime * 6.5);',
+  '    col = mix(col, vec3(0.18, 0.82, 0.98), 0.55 + wave * 0.2);',
+  '  } else if (uUpgrade >= 3.0) {',
+  '    // +3..+4 Khai Quang Ngân Tinh: Ánh bạc thanh khiết dọc sống lưỡi',
+  '    col = mix(col, vec3(0.86, 0.93, 1.0), 0.58 * clamp(spine + aura * 0.5, 0.0, 1.0));',
   '  } else if (uGiai >= 3.5) {',
-  '    // Thiên Giai: Ánh Kim Hoàng Gia + Dải Lụa Xoắn Cực Quang Lưu Ly Thất Sắc dọc suốt thân & cán vũ khí',
-  '    float silkHelix = exp(-abs(across - (0.18 + 0.48 * abs(sin(along * 11.0 - uTime * 5.2)))) * 7.0);',
-  '    aura = max(aura, silkHelix * 1.15);',
   '    vec3 prism = prismatic7(along * 2.2 - uTime * 0.72 + across * 0.55 + n * 0.22);',
   '    vec3 royalGold = vec3(1.0, 0.84, 0.36);',
   '    col = mix(col, prism * 1.28, clamp(0.68 + 0.28 * sin(along * 14.0 - uTime * 4.5), 0.0, 0.94));',
   '    col = mix(col, royalGold * 1.18, clamp(spine * 0.62 + runeBands * 0.4, 0.0, 0.85));',
+  '  } else if (uGiai >= 2.5) {',
+  '    col = mix(col, vec3(0.84, 0.48, 1.0), runeBands * 0.75);',
+  '  } else if (uGiai >= 1.5) {',
+  '    float vein = pow(0.5 + 0.5 * sin(along * 18.0 - uTime * 7.5 + across * 5.0), 4.0);',
+  '    col = mix(col, vec3(0.32, 0.86, 1.0), vein * 0.42);',
+  '  } else if (uGiai >= 0.5) {',
+  '    col = mix(col, vec3(0.95, 0.70, 0.28), 0.32 * spine);',
   '  }',
   '  col = mix(col, uGlow * 1.05, clamp(spine * (0.28 + uSurge * 0.35), 0.0, 0.85));',
   '  gl_FragColor = vec4(col, alpha);',
@@ -220,6 +246,7 @@ export class WeaponGlow {
         uGlow: { value: new THREE.Color('#fff6cc') },
         uElement: { value: 0 },
         uGiai: { value: 0 },
+        uUpgrade: { value: 0 },
         uTime: { value: 0 },
         uSurge: { value: 0 },
       },
@@ -282,6 +309,8 @@ export class WeaponGlow {
   updateBladeSheath(dt, scene, element) {
     const { player } = this;
     const giaiRank = player.weaponGiaiRank ?? 0;
+    const upg = player.weaponUpgradeLevel ?? 0;
+    const effRank = Math.max(giaiRank, upg >= 12 ? 4 : upg >= 9 ? 3.2 : upg >= 7 ? 2.4 : upg >= 5 ? 1.6 : upg >= 3 ? 0.9 : 0);
     const hasBlade = !!player.model?.bladeSegment?.(_p0, _p1);
 
     if (!scene || player.dead || !player.obj.visible) {
@@ -290,7 +319,11 @@ export class WeaponGlow {
       return;
     }
 
-    if (hasBlade) {
+    const swingWeight = player.model.st?.w || 0;
+    // Phàm Thiết (+0..+2 ở Tân Thủ): giữ chất đồng/thép mộc đầm thật khi đứng yên, chỉ lóe nhẹ khi vung đòn
+    const showSheath = hasBlade && (upg >= 3 || giaiRank >= 1 || swingWeight > 0.04);
+
+    if (showSheath) {
       if (this.sheathMesh.parent !== scene) scene.add(this.sheathMesh);
       _bladeDir.subVectors(_p1, _p0);
       const len = _bladeDir.length();
@@ -304,20 +337,18 @@ export class WeaponGlow {
           this.sheathMat.uniforms.uGlow.value.copy(pal.glow);
           this.sheathMat.uniforms.uElement.value = EL_IDX[element] ?? 0;
         }
-        const swingWeight = player.model.st?.w || 0;
-        // Với Trường Thương / Rìu cán dài (lưỡi ngắn < 0.95m), ở phẩm giai cao (Huyền/Địa/Thiên) kéo dải cực quang quấn dọc xuống thân cán!
-        const shaftBack = len < 0.95 && giaiRank >= 2 ? (0.35 + (giaiRank - 1) * 0.28) : 0.05;
-        const fullLen = len + shaftBack + 0.10;
-        const giaiWidthBoost = 0.86 + giaiRank * 0.14;
-        const width = Math.max(0.18, Math.min(0.48, Math.max(len, 0.72) * 0.28 * giaiWidthBoost)) * (1.0 + swingWeight * 0.45);
+        const shaftBack = len < 0.95 && effRank >= 1.5 ? 0.32 + (effRank - 1) * 0.28 : 0.05;
+        const fullLen = len + shaftBack + 0.1;
+        const giaiWidthBoost = 0.86 + effRank * 0.15;
+        const width = Math.max(0.18, Math.min(0.52, Math.max(len, 0.72) * 0.28 * giaiWidthBoost)) * (1.0 + swingWeight * 0.45);
         _sheathQ.setFromUnitVectors(UP_Y, _bladeDir);
 
         this.sheathMesh.position.copy(_p0).addScaledVector(_bladeDir, -shaftBack);
         this.sheathMesh.quaternion.copy(_sheathQ);
         this.sheathMesh.scale.set(width, fullLen, width);
-        // Mở rộng _p0 lùi xuống cán cho hạt tinh tú Thất Sắc bay xoắn dọc toàn bộ thân thương / rìu
         if (shaftBack > 0.1) _p0.addScaledVector(_bladeDir, -shaftBack * 0.92);
         this.sheathMat.uniforms.uGiai.value = giaiRank;
+        this.sheathMat.uniforms.uUpgrade.value = upg;
         this.sheathMat.uniforms.uTime.value = this.time;
         this.sheathMat.uniforms.uSurge.value = swingWeight;
         this.sheathMesh.visible = true;
@@ -328,11 +359,17 @@ export class WeaponGlow {
       this.sheathMesh.visible = false;
     }
 
-    // Hạt tinh tú lơ lửng quanh vũ khí (cận chiến lẫn cung/pháp khí) từ Địa Giai (3) & Thiên Giai (4)
-    if (giaiRank >= 3) {
+    // Hạt tinh quang bay quanh thần binh (cho cả vũ khí cận chiến lẫn Cung/Nỏ/Quạt/Phi Châm từ +5 trở lên hoặc Địa/Thiên Giai!)
+    const showMotes = upg >= 5 || (!hasBlade && upg >= 3) || giaiRank >= 3;
+    if (showMotes) {
       if (this.moteMesh.parent !== scene) scene.add(this.moteMesh);
       this.moteMesh.visible = true;
-      this.moteMat.uniforms.uPrismatic.value = giaiRank >= 4 ? 1.0 : 0.0;
+      this.moteMat.uniforms.uPrismatic.value = upg >= 12 || giaiRank >= 4 ? 1.0 : 0.0;
+      if (upg >= 9) this.moteMat.uniforms.uBaseCol.value.set('#c77dff');
+      else if (upg >= 7) this.moteMat.uniforms.uBaseCol.value.set('#ffd166');
+      else if (upg >= 5) this.moteMat.uniforms.uBaseCol.value.set('#48cae4');
+      else if (upg >= 3) this.moteMat.uniforms.uBaseCol.value.set('#e2ecf5');
+      else this.moteMat.uniforms.uBaseCol.value.set('#d08bff');
       this.moteMat.uniforms.uTime.value = this.time;
 
       if (!hasBlade) {
@@ -341,7 +378,7 @@ export class WeaponGlow {
         } else {
           _p0.copy(player.obj.position).setY(player.obj.position.y + 1.15);
         }
-        _p1.copy(_p0).setY(_p0.y + 0.45);
+        _p1.copy(_p0).setY(_p0.y + 0.48);
         _bladeDir.set(0, 1, 0);
       }
       if (Math.abs(_bladeDir.y) < 0.9) _orthoA.crossVectors(_bladeDir, UP_Y).normalize();
@@ -349,7 +386,7 @@ export class WeaponGlow {
       _orthoB.crossVectors(_bladeDir, _orthoA).normalize();
 
       const span = Math.max(0.35, _p0.distanceTo(_p1));
-      const activeN = giaiRank >= 4 ? MOTE_COUNT : 6;
+      const activeN = upg >= 12 || giaiRank >= 4 ? MOTE_COUNT : upg >= 9 ? 11 : upg >= 7 || giaiRank >= 3 ? 8 : 5;
       for (let i = 0; i < MOTE_COUNT; i++) {
         if (i >= activeN) {
           this.moteAlphas[i] = 0;
@@ -367,7 +404,7 @@ export class WeaponGlow {
           .addScaledVector(_orthoA, Math.cos(phase) * orbitR)
           .addScaledVector(_orthoB, Math.sin(phase) * orbitR);
         _dummy.quaternion.copy(_camQ);
-        const sc = (giaiRank >= 4 ? 1.15 : 0.85) * (0.75 + 0.35 * Math.sin(phase * 2.1));
+        const sc = (upg >= 12 || giaiRank >= 4 ? 1.18 : upg >= 9 ? 1.02 : 0.86) * (0.75 + 0.35 * Math.sin(phase * 2.1));
         _dummy.scale.setScalar(sc);
         _dummy.updateMatrix();
         this.moteMesh.setMatrixAt(i, _dummy.matrix);

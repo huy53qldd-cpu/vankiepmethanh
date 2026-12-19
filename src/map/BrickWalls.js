@@ -31,7 +31,13 @@ export function buildBricks({
   moss = null,
   edge = 0,
   bankProfile = 'forest',
+  daylight = false,
+  moodTier = null,
 }) {
+  const tier = moodTier || (daylight ? 'bright' : 'legacy');
+  const isBright = tier === 'bright';
+  const isTwilight = tier === 'twilight';
+  const isDarkFantasy = tier === 'dark_fantasy';
   const { W, H, ts, maze } = map;
   const hasPrimeval = !!maze.wallKind;
   const isCutaway = bankProfile === 'cutaway';
@@ -81,7 +87,8 @@ export function buildBricks({
   };
   const dapple = (x, z) => {
     const macro = noise(x, z, 7.5) * 0.65 + noise(x + 19.4, z + 41.2, 2.8) * 0.35;
-    return Math.max(0.28, 1 + patch * (macro * 2.1 - 1.08));
+    const minD = isBright ? 0.78 : isTwilight ? 0.54 : isDarkFantasy ? 0.42 : 0.28;
+    return Math.max(minD, 1 + patch * (macro * 2.1 - 1.08));
   };
 
   const wildAt = (x, z) => {
@@ -169,8 +176,9 @@ export function buildBricks({
   }
 
   const e = 0.08;
+  const cornerVal = isBright ? 0.76 : isTwilight ? 0.56 : isDarkFantasy ? 0.46 : 0.36;
   const corner = (x, z) => {
-    for (const dx of [-e, e]) for (const dz of [-e, e]) if (map.isWallAt(x + dx, z + dz)) return 0.36;
+    for (const dx of [-e, e]) for (const dz of [-e, e]) if (map.isWallAt(x + dx, z + dz)) return cornerVal;
     return 1;
   };
   const UP = [0, 1, 0];
@@ -181,10 +189,24 @@ export function buildBricks({
     const k = Math.min(1, Math.max(0, noise(x + 71, z + 33, 2.6) * 2.6 - 1.15));
     return [green.r, green.g, green.b].map((g, i) => c[i] * (1 + (g - 1) * k));
   };
+  // Đổ bóng sườn dốc + bậc thềm đá cổ phân tầng rõ nét giúp mắt nhìn ra ngay độ cao-thấp 3D khi lên đồi / xuống thung lũng!
+  const slopeReliefShade = (y, n) => {
+    const slope = Math.sqrt(Math.max(0, 1 - n[1] * n[1]));
+    if (slope < 0.03) return 1;
+    // Sườn đón nắng sáng ấm, sườn khuất nắng trầm sâu tạo khối nổi 3D mạnh
+    const sunDot = n[0] * 0.56 + n[2] * 0.52;
+    const directional = 1 + sunDot * Math.min(0.44, slope * 0.95);
+    // Tạo gờ bậc thềm đá / bậc đất sắc nét mỗi ~0.62m độ cao dọc theo triền dốc
+    const stepFrac = ((y * 1.6) % 1 + 1) % 1;
+    const riserDark = stepFrac < 0.24 ? 1 - Math.min(0.42, slope * 0.92) : stepFrac < 0.36 ? 1 + Math.min(0.18, slope * 0.4) : 1;
+    return directional * riserDark;
+  };
+
   const floorLight = (x, y, z, n, mult = 1) => {
-    if (mult !== 1) {
+    const sShade = slopeReliefShade(y, n);
+    if (mult !== 1 || sShade !== 1) {
       const wetGloss = lamp.gloss * (0.08 + 0.92 * wildAt(x, z));
-      return mossy(x, z, light(x, y, z, n, corner(x, z) * dapple(x, z) * mult, wetGloss));
+      return mossy(x, z, light(x, y, z, n, corner(x, z) * dapple(x, z) * mult * sShade, wetGloss));
     }
     const key = Math.round(x * 4) * 16384 + Math.round(z * 4);
     if (!lit.has(key)) {
@@ -207,6 +229,21 @@ export function buildBricks({
     return best;
   }
 
+  // Khoảng cách tới lối đi tại một điểm = nhỏ nhất của các ô chạm điểm đó, nên hai ô cạnh nhau luôn ra cùng cao độ (không hở khe)
+  const fdCache = new Map();
+  const tileFd = (tx, tz) => {
+    const key = tz * 4096 + tx;
+    let v = fdCache.get(key);
+    if (v === undefined) fdCache.set(key, (v = floorDistTiles(tx, tz, 3)));
+    return v;
+  };
+  const pointFd = (x, z) => {
+    let best = 9;
+    for (const ox of [-0.05, 0.05])
+      for (const oz of [-0.05, 0.05]) best = Math.min(best, tileFd(Math.floor((x + ox) / ts), Math.floor((z + oz) / ts)));
+    return best;
+  };
+
   function buildTile(tx, tz) {
     const x0 = tx * ts;
     const z0 = tz * ts;
@@ -224,13 +261,14 @@ export function buildBricks({
 
     if (map.isWallTile(tx, tz)) {
       const wk = wallKindOf(tx, tz);
-      const fd = floorDistTiles(tx, tz, 3);
+      const fd = tileFd(tx, tz);
 
       // 1) Vực sương / lòng sông / biển lũ / biển mây lộ thiên (WALL_KIND_ABYSS): sụt sâu thật dưới cao độ địa hình
       if (wk === WALL_KIND_ABYSS) {
-        if (fd <= 3.4) {
-          const isBossAbyss =
-            maze.bossCrater && Math.hypot(x0 - maze.bossCrater.cx, z0 - maze.bossCrater.cz) < maze.bossCrater.radius + 12;
+        const isBossAbyss =
+          maze.bossCrater && Math.hypot(x0 - maze.bossCrater.cx, z0 - maze.bossCrater.cz) < maze.bossCrater.radius + 12;
+        // Chỉ đèo / đỉnh núi mới để hở xuống biển mây; map khác và hố Boss dựng kín đáy vực, không lộ nền trời
+        if (fd <= 3.4 || isBossAbyss || bankProfile !== 'summit') {
           const isWaterBed = bankProfile === 'estuary' || (!isBossAbyss && !!maze.bridgeZone);
           const touchesNonAbyss = (x, z) => {
             for (const ox of [-0.42, 0.42]) {
@@ -253,7 +291,37 @@ export function buildBricks({
             const gy = groundY(x, z);
             const y = abyssY(x, z);
             const drop = gy - y;
-            const sh = isWaterBed ? (drop > 0.35 ? 0.36 : 0.66) : drop > 0.55 ? 0.09 : 0.48;
+            const sh = isBright
+              ? isWaterBed
+                ? drop > 0.35
+                  ? 0.72
+                  : 0.88
+                : drop > 0.55
+                  ? 0.58
+                  : 0.82
+              : isTwilight
+                ? isWaterBed
+                  ? drop > 0.35
+                    ? 0.52
+                    : 0.76
+                  : drop > 0.55
+                    ? 0.34
+                    : 0.64
+                : isDarkFantasy
+                  ? isWaterBed
+                    ? drop > 0.35
+                      ? 0.42
+                      : 0.68
+                    : drop > 0.55
+                      ? 0.22
+                      : 0.54
+                  : isWaterBed
+                    ? drop > 0.35
+                      ? 0.36
+                      : 0.66
+                    : drop > 0.55
+                      ? 0.09
+                      : 0.48;
             return f(x, z, y, sh, 1.0);
           };
           quad(floor, null, floorUv, [pt(x0, z1), pt(x1, z1), pt(x1, z0), pt(x0, z0)], false);
@@ -263,7 +331,7 @@ export function buildBricks({
 
       // 2) Vách đá vôi / cồn bùn / sườn đèo / bờ đồi tự nhiên (WALL_KIND_JUNGLE): nhấp nhô 3D bám trên nền cao độ
       if (wk === WALL_KIND_JUNGLE) {
-        if (fd <= 3.6) {
+        {
           const heightScale = bankProfile === 'cave' ? 1.9 : bankProfile === 'summit' ? 1.6 : bankProfile === 'estuary' ? 0.72 : 1.05;
           const touchesNonJungle = (x, z) => {
             for (const ox of [-0.42, 0.42]) {
@@ -277,10 +345,25 @@ export function buildBricks({
           };
           const bankPt = (x, z) => {
             const gy = groundY(x, z);
+            const fd = pointFd(x, z);
             const edgeNear = touchesNonJungle(x, z);
             const rockJagged = noise(x * 1.35 + 17, z * 1.35 + 9, 1.8) * 0.65 + noise(x, z, 3.1) * 0.35;
             const rise = edgeNear ? -0.03 : (0.54 + rockJagged * 0.88) * heightScale * Math.min(1.6, fd * 0.68);
-            const dark = edgeNear ? 0.72 : Math.max(0.22, 0.58 - fd * 0.1 + (rockJagged - 0.5) * 0.16);
+            const dark = isBright
+              ? edgeNear
+                ? 0.92
+                : Math.max(0.7, 0.92 - fd * 0.05 + (rockJagged - 0.5) * 0.12)
+              : isTwilight
+                ? edgeNear
+                  ? 0.82
+                  : Math.max(0.46, 0.76 - fd * 0.07 + (rockJagged - 0.5) * 0.14)
+                : isDarkFantasy
+                  ? edgeNear
+                    ? 0.76
+                    : Math.max(0.34, 0.66 - fd * 0.08 + (rockJagged - 0.5) * 0.15)
+                  : edgeNear
+                    ? 0.72
+                    : Math.max(0.22, 0.58 - fd * 0.1 + (rockJagged - 0.5) * 0.16);
             return f(x, z, gy + rise, dark, 1.0);
           };
           const xm = (x0 + x1) * 0.5;
@@ -297,14 +380,37 @@ export function buildBricks({
         return;
       }
 
-      // 3) Tường thành / kè đá / mặt cắt đất rừng Củ Chi (WALL_KIND_HIGH / WALL_KIND_LOW)
+      // 3) Tường thành / kè đá / bờ đá thấp / mặt cắt đất rừng Củ Chi (WALL_KIND_HIGH / WALL_KIND_LOW)
       const topPt = (x, z) => {
         const h = map.wallHeightAt(x, z, wk);
         return [x, h, z, x, -z, dapple(x, z) * (wk === WALL_KIND_LOW ? 0.78 : isCutaway ? 0.82 : 0.92), 0];
       };
       quad(top, UP, topUv, [topPt(x0, z1), topPt(x1, z1), topPt(x1, z0), topPt(x0, z0)], false);
-      if (fd <= 2.4 && !isCutaway) {
+      if (fd <= (isCutaway ? 9 : 2.4)) {
         quad(floor, null, floorUv, [f(x0, z1), f(x1, z1), f(x1, z0), f(x0, z0)], true);
+      }
+      // Hàn kín mặt vách đứng giữa tường gạch/đá thấp (HIGH/LOW) với gờ rừng (JUNGLE) hoặc vực (ABYSS) liền kề để 0% hở khe nền trời!
+      for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        if (!map.isWallTile(tx + dx, tz + dz)) continue;
+        const adjWk = wallKindOf(tx + dx, tz + dz);
+        if (adjWk !== WALL_KIND_JUNGLE && adjWk !== WALL_KIND_ABYSS) continue;
+        const [a, b] = dx < 0 ? [[x0, z0], [x0, z1]] : dx > 0 ? [[x1, z1], [x1, z0]] : dz < 0 ? [[x1, z0], [x0, z0]] : [[x0, z1], [x1, z1]];
+        const b0 = groundY(a[0], a[1]) - 0.12;
+        const b1 = groundY(b[0], b[1]) - 0.12;
+        const t0 = map.wallHeightAt(a[0], a[1], wk);
+        const t1 = map.wallHeightAt(b[0], b[1], wk);
+        quad(
+          wall,
+          [dx, 0, dz],
+          wallUv,
+          [
+            [a[0], b0, a[1], a[0], 0, 0.55, 0],
+            [b[0], b1, b[1], b[0], 0, 0.55, 0],
+            [b[0], t1, b[1], b[0], Math.max(0.4, t1 - b1), 0.92, 0],
+            [a[0], t0, a[1], a[0], Math.max(0.4, t0 - b0), 0.92, 0],
+          ],
+          false,
+        );
       }
       return;
     }
@@ -326,7 +432,23 @@ export function buildBricks({
     for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
       if (!map.isWallTile(tx + dx, tz + dz)) continue;
       const nwk = wallKindOf(tx + dx, tz + dz);
-      if (nwk === WALL_KIND_JUNGLE || nwk === WALL_KIND_ABYSS) continue;
+      if (nwk === WALL_KIND_JUNGLE || nwk === WALL_KIND_ABYSS) {
+        // Diềm đất dọc mép lối đi: che khe giữa sàn chia 0.5m và bờ rừng / vực chia thưa hơn (vẽ cả hai mặt)
+        const horiz = dz !== 0;
+        const ex = dx < 0 ? x0 : x1;
+        const ez = dz < 0 ? z0 : z1;
+        for (let k = 0; k < ts; k += STEP) {
+          const p0 = horiz ? [x0 + k, ez] : [ex, z0 + k];
+          const p1 = horiz ? [x0 + k + STEP, ez] : [ex, z0 + k + STEP];
+          const t0 = f(p0[0], p0[1]);
+          const t1 = f(p1[0], p1[1]);
+          const b0 = f(p0[0], p0[1], t0[1] - 0.7, 0.7);
+          const b1 = f(p1[0], p1[1], t1[1] - 0.7, 0.7);
+          quad(floor, UP, floorUv, [b0, b1, t1, t0], false);
+          quad(floor, UP, floorUv, [b1, b0, t0, t1], false);
+        }
+        continue;
+      }
 
       const [a, b] = dx ? (dx < 0 ? [[x0, z1], [x0, z0]] : [[x1, z0], [x1, z1]]) : dz < 0 ? [[x0, z0], [x1, z0]] : [[x1, z1], [x0, z1]];
       const rows = nwk === WALL_KIND_LOW ? 2 : isCutaway ? 6 : Math.max(3, Math.round(height / STEP));
@@ -349,7 +471,8 @@ export function buildBricks({
             const relY = spanH * uFrac;
             const y = bY + relY;
             const along = (dx || -dz) < 0 ? (dx ? -pz : px) : dx ? pz : -px;
-            const shade = 0.28 + 0.72 * Math.min(1, relY / FOOT);
+            const baseWall = isBright ? 0.68 : isTwilight ? 0.48 : isDarkFantasy ? 0.38 : 0.28;
+            const shade = baseWall + (1 - baseWall) * Math.min(1, relY / FOOT);
             return [px, y, pz, along, wallFit ? uFrac * wallUv : relY, shade, 0];
           };
           quad(
@@ -460,7 +583,7 @@ export function buildBricks({
     if (skirtTarget === floor) floor = make();
     else top = make();
     const [X, Z, E] = [W * ts, H * ts, edge];
-    const outerShade = isCutaway ? 0.68 : hasPrimeval ? 0.14 : 0.85;
+    const outerShade = isBright ? 0.82 : isTwilight ? 0.54 : isDarkFantasy ? 0.34 : isCutaway ? 0.68 : hasPrimeval ? 0.14 : 0.85;
     const stepE = 8;
     const edgeY = (x, z) => {
       if (isCutaway) return map.cutawayCrustY ?? 0.55;

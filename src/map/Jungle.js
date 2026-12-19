@@ -170,9 +170,15 @@ export function buildJungle({ map, height, theme, tex, lamps }) {
   const leaf = patchWallOcclusion(new THREE.MeshLambertMaterial({ map: tex.leaf, alphaTest: 0.35, alphaToCoverage: true }));
   const tree = patchWallOcclusion(new THREE.MeshLambertMaterial({ map: tex.tree, alphaTest: 0.35, alphaToCoverage: true }));
   const warm = new THREE.Color(theme.light.color);
-  const tint = new THREE.Color(J.mode ? J.tint || '#b8ccb4' : hasPrimeval ? '#b8ccb4' : J.tint);
+  const tier = theme.moodTier || (theme.daylight ? 'bright' : 'legacy');
+  const hasCustomJungle = tier !== 'legacy' && J.daylightTint;
+  const tint = new THREE.Color(
+    hasCustomJungle ? J.daylightTint : J.mode ? J.tint || '#b8ccb4' : hasPrimeval ? '#b8ccb4' : J.tint,
+  );
   const c = new THREE.Color();
-  const brightMul = J.mode ? J.bright ?? 0.92 : hasPrimeval ? 0.92 : J.bright;
+  const brightMul =
+    tier !== 'legacy' && J.daylightBright ? J.daylightBright : J.mode ? J.bright ?? 0.92 : hasPrimeval ? 0.92 : J.bright;
+  const minVar = tier === 'bright' ? 0.76 : tier === 'twilight' ? 0.66 : tier === 'dark_fantasy' ? 0.58 : 0.52;
 
   for (const [kind, list] of Object.entries(lists)) {
     if (!list.length) continue;
@@ -192,7 +198,7 @@ export function buildJungle({ map, height, theme, tex, lamps }) {
       m.setMatrixAt(i, o.matrix);
       let fire = 0;
       for (const l of lamps) fire += Math.max(0, 1 - Math.hypot(l.x - x, l.y - y, l.z - z) / (J.fireRange * 1.35)) ** 2;
-      c.copy(tint).multiplyScalar(rng.range(0.52, 1.05) * brightMul);
+      c.copy(tint).multiplyScalar(rng.range(minVar, 1.05) * brightMul);
       for (const k of ['r', 'g', 'b']) c[k] *= 1 + Math.min(1.6, fire) * warm[k] * J.fire;
       m.setColorAt(i, c);
     });

@@ -85,12 +85,45 @@ export class Minimap {
     g.drawImage(this.base, 0, 0, this.map.W * ts, this.map.H * ts);
 
     for (const m of markers) {
+      if (m.isUnique) continue;
       g.fillStyle = m.color;
       g.beginPath();
       g.arc(m.x, m.z, (m.r || 3) / scale, 0, Math.PI * 2);
       g.fill();
     }
     g.restore();
+
+    // Dấu ấn Hoàng Kim nhấp nháy của Đại Yêu Duy Nhất Toàn Vùng (luôn hiện trên la bàn Minimap, nếu ở xa thì ghim sát viền vòng tròn)
+    for (const m of markers) {
+      if (!m.isUnique) continue;
+      const dx = m.x - player.x;
+      const dz = m.z - player.z;
+      const rx = dx * Math.cos(this.yaw) - dz * Math.sin(this.yaw);
+      const rz = dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw);
+      let px = rx * scale;
+      let pz = rz * scale;
+      const maxR = S * 0.34;
+      const distPx = Math.hypot(px, pz);
+      if (distPx > maxR && distPx > 0.01) {
+        px = (px / distPx) * maxR;
+        pz = (pz / distPx) * maxR;
+      }
+      const pulse = 1 + 0.25 * Math.sin(now * 0.008);
+      const rad = Math.max(5.5, S * 0.048) * pulse;
+      g.save();
+      g.translate(S / 2 + px, S / 2 + pz);
+      g.fillStyle = 'rgba(255, 68, 28, 0.42)';
+      g.beginPath();
+      g.arc(0, 0, rad * 1.6, 0, Math.PI * 2);
+      g.fill();
+      g.rotate(Math.PI * 0.25);
+      g.fillStyle = '#ffd859';
+      g.strokeStyle = '#6b1206';
+      g.lineWidth = Math.max(1.2, S * 0.01);
+      g.fillRect(-rad * 0.72, -rad * 0.72, rad * 1.44, rad * 1.44);
+      g.strokeRect(-rad * 0.72, -rad * 0.72, rad * 1.44, rad * 1.44);
+      g.restore();
+    }
 
     // Nhân vật: mũi tên ở tâm, xoay theo hướng nhìn
     g.save();

@@ -1,6 +1,6 @@
 import { BAG_SIZE, SLOTS } from '../items/items.js';
 import { STORE_SIZE } from '../items/Inventory.js';
-import { UPGRADE, buyPrice, precious, salvageValue, sellPrice, upgradeCost } from '../items/economy.js';
+import { UPGRADE, buyPrice, luyenKhiStage, precious, salvageValue, sellPrice, upgradeCost } from '../items/economy.js';
 import { cells, infoHtml, purseHtml, wornCells } from './itemView.js';
 import { renderNpcHeaderHtml } from './npcPortraits.js';
 
@@ -24,7 +24,8 @@ const LEFT_TITLE = {
 };
 
 const EMPTY_GUIDE = {
-  tho_ren: 'Chọn một binh khí hoặc y phục bên trái (đang mặc) hay ở giữa (hành trang) để Thợ Rèn Đa Sỹ thẩm định chi phí Tôi luyện hoặc Phân giải đồng vụn.',
+  tho_ren:
+    'Chọn binh khí hoặc phòng cụ bên trái (đang mặc) hay ở giữa (hành trang) để thi triển Luyện Khí Thuật (+1 đến +15, kích phát Hào Quang Thần Binh) hoặc Phân giải đồng vụn.',
   thu_tu: 'Chọn trang bị trong Kho Đình Làng (bên trái) để lấy ra dùng, hoặc chọn món trong Hành trang (ở giữa) để gửi Ông Thủ Từ cất giữ an toàn.',
   ba_hang: 'Chọn món hàng trên Sạp Chợ (bên trái) để đối chiếu chỉ số ▲ Tăng / ▼ Giảm so với đồ đang mặc rồi Mua, hoặc chọn đồ trong túi để Bán.',
 };
@@ -45,6 +46,8 @@ export class NpcPanel {
     this.filter = 'all';
     this.ask = '';
     this.note = '';
+    this.useChanHoa = true;
+    this.useHoKhi = true;
     this.fxTimer = null;
 
     this._setupStructure();
@@ -171,19 +174,31 @@ export class NpcPanel {
     this.draw();
   }
 
-  _triggerForgeVisual(kind) {
+  _triggerForgeVisual(kind, stageName = '') {
     if (!this.forgeFxEl) return;
     clearTimeout(this.fxTimer);
-    if (kind === 'ok') {
-      const sparks = Array.from({ length: 16 }, (_, i) => {
-        const ang = (i / 16) * 360 + (i % 3) * 7;
-        const dist = 64 + (i % 4) * 32;
+    if (kind === 'ok' || kind === 'milestone') {
+      const count = kind === 'milestone' ? 24 : 16;
+      const sparks = Array.from({ length: count }, (_, i) => {
+        const ang = (i / count) * 360 + (i % 3) * 7;
+        const dist = (kind === 'milestone' ? 88 : 64) + (i % 4) * 34;
         return `<i class="fg-spark" style="--ang:${ang}deg;--dist:${dist}px;--dly:${(i % 4) * 0.02}s"></i>`;
       }).join('');
+      const title = kind === 'milestone' ? `⚡ ĐỘT PHÁ ${stageName.toUpperCase()}!` : '🔥 LUYỆN KHÍ THÀNH CÔNG!';
       this.forgeFxEl.innerHTML = `
         <div class="fg-flash ok">
-          <div class="fg-hammer-badge">🔨 BÚA LỬA THÀNH CÔNG!</div>
+          <div class="fg-hammer-badge">${title}</div>
           ${sparks}
+        </div>`;
+    } else if (kind === 'protected') {
+      this.forgeFxEl.innerHTML = `
+        <div class="fg-flash fail">
+          <div class="fg-hammer-badge fail">🛡️ PHÙ HỘ KHÍ BẢO HỘ · GIỮ NGUYÊN CẤP!</div>
+        </div>`;
+    } else if (kind === 'dropped') {
+      this.forgeFxEl.innerHTML = `
+        <div class="fg-flash fail">
+          <div class="fg-hammer-badge fail">💥 HỤT LỬA · TỤT 1 BẬC LINH KHÍ</div>
         </div>`;
     } else if (kind === 'fail') {
       this.forgeFxEl.innerHTML = `
@@ -198,7 +213,7 @@ export class NpcPanel {
     }
     this.fxTimer = setTimeout(() => {
       if (this.forgeFxEl) this.forgeFxEl.innerHTML = '';
-    }, 920);
+    }, 1050);
   }
 
   act(what) {
@@ -206,6 +221,16 @@ export class NpcPanel {
     if (what === 'close') {
       this.play('nut');
       return this.close();
+    }
+    if (what === 'toggle_chan_hoa') {
+      this.useChanHoa = !this.useChanHoa;
+      this.play('nut');
+      return this.draw();
+    }
+    if (what === 'toggle_ho_khi') {
+      this.useHoKhi = !this.useHoKhi;
+      this.play('nut');
+      return this.draw();
     }
     if (!it) return;
 
@@ -221,15 +246,30 @@ export class NpcPanel {
     this.note = '';
     let sound = 'nut';
     if (what === 'upgrade') {
-      const r = inv.upgrade(it);
+      const r = inv.upgrade(it, { useChanHoa: this.useChanHoa, useHoKhi: this.useHoKhi });
       if (!r) return;
       sound = r === 'ok' ? 'ren' : 'ren_hong';
-      this.note = r === 'ok' ? `🔥 Tôi luyện đại thành: Lên +${it.upgrade}!` : '💨 Lửa bễ chệch nhịp: Giữ nguyên cấp, hao đồng vụn.';
-      this.speechOverride =
-        r === 'ok'
-          ? `Haha! Thép tốt gặp lửa đượm — món này đã lên +${it.upgrade}, sắc bén hơn hẳn rồi đó!`
-          : 'Tiếc quá, nhịp búa này thép chưa ăn lửa, may mà cốt binh khí vẫn nguyên vẹn!';
-      this._triggerForgeVisual(r);
+      const st = luyenKhiStage(it.upgrade || 0);
+      const isMilestone = r === 'ok' && [3, 5, 7, 9, 12, 15].includes(it.upgrade);
+      if (r === 'ok') {
+        this.note = `🔥 Luyện Khí đại thành: Lên +${it.upgrade} (${st.name})!`;
+        this.speechOverride = isMilestone
+          ? `Tuyệt diệu! Thần binh đã khai mở hào quang "${st.name}" ở mốc +${it.upgrade} — rút ra khỏi vỏ là sáng rực cả một góc trời!`
+          : `Linh hỏa nhập cốt — món này đã lên +${it.upgrade}, uy lực sắc bén hơn hẳn rồi!`;
+        this._triggerForgeVisual(isMilestone ? 'milestone' : 'ok', `+${it.upgrade} ${st.name}`);
+      } else if (r === 'protected') {
+        this.note = `🛡️ Hụt lửa nhưng Linh Phù Hộ Khí đã phát sáng bảo toàn cấp +${it.upgrade}!`;
+        this.speechOverride = 'Hú vía! Nhịp lửa vừa dội ngược nhưng lá Linh Phù Hộ Khí của con đã hóa giải, thần binh giữ nguyên không sứt mẻ!';
+        this._triggerForgeVisual('protected');
+      } else if (r === 'dropped') {
+        this.note = `💥 Lửa dội ngược: Linh khí lùi về +${it.upgrade} (Hãy săn Cự Yêu / Đại Yêu lấy Linh Phù Hộ Khí để giữ cấp!)`;
+        this.speechOverride = `Ở bậc cao mạch khí rất dữ, thiếu Linh Phù Hộ Khí nên lùi 1 bậc về +${it.upgrade}. Con đi săn Đại Yêu kiếm Phù Hộ Khí rồi ta luyện tiếp!`;
+        this._triggerForgeVisual('dropped');
+      } else {
+        this.note = `💨 Lửa chưa đủ độ: Giữ nguyên +${it.upgrade || 0}, hao đồng vụn.`;
+        this.speechOverride = 'Nhịp búa này linh khí chưa kịp kết tụ, may mà bậc thấp cốt khí vẫn giữ nguyên!';
+        this._triggerForgeVisual('fail');
+      }
     } else {
       if (what === 'put') {
         inv.toStore(it);
@@ -280,27 +320,56 @@ export class NpcPanel {
       return `<div class="row">${btn('buy', why || `✨ Mua ngay · ${price} tiền`, { main: true, off: !!why })}</div>`;
     }
 
-    // Thợ Rèn Đa Sỹ
-    const c = upgradeCost(it);
+    // Thợ Rèn Đa Sỹ — Lò Luyện Khí Thuật (+1 -> +15)
+    const haveChanHoa = inv.count('chan_hoa_tinh_hoa');
+    const haveHoKhi = inv.count('linh_phu_ho_khi');
+    const activeChanHoa = this.useChanHoa && haveChanHoa > 0;
+    const activeHoKhi = this.useHoKhi && haveHoKhi > 0;
+    const c = upgradeCost(it, { useChanHoa: activeChanHoa });
     const warn = this.ask === 'salvage' ? '<div class="sm-confirm-warn">Phân giải sẽ hủy món đồ để lấy đồng vụn!</div>' : '';
     const cut = inBag
       ? btn('salvage', this.ask === 'salvage' ? `Phá thật (+${salvageValue(it)} vụn)` : `Phân giải (+${salvageValue(it)} vụn)`)
       : '';
     if (!c) {
-      return `<div class="sm-forge-box max">✦ Đã đạt đỉnh phong Tôi luyện (+${UPGRADE.max})</div>${warn}<div class="row">${cut}</div>`;
+      return `<div class="sm-forge-box max">✦ Đỉnh Phong Luyện Khí Thuật (+${UPGRADE.max} · Hóa Cảnh Thần Binh)</div>${warn}<div class="row">${cut}</div>`;
     }
     const poorCoin = inv.coins < c.coin;
     const poorScrap = inv.scrap < c.scrap;
     const poor = poorCoin || poorScrap;
     const oddsPct = Math.round(c.chance * 100);
+    const curStage = luyenKhiStage(it.upgrade || 0);
+    const nextStage = luyenKhiStage(c.level);
+
+    const aidsHtml =
+      c.baseChance < 1
+        ? `<div class="sm-forge-row" style="margin-top:4px;gap:5px;flex-wrap:wrap">
+            <button type="button" data-do="toggle_chan_hoa" style="flex:1 1 auto;min-height:34px;font-size:11px;font-weight:600;line-height:1.2;padding:3px 6px;border-radius:6px;cursor:pointer;border:1px solid ${activeChanHoa ? '#ff9f43' : 'rgba(255,255,255,0.22)'};background:${activeChanHoa ? 'rgba(255,140,40,0.22)' : 'rgba(0,0,0,0.25)'};color:${haveChanHoa ? '#ffe4b5' : '#8e8a84'}">
+              ${activeChanHoa ? '✓' : '○'} 🔥 Chân Hỏa (${haveChanHoa}) +20%
+            </button>
+            ${
+              c.riskDrop
+                ? `<button type="button" data-do="toggle_ho_khi" style="flex:1 1 auto;min-height:34px;font-size:11px;font-weight:600;line-height:1.2;padding:3px 6px;border-radius:6px;cursor:pointer;border:1px solid ${activeHoKhi ? '#56cfe1' : 'rgba(255,255,255,0.22)'};background:${activeHoKhi ? 'rgba(64,200,224,0.22)' : 'rgba(0,0,0,0.25)'};color:${haveHoKhi ? '#d4f8ff' : '#8e8a84'}">
+                    ${activeHoKhi ? '✓' : '○'} 🛡️ Phù Hộ Khí (${haveHoKhi}) Giữ cấp
+                  </button>`
+                : ''
+            }
+          </div>`
+        : '';
+    const riskText = c.riskDrop
+      ? activeHoKhi
+        ? '<span style="color:#72efdd">Giữ cấp</span>'
+        : '<span style="color:#ff9b85">Hụt lùi 1 cấp</span>'
+      : '<span style="color:#a8e6cf">An toàn cốt khí</span>';
+
     return `
       <div class="sm-forge-box">
-        <div class="sm-forge-row"><span>Cấp kế tiếp:</span><b>+${it.upgrade || 0} ➜ +${c.level}</b></div>
-        <div class="sm-forge-row"><span>Chi phí rèn:</span><span><b class="${poorCoin ? 'down' : 'up'}">${c.coin} tiền</b> · <b class="${poorScrap ? 'down' : 'up'}">${c.scrap} vụn</b></span></div>
-        <div class="sm-forge-row"><span>Tỷ lệ thành công:</span><b>${oddsPct}%</b></div>
+        <div class="sm-forge-row"><span>Bậc kế:</span><b>+${it.upgrade || 0} ➜ <span style="color:${nextStage.color}">+${c.level} · ${nextStage.name}</span></b></div>
+        <div class="sm-forge-row"><span>Chi phí lò:</span><span><b class="${poorCoin ? 'down' : 'up'}">${c.coin} tiền</b> · <b class="${poorScrap ? 'down' : 'up'}">${c.scrap} vụn</b></span></div>
+        <div class="sm-forge-row"><span>Thành công:</span><span><b>${oddsPct}%${activeChanHoa && c.baseChance < 1 ? ' (+20% Hỏa)' : ''}</b> · ${riskText}</span></div>
+        ${aidsHtml}
       </div>
       ${warn}
-      <div class="row">${btn('upgrade', `🔨 Tôi luyện +${c.level}`, { main: true, off: poor })}${cut}</div>
+      <div class="row">${btn('upgrade', `🔥 Luyện Khí +${c.level}`, { main: true, off: poor })}${cut}</div>
     `;
   }
 

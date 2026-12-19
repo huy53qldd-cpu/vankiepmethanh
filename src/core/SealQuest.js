@@ -125,6 +125,69 @@ export class SealQuest {
     });
   }
 
+  // Thưởng hậu hĩnh cho Cự Yêu (Quái Khổng Lồ), Yêu Tướng Hộ Đàn (Thủ Lĩnh Nhóm) và Đại Yêu Duy Nhất Toàn Vùng
+  dropSpecialLoot(rank, pos, monsterName = '') {
+    const g = this.game;
+    const inv = g.player.inventory;
+    const isUnique = rank === 'unique_boss';
+    const isGiant = rank === 'giant';
+
+    // 1. Thưởng lớn EXP Tu Vi & Nguyên liệu vùng
+    const expRepeats = isUnique ? 3 : isGiant ? 2 : 2;
+    const expSource = isUnique ? 'boss' : 'elite';
+    for (let i = 0; i < expRepeats; i++) g.gainExp(expSource);
+    g.dropMaterials(isUnique ? 'boss' : 'elite');
+
+    // 2. Mưa Tiền Đồng văng quanh bãi săn (Cự Yêu 5 cọc, Yêu Tướng 4 cọc, Đại Yêu Duy Nhất 8 cọc lớn!)
+    const pileCount = isUnique ? 8 : isGiant ? 5 : 4;
+    const baseCoinSrc = isUnique ? 'boss' : 'elite';
+    for (let i = 0; i < pileCount; i++) {
+      const c = Math.max(8, Math.round((rollCoins(baseCoinSrc, g.mapDef.index) || 18) * (isUnique ? 0.72 : 0.62)));
+      const ang = (i / pileCount) * Math.PI * 2 + Math.random() * 0.45;
+      const dist = 0.75 + Math.random() * (isUnique ? 2.1 : 1.45);
+      this.addDrop('coin', pos.x + Math.cos(ang) * dist, pos.z + Math.sin(ang) * dist, c);
+    }
+
+    // 3. Rơi Trang Bị (Đại Yêu Duy Nhất chắc chắn rơi đồ phẩm chất Thượng + cột sáng!)
+    const dropSrc = isUnique ? 'boss' : 'elite';
+    const items = rollDrops(dropSrc, g.mapDef.index, g.mapElement, g.player.job?.id);
+    if (isUnique && items.length > 0) {
+      items[0].quality = 'thuong';
+    }
+    items.forEach((it, i) => {
+      const a = (i / Math.max(1, items.length)) * Math.PI * 2 + 0.4;
+      const d = 1.2 + (i % 2) * 0.75;
+      this.addDrop('item', pos.x + Math.cos(a) * d, pos.z + Math.sin(a) * d, it);
+    });
+
+    // 4. Rơi Linh Vật Luyện Khí Thuật (Chân Hỏa Tinh Hoa & Linh Phù Hộ Khí)
+    if (isUnique) {
+      inv.addPill('linh_phu_ho_khi', 1);
+      inv.addPill('chan_hoa_tinh_hoa', 2);
+      g.ui.announceWorldEvent?.(
+        '🏆 ĐẠI YÊU ĐÃ BỊ TRỪ DIỆT!',
+        `Hạ gục ${monsterName} — Thu được Linh Phù Hộ Khí, 2 Chân Hỏa Tinh Hoa & Thần Binh!`,
+        'gold',
+      );
+      g.vfx.emitSound('len_tang', 'burst', pos);
+    } else if (isGiant) {
+      if (Math.random() < 0.5) {
+        inv.addPill('chan_hoa_tinh_hoa', 1);
+        g.ui.toast('🔥 Hạ Cự Yêu — Nhận được 1 Chân Hỏa Tinh Hoa (Luyện Khí Thuật)!');
+      }
+      if (Math.random() < 0.22) {
+        inv.addPill('linh_phu_ho_khi', 1);
+        g.ui.toast('🛡️ Kỳ duyên — Nhặt được 1 Linh Phù Hộ Khí!');
+      }
+    } else {
+      if (Math.random() < 0.42) {
+        inv.addPill('chan_hoa_tinh_hoa', 1);
+        g.ui.toast('🔥 Hạ Yêu Tướng Hộ Đàn — Nhận được 1 Chân Hỏa Tinh Hoa!');
+      }
+    }
+    g.save();
+  }
+
   // item: món đồ, hoặc số tiền nếu kind = 'coin'
   addDrop(kind, x, z, item = null) {
     const g = this.game;

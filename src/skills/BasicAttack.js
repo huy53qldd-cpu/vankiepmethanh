@@ -685,13 +685,18 @@ export class BasicAttack {
     player.bossHiddenT = 0;
     const trait = player.job?.trait;
     const hanKhi = player.element === 'thuy' ? PASSIVES.thuy?.bonusVsSlowed || 0.1 : 0;
+    let triggeredHighGround = false;
     for (const m of hits) {
       if (m.dead || m.immune) continue; // vừa chết vì ấn lửa nổ lan hoặc miễn nhiễm
       // Xạ tiễn "Bách bộ xuyên dương" (GDD 4.4): mục tiêu xa (tính tới mép thân) cộng thêm sát thương
       const farPct = trait?.farBonus && Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) - m.radius > trait.farRange ? trait.farBonus : 0;
       // Nội tại Thủy "Hàn Khí": quái đang bị làm chậm nhận thêm sát thương
       const slowPct = hanKhi && m.status.moveMul < 1 ? hanKhi : 0;
-      const bonusPct = ambushPct + farPct + slowPct;
+      // Lợi thế "Áp Chế Cao Địa": đứng cao hơn mục tiêu từ 1.15m trở lên tung đòn đánh xuống cộng thêm 12% sát thương!
+      const elevAdv = (player.pos.y || 0) - (m.pos.y || 0);
+      const highGroundPct = elevAdv >= rules.highGround.minDy ? rules.highGround.bonusPct : 0;
+      if (highGroundPct > 0) triggeredHighGround = true;
+      const bonusPct = ambushPct + farPct + slowPct + highGroundPct;
       const { amount, crit } = computeDamage({ ...me, bonusPct, forceCrit }, coef, s.damageType, m.combat);
       const actual = m.takeHit(amount, false, me.element, dir) || 0;
       if (staggerSec > 0 && !m.dead && !m.boss) {
@@ -730,7 +735,13 @@ export class BasicAttack {
     const isRanged = player.job ? player.job.id !== 'dau_si' : s.id === 'tt_cg' || s.id === 'tt_nt';
     const steal = player.lifestealRate(isRanged);
     if (steal > 0 && dealt > 0 && !player.dead) player.hp = Math.min(player.maxHp, player.hp + dealt * steal);
-    if (landedHits > 0) g.ui.registerCombo?.(landedHits, hasCrit);
+    if (landedHits > 0) {
+      g.ui.registerCombo?.(landedHits, hasCrit);
+      if (triggeredHighGround && (g.time - (this._lastHighGroundToastT || -10) > 7.5)) {
+        this._lastHighGroundToastT = g.time;
+        g.ui.toast?.('⛰️ Áp Chế Cao Địa (+12% Sát thương)', 2.1);
+      }
+    }
     // Cảm giác đòn & Hiệu ứng màn hình nhẹ khi nổ Crit (D.2: hit-stop ~42ms + micro-FOV punch ~1.35° trong 95ms + tia chớp kim quang)
     if (!feel) return;
     if (hasCrit) {

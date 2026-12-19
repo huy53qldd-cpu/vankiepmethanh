@@ -37,7 +37,11 @@ const MON = {
   ps_gt: { mat: 2500, cao: 1.5, anh: 512, muc: 'vu-khi' },
   ps_ql: { mat: 2800, cao: 0.72, anh: 512, muc: 'vu-khi' },
   ps_bu: { mat: 1200, cao: 0.3, anh: 512, muc: 'vu-khi' },
-  // Quái đặc hữu 3D Map 2 -> Map 6 (Tencent HY 3D -> src/assets/quai-vat/)
+  tt_nb: { mat: 1400, cao: 0.34, anh: 512, muc: 'vu-khi' },
+  ds_tv: { mat: 1600, dai: 0.52, anh: 512, muc: 'vu-khi' },
+  xt_lc: { mat: 1400, dai: 0.26, anh: 512, muc: 'vu-khi' },
+  ps_qb: { mat: 1600, cao: 0.42, anh: 512, muc: 'vu-khi' },
+  // Quái đặc hữu 3D Map 2 -> Map 7 (Tencent HY 3D -> src/assets/quai-vat/)
   quai_m2_giap_giai: { mat: 3600, cao: 1.38, anh: 512, muc: 'quai-vat' },
   quai_m2_tinh_linh_suoi: { mat: 3200, cao: 2.02, anh: 512, muc: 'quai-vat' },
   quai_m3_son_mieu: { mat: 4000, cao: 1.92, anh: 512, muc: 'quai-vat' },
@@ -48,6 +52,7 @@ const MON = {
   quai_m5_ma_troi: { mat: 2700, cao: 1.52, anh: 512, muc: 'quai-vat' },
   quai_m6_cuong_phong: { mat: 4200, cao: 1.98, anh: 512, muc: 'quai-vat' },
   quai_m6_ung_yeu: { mat: 3400, cao: 1.62, anh: 512, muc: 'quai-vat' },
+  quai_m7_bu_nhin: { mat: 3400, cao: 2.05, anh: 512, muc: 'quai-vat' },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -169,11 +174,12 @@ const primitive = {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'do-vat-'));
 let files;
 try {
-  const pyCmd = process.platform === 'win32' ? 'py' : 'python';
-  const pyArgs = process.platform === 'win32'
-    ? ['-3.13', '-I', '-X', 'utf8', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)]
-    : ['-I', '-X', 'utf8', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)];
-  execFileSync(pyCmd, pyArgs, { stdio: 'inherit' });
+  const baseArgs = ['-I', '-X', 'utf8', path.join(import.meta.dirname, 'anh_do_vat.py'), path.resolve(SRC), tmp, String(opt.anh)];
+  try {
+    execFileSync('python', baseArgs, { stdio: 'inherit' });
+  } catch {
+    execFileSync('py', ['-3.13', ...baseArgs], { stdio: 'inherit' });
+  }
   files = ['mau.jpg', 'noi.jpg'].map((f) => path.join(tmp, f)).filter(fs.existsSync).map((f) => fs.readFileSync(f));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

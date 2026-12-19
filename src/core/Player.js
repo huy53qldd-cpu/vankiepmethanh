@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import elements from '../data/elements.json';
 import classes from '../data/classes.json';
 import passivesData from '../data/passives.json';
+import rules from '../data/rules.json';
 import { BASES, RARITY, mpCap } from '../items/items.js';
 
 const PASSIVES = passivesData.data;
@@ -227,10 +228,14 @@ export class Player {
     return mr * (1 + addPct);
   }
 
-  // Bậc Phẩm Giai cao nhất của Vũ khí và Trang bị đang mặc (0 = Tân Thủ .. 4 = Thiên Giai) dùng cho VFX hào quang
+  // Bậc Phẩm Giai cao nhất của Vũ khí và Trang bị đang mặc (0 = Tân Thủ .. 4 = Thiên Giai) & Cấp Luyện Khí (+0..+15) cho VFX hào quang
   get weaponGiaiRank() {
     const w = this.inventory?.equipped?.vu_khi_chinh;
     return w ? RARITY[w.rarity]?.rank ?? 0 : 0;
+  }
+
+  get weaponUpgradeLevel() {
+    return this.inventory?.equipped?.vu_khi_chinh?.upgrade || 0;
   }
 
   get equippedGiaiRank() {
@@ -514,13 +519,23 @@ export class Player {
       iy /= mag;
     }
 
-    // Di chuyển tự do 360° cho mê cung rộng (Phương án 2A): kéo cần hướng nào nhân vật xoay mặt chạy hết tốc độ hướng đó
+    // Di chuyển tự do 360° + Vật lý độ dốc thực: leo dốc cao bước chân đầm lại nhẹ (-8.5%), đổ dốc lao xuống lướt thoát chân (+12.5%)
     const hasInput = !planted && mag > 0.08;
     this.backpedaling = false;
     const isBackpedal = false;
-    const speedMul = 1.0;
+    let speedMul = 1.0;
 
-    wish.copy(tmpRight).multiplyScalar(ix).addScaledVector(tmpFwd, iy).multiplyScalar(this.moveSpeed * speedMul);
+    wish.copy(tmpRight).multiplyScalar(ix).addScaledVector(tmpFwd, iy);
+    if (hasInput && this.groundNormal && this.groundNormal.y < 0.996) {
+      // Vector pháp tuyến mặt dốc nghiêng ngược hướng lên dốc: dot(wishDir, groundNormal.xz) < 0 là leo lên, > 0 là chạy xuống
+      const slopeDot = wish.x * this.groundNormal.x + wish.z * this.groundNormal.z;
+      if (slopeDot < -0.04) {
+        speedMul = 1 - Math.min(rules.highGround.climbSlowMax, (-slopeDot - 0.04) * 0.24);
+      } else if (slopeDot > 0.04) {
+        speedMul = 1 + Math.min(rules.highGround.descendFastMax, (slopeDot - 0.04) * 0.34);
+      }
+    }
+    wish.multiplyScalar(this.moveSpeed * speedMul);
 
     const k = 1 - Math.exp(-(planted ? 36 : this.cfg.accel) * dt);
     this.velocity.lerp(wish, k);

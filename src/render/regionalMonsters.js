@@ -37,6 +37,7 @@ const MONSTER_3D_SPECS = {
   m5_ma_troi: { glb: 'quai_m5_ma_troi', animMode: 4, height: 1.12, meshScale: 0.62, hoverY: 0.42, shadowR: 0.56, selfLight: 0.3 },
   m6_cuong_phong: { glb: 'quai_m6_cuong_phong', animMode: 0, height: 1.98, hoverY: 0, shadowR: 0.94, selfLight: 0.78 },
   m6_ung_yeu: { glb: 'quai_m6_ung_yeu', animMode: 1, height: 1.62, hoverY: 0.62, shadowR: 0.84, selfLight: 0.72 },
+  m7_bu_nhin: { glb: 'quai_m7_bu_nhin', animMode: 0, height: 2.05, hoverY: 0, shadowR: 0.86, selfLight: 0.78 },
 };
 
 const texCache = new Map();

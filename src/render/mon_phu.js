@@ -1,11 +1,11 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-// Model 3D thật của Pháp bảo / Vũ khí phụ (ds_dg Dao găm, xt_at Áo tơi lá, ps_bu Bùa giấy dó):
+// Model 3D thật của Pháp bảo / Vũ khí phụ (Ngọc bội, Dao găm, Khiên đồng, Tù và, Lôi châu, Áo tơi lá, Quả bầu, Bùa giấy dó):
 // Tự động quét mọi file .glb trong src/assets/vu-khi/ và cho phép nạp trước toàn bộ ngay lúc khởi động game.
 const URLS = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/vu-khi/*.glb', { query: '?url', import: 'default', eager: true })).map(([p, url]) => [p.match(/([^/]+)\.glb$/)[1], url]),
 );
-const SUB_IDS = ['ds_dg', 'ds_kh', 'xt_at', 'ps_bu'];
+const SUB_IDS = ['tt_nb', 'ds_dg', 'ds_kh', 'ds_tv', 'xt_lc', 'xt_at', 'ps_qb', 'ps_bu'];
 const jobs = {};
 const ready = {};
 

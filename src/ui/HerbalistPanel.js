@@ -265,10 +265,10 @@ export class HerbalistPanel {
       b.classList.toggle('active', b.dataset.hfilter === this.filter);
     }
 
-    // Túi thảo dược quý hiện có (chỉ lọc đúng nguyên liệu kind === 'material' có tên chuỗi hợp lệ, bỏ qua _note/_pending/_mpNote)
+    // Túi thảo dược quý hiện có (chỉ lọc đúng nguyên liệu kind === 'material' có tên chuỗi hợp lệ, bỏ qua nguyên liệu Luyện Khí & _note)
     const herbKeys = Object.keys(pills).filter((k) => {
       const v = pills[k];
-      return !k.startsWith('_') && v && typeof v === 'object' && !Array.isArray(v) && typeof v.name === 'string' && !v.price && !v.recipe;
+      return !k.startsWith('_') && v && typeof v === 'object' && !Array.isArray(v) && v.kind === 'material' && typeof v.name === 'string';
     });
     this.pouchEl.innerHTML = herbKeys
       .map((hk) => `<span class="sm-herb-chip">🌱 ${pills[hk].name}: <b>${inv.count(hk)}</b></span>`)

@@ -69,20 +69,71 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
     return 1 - smoothstep(bossR - 2.5, bossR + 11.0, d);
   };
 
+  // Hệ thống Gò Cao Đá Cổ & Thung Lũng Trũng 3 Tầng Rõ Mắt (tạo độ chênh 3m -> 6m qua các dốc bậc đá ngắn 10m-13m,
+  // tự động trả về 0 ở mặt cầu/thuyền, chân Đại Kỳ Quan trung tâm và Đấu trường Boss để 0% lệch mô hình!)
+  const hillNE = [sizeX * 0.8, sizeZ * 0.34];
+  const hillN = [sizeX * 0.52, sizeZ * 0.26];
+  const valleySW = [sizeX * 0.26, sizeZ * 0.8];
+  const valleyS = [sizeX * 0.52, sizeZ * 0.86];
+  const bluffNW = [sizeX * 0.39, sizeZ * 0.48];
+
+  function tacticalRelief(x, z, bMask, allowNegative = true) {
+    if (biome === 'dia_dao_cu_chi' || biome === 'dong_nguoi_xua') return 0;
+    const dMid = Math.hypot(x - midC[0], z - midC[1]);
+    const midSafe = smoothstep(10.5, 19.5, dMid);
+    let bridgeSafe = 1;
+    if (bz) {
+      const rx = x - bz.cx;
+      const rz = z - bz.cz;
+      const across = Math.abs(rx * bz.dirX + rz * bz.dirZ);
+      const along = Math.abs(rx * bz.riverDirX + rz * bz.riverDirZ);
+      const inBridge = (1 - smoothstep(bz.span * 0.48, bz.span * 0.78, across)) * (1 - smoothstep(bz.width * 0.55, bz.width * 0.95, along));
+      bridgeSafe = 1 - inBridge;
+    }
+    let gateSafe = 1;
+    if (fg) {
+      gateSafe = smoothstep(7.0, 15.0, Math.hypot(x - fg.cx, z - fg.cz));
+    }
+    const safe = (1 - bMask) * midSafe * bridgeSafe * gateSafe;
+    if (safe <= 0.001) return 0;
+
+    // Gò Cao Đông Bắc (+3.65m), Đài Cao Phía Bắc (+3.05m), Gò Đá Tây Bắc (+2.15m), Tiền Đồn Xuất Phát (+2.65m)
+    const pStart = (1 - smoothstep(6.0, 18.5, Math.hypot(x - startC[0], z - startC[1]))) * 2.65;
+    const pNE = (1 - smoothstep(9.5, 22.5, Math.hypot(x - hillNE[0], z - hillNE[1]))) * 3.65;
+    const pN = (1 - smoothstep(9.5, 22.0, Math.hypot(x - hillN[0], z - hillN[1]))) * 3.05;
+    const pNW = (1 - smoothstep(8.0, 18.5, Math.hypot(x - bluffNW[0], z - bluffNW[1]))) * 2.15;
+    // Thung Lũng Trũng Tây Nam & Trảng Nam
+    const dipAmp = allowNegative ? -1.85 : 0.0;
+    const upAlt = allowNegative ? 0 : (1 - smoothstep(9.5, 21.0, Math.hypot(x - valleySW[0], z - valleySW[1]))) * 2.35;
+    const vSW = (1 - smoothstep(10.0, 22.5, Math.hypot(x - valleySW[0], z - valleySW[1]))) * dipAmp + upAlt;
+    const vS = (1 - smoothstep(9.0, 20.0, Math.hypot(x - valleyS[0], z - valleyS[1]))) * (allowNegative ? -1.55 : -0.12);
+
+    // Bậc thềm đá 3D rõ mắt trên sườn dốc (tạo nhịp bậc cấp vừa mượt chân vừa nhìn rõ bằng mắt thường!)
+    const raw = pStart + pNE + pN + pNW + vSW + vS;
+    const stepped = raw + Math.sin(raw * Math.PI * 2.1) * 0.22;
+    return stepped * safe;
+  }
+
   function rawHeight(x, z) {
     const und = ridgeFbm(x, z);
     const bMask = bossFlatMask(x, z);
 
     switch (biome) {
       case 'cuc_phuong': {
-        // Map 1: Gò rễ đại thụ & tiền đồn cao (+0.82m), lòng Hố Cổ Trống Đồng Chìm trũng sâu (-0.78m), Tử Địa Huyệt Boss trũng (-0.65m)
+        // Map 1: Gò Tiền Đồn cao (+3.15m) đổ dốc bậc đá ngay từ rìa sân xuất phát xuống Ngã tư (+0.2m) & Hố Trống Đồng Chìm (-2.05m),
+        // Đồn Cổ Đông Bắc cao vút (+3.85m) -> chênh lệch đỉnh đồi - đáy thung lũng gần 6m!
         const dStart = Math.hypot(x - startC[0], z - startC[1]);
         const dDrum = Math.hypot(x - drumC[0], z - drumC[1]);
-        const outpostHill = (1 - smoothstep(8, 34, dStart)) * 0.72;
-        const drumBasin = (1 - smoothstep(5.5, 19.5, dDrum)) * -0.92;
-        const jungleMounds = und * 0.78 * (1 - bMask * 0.85);
-        const h = 0.18 + outpostHill + drumBasin + jungleMounds;
-        return THREE.MathUtils.lerp(h, -0.65 + und * 0.08, bMask);
+        const outpostHill = (1 - smoothstep(5.5, 18.5, dStart)) * 2.95;
+        const drumBasin = (1 - smoothstep(9.0, 22.5, dDrum)) * -2.05;
+        const eastRidge = (1 - smoothstep(10.0, 23.5, Math.hypot(x - 185, z - 69))) * 3.85;
+        const northBluff = (1 - smoothstep(10.0, 23.0, Math.hypot(x - 117, z - 57))) * 3.25;
+        const southHollow = (1 - smoothstep(10.0, 22.5, Math.hypot(x - 112, z - 196))) * -1.85;
+        const westHollow = (1 - smoothstep(10.5, 23.0, Math.hypot(x - 55, z - 176))) * -1.75;
+        const jungleMounds = und * 1.25 * (1 - bMask * 0.85);
+        const raw = 0.22 + outpostHill + drumBasin + eastRidge + northBluff + southHollow + westHollow + jungleMounds;
+        const terraced = raw + Math.sin(raw * Math.PI * 2.1) * 0.22 * (1 - bMask);
+        return THREE.MathUtils.lerp(terraced, -0.95 + und * 0.08, bMask);
       }
 
       case 'suoi_da_bac': {
@@ -497,16 +548,45 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
     }
   }
 
+  const WATER_FLOOR_BIOMES = new Set([
+    'suoi_da_bac',
+    'bach_dang',
+    'trang_an',
+    'bach_hac',
+    'bai_boi_chon_lang',
+    'bai_dau_to_trang',
+    'thanh_co_loa',
+    'gom_bat_trang',
+    'de_vo',
+    'dam_da_trach',
+    'cho_dem_pho_hien',
+    'luc_dau_giang',
+    'cua_bien_ngu_tinh',
+    'rung_duoc_cua_song',
+    'nui_da_voi_ha_long',
+    'nghia_dia_thuyen_co',
+    'rung_san_ho',
+    'dao_hai_dang',
+    'dao_hoa_da',
+    'vuon_rong_sau',
+    'nui_lua_ngam',
+    'mat_bao_bien_dong',
+    'vuc_ha_long',
+  ]);
+
   function heightAt(x, z) {
-    return rawHeight(x, z);
+    const base = rawHeight(x, z);
+    if (biome === 'cuc_phuong' || biome === 'dia_dao_cu_chi' || biome === 'dong_nguoi_xua') return base;
+    const bMask = bossFlatMask(x, z);
+    return base + tacticalRelief(x, z, bMask, !WATER_FLOOR_BIOMES.has(biome));
   }
 
   function normalAt(x, z, out = new THREE.Vector3()) {
     const eps = 0.4;
-    const hL = rawHeight(x - eps, z);
-    const hR = rawHeight(x + eps, z);
-    const hD = rawHeight(x, z - eps);
-    const hU = rawHeight(x, z + eps);
+    const hL = heightAt(x - eps, z);
+    const hR = heightAt(x + eps, z);
+    const hD = heightAt(x, z - eps);
+    const hU = heightAt(x, z + eps);
     out.set(hL - hR, 2 * eps, hD - hU).normalize();
     return out;
   }

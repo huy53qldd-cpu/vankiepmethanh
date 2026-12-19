@@ -21,6 +21,8 @@ const SLEEP_RANGE = 34; // quái đứng yên ở xa hơn thế này (ngoài khu
 const step = new THREE.Vector3();
 const _readyAtks = [];
 
+const ringUp = new THREE.Vector3(0, 1, 0);
+const ringN = new THREE.Vector3();
 export class Monster {
   // opts: { affix, group, pack } – pack: danh sách cả bầy; group dùng chung cho tinh anh và bản tách đôi của nó
   constructor(def, element, pos, game, opts = {}) {
@@ -40,7 +42,11 @@ export class Monster {
     this._sepMoved = false;
     this.elite = def.rank === 'elite';
     this.leader = def.rank === 'leader';
-    this.common = def.rank === 'normal';
+    this.giant = def.rank === 'giant';
+    this.partyLeader = def.rank === 'party_leader';
+    this.uniqueBoss = def.rank === 'unique_boss';
+    this.specialRank = this.uniqueBoss ? 'unique_boss' : this.giant ? 'giant' : this.partyLeader ? 'party_leader' : null;
+    this.common = def.rank === 'normal' || this.giant || this.partyLeader;
     this.pack = opts.pack || null;
     this.affix = opts.affix || null;
     this.group = opts.group || null;
@@ -60,6 +66,29 @@ export class Monster {
     this.height = model.height;
     this.obj.rotation.y = game.rng.range(0, Math.PI * 2);
     this.home = this.obj.position.clone();
+    this.safePos = this.home.clone();
+    this.wallR = Math.min(this.radius, rules.fieldBoss.wallRadiusMax);
+    if (this.specialRank) {
+      const ringColor = this.uniqueBoss ? 0xffc845 : this.giant ? 0xff5e2b : 0x3bf0c8;
+      // Vòng là con của thân quái đã phóng to, nên chia lại cho def.scale để đúng kích thước thật (m)
+      const unit = 1 / (def.scale || 1);
+      const rIn = unit * this.radius * (this.uniqueBoss ? 0.96 : 0.86);
+      const rOut = unit * this.radius * (this.uniqueBoss ? 1.38 : 1.18);
+      const ringGeo = new THREE.RingGeometry(rIn, rOut, this.uniqueBoss ? 36 : 28);
+      ringGeo.rotateX(-Math.PI * 0.5);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: ringColor,
+        transparent: true,
+        opacity: this.uniqueBoss ? 0.72 : 0.55,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      this.rankRing = new THREE.Mesh(ringGeo, ringMat);
+      this.rankRing.position.y = 0.1 * unit;
+      this.rankRing.renderOrder = 16;
+      this.obj.add(this.rankRing);
+    }
     game.scene.add(this.obj);
 
     this.state = 'idle';
@@ -203,8 +232,8 @@ export class Monster {
     this.cancelAttack();
     this.state = twin.state = 'recover';
     this.stateT = 0;
-    g.map.resolveCircle(this.pos, this.radius);
-    g.map.resolveCircle(twin.pos, twin.radius);
+    this.settle();
+    twin.settle();
     if (g.map?.heightAt) {
       this.pos.y = g.map.heightAt(this.pos.x, this.pos.z);
       twin.pos.y = g.map.heightAt(twin.pos.x, twin.pos.z);
@@ -249,7 +278,14 @@ export class Monster {
     }
     if (this.group) {
       if (--this.group.alive === 0 && !this.game.benchmarking) this.game.quest.onEliteDown(this.group, this.pos, this.def);
-    } else if (!this.summoned && !this.game.benchmarking) this.game.quest.dropLoot(this.leader ? 'leader' : 'normal', this.pos);
+    } else if (!this.summoned && !this.game.benchmarking) {
+      if (this.specialRank) {
+        this.game.quest.dropSpecialLoot(this.specialRank, this.pos, this.def.name);
+      } else {
+        this.game.quest.dropLoot(this.leader ? 'leader' : 'normal', this.pos);
+      }
+      this.game.onFieldMonsterKilled?.(this);
+    }
     this.game.vfx.play('quai_chet', {
       element: this.game.mapElement,
       origin: this.obj.position.clone(),
@@ -299,7 +335,7 @@ export class Monster {
         const speed = (this.elite || this.leader ? 1.15 : 2.35) * fk;
         this.pos.x += this.flinchDir.x * speed * stepDt;
         this.pos.z += this.flinchDir.z * speed * stepDt;
-        this.game.map?.resolveCircle(this.pos, this.radius);
+        this.settle();
         if (this.game.map?.heightAt) this.pos.y = this.game.map.heightAt(this.pos.x, this.pos.z);
       }
       const baseS = this.def.scale;
@@ -312,6 +348,11 @@ export class Monster {
       m.emissive.copy(this.baseEmissive[i]).lerp(this.flashColor, k);
       if (this.baseColor[i]) m.color.copy(this.baseColor[i]).lerp(this.flashAlbedo, k * 0.85);
     });
+  }
+
+  // Đẩy ra khỏi tường. Boss chính giữ bán kính thật (đấu trường rộng), quái ngoài bãi có trần bán kính để đi lọt lối hẹp
+  settle() {
+    this.game.map?.settleCircle(this.pos, this.boss ? this.radius : this.wallR, this.safePos);
   }
 
   // Đứng yên ở xa: bỏ khỏi cảnh, không tính gì. Lại gần thì hiện lại.
@@ -351,7 +392,7 @@ export class Monster {
       if (left > q.stop && (q.t -= dt) > 0) {
         if (this.state === 'windup') this.cancelAttack();
         this.moveTowards(q.x, q.z, q.speed, dt);
-        g.map.resolveCircle(this.pos, this.radius);
+        this.settle();
         if (g.map?.heightAt) this.pos.y = g.map.heightAt(this.pos.x, this.pos.z);
         this.obj.position.copy(this.pos);
         return true;
@@ -464,10 +505,16 @@ export class Monster {
     if (this.state !== 'lunge') {
       this.pos.addScaledVector(this.velocity, dt);
     }
-    g.map.resolveCircle(this.pos, this.radius);
+    this.settle();
     if (g.map?.heightAt) this.pos.y = g.map.heightAt(this.pos.x, this.pos.z);
 
     this.dir.set(Math.sin(this.obj.rotation.y), 0, Math.cos(this.obj.rotation.y));
+
+    // Vòng cấp bậc nghiêng ôm mặt dốc, không chìm nửa vòng xuống đất
+    if (this.rankRing && dist < ANIMATE_RANGE && g.map?.normalAt) {
+      g.map.normalAt(this.pos.x, this.pos.z, ringN).applyAxisAngle(ringUp, -this.obj.rotation.y);
+      this.rankRing.quaternion.setFromUnitVectors(ringUp, ringN);
+    }
 
     // Hoạt ảnh, chỉ chạy khi ở gần khung hình
     if (dist < ANIMATE_RANGE) {
@@ -656,6 +703,9 @@ export class Monster {
     this.cancelAttack();
     if (this.aura && !this.dead) this.aura.stop();
     this.status.clear();
+    if (this.rankRing) {
+      this.rankRing.geometry.dispose();
+    }
     this.obj.removeFromParent();
     this.obj.traverse((o) => {
       if (o.material) o.material.dispose();

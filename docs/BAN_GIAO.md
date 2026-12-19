@@ -3,6 +3,11 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-19 (máy công ty): Luyện Khí Thuật + bãi quái mở + Đại Yêu (việc 3.13), CHƯA commit, chờ HUY thử.** Gemini viết gần xong thì hết quota, Claude làm tiếp trong thư mục Antigravity.
+  - **Gemini đã làm:** lò Luyện Khí (`NpcPanel.js`, `Inventory.js`, `economy.js`), hào quang vũ khí theo cấp (`WeaponGlow.js`), Cự Yêu / Yêu Tướng / Đại Yêu (`Game.js`, `Monster.js`, `SealQuest.js`), địa hình cao thấp và bãi rộng (`TerrainHeight.js`, `MazeGen.js`), camera theo độ cao, bộ màu sáng / chạng vạng / hơi tối (`TienCanhPreset.js`), 5 model GLB mới (bù nhìn map 7, `ds_tv`, `ps_qb`, `tt_nb`, `xt_lc`).
+  - **Claude đã sửa:** Đại Yêu thân to bị tường ép văng khỏi map (`MapView.settleCircle`, `Monster.settle`); quái sinh ra kẹt trong tường; nền trời lộ qua rừng, hố boss và địa đạo (`BrickWalls.js`); khung hình đầu thời gian âm làm camera chui xuống đất (`main.js`); vòng chân quái lớn quá to và chìm xuống dốc; băng-rôn đè chữ; khung lò rèn tràn chữ, nút quá to. Số cân bằng của quái lớn và cao địa chuyển vào `rules.json` (`fieldBoss`, `highGround`).
+  - **Xem nhanh (bản dev):** `?test_dai_yeu=1&map=map_01`, `?test_luyen_khi=1&upg=13&map=map_01`, `?test_luyen_khi=1&forge=1&upg=8`.
+  - **Còn:** đo FPS trên iPhone (map 1 nay khoảng 252 nghìn tam giác nền); cân lại máu Đại Yêu theo cảm giác chơi; các model Tencent 3D còn lại trong `danh-sach-3d.html`.
 - **RẠNG SÁNG 2026-12-19 (máy nhà — HOÀN TẤT TRỌN VẸN 6/6 CHẶNG ĐẠI NHIỆM VỤ XUYÊN ĐÊM: MỞ RỘNG HỒI 3 BIỂN ĐẢO `MAP 21 → MAP 30`, TỔNG DUYỆT END-TO-END `0` LỖI CONSOLE & ĐÃ PUSH `main`):**
   - **Đã hoàn thành Chặng 6 (Mở rộng Hồi 3: Biển Đảo `Map 21 → Map 30` · Cảnh giới Ngưng Thần · Đồ Huyền Giai + 32 Ảnh Mẫu `#808080` Tencent 3D + Tổng Duyệt End-to-End toàn game):**
     1. **Dữ Liệu, Cốt Truyện *"Trận đè lên trận"*, Đan Dược & Cân Bằng Chuẩn LMHT (`src/data/maps.json`, `src/data/themes.json`, `src/data/story.json`, `src/data/monsters.json`, `src/data/bosses.json`, `src/data/items/pills.json`):**

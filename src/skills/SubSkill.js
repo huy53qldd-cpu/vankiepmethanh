@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import subWeapons from '../data/skills/sub_weapons.json';
 import passivesData from '../data/passives.json';
 import { computeDamage } from '../combat/damage.js';
+import { makeThunderBombMesh } from '../render/SubWeaponVisual.js';
 
 // Skill vũ khí phụ (GDD 4.4, 5.2, 6; việc 3.11). Số liệu: src/data/skills/sub_weapons.json (từ docs/BangSkill.xlsx).
 // Skill vũ khí phụ mang hành nhân vật (GDD 6); tốn MP theo cảnh giới, có hồi chiêu.
@@ -53,7 +54,14 @@ export class SubSkill {
     this.cd = 0;
     for (const t of this.traps) this.game.vfx.release(t.vfx);
     this.traps = [];
-    for (const o of this.orbs) if (o.vfx) this.game.vfx.stop(o.vfx);
+    for (const o of this.orbs) {
+      if (o.vfx) this.game.vfx.stop(o.vfx);
+      if (o.mesh) {
+        o.mesh.geometry.dispose();
+        o.mesh.material.dispose();
+        o.mesh.removeFromParent();
+      }
+    }
     this.orbs = [];
     this.effects = [];
   }
@@ -233,7 +241,12 @@ export class SubSkill {
         const to = new THREE.Vector3(tx, ty, tz);
         const r = s.radius || 3;
         const vfx = this.fx(at, r, { targetPoint: to, live: true, timing: { charge: 450, burst: 280, fade: 420 } });
-        this.orbs.push({ from: at.clone(), to, pos: at.clone(), r, t: 0, dur: 0.45, vfx, skill: s });
+        const mesh = makeThunderBombMesh(p.element);
+        if (mesh) {
+          mesh.position.set(at.x, (at.y || 0) + 1.05, at.z);
+          g.scene.add(mesh);
+        }
+        this.orbs.push({ from: at.clone(), to, pos: at.clone(), r, t: 0, dur: 0.45, vfx, mesh, skill: s });
         break;
       }
       case 'xt_at': {
@@ -324,6 +337,11 @@ export class SubSkill {
       const k = Math.min(1, o.t / o.dur);
       o.pos.lerpVectors(o.from, o.to, k);
       if (g.map?.heightAt) o.pos.y = g.map.heightAt(o.pos.x, o.pos.z) + Math.sin(k * Math.PI) * 0.62;
+      if (o.mesh) {
+        o.mesh.position.set(o.pos.x, (o.pos.y || 0) + (1 - k) * 0.95 + 0.14, o.pos.z);
+        o.mesh.rotation.x += dt * 11.5;
+        o.mesh.rotation.z += dt * 7.2;
+      }
       const touched = g.monsters.find(
         (m) =>
           !m.dead &&
@@ -333,6 +351,11 @@ export class SubSkill {
       );
       if (!touched && k < 1) continue;
       this.orbs.splice(i, 1);
+      if (o.mesh) {
+        o.mesh.geometry.dispose();
+        o.mesh.material.dispose();
+        o.mesh.removeFromParent();
+      }
       if (touched && k < 1) {
         o.to.set(o.pos.x, g.map?.heightAt ? g.map.heightAt(o.pos.x, o.pos.z) : 0, o.pos.z);
         if (o.vfx && o.vfx.phase === 'charge') g.vfx.callPhase(o.vfx, 'burst');

@@ -151,46 +151,46 @@ function generatePrimevalRuinMaze(seed, L) {
   const bossRoom = registerRoom(bossCx, bossCz, 11, 11, 'boss', true, 205);
   carveDisc(bossCx, bossCz, bossRad, 198);
 
-  // 3) Các khu vực & quảng trường đan xen khắp bản đồ 240m x 240m (chủ đạo là đất đá rừng già hoang vu, rất ít gạch):
-  // - Quảng trường Trung Tâm: Hố Cổ Trống Đồng Chìm (Mốc khổng lồ Map 1)
-  const plazaDrum = registerRoom(64, 66, 8.5, 8.5, 'normal', true, 178);
-  // - 3 Hang ổ của 3 Tinh Anh Hổ Thành Tinh ở 3 phương khác nhau:
-  const lairWestJungle = registerRoom(27, 88, 7.5, 7.5, 'normal', true, 250); // Rừng sâu Tây Nam
-  const lairEastCitadel = registerRoom(92, 34, 7.2, 7.2, 'normal', true, 162); // Nền đồn cổ đổ nát Đông Bắc
-  const lairNorthHollow = registerRoom(58, 28, 7.5, 7, 'normal', true, 240);  // Hốc đại thụ mù sương phía Bắc
-  // - 4 Trảng rừng / Ngã tư đất đá hoang vu trung gian:
-  const ruinCrossSE = registerRoom(82, 82, 5.8, 5.8, 'normal', true, 182);    // Ngã tư Đá Rêu Đông Nam
-  const ruinCourtyardE = registerRoom(96, 64, 6.2, 6.2, 'normal', true, 174); // Bãi phế tích sập phía Đông
-  const swampGladeSW = registerRoom(56, 98, 7, 6.5, 'normal', true, 248);     // Trảng đầm tối Nam
-  const banyanCrossNW = registerRoom(44, 54, 6.5, 6.5, 'normal', true, 235);  // Ngã tư Rễ Đa Tây Bắc
+  // 3) Các khu vực & bãi săn mở rộng thoáng tầm nhìn khắp bản đồ 240m x 240m (trảng rừng, gò đá cao & thung lũng trũng):
+  // - Quảng trường Trung Tâm: Hố Cổ Trống Đồng Chìm (Thung lũng trũng giữa rừng)
+  const plazaDrum = registerRoom(64, 66, 10.2, 10.2, 'normal', true, 178);
+  // - 3 Bãi săn lớn / Hang ổ của 3 Tinh Anh ở 3 tầng độ cao khác nhau:
+  const lairWestJungle = registerRoom(27, 88, 9.6, 9.6, 'normal', true, 250); // Thung lũng trũng Tây Nam
+  const lairEastCitadel = registerRoom(92, 34, 9.4, 9.4, 'normal', true, 162); // Gò Đồn Cổ cao Đông Bắc
+  const lairNorthHollow = registerRoom(58, 28, 9.6, 9.0, 'normal', true, 240);  // Đài Cao Vọng Lâm phía Bắc
+  // - 4 Trảng rừng / Bãi săn mở trung gian:
+  const ruinCrossSE = registerRoom(82, 82, 7.6, 7.6, 'normal', true, 182);    // Bãi Đá Rêu Đông Nam
+  const ruinCourtyardE = registerRoom(96, 64, 8.2, 8.2, 'normal', true, 174); // Sườn Đồi Phế Tích phía Đông
+  const swampGladeSW = registerRoom(56, 98, 9.2, 8.4, 'normal', true, 248);   // Trảng Đầm Trũng phía Nam
+  const banyanCrossNW = registerRoom(44, 54, 8.4, 8.4, 'normal', true, 235);  // Gò Rễ Đa Tây Bắc
 
   const rawSamples = [];
 
-  // A. Khu Phía Đông & Đông Nam: đổi toàn bộ hành lang gạch thẳng sang đường mòn đất đá uốn lượn hoang vu, chỉ sót lại chút vết tích gạch vỡ
-  carveWindingPath(99, 93, 82, 82, 2.7, 1.9, 168, 190, rawSamples);
-  carveWindingPath(82, 82, 82, 65, 2.6, 2.1, 185, 195, rawSamples);
-  carveWindingPath(82, 65, 96, 64, 2.6, 1.8, 190, 175, rawSamples);
+  // A. Khu Phía Đông & Đông Nam: mở rộng đường mòn & triền đồi (13m-15m) để tầm nhìn bãi quái thoáng đãng
+  carveWindingPath(99, 93, 82, 82, 3.3, 1.9, 168, 190, rawSamples);
+  carveWindingPath(82, 82, 82, 65, 3.2, 2.1, 185, 195, rawSamples);
+  carveWindingPath(82, 65, 96, 64, 3.2, 1.8, 190, 175, rawSamples);
 
-  // Tuyến đường mòn sỏi đá phía Đông dẫn lên Đồn cổ Đông Bắc + nhánh rẽ ngang sang Quảng trường Trống Đồng
-  carveWindingPath(96, 58, 92, 34, 2.6, 2.6, 178, 165, rawSamples);
-  carveWindingPath(82, 66, 66, 66, 2.7, 2.0, 190, 178, rawSamples);
+  // Tuyến đường mòn sỏi đá phía Đông leo lên Gò Đồn Cổ Đông Bắc + nhánh xuống Hố Trống Đồng
+  carveWindingPath(96, 58, 92, 34, 3.25, 2.6, 178, 165, rawSamples);
+  carveWindingPath(82, 66, 66, 66, 3.35, 2.0, 190, 178, rawSamples);
 
   // Lối vòng Đông Nam băng qua hốc đá rừng già
-  carveWindingPath(99, 86, 96, 68, 2.4, 2.5, 185, 195, rawSamples);
+  carveWindingPath(99, 86, 96, 68, 3.0, 2.5, 185, 195, rawSamples);
 
-  // B. Khu Rừng Già Nguyên Sinh & Đầm Tối (Tây Nam & Tây — hoàn toàn đường mòn đất đá hoang dã, không tường gạch!)
-  carveWindingPath(93, 99, 56, 98, 2.9, 4.2, 185, 248, rawSamples);
-  carveWindingPath(82, 85, 56, 96, 2.5, 3.5, 195, 245, rawSamples);
-  carveWindingPath(56, 98, 27, 88, 2.8, 4.6, 248, 255, rawSamples);
-  carveWindingPath(56, 92, 64, 72, 2.7, 3.2, 242, 185, rawSamples);
-  carveWindingPath(27, 81, 44, 54, 2.8, 4.8, 255, 235, rawSamples);
+  // B. Khu Rừng Già Nguyên Sinh & Thung Lũng Trũng (Tây Nam & Tây — bãi săn rộng mở)
+  carveWindingPath(93, 99, 56, 98, 3.4, 4.2, 185, 248, rawSamples);
+  carveWindingPath(82, 85, 56, 96, 3.1, 3.5, 195, 245, rawSamples);
+  carveWindingPath(56, 98, 27, 88, 3.4, 4.6, 248, 255, rawSamples);
+  carveWindingPath(56, 92, 64, 72, 3.3, 3.2, 242, 185, rawSamples);
+  carveWindingPath(27, 81, 44, 54, 3.35, 4.8, 255, 235, rawSamples);
 
-  // C. Các tuyến đường xuyên tâm từ Quảng trường Cổ Trống Chìm đi 4 ngả
-  carveWindingPath(58, 64, 44, 54, 2.8, 2.8, 185, 235, rawSamples);
-  carveWindingPath(64, 58, 58, 28, 2.8, 3.8, 185, 240, rawSamples);
-  carveWindingPath(86, 34, 58, 28, 2.6, 3.6, 170, 238, rawSamples);
-  carveWindingPath(72, 60, 88, 40, 2.4, 3.2, 192, 172, rawSamples);
-  carveWindingPath(44, 50, 56, 31, 2.5, 2.8, 232, 242, rawSamples);
+  // C. Các tuyến đường xuyên tâm thoáng rộng nối 4 ngả cao-thấp
+  carveWindingPath(58, 64, 44, 54, 3.35, 2.8, 185, 235, rawSamples);
+  carveWindingPath(64, 58, 58, 28, 3.35, 3.8, 185, 240, rawSamples);
+  carveWindingPath(86, 34, 58, 28, 3.2, 3.6, 170, 238, rawSamples);
+  carveWindingPath(72, 60, 88, 40, 3.0, 3.2, 192, 172, rawSamples);
+  carveWindingPath(44, 50, 56, 31, 3.1, 2.8, 232, 242, rawSamples);
 
   // D. 4 Ngõ cụt bí ẩn sâu trong hốc đá rừng già (cho Trống Đồng câu đố, Hũ Kho Báu Thẻ Tre và Bẫy cổ!)
   const secretAlcoves = [
@@ -289,10 +289,10 @@ function generatePrimevalRuinMaze(seed, L) {
         Math.hypot(tx - 92, tz - 34) < 11 ||
         Math.hypot(tx - 64, tz - 66) < 12;
 
-      if (!nearRemnant || n1 < 0.56) {
+      if (!nearRemnant || n1 < 0.62) {
         wallKind[k] = WALL_KIND_JUNGLE;
-      } else if (n2 < 0.62) {
-        // Phần lớn tàn tích gạch còn sót cũng đã sập thấp lởm chởm để nhìn xuyên qua sang nền rừng hoang vu phía sau
+      } else if (n2 < 0.82) {
+        // Hạ thấp phần lớn vách ngăn giữa các bãi săn để đứng trên gò cao nhìn thoáng sang bãi quái tầng dưới
         wallKind[k] = WALL_KIND_LOW;
       } else {
         wallKind[k] = WALL_KIND_HIGH;
@@ -580,38 +580,38 @@ function generateMythicBiomeMaze(seed, L) {
   const bossRoom = registerRoom(bossCx, bossCz, Math.floor(bossRad), Math.floor(bossRad), 'boss', true, isSummit ? 150 : 192);
   carveDisc(bossCx, bossCz, bossRad, isSummit ? 145 : 188);
 
-  // Quảng trường Kỳ Quan Trung Tâm (Mốc khổng lồ của từng tầng)
+  // Quảng trường Kỳ Quan Trung Tâm & các Bãi Săn Mở (nới thoáng tầm nhìn đồng/rừng cho các bãi quái)
   const midCx = Math.round(W * 0.52);
   const midCz = Math.round(H * 0.52);
   const landmarkRoom = registerRoom(
     midCx,
     midCz,
-    isCaveRing ? 10.5 : isCutaway ? 6.8 : 8.8,
-    isCaveRing ? 10.5 : isCutaway ? 6.8 : 8.8,
+    isCaveRing ? 11.5 : isCutaway ? 6.8 : 10.6,
+    isCaveRing ? 11.5 : isCutaway ? 6.8 : 10.6,
     'normal',
     !isFloodClash,
     isFloodClash ? 75 : isCoastal ? 95 : 165,
   );
 
-  // 3 Thánh địa Tinh Anh giữ Ấn Triện ở 3 cánh Đông Bắc / Tây Nam / Bắc + 3 ngã tư trung gian
-  const eliteSW = registerRoom(Math.round(W * 0.25), Math.round(H * 0.8), isCutaway ? 6.0 : 7.2, isCutaway ? 6.0 : 7.2, 'normal', true, 225);
+  // 3 Bãi Săn Lớn / Thánh địa Tinh Anh ở 3 cánh (Đông Bắc gò cao / Tây Nam thung lũng / Bắc đài cao) + 3 trảng rộng trung gian
+  const eliteSW = registerRoom(Math.round(W * 0.25), Math.round(H * 0.8), isCutaway ? 6.0 : 9.4, isCutaway ? 6.0 : 9.4, 'normal', true, 225);
   const eliteNE = registerRoom(
     isCoastal || isFloodClash ? Math.round(W * 0.74) : Math.round(W * 0.82),
     Math.round(H * 0.34),
-    isCutaway ? 5.8 : 7.0,
-    isCutaway ? 5.8 : 7.0,
+    isCutaway ? 5.8 : 9.2,
+    isCutaway ? 5.8 : 9.2,
     'normal',
     !isFloodClash,
     isFloodClash ? 92 : 168,
   );
-  const eliteN = registerRoom(Math.round(W * 0.52), Math.round(H * 0.26), isCutaway ? 6.0 : 7.2, isCutaway ? 5.8 : 6.8, 'normal', true, 210);
+  const eliteN = registerRoom(Math.round(W * 0.52), Math.round(H * 0.26), isCutaway ? 6.0 : 9.4, isCutaway ? 5.8 : 8.8, 'normal', true, 210);
 
-  const crossSE = registerRoom(Math.round(W * 0.74), Math.round(H * 0.72), 5.4, 5.4, 'normal', true, isFloodClash ? 88 : 172);
-  const crossS = registerRoom(Math.round(W * 0.52), Math.round(H * 0.86), 6.2, 5.8, 'normal', true, 228);
-  const crossNW = registerRoom(Math.round(W * 0.39), Math.round(H * 0.48), 6.0, 6.0, 'normal', true, 195);
+  const crossSE = registerRoom(Math.round(W * 0.74), Math.round(H * 0.72), isCutaway ? 5.4 : 7.4, isCutaway ? 5.4 : 7.4, 'normal', true, isFloodClash ? 88 : 172);
+  const crossS = registerRoom(Math.round(W * 0.52), Math.round(H * 0.86), isCutaway ? 6.0 : 8.4, isCutaway ? 5.8 : 7.8, 'normal', true, 228);
+  const crossNW = registerRoom(Math.round(W * 0.39), Math.round(H * 0.48), isCutaway ? 6.0 : 8.0, isCutaway ? 6.0 : 8.0, 'normal', true, 195);
 
   const rawSamples = [];
-  const pathW = isCutaway ? 2.15 : isCoastal || isFloodClash ? 2.8 : 2.65;
+  const pathW = isCutaway ? 2.15 : isCoastal || isFloodClash ? 3.35 : 3.25;
   const wob = isCutaway ? 1.45 : isFloodClash ? 1.5 : 2.8;
 
   // Mạng đường mòn đa nhánh + vòng lặp chiến thuật từ Đông Nam -> Trung Tâm -> 3 Tinh Anh -> Tiền sảnh Huyệt Boss

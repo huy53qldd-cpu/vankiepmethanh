@@ -95,6 +95,8 @@ export class Hud {
     this.whisperWho = this.whisperEl?.querySelector('.sw-who');
     this.whisperText = this.whisperEl?.querySelector('.sw-text');
     this.whisperT = 0;
+    this.worldBannerT = 0;
+    this._mountWorldEventBanner();
 
     // Nút ngữ cảnh (xoay trống đồng) và thanh máu boss
     this.onAct = null;
@@ -539,6 +541,14 @@ export class Hud {
     if (this.whisperT > 0 && (this.whisperT -= dt) <= 0 && this.whisperEl) {
       this.whisperEl.classList.remove('show');
     }
+    if (this.worldBannerT > 0 && !uiPaused) {
+      this.worldBannerT -= dt;
+      if (this.worldBannerT <= 0 && this.worldBannerEl) {
+        this.toastEl.style.marginTop = '';
+        this.worldBannerEl.style.opacity = '0';
+        this.worldBannerEl.style.transform = 'translateX(-50%) translateY(-10px) scale(0.96)';
+      }
+    }
     if (this.comboT > 0) {
       this.comboT -= dt;
       if (this.comboT <= 0) {
@@ -582,17 +592,32 @@ export class Hud {
     for (let i = 0; i < monsters.length; i++) {
       const m = monsters[i];
       if (m.boss) continue;
-      const named = m.elite || m.leader;
-      const hidden = named ? !m.aggro && m.hp >= m.maxHp : m.hp >= m.maxHp;
-      if (m.dead || hidden || !fog.isExploredAt(m.pos.x, m.pos.z)) continue;
+      const named = m.elite || m.leader || m.giant || m.partyLeader || m.uniqueBoss;
+      const alwaysShowNamed = m.uniqueBoss || m.giant || m.partyLeader;
+      const hidden = alwaysShowNamed ? false : named ? !m.aggro && m.hp >= m.maxHp : m.hp >= m.maxHp;
+      if (m.dead || hidden || (!m.uniqueBoss && !fog.isExploredAt(m.pos.x, m.pos.z))) continue;
       let bar = this.bars.get(m);
       if (!bar) {
         bar = document.createElement('div');
         bar.className = named ? 'mob-bar elite' : 'mob-bar';
         bar.innerHTML = '<div class="fill"></div>';
-        if (m.leader) {
+        if (m.uniqueBoss || m.giant || m.partyLeader || m.leader) {
           bar.innerHTML += '<div class="name"></div>';
-          bar.lastChild.textContent = m.def.name;
+          const nameEl = bar.lastChild;
+          if (m.uniqueBoss) {
+            nameEl.textContent = `👑 ${m.def.name}`;
+            nameEl.style.color = '#ffd86b';
+            nameEl.style.textShadow = '0 0 8px rgba(255, 120, 30, 0.9), 0 1px 2px #000';
+            nameEl.style.fontWeight = '800';
+          } else if (m.giant) {
+            nameEl.textContent = `🔥 ${m.def.name}`;
+            nameEl.style.color = '#ffb076';
+          } else if (m.partyLeader) {
+            nameEl.textContent = `⚔️ ${m.def.name}`;
+            nameEl.style.color = '#7ef7dc';
+          } else {
+            nameEl.textContent = m.def.name;
+          }
         }
         if (m.elite) {
           bar.innerHTML += '<div class="shield"></div><div class="name"></div>';
@@ -620,5 +645,53 @@ export class Hud {
   clearBars() {
     for (const bar of this.bars.values()) bar.remove();
     this.bars.clear();
+  }
+
+  _mountWorldEventBanner() {
+    const el = document.createElement('div');
+    el.id = 'world-event-banner';
+    el.style.cssText = [
+      'position:fixed',
+      'top:54px',
+      'left:50%',
+      'transform:translateX(-50%) translateY(-10px) scale(0.96)',
+      'z-index:52',
+      'min-width:min(86vw, 460px)',
+      'max-width:min(92vw, 620px)',
+      'padding:10px 20px',
+      'border-radius:10px',
+      'background:linear-gradient(180deg, rgba(44, 14, 10, 0.94), rgba(22, 10, 8, 0.96))',
+      'border:1.5px solid #e6b44c',
+      'box-shadow:0 0 24px rgba(230, 120, 40, 0.45), inset 0 0 14px rgba(255, 200, 90, 0.2)',
+      'text-align:center',
+      'pointer-events:none',
+      'opacity:0',
+      'transition:opacity 0.28s ease, transform 0.28s ease',
+    ].join(';');
+    el.innerHTML = `
+      <div class="web-title" style="font:800 14.5px/1.3 'Be Vietnam Pro',sans-serif;color:#ffd978;letter-spacing:0.6px;text-shadow:0 1px 4px #000"></div>
+      <div class="web-sub" style="margin-top:3px;font:600 12px/1.35 'Be Vietnam Pro',sans-serif;color:#f7ead2"></div>
+    `;
+    document.body.appendChild(el);
+    this.worldBannerEl = el;
+    this.worldBannerTitle = el.querySelector('.web-title');
+    this.worldBannerSub = el.querySelector('.web-sub');
+  }
+
+  announceWorldEvent(title, subtitle, tone = 'crimson') {
+    if (!this.worldBannerEl) return;
+    this.worldBannerTitle.textContent = title;
+    this.worldBannerSub.textContent = subtitle || '';
+    this.worldBannerEl.style.background =
+      tone === 'gold'
+        ? 'linear-gradient(180deg, rgba(52, 36, 10, 0.95), rgba(24, 16, 6, 0.96))'
+        : 'linear-gradient(180deg, rgba(54, 14, 10, 0.95), rgba(24, 8, 8, 0.96))';
+    this.worldBannerEl.style.opacity = '1';
+    this.worldBannerEl.style.transform = 'translateX(-50%) translateY(0) scale(1)';
+    // Thông báo thường lùi xuống dưới băng-rôn để không đè chữ lên nhau
+    const drop = this.worldBannerEl.offsetTop + this.worldBannerEl.offsetHeight + 8;
+    this.toastEl.style.marginTop = '';
+    this.toastEl.style.marginTop = `${Math.max(0, drop - parseFloat(getComputedStyle(this.toastEl).top || 0))}px`;
+    this.worldBannerT = 6.2;
   }
 }

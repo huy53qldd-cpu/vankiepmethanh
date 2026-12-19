@@ -53,6 +53,7 @@ import { runGoldenRuleAudit } from './render/weaponAudit.js';
 import { WeaponCarousel3D, loadCarouselWeapons } from './ui/WeaponCarousel3D.js';
 import { Tribulation, canBreak, pillFor } from './core/Tribulation.js';
 import { REALMS } from './core/Realm.js';
+import { TienCanhAtmosphereVfx, mountTienCanhShowcaseBar } from './render/TienCanhPreset.js';
 import './ui/uiImages.js';
 
 blockBrowserZoom();
@@ -66,6 +67,8 @@ if (
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
   bootParams.has('test_boss30') ||
+  bootParams.has('test_dai_yeu') ||
+  bootParams.has('test_luyen_khi') ||
   bootParams.has('xem_coc') ||
   bootParams.has('xem_huyet') ||
   bootParams.has('xem_trong') ||
@@ -123,6 +126,8 @@ const willOpenStartupCarousel = !(
   bootParams.has('test_boss10') ||
   bootParams.has('test_boss20') ||
   bootParams.has('test_boss30') ||
+  bootParams.has('test_dai_yeu') ||
+  bootParams.has('test_luyen_khi') ||
   bootParams.has('lang') ||
   bootParams.has('skip_carousel')
 );
@@ -191,6 +196,9 @@ const game = new Game({
 hud.setRealm(game.realm);
 game.onCameraPunch = (deg, dur) => rig.punchFov(deg, dur);
 const footRing = new HeroFootRing(scene);
+const tienCanhVfx = new TienCanhAtmosphereVfx(scene);
+let showcaseBar = null;
+let inHomeView = false;
 
 // Âm thanh: iPhone chỉ mở tiếng sau khi người chơi chạm
 const sound = new Sound(settings);
@@ -227,6 +235,8 @@ function applyTheme() {
   curDreadK = 0;
   scene.background = new THREE.Color(game.theme.background);
   scene.fog = new THREE.Fog(game.theme.background, ...game.theme.fog);
+  tienCanhVfx.syncTheme(game.theme, !inHomeView && !document.body.classList.contains('kiep'));
+  showcaseBar?.refresh();
 }
 
 function updateDreadAtmosphere(dt) {
@@ -371,12 +381,15 @@ hud.onAct = () => {
 const village = new Village();
 const movable = [game.player.obj, game.afterimages.group, game.critFlashes.mesh, game.elementalWake.group, footRing.mesh, sun.target, ...Object.values(lights)];
 function moveTo(home) {
+  inHomeView = !!home;
   village.active = home;
   rig.setVillageMode?.(home);
   (home ? village.scene : scene).add(...movable);
   applyLights(lights, home ? look.lang : game.theme.colors);
   document.body.classList.toggle('lang', home);
   save.setPlace(home ? 'lang' : 'map');
+  tienCanhVfx.syncTheme(game.theme, !home && !document.body.classList.contains('kiep'));
+  showcaseBar?.refresh();
   quality.restartMeasure();
 }
 function formatNpcPersonalGreeting(spotId, baseLine) {
@@ -1000,6 +1013,63 @@ if (import.meta.env.DEV) {
     save.data.lore.push('map_01', 'map_02');
     goHome();
   }
+  if (urlParams.has('test_dai_yeu')) {
+    picker.close();
+    moveTo(false);
+    applyTheme();
+    game.applyArsenalLoadout({ name: 'Trần Minh Khôi', gender: 'nam', element: 'hoa', jobId: 'dau_si', weaponId: 'ds_gi', subId: 'ds_kh' });
+    if (game.player.inventory.equipped.vu_khi_chinh) {
+      game.player.inventory.equipped.vu_khi_chinh.upgrade = 13;
+      game.player.applyGear();
+    }
+    const uMob = game.spawnUniqueWorldBossNow();
+    if (uMob) {
+      const spot = new THREE.Vector3(uMob.pos.x + 4.2, 0, uMob.pos.z + 4.2);
+      game.map.resolveCircle(spot, game.player.radius);
+      const py = game.map?.heightAt ? game.map.heightAt(spot.x, spot.z) : 0;
+      game.player.reset(spot.x, spot.z, py);
+      const yaw = Math.atan2(uMob.pos.x - spot.x, uMob.pos.z - spot.z);
+      game.player.obj.rotation.y = yaw;
+      game.player.targetYaw = yaw;
+      game.player.hp = game.player.maxHp = 99999;
+      for (let dz = -22; dz <= 22; dz += 3) {
+        for (let dx = -22; dx <= 22; dx += 3) game.fog.reveal(uMob.pos.x + dx, uMob.pos.z + dz);
+      }
+      rig.snap();
+    }
+  }
+  if (urlParams.has('test_luyen_khi')) {
+    picker.close();
+    const reqUpg = Math.min(15, Math.max(0, Number(urlParams.get('upg') ?? 13)));
+    const openForge = urlParams.get('forge') === '1';
+    game.applyArsenalLoadout({ name: 'Trần Minh Khôi', gender: 'nam', element: 'hoa', jobId: 'dau_si', weaponId: 'ds_gi', subId: 'ds_kh' });
+    const pInv = game.player.inventory;
+    pInv.coins = 12000;
+    pInv.scrap = 320;
+    pInv.pills.linh_phu_ho_khi = 5;
+    pInv.pills.chan_hoa_tinh_hoa = 6;
+    if (pInv.equipped.vu_khi_chinh) {
+      pInv.equipped.vu_khi_chinh.upgrade = reqUpg;
+    }
+    for (const [bId, uLv] of [['kiem_dong', 7], ['riu_xeo', 10], ['thuong_dong', 14]]) {
+      const it = makeItem({ level: 12, baseId: bId, rarity: 'hoang', quality: 'thuong', mapElement: 'hoa' });
+      it.upgrade = uLv;
+      pInv.add(it);
+    }
+    game.player.applyGear();
+    if (openForge) {
+      goHome();
+      const smith = village.spots.find((s) => s.id === 'tho_ren');
+      if (smith) {
+        npcPanel.open(smith);
+        if (pInv.equipped.vu_khi_chinh) npcPanel.pick(pInv.equipped.vu_khi_chinh.uid);
+      }
+    } else {
+      moveTo(false);
+      applyTheme();
+      rig.snap();
+    }
+  }
   if (urlParams.has('test_kiep')) {
     picker.close();
     game.applyArsenalLoadout({ name: 'Trần Minh Khôi', gender: 'nam', element: 'kim', jobId: null, weaponId: 'tt_dk', subId: null });
@@ -1281,9 +1351,16 @@ const markers = [];
 function drawMaps(p, now) {
   markers.length = 0;
   for (const m of game.monsters) {
-    if (m.dead || (m.boss && !m.awake) || !game.fog.isExploredAt(m.pos.x, m.pos.z)) continue;
+    if (m.dead || (m.boss && !m.awake)) continue;
+    if (m.uniqueBoss) {
+      markers.push({ x: m.pos.x, z: m.pos.z, color: '#ffd859', r: 7, isUnique: true });
+      continue;
+    }
+    if (!game.fog.isExploredAt(m.pos.x, m.pos.z)) continue;
     if (Math.hypot(m.pos.x - p.x, m.pos.z - p.z) > game.fog.radius + 2) continue;
-    markers.push({ x: m.pos.x, z: m.pos.z, color: m.boss ? '#ff3b1f' : m.elite ? '#ff9a2e' : '#e0442a', r: m.boss ? 7 : m.elite ? 5 : m.leader ? 4 : 3 });
+    const col = m.boss ? '#ff3b1f' : m.elite ? '#ff9a2e' : m.giant ? '#ff682b' : m.partyLeader ? '#3ef0c8' : '#e0442a';
+    const rad = m.boss ? 7 : m.elite || m.giant ? 5.2 : m.partyLeader ? 4.8 : m.leader ? 4 : 3;
+    markers.push({ x: m.pos.x, z: m.pos.z, color: col, r: rad });
   }
   const sec = game.secrets;
   if (!sec.solved && game.fog.isExploredAt(sec.drumPos.x, sec.drumPos.z)) markers.push({ x: sec.drumPos.x, z: sec.drumPos.z, color: '#55aaff', r: 5 });
@@ -1302,7 +1379,7 @@ function drawMaps(p, now) {
 let last = performance.now();
 const weaponGlow = new WeaponGlow(game.player, game.vfx);
 function frame(now) {
-  const realDt = (now - last) / 1000;
+  const realDt = Math.max(0, now - last) / 1000; // khung đầu sau khi tải có thể mang mốc giờ cũ hơn last: không cho thời gian chạy lùi
   const dt = Math.min(realDt, 0.1);
   last = now;
   const paused = carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
@@ -1349,6 +1426,12 @@ function frame(now) {
     updateDreadAtmosphere(dt);
     if (carousel.controlsCamera) carousel.applyCamera(rig.camera);
     const p = game.player.pos;
+    if (!paused) tienCanhVfx.update(dt, p);
+    const curOverlayFlag = document.body.classList.contains('carousel-3d-open') || document.body.classList.contains('kiep');
+    if (showcaseBar && showcaseBar._lastOverlayFlag !== curOverlayFlag) {
+      showcaseBar._lastOverlayFlag = curOverlayFlag;
+      showcaseBar.refresh();
+    }
     sun.position.copy(p).add(sunOffset);
     sun.target.position.copy(p);
 
@@ -1389,5 +1472,40 @@ requestAnimationFrame(frame);
     document.body.appendChild(box);
   }
 }
+
+showcaseBar = mountTienCanhShowcaseBar({
+  getActiveMapId: () => game.mapDef?.id || '',
+  isInVillage: () => !!village.active,
+  onSelectMap: async (id) => {
+    if (carousel?.isOpen) carousel.close?.();
+    document.body.classList.remove('carousel-3d-open');
+    await enterMap(id, true);
+    showcaseBar?.refresh();
+  },
+  onToggleStyle: (enabled) => {
+    if (village.active) {
+      hud.toast(enabled ? '🌞 Đã bật Tiên Cảnh Genshin — Bấm chọn 1 trong 5 map trên thanh để xem!' : '🌙 Đã chuyển về Bản Tối Cũ');
+      return;
+    }
+    const prevPos = game.player.pos.clone();
+    const prevYaw = game.player.obj.rotation.y;
+    const prevExplored = game.fog?.explored ? new Uint8Array(game.fog.explored) : null;
+    game.loadMap(game.mapDef.id, save.mapProgress(game.mapDef.id));
+    game.player.pos.copy(prevPos);
+    if (game.map?.heightAt) game.player.pos.y = game.map.heightAt(prevPos.x, prevPos.z);
+    game.player.obj.rotation.y = prevYaw;
+    game.player.targetYaw = prevYaw;
+    if (prevExplored && game.fog?.explored && prevExplored.length === game.fog.explored.length) {
+      game.fog.explored.set(prevExplored);
+      game.fog.texture.needsUpdate = true;
+      game.fog.version++;
+    }
+    minimap.setMap(game.map, game.fog);
+    applyTheme();
+    moveTo(false);
+    rig.snap();
+    hud.toast(enabled ? '🌞 Đã bật Tiên Cảnh Genshin Tươi Sáng!' : '🌙 Đã chuyển về Bản Tối Cũ để so sánh!');
+  },
+});
 
 window.__vkmt = { renderer, scene, camera: rig.camera, rig, game, carousel, joystick, keyboard, moveInput, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap, runGoldenRuleAudit: () => runGoldenRuleAudit(game.player.model) };

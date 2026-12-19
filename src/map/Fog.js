@@ -19,6 +19,7 @@ const frag = [
   'uniform float uTime;',
   'uniform vec3 uColorA;',
   'uniform vec3 uColorB;',
+  'uniform float uCloudAlpha;',
   'varying vec3 vWorld;',
   '',
   'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
@@ -39,7 +40,7 @@ const frag = [
   '  float m = texture2D(uMask, uv).r;',
   '  float n = fbm(vWorld.xz * 0.09 + vec2(uTime * 0.03, uTime * 0.017));',
   '  float edge = smoothstep(0.05, 0.95, m + (n - 0.5) * 0.35);',
-  '  float a = (1.0 - edge) * (0.9 + 0.1 * n);',
+  '  float a = (1.0 - edge) * (0.9 + 0.1 * n) * uCloudAlpha;',
   '  if (a < 0.01) discard;',
   '  vec3 col = mix(uColorA, uColorB, n);',
   '  gl_FragColor = vec4(col, a);',
@@ -47,7 +48,7 @@ const frag = [
 ].join('\n');
 
 export class Fog {
-  constructor(scene, mapView, layout, mist) {
+  constructor(scene, mapView, layout, mist, cloudAlpha = 1) {
     this.map = mapView;
     this.W = mapView.W;
     this.H = mapView.H;
@@ -91,6 +92,7 @@ export class Fog {
         uTime: { value: 0 },
         uColorA: { value: new THREE.Color(mist[0]) },
         uColorB: { value: new THREE.Color(mist[1]) },
+        uCloudAlpha: { value: cloudAlpha },
       },
     });
     this.mesh = new THREE.Mesh(geo, this.material);
@@ -101,15 +103,18 @@ export class Fog {
     scene.add(this.mesh);
   }
 
-  // Mở sương mù tròn đều 360° quanh nhân vật kèm vạt mở rộng theo hướng ống kính chéo 45°
+  // Mở sương mù tròn đều 360° quanh nhân vật kèm vạt mở rộng theo hướng ống kính chéo 45°;
+  // khi đứng trên Gò Cao / Đài Đá (cao độ > 1.1m), tầm nhìn vén mây tự mở rộng thêm tới +28% để nhìn trọn bãi quái dưới thung lũng!
   reveal(x, z) {
     const ts = this.map.ts;
     const [ptx, ptz] = this.map.tileAt(x, z);
     const key = `${ptx},${ptz}`;
     if (key === this.lastTile) return false;
     this.lastTile = key;
-    const rT = Math.max(this.radius, 18) / ts;
-    const rFwd = Math.max(this.radius + 9, 26) / ts;
+    const elev = this.map.heightAt ? Math.max(0, this.map.heightAt(x, z)) : 0;
+    const highViewBoost = 1 + Math.min(0.28, Math.max(0, elev - 0.85) * 0.11);
+    const rT = (Math.max(this.radius, 20) * highViewBoost) / ts;
+    const rFwd = (Math.max(this.radius + 10, 28) * highViewBoost) / ts;
     const span = Math.ceil(rFwd + 2);
     const invSqrt2 = Math.SQRT1_2;
     let changed = false;

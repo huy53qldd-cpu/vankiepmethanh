@@ -12,6 +12,7 @@ import {
   slotOf,
 } from '../items/items.js';
 import elements from '../data/elements.json';
+import { luyenKhiStage } from '../items/economy.js';
 
 // Phần vẽ món đồ dùng chung cho Túi đồ và 5 giao diện Làng Thát Đoài (Sơn Mài - Khảm Đồng - Giấy Dó).
 
@@ -87,9 +88,14 @@ export function infoHtml(it, player, extra = '') {
     )
     .join('');
 
+  const lk = (it.upgrade || 0) > 0 ? luyenKhiStage(it.upgrade) : null;
+  const lkBadge = lk
+    ? `<small class="arch-badge" style="color:${lk.color};border-color:${lk.color}55;background:rgba(16,12,10,0.65)">✦ Luyện Khí +${it.upgrade} · ${lk.name}</small>`
+    : '';
+
   return `<b class="item-title${r.prismatic ? ' prismatic-text' : ''}" style="color:${r.color}">${itemName(it)}</b><small class="item-sub"><span class="pham${
     r.prismatic ? ' prismatic' : ''
   }" style="--c:${r.color}">${r.shortName || r.name} · ${itemQualityLabel(it)}</span> <span class="nowrap">· Cấp ${it.level || 1}</span></small>${
     arch ? `<small class="arch-badge ${archCls}">${arch}</small>` : ''
-  }${compareBanner}<div class="stat-block">${lines}</div><small class="fit-note">${fitText(it, player.element)}</small>${extra}`;
+  }${lkBadge}${compareBanner}<div class="stat-block">${lines}</div><small class="fit-note">${fitText(it, player.element)}</small>${extra}`;
 }

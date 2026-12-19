@@ -37,6 +37,7 @@ import { disposeTree } from '../render/disposeTree.js';
 import { ShadowAfterimagePool } from '../vfx/ShadowAfterimage.js';
 import { CritFlashPool } from '../vfx/CritFlashPool.js';
 import { ElementalWakePool } from '../vfx/ElementalWakePool.js';
+import { applyTienCanhToTheme, applyTienCanhDecorPass } from '../render/TienCanhPreset.js';
 
 // Theme của map: kết hợp theme gốc + hành (_byElement) + bản sắc riêng của từng thắng cảnh (_byBiome)
 export function themeFor(def) {
@@ -51,7 +52,7 @@ export function themeFor(def) {
   };
   let res = mergeLayer(base, themes._byElement?.[def.element]);
   res = mergeLayer(res, themes._byBiome?.[def.biome]);
-  return res;
+  return applyTienCanhToTheme(res, def);
 }
 
 // Ghép mọi phần của một map: mê cung, mây mù, nhân vật, quái, đánh thường, VFX.
@@ -84,6 +85,102 @@ function leaderOf(id) {
   };
 }
 
+// Cự Yêu (Quái Khổng Lồ): thân hình đồ sộ 1.65x, máu dày 4.4x, hạ gục nổ mưa tiền đồng 5x & nguyên liệu Luyện Khí
+function giantOf(id) {
+  const def = MONSTERS[id];
+  const k = rules.fieldBoss.giant;
+  const big = (v) => v && +(v * k.size).toFixed(2);
+  return {
+    ...def,
+    name: `Cự Yêu · ${def.name}`,
+    rank: 'giant',
+    scale: big(def.scale),
+    radius: big(def.radius),
+    front: big(def.front),
+    stats: {
+      ...def.stats,
+      hp: Math.round(def.stats.hp * k.hp),
+      atk: +(def.stats.atk * k.atk).toFixed(2),
+      armor: (def.stats.armor || 0) + k.resist,
+      magicResist: (def.stats.magicResist || 0) + k.resist,
+    },
+  };
+}
+
+// Yêu Tướng Hộ Đàn (Thủ Lĩnh Nhóm): thống lĩnh bãi săn lớn / gò cao, thưởng đậm Tu Vi & đồ phẩm chất tốt
+function partyLeaderOf(id) {
+  const def = MONSTERS[id];
+  const k = rules.fieldBoss.partyLeader;
+  const big = (v) => v && +(v * k.size).toFixed(2);
+  return {
+    ...def,
+    name: `Yêu Tướng · ${def.name}`,
+    rank: 'party_leader',
+    scale: big(def.scale),
+    radius: big(def.radius),
+    front: big(def.front),
+    stats: {
+      ...def.stats,
+      hp: Math.round(def.stats.hp * k.hp),
+      atk: +(def.stats.atk * k.atk).toFixed(2),
+      armor: (def.stats.armor || 0) + k.resist,
+      magicResist: (def.stats.magicResist || 0) + k.resist,
+    },
+  };
+}
+
+const UNIQUE_TITLES_BY_BIOME = {
+  cuc_phuong: 'Sơn Quân Bạch Hổ Vương',
+  suoi_da_bac: 'Thác Bạc Huyền Giao Tinh',
+  bach_dang: 'Bạch Đằng Trầm Thiết Tướng',
+  hang_con_moong: 'Cổ Động Huyết Thạch Vương',
+  trang_an: 'Hàm Rồng Ngọc Giáp Vương',
+  deo_hai_van: 'Hải Vân Thiên Ưng Chúa',
+  mai_chau: 'Thượng Ngàn Độc Vu Vương',
+  dia_dao_cu_chi: 'Xích Thổ Kim Cang Tướng',
+  chan_nui_tan_vien: 'Tản Viên Lôi Dực Vương',
+  dinh_tan_vien: 'Cửu Tiêu Lôi Đình Yêu Vương',
+  bach_hac: 'Tam Giang Hắc Giao Vương',
+  bai_boi_chon_lang: 'Phù Sa Cổ Giải Vương',
+  bai_dau_to_trang: 'Bạch Tơ Thiên Điệp Chúa',
+  thanh_co_loa: 'Cổ Loa Kim Quy Linh Tướng',
+  gom_bat_trang: 'Xích Diễm Hỏa Đào Vương',
+  de_vo: 'Hồng Hà Cuồng Ngưu Ma',
+  dam_da_trach: 'Dạ Trạch Huyền Xà Vương',
+  cho_dem_pho_hien: 'Phố Hiến Dạ Minh Vương',
+  luc_dau_giang: 'Bình Than Thiết Giáp Vương',
+  cua_bien_ngu_tinh: 'Trấn Hải Ngư Tinh Vương',
+};
+
+function uniqueBossOf(id, mapDef) {
+  const def = MONSTERS[id];
+  const k = rules.fieldBoss.unique;
+  const big = (v) => v && +(v * k.size).toFixed(2);
+  const title =
+    UNIQUE_TITLES_BY_BIOME[mapDef?.biome] ||
+    (mapDef?.region === 'bien_dao'
+      ? 'Đông Hải Huyết Giao Vương'
+      : mapDef?.region === 'song_nuoc'
+        ? 'Hồng Hà Kim Quy Cổ Yêu'
+        : 'Sơn Quân Bạch Hổ Vương');
+  return {
+    ...def,
+    name: title,
+    rank: 'unique_boss',
+    scale: big(def.scale),
+    radius: big(def.radius),
+    front: big(def.front),
+    stats: {
+      ...def.stats,
+      hp: Math.round(def.stats.hp * k.hp),
+      atk: +(def.stats.atk * k.atk).toFixed(2),
+      armor: (def.stats.armor || 0) + k.resist,
+      magicResist: (def.stats.magicResist || 0) + k.resist,
+      leashRange: Math.max(28, (def.stats.leashRange || 16) * 1.6),
+    },
+  };
+}
+
 export class Game {
   // char: trang bị đã lưu; onSaveChar(trang bị)
   // saved: tiến độ map đã lưu (hoặc null); onSave(mapId, tiến độ); onFinish(giây): bước qua cổng
@@ -101,7 +198,10 @@ export class Game {
 
     const initGender = char?.gender === 'nu' ? 'nu' : playerCfg.gender || 'nam';
     this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender, name: char?.name || '' });
-    this.subVisual = new SubWeaponVisual(this.player, () => this.sub);
+    this.subVisual = new SubWeaponVisual(
+      this.player,
+      () => this.sub || (this.player.inventory?.equipped?.vu_khi_phu?.base === 'phu_ngoc_boi' ? 'tt_nb' : null),
+    );
     this.critFlashes = new CritFlashPool(scene);
     this.elementalWake = new ElementalWakePool(scene);
     this.afterimages = new ShadowAfterimagePool(scene);
@@ -138,6 +238,7 @@ export class Game {
       }
       const wornSub = this.player.inventory.equipped.vu_khi_phu;
       const wornSubSkill = wornSub && BASES[wornSub.base]?.subSkill;
+      if (wornSub?.base === 'phu_ngoc_boi') napMonPhu('tt_nb');
       if (wornSubSkill && SUBS[wornSubSkill] && (!this.player.job || SUBS[wornSubSkill].class === this.player.job.id) && wornSubSkill !== this.sub) {
         this.sub = wornSubSkill;
         napMonPhu(this.sub);
@@ -177,7 +278,7 @@ export class Game {
     // Vũ khí phụ (việc 3.11): 1 món của nghề, đổi trong menu hoặc qua ô Pháp bảo phụ trong Túi đồ
     this.sub = SUBS[char?.sub] && SUBS[char.sub].class === this.player.job?.id ? char.sub : this.subs[0] || null;
     this.subSkill = new SubSkill(this);
-    napMonPhu(this.sub);
+    napMonPhu(this.sub || 'tt_nb');
     this.ensureStarterGear(false);
 
     // Vòng đỏ cam dưới chân quái đang được tự nhắm (GDD 9.2)
@@ -217,7 +318,8 @@ export class Game {
     this.maze = generateMaze(this.mapDef.seed, L);
     this.rng = this.maze.rng;
     this.map = new MapView(this.world, this.maze, L, this.theme, this.mapDef);
-    this.fog = new Fog(this.world, this.map, L, this.theme.mist);
+    applyTienCanhDecorPass(this.map.group, this.theme);
+    this.fog = new Fog(this.world, this.map, L, this.theme.mist, this.theme.cloudAlpha ?? 1);
     this.nav = new Nav(this.map);
 
     this.monsters = [];
@@ -379,7 +481,7 @@ export class Game {
     this.player.job = jobId ? classes.data.find((c) => c.id === jobId) || null : null;
     const targetSub = subId && SUBS[subId] && SUBS[subId].class === this.player.job?.id ? subId : this.subs[0] || null;
     this.sub = targetSub;
-    napMonPhu(this.sub);
+    napMonPhu(this.sub || 'tt_nb');
     this.subSkill.reset();
     const targetWeapon = weaponId && SKILLS[weaponId] ? weaponId : this.weapons[0];
     this.weapon = targetWeapon;
@@ -638,10 +740,19 @@ export class Game {
   }
 
   spawnMonster(id, x, z, opts) {
-    const def = this.harder(opts?.leader ? leaderOf(id) : MONSTERS[id]);
+    const rawDef = opts?.uniqueBoss
+      ? uniqueBossOf(id, this.mapDef)
+      : opts?.giant
+        ? giantOf(id)
+        : opts?.partyLeader
+          ? partyLeaderOf(id)
+          : opts?.leader
+            ? leaderOf(id)
+            : MONSTERS[id];
+    const def = this.harder(rawDef);
     const element = def.element === 'map' ? this.mapElement : def.element;
     const m = new Monster(def, element, new THREE.Vector3(x, 0, z), this, opts);
-    this.map.resolveCircle(m.pos, m.radius);
+    m.settle();
     if (this.map.heightAt) m.pos.y = this.map.heightAt(m.pos.x, m.pos.z);
     m.home.copy(m.pos);
     this.monsters.push(m);
@@ -682,10 +793,10 @@ export class Game {
     const total = rng.int(md.count[0], md.count[1]);
     const spots = [];
     const eliteRooms = this.elitePlan.map((e) => e.room);
-    for (const r of this.maze.rooms) if (r.kind === 'normal' && !eliteRooms.includes(r)) spots.push({ c: r.center, spread: 4.5 });
+    for (const r of this.maze.rooms) if (r.kind === 'normal' && !eliteRooms.includes(r)) spots.push({ c: r.center, spread: 5.4 });
     const corridors = this.maze.corridorNodes.filter((n) => n.dist >= 3);
     rng.shuffle(corridors);
-    for (const n of corridors) spots.push({ c: n.center, spread: 3.2 });
+    for (const n of corridors) spots.push({ c: n.center, spread: 3.8 });
     const plan = [];
     const [sx, sz] = this.maze.startRoom.center;
     const taken = [[sx, sz], ...this.elitePlan.map((e) => [e.x, e.z])];
@@ -714,14 +825,107 @@ export class Game {
       left -= size;
       pack++;
     }
-    // Thủ lĩnh thay một con trong bầy, lần lượt hổ rồi cây
-    const packs = rng.shuffle(Array.from({ length: pack }, (_, i) => i)).slice(0, leaders);
-    packs.forEach((n, i) => {
+    // Phân bổ Thủ Lĩnh Bầy, Yêu Tướng Hộ Đàn (party_leader) và Cự Yêu Khổng Lồ (giant) trên các bãi săn mở
+    const shuffledPacks = rng.shuffle(Array.from({ length: pack }, (_, i) => i));
+    const leaderPacks = shuffledPacks.slice(0, leaders);
+    const giantPacks = shuffledPacks.slice(leaders, leaders + 2);
+    const partyPacks = shuffledPacks.slice(leaders + 2, leaders + 4);
+    leaderPacks.forEach((n, i) => {
       const kinds = i % 2 ? far : near;
       const pick = plan.find((s) => s.pack === n && kinds.includes(s.id)) || plan.find((s) => s.pack === n);
       if (pick) pick.leader = true;
     });
+    giantPacks.forEach((n) => {
+      const pick = plan.find((s) => s.pack === n && near.includes(s.id)) || plan.find((s) => s.pack === n);
+      if (pick) pick.giant = true;
+    });
+    partyPacks.forEach((n) => {
+      const pick = plan.find((s) => s.pack === n);
+      if (pick) pick.partyLeader = true;
+    });
     return plan;
+  }
+
+  // Khi người chơi đang săn quái ngoài đồng/rừng: tỷ lệ trồi lên Cự Yêu bất ngờ & tích cơ duyên triệu xuất Đại Yêu Duy Nhất Toàn Vùng!
+  onFieldMonsterKilled(deadMob) {
+    if (this.finished || this.player.dead || this.benchmarking) return;
+    this.uniqueKillProgress = (this.uniqueKillProgress || 0) + 1;
+
+    // 1) 8% cơ hội Cự Yêu (Quái Khổng Lồ) bất ngờ trồi lên khi hạ quái thường (tối đa 3 lần kỳ biến mỗi lượt)
+    if (!deadMob.specialRank && (this.dynamicGiantsSpawned || 0) < rules.fieldBoss.giantSurpriseMax && Math.random() < rules.fieldBoss.giantSurpriseChance) {
+      this.dynamicGiantsSpawned = (this.dynamicGiantsSpawned || 0) + 1;
+      const ang = Math.random() * Math.PI * 2;
+      const gx = deadMob.pos.x + Math.cos(ang) * 3.2;
+      const gz = deadMob.pos.z + Math.sin(ang) * 3.2;
+      if (!this.map.isWallAt(gx, gz)) {
+        const gMob = this.spawnMonster(deadMob.def.id, gx, gz, { giant: true });
+        gMob.aggro = true;
+        this.vfx.play('len_tang', { element: this.mapElement, origin: gMob.pos, radius: 1.5, live: true });
+        this.ui.toast(`🔥 Kỳ biến bãi săn: ${gMob.def.name} khổng lồ vừa hiện thân!`, 3.4);
+      }
+    }
+
+    // 2) Đủ 14 quái bị hạ trên bản đồ -> Đại Yêu Duy Nhất Toàn Vùng giáng thế kèm thông báo chấn động khắp cõi!
+    if (!this.uniqueBossSpawned && this.uniqueKillProgress >= rules.fieldBoss.uniqueKills) {
+      this.spawnUniqueWorldBossNow();
+    }
+  }
+
+  spawnUniqueWorldBossNow() {
+    if (this.uniqueBossSpawned) return null;
+    this.uniqueBossSpawned = true;
+    const pool = (this.mapDef.monsters?.pool || []).filter((id) => !!MONSTERS[id]);
+    const baseId = pool[0] || 'quai_m1_manh_ho';
+    const p = this.player.pos;
+
+    // Chọn trảng rộng / gò cao gần người chơi (khoảng 18m..46m) để người chơi thấy trên Minimap và chạy tới săn ngay
+    const candidates = [
+      ...this.maze.rooms.filter((r) => r.kind === 'normal').map((r) => r.center),
+      ...this.maze.corridorNodes.map((n) => n.center),
+    ];
+    let best = null;
+    let bestScore = Infinity;
+    for (const c of candidates) {
+      const d = Math.hypot(c[0] - p.x, c[1] - p.z);
+      if (d < 14) continue;
+      const score = Math.abs(d - 28);
+      if (score < bestScore) {
+        bestScore = score;
+        best = c;
+      }
+    }
+    const [ux, uz] = best || [p.x + 12, p.z - 12];
+    const uMob = this.spawnMonster(baseId, ux, uz, { uniqueBoss: true });
+    this.uniqueWorldBoss = uMob;
+
+    const dx = uMob.pos.x - p.x;
+    const dz = uMob.pos.z - p.z;
+    const dirLabel =
+      Math.abs(dx) < 8
+        ? dz < 0
+          ? 'phía Bắc'
+          : 'phía Nam'
+        : Math.abs(dz) < 8
+          ? dx > 0
+            ? 'phía Đông'
+            : 'phía Tây'
+          : dz < 0
+            ? dx > 0
+              ? 'Đông Bắc'
+              : 'Tây Bắc'
+            : dx > 0
+              ? 'Đông Nam'
+              : 'Tây Nam';
+
+    this.vfx.play('len_tang', { element: 'hoa', origin: uMob.pos, radius: 2.1, live: true });
+    this.vfx.emitSound('len_tang', 'burst', p);
+    this.vfx.shake(0.24);
+    this.ui.announceWorldEvent?.(
+      '⚡ ĐẠI YÊU XUẤT THẾ TOÀN VÙNG ⚡',
+      `${uMob.def.name} vừa giáng lâm tại bãi săn hướng ${dirLabel} — Dấu Hoàng Kim đã hiện trên Bản Đồ!`,
+      'crimson',
+    );
+    return uMob;
   }
 
   // Bắt đầu (hoặc chơi lại) map. Bố cục giữ nguyên theo seed; quái hồi lại (GDD 2.3).
@@ -736,8 +940,12 @@ export class Game {
     const packs = [];
     for (const s of this.spawnPlan) {
       const pack = (packs[s.pack] ||= []);
-      pack.push(this.spawnMonster(s.id, s.x, s.z, { pack, leader: s.leader }));
+      pack.push(this.spawnMonster(s.id, s.x, s.z, { pack, leader: s.leader, giant: s.giant, partyLeader: s.partyLeader }));
     }
+    this.uniqueKillProgress = 0;
+    this.dynamicGiantsSpawned = 0;
+    this.uniqueBossSpawned = false;
+    this.uniqueWorldBoss = null;
     const affixes = this.quest.rollAffixes(this.elitePlan.length);
     this.elitePlan.forEach((s, index) => {
       if (!this.quest.downed.has(index)) this.spawnMonster(s.id, s.x, s.z, { affix: affixes[index], group: { index, alive: 0 } });
@@ -990,7 +1198,7 @@ export class Game {
         }
       }
       if (a._sepMoved) {
-        this.map.resolveCircle(a.pos, a.radius);
+        a.settle();
         if (this.map.heightAt) a.pos.y = this.map.heightAt(a.pos.x, a.pos.z);
       }
     }

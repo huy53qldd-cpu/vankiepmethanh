@@ -11,7 +11,7 @@ import json
 import os
 import html
 
-ROOT = r"C:\Users\PC\Desktop\VanKiepMeThanh"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_DIR = os.path.join(ROOT, "docs", "hinh-dich", "tencent-3d")
 
 # Danh mục chuẩn 125 mô hình (93 cần dựng mới + 32 đã có GLB sẵn)
@@ -88,11 +88,11 @@ ITEMS = [
         "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m6_ung_yeu.glb vào Map 6."
     },
     {
-        "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
-        "map": "Map 7 · Thung Lũng Mai Châu", "name": "Bù Nhìn Hắc Hóa (Cận chiến · Mộc)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 7 · Thung Lũng Mai Châu (ĐÃ XONG)", "name": "Bù Nhìn Hắc Hóa (Cận chiến · Mộc)",
         "glb": "quai_m7_bu_nhin.glb", "destDir": r"src\assets\quai-vat", "img": "quai_m7_bu_nhin.png",
-        "spec": "1.85m × 2.05m × 0.85m | Đáy cọc gỗ y=0, 2 tay chữ T | 3.200 tris",
-        "prompt": "3D game asset, cursed highland rice-field scarecrow monster, weathered wooden cross-pole body wrapped in tattered straw tunic, worn Vietnamese conical bamboo hat non-la, glowing violet eyes, holding twin curved iron harvest sickles with purple aura, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh (1.71m × 2.05m × 1.43m · 6.856 tris · 488 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/quai-vat/quai_m7_bu_nhin.glb vào Map 7."
     },
     {
         "cat": "h1_quai", "catLabel": "Quái & Boss Hồi 1 (Map 2–10)", "doneGlb": False,
@@ -672,11 +672,11 @@ ITEMS = [
         "prompt": "Đã nén và tích hợp src/assets/vu-khi/ps_ql.glb vào Pháp Sư & Đài Thần Binh."
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Pháp bảo phụ · Tán Tu", "name": "Ngọc Bội Hộ Tâm Đông Sơn (tt_nb)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Pháp bảo phụ · Tán Tu (ĐÃ XONG)", "name": "Ngọc Bội Hộ Tâm Đông Sơn — Đã tích hợp tt_nb.glb",
         "glb": "tt_nb.glb", "destDir": r"src\assets\vu-khi", "img": "tt_nb.png",
-        "spec": "Đường kính 0.28m | Pivot tại tâm ngọc bội | 1.200 tris",
-        "prompt": "Single 3D game prop, ancient Vietnamese carved emerald-jade and verdigris-bronze circular Dong Son talisman pendant embossed with Lac bird and 12-ray sun star, red silk tassel, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh bên đai lưng Tán Tu (0.19m × 0.34m × 0.03m · 3.222 tris · 283 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/tt_nb.glb vào Tán Tu."
     },
     {
         "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
@@ -686,11 +686,11 @@ ITEMS = [
         "prompt": "Đã nén và tích hợp src/assets/vu-khi/ds_kh.glb vào cẳng tay trái Đấu Sĩ."
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Pháp bảo phụ · Đấu Sĩ", "name": "Tù Và Sừng Trâu Bọc Đồng (ds_tv)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Pháp bảo phụ · Đấu Sĩ (ĐÃ XONG)", "name": "Tù Và Sừng Trâu Bọc Đồng — Đã tích hợp ds_tv.glb",
         "glb": "ds_tv.glb", "destDir": r"src\assets\vu-khi", "img": "ds_tv.png",
-        "spec": "Dài 0.52m | Pivot tại thân giữa sừng nơi tay nắm | 1.400 tris",
-        "prompt": "Single 3D game prop, curved ancient Vietnamese buffalo-horn war horn (tu va) banded with engraved verdigris Dong Son bronze collars and braided hemp carry cord, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh đeo hông & thổi chiến giốc Đấu Sĩ (0.52m × 0.25m × 0.14m · 1.600 tris · 137 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/ds_tv.glb vào Đấu Sĩ."
     },
     {
         "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
@@ -700,18 +700,18 @@ ITEMS = [
         "prompt": "Single 3D game weapon prop, heavy ancient Vietnamese bronze-headed throwing harpoon dart (phi tien) with rattan-wrapped wooden grip, bronze ring pommel and coiled hemp rope, PBR"
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Pháp bảo phụ · Xạ Tiễn", "name": "Lôi Châu Đất Nung Bọc Lưới Mây (xt_lc)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Pháp bảo phụ · Xạ Tiễn (ĐÃ XONG)", "name": "Lôi Châu Đất Nung Bọc Lưới Mây — Đã tích hợp xt_lc.glb",
         "glb": "xt_lc.glb", "destDir": r"src\assets\vu-khi", "img": "xt_lc.png",
-        "spec": "Đường kính 0.26m | Pivot tại tâm cầu | 1.200 tris",
-        "prompt": "Single 3D game prop, round terracotta clay thunder bomb (loi chau) wrapped in woven rattan net studded with small bronze rivets and a short braided fuse at top, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh đai lưng & đạn ném xoay 3D Xạ Tiễn (0.22m × 0.26m × 0.21m · 1.904 tris · 188 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/xt_lc.glb vào Xạ Tiễn."
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Pháp bảo phụ · Pháp Sư", "name": "Quả Bầu Hồ Lô Thu Yêu (ps_qb)",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Pháp bảo phụ · Pháp Sư (ĐÃ XONG)", "name": "Quả Bầu Hồ Lô Thu Yêu — Đã tích hợp ps_qb.glb",
         "glb": "ps_qb.glb", "destDir": r"src\assets\vu-khi", "img": "ps_qb.png",
-        "spec": "Cao 0.42m | Pivot tại eo buộc dây đỏ | 1.400 tris",
-        "prompt": "Single 3D game prop, dried golden-brown calabash spirit gourd (qua bau) with wooden stopper, bronze ring and braided red cord tied around its waist, PBR"
+        "spec": "Đã tích hợp hoàn chỉnh bên eo & bay xoay thu yêu Pháp Sư (0.25m × 0.40m × 0.25m · 1.716 tris · 146 KB)",
+        "prompt": "Đã nén và tích hợp src/assets/vu-khi/ps_qb.glb vào Pháp Sư."
     },
     {
         "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
