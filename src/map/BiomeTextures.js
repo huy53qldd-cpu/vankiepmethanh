@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getLandmarkSpriteTex } from './BiomeDecor.js';
 
 // Bộ Sinh Kết Cấu Vật Liệu Mặt Đất & Vách Chắn Riêng Biệt cho 10 Map Vùng 1 (512x512 Seamless Procedural Textures):
 // - Xóa bỏ 100% tình trạng lặp lại gạch đỏ (san.jpg / tuong.jpg) ở các map tự nhiên, sông biển, hang động, đèo núi, địa đạo, đền đá và đỉnh Đầu Rồng.
@@ -57,6 +58,13 @@ function buildCanvasTexture(key, painter, repeat = 1) {
   t.anisotropy = 4;
   if (repeat !== 1) t.repeat.set(repeat, repeat);
   _cache.set(key, t);
+  return t;
+}
+
+// Ảnh nền lát liền trong src/assets/canh-2d/ (nạp sẵn cùng kỳ quan của map); chưa có file thì dùng vân vẽ bằng code
+function imageTexture(id) {
+  const t = getLandmarkSpriteTex(id);
+  if (t) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
 
@@ -944,16 +952,16 @@ export function getBiomeTextureSet(biome, baseTex) {
     case 'thanh_co_loa':
       return {
         ...baseTex,
-        floor: buildCanvasTexture('m14_coloa_laterite_bronze', (g, W, H) => {
+        floor: imageTexture('co_loa_da_ong') || buildCanvasTexture('m14_coloa_laterite_bronze', (g, W, H) => {
           const rnd = seededRand(141401);
-          g.fillStyle = '#473326';
+          g.fillStyle = '#6e543c';
           g.fillRect(0, 0, W, H);
           for (let i = 0; i < 48; i++) {
-            const l = Math.round(72 + rnd() * 34);
+            const l = Math.round(122 + rnd() * 40);
             drawWrapped(g, W, H, rnd() * W, rnd() * H, 68, () => {
               g.rotate(rnd() * Math.PI);
               drawIrregularPoly(g, 28 + rnd() * 32, 22 + rnd() * 24, 6, rnd, 0.18);
-              g.fillStyle = `rgb(${l + 18},${l - 2},${l - 12})`;
+              g.fillStyle = `rgb(${l + 18},${l - 2},${l - 18})`;
               g.fill();
               g.lineWidth = 2.6;
               g.strokeStyle = 'rgba(28, 18, 12, 0.78)';
@@ -971,11 +979,19 @@ export function getBiomeTextureSet(biome, baseTex) {
           }
           addGrain(g, W, H, rnd, 0.2, 0.08);
         }),
-        wildFloor: buildCanvasTexture('m14_coloa_rammed_earth', (g, W, H) => {
+        wildFloor: imageTexture('co_loa_dat_co') || buildCanvasTexture('m14_coloa_rammed_earth', (g, W, H) => {
           const rnd = seededRand(141402);
-          g.fillStyle = '#3d2b1f';
+          g.fillStyle = '#8c7c58';
           g.fillRect(0, 0, W, H);
-          addGrain(g, W, H, rnd, 0.2, 0.08, 4200);
+          // Loang cỏ khô, cỏ xanh trên nền đất nện
+          for (let i = 0; i < 90; i++) {
+            drawWrapped(g, W, H, rnd() * W, rnd() * H, 56, () => {
+              drawIrregularPoly(g, 14 + rnd() * 36, 10 + rnd() * 26, 9, rnd, 0.4);
+              g.fillStyle = ['rgba(104, 124, 62, 0.26)', 'rgba(160, 144, 96, 0.22)', 'rgba(98, 78, 50, 0.2)'][i % 3];
+              g.fill();
+            });
+          }
+          addGrain(g, W, H, rnd, 0.2, 0.12, 4200);
         }),
         wall: buildCanvasTexture('m14_coloa_rampart_wall', (g, W, H) => {
           const rnd = seededRand(141403);

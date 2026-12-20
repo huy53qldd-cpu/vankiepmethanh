@@ -3,6 +3,13 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-20 (máy nhà), 4 điểm HUY góp ý (việc 3.14 PLAN.md), đã commit theo lệnh chốt ca của HUY:**
+  - **Cập nhật sau khi HUY duyệt Cổ Loa:** dáng Giáo làm lại y ảnh mẫu `docs/hinh-dich/giao_dang_cam_mau.png` (mũi chúc xuống đất, cán sau lưng), thay dáng tì lưng cũ. Chỉnh ở `CARRY` trong `src/render/weapons/can_dai.js`, đo bằng `node tools/do_chay_giao.mjs`, ảnh `docs/anh-chup/giao_mui_chuc_*.jpg`. Đã ghép vào Cổ Loa: nền đất cỏ, đường đá ong, lau, tre, đa (`src/map/CoLoaPlants.js`, ảnh cắt bằng `tools/anh_co_loa.py`, ảnh gốc `nguon-hinh/co-loa/`).
+  - **Dốc mượt:** bỏ phần tạo bậc trong `TerrainHeight.js` và vệt gờ tối trong `BrickWalls.js`, áp cho mọi map.
+  - **Vũ khí phụ:** 8 món buộc thắt lưng, chỗ buộc ở bảng `BELT` trong `SubWeaponVisual.js`; khiên ở cẳng tay; áo tơi chỉ hiện mờ khi tàng hình. Phi tiễn và hình nhân mượn hình khối trong VFX của Gemini; thả `xt_pt.glb`, `ps_mt.glb` vào `src/assets/vu-khi/` là tự thay.
+  - **Map 14 Cổ Loa:** bố cục riêng `src/map/CoLoaLayout.js` (`maps.json` generator `co_loa_citadel`). Map nào có `maze.heightAt` thì `BrickWalls.js` vẽ cả map thành một mặt đất liền; dùng lại cách này cho các map sau.
+  - **Tiếp theo:** HUY dựng 5 model trên trang Tencent (trang cấm công cụ tự động) từ `docs/hinh-dich/tencent-3d/co_loa_{cong_thanh,u_hoa_hoi,rao_coc,dien_ngu_trieu,gieng_ngoc}.png`; AI nén bằng `tools/nen_do_vat.mjs`, thay cổng tạm ở `addCitadelGates`, đặt các món còn lại. HUY duyệt dáng Giáo và độ dài 2,64 m. Sau đó Bát Tràng (map 15).
+  - **Lưu ý:** tải ảnh từ Gemini trong trình duyệt của ứng dụng thì HUY phải tự bấm hộp lưu file. Tài khoản Gemini đang là gói Plus: chỉ có Tự động và Heli, Neon bị khóa. Chưa thử Cổ Loa ở cỡ màn điện thoại.
 - **2026-12-20 (máy nhà), sửa tụt FPS iPhone mức Thấp (lỗi 29 PLAN.md), chờ HUY đo lại:**
   - Nguyên nhân tìm thấy: `InstancedMesh` trải khắp map thì GPU vẽ hết mọi món dù chỉ một món lọt màn hình. Map 1: 188 trụ biểu = 470 nghìn tam giác mỗi khung. Món NẶNG đứng yên phải đi qua `splitInstances()` (`src/render/splitInstances.js`); lá cây nhẹ thì không chia (tốn lượt vẽ mà không lợi).
   - Map 1 mức Thấp: khoảng 703 → 273 nghìn tam giác mỗi khung; đánh 15 quái: 422 nghìn.

@@ -426,7 +426,8 @@ export function placeFire(map, theme) {
     const effGap = s.wk === WALL_KIND_JUNGLE ? gap * 1.16 : gap;
     if (s.wk === WALL_KIND_JUNGLE && !rng.chance(0.82)) continue;
     const [x, z] = [s.x + s.dx * 0.5, s.z + s.dz * 0.5];
-    const lit = posts.some((o) => Math.hypot(o.x - x, o.z - z) < effGap && map.hasLineOfSight(x, z, o.x + o.dx * 0.5, o.z + o.dz * 0.5));
+    // Thành Cổ Loa cong theo bậc ô nên hai đuốc kề nhau hay bị che tầm nhìn: chỉ xét khoảng cách
+    const lit = posts.some((o) => Math.hypot(o.x - x, o.z - z) < effGap && (maze.citadel || map.hasLineOfSight(x, z, o.x + o.dx * 0.5, o.z + o.dz * 0.5)));
     if (!lit) {
       const px = s.x + s.dx * inset;
       const pz = s.z + s.dz * inset;
@@ -437,6 +438,11 @@ export function placeFire(map, theme) {
       const fixtureKind = chooseFixtureKind(biome);
       posts.push({ ...s, x: px, y: py, z: pz, fixtureKind });
     }
+  }
+
+  // Cổ Loa: 18 ụ hỏa hồi trên thành Nội đều cháy lửa
+  for (const b of maze.citadel?.bastions || []) {
+    posts.push({ x: b.x, y: map.heightAt(b.x, b.z), z: b.z, dx: b.dir[0], dz: b.dir[1], wk: WALL_KIND_JUNGLE, seen: true, wide: true, open: true, fixtureKind: chooseFixtureKind(biome) });
   }
 
   const drums = [];

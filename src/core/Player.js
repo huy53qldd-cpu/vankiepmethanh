@@ -501,6 +501,7 @@ export class Player {
         dashing: 1,
         calm: false,
         dead: this.dead,
+        groundN: map?.normalAt ? this.groundNormal : null,
         glow: elements.palettes[this.attackElement].secondary,
       });
       this.updateFade(dt);
@@ -568,6 +569,7 @@ export class Player {
       dashing: 0,
       calm: this.calmT >= this.cfg.regen.delay,
       dead: this.dead,
+      groundN: map?.normalAt ? this.groundNormal : null,
       glow: elements.palettes[this.attackElement].secondary,
     });
 

@@ -244,7 +244,7 @@ const BIOME_PRESETS = {
     mist: ['#a4daf0', '#eaf8ff'],
     sunbeamColor: '#fff3c8',
     moteColor: '#ffe89e',
-    bricks: { floorTint: '#cab694', wildTint: '#98c87e', wallTint: '#bc9e78', topTint: '#6cb464', moss: '#60bc64', patch: 0.22 },
+    bricks: { floorTint: '#f2dcc4', wildTint: '#bccf94', wallTint: '#bc9e78', topTint: '#6cb464', moss: null, patch: 0.22 },
     colors: { sky: '#c6eaff', earth: '#6c7854', ambient: 1.36, sunColor: '#fff0c2', sun: 1.68, rimColor: '#94e8ff', rim: 0.94 },
   },
 

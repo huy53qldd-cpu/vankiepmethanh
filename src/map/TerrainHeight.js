@@ -108,10 +108,8 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
     const vSW = (1 - smoothstep(10.0, 22.5, Math.hypot(x - valleySW[0], z - valleySW[1]))) * dipAmp + upAlt;
     const vS = (1 - smoothstep(9.0, 20.0, Math.hypot(x - valleyS[0], z - valleyS[1]))) * (allowNegative ? -1.55 : -0.12);
 
-    // Bậc thềm đá 3D rõ mắt trên sườn dốc (tạo nhịp bậc cấp vừa mượt chân vừa nhìn rõ bằng mắt thường!)
-    const raw = pStart + pNE + pN + pNW + vSW + vS;
-    const stepped = raw + Math.sin(raw * Math.PI * 2.1) * 0.22;
-    return stepped * safe;
+    // Sườn dốc trơn liền mạch (HUY chốt 2026-12-20: không chia bậc kiểu ruộng bậc thang)
+    return (pStart + pNE + pN + pNW + vSW + vS) * safe;
   }
 
   function rawHeight(x, z) {
@@ -132,8 +130,7 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
         const westHollow = (1 - smoothstep(10.5, 23.0, Math.hypot(x - 55, z - 176))) * -1.75;
         const jungleMounds = und * 1.25 * (1 - bMask * 0.85);
         const raw = 0.22 + outpostHill + drumBasin + eastRidge + northBluff + southHollow + westHollow + jungleMounds;
-        const terraced = raw + Math.sin(raw * Math.PI * 2.1) * 0.22 * (1 - bMask);
-        return THREE.MathUtils.lerp(terraced, -0.95 + und * 0.08, bMask);
+        return THREE.MathUtils.lerp(raw, -0.95 + und * 0.08, bMask);
       }
 
       case 'suoi_da_bac': {
@@ -575,6 +572,7 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
   ]);
 
   function heightAt(x, z) {
+    if (maze.heightAt) return maze.heightAt(x, z); // map tự nặn địa hình riêng (Cổ Loa)
     const base = rawHeight(x, z);
     if (biome === 'cuc_phuong' || biome === 'dia_dao_cu_chi' || biome === 'dong_nguoi_xua') return base;
     const bMask = bossFlatMask(x, z);

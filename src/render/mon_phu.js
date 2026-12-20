@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 const URLS = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/vu-khi/*.glb', { query: '?url', import: 'default', eager: true })).map(([p, url]) => [p.match(/([^/]+)\.glb$/)[1], url]),
 );
-const SUB_IDS = ['tt_nb', 'ds_dg', 'ds_kh', 'ds_tv', 'xt_lc', 'xt_at', 'ps_qb', 'ps_bu'];
+const SUB_IDS = ['tt_nb', 'ds_dg', 'ds_kh', 'ds_tv', 'xt_lc', 'xt_at', 'xt_pt', 'ps_qb', 'ps_bu', 'ps_mt'];
 const jobs = {};
 const ready = {};
 

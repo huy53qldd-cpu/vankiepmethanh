@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { WALL_KIND_ABYSS } from './MazeGen.js';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
+import { hasRoomModel, placeRoomModel } from './RoomModels.js';
+import { getLandmarkSpriteTex } from './BiomeDecor.js';
+import { buildCoLoaPlants } from './CoLoaPlants.js';
 
 // ============================================================================
 // HỒI 2: SÔNG NƯỚC (MAP 11 -> MAP 20 · MẠCH MÁU SÔNG HỒNG · TỤ KHÍ / HOÀNG GIAI)
@@ -295,6 +298,23 @@ function buildPlankBridge3D(d, bz, woodHex = 0x5c3e26, railHex = 0x8a623c) {
   }
 }
 
+// Cổng ở mọi cửa thành Cổ Loa (bố cục CoLoaLayout.js). Đang dùng model cổng đá ong sẵn có, chờ model cổng thành riêng.
+function addCitadelGates(d) {
+  const id = '2_cong_thanh_da_ong_sap';
+  const gates = d.map.maze.citadel?.gates;
+  if (!gates || !hasRoomModel(id)) return;
+  const mesh = placeRoomModel(
+    id,
+    gates.map(({ x, z, dir }) => ({ x, z, y: d._groundY(x, z) - 0.06, dx: dir[0], dz: dir[1], scale: 1.3 })),
+    { color: '#d8c4a4', emissive: '#2a1e12', shadow: true },
+  );
+  mesh.material = patchWallOcclusion(mesh.material);
+  d.group.add(mesh);
+  for (const { x, z, dir } of gates) {
+    for (const s of [-1, 1]) d.solidObstacles.push({ x: x - dir[1] * 3.6 * s, z: z + dir[0] * 3.6 * s, r: 0.9 });
+  }
+}
+
 export function buildHoi2Biome(d) {
   const { maze } = d.map;
   const bz = maze.bridgeZone;
@@ -391,7 +411,9 @@ export function buildHoi2Biome(d) {
       d._spawnMapMotes(54, 0xffe082, 0.4, 3.8, 0.22, 0.05);
 
       // Hào nước thành ốc Cổ Loa xanh ngọc bao trọn chân thành & hào quanh Nội Thành Boss (0% hố đen!)
-      addAbyssWaterSheet(d, -0.18, '#0c303a', '#206472', '#a6ece6', 0.3);
+      addAbyssWaterSheet(d, -0.18, '#2c6a66', '#4f9a8c', '#c4efe2', 0.3);
+      addCitadelGates(d);
+      if (d.map.maze.citadel) d.group.add(buildCoLoaPlants(d.map, getLandmarkSpriteTex('co_loa_cay')));
       placeLandmarkAtMid(d, 'lm_m14_no_than_co_loa', 10.2, 9.2, -0.06, 2.7, { emissive: '#281c0e', emissiveIntensity: 0.42 });
 
       const pedestalGeo = new THREE.CylinderGeometry(0.48, 0.62, 0.85, 8);

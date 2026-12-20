@@ -973,7 +973,7 @@ function buildRig(root, gltf, scale, isFemale = false) {
       shot.move = null;
       subSt.clip = null;
     },
-    update(dt, { speed = 0, run = 0, backpedal = false, dashing = 0, calm = false, dead = false, glow = '#d9a441' } = {}) {
+    update(dt, { speed = 0, run = 0, backpedal = false, dashing = 0, calm = false, dead = false, glow = '#d9a441', groundN = null } = {}) {
       st.idle += dt;
       st.run += (run - st.run) * (1 - Math.exp(-dt * 15));
       st.back += ((backpedal ? 1 : 0) - st.back) * (1 - Math.exp(-dt * 16));
@@ -1121,7 +1121,7 @@ function buildRig(root, gltf, scale, isFemale = false) {
         } else if (dead) {
           shot.move = null;
         }
-        arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), backpedal: st.back > 0.5, dashing: st.dash, calm: st.calm, idleT: st.idle, phase: st.phase, dead, glow });
+        arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), backpedal: st.back > 0.5, dashing: st.dash, calm: st.calm, idleT: st.idle, phase: st.phase, dead, glow, groundN });
         if (!dead) applyLimbTwistBones();
         return;
       }

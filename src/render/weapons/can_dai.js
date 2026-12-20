@@ -19,7 +19,8 @@ const MODELS = {
     lean: 1.45,
     thumb: 1,
     underLeft: true,
-    stretch: { to: 0.57, add: 0.28 },
+    // Tỉ lệ theo ảnh mẫu HUY gửi (docs/hinh-dich/giao_dang_cam_mau.png): co giãn phần cán, giữ nguyên lưỡi
+    stretch: globalThis.__GIAO?.stretch || { to: 0.57, add: 0.18 },
   },
   ps_gt: {
     url: urlGay,
@@ -40,6 +41,12 @@ const MODELS = {
 };
 
 export const CFG = MODELS;
+
+// Dáng cầm giáo khi đứng và chạy, theo ảnh mẫu HUY gửi 2026-12-20: mũi chúc chéo xuống đất bên phải, cán luồn sau lưng, đốc nhô lên sau vai trái.
+// tay: chỗ nắm tính từ khớp vai phải; ngang: hướng mũi giáo (rad, âm là sang phải, -PI/2 là ngang hẳn); ho: mũi cách đất (đơn vị xương);
+// nam: đoạn từ đốc tới tay chia cả cây; lung: hệ số bán kính thân khi tì lưng; voi: lòng bàn tay với xa hơn cổ tay bao nhiêu; vao: giây chuyển vào dáng; ra: giây rút giáo từ sau lưng ra trước khi vào đòn (lúc đó mới cầm một tay).
+const CARRY = { tay: [-0.17, -0.5, -0.05], ngang: -1.22, ho: 0.1, nam: 0.43, lung: 0.95, voi: 0.07, bend: 0.2, khuyu: [-0.5, 0.1, -0.85], vao: 0.26, ra: 0.07 };
+if (globalThis.__GIAO) Object.assign(CARRY, globalThis.__GIAO);
 
 // Bảng phân cảnh mocap cho từng vũ khí (thời gian tính trên clip đã cắt đóng gói trong mocap_vu_khi.bin)
 const MOCAP_MOVES = {
@@ -423,24 +430,21 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     poseHand(h, wantQ, w);
   }
 
-  // Thế Bối Thương (cắp giáo dọc sau cẳng tay áp sát lưng khi chạy):
-  // Cổ tay duỗi thẳng 100% theo trục cẳng tay hướng xuống đất (out = fa), lòng bàn tay úp ôm thân thương song song cánh tay!
-  function gripParallelArm(h, atPos, hint, palmNormalHint) {
-    v3.copy(atPos).sub(here(h.arm[0], elbow));
-    if (v3.lengthSq() < 1e-5) v3.set(0, -1, 0);
-    v3.normalize();
-    v4.crossVectors(palmNormalHint, v3);
-    if (v4.lengthSq() < 1e-5) v4.set(1, 0, 0);
-    v4.normalize();
-    face(v4, v3, wantQ);
-    reach(h.arm, goal.copy(atPos).sub(v2.copy(h.hold).applyQuaternion(wantQ)), pole.copy(hint).normalize(), 1);
-    for (let i = 0; i < 3; i++) {
-      here(h.arm[2], fa).sub(here(h.arm[1], elbow)).normalize();
-      // Giữ trục bàn tay (out = wrist -> Middle1) thẳng tắp 100% với trục cẳng tay (fa) => cổ tay thẳng tuyệt đối (~0..5°)!
-      v4.crossVectors(palmNormalHint, fa);
-      if (v4.lengthSq() < 1e-5) v4.set(1, 0, 0);
-      v4.normalize();
-      face(v4, fa, wantQ);
+  // Dáng vắt giáo sau lưng khi chạy (HUY chốt 2026-12-20): tay phải duỗi chếch ra sau xuống đất, cổ tay thẳng theo cẳng tay,
+  // nắm tay xoay sao cho cán nằm trong lòng bàn tay, đầu mũi về phía ngón cái. bend: độ nghiêng cổ tay cho phép (rad).
+  function gripTrailArm(h, atPos, dirVec, hint, bend) {
+    v3.copy(atPos).sub(here(h.arm[0], elbow)).normalize();
+    for (let i = 0; i < 5; i++) {
+      if (i) here(h.arm[2], fa).sub(here(h.arm[1], elbow)).normalize();
+      else fa.copy(v3);
+      // Hướng bàn tay: theo cẳng tay, chỉ nghiêng tối đa bend về phía vuông góc với cán
+      v3.copy(fa).addScaledVector(dirVec, -fa.dot(dirVec));
+      if (v3.lengthSq() < 1e-5) v3.set(0, 0, -1).addScaledVector(dirVec, dirVec.z);
+      v3.normalize();
+      const off = v3.angleTo(fa);
+      v3.lerp(fa, off > bend ? 1 - Math.sin(bend) / (Math.sin(bend) + Math.sin(off - bend)) : 0).normalize();
+      v4.copy(dirVec).addScaledVector(v3, -v3.dot(dirVec)).normalize();
+      face(v4, v3, wantQ);
       reach(h.arm, goal.copy(atPos).sub(v2.copy(h.hold).applyQuaternion(wantQ)), pole.copy(hint).normalize(), 1);
     }
     poseHand(h, wantQ, 1);
@@ -505,6 +509,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
   ];
   const headBone = bone('Head');
   const [segA, segB, capP, capQ, ptRod, ptCap, headLocalPos, chestFwdRoot] = [0, 0, 0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
+  let tipFloor = 0; // cao độ mặt đất dưới mũi giáo so với chân nhân vật (chạy trên dốc)
   function preventRodClip(gripPos, axisDir, keep3DChestNormal = false, allowBehindBack = false) {
     if (gripPos.y < 0.36) gripPos.y = 0.36;
     // Lấy vector hướng trước ngực thực tế (Spine2 +Z trong root space) để mọi lực đẩy chống xuyên đều đẩy RA TRƯỚC NGỰC!
@@ -517,8 +522,8 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     for (let iter = 0; iter < 6; iter++) {
       segA.copy(gripPos).addScaledVector(axisDir, -buttLen);
       segB.copy(gripPos).addScaledVector(axisDir, tipAt);
-      if (segB.y < 0.135 && tipAt > 0.1) {
-        const wantY = Math.min(0.95, Math.max(-0.95, (0.145 - gripPos.y) / tipAt));
+      if (segB.y < 0.135 + tipFloor - (allowBehindBack ? 0.08 : 0) && tipAt > 0.1) {
+        const wantY = Math.min(0.95, Math.max(-0.95, (0.145 + tipFloor - (allowBehindBack ? 0.08 : 0) - gripPos.y) / tipAt));
         const hLen = Math.hypot(axisDir.x, axisDir.z);
         const hScale = Math.sqrt(Math.max(0, 1 - wantY * wantY)) / Math.max(1e-5, hLen);
         axisDir.set(axisDir.x * hScale, wantY, axisDir.z * hScale).normalize();
@@ -544,7 +549,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           ptRod.lerpVectors(segA, segB, u);
           // Đầu rìu xéo (u > 0.72) có bản lưỡi rộng ~28 cm nên cộng thêm bán kính bảo vệ để không bao giờ lún vào bụng/ngực!
           const extraR = id === 'ds_rx' && u > 0.72 ? 0.11 : 0.015;
-          const effRad = rad + extraR;
+          const effRad = (allowBehindBack ? rad * CARRY.lung : rad) + extraR;
           v1.subVectors(capQ, capP);
           const len2 = Math.max(1e-5, v1.lengthSq());
           const t = clamp01(v2.subVectors(ptRod, capP).dot(v1) / len2);
@@ -584,6 +589,27 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
       }
       if (!adjusted) break;
     }
+  }
+
+  // Khoảng hở (theo trục trước-sau) giữa phần giáo trên tay với lưng: dương là còn hở, âm là lún vào lưng
+  const carryAt = new THREE.Vector3();
+  const carryDir = new THREE.Vector3();
+  function backGap(from, along, up) {
+    let gap = Infinity;
+    for (const [ba, bb, rad] of bodyCapsules.slice(0, 2)) {
+      here(ba, capP);
+      here(bb, capQ);
+      const need = rad * CARRY.lung + 0.015;
+      for (let k = 0; k <= 12; k++) {
+        ptRod.copy(from).addScaledVector(along, (up * k) / 12);
+        for (let j = 0; j <= 8; j++) {
+          ptCap.lerpVectors(capP, capQ, j / 8);
+          const side2 = (ptRod.x - ptCap.x) ** 2 + (ptRod.y - ptCap.y) ** 2;
+          if (side2 < need * need) gap = Math.min(gap, ptCap.z - Math.sqrt(need * need - side2) - ptRod.z);
+        }
+      }
+    }
+    return gap === Infinity ? 0 : gap;
   }
 
   // Pha trộn Mocap toàn thân cho Vũ khí cán dài
@@ -988,6 +1014,8 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
   const smoothDir = new THREE.Vector3(0, 0.7, 0.7).normalize();
   let dirReady = false;
   let slide = -1;
+  let carry = 0; // 0: cầm giáo phía trước, 1: giáo luồn sau lưng (đứng, chạy)
+  let draw = 0; // 1 → 0: đang rút giáo từ sau lưng ra trước để vào đòn
   const rodDir = new THREE.Vector3();
   const frameNow = new THREE.Quaternion();
   const edgeNow = new THREE.Vector3(0, 0, 1);
@@ -1073,6 +1101,9 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     const activeBeat = !!(beat && s.t < activeEnd);
     const fwdRun = s.backpedal ? 0 : s.run;
     const runClock = (s.idleT || 0) * 10.5;
+    draw = id === 'ds_gi' && activeBeat ? (carry > 0 ? carry : Math.max(0, draw - dt / CARRY.ra)) : 0;
+    carry = id !== 'ds_gi' || activeBeat ? 0 : clamp01(carry + dt / CARRY.vao);
+    if (!carry) tipFloor = 0;
 
     // Đọc khung quy chiếu Ngực sống (Spine2) trong hệ tọa độ root:
     // QUY LUẬT GIẢI PHẪU BẤT DI BẤT DỊCH: Mọi điểm đặt tay (at), hướng vũ khí 2 tay và hướng mở khuỷu tay (pole)
@@ -1253,6 +1284,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
         } else if (s.t <= release + sweepDur) {
           const pB = clamp01((s.t - release) / Math.max(0.08, sweepDur));
           const whipU = 1 - (1 - pB) ** 2.55;
+          wantGripFrac = THREE.MathUtils.lerp(0.21, 0.12, whipU); // tay trượt về đốc để cán không chạm sườn
           const localAng = THREE.MathUtils.lerp(0.86, 0.28, whipU);
           const arch = Math.sin(whipU * Math.PI);
           fromChestPos(THREE.MathUtils.lerp(-0.15, -0.23, whipU), THREE.MathUtils.lerp(0.12, -0.06, whipU), 0.24 + 0.04 * arch, at);
@@ -1261,8 +1293,8 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           const holdSpan = 0.09;
           const after = Math.max(0, s.t - release - sweepDur - holdSpan);
           const rec = smooth(clamp01(after / 0.22));
-          twoHand = rec < 0.55;
-          wantGripFrac = THREE.MathUtils.lerp(0.21, 0.46, rec);
+          twoHand = rec < 0.4; // giáo ngắn: buông tay trái sớm, trước khi cán trôi khỏi tầm với
+          wantGripFrac = THREE.MathUtils.lerp(0.12, 0.46, rec);
           fromChestPos(-0.23, -0.06, 0.24, v1);
           fromChestPos(-0.31, -0.2, 0.08, v2);
           at.copy(v1).lerp(v2, rec);
@@ -1332,23 +1364,10 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           }
           blade.rotation.y = (1 - flU) * Math.PI * 2;
         }
-      } else if (fwdRun > 0.08) {
-        // Thế Bối Thương chuẩn Wushu khi chạy: tay phải buông thẳng hướng xuống đất ngay dưới vai phải, cổ tay thẳng tắp,
-        // cánh tay phải song song với thân thương, thương áp sát phẳng vào tấm lưng chúc chéo lên trên (0 chạm gót chân đá sau)!
-        twoHand = false;
-        wantGripFrac = 0.17;
-        rightThumbSign = 1;
-        blade.rotation.y = 0;
-        fromChestDir(-0.32, -0.35, -0.88, rightHint);
-        fromChestDir(0.15, 0.12, 0.98, rightKnuckle);
-        const strideSin = Math.sin(runClock);
-        const strideBob = Math.abs(Math.cos(runClock)) * 0.012 * fwdRun;
-        fromChestPos(-0.215, -0.285 + strideBob, -0.18 - strideSin * 0.008 * fwdRun, at);
-        fromChestDir(0.145, 0.987, -0.065, targetDir);
       } else {
         twoHand = false;
-        wantGripFrac = 0.46;
         blade.rotation.y = 0;
+        wantGripFrac = 0.46;
         fromChestDir(-0.86, -0.42, -0.28, rightHint);
         fromChestDir(-0.62, -0.15, 0.77, rightKnuckle);
         const breath = Math.sin((s.idleT || 0) * 2.0) * 0.008;
@@ -1357,6 +1376,31 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
           fromChestDir(0.18, -0.22, 0.958, targetDir);
         } else {
           fromChestDir(0.34, -0.46 + breath * 0.3, 0.82, targetDir);
+        }
+        if (carry > 0) {
+          // Đốc giáo quét vòng sau lưng sang vai trái, mũi quét sang phải: cán không cắt ngang thân
+          const k = smooth(carry);
+          wantGripFrac = THREE.MathUtils.lerp(0.46, CARRY.nam, k);
+          const hand = carryAt.copy(rShPos).add(v1.set(...CARRY.tay));
+          const down = length * (1 - CARRY.nam);
+          let sinA = 0.55;
+          tipFloor = 0;
+          // Lặp vài lượt: góc giáo suy từ độ cao tay (mũi luôn lướt gần đất), rồi dịch tay trước-sau cho cán vừa chạm lưng
+          for (let i = 0; i < 6; i++) {
+            const c = Math.sqrt(1 - sinA * sinA);
+            carryDir.set(Math.sin(CARRY.ngang) * c, -sinA, Math.cos(CARRY.ngang) * c);
+            if (s.groundN) {
+              v2.copy(s.groundN).applyQuaternion(root.getWorldQuaternion(q1).invert());
+              tipFloor = Math.max(-0.45, Math.min(0.45, -(v2.x * carryDir.x + v2.z * carryDir.z) * down / Math.max(0.5, v2.y)));
+            }
+            sinA = Math.max(0.2, Math.min(0.85, (hand.y - CARRY.ho - tipFloor) / down));
+            hand.z += backGap(hand, v4.copy(carryDir).negate(), length * CARRY.nam);
+          }
+          at.lerp(hand, k);
+          tipFloor *= k;
+          targetDir.lerp(carryDir, k).normalize();
+          v2.set(...CARRY.khuyu).normalize();
+          rightHint.lerp(v2, k).normalize();
         }
       }
     } else {
@@ -1378,6 +1422,13 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
       if (at.y < buttLen + 0.13) at.y = buttLen + 0.13;
     }
 
+    if (draw > 0) {
+      // Hướng giáo quay ra trước trước, tay theo sau: đốc giáo vòng ra khỏi lưng chứ không xuyên thân
+      const k = smooth(draw);
+      twoHand = false;
+      at.lerp(carryAt, k);
+      targetDir.lerp(carryDir, k * k).normalize();
+    }
     setDynamicGripFrac(wantGripFrac, dt, activeBeat ? 36 : 18);
     rod.userData.twoHandActive = twoHand;
 
@@ -1392,7 +1443,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
 
     // Đảm bảo điểm nắm tay phải nằm gọn trong tầm với tự nhiên của vai phải
     const rightMaxReach =
-      here(right.arm[0], v1).distanceTo(here(right.arm[1], v2)) + v2.distanceTo(here(right.arm[2], v3)) - 0.035;
+      here(right.arm[0], v1).distanceTo(here(right.arm[1], v2)) + v2.distanceTo(here(right.arm[2], v3)) - 0.035 + (carry ? CARRY.voi : 0);
     v1.subVectors(at, rShPos);
     const rDist = v1.length();
     if (rDist > rightMaxReach) {
@@ -1403,14 +1454,14 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     }
 
     const isDeepSlam = id === 'ds_rx' && activeBeat && !!beat?.slam;
-    const isBehindBackCarry = id === 'ds_gi' && !activeBeat && fwdRun > 0.08;
-    preventRodClip(at, dir, isDeepSlam, isBehindBackCarry);
+    const isBehindBackCarry = carry > 0.5;
+    if (carry < 1) preventRodClip(at, dir, isDeepSlam, isBehindBackCarry);
     rodDir.copy(dir);
 
     right.close();
     protract(clavs[0], right, at, activeBeat ? 0.85 : isBehindBackCarry ? 0.0 : 0.35);
     if (isBehindBackCarry) {
-      gripParallelArm(right, at, rightHint, rightKnuckle);
+      gripTrailArm(right, at, dir, rightHint, CARRY.bend);
     } else {
       grip(right, at, dir, rightThumbSign, rightHint, 1, rightKnuckle);
       unbend(right, at, rightHint, 1);

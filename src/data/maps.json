@@ -1322,7 +1322,7 @@
         "moveSpeedMul": 1.3
       },
       "layout": {
-        "generator": "mythic_biome_maze",
+        "generator": "co_loa_citadel",
         "biome": "thanh_co_loa",
         "mazeW": 106,
         "mazeH": 106,

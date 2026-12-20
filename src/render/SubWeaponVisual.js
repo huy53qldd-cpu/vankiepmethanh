@@ -1,16 +1,75 @@
 import * as THREE from 'three';
 import elements from '../data/elements.json';
 import { monPhu } from './mon_phu.js';
+import { getPhapSuGeos } from '../vfx/shaders/phap_su_shaders.js';
+import { getXaTienGeos } from '../vfx/shaders/xa_tien_shaders.js';
 
-// Hiển thị 3D thật & diễn hoạt trọn bộ Pháp bảo phụ (nút F & hộ phù Tán Tu):
-// 1. ds_kh (Khiên Tròn Trống Đồng Đông Sơn — ds_kh.glb): đeo trực tiếp ngoài cẳng tay trái Đấu Sĩ khi trang bị & bừng hào quang đỡ đòn (mx_shield_block).
-// 2. ds_dg (Dao găm đồng — ds_dg.glb): đeo bên hông trái khi trang bị, rút ra chém song đao phát quang khi tung chiêu (mx_spear_sweep2).
-// 3. ds_tv (Tù và sừng trâu bọc đồng — ds_tv.glb): đeo bên hông Đấu Sĩ khi trang bị, nâng lên thổi chấn thiên khi tung chiêu (mx_battlecry).
-// 4. tt_nb (Ngọc bội hộ tâm Đông Sơn — tt_nb.glb): đeo đung đưa bên đai lưng Tán Tu khi mặc Hộ Phù Tán Tu.
-// 5. xt_at (Áo tơi lá — xt_at.glb): khoác sau lưng Xạ Tiễn khi trang bị, hóa tàng hình linh quang khi kích hoạt ẩn thân.
-// 6. xt_lc (Lôi châu đất nung bọc lưới mây — xt_lc.glb): giắt đai lưng Xạ Tiễn, cầm trên tay và ném cầu 3D xoay thực trên không trung (mx_throw).
-// 7. ps_qb (Quả bầu hồ lô thu yêu — ps_qb.glb): buộc bên eo Pháp Sư, bay lơ lửng xoay phát quang phía trước ngực hút yêu tà khi kích hoạt.
-// 8. ps_bu (Bùa chú chu sa — ps_bu.glb): lơ lửng hộ thân bên vai Pháp Sư khi trang bị, xoay lốc phù văn khi tốc biến (mx_mage_1h1).
+// Vũ khí phụ trên người (HUY chốt 2026-12-20): đeo món nào là thấy món đó trên người.
+// - Buộc thắt lưng (bảng BELT): dao găm, tù và, phi tiễn, lôi châu, quả bầu, bùa chú, hình nhân thế mạng, ngọc bội.
+// - Khiên đồng đeo ngoài cẳng tay trái.
+// - Áo tơi không hiện khi chỉ đeo; bấm dùng (tàng hình) mới hiện mờ mờ theo người.
+// Khi tung chiêu, món đồ rời thắt lưng lên tay hoặc bay trước ngực rồi về chỗ cũ.
+
+// span: cỡ món (m theo hệ xương); pos/rot: chỗ buộc theo xương hông (+X bên trái, +Z phía trước); sway: độ đung đưa khi chạy.
+const BELT = {
+  ds_dg: { span: 0.46, pos: [0.06, 0.06, -0.185], rot: [0.1, 0, 1.15], sway: 0.04 },
+  ds_tv: { span: 0.46, pos: [0.07, 0.03, -0.215], rot: [0, 0, 0.25], sway: 0.05 },
+  tt_nb: { span: 0.3, hang: 0.94, pos: [-0.12, 0.05, 0.185], rot: [0.05, -0.3, 0], sway: 0.1 },
+  xt_pt: { span: 0.48, pos: [0, 0.05, -0.2], rot: [0.5, 1.57, 0], sway: 0.04 },
+  xt_lc: { span: 0.25, hang: 0.9, pos: [0.15, 0.03, 0.2], rot: [0, 0.6, 0], sway: 0.1 },
+  ps_qb: { span: 0.36, hang: 0.85, pos: [0.15, 0.04, 0.2], rot: [0.05, 0.5, 0.1], sway: 0.1 },
+  ps_bu: { span: 0.34, hang: 0.95, pos: [0.12, 0.05, 0.19], rot: [0, 0.4, 0], sway: 0.12 },
+  ps_mt: { span: 0.34, hang: 0.95, pos: [0.15, 0.06, 0.2], rot: [0, 0.5, 0], sway: 0.1 },
+};
+
+// Phi tiễn và hình nhân chưa có model .glb riêng (ảnh đã duyệt ở nguon-hinh/vu-khi-nghe): mượn hình 3D trong bộ VFX của Gemini.
+// Thả xt_pt.glb, ps_mt.glb vào src/assets/vu-khi/ là tự thay.
+function makeBorrowed(id) {
+  const g = new THREE.Group();
+  const add = (geo, color, emissive, metalness, fix) => {
+    const m = new THREE.Mesh(geo.clone(), new THREE.MeshStandardMaterial({ color, emissive, metalness, roughness: metalness ? 0.4 : 0.85 }));
+    fix?.(m);
+    m.castShadow = true;
+    g.add(m);
+  };
+  if (id === 'ps_mt') {
+    const k = getPhapSuGeos();
+    for (const part of [k.strawTorso, k.strawArms, k.strawHead]) add(part, 0xd9b25e, 0x4a3512, 0);
+    for (const y of [0.3, 0.62]) add(k.strawTorso, 0xb3201c, 0x4a0806, 0, (m) => (m.scale.set(1.14, 0.09, 1.14), (m.position.y = y - 0.034)));
+    add(k.talisman, 0xf3d154, 0x6a4a08, 0, (m) => (m.material.side = THREE.DoubleSide, m.scale.setScalar(0.45), m.position.set(0, 0.48, 0.17)));
+  } else if (id === 'xt_pt') {
+    const k = getXaTienGeos();
+    for (const x of [-0.05, 0, 0.05]) {
+      add(k.arrowShaft, 0x6a4526, 0x1c0e06, 0, (m) => (m.position.x = x));
+      add(k.arrowHead, 0xd8a243, 0x4a3008, 0.6, (m) => (m.position.x = x));
+    }
+  } else return null;
+  return g;
+}
+
+function makeBeltItem(id) {
+  const spec = BELT[id];
+  let item = makeNormalizedMesh(id, spec.span, spec.hang ?? 0.5, spec.hang === undefined);
+  if (!item) {
+    const raw = makeBorrowed(id);
+    if (!raw) return null;
+    const box = new THREE.Box3().setFromObject(raw);
+    const size = box.getSize(new THREE.Vector3());
+    const c = box.getCenter(new THREE.Vector3());
+    if (spec.hang !== undefined) c.y = box.min.y + size.y * spec.hang;
+    raw.position.copy(c).negate();
+    const k = spec.span / Math.max(size.x, size.y, size.z);
+    const inner = new THREE.Group();
+    inner.scale.setScalar(k);
+    inner.add(raw);
+    item = new THREE.Group();
+    item.add(inner);
+  }
+  item.position.set(...spec.pos);
+  item.rotation.set(...spec.rot);
+  item.visible = false;
+  return item;
+}
 
 export function makeThunderBombMesh(elementKey = 'kim') {
   const m = makeNormalizedMesh('xt_lc', 0.28, 0.5, true);
@@ -112,16 +171,12 @@ export class SubWeaponVisual {
     this.player = player;
     this.getEquippedSub = getEquippedSub;
     this.dagger = null;
-    this.hipDagger = null;
+    this.belt = {};
     this.cloak = null;
     this.talisman = null;
     this.buckler = null;
-    this.jadePendant = null;
-    this.hipHorn = null;
     this.handHorn = null;
-    this.hipBomb = null;
     this.handBomb = null;
-    this.hipGourd = null;
     this.castGourd = null;
     this.daggerT = 0;
     this.talismanT = 0;
@@ -140,7 +195,7 @@ export class SubWeaponVisual {
   }
 
   currentMask() {
-    return ['tt_nb', 'ds_dg', 'ds_kh', 'ds_tv', 'xt_lc', 'xt_at', 'ps_qb', 'ps_bu'].map((k) => (monPhu(k) ? '1' : '0')).join('');
+    return ['ds_kh', 'xt_at', ...Object.keys(BELT)].map((k) => (monPhu(k) ? '1' : '0')).join('');
   }
 
   ensureAttached() {
@@ -148,7 +203,7 @@ export class SubWeaponVisual {
     if (
       this.boundGender === this.player.gender &&
       this.loadedMask === mask &&
-      (this.dagger || this.cloak || this.talisman || this.buckler || this.jadePendant || this.hipHorn || this.hipBomb || this.hipGourd)
+      this.buckler
     ) {
       return;
     }
@@ -192,45 +247,11 @@ export class SubWeaponVisual {
     }
 
     if (hips) {
-      this.hipDagger = makeNormalizedMesh('ds_dg', 0.38, 0.5, true);
-      if (this.hipDagger) {
-        // Đeo gọn bên đai lưng hông trái khi trang bị Dao găm đồng
-        this.hipDagger.position.set(0.165, 0.02, -0.045);
-        this.hipDagger.rotation.set(0.95, 0.18, -0.22);
-        this.hipDagger.visible = false;
-        hips.add(this.hipDagger);
-      }
-
-      this.jadePendant = makeNormalizedMesh('tt_nb', 0.24, 0.88, false);
-      if (this.jadePendant) {
-        // Ngọc Bội Hộ Tâm Đông Sơn treo trước đai lưng hông phải Tán Tu
-        this.jadePendant.position.set(-0.142, 0.015, 0.105);
-        this.jadePendant.rotation.set(0.08, -0.32, 0);
-        this.jadePendant.visible = false;
-        hips.add(this.jadePendant);
-      }
-
-      this.hipHorn = makeNormalizedMesh('ds_tv', 0.42, 0.5, true);
-      if (this.hipHorn) {
-        this.hipHorn.position.set(0.175, 0.01, -0.035);
-        this.hipHorn.rotation.set(0.32, 1.42, -0.38);
-        this.hipHorn.visible = false;
-        hips.add(this.hipHorn);
-      }
-
-      this.hipBomb = makeNormalizedMesh('xt_lc', 0.21, 0.5, true);
-      if (this.hipBomb) {
-        this.hipBomb.position.set(0.162, 0.015, 0.055);
-        this.hipBomb.visible = false;
-        hips.add(this.hipBomb);
-      }
-
-      this.hipGourd = makeNormalizedMesh('ps_qb', 0.34, 0.62, false);
-      if (this.hipGourd) {
-        this.hipGourd.position.set(0.168, 0.03, -0.038);
-        this.hipGourd.rotation.set(0.14, 0.28, -0.22);
-        this.hipGourd.visible = false;
-        hips.add(this.hipGourd);
+      for (const id of Object.keys(BELT)) {
+        const item = makeBeltItem(id);
+        if (!item) continue;
+        this.belt[id] = item;
+        hips.add(item);
       }
     }
 
@@ -350,10 +371,6 @@ export class SubWeaponVisual {
         this.dagger.visible = false;
       }
     }
-    if (this.hipDagger) {
-      this.hipDagger.visible = subId === 'ds_dg' && !(this.dagger && this.dagger.visible);
-    }
-
     // 2. Khiên Tròn Trống Đồng Đông Sơn (ds_kh.glb): hiển thị 3D thật trên cẳng tay trái khi trang bị hoặc khi bật Khiên Đồng
     if (this.buckler) {
       const guardOn = !!p.guard && !p.dead;
@@ -387,16 +404,10 @@ export class SubWeaponVisual {
       }
     }
 
-    // 3. Áo tơi lá (xt_at.glb): khoác sau lưng khi trang bị hoặc hóa bán trong suốt khi tàng hình
+    // 3. Áo tơi lá (xt_at.glb): chỉ hiện khi đang dùng (tàng hình), mờ theo người
     if (this.cloak) {
-      const stealthOn = p.hidden > 0 && !p.dead;
-      const passiveCloak = subId === 'xt_at' && !p.dead;
-      this.cloak.visible = stealthOn || passiveCloak;
-      if (stealthOn) {
-        this.cloak.material.opacity = Math.max(0.44, (p.fade ?? 0.35) * 1.35);
-      } else if (passiveCloak) {
-        this.cloak.material.opacity = 0.96;
-      }
+      this.cloak.visible = p.hidden > 0 && !p.dead;
+      this.cloak.material.opacity = Math.min(0.5, p.fade ?? 0.35);
     }
 
     // 4. Bùa chú chu sa (ps_bu.glb): lơ lửng hộ thân bên vai trái khi trang bị, xoay lốc quanh thân khi tốc biến
@@ -410,30 +421,8 @@ export class SubWeaponVisual {
         this.talisman.scale.setScalar(1.18);
         this.talisman.material.opacity = Math.min(1, this.talismanT * 3.8);
         this.talisman.visible = this.talismanT > 0 && !p.dead;
-      } else if (subId === 'ps_bu' && !p.dead) {
-        this.talisman.visible = true;
-        this.talisman.scale.setScalar(0.86);
-        this.talisman.material.opacity = 0.94;
-        this.talisman.material.emissive.set(pal.secondary).multiplyScalar(0.35);
-        this.talisman.material.emissive.r += 0.26;
-        this.talisman.material.emissive.g += 0.22;
-        this.talisman.material.emissive.b += 0.18;
-        const bob = Math.sin(this.idleT * 2.6) * 0.045;
-        this.talisman.position.set(0.34, 1.38 + bob, -0.08 + Math.cos(this.idleT * 1.9) * 0.03);
-        this.talisman.rotation.set(0.12 * Math.sin(this.idleT * 2.1), this.idleT * 0.85, 0.14);
       } else {
         this.talisman.visible = false;
-      }
-    }
-
-    // 5. Ngọc Bội Hộ Tâm Đông Sơn (tt_nb.glb): đung đưa nhẹ bên đai lưng Tán Tu
-    if (this.jadePendant) {
-      if (subId === 'tt_nb' && !p.dead) {
-        this.jadePendant.visible = true;
-        this.jadePendant.rotation.z = Math.sin(this.idleT * 2.8) * 0.08;
-        this.jadePendant.rotation.x = 0.08 + Math.cos(this.idleT * 2.2) * 0.05;
-      } else {
-        this.jadePendant.visible = false;
       }
     }
 
@@ -447,10 +436,6 @@ export class SubWeaponVisual {
         this.handHorn.visible = false;
       }
     }
-    if (this.hipHorn) {
-      this.hipHorn.visible = subId === 'ds_tv' && !(this.handHorn && this.handHorn.visible);
-    }
-
     // 7. Lôi Châu Đất Nung Bọc Lưới Mây (xt_lc.glb): giắt đai lưng & cầm ném ra cầu 3D
     if (this.handBomb) {
       if (this.bombT > 0) {
@@ -460,10 +445,6 @@ export class SubWeaponVisual {
         this.handBomb.visible = false;
       }
     }
-    if (this.hipBomb) {
-      this.hipBomb.visible = subId === 'xt_lc' && !(this.handBomb && this.handBomb.visible);
-    }
-
     // 8. Quả Bầu Hồ Lô Thu Yêu (ps_qb.glb): buộc bên eo Pháp Sư, bay xoay thu yêu trước ngực khi kích hoạt
     if (this.castGourd) {
       if (this.gourdT > 0) {
@@ -478,26 +459,48 @@ export class SubWeaponVisual {
         this.castGourd.visible = false;
       }
     }
-    if (this.hipGourd) {
-      this.hipGourd.visible = subId === 'ps_qb' && !(this.castGourd && this.castGourd.visible);
-      if (this.hipGourd.visible) {
-        this.hipGourd.rotation.z = -0.22 + Math.sin(this.idleT * 2.4) * 0.06;
-      }
+
+    // 9. Món buộc thắt lưng: hiện món đang đeo, trừ lúc nó đang ở trên tay hoặc bay ra để tung chiêu
+    const out = {
+      ds_dg: this.dagger?.visible,
+      ds_tv: this.handHorn?.visible,
+      xt_lc: this.handBomb?.visible,
+      ps_qb: this.castGourd?.visible,
+      ps_bu: this.talisman?.visible,
+    };
+    for (const [id, item] of Object.entries(this.belt)) {
+      item.visible = subId === id && !out[id];
+      if (!item.visible) continue;
+      const { rot, sway } = BELT[id];
+      const pace = p.velocity ? Math.min(1, Math.hypot(p.velocity.x, p.velocity.z) / 4) : 0;
+      const k = sway * (0.35 + pace);
+      item.rotation.x = rot[0] + Math.cos(this.idleT * (2.2 + pace * 7)) * k;
+      item.rotation.z = rot[2] + Math.sin(this.idleT * (2.6 + pace * 7)) * k;
+      item.traverse((o) => {
+        if (o.isMesh) {
+          o.material.transparent = p.hidden > 0;
+          o.material.opacity = p.hidden > 0 ? (p.fade ?? 0.35) : 1;
+        }
+      });
     }
   }
 
   detachAll() {
+    for (const item of Object.values(this.belt)) {
+      item.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.dispose();
+        o.material.dispose();
+      });
+      item.removeFromParent();
+    }
+    this.belt = {};
     for (const m of [
       this.dagger,
-      this.hipDagger,
       this.cloak,
       this.talisman,
-      this.jadePendant,
-      this.hipHorn,
       this.handHorn,
-      this.hipBomb,
       this.handBomb,
-      this.hipGourd,
       this.castGourd,
     ]) {
       if (!m) continue;
@@ -515,16 +518,11 @@ export class SubWeaponVisual {
       this.buckler.removeFromParent();
     }
     this.dagger =
-      this.hipDagger =
       this.cloak =
       this.talisman =
       this.buckler =
-      this.jadePendant =
-      this.hipHorn =
       this.handHorn =
-      this.hipBomb =
       this.handBomb =
-      this.hipGourd =
       this.castGourd =
         null;
   }

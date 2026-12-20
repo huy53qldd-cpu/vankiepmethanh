@@ -27,7 +27,7 @@ const BIOME_LANDMARK_IDS = {
   bach_hac: ['lm_m11_ben_do_tam_giang'],
   bai_boi_chon_lang: ['lm_m12_mai_dinh_chon_cat'],
   bai_dau_to_trang: ['lm_m13_ken_tam_khong_lo'],
-  thanh_co_loa: ['lm_m14_no_than_co_loa'],
+  thanh_co_loa: ['lm_m14_no_than_co_loa', 'co_loa_cay', 'co_loa_dat_co', 'co_loa_da_ong'],
   gom_bat_trang: ['lm_m15_lo_gom_rong'],
   de_vo: ['lm_m16_trau_da_tran_thuy'],
   dam_da_trach: ['lm_m17_non_gay_da_trach'],
@@ -60,7 +60,7 @@ export async function loadBiomeLandmarkSprites(onlyIds = null) {
   );
 }
 
-function getLandmarkSpriteTex(id) {
+export function getLandmarkSpriteTex(id) {
   if (_landmarkTexCache.has(id)) return _landmarkTexCache.get(id);
   const url = landmarkUrls[id];
   if (!url) return null;

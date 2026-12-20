@@ -568,7 +568,7 @@
       "posts": { "gap": 11.8, "inset": 0.3, "color": "#ffe2b4", "emissive": "#de7a22" },
       "light": { "color": "#ffa448", "heroColor": "#ffdca8", "power": 54, "gloss": 0.2, "distance": 19.5, "flicker": 0.14, "hero": 15.6, "heroDistance": 17, "out": 1.1, "pool": "#8a3c0c" },
       "colors": { "sky": "#8c7a62", "earth": "#261b14", "ambient": 1.28, "sunColor": "#ffd494", "sun": 1.44, "rimColor": "#74d8c8", "rim": 1.42 },
-      "dread": { "radius": 45, "background": "#080504", "sky": "#2c1c16", "earth": "#0e0806", "ambient": 0.58, "sunColor": "#9c4822", "sun": 0.78, "rimColor": "#ffd066", "rim": 1.48 }
+      "dread": { "radius": 32, "background": "#080504", "sky": "#2c1c16", "earth": "#0e0806", "ambient": 0.58, "sunColor": "#9c4822", "sun": 0.78, "rimColor": "#ffd066", "rim": 1.48 }
     },
     "gom_bat_trang": {
       "background": "#160906",

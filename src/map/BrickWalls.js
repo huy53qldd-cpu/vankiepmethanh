@@ -40,6 +40,7 @@ export function buildBricks({
   const isDarkFantasy = tier === 'dark_fantasy';
   const { W, H, ts, maze } = map;
   const hasPrimeval = !!maze.wallKind;
+  const sculpted = !!maze.heightAt; // thành đất, hào, sân nằm chung một mặt đất liền
   const isCutaway = bankProfile === 'cutaway';
   const warm = new THREE.Color(lamp.color);
   const make = () => ({ p: [], n: [], uv: [], c: [], w: [], i: [] });
@@ -178,35 +179,37 @@ export function buildBricks({
   const e = 0.08;
   const cornerVal = isBright ? 0.76 : isTwilight ? 0.56 : isDarkFantasy ? 0.46 : 0.36;
   const corner = (x, z) => {
+    if (sculpted) return 1;
     for (const dx of [-e, e]) for (const dz of [-e, e]) if (map.isWallAt(x + dx, z + dz)) return cornerVal;
     return 1;
   };
   const UP = [0, 1, 0];
   const lit = new Map();
   const green = moss && new THREE.Color(moss);
-  const mossy = (x, z, c) => {
+  const mossy = (x, z, c, n = null) => {
+    // Sườn thành đắp lộ đất đá ong đỏ, chỗ bằng là cỏ
+    if (sculpted && n) {
+      const k = Math.min(1, Math.max(0, (0.97 - n[1]) * 5));
+      return [c[0] * (1 + 0.3 * k), c[1] * (1 - 0.1 * k), c[2] * (1 - 0.22 * k)];
+    }
     if (!green) return c;
     const k = Math.min(1, Math.max(0, noise(x + 71, z + 33, 2.6) * 2.6 - 1.15));
     return [green.r, green.g, green.b].map((g, i) => c[i] * (1 + (g - 1) * k));
   };
-  // Đổ bóng sườn dốc + bậc thềm đá cổ phân tầng rõ nét giúp mắt nhìn ra ngay độ cao-thấp 3D khi lên đồi / xuống thung lũng!
-  const slopeReliefShade = (y, n) => {
+  // Đổ bóng sườn dốc liền mạch: sườn đón nắng sáng dần, sườn khuất nắng tối dần, không kẻ gờ bậc
+  // (HUY chốt 2026-12-20: dốc phải mượt, không nhìn như ruộng bậc thang)
+  const slopeReliefShade = (n) => {
     const slope = Math.sqrt(Math.max(0, 1 - n[1] * n[1]));
     if (slope < 0.03) return 1;
-    // Sườn đón nắng sáng ấm, sườn khuất nắng trầm sâu tạo khối nổi 3D mạnh
     const sunDot = n[0] * 0.56 + n[2] * 0.52;
-    const directional = 1 + sunDot * Math.min(0.44, slope * 0.95);
-    // Tạo gờ bậc thềm đá / bậc đất sắc nét mỗi ~0.62m độ cao dọc theo triền dốc
-    const stepFrac = ((y * 1.6) % 1 + 1) % 1;
-    const riserDark = stepFrac < 0.24 ? 1 - Math.min(0.42, slope * 0.92) : stepFrac < 0.36 ? 1 + Math.min(0.18, slope * 0.4) : 1;
-    return directional * riserDark;
+    return 1 + sunDot * Math.min(0.44, slope * 0.95);
   };
 
   const floorLight = (x, y, z, n, mult = 1) => {
-    const sShade = slopeReliefShade(y, n);
+    const sShade = slopeReliefShade(n);
     if (mult !== 1 || sShade !== 1) {
       const wetGloss = lamp.gloss * (0.08 + 0.92 * wildAt(x, z));
-      return mossy(x, z, light(x, y, z, n, corner(x, z) * dapple(x, z) * mult * sShade, wetGloss));
+      return mossy(x, z, light(x, y, z, n, corner(x, z) * dapple(x, z) * mult * sShade, wetGloss), n);
     }
     const key = Math.round(x * 4) * 16384 + Math.round(z * 4);
     if (!lit.has(key)) {
@@ -258,6 +261,23 @@ export function buildBricks({
       shade,
       wOverride !== null ? wOverride : wildAt(x, z),
     ];
+
+    if (sculpted) {
+      const fine = (i, j) => maze.tiles[j * W + i] === 1 || (wallKindOf(i, j) !== WALL_KIND_ABYSS && i >= 0 && j >= 0 && i < W && j < H);
+      const st = fine(tx, tz) ? STEP : ts / 2;
+      // Đỉnh nằm giữa cạnh giáp ô chia thưa thì lấy trung bình hai đầu cạnh, để hai bên khít nhau
+      const p = (x, z) => {
+        let y = groundY(x, z);
+        const mx = Math.abs((x / (ts / 2)) % 1) > 0.01;
+        const mz = Math.abs((z / (ts / 2)) % 1) > 0.01;
+        if (mz && !mx && ((x === x0 && !fine(tx - 1, tz)) || (x === x1 && !fine(tx + 1, tz)))) y = (groundY(x, z - STEP) + groundY(x, z + STEP)) / 2;
+        if (mx && !mz && ((z === z0 && !fine(tx, tz - 1)) || (z === z1 && !fine(tx, tz + 1)))) y = (groundY(x - STEP, z) + groundY(x + STEP, z)) / 2;
+        return f(x, z, y, y < 0 ? Math.max(0.55, 1 + y * 0.5) : 1);
+      };
+      for (let x = x0; x < x1; x += st)
+        for (let z = z0; z < z1; z += st) quad(floor, null, floorUv, [p(x, z + st), p(x + st, z + st), p(x + st, z), p(x, z)], true);
+      return;
+    }
 
     if (map.isWallTile(tx, tz)) {
       const wk = wallKindOf(tx, tz);

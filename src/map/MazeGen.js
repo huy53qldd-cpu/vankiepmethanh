@@ -1,4 +1,5 @@
 import { makeRng } from '../core/rng.js';
+import { generateCoLoaMaze } from './CoLoaLayout.js';
 
 // Sinh mê cung theo seed (GDD 2.1).
 // Cách làm: lưới nút (nodes) nối nhau bằng thuật toán "đào ngược" (recursive backtracker)
@@ -1104,6 +1105,7 @@ function generateMythicBiomeMaze(seed, L) {
 
 export function generateMaze(seed, L) {
   if (L.generator === 'primeval_ruin_maze') return generatePrimevalRuinMaze(seed, L);
+  if (L.generator === 'co_loa_citadel') return generateCoLoaMaze(seed, L);
   if (L.generator === 'mythic_biome_maze' || L.generator === 'scenic_valley') return generateMythicBiomeMaze(seed, L);
   const rng = makeRng(seed);
   const [nx, nz] = L.nodes;
