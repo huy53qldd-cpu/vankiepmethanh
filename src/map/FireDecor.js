@@ -9,6 +9,7 @@ import { glowPools } from './MazeDecor.js';
 import { getBiomeTextureSet } from './BiomeTextures.js';
 import { hasRoomModel, loadRoomModels, loadRoots, makeRoots, placeRoomModel } from './RoomModels.js';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
+import { splitInstances } from '../render/splitInstances.js';
 
 // Hệ Thống Nguồn Sáng & Đèn Bản Địa Đặc Hữu cho 10 Map Vùng 1 (Xóa sạch sự lặp lại cột đèn đường tru_bieu!):
 // - Map 1 (Cúc Phương) & mảng tường thành sập Đông Nam Map 2: giữ Trụ Biểu Hoa Sen cổ rêu phong (tru_bieu.glb).
@@ -562,8 +563,7 @@ export class FireDecor {
         dummy.updateMatrix();
         inst.setMatrixAt(idx, dummy.matrix);
       });
-      inst.computeBoundingSphere();
-      this.group.add(inst);
+      this.group.add(splitInstances(inst, 12));
     }
 
     if (roots.length) this.group.add(makeRoots(roots, { height, ...theme.roots }));

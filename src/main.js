@@ -310,7 +310,19 @@ deathScreenEl.addEventListener('pointerup', (e) => {
 });
 
 const fpsEl = document.getElementById('fps');
-const fps = new FpsCounter(fpsEl);
+// ?do_may=1: hiện thêm cạnh số FPS: ms máy tính toán mỗi khung, số lượt vẽ, nghìn tam giác, độ phân giải vẽ
+const perf = bootParams.has('do_may') ? { ms: 0 } : null;
+if (perf) renderer.info.autoReset = false;
+const fps = new FpsCounter(
+  fpsEl,
+  perf &&
+    ((frames) => {
+      const { calls, triangles } = renderer.info.render;
+      const text = ` · JS ${(perf.ms / frames).toFixed(1)}ms · ${calls} lượt · ${Math.round(triangles / 1000)}k · ${renderer.domElement.width}x${renderer.domElement.height}`;
+      perf.ms = 0;
+      return text;
+    }),
+);
 fpsEl.hidden = !settings.fps;
 const orientation = setupOrientationGuard(document.getElementById('rotate-overlay'), {
   onChange: (isPortrait) => {
@@ -1382,6 +1394,7 @@ function drawMaps(p, now) {
 let last = performance.now();
 const weaponGlow = new WeaponGlow(game.player, game.vfx);
 function frame(now) {
+  const frameStart = perf ? performance.now() : 0;
   const realDt = Math.max(0, now - last) / 1000; // khung đầu sau khi tải có thể mang mốc giờ cũ hơn last: không cho thời gian chạy lùi
   const dt = Math.min(realDt, 0.1);
   last = now;
@@ -1450,7 +1463,10 @@ function frame(now) {
     hud.update(dt, rig.camera, viewW, viewH, home || trib.active ? [] : game.monsters, game.fog, paused);
     if (!home && !trib.active) drawMaps(p, now);
 
+    if (perf) renderer.info.reset();
+    quality.beforeRender();
     quality.bloom.render(home ? village.scene : scene, rig.camera);
+    if (perf) perf.ms += performance.now() - frameStart;
     fps.update(realDt);
     if (bench && !paused) updateBench(realDt);
     else if (!paused) quality.measure(realDt);

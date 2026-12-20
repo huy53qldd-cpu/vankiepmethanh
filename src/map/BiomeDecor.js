@@ -6,6 +6,7 @@ import { getLoadedDecorTextures } from './FireDecor.js';
 import { hasRoomModel, placeRoomModel } from './RoomModels.js';
 import { camera as camCfg } from '../data/render.json';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
+import { splitInstances } from '../render/splitInstances.js';
 import { initHoi2State, buildHoi2Biome, onHoi2PlayerAttack, updateHoi2Biome } from './BiomeDecorHoi2.js';
 import { initHoi3State, buildHoi3Biome, onHoi3PlayerAttack, updateHoi3Biome } from './BiomeDecorHoi3.js';
 
@@ -1077,7 +1078,7 @@ export class BiomeDecor {
         shadow: false,
       });
       ob.material = patchWallOcclusion(ob.material);
-      this.group.add(ob);
+      this.group.add(splitInstances(ob));
       return;
     }
 
@@ -1249,7 +1250,7 @@ export class BiomeDecor {
         shadow: false,
       });
       lg.material = patchWallOcclusion(lg.material);
-      this.group.add(lg);
+      this.group.add(splitInstances(lg));
     }
     if (allowButtress && buttressSpots.length && hasRoomModel('3_goc_da_co_thu_re_banh')) {
       const rt = placeRoomModel('3_goc_da_co_thu_re_banh', buttressSpots, {
@@ -1258,7 +1259,7 @@ export class BiomeDecor {
         shadow: false,
       });
       rt.material = patchWallOcclusion(rt.material);
-      this.group.add(rt);
+      this.group.add(splitInstances(rt));
     }
   }
 
@@ -1753,8 +1754,6 @@ export class BiomeDecor {
 
     if (stakeSpots.length) {
       this.stakeFieldMesh = new THREE.InstancedMesh(stakeGeo, stakeWoodMat, stakeSpots.length);
-      this.stakeFieldMesh.frustumCulled = false;
-
       stakeSpots.forEach((s, i) => {
         const tiltX = this.rng.range(0.36, 0.62);
         const tiltZ = this.rng.range(-0.48, -0.22);
@@ -1767,7 +1766,7 @@ export class BiomeDecor {
         _dummy.updateMatrix();
         this.stakeFieldMesh.setMatrixAt(i, _dummy.matrix);
       });
-      this.group.add(this.stakeFieldMesh);
+      this.group.add(splitInstances(this.stakeFieldMesh));
     }
 
     // 3. MỐC KỲ QUAN MAP 3: XÁC CHIẾN THUYỀN CỔ MẮC CẠN TRÊN CỌC LÀM CẦU DỐC CAO (+1.78m) QUA LẠCH TRIỀU

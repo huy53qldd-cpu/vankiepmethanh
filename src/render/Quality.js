@@ -13,6 +13,7 @@ export class Quality {
     this.frames = 0;
     this.acc = 0;
     this.strikes = 0;
+    this.shadowTick = 0;
   }
 
   get label() {
@@ -50,6 +51,14 @@ export class Quality {
     this.vfx.quality = level;
     this.resize();
     this.restartMeasure();
+  }
+
+  // Gọi trước mỗi lần vẽ cảnh: mức Thấp chỉ vẽ lại bóng cách khung cho nhẹ máy
+  beforeRender() {
+    const every = Q.levels[this.level].shadowEvery || 1;
+    this.renderer.shadowMap.autoUpdate = every === 1;
+    this.shadowTick = (this.shadowTick + 1) % every;
+    if (every > 1 && this.shadowTick === 0) this.renderer.shadowMap.needsUpdate = true;
   }
 
   restartMeasure() {

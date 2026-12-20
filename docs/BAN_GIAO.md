@@ -1,11 +1,16 @@
-# Bàn giao tiến độ (cập nhật 2026-12-19)
+# Bàn giao tiến độ (cập nhật 2026-12-20)
 
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-20 (máy nhà), sửa tụt FPS iPhone mức Thấp (lỗi 29 PLAN.md), chờ HUY đo lại:**
+  - Nguyên nhân tìm thấy: `InstancedMesh` trải khắp map thì GPU vẽ hết mọi món dù chỉ một món lọt màn hình. Map 1: 188 trụ biểu = 470 nghìn tam giác mỗi khung. Món NẶNG đứng yên phải đi qua `splitInstances()` (`src/render/splitInstances.js`); lá cây nhẹ thì không chia (tốn lượt vẽ mà không lợi).
+  - Map 1 mức Thấp: khoảng 703 → 273 nghìn tam giác mỗi khung; đánh 15 quái: 422 nghìn.
+  - `?do_may=1`: hiện cạnh FPS số ms JS, lượt vẽ, nghìn tam giác, độ phân giải. Dùng để tìm tiếp nếu iPhone còn chậm.
+  - Khung trình duyệt của ứng dụng Claude khi bị ẩn chỉ chạy 2–4 FPS, đừng lấy làm số đo.
 - **2026-12-19, màn tạo nhân vật còn 3 bước (HUY yêu cầu):** tắt bước đặt tên khi còn thử, tên mặc định "Hiệp Khách". **Lúc ra bản chính thức thì bật lại:** `src/data/rules.json` > `heroCreate.askName` = `true`. Bước Ngũ Hành dùng lại vòng tương sinh, tương khắc (`ngu_hanh.webp`, lời giới thiệu HUY duyệt 2026-12-09, chung với `ElementPicker.js`). Ảnh `docs/anh-chup/chon_ngu_hanh_vong_tron.jpg`.
 - **2026-12-19, sửa gấp:** mở game khi đang cầm dọc điện thoại thì kẹt mãi ở "Đang tải…" (lỗi có từ commit `8079f61`: `OrientationGuard` gọi `menu.open()` trước khi menu được tạo). Đã sửa bằng cờ `booted` trong `main.js`; `index.html` báo "Game gặp lỗi khi mở. Chạm để tải lại." nếu hỏng lúc mở. Từ nay nghiệm thu phải thử cả mở game khi cầm dọc trên cỡ màn hình điện thoại.
-- **2026-12-19 (máy công ty): Luyện Khí Thuật + bãi quái mở + Đại Yêu (việc 3.13), CHƯA commit, chờ HUY thử.** Gemini viết gần xong thì hết quota, Claude làm tiếp trong thư mục Antigravity.
+- **2026-12-19 (máy công ty): Luyện Khí Thuật + bãi quái mở + Đại Yêu (việc 3.13), đã push, chờ HUY thử.** Gemini viết gần xong thì hết quota, Claude làm tiếp trong thư mục Antigravity.
   - **Gemini đã làm:** lò Luyện Khí (`NpcPanel.js`, `Inventory.js`, `economy.js`), hào quang vũ khí theo cấp (`WeaponGlow.js`), Cự Yêu / Yêu Tướng / Đại Yêu (`Game.js`, `Monster.js`, `SealQuest.js`), địa hình cao thấp và bãi rộng (`TerrainHeight.js`, `MazeGen.js`), camera theo độ cao, bộ màu sáng / chạng vạng / hơi tối (`TienCanhPreset.js`), 5 model GLB mới (bù nhìn map 7, `ds_tv`, `ps_qb`, `tt_nb`, `xt_lc`).
   - **Claude đã sửa:** Đại Yêu thân to bị tường ép văng khỏi map (`MapView.settleCircle`, `Monster.settle`); quái sinh ra kẹt trong tường; nền trời lộ qua rừng, hố boss và địa đạo (`BrickWalls.js`); khung hình đầu thời gian âm làm camera chui xuống đất (`main.js`); vòng chân quái lớn quá to và chìm xuống dốc; băng-rôn đè chữ; khung lò rèn tràn chữ, nút quá to. Số cân bằng của quái lớn và cao địa chuyển vào `rules.json` (`fieldBoss`, `highGround`).
   - **Xem nhanh (bản dev):** `?test_dai_yeu=1&map=map_01`, `?test_luyen_khi=1&upg=13&map=map_01`, `?test_luyen_khi=1&forge=1&upg=8`.
