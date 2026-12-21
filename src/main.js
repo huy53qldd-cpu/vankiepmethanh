@@ -1,3 +1,4 @@
+import './core/TaiAnToan.js'; // phải đứng đầu: bọc cách tải file trước khi có ai tải
 import { WeaponGlow } from './vfx/WeaponGlow.js';
 import * as THREE from 'three';
 import renderCfg from './data/render.json';
@@ -151,10 +152,17 @@ try {
     loadBricks(themes[startDef.theme]),
   ]);
 } catch (e) {
-  loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
-  loading.addEventListener('click', () => location.reload());
+  loading.dataset.giu = '1';
+  if (!window.__moBanMoi()) {
+    loading.onclick = window.__taiLai;
+    loading.textContent = 'Không tải được hình ảnh game. Kiểm tra mạng rồi chạm để thử lại.';
+  }
   throw e;
 }
+loading.dataset.giu = '1';
+loading.onclick = null;
+loading.textContent = 'Đang dựng cảnh…';
+await new Promise((r) => setTimeout(r, 30)); // nhường một nhịp cho chữ kịp hiện, đoạn dưới dựng cảnh mất vài giây
 const container = document.getElementById('game');
 const { renderer, scene, sun, lights, onResize, resize } = createRenderer(container, renderCfg, false);
 

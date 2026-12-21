@@ -1,0 +1,7 @@
+{
+  "_ghiChu": "Tải file lúc mở game (src/core/TaiAnToan.js). stallSec: cả game không nhận được gì trong chừng này giây thì hủy file đang treo để tải lại; maxWaitSec: riêng một file đứng im lâu nhất; retries: số lần tải lại; retryDelayMs: nghỉ giữa hai lần, tăng dần",
+  "stallSec": 8,
+  "maxWaitSec": 40,
+  "retries": 4,
+  "retryDelayMs": 600
+}

@@ -3,6 +3,10 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-21, sửa lỗi thỉnh thoảng kẹt mãi ở "Đang tải…":** lúc mở, game chờ đủ 117 file (17 MB), một file treo là đứng luôn.
+  - `src/core/TaiAnToan.js` (main.js import đầu tiên) bọc `fetch` và ảnh của Three.js: file đứng im hoặc lỗi thì hủy, tải lại tối đa 4 lần, hiện phần trăm. Số ở `src/data/loading.json`.
+  - `index.html`: máy còn giữ trang cũ sau khi push (GitHub Pages cho giữ 10 phút) thì tự mở lại bản mới một lần (`__moBanMoi`); code 20 giây chưa về thì mời chạm tải lại.
+  - Đã thử bằng máy chủ giả: file treo, lỗi 503, file code 404, file hỏng hẳn. Còn nên làm: giảm số MB phải tải trước khi vào game (boss, thầy địa lý, quái có thể tải sau).
 - **2026-12-21 (máy công ty), nền vẽ cho màn chọn nhân vật và Đài Thần Binh (HUY duyệt hình):**
   - Hai hình Gemini `src/assets/nen-dai/*.webp` chiếu lên vách cong bằng `src/ui/NenDai.js` (thay tường gạch, 8 cột, trần 3D cũ). Chỉnh vị trí hình ở `chan`, `half`, `eye`; `chan` trên 0.8 là lộ dấu sao của Gemini. Lửa trong hình tự bập bùng.
   - Ở trong sảnh thì cất cảnh map (`_hideWorld` trong `WeaponCarousel3D.js`): từ khi đất map có gò, cỏ cây chọc qua sàn sảnh. Bấm XUẤT CHIẾN thì cảnh map hiện lại.

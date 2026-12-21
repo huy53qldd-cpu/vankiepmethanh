@@ -11,25 +11,53 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#0b0806" />
     <title>Vạn Kiếp Mê Thành</title>
+    <script>
+      // Lỗi trong lúc mở game: tự mở lại hoặc báo cho người chơi chạm tải lại, không đứng im ở "Đang tải…"
+      (function () {
+        // Vừa có bản mới thì máy có thể còn giữ trang cũ, đi tìm file không còn trên máy chủ: tự mở lại bản mới, một lần thôi
+        window.__moBanMoi = function () {
+          try {
+            if (Date.now() - Number(sessionStorage.getItem('vkmt_mo_lai') || 0) < 60000) return false;
+            sessionStorage.setItem('vkmt_mo_lai', String(Date.now()));
+          } catch (_) {
+            return false;
+          }
+          window.__taiLai();
+          return true;
+        };
+        window.__taiLai = function () {
+          var u = new URL(location.href);
+          u.searchParams.set('ban', Date.now().toString(36));
+          location.replace(u.href);
+        };
+        function hien(chu, giu) {
+          var el = document.getElementById('loading');
+          if (!el || (el.dataset.giu && el.onclick)) return;
+          if (giu) el.dataset.giu = '1';
+          el.textContent = chu;
+          el.onclick = window.__taiLai;
+        }
+        function fail(e) {
+          var the = e.target && e.target !== window ? e.target.tagName : '';
+          if (the && the !== 'SCRIPT' && the !== 'LINK') return;
+          if (!document.getElementById('loading') || (the && window.__daChay)) return;
+          if (the && window.__moBanMoi()) return;
+          if (the !== 'LINK') hien('Game gặp lỗi khi mở. Chạm để tải lại.', true);
+        }
+        window.addEventListener('error', fail, true);
+        window.addEventListener('unhandledrejection', fail);
+        // Phần code của game mãi chưa về: mời tải lại (code về kịp thì chữ này tự mất)
+        setTimeout(function () {
+          if (!window.__daChay) hien('Mạng đang chậm. Chờ thêm chút, hoặc chạm để tải lại.');
+        }, 20000);
+      })();
+    </script>
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/giao-dien.css" />
   </head>
   <body>
     <div id="game"></div>
     <div id="loading">Đang tải…</div>
-    <script>
-      // Lỗi trong lúc mở game: báo cho người chơi chạm tải lại, không đứng im ở "Đang tải…"
-      (function () {
-        function fail(e) {
-          var el = document.getElementById('loading');
-          if (!el || (e.target && e.target !== window && e.target.tagName !== 'SCRIPT')) return;
-          el.textContent = 'Game gặp lỗi khi mở. Chạm để tải lại.';
-          el.onclick = function () { location.reload(); };
-        }
-        window.addEventListener('error', fail, true);
-        window.addEventListener('unhandledrejection', fail);
-      })();
-    </script>
 
     <div id="mob-bars"></div>
     <div id="numbers"></div>
