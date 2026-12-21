@@ -16,6 +16,7 @@ import { loadProfWeapons, buildFeatherFanModel, buildCrossbowModel, buildSilverN
 import elementsData from '../data/elements.json';
 import rules from '../data/rules.json';
 import { HANH_TEXT, HANH_SPOT } from './ElementPicker.js';
+import { NenDai, makeFloorEdgeFade } from './NenDai.js';
 import mainWeaponsData from '../data/skills/main_weapons.json';
 import classesData from '../data/classes.json';
 import playerCfg from '../data/player.json';
@@ -28,8 +29,8 @@ import { reductionPercent } from '../combat/damage.js';
 //   chạm vào người nào thì người đó thức tỉnh màu thật + hào quang chân + rút kiếm vung chuỗi kiếm vũ hướng ống kính, bấm CHỌN NHÂN VẬT để chốt.
 // - Bước 3 (element): Chọn Bản Mệnh Ngũ Hành trên vòng tương sinh, tương khắc (hình Gemini vẽ, dùng chung với ElementPicker);
 //   đổi tức thì ánh sáng giếng trời, rãnh long mạch dưới sàn, vòng chân và nhát kiếm khí nguyên tố biểu diễn.
-// - Bước 4 (weapon): Đại Điện Thờ Đài Thần Binh 3D — sàn đá xanh chạm nổi Trống Đồng phản chiếu ánh lửa, 8 cột đá chạm rồng/chim Lạc,
-//   vách đá ong cổ kính, 8 đuốc đồng treo tường cháy thật (lua_den + PointLight), sương linh khí là là mặt sàn,
+// - Bước 4 (weapon): Đại Điện Thờ Đài Thần Binh 3D — sàn đá xanh chạm nổi Trống Đồng phản chiếu ánh lửa,
+//   nền hang động, đình làng do Gemini vẽ (NenDai.js), sương linh khí là là mặt sàn,
 //   bệ phù văn dưới từng thần binh .glb và VFX sóng xung kích + cột linh quang + tinh linh cuốn quanh vũ khí mỗi khi chọn!
 //   Bấm XUẤT CHIẾN: nhân vật hiện thân tung tuyệt kỹ 1.82s rồi camera bay mượt ra đúng 15.1m sau lưng — KHÔNG CẮT CẢNH ĐEN!
 
@@ -825,61 +826,6 @@ function makeSanctuaryFloorTextures() {
 }
 
 // Texture tường đá ong Xứ Đoài kết hợp chân đá xanh chạm khắc cổ ngữ cho vách điện thờ
-function makeSanctuaryWallTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
-  const ctx = c.getContext('2d');
-
-  const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0, '#181412');
-  g.addColorStop(0.28, '#38271a');
-  g.addColorStop(0.72, '#47301e');
-  g.addColorStop(0.76, '#2b3038');
-  g.addColorStop(1, '#1d2127');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Khối gạch đá ong Xứ Đoài tổ ong ấm áp (phần thân tường)
-  const bh = 44;
-  const bw = 96;
-  for (let r = 2; r < 9; r++) {
-    const y = r * bh;
-    const off = (r % 2) * 48;
-    for (let col = -1; col < 7; col++) {
-      const x = col * bw + off;
-      ctx.strokeStyle = 'rgba(14, 9, 6, 0.72)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x + 2, y + 2, bw - 4, bh - 4);
-      // Lỗ tổ ong đặc trưng đá ong
-      for (let p = 0; p < 14; p++) {
-        const px = x + 8 + ((p * 23 + r * 17) % (bw - 16));
-        const py = y + 7 + ((p * 13 + col * 19) % (bh - 14));
-        ctx.fillStyle = p % 2 === 0 ? 'rgba(22, 12, 6, 0.55)' : 'rgba(110, 74, 42, 0.25)';
-        ctx.beginPath();
-        ctx.arc(px, py, 2.2 + (p % 2), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-
-  // Diềm đồng Đông Sơn chạy ngang lưng tường
-  ctx.fillStyle = 'rgba(176, 132, 62, 0.55)';
-  ctx.fillRect(0, 382, 512, 10);
-  ctx.fillRect(0, 112, 512, 7);
-  for (let i = 0; i < 16; i++) {
-    ctx.strokeStyle = 'rgba(218, 168, 82, 0.42)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(i * 32 + 5, 398, 22, 22);
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.repeat.set(6, 1);
-  return tex;
-}
-
 function makeRadialGlowTexture() {
   const c = document.createElement('canvas');
   c.width = 128;
@@ -972,8 +918,6 @@ export class WeaponCarousel3D {
     this.statuesGroup = null;
     this.statues = null;
     this.weaponNodes = [];
-    this.torchFlames = [];
-    this.torchVfxList = [];
     this.torchLights = [];
     this.skyLight = null;
     this.skyBeamMat = null;
@@ -990,7 +934,7 @@ export class WeaponCarousel3D {
     this.centerSpotlightMat = null;
 
     this.floorTextures = makeSanctuaryFloorTextures();
-    this.wallTex = makeSanctuaryWallTexture();
+    this.floorFadeTex = makeFloorEdgeFade();
     this.glowTex = makeRadialGlowTexture();
     this.mistTex = makeMistTexture();
 
@@ -1508,6 +1452,7 @@ export class WeaponCarousel3D {
 
     // Ẩn/hiện các cụm 3D theo từng bước trong cùng một Đại Điện Thờ Tổ Sư
     if (this.ringGroup) this.ringGroup.visible = nextStep === 'weapon';
+    if (this.backHalo) this.backHalo.visible = nextStep === 'weapon'; // bước khác thì che mất trống đồng trong nền
     if (this.statuesGroup) this.statuesGroup.visible = nextStep === 'gender';
 
     if (this.statues) {
@@ -1656,8 +1601,6 @@ export class WeaponCarousel3D {
     g.position.copy(this.anchorPos);
     this.stageGroup = g;
     this.weaponNodes = [];
-    this.torchFlames = [];
-    this.torchVfxList = [];
     this.torchLights = [];
     this.mistLayers = [];
     this.fadeMats = [];
@@ -1667,6 +1610,7 @@ export class WeaponCarousel3D {
     // 1. SÀN ĐÁ XANH THANH HÓA CỔ KÍNH + PHÙ ĐIÊU TRỐNG ĐỒNG ĐÔNG SƠN & RÃNH LONG MẠCH PHẢN CHIẾU ÁNH LỬA
     this.floorMat = new THREE.MeshStandardMaterial({
       map: this.floorTextures.albedoTex,
+      alphaMap: this.floorFadeTex,
       bumpMap: this.floorTextures.bumpTex,
       bumpScale: 0.045,
       emissiveMap: this.floorTextures.veinTex,
@@ -1710,49 +1654,16 @@ export class WeaponCarousel3D {
     daisRim.position.y = 0.032;
     g.add(daisRim);
 
-    // 2. VÁCH ĐÁ ONG CỔ KÍNH BAO QUANH 360° & VÒM TRẦN GIẾNG TRỜI (che kín tuyệt đối 100% cảnh ngoài mê cung)
-    const wallMat = new THREE.MeshStandardMaterial({
-      map: this.wallTex,
-      bumpMap: this.wallTex,
-      bumpScale: 0.035,
-      color: 0xd4c2ab,
-      emissive: 0x140e0a,
-      roughness: 0.78,
-      metalness: 0.12,
-      side: THREE.BackSide,
-      transparent: true,
-      opacity: 1,
-    });
-    const templeWall = new THREE.Mesh(new THREE.CylinderGeometry(8.15, 8.35, 7.2, 16, 1, true), wallMat);
-    templeWall.position.y = 3.55;
-    g.add(templeWall);
-    this.fadeMats.push({ mat: wallMat, baseOp: 1 });
-
-    // Vòm mái đá cổ có lỗ Giếng Trời tròn (Oculus) đường kính 3.4m ở đỉnh điện
-    const ceilingMat = new THREE.MeshStandardMaterial({
-      color: 0x1c1816,
-      emissive: 0x09080a,
-      roughness: 0.85,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.98,
-    });
-    const ceilingRing = new THREE.Mesh(new THREE.RingGeometry(1.75, 8.4, 24, 2), ceilingMat);
-    ceilingRing.rotation.x = Math.PI / 2;
-    ceilingRing.position.y = 7.05;
-    g.add(ceilingRing);
-    this.fadeMats.push({ mat: ceilingMat, baseOp: 0.98 });
-
-    const oculusRim = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.14, 10, 32), bronzeTrimMat);
-    oculusRim.rotation.x = Math.PI / 2;
-    oculusRim.position.y = 6.98;
-    g.add(oculusRim);
+    // 2. NỀN VẼ (Gemini) chiếu lên vách cong bao quanh: sảnh hang động khi chọn nhân vật, Đài Thần Binh khi chọn vũ khí
+    this.nenDai ??= new NenDai();
+    g.add(this.nenDai.build(this.step === 'weapon'));
+    this.fadeMats.push({ mat: this.nenDai.mat, baseOp: 1 });
 
     // Luồng sáng Giếng Trời chiếu xiên huyền ảo xuống tâm mặt Trống Đồng
     this.skyBeamMat = new THREE.MeshBasicMaterial({
       color: th.hex,
       transparent: true,
-      opacity: 0.11,
+      opacity: 0.045,
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -1761,129 +1672,20 @@ export class WeaponCarousel3D {
     skyBeam.position.set(0, 3.55, 0.2);
     skyBeam.rotation.x = 0.08;
     g.add(skyBeam);
-    this.fadeMats.push({ mat: this.skyBeamMat, baseOp: 0.11 });
+    this.fadeMats.push({ mat: this.skyBeamMat, baseOp: 0.045 });
 
     this.skyLight = new THREE.PointLight(th.hex, 2.2, 13, 1.4);
     this.skyLight.position.set(0, 5.4, 0.6);
     g.add(this.skyLight);
 
-    // 3. VÒNG 8 CỘT ĐÁ CHẠM RỒNG / CHIM LẠC + XÀ ĐÁ + 8 ĐUỐC ĐỒNG TREO TƯỜNG CHÁY THẬT (lua_den + PointLight)
-    const pillarCount = 8;
-    const pillarR = 6.35;
-    for (let i = 0; i < pillarCount; i++) {
-      // Xoay nhẹ 22.5° để không có cột nào chắn giữa ống kính (+Z)
-      const ang = ((i + 0.5) / pillarCount) * Math.PI * 2;
-      const px = Math.sin(ang) * pillarR;
-      const pz = Math.cos(ang) * pillarR;
-
-      const col = new THREE.Group();
-      col.position.set(px, 0, pz);
-      col.rotation.y = ang + Math.PI; // hướng mặt đuốc vào tâm sảnh!
-
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.44, 1.06), stoneTrimMat);
-      plinth.position.y = 0.22;
-      col.add(plinth);
-
-      const lotusBase = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 0.22, 8), bronzeTrimMat);
-      lotusBase.position.y = 0.55;
-      col.add(lotusBase);
-
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 5.6, 8), stoneTrimMat);
-      shaft.position.y = 3.45;
-      col.add(shaft);
-
-      // Đai đồng chạm Chim Lạc quấn thân cột
-      for (const by of [2.15, 4.65]) {
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.22, 8), bronzeTrimMat);
-        band.position.y = by;
-        col.add(band);
-      }
-
-      const capital = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.36, 1.08), stoneTrimMat);
-      capital.position.y = 6.42;
-      col.add(capital);
-
-      // Giá đuốc đồng đầu Rồng treo tường / thân cột hướng vào sảnh
-      const bracketArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.62), bronzeTrimMat);
-      bracketArm.position.set(0, 2.22, 0.52);
-      bracketArm.rotation.x = -0.18;
-      col.add(bracketArm);
-
-      const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.52, 6), bronzeTrimMat);
-      brace.position.set(0, 1.98, 0.44);
-      brace.rotation.x = 0.65;
-      col.add(brace);
-
-      const brazierCup = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.1, 0.26, 10), bronzeTrimMat);
-      brazierCup.position.set(0, 2.36, 0.78);
-      col.add(brazierCup);
-
-      const brazierRim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 6, 14), bronzeTrimMat);
-      brazierRim.rotation.x = Math.PI / 2;
-      brazierRim.position.set(0, 2.48, 0.78);
-      col.add(brazierRim);
-
-      // Ngọn lửa đuốc đa lớp + gọi VFX lua_den thật
-      const flameMat = new THREE.MeshBasicMaterial({
-        color: 0xff9228,
-        transparent: true,
-        opacity: 0.94,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      this.fadeMats.push({ mat: flameMat, baseOp: 0.94 });
-      const flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.58, 8), flameMat);
-      flameOuter.position.set(0, 2.76, 0.78);
-      col.add(flameOuter);
-
-      const flameGlowMat = new THREE.MeshBasicMaterial({
-        map: this.glowTex,
-        color: 0xff7b1c,
-        transparent: true,
-        opacity: 0.62,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      this.fadeMats.push({ mat: flameGlowMat, baseOp: 0.62 });
-      const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 1.65), flameGlowMat);
-      halo.position.set(0, 2.76, 0.80);
-      col.add(halo);
-
-      g.add(col);
-
-      // Tính tọa độ thế giới của chậu đuốc để thắp VFX lua_den thật (bù trừ +0.8*radius của lua_den.js để ngọn lửa nằm chính tâm chậu đồng!)
-      const inDirX = -Math.sin(ang);
-      const inDirZ = -Math.cos(ang);
-      const torchRad = 0.16;
-      const worldTorchPos = new THREE.Vector3(
-        this.anchorPos.x + px + inDirX * 0.78 - torchRad * 0.8,
-        this.anchorPos.y + 2.48,
-        this.anchorPos.z + pz + inDirZ * 0.78 - torchRad * 0.8,
-      );
-      const fireInst = this.game.vfx?.play?.('lua_den', {
-        origin: worldTorchPos,
-        radius: torchRad,
-        range: 0.34,
-        loop: true,
-        unscaled: true,
-      });
-      if (fireInst) this.torchVfxList.push(fireInst);
-
-      if (i % 2 === 0) {
-        const pt = new THREE.PointLight(0xff8a2b, 2.6, 11.5, 1.5);
-        pt.position.set(px + inDirX * 0.95, 2.68, pz + inDirZ * 0.95);
-        g.add(pt);
-        this.torchLights.push({ light: pt, baseInt: 2.6, seed: i * 2.1 });
-      }
-
-      this.torchFlames.push({ mesh: flameOuter, halo, seed: i * 1.73 });
+    // 3. ÁNH LỬA HẮT TỪ BỐN GÓC SẢNH (chậu lửa nằm trong nền vẽ, NenDai cho lửa bập bùng)
+    for (let i = 0; i < 4; i++) {
+      const ang = ((i * 2 + 0.5) / 8) * Math.PI * 2;
+      const pt = new THREE.PointLight(0xff8a2b, 2.6, 11.5, 1.5);
+      pt.position.set(Math.sin(ang) * 5.4, 2.68, Math.cos(ang) * 5.4);
+      g.add(pt);
+      this.torchLights.push({ light: pt, baseInt: 2.6, seed: i * 4.2 });
     }
-
-    // Xà đá nối đỉnh 8 cột thành vòng cung uy nghi
-    const archRing = new THREE.Mesh(new THREE.TorusGeometry(pillarR, 0.26, 6, 16), stoneTrimMat);
-    archRing.rotation.x = Math.PI / 2;
-    archRing.position.y = 6.62;
-    g.add(archRing);
 
     // 4. LÀN SƯƠNG LINH KHÍ MỎNG TRÔI LÀ LÀ TRÊN MẶT SÀN ĐÁ
     for (let m = 0; m < 2; m++) {
@@ -1928,6 +1730,7 @@ export class WeaponCarousel3D {
     });
     const backHalo = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.6), this.centerSpotlightMat);
     backHalo.position.set(0, 1.32, 2.18);
+    this.backHalo = backHalo;
     g.add(backHalo);
     this.fadeMats.push({ mat: this.centerSpotlightMat, baseOp: 0.24 });
 
@@ -2128,6 +1931,20 @@ export class WeaponCarousel3D {
     g.add(this.motesMesh);
 
     this.scene.add(g);
+    this._hideWorld();
+  }
+
+  // Cất cảnh map đi trong lúc ở sảnh: đất map có gò cao thấp nên cỏ cây sẽ chọc qua sàn, lại đỡ tốn máy vẽ thứ bị che
+  _hideWorld() {
+    const g = this.game;
+    const keep = [this.stageGroup, g.player.obj, g.afterimages?.group, g.critFlashes?.mesh, g.elementalWake?.group, this.footRing?.mesh];
+    this.hiddenWorld = this.scene.children.filter((o) => o.visible && !o.isLight && (o.isGroup || o.isMesh) && !keep.includes(o));
+    for (const o of this.hiddenWorld) o.visible = false;
+  }
+
+  _showWorld() {
+    for (const o of this.hiddenWorld || []) o.visible = true;
+    this.hiddenWorld = null;
   }
 
   _syncElementColors() {
@@ -2362,12 +2179,8 @@ export class WeaponCarousel3D {
     this.time += dt;
     const th = ELEMENT_THEME[this.element] || ELEMENT_THEME.kim;
 
-    // 1. Lửa đuốc đồng treo tường & ánh sáng hắt sàn đá xanh bập bùng sống động
-    for (const tf of this.torchFlames) {
-      const flick = 0.88 + Math.sin(this.time * 13.5 + tf.seed) * 0.12 + Math.cos(this.time * 23.1 + tf.seed) * 0.06;
-      tf.mesh.scale.set(flick, 0.92 + (flick - 0.88) * 1.4, flick);
-      tf.halo.scale.setScalar(0.95 + (flick - 0.88) * 0.9);
-    }
+    // 1. Nền vẽ & ánh lửa hắt sàn đá xanh bập bùng sống động
+    this.nenDai.update(dt, this.step === 'weapon');
     for (const tl of this.torchLights) {
       tl.light.intensity = tl.baseInt * (0.88 + 0.16 * Math.sin(this.time * 11.4 + tl.seed) + 0.08 * Math.cos(this.time * 19.7 + tl.seed));
     }
@@ -2570,10 +2383,7 @@ export class WeaponCarousel3D {
       this.sound?.play('nhat_do', 'burst', this.anchorPos);
     }
 
-    if (t >= 0.92 && this.torchVfxList?.length) {
-      for (const inst of this.torchVfxList) this.game.vfx?.stop?.(inst);
-      this.torchVfxList = [];
-    }
+    if (t >= 1.12 && this.hiddenWorld) this._showWorld();
     const ruinFade = t < 1.12 ? 1 : Math.max(0, 1 - (t - 1.12) / 0.68);
     for (const f of this.fadeMats) f.mat.opacity = f.baseOp * ruinFade;
     for (const tl of this.torchLights) tl.light.intensity = tl.baseInt * ruinFade;
@@ -2623,12 +2433,7 @@ export class WeaponCarousel3D {
   }
 
   _disposeStage3D() {
-    if (this.torchVfxList?.length) {
-      for (const inst of this.torchVfxList) {
-        this.game.vfx?.stop?.(inst);
-      }
-      this.torchVfxList = [];
-    }
+    this._showWorld();
     if (!this.stageGroup) return;
     this.scene.remove(this.stageGroup);
     this.stageGroup.traverse((o) => {
@@ -2643,7 +2448,6 @@ export class WeaponCarousel3D {
     this.statuesGroup = null;
     this.statues = null;
     this.weaponNodes = [];
-    this.torchFlames = [];
     this.torchLights = [];
     this.skyLight = null;
     this.mistLayers = [];

@@ -71,3 +71,7 @@ Model được ghép, đổi màu, thêm khăn áo Việt rồi gom vào `src/as
 Muốn gom lại: tải các file `.glb` trên vào một thư mục, đặt tên dạng `goi__Model.glb` (ví dụ `modular_men__Suit.glb`), chạy `node tools/gom_model.mjs <thư mục>`.
 
 Đình, cổng làng, nhà tranh, lò rèn, quán chợ, ao, giếng, cây đa, mái ngói, sân gạch: tự dựng bằng code.
+
+## Nền màn chọn nhân vật và Đài Thần Binh
+
+Hình do AI tạo: **Google Gemini** vẽ ngày 2026-12-19 theo đơn hàng ở `docs/hinh-dich/DonHang_NenDaiThanBinh.md`. File ở `src/assets/nen-dai/`, đã nén sang WebP.

@@ -1,8 +1,12 @@
-# Bàn giao tiến độ (cập nhật 2026-12-20)
+# Bàn giao tiến độ (cập nhật 2026-12-21)
 
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-21 (máy công ty), nền vẽ cho màn chọn nhân vật và Đài Thần Binh (HUY duyệt hình):**
+  - Hai hình Gemini `src/assets/nen-dai/*.webp` chiếu lên vách cong bằng `src/ui/NenDai.js` (thay tường gạch, 8 cột, trần 3D cũ). Chỉnh vị trí hình ở `chan`, `half`, `eye`; `chan` trên 0.8 là lộ dấu sao của Gemini. Lửa trong hình tự bập bùng.
+  - Ở trong sảnh thì cất cảnh map (`_hideWorld` trong `WeaponCarousel3D.js`): từ khi đất map có gò, cỏ cây chọc qua sàn sảnh. Bấm XUẤT CHIẾN thì cảnh map hiện lại.
+  - Ảnh `docs/anh-chup/nen_chon_nhan_vat.jpg`, `nen_dai_than_binh.jpg`, `nen_dai_than_binh_dien_thoai.jpg`.
 - **2026-12-20 (máy nhà), 4 điểm HUY góp ý (việc 3.14 PLAN.md), đã commit theo lệnh chốt ca của HUY:**
   - **Cập nhật sau khi HUY duyệt Cổ Loa:** dáng Giáo làm lại y ảnh mẫu `docs/hinh-dich/giao_dang_cam_mau.png` (mũi chúc xuống đất, cán sau lưng), thay dáng tì lưng cũ. Chỉnh ở `CARRY` trong `src/render/weapons/can_dai.js`, đo bằng `node tools/do_chay_giao.mjs`, ảnh `docs/anh-chup/giao_mui_chuc_*.jpg`. Đã ghép vào Cổ Loa: nền đất cỏ, đường đá ong, lau, tre, đa (`src/map/CoLoaPlants.js`, ảnh cắt bằng `tools/anh_co_loa.py`, ảnh gốc `nguon-hinh/co-loa/`).
   - **Dốc mượt:** bỏ phần tạo bậc trong `TerrainHeight.js` và vệt gờ tối trong `BrickWalls.js`, áp cho mọi map.
