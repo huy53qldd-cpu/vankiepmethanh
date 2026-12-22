@@ -53,7 +53,27 @@ async function taiMotLan(input, init, lanDau) {
   }
 }
 
+// Số file đã xong và đã gọi, để nơi khác hiện phần trăm của phần tải ngầm
+export const demTai = () => ({ xong, batDau });
+
+// Model vũ khí được hai nơi cùng cần lúc mở game: giữ bản đã tải một lúc để khỏi tải hai lần
+const giu = new Map();
+const GIU_MS = 30000;
+
 window.fetch = async function (input, init) {
+  const u = new URL(input instanceof Request ? input.url : input, location.href);
+  if (u.origin !== location.origin || !/\.(glb|bin)$/.test(u.pathname)) return taiChacChan(input, init);
+  let viec = giu.get(u.href);
+  if (!viec) {
+    viec = taiChacChan(u.href).then((r) => r.blob());
+    giu.set(u.href, viec);
+    const bo = () => giu.delete(u.href);
+    viec.then(() => setTimeout(bo, GIU_MS), bo);
+  }
+  return new Response(await viec);
+};
+
+async function taiChacChan(input, init) {
   const url = new URL(input instanceof Request ? input.url : input, location.href);
   const method = init?.method || (input instanceof Request ? input.method : 'GET');
   if (url.origin !== location.origin || !url.protocol.startsWith('http') || method !== 'GET') return goc(input, init);
@@ -78,7 +98,7 @@ window.fetch = async function (input, init) {
       await doi(cfg.retryDelayMs * (lan + 1));
     }
   }
-};
+}
 
 // Ảnh của TextureLoader đi qua thẻ <img>, không biết khi nào bị treo: tải bằng fetch ở trên rồi mới đưa vào thẻ
 const loadGoc = THREE.ImageLoader.prototype.load;

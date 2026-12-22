@@ -3,6 +3,18 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-21, màn chọn tướng bằng khung xương (HUY bỏ hẳn clip AI):** hai tượng xám nhắm mắt, chọn ai thì người đó thức tỉnh.
+  - `src/ui/TuongXuong.js`: dáng tượng và dáng bay dựng bằng `Khung`; bài múa lấy đúng nhịp đánh của game qua `makeHero` (Nam: Thương `ds_gi` với hình Đồ Thần Kích `ttb_kich` trong `can_dai.js`; Nữ: Chuỗi Cườm `ps_cc`). Tốc độ, số lượt ở bảng `MUA`; chỗ đứng, độ sáng ở `CHO`; cỡ `CO`. HUY 2026-12-21: động tác phải vung thoáng, Nữ phải có khí khái nữ vương, váy bay như rất mỏng nhẹ, một đùi co khép sát chân kia, chân kia chúc mũi nhón gót, TUYỆT ĐỐI không để chân lòi khỏi váy (`chanBay`, `uyNghi`).
+  - `src/ui/VaiNhe.js`: váy lụa của Nữ mô phỏng bằng hạt vải (16 dải x 5 đốt). Độ nhẹ, gió, độ xòe ở bảng `VAI`. Ảnh `docs/anh-chup/chon_tuong_khung_xuong.jpg`.
+  - `src/ui/TuongHieuUng.js`: vòng vàng, rồng, đàn hạc. Xương gắn bằng `tools/gan_xuong_ttb.py nam|nu`.
+  - Xem thử: `thu-thien-than-binh.html?mua=nam` hoặc `?mua=nu`.
+  - **Còn thiếu:** rồng, hạc, vòng đang là HÌNH TẠM vẽ bằng code. Hình thật của rồng và hạc đã vẽ trên Google Flow (dự án 48c55db6, tên "Golden fire dragon side view" và "Crane drawing animation sprite s…", nền xanh dương, 1600x900), chờ HUY cho tải về; vòng vàng chưa vẽ. Tách nền, rồng cắt sát thân, hạc giữ lưới 2x2, lưu `src/assets/thien-than-binh/fx_rong.webp`, `fx_hac.webp`, `fx_vong.webp` là game tự dùng (`tools/tach_hinh_fx.py` chưa viết).
+  - Chưa thử trên iPhone thật.
+- **2026-12-21, vào game nhanh hơn (tải theo đợt):** chỉ chờ nhân vật, vũ khí, code rồi vào màn chọn nhân vật. Cảnh map, quái, boss tải ngầm (`napMapNgam` trong `main.js`), dựng map xong mới gọi `carousel.onWorldReady()`; vũ khí phụ, thầy địa lý, hình các bảng tải sau cùng (`loadExtras`).
+  - Trước khi map dựng xong thì `game.world` là `null`; vòng lặp khung hình chỉ chạy sảnh. Code mới cần map thì `await worldReady`.
+  - Bấm XUẤT CHIẾN sớm: nút hiện "ĐANG TẢI CẢNH x%", xong tự xuất chiến. Tải hỏng: "MẠNG LỖI · CHẠM THỬ LẠI".
+  - Đo ở mạng giả 1 MB/giây: vào màn chọn sau 11 giây, trước đó phải chờ khoảng 22 giây. Địa chỉ thử (`?test_boss10=1`...) vẫn tải hết từ đầu.
+- **2026-12-21, chờ HUY duyệt:** `docs/DeXuat_ThienThanBinh.md` (đài mới, tên và chiêu Thiên Thần Binh, giáp Nam Nữ ở màn mở đầu).
 - **2026-12-21, sửa lỗi thỉnh thoảng kẹt mãi ở "Đang tải…":** lúc mở, game chờ đủ 117 file (17 MB), một file treo là đứng luôn.
   - `src/core/TaiAnToan.js` (main.js import đầu tiên) bọc `fetch` và ảnh của Three.js: file đứng im hoặc lỗi thì hủy, tải lại tối đa 4 lần, hiện phần trăm. Số ở `src/data/loading.json`.
   - `index.html`: máy còn giữ trang cũ sau khi push (GitHub Pages cho giữ 10 phút) thì tự mở lại bản mới một lần (`__moBanMoi`); code 20 giây chưa về thì mời chạm tải lại.

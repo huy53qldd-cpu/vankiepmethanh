@@ -43,13 +43,24 @@ const ELEMENTS = [
 ];
 let curElemIdx = Math.max(0, ELEMENTS.findIndex((e) => e.id === new URLSearchParams(location.search).get('he')));
 let showVfxEnabled = new URLSearchParams(location.search).get('vfx') !== '0';
-// ?cu: xem nhân vật cũ; ?nu: bắt đầu ở nhân vật nữ
+// ?cu: xem nhân vật cũ; ?nu: bắt đầu ở nhân vật nữ; ?ttb=nam: bộ Thiên Thần Binh đã gắn xương, giáo thay bằng Đồ Thần Kích
+const ttb = new URLSearchParams(location.search).get('ttb');
+const ttbNam = ttb ? await import('./ttb-nam.js') : null;
+ttbNam?.dungDoThanKich();
 await Promise.all([
-  loadHero(location.search === '?cu' ? new URL('./assets/nhan_vat.glb', import.meta.url).href : undefined),
+  loadHero(ttb ? ttbNam.URL_NAM : location.search === '?cu' ? new URL('./assets/nhan_vat.glb', import.meta.url).href : undefined),
   loadAllMonPhu(),
 ]);
 const hero = makeHero(location.search.includes('nu') ? 'nu' : 'nam');
 scene.add(hero.root);
+if (ttb) {
+  // Giáp kim loại thật: bỏ lớp tăng sáng của nhân vật cũ, cho phản chiếu môi trường
+  const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.7;
+  ttbNam.daKimLoai(hero);
+}
 const SUB_LIST = [
   { id: null, label: 'Không đeo' },
   { id: 'ds_kh', label: 'Khiên Đồng (ds_kh)' },

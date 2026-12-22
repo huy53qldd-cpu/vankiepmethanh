@@ -184,7 +184,7 @@ function uniqueBossOf(id, mapDef) {
 export class Game {
   // char: trang bị đã lưu; onSaveChar(trang bị)
   // saved: tiến độ map đã lưu (hoặc null); onSave(mapId, tiến độ); onFinish(giây): bước qua cổng
-  constructor({ scene, ui, feel, mapId = 'map_01', saved = null, char = null, onSaveChar = null, onSave = null, onFinish = null, onStakeBroken = null, onTreasureLore = null }) {
+  constructor({ scene, ui, feel, mapId = 'map_01', deferMap = false, saved = null, char = null, onSaveChar = null, onSave = null, onFinish = null, onStakeBroken = null, onTreasureLore = null }) {
     this.onSave = onSave;
     this.onFinish = onFinish;
     this.onStakeBroken = onStakeBroken;
@@ -298,7 +298,14 @@ export class Game {
     scene.add(this.targetRing);
 
     this.monsters = [];
-    this.loadMap(mapId, saved);
+    if (!deferMap) return void this.loadMap(mapId, saved);
+    // Mở game thẳng vào màn chọn nhân vật: hình của map còn tải ngầm, main.js gọi loadMap sau.
+    // Chưa có world thì main.js không chạy phần nào của trận đấu.
+    this.world = null;
+    this.scene = scene;
+    this.mapDef = (mapsData.data || mapsData).find((m) => m.id === mapId);
+    this.mapElement = this.mapDef.element;
+    this.theme = themeFor(this.mapDef);
   }
 
   // Dựng một map (GDD 2.1): mê cung, mây mù, quái, ấn triện, phòng boss, bẫy, kho báu.

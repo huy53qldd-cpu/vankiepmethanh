@@ -39,11 +39,11 @@ color = mat.get('pbrMetallicRoughness', {}).get('baseColorTexture')
 if not color:
     sys.exit('Model chưa có màu: trên trang Tencent phải đợi tạo xong phần màu rồi mới tải.')
 
-for name, tex in [('mau', color), ('noi', mat.get('normalTexture'))]:
+for name, tex in [('mau', color), ('noi', mat.get('normalTexture')), ('bong', mat['pbrMetallicRoughness'].get('metallicRoughnessTexture'))]:
     if not tex:
         continue
     v = g['bufferViews'][g['images'][g['textures'][tex['index']]['source']]['bufferView']]
     at = v.get('byteOffset', 0)
     im = Image.open(io.BytesIO(bin_[at:at + v['byteLength']]), formats=['PNG', 'JPEG', 'WEBP']).convert('RGB')
     print(f'ảnh {name}: {im.size[0]} -> {size}')
-    im.resize((size, size), Image.LANCZOS).save(f'{out}/{name}.jpg', quality=86, subsampling=0 if name == 'noi' else 2)
+    im.resize((size, size), Image.LANCZOS).save(f'{out}/{name}.jpg', quality=86, subsampling=2 if name == 'mau' else 0)

@@ -53,14 +53,20 @@ const MON = {
   quai_m6_cuong_phong: { mat: 4200, cao: 1.98, anh: 512, muc: 'quai-vat' },
   quai_m6_ung_yeu: { mat: 3400, cao: 1.62, anh: 512, muc: 'quai-vat' },
   quai_m7_bu_nhin: { mat: 3400, cao: 2.05, anh: 512, muc: 'quai-vat' },
+  // Thiên Thần Binh ở màn chọn nhân vật (docs/DeXuat_ThienThanBinh.md). bong: giữ ảnh độ bóng kim loại. nghieng: xoay cho vũ khí đứng thẳng, mũi lên trên.
+  ttb_dai: { mat: 14000, cao: 1.05, anh: 2048, muc: 'thien-than-binh', bong: 1 },
+  ttb_nam: { mat: 20000, cao: 2.05, anh: 2048, muc: 'thien-than-binh', bong: 1 },
+  ttb_nu: { mat: 20000, cao: 1.95, anh: 2048, muc: 'thien-than-binh', bong: 1 },
+  ttb_do_than_kich: { mat: 9000, cao: 2.6, anh: 1024, muc: 'thien-than-binh', bong: 1, nghieng: 63.1 },
+  ttb_tich_diet: { mat: 9000, cao: 1.5, anh: 1024, muc: 'thien-than-binh', bong: 1, nghieng: 61.8 },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { mat: { type: 'string' }, cao: { type: 'string' }, dai: { type: 'string' }, anh: { type: 'string' }, xoay: { type: 'string' } },
+  options: { mat: { type: 'string' }, cao: { type: 'string' }, dai: { type: 'string' }, anh: { type: 'string' }, xoay: { type: 'string' }, nghieng: { type: 'string' } },
 });
 const [name, SRC] = positionals;
 if (!/^[a-z0-9_]+$/.test(name || '') || !SRC) throw new Error('Cách chạy: node tools/nen_do_vat.mjs <tên> <file gốc.glb>');
-const opt = { xoay: 0, muc: 'do-vat', ...MON[name], ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])) };
+const opt = { xoay: 0, nghieng: 0, muc: 'do-vat', ...MON[name], ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])) };
 if (!(opt.mat > 0) || !(opt.anh > 0) || (!(opt.cao > 0) && !(opt.dai > 0))) {
   throw new Error(`"${name}" không có đủ thông số trong bảng MON, cần --mat, --anh và --cao (hoặc --dai)`);
 }
@@ -94,7 +100,7 @@ const found = [];
     if (n.mesh !== undefined) for (const prim of g.meshes[n.mesh].primitives) found.push({ prim, m });
     walk(n.children || [], m);
   }
-})(g.scenes[g.scene || 0].nodes, new Matrix4().makeRotationFromEuler(new Euler(0, (opt.xoay * Math.PI) / 180, 0)));
+})(g.scenes[g.scene || 0].nodes, new Matrix4().makeRotationFromEuler(new Euler(0, (opt.xoay * Math.PI) / 180, (opt.nghieng * Math.PI) / 180)));
 if (found.length !== 1) throw new Error(`Cần đúng 1 khối, file có ${found.length}`);
 const { prim, m } = found[0];
 const P = read(prim.attributes.POSITION);
@@ -180,7 +186,7 @@ try {
   } catch {
     execFileSync('py', ['-3.13', ...baseArgs], { stdio: 'inherit' });
   }
-  files = ['mau.jpg', 'noi.jpg'].map((f) => path.join(tmp, f)).filter(fs.existsSync).map((f) => fs.readFileSync(f));
+  files = ['mau.jpg', 'noi.jpg', ...(opt.bong ? ['bong.jpg'] : [])].map((f) => path.join(tmp, f)).filter(fs.existsSync).map((f) => fs.readFileSync(f));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
@@ -190,7 +196,7 @@ const out = {
   scenes: [{ nodes: [0] }],
   nodes: [{ name, mesh: 0 }],
   meshes: [{ name, primitives: [primitive] }],
-  materials: [{ name, ...(files[1] && { normalTexture: { index: 1 } }), pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.8 } }],
+  materials: [{ name, ...(files[1] && { normalTexture: { index: 1 } }), pbrMetallicRoughness: { baseColorTexture: { index: 0 }, ...(files[2] ? { metallicRoughnessTexture: { index: 2 }, metallicFactor: 1, roughnessFactor: 1 } : { metallicFactor: 0, roughnessFactor: 0.8 }) } }],
   textures: files.map((_, source) => ({ source })),
   images: files.map((f) => ({ mimeType: 'image/jpeg', bufferView: view(f) })),
   accessors,

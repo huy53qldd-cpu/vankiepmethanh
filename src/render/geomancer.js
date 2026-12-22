@@ -9,10 +9,25 @@ const STAND = 0.85; // 0: giữ nguyên thế tấn của Idle, 1: chân đứng
 let gltf = null;
 export async function loadGeomancer() {
   gltf ||= await new GLTFLoader().loadAsync(url);
+  waiting.splice(0).forEach((fill) => fill());
 }
+const waiting = []; // làng dựng trước khi model tải xong: tải xong thì đặt ông vào chỗ
 
 // Trả về { root, animate(t) } giống người làng tạo bằng code (villageModels.makeNpc)
 export function makeGeomancer() {
+  const holder = new THREE.Group();
+  const npc = { root: holder, animate: () => {} };
+  const fill = () => {
+    const made = buildGeomancer();
+    holder.add(made.root);
+    npc.animate = made.animate;
+  };
+  if (gltf) fill();
+  else waiting.push(fill);
+  return npc;
+}
+
+function buildGeomancer() {
   const root = gltf.scene;
   root.traverse((o) => {
     if (!o.isMesh) return;

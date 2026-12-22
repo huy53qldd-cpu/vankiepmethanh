@@ -10,7 +10,7 @@ export class Minimap {
     this.viewRadius = viewRadius;
     this.base = document.createElement('canvas');
     this.baseCtx = this.base.getContext('2d');
-    this.setMap(mapView, fog);
+    if (mapView) this.setMap(mapView, fog); // chưa dựng map thì main.js gọi setMap sau
     this.resize();
   }
 

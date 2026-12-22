@@ -1,0 +1,87 @@
+# Đơn vẽ: đài mới, giáp tối thượng, bốn Thiên Thần Binh (đợt đầu)
+
+HUY duyệt nội dung 2026-12-21 (`docs/DeXuat_ThienThanBinh.md`). Vẽ bằng Gemini, HUY duyệt hình rồi mới dựng 3D. Mỗi hình một món, nền xám trơn để dựng model.
+
+## 1. Đài
+
+```
+Create an image: concept art of one single object, a grand divine-weapon altar for a 3D mobile fantasy RPG, ancient Vietnamese Dong Son and Ly dynasty style (not Chinese, not Japanese). Three stacked tiers, tall and heavy, clearly an altar and never a plate, dish or bowl: no raised rim, no concave top. Bottom tier: a square laterite stone base carved with stylised waves. At its four corners, bronze heads of the golden turtle Kim Quy carry the next tier. Middle tier: an octagonal stone drum carved with slender, sinuous Ly dynasty dragons, inlaid with old gold. Top tier: a thick, perfectly flat bronze Dong Son drum face with a central many-pointed star and one ring of flying Lac birds with long beaks, crests and long tails. The star and the birds are clean cut-outs, holes through the metal, and warm light shines up through them. Readable strong silhouette, few large forms, aged bronze with green patina in the grooves. 16:9 sheet, plain dark grey background: large three-quarter view from slightly above eye level on the left, a smaller front view and a top view on the right. No weapon, no people, no text, no logo.
+```
+
+## 2. Nam: Phù Đổng Thiên Vương Giáp
+
+```
+Create an image: character concept sheet for a 3D mobile fantasy RPG, the ultimate legendary heavy armour of the male hero, inspired by the Vietnamese legend of Saint Giong and his iron horse. Ancient Vietnamese Dong Son and Ly-Tran dynasty style (not Chinese, not Japanese, no samurai shapes, no European plate). A handsome, powerful young Vietnamese warrior, full body from head to boots, heroic but realistic proportions, calm A-pose, empty hands slightly open. Armour: black forged iron with rich old-gold edges, pauldrons shaped as Ly dynasty dragon heads, a round bronze-drum heart plate with a star and Lac birds cut through the metal, layered lamellar plates on the waist and thighs, long armoured gauntlets, tall iron boots, a short deep-red split cape. Helmet: iron and gold with a fan crest of long Lac-bird feathers, face fully visible. Between the plates, seams glow like red-orange embers. Radiant, luxurious, the best armour in the whole game, strong clear silhouette, separate readable parts. 16:9 sheet, plain mid-grey background, same character twice: front view and back view, same scale, whole body with margins. No weapon, no text, no logo.
+```
+
+## 3. Nữ: Âu Cơ Vân Hà Đạo Bào
+
+```
+Create an image: character concept sheet in the same style and quality as the previous male armour, for the same 3D mobile fantasy RPG: the ultimate legendary spell-ward robe of the adult female hero, inspired by the Vietnamese fairy mother Au Co. Ancient Vietnamese Dong Son and Ly-Tran dynasty style (not Chinese hanfu, not Japanese). A beautiful, dignified adult Vietnamese woman warrior-mage in her mid twenties, full body from head to shoes, realistic proportions, calm A-pose, empty hands slightly open. Fully covered, modest outfit: a layered cross-collar giao linh robe of ivory-white silk fading to jade green at the hems, wide sleeves, a jade and gold belt with a small bronze-drum buckle, gold shoulder ornaments shaped as Lac-bird wings, two long floating silk ribbons, trousers and soft embroidered boots under the robe. Crown: gold and jade, two spread bird wings with long feathers, face fully visible. Cut-out Lac-bird patterns along the robe borders glow soft jade light. Radiant, luxurious, the best robe in the whole game, strong clear silhouette, separate readable parts. 16:9 sheet, plain mid-grey background, same character twice: front view and back view, same scale, whole body with margins. No weapon, no text, no logo.
+```
+
+## 4. Bốn thần binh
+
+Khung chung cho mỗi món, thay phần mô tả:
+
+```
+Create an image: concept art of one single legendary weapon for a 3D mobile fantasy RPG, the best quality weapon in the whole game, radiant and awe-inspiring, ancient Vietnamese Dong Son and Ly dynasty style (not Chinese, not Japanese). [MÔ TẢ] Strong readable silhouette, few large forms, clean separate parts, straight side view, the whole weapon inside the frame with margins, 16:9, plain mid-grey background. Only this one weapon, drawn once. No hands, no people, no text, no logo.
+```
+
+- **Tịch Diệt:** `A two-handed great sword named Silent Extinction. The blade is wide and straight, black like a starless sky, polished obsidian metal, with one thin jagged crack of pure white light running along its centre from guard to tip. Guard: two old-gold Ly dynasty dragons facing outward. Long wrapped grip in dark red cord with room for two hands, pommel a small bronze drum with a cut-out star. The blade edge bends the light around it slightly.`
+- **Đồ Thần Kích:** `A long polearm named God Slayer Halberd. One long leaf-shaped Dong Son spear point in white-gold metal, plus ONE single crescent-moon blade on one side only below the point, both glowing red-gold at the edges. A golden Ly dynasty dragon coils around the upper quarter of the shaft only. The rest of the shaft is a smooth, straight, dark ironwood pole with bronze rings, free of ornaments so two hands can grip it. Bronze spike at the butt. Shown horizontally, full length.`
+- **Thiên Hà Phiến:** `An open folding war fan named Milky Way Fan. Slender silver ribs, the fan leaf is a living Milky Way: deep indigo to violet with a flowing river of stars and tiny golden constellations. Long feather-like silver tips along the top edge. One ring of flying Lac birds with long beaks and long tails is cut clean through the leaf so the background is visible through the holes. Pivot is a small bronze-drum disc with a star, short jade handle and an indigo tassel.`
+- **Lạc Hồng Thần Nỏ:** `A repeating crossbow named Lac Hong Divine Crossbow, from the Vietnamese legend of Co Loa citadel. Body of golden bronze and dark ironwood, the two bow limbs are spread Lac-bird wings with long metal feathers, the front ends in a Lac-bird head with a long beak and crest. The trigger mechanism holds one glowing jade-green claw of the golden turtle Kim Quy. On top a drum-shaped magazine with a cut-out star showing light inside, several golden bolts ready in a row. Clear stock and grip for the hands. Shown in three-quarter side view.`
+
+## Duyệt
+
+| Hình | Lần | Kết quả |
+|---|---|---|
+| 1 Đài | 4 | Gemini Heli, 2026-12-21. Đã sửa: Chim Lạc sáng xuyên, rùa thật, đài thấp lại. **HUY DUYỆT 2026-12-21.** https://gemini.google.com/app/bf2646321562c189 |
+| 2 Nam, 3 Nữ | Nam 2, Nữ 1 | Nam đã sửa cho rực hơn; vai vẫn là đầu rồng có sừng, chưa ra rồng Lý. CHỜ HUY DUYỆT. https://gemini.google.com/app/115d04ebcf94b76a |
+| 4 Tịch Diệt, 5 Đồ Thần Kích, 6 Thiên Hà Phiến, 7 Lạc Hồng Thần Nỏ | mỗi món 2 | Đã sửa: kiếm đen vỡ mảnh, lưỡi trăng quay đúng chiều, quạt sáng hơn, nỏ bỏ báng súng. CHỜ HUY DUYỆT. https://gemini.google.com/app/0ddc5ed3fde19a64 |
+
+Hình bản lớn: `nguon-hinh/thien-than-binh/*.webp` (2688×1512). Góc phải dưới có dấu sao Gemini, cắt đi trước khi dựng 3D.
+
+### Lượt 2 (2026-12-21)
+
+HUY duyệt đài và Nam; bắt làm lại Nữ và bốn thần binh: phải là món đẹp nhất, khí chất nhất cả game, chú trọng glow, đổ bóng, hào quang; Nữ phải là mẫu nghi thiên hạ, tiên tử hạ phàm, có hiệu ứng phát sáng quanh người. Đổi từ bản vẽ kỹ thuật nền xám sang tranh bìa nền tối có hào quang. Đơn đầy đủ nằm trong cuộc trò chuyện Gemini. **HUY DUYỆT cả 5, 2026-12-21.**
+
+| Món | Hào quang | Cuộc trò chuyện |
+|---|---|---|
+| Nữ | vầng trống đồng sau lưng, đàn chim sáng xoay quanh, dải lụa, cánh sen | https://gemini.google.com/app/c5faa629a0f0e6c0 |
+| Tịch Diệt | nhật thực, lỗ đen, mảnh vỡ đứng yên | https://gemini.google.com/app/cdaa22f555574e62 (hình 1) |
+| Đồ Thần Kích | rồng lửa cuộn, vầng sáng nứt, sét đỏ | cùng cuộc (hình 2) |
+| Lạc Hồng Thần Nỏ | trống đồng, chim lửa, khiên mai rùa ngọc, đàn tên hóa chim | cùng cuộc (hình 5) |
+| Thiên Hà Phiến | thiên hà xoáy, hành tinh, chim sao | https://gemini.google.com/app/75220a4f35d8f583 |
+
+
+### Hình sạch để dựng 3D (2026-12-21)
+
+Bản gốc: `nguon-hinh/thien-than-binh/3d_*.webp`. Bản nạp Tencent (1536 vuông, nền xám): `docs/hinh-dich/tencent-3d/ttb_*.jpg`.
+HUY tự làm trên hy3d.tencent.ai: Image-to-3D, Single Image, 3DGeneration-V3.1, 50k mặt, tải GLB, đặt tên theo cột cuối.
+
+| Hình | Lưu ý khi ghép | GLB |
+|---|---|---|
+| ttb_dai | tia sáng, chim và mặt trời phát sáng là hiệu ứng thêm sau | ttb_dai.glb |
+| ttb_nam | đã bỏ áo choàng để gắn xương; áo choàng làm riêng | ttb_nam.glb |
+| ttb_nu | đã bỏ dải lụa, vầng trống, đàn chim; thêm lại bằng hiệu ứng | ttb_nu.glb |
+| ttb_tich_diet | hai rồng ở chắn tay sát chuôi, kiểm tra không vướng bàn tay | ttb_tich_diet.glb |
+| ttb_do_than_kich | nửa dưới cây kích là cán trơn cho hai tay; đuôi rồng xuống gần giữa, tay trước phải nắm dưới đuôi rồng | ttb_do_than_kich.glb |
+| ttb_thien_ha_phien | lỗ Chim Lạc phải đục thật sau khi có model; 10 chim, hai nửa quay vào nhau | ttb_thien_ha_phien.glb |
+| ttb_lac_hong_than_no | không có dây và tên; dây, tên làm trong game | ttb_lac_hong_than_no.glb |
+
+### Model 3D (2026-12-21)
+
+Đã dựng: đài, Nam, Nữ, Đồ Thần Kích, Tịch Diệt. Còn thiếu: Thiên Hà Phiến, Lạc Hồng Thần Nỏ (hết 5 lượt miễn phí trong ngày). GLB gốc ở Downloads máy HUY, không đưa vào repo.
+Nén: `node tools/nen_do_vat.mjs ttb_<tên> <file gốc>` ra `src/assets/thien-than-binh/` (giữ ảnh độ bóng kim loại). Sau đó nắn thẳng:
+`python -I -X utf8 tools/nan_thang_vu_khi.py src/assets/thien-than-binh/ttb_do_than_kich.glb 0.12 1.15` và `... ttb_tich_diet.glb 0 0.1 kiem` (mỗi lần nén lại phải chạy lại, chỉ chạy một lần).
+Mặt đài: Tencent dựng Chim Lạc bị nhòe, phủ hình đã duyệt (`mat_trong.webp`, phần phát sáng `mat_trong_sang.webp`).
+Xem thử: `/thu-thien-than-binh.html` (`?mon=ttb_nam` soi 4 phía, `&cao=1.5,1.95` soi gần, `?vu=ttb_tich_diet` đổi món trên đài). Chưa ghép vào game. Nam, Nữ chưa gắn xương.
+
+### Clip chọn tướng (2026-12-21)
+
+Gemini "Tạo video", 10 giây, 1280×720. Lượt 1 có nền; lượt 2 trong cùng cuộc: giữ người và hiệu ứng, nền đổi thành xanh dương trơn để tách.
+- Nữ: https://gemini.google.com/app/a902e7656357f207
+- Nam: https://gemini.google.com/app/9fbe7afe8952afc3
+Clip gốc ở Downloads máy HUY, không đưa vào repo.

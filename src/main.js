@@ -1,4 +1,4 @@
-import './core/TaiAnToan.js'; // phải đứng đầu: bọc cách tải file trước khi có ai tải
+import { demTai } from './core/TaiAnToan.js'; // phải đứng đầu: bọc cách tải file trước khi có ai tải
 import { WeaponGlow } from './vfx/WeaponGlow.js';
 import * as THREE from 'three';
 import renderCfg from './data/render.json';
@@ -14,7 +14,6 @@ import { loadBronzeBoss } from './render/bronzeBoss.js';
 import { loadRegionalMonsterSprites } from './render/regionalMonsters.js';
 import { loadBiomeLandmarkSprites, getLandmarkIdsForBiome } from './map/BiomeDecor.js';
 import { loadBricks } from './map/FireDecor.js';
-import { loadRoomModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
 import { HeroFootRing } from './render/HeroFootRing.js';
 import { setupOrientationGuard } from './ui/OrientationGuard.js';
@@ -55,7 +54,7 @@ import { WeaponCarousel3D, loadCarouselWeapons } from './ui/WeaponCarousel3D.js'
 import { Tribulation, canBreak, pillFor } from './core/Tribulation.js';
 import { REALMS } from './core/Realm.js';
 import { TienCanhAtmosphereVfx, mountTienCanhShowcaseBar } from './render/TienCanhPreset.js';
-import './ui/uiImages.js';
+import { loadUiImages } from './ui/uiImages.js';
 
 blockBrowserZoom();
 const save = new Save();
@@ -136,21 +135,18 @@ if (willOpenStartupCarousel) document.body.classList.add('carousel-3d-open');
 const loading = document.getElementById('loading');
 // Dựng xong menu và các bảng chưa. Mở game lúc đang cầm dọc thì onChange chạy trước khi có menu: chưa được gọi tới
 let booted = false;
-try {
+// Cảnh map, quái, boss. Mở game vào màn chọn nhân vật thì phần này tải ngầm (napMapNgam), không bắt người chơi chờ
+const loadWorldAssets = () => {
   const startDef = mapById(startId);
-  await Promise.all([
-    loadModels(),
-    loadTiger(),
-    loadTreeSpirit(),
-    loadRoomModels(['cong_lang']),
-    loadHero(),
-    loadAllMonPhu(),
-    loadCarouselWeapons(),
-    loadGeomancer(),
-    loadBronzeBoss(),
-    preloadSpritesForMap(startDef),
-    loadBricks(themes[startDef.theme]),
-  ]);
+  return Promise.all([loadTiger(), loadTreeSpirit(), loadBronzeBoss(), preloadSpritesForMap(startDef), loadBricks(themes[startDef.theme])]);
+};
+// Thầy địa lý ở làng, model vũ khí phụ, hình các bảng: thiếu thì game vẫn chạy, tải sau cùng
+const loadExtras = () => {
+  loadUiImages();
+  return Promise.all([loadAllMonPhu(), loadGeomancer()]);
+};
+try {
+  await Promise.all([loadModels(), loadHero(), loadCarouselWeapons(), ...(willOpenStartupCarousel ? [] : [loadWorldAssets(), loadExtras()])]);
 } catch (e) {
   loading.dataset.giu = '1';
   if (!window.__moBanMoi()) {
@@ -186,6 +182,7 @@ const game = new Game({
   ui: hud,
   feel: renderCfg.feel,
   mapId: startId,
+  deferMap: willOpenStartupCarousel,
   saved: save.mapProgress(startId),
   char: save.data.char,
   onSaveChar: (c) => save.setChar(c),
@@ -477,6 +474,7 @@ function goHome() {
 let switching = false;
 let mapSelectAll = false;
 async function enterMap(id, bypassUnlock = false) {
+  if (!game.world) await worldReady;
   const def = mapById(id);
   if (switching || !def || (!bypassUnlock && !unlocked(def))) return;
   if (id !== game.mapDef.id || game.finished) {
@@ -865,6 +863,7 @@ const mapMenu = {
 };
 const carousel = new WeaponCarousel3D({
   rootEl: document.getElementById('carousel-3d'),
+  renderer,
   scene,
   game,
   rig,
@@ -1012,6 +1011,36 @@ if (!skipStartupCarousel) {
 }
 loading.remove();
 booted = true;
+
+// Tải ngầm và dựng map trong lúc người chơi chọn nhân vật, vũ khí
+async function napMapNgam() {
+  const goc = demTai();
+  const pct = () => {
+    const n = demTai();
+    return Math.min(99, Math.floor(((n.xong - goc.xong) / Math.max(1, n.batDau - goc.batDau)) * 100));
+  };
+  carousel.worldProgress = () => ({ pct: pct() });
+  for (;;) {
+    const bao = setInterval(() => carousel.setWorldLoading({ pct: pct() }), 250);
+    try {
+      await loadWorldAssets();
+      break;
+    } catch (e) {
+      console.error(e);
+      clearInterval(bao);
+      carousel.setWorldLoading({ loi: true });
+      await new Promise((r) => (carousel.onRetryWorld = r));
+    } finally {
+      clearInterval(bao);
+    }
+  }
+  game.loadMap(startId, save.mapProgress(startId));
+  minimap.setMap(game.map, game.fog);
+  applyTheme();
+  carousel.onWorldReady();
+  loadExtras().catch((e) => console.warn(e));
+}
+const worldReady = willOpenStartupCarousel ? napMapNgam() : Promise.resolve();
 
 // Đường tắt xem nhanh Cọc Trấn Yểm ở chế độ dev (tự loại bỏ hoàn toàn khi build bản thật)
 if (import.meta.env.DEV) {
@@ -1408,6 +1437,23 @@ function frame(now) {
   last = now;
   const paused = carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
+  // Map chưa dựng xong: chỉ có sảnh chọn nhân vật
+  if (!game.world) {
+    if (!orientation.isPortrait()) {
+      if (carousel.isOpen) carousel.update(dt);
+      game.vfx.update(dt, realDt);
+      game.critFlashes.update(realDt, rig.camera);
+      game.elementalWake.update(realDt, rig.camera, game.vfx.quality, game.player.model, game.player.pos);
+      rig.update(dt, null, null);
+      if (carousel.controlsCamera) carousel.applyCamera(rig.camera);
+      sun.position.copy(game.player.pos).add(sunOffset);
+      sun.target.position.copy(game.player.pos);
+      quality.beforeRender();
+      quality.bloom.render(scene, rig.camera);
+    }
+    requestAnimationFrame(frame);
+    return;
+  }
   if (!orientation.isPortrait()) {
     const home = village.active;
     if (carousel.isOpen) {

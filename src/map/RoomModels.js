@@ -14,7 +14,8 @@ const urls = Object.fromEntries(
 const loaded = {};
 let rootMap = null;
 
-export const roomModelNames = Object.keys(urls);
+// cong_lang chỉ để thay thế khi thiếu cổng thành đá ong (BiomeDecor)
+export const roomModelNames = Object.keys(urls).filter((n) => n !== 'cong_lang' || !('2_cong_thanh_da_ong_sap' in urls));
 // Chưa có file thì nơi gọi giữ hàng tạm
 export const hasRoomModel = (name) => name in urls;
 

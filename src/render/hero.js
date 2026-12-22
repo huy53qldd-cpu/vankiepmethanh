@@ -179,6 +179,17 @@ function prepareSwordProto(scene, targetLen = 1.38, gripRatio = 0.175) {
 // src: để trang duyệt xem model khác; bỏ trống là tải đủ cả Nam và Nữ của game
 export async function loadHero(src) {
   const loader = new GLTFLoader();
+  // Tải cùng lúc với thân người, không đợi lần lượt từng món
+  const arms = Promise.all([
+    shortSwordProto || loader.loadAsync(urlDoanKiem).then((g) => (shortSwordProto = prepareSwordProto(g.scene, 1.12, 0.155))),
+    greatSwordProto || loader.loadAsync(urlDaiKiem).then((g) => (greatSwordProto = prepareSwordProto(g.scene, 1.38, 0.175))),
+    mocapClips ||
+      fetch(urlMocapBin)
+        .then((res) => res.arrayBuffer())
+        .then((buf) => (mocapClips = decodeMocapPack(buf))),
+    ...ARMS.filter((a) => !a.rieng).map((a) => a.load?.()),
+  ]);
+  arms.catch(() => {}); // lỗi vẫn báo ra ở await bên dưới
   if (src) {
     customGltf = await loader.loadAsync(src);
   } else {
@@ -189,20 +200,10 @@ export async function loadHero(src) {
     gltfs.nam = nam;
     gltfs.nu = nu;
   }
-  if (!shortSwordProto) {
-    const ss = await loader.loadAsync(urlDoanKiem);
-    shortSwordProto = prepareSwordProto(ss.scene, 1.12, 0.155);
-  }
-  if (!greatSwordProto) {
-    const gs = await loader.loadAsync(urlDaiKiem);
-    greatSwordProto = prepareSwordProto(gs.scene, 1.38, 0.175);
-  }
-  if (!mocapClips) {
-    const res = await fetch(urlMocapBin);
-    mocapClips = decodeMocapPack(await res.arrayBuffer());
-  }
-  await Promise.all(ARMS.map((a) => a.load?.()));
+  await arms;
 }
+
+export const loadArm = (id) => ARMS.find((a) => a.id === id).load();
 
 class Pose {
   constructor(n) {
@@ -264,7 +265,7 @@ function makeSword() {
   return { root, shortGroup, greatMesh, steel, shortBronzeMat, bronzeMat };
 }
 
-function buildRig(root, gltf, scale, isFemale = false) {
+function buildRig(root, gltf, scale, isFemale = false, chi = null) {
   while (root.children.length) root.remove(root.children[0]);
   root.scale.setScalar(scale);
   const { root: sword, shortGroup, greatMesh, steel, shortBronzeMat, bronzeMat } = makeSword();
@@ -736,7 +737,7 @@ function buildRig(root, gltf, scale, isFemale = false) {
 
   // Mỗi vũ khí khi dựng có bóp thử ngón tay để đo nắm tay. Trả xương về dáng cũ sau mỗi món, nếu không ngón bị bóp chồng lên nhau và món sau (ngọc) lưu bàn tay méo làm dáng mở
   const arms = Object.fromEntries(
-    ARMS.map((a) => {
+    ARMS.filter((a) => (chi ? chi.includes(a.id) : !a.rieng)).map((a) => {
       const saved = bones.map((b) => [b.position.clone(), b.quaternion.clone()]);
       const made = a.make({ root, bones, bone, isFemale, mocap });
       bones.forEach((b, i) => {
@@ -1150,11 +1151,12 @@ function buildRig(root, gltf, scale, isFemale = false) {
   };
 }
 
-export function makeHero(initialGender = 'nam') {
+// gltf: thân riêng (đã gắn cùng bộ xương); chi: chỉ dựng những món vũ khí này. Dùng cho nhân vật trưng bày ở màn chọn tướng.
+export function makeHero(initialGender = 'nam', { gltf = null, chi = null } = {}) {
   const root = new THREE.Group();
   let gender = initialGender === 'nu' ? 'nu' : 'nam';
-  const pickGltf = (g) => customGltf || gltfs[g] || gltfs.nam;
-  let rig = buildRig(root, pickGltf(gender), SCALE_BY_GENDER[gender], gender === 'nu');
+  const pickGltf = (g) => gltf || customGltf || gltfs[g] || gltfs.nam;
+  let rig = buildRig(root, pickGltf(gender), SCALE_BY_GENDER[gender], gender === 'nu', chi);
 
   return {
     root,
@@ -1170,7 +1172,7 @@ export function makeHero(initialGender = 'nam') {
       const prevRimCol = rig.rimColorHex;
       const prevRimStr = rig.rimStrengthVal;
       gender = g;
-      rig = buildRig(root, pickGltf(gender), SCALE_BY_GENDER[gender], gender === 'nu');
+      rig = buildRig(root, pickGltf(gender), SCALE_BY_GENDER[gender], gender === 'nu', chi);
       rig.setWeapon(prevWeapon, prevLook);
       for (const s of rig.slots) rig.wear(s, !!prevWorn[s]);
       if (prevRimStr > 0) {

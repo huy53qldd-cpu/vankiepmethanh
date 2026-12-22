@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import urlGiao from '../../assets/vu-khi/ds_gi.glb?url';
 import urlGay from '../../assets/vu-khi/ps_gt.glb?url';
+import urlKich from '../../assets/thien-than-binh/ttb_do_than_kich.glb?url';
 import urlRiu from '../../assets/vu-khi/ds_rx.glb?url';
 import { bodyIk } from '../bodyIk.js';
 
@@ -22,6 +23,8 @@ const MODELS = {
     // Tỉ lệ theo ảnh mẫu HUY gửi (docs/hinh-dich/giao_dang_cam_mau.png): co giãn phần cán, giữ nguyên lưỡi
     stretch: globalThis.__GIAO?.stretch || { to: 0.57, add: 0.18 },
   },
+  // Đồ Thần Kích của Nam ở màn chọn tướng: hình riêng, đánh đúng bộ nhịp của Thương ds_gi
+  ttb_kich: { url: urlKich, kieu: 'ds_gi', grip: 0.22, tint: 0, co: 0.85, lean: 1.45, thumb: 1, underLeft: true },
   ps_gt: {
     url: urlGay,
     grip: 0.4,
@@ -241,6 +244,7 @@ async function load(id) {
   if (scenes[id]) return;
   const { scene } = await new GLTFLoader().loadAsync(MODELS[id].url);
   if (MODELS[id].slim) slimShaft(scene);
+  if (MODELS[id].co) scene.traverse((o) => o.isMesh && o.geometry.scale(MODELS[id].co, MODELS[id].co, MODELS[id].co)); // co: thu phóng cả cây
   if (MODELS[id].stretch) stretchShaft(scene, MODELS[id].stretch);
   scenes[id] = scene;
 }
@@ -252,9 +256,10 @@ function facing(up, out, q, basis, bx, by, bz) {
   return q.setFromRotationMatrix(basis.makeBasis(bx, by, bz.crossVectors(bx, by)));
 }
 
-function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
+function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
+  const cfg = MODELS[ten];
+  const id = cfg.kieu || ten;
   const spec = MOCAP_MOVES[id];
-  const cfg = MODELS[id];
   const side = cfg.rear ? -1 : 1;
   const [v1, v2, v3, v4, goal, pole] = [0, 0, 0, 0, 0, 0].map(() => new THREE.Vector3());
   const [q, q1, q2] = [0, 0, 0].map(() => new THREE.Quaternion());
@@ -284,7 +289,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
   const iRFoot = bIdx('RightFoot');
 
   const rod = new THREE.Group();
-  const model = scenes[id].clone();
+  const model = scenes[ten].clone();
   model.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true;
@@ -301,7 +306,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
   const blade = new THREE.Group();
   blade.add(model);
   rod.add(blade);
-  rod.name = `can_${id}`;
+  rod.name = `can_${ten}`;
   root.add(rod);
 
   rod.userData = { tipAt, buttLen, length, twoHandActive: false };
@@ -1102,7 +1107,9 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
     const fwdRun = s.backpedal ? 0 : s.run;
     const runClock = (s.idleT || 0) * 10.5;
     draw = id === 'ds_gi' && activeBeat ? (carry > 0 ? carry : Math.max(0, draw - dt / CARRY.ra)) : 0;
-    carry = id !== 'ds_gi' || activeBeat ? 0 : clamp01(carry + dt / CARRY.vao);
+    // cfg.bay: dáng trưng bày cho màn mở đầu (hai tay nắm kích chéo trước thân), trong trận không đặt nên không đổi gì
+    const bay = !activeBeat && !s.run ? cfg.bay : null;
+    carry = id !== 'ds_gi' || activeBeat || bay ? 0 : clamp01(carry + dt / CARRY.vao);
     if (!carry) tipFloor = 0;
 
     // Đọc khung quy chiếu Ngực sống (Spine2) trong hệ tọa độ root:
@@ -1377,6 +1384,15 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
         } else {
           fromChestDir(0.34, -0.46 + breath * 0.3, 0.82, targetDir);
         }
+        if (bay) {
+          twoHand = true;
+          desiredSpan = bay.span;
+          wantGripFrac = bay.nam;
+          blade.rotation.y = bay.xoay;
+          fromChestDir(-0.8, -0.45, 0.2, rightHint);
+          fromChestPos(bay.tay[0], bay.tay[1] + breath, bay.tay[2], at);
+          fromChestDir(...bay.huong, targetDir);
+        }
         if (carry > 0) {
           // Đốc giáo quét vòng sau lưng sang vai trái, mũi quét sang phải: cán không cắt ngang thân
           const k = smooth(carry);
@@ -1588,4 +1604,4 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
   };
 }
 
-export default ['ds_gi', 'ps_gt', 'ds_rx'].map((id) => ({ id, load: () => load(id), make: (a) => make(id, a) }));
+export default ['ds_gi', 'ps_gt', 'ds_rx', 'ttb_kich'].map((id) => ({ id, rieng: !!MODELS[id].kieu, load: () => load(id), make: (a) => make(id, a) }));

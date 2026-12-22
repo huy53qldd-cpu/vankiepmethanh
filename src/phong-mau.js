@@ -20,7 +20,8 @@ import { blockBrowserZoom } from './input/blockBrowserZoom.js';
 import { Joystick } from './input/Joystick.js';
 import { Keyboard } from './input/Keyboard.js';
 import { FpsCounter } from './ui/FpsCounter.js';
-import './ui/uiImages.js';
+import { loadUiImages } from './ui/uiImages.js';
+loadUiImages();
 
 // Phòng mẫu (việc 2.5e): thử không khí theo hình đích bức 2 trước khi làm cả map.
 // Gạch, đèn, phù điêu dùng chung với mê cung (map/FireDecor.js).

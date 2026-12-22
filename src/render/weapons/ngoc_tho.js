@@ -77,6 +77,7 @@ function makeFocusItem(id) {
 function make(id, { root, bones, bone, isFemale = false, mocap }) {
   const cfg = MODELS[id];
   const jade = makeFocusItem(id);
+  jade.name = `ngoc_${id}`;
   root.add(jade);
   root.updateMatrixWorld(true);
 
