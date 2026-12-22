@@ -93,17 +93,49 @@
     margin: -8px 0 0;
     font-size: 14px;
   }
+  /* Lời dẫn: nằm trên cùng, giữa nút tạm dừng và bản đồ, tạm che đồng hồ. Không che thanh boss, nhân vật, nút bấm */
+  #story-whisper,
   #boss-bar:not([hidden]) ~ #story-whisper {
-    top: calc(var(--mep-tr) + 122px);
+    top: var(--mep-tr) !important;
+    bottom: auto !important;
+    left: calc(var(--mep-t) + 342px);
+    right: calc(var(--mep-p) + 148px);
+    width: auto;
+    min-width: 0;
+    max-width: none !important;
+    padding: 4px 10px 5px;
+    transform: translateY(-6px);
+  }
+  #story-whisper.show {
+    transform: none;
   }
   #story-whisper .sw-head {
-    font-size: 13px;
+    display: inline-flex;
+    margin: 0 5px 0 0;
+    font-size: 12px;
+    text-transform: none;
   }
   #story-whisper .sw-text {
-    font-size: 15px;
+    display: inline;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  body.thi-tham :is(#enrage-clock, #quest-track) {
+    visibility: hidden;
+  }
+  /* Thông báo: mỗi lúc một dòng, ở mép dưới giữa cần điều khiển và cụm nút, không che thanh boss và nhân vật */
+  #toast {
+    top: auto !important;
+    bottom: var(--mep-d) !important;
+    left: calc(var(--mep-t) + 222px);
+    width: 252px;
+    max-width: none !important;
+    transform: none;
   }
   #toast .toast-line {
-    font-size: 16px !important;
+    padding: 4px 10px;
+    font-size: 13.5px !important;
+    text-wrap: balance;
   }
   .mob-bar .name {
     font-size: 13px;
@@ -327,7 +359,12 @@
     line-height: 1.25;
   }
   .sm-seal-stamp {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1.5px 3px;
     font-size: 10px;
+    letter-spacing: 0;
     white-space: nowrap;
   }
   .sm-close-btn {
@@ -371,9 +408,10 @@
   }
   .sm-col-head {
     letter-spacing: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 11.5px;
+    line-height: 1.15;
+    text-transform: none;
+    text-wrap: balance;
   }
   .sm-npc-body .worn {
     grid-template: none !important;
@@ -401,6 +439,9 @@
   }
   .slm-card-top {
     gap: 7px;
+  }
+  .slm-svg-node text {
+    font-size: 13px;
   }
   .slm-go-btn {
     min-height: 38px !important;
@@ -628,6 +669,78 @@
   }
   .wc-spin-arrow {
     width: 46px;
+  }
+  /* Cụm nút tay phải thu nhỏ theo vòng cung sát góc để khỏi che chỗ đánh nhau; nút nhỏ nhất vẫn 58 px */
+  #btn-attack {
+    right: calc(var(--mep-p) + 6px);
+    width: 112px;
+    height: 112px;
+  }
+  #btn-dash {
+    right: calc(var(--mep-p) + 126px);
+    width: 72px;
+    height: 72px;
+  }
+  #btn-dash .dash-lbl {
+    font-size: 14px;
+  }
+  #btn-dash .pip {
+    width: 9px;
+    height: 9px;
+  }
+  #btn-skill {
+    right: calc(var(--mep-p) + 105px);
+    bottom: calc(var(--mep-d) + 77px);
+    width: 70px;
+    height: 70px;
+    font-size: 12px;
+  }
+  #btn-pill,
+  #btn-mpot,
+  #btn-hpill {
+    width: 58px;
+    height: 58px;
+    padding: 2px;
+    font-size: 12px;
+  }
+  #btn-pill {
+    right: calc(var(--mep-p) + 205px);
+  }
+  #btn-mpot {
+    right: calc(var(--mep-p) + 183px);
+    bottom: calc(var(--mep-d) + 65px);
+  }
+  #btn-hpill {
+    right: calc(var(--mep-p) + 247px);
+    bottom: calc(var(--mep-d) + 55px);
+  }
+  body.lang #btn-dash {
+    width: 88px;
+    height: 88px;
+  }
+  /* Lời dẫn vào đúng chỗ của đồng hồ */
+  #story-whisper,
+  #boss-bar:not([hidden]) ~ #story-whisper {
+    top: calc(var(--mep-tr) + 49px) !important;
+    left: calc(var(--mep-t) + 272px);
+    right: calc(var(--mep-p) + 6px);
+    padding: 3px 8px;
+  }
+  #hud:has(#minimap-box) #story-whisper {
+    right: calc(var(--mep-p) + 142px);
+  }
+  #story-whisper .sw-head {
+    display: none;
+  }
+  #story-whisper .sw-text {
+    font-size: 12px;
+    line-height: 1.22;
+  }
+  #toast {
+    width: 152px;
+  }
+  #toast .toast-line {
+    font-size: 12.5px !important;
   }
   /* Hàng trên không đủ chỗ: đồng hồ xuống dưới nút tạm dừng, thanh máu boss dưới đồng hồ */
   #enrage-clock {

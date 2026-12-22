@@ -15,6 +15,7 @@ const PASSIVES = passivesData.data;
 const tmpFwd = new THREE.Vector3();
 const tmpRight = new THREE.Vector3();
 const wish = new THREE.Vector3();
+const DASH_STEP = 0.2; // mỗi bước lướt dài tối đa (m), ngắn hơn bán kính thân
 
 export class Player {
   constructor(model, cfg) {
@@ -35,6 +36,7 @@ export class Player {
     this.calmT = 0;
     this.regenT = 0;
     this.velocity = new THREE.Vector3();
+    this.safePos = new THREE.Vector3(); // chỗ đứng hợp lệ gần nhất, để thoát khi kẹt trong tường
     this.lockFacingT = 0;
     this.castLockT = 0;
     this.hurtT = 0;
@@ -446,9 +448,17 @@ export class Player {
     this.velocity.set(0, 0, 0);
     this.groundNormal.set(0, 1, 0);
     this.obj.position.set(x, typeof y === 'number' ? y : 0, z);
+    this.safePos.copy(this.obj.position);
     // Hướng mặc định nhìn chéo Tây Bắc (-X, -Z) thuận theo trục Camera chéo 45°
     this.obj.rotation.set(0, -Math.PI * 0.75, 0);
     this.model.stop();
+  }
+
+  // Đẩy ra khỏi tường; lỡ kẹt hẳn bên trong thì trả về chỗ đứng hợp lệ gần nhất
+  keepOutOfWalls(map) {
+    if (!map) return;
+    if (map.settleCircle) map.settleCircle(this.obj.position, this.radius, this.safePos);
+    else map.resolveCircle(this.obj.position, this.radius);
   }
 
   update(dt, input, camera, map) {
@@ -476,9 +486,13 @@ export class Player {
       const burstFactor = 1.32 - 0.64 * prog;
       const dashSpeed = (dCfg.distance / dCfg.duration) * burstFactor;
       this.velocity.copy(this.dashDir).multiplyScalar(dashSpeed);
-      this.obj.position.addScaledVector(this.velocity, stepDt);
+      // Đi từng bước ngắn: máy chậm một khung lướt được cả mét, nhảy một bước là lọt vào trong tường
+      const steps = Math.max(1, Math.ceil((dashSpeed * stepDt) / DASH_STEP));
+      for (let i = 0; i < steps; i++) {
+        this.obj.position.addScaledVector(this.velocity, stepDt / steps);
+        this.keepOutOfWalls(map);
+      }
       if (map) {
-        map.resolveCircle(this.obj.position, this.radius);
         if (map.heightAt) {
           const gy = map.heightAt(this.obj.position.x, this.obj.position.z);
           this.obj.position.y = Math.abs(gy - this.obj.position.y) > 2.2 ? gy : this.obj.position.y + (gy - this.obj.position.y) * Math.min(1, dt * 32);
@@ -542,7 +556,7 @@ export class Player {
     this.velocity.lerp(wish, k);
     this.obj.position.addScaledVector(this.velocity, dt);
     if (map) {
-      map.resolveCircle(this.obj.position, this.radius);
+      this.keepOutOfWalls(map);
       if (map.heightAt) {
         const gy = map.heightAt(this.obj.position.x, this.obj.position.z);
         this.obj.position.y = Math.abs(gy - this.obj.position.y) > 2.2 ? gy : this.obj.position.y + (gy - this.obj.position.y) * Math.min(1, dt * 28);

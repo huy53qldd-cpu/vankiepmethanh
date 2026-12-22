@@ -58,6 +58,10 @@ import { QuestPanel } from './ui/QuestPanel.js';
 import { REALMS } from './core/Realm.js';
 import { TienCanhAtmosphereVfx, mountTienCanhShowcaseBar } from './render/TienCanhPreset.js';
 import { loadUiImages } from './ui/uiImages.js';
+import { ManTai } from './ui/ManTai.js';
+import { giuChuongTrinh } from './render/giuChuongTrinh.js';
+import { canhMatHinh } from './ui/MatHinh.js';
+import { chuanBiTang, hieuUngCuaTang, hieuUngNhanVat, napAnh, napHieuUng } from './render/chuanBiTang.js';
 
 blockBrowserZoom();
 const save = new Save();
@@ -164,6 +168,9 @@ loading.textContent = 'Đang dựng cảnh…';
 await new Promise((r) => setTimeout(r, 30)); // nhường một nhịp cho chữ kịp hiện, đoạn dưới dựng cảnh mất vài giây
 const container = document.getElementById('game');
 const { renderer, scene, sun, lights, onResize, resize } = createRenderer(container, renderCfg, false);
+giuChuongTrinh(renderer);
+canhMatHinh(renderer.domElement, () => save.flush());
+if (!import.meta.env.DEV) renderer.debug.checkShaderErrors = false; // hỏi lỗi sau mỗi lần biên dịch làm máy phải đứng chờ
 
 const rig = new CameraRig(renderCfg.camera, renderCfg.feel.shakeMaxOffset);
 let viewW = window.innerWidth;
@@ -481,7 +488,62 @@ function goHome() {
 // Map khác map đang dựng (hoặc map vừa qua) thì bỏ map cũ, dựng map mới (việc 3.1).
 let switching = false;
 let mapSelectAll = false;
+const manTai = new ManTai();
+let dangDoiTang = false; // đang dựng tầng mới sau màn chuyển tầng: khung hình không chạy trận đấu, không vẽ
+const khungKe = () =>
+  new Promise((r) => {
+    const t = setTimeout(r, 80); // ứng dụng bị ẩn thì không có khung hình nào tới
+    requestAnimationFrame(() => {
+      clearTimeout(t);
+      setTimeout(r, 0);
+    });
+  });
+async function dungTang(def) {
+  manTai.mo(def);
+  dangDoiTang = true;
+  await khungKe();
+  await khungKe();
+  const goc = demTai();
+  const dem = setInterval(() => {
+    const n = demTai();
+    if (n.batDau > goc.batDau) manTai.dat((0.3 * (n.xong - goc.xong)) / (n.batDau - goc.batDau));
+  }, 120);
+  try {
+    await preloadSpritesForMap(def);
+    if (def.theme !== game.mapDef.theme) await loadBricks(themes[def.theme]);
+  } finally {
+    clearInterval(dem);
+  }
+  const buoc = game.loadSteps(def.id, save.mapProgress(def.id));
+  for (let r = buoc.next(); !r.done; r = buoc.next()) {
+    manTai.dat(0.3 + r.value * 0.3);
+    await khungKe();
+  }
+  minimap.setMap(game.map, game.fog);
+  applyTheme();
+  moveTo(false); // đèn phải về cảnh trận trước khi biên dịch chất liệu
+  rig.snap();
+  await chuanBiTang(game, quality.bloom, rig.camera, { bao: (k) => manTai.dat(0.6 + k * 0.38) }).catch((e) => console.warn(e));
+  veThuPhongBoss();
+}
+// Vẽ thử một khung ở phòng boss sau tấm màn: hình khối, bóng đổ của phòng boss lên GPU sẵn, tới nơi không khựng
+function veThuPhongBoss(kin = false) {
+  const p = game.player.pos;
+  const cu = p.clone();
+  const { guardPos: b, faceDir: d } = game.bossRoom;
+  p.set(b.x + d.x * 5, b.y, b.z + d.z * 5);
+  rig.snap();
+  sun.position.copy(p).add(sunOffset);
+  sun.target.position.copy(p);
+  scene.updateMatrixWorld();
+  quality.beforeRender();
+  if (kin) quality.bloom.renderHidden(scene, rig.camera);
+  else quality.bloom.render(scene, rig.camera);
+  p.copy(cu);
+  rig.snap();
+}
 async function enterMap(id, bypassUnlock = false) {
+  if (trib.active) return void hud.toast('Đang độ thiên kiếp, chưa thể vào tầng khác');
   if (!game.world) {
     canMap();
     await worldReady;
@@ -491,21 +553,26 @@ async function enterMap(id, bypassUnlock = false) {
   if (id !== game.mapDef.id || game.finished) {
     switching = true;
     try {
-      await preloadSpritesForMap(def);
-      if (def.theme !== game.mapDef.theme) await loadBricks(themes[def.theme]);
-      game.loadMap(id, save.mapProgress(id)); // tự bắt đầu lượt chơi
+      await dungTang(def);
     } catch (e) {
-      hud.toast('Không mở được map này, thử lại sau');
       console.error(e);
+      if (!game.world) return void manTai.loi('Không dựng được tầng này. Chạm để tải lại game.', window.__taiLai);
+      hud.toast('Mạng yếu, chưa tải được tầng này. Thử lại sau');
+      manTai.dong();
       return;
     } finally {
       switching = false;
+      dangDoiTang = !game.world;
     }
-    minimap.setMap(game.map, game.fog);
-    applyTheme();
-  } else game.startRun();
-  moveTo(false);
-  rig.snap();
+    last = performance.now();
+    await khungKe(); // khung đầu tiên vẽ sau tấm màn
+    await khungKe();
+    manTai.dong();
+  } else {
+    game.startRun();
+    moveTo(false);
+    rig.snap();
+  }
   hud.toast(`Tầng ${game.mapDef.index}: ${game.mapDef.name}`);
   if (!save.data.story?.hintSealsRage) {
     save.setStoryFlag('hintSealsRage', true);
@@ -592,6 +659,7 @@ const menu = new Menu(
     { label: () => 'Chơi tiếp', act: () => true },
     {
       label: () => 'Đài Thần Binh 3D (Chọn Vũ Khí)',
+      show: () => !trib.active,
       act: () => {
         if (game.bossRoom?.boss?.awake) {
           hud.toast('Đang huyết chiến với Boss, không thể mở Đài Thần Binh!');
@@ -603,6 +671,7 @@ const menu = new Menu(
     },
     {
       label: () => 'Mật Thất Tổ Sư (Nam / Nữ · Ngũ Hành)',
+      show: () => !trib.active,
       act: () => {
         if (game.bossRoom?.boss?.awake) {
           hud.toast('Đang huyết chiến với Boss, không thể vào Mật Thất!');
@@ -614,6 +683,7 @@ const menu = new Menu(
     },
     {
       label: () => `Chọn Huyệt Mê Thành (Đang ở Tầng ${game.mapDef.index}/${MAPS.length})`,
+      show: () => !trib.active,
       act: () => {
         if (game.bossRoom?.boss?.awake) {
           hud.toast('Đang huyết chiến với Boss, không thể chuyển tầng!');
@@ -626,6 +696,7 @@ const menu = new Menu(
     },
     {
       label: () => `Sổ Long Mạch (${save.data.cleared.length}/${MAPS.length} cọc · ${save.data.lore.length}/${MAPS.length} thẻ tre)`,
+      show: () => !trib.active,
       act: () => {
         soLongMach.open({ hostNpc: 'thay_dia_ly', allowAll: mapSelectAll });
         return true;
@@ -639,11 +710,11 @@ const menu = new Menu(
       },
     },
     {
-      label: () => 'Hồi thành (về làng)',
+      label: () => (trib.active ? 'Bỏ độ kiếp, về làng' : 'Hồi thành (về làng)'),
       show: () => !village.active,
       act: () => {
         if (game.player.dead) return true;
-        if (game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi hồi thành`);
+        if (!trib.active && game.player.calmT < eco.townCalm) hud.toast(`Đang giao tranh, chờ yên ${eco.townCalm} giây rồi hồi thành`);
         else goHome();
         return true;
       },
@@ -651,7 +722,7 @@ const menu = new Menu(
     {
       // Đổi qua lại vũ khí trong Menu Tạm dừng (chỉ khóa khi đang đối đầu Boss đã thức tỉnh)
       label: () => `Vũ khí: ${game.weaponName}`,
-      show: () => game.weapons.length > 1,
+      show: () => game.weapons.length > 1 && !trib.active,
       act: () => {
         if (game.bossRoom?.boss?.awake) hud.toast('Đang huyết chiến với Boss, không thể đổi vũ khí!');
         else game.setWeapon(game.weapons[(game.weapons.indexOf(game.weapon) + 1) % game.weapons.length]);
@@ -660,7 +731,7 @@ const menu = new Menu(
     {
       // Vũ khí phụ của nghề (việc 3.11)
       label: () => `Vũ khí phụ: ${SUBS[game.sub]?.name || ''}`,
-      show: () => game.subs.length > 1,
+      show: () => game.subs.length > 1 && !trib.active,
       act: () => {
         if (game.bossRoom?.boss?.awake) hud.toast('Đang huyết chiến với Boss, không thể đổi pháp bảo!');
         else game.setSub(game.subs[(game.subs.indexOf(game.sub) + 1) % game.subs.length]);
@@ -668,6 +739,7 @@ const menu = new Menu(
     },
     {
       label: () => `Giới tính: ${game.player.gender === 'nu' ? 'Nữ' : 'Nam'}`,
+      show: () => !trib.active,
       act: () => {
         if (game.bossRoom?.boss?.awake) hud.toast('Đang huyết chiến với Boss, không thể đổi!');
         else game.setGender(game.player.gender === 'nu' ? 'nam' : 'nu');
@@ -731,14 +803,14 @@ const menu = new Menu(
     },
     {
       label: () => 'Đo FPS (15 quái)',
-      show: () => isDevMenu && !village.active,
+      show: () => isDevMenu && !village.active && !trib.active,
       act: () => {
         startBench();
         return true;
       },
     },
     {
-      show: () => !village.active,
+      show: () => !village.active && !trib.active,
       label: (opening) => {
         if (opening) wipeAsked = false;
         return wipeAsked ? 'Xóa hết tiến độ? Chạm lần nữa' : 'Chơi lại map từ đầu';
@@ -861,7 +933,37 @@ const trib = new Tribulation(
   },
   () => rig.camera,
 );
-function startTrib() {
+// Đèn chớp sấm làm đổi số đèn của cảnh, nên núi, nhân vật và sét đều phải biên dịch lại: làm sau tấm màn cho khỏi khựng
+async function startTrib() {
+  if (switching) return;
+  switching = true;
+  const ke = REALMS[game.realm.realm + 1]?.name;
+  manTai.mo({ element: 'kim', name: 'Đỉnh Thiên Trụ', nhan: ke ? `Độ thiên kiếp lên ${ke}` : 'Độ thiên kiếp' });
+  dangDoiTang = true;
+  try {
+    await khungKe();
+    await khungKe();
+    vaoKiep();
+    manTai.dat(0.3);
+    const { bloom } = quality;
+    const viec = [bloom.compile(trib.group, scene, rig.camera), bloom.compile(game.player.obj, scene, rig.camera), napHieuUng(game, bloom, rig.camera, ['loi_kiep_troi', 'loi_kiep_giang', 'canh_bao_tron', 'len_tang'])];
+    await Promise.race([Promise.all(viec), new Promise((r) => setTimeout(r, 7000))]);
+    manTai.dat(0.9);
+    scene.updateMatrixWorld();
+    quality.beforeRender();
+    bloom.render(scene, rig.camera);
+  } catch (e) {
+    console.warn(e);
+  } finally {
+    dangDoiTang = false;
+    switching = false;
+    last = performance.now();
+  }
+  await khungKe();
+  await khungKe();
+  manTai.dong();
+}
+function vaoKiep() {
   village.active = false;
   rig.setVillageMode?.(false);
   scene.add(...movable);
@@ -1100,7 +1202,20 @@ booted = true;
 
 // Lúc người chơi chọn nhân vật, vũ khí: chỉ tải file ngầm. Dựng map làm máy đứng hình vài giây và rất tốn bộ nhớ,
 // nên chờ tới khi bấm XUẤT CHIẾN (hoặc vào map bằng đường khác) mới dựng, sau khi đã bỏ hai tượng khỏi bộ nhớ.
-carousel.chuanBiChatLieu = (obj) => quality.bloom.compile(obj, scene, rig.camera);
+// Lượt chuẩn bị cả cảnh trận thì nạp luôn ảnh và hiệu ứng của tầng, để vào trận không khựng.
+carousel.chuanBiChatLieu = (obj) => {
+  const viec = [quality.bloom.compile(obj, scene, rig.camera)];
+  if (obj !== scene || !game.world) return viec[0];
+  viec.push(napHieuUng(game, quality.bloom, rig.camera, hieuUngCuaTang(game)), napAnh(game, renderer));
+  return Promise.all(viec).then(() => {
+    // Cảnh trận chỉ được hiện khi đèn sảnh đã tắt; làm xong trả lại ngay trong cùng một nhịp
+    carousel._showWorld();
+    carousel._tatDenSanh(true);
+    veThuPhongBoss(true);
+    carousel._tatDenSanh(false);
+    carousel._hideWorld();
+  });
+};
 let canMap;
 const luotCanMap = new Promise((r) => (canMap = r));
 async function napMapNgam() {
@@ -1131,7 +1246,7 @@ async function napMapNgam() {
   carousel.setWorldLoading({ dung: true });
   carousel.capTuong.huy();
   await new Promise((r) => setTimeout(r, 80)); // cho chữ "Đang dựng cảnh" kịp hiện
-  game.loadMap(startId, save.mapProgress(startId));
+  for (const _ of game.loadSteps(startId, save.mapProgress(startId))) await khungKe();
   minimap.setMap(game.map, game.fog);
   applyTheme();
   carousel.onWorldReady();
@@ -1526,12 +1641,21 @@ function drawMaps(p, now) {
 
 let last = performance.now();
 const weaponGlow = new WeaponGlow(game.player, game.vfx);
+let boVuKhiDaNap = '';
 function frame(now) {
   const frameStart = perf ? performance.now() : 0;
   const realDt = Math.max(0, now - last) / 1000; // khung đầu sau khi tải có thể mang mốc giờ cũ hơn last: không cho thời gian chạy lùi
   const dt = Math.min(realDt, 0.1);
   last = now;
+  if (dangDoiTang) return void requestAnimationFrame(frame);
   const paused = questPanel.isOpen || carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
+
+  // Đổi vũ khí thì nạp sẵn hiệu ứng của món mới, để nhát đầu tiên không khựng
+  const boVuKhi = `${game.weapon}/${game.sub}`;
+  if (game.world && boVuKhi !== boVuKhiDaNap) {
+    boVuKhiDaNap = boVuKhi;
+    napHieuUng(game, quality.bloom, rig.camera, hieuUngNhanVat(game)).catch(() => {});
+  }
 
   // Map chưa dựng xong: chỉ có sảnh chọn nhân vật
   if (!game.world) {
@@ -1611,7 +1735,7 @@ function frame(now) {
     hud.setBoss(boss);
     hud.setAct(trib.active ? '' : home ? village.near(p)?.action : game.secrets.canUse ? 'Xoay trống' : '');
     hud.setClock(trib.active ? null : game.mapDef.bossEnrage.after - game.time, trib.active ? trib.label : null);
-    hud.update(dt, rig.camera, viewW, viewH, home || trib.active ? [] : game.monsters, game.fog, paused);
+    hud.update(dt, rig.camera, viewW, viewH, home || trib.active ? [] : game.monsters, game.fog, paused, game.player.pos);
     drawQuests(home);
     if (!home && !trib.active) drawMaps(p, now);
 

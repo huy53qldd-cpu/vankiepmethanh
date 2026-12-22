@@ -83,7 +83,7 @@
       "maxTargets": 3,
       "projectileSpeed": 28,
       "damageType": "physical",
-      "damageCoef": 0.22,
+      "damageCoef": 0.29,
       "elementProcChance": 0.2,
       "elementProcPer": "hit",
       "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
@@ -96,7 +96,7 @@
         "fade": "Hạt sáng rơi xuống đất rồi tắt"
       },
       "balance": {
-        "dpsSingle": 0.352,
+        "dpsSingle": 0.464,
         "targetGroup": "small_aoe",
         "hardCC": false,
         "hardCCDesc": null,
@@ -143,7 +143,7 @@
       "maxTargets": 1,
       "projectileSpeed": 25,
       "damageType": "magic",
-      "damageCoef": 0.22,
+      "damageCoef": 0.28,
       "elementProcChance": 0.2,
       "elementProcPer": "hit",
       "elementVariantDesc": "Giống nhau, chỉ đổi màu theo hành",
@@ -156,7 +156,7 @@
         "fade": "Mảnh vỡ sáng mờ dần"
       },
       "balance": {
-        "dpsSingle": 0.396,
+        "dpsSingle": 0.504,
         "targetGroup": "single",
         "hardCC": false,
         "hardCCDesc": null,

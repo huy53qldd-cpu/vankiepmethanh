@@ -6,7 +6,21 @@ import rules from '../data/rules.json';
 // thanh máu quái, nút Đánh thường, màn "ngã xuống".
 
 const ELEMENTS = elements.palettes;
+const PLATE_RANGE = 13; // mét: đứng gần tới đây thì thấy hành và tên quái dù chưa đánh
 const v = new THREE.Vector3();
+
+// Cắt lời dài thành các trang không quá max chữ, ngắt ở khoảng trắng, chia đều độ dài
+function chiaTrang(text, max) {
+  const n = Math.ceil(text.length / max);
+  const vua = Math.min(max, Math.ceil(text.length / n) + 12);
+  const trang = [''];
+  for (const tu of text.split(' ')) {
+    const cuoi = trang[trang.length - 1];
+    if (cuoi && cuoi.length + tu.length + 1 > vua) trang.push(tu);
+    else trang[trang.length - 1] = cuoi ? `${cuoi} ${tu}` : tu;
+  }
+  return trang;
+}
 
 export class Hud {
   constructor(feel) {
@@ -16,6 +30,8 @@ export class Hud {
     this.clock = document.getElementById('enrage-clock');
     this.numLayer = document.getElementById('numbers');
     this.barLayer = document.getElementById('mob-bars');
+    this._plates = [];
+    this._plateT = 0;
     this.deathEl = document.getElementById('death');
     this.lostEl = this.deathEl.querySelector('.death-lost');
     this.deathFloorEl = this.deathEl.querySelector('.death-floor');
@@ -411,7 +427,7 @@ export class Hud {
     if (key === this.bossKey) return;
     this.bossKey = key;
     this.bossEl.dataset.element = boss.element;
-    this.bossName.textContent = `${boss.def.name} · hành ${ELEMENTS[boss.element].name}${boss.enraged ? ' · CUỒNG NỘ' : ''}`;
+    this.bossName.innerHTML = `<i class="hanh-nho" data-hanh="${boss.element}"></i>${boss.def.name}${boss.enraged ? ' · CUỒNG NỘ' : ''}`;
   }
 
   setSeals(have, need) {
@@ -432,12 +448,19 @@ export class Hud {
     }
     const queued = this.toastPending.find((x) => x.text === msg);
     if (queued) return;
-    if (this.toastActive.length < 3) {
+    if (this.toastActive.length < this.maxToast) {
       this._spawnToastLine(msg, duration);
     } else {
-      if (this.toastPending.length >= 9) this.toastPending.shift();
+      // Có dòng khác đang chờ thì dòng đang hiện nhường sớm
+      for (const x of this.toastActive) x.t = Math.min(x.t, 1.5);
+      if (this.toastPending.length >= this.maxToast * 3) this.toastPending.shift();
       this.toastPending.push({ text: msg, duration });
     }
+  }
+
+  // Điện thoại chỉ hiện một dòng một lúc cho khỏi che trận đấu
+  get maxToast() {
+    return innerHeight <= 480 ? 1 : 3;
   }
 
   _spawnToastLine(text, duration) {
@@ -455,10 +478,18 @@ export class Hud {
     this.whisperEl.hidden = false;
     this.whisperEl.dataset.kind = kind;
     this.whisperWho.textContent = speaker;
-    this.whisperText.textContent = text;
+    // Điện thoại: lời dài chia thành nhiều trang ngắn ở mép trên, không che trận đấu
+    this.whisperPages = chiaTrang(text, innerHeight > 480 ? 400 : innerWidth <= 740 ? 62 : 92);
+    this.whisperEach = Math.max(2.8, seconds / this.whisperPages.length);
+    this._nextWhisper();
+  }
+
+  _nextWhisper() {
+    this.whisperText.textContent = this.whisperPages.shift();
     void this.whisperEl.offsetWidth;
     this.whisperEl.classList.add('show');
-    this.whisperT = seconds;
+    document.body.classList.add('thi-tham');
+    this.whisperT = this.whisperEach;
   }
 
   // label: chữ thay đồng hồ (thiên kiếp, việc 3.8) — chỉ ghi DOM khi chữ đổi thật (Lỗi #27 PLAN.md)
@@ -547,7 +578,7 @@ export class Hud {
     });
   }
 
-  update(dt, camera, w, h, monsters, fog, uiPaused = false) {
+  update(dt, camera, w, h, monsters, fog, uiPaused = false, hero = null) {
     if (!this.deathEl.hidden && this.deathGuardT > 0) {
       this.deathGuardT = Math.max(0, this.deathGuardT - dt);
       this._syncDeathButtons();
@@ -561,16 +592,20 @@ export class Hud {
           this.toastActive.splice(i, 1);
         }
       }
-      while (this.toastActive.length < 3 && this.toastPending.length > 0) {
+      while (this.toastActive.length < this.maxToast && this.toastPending.length > 0) {
         const next = this.toastPending.shift();
-        this._spawnToastLine(next.text, next.duration);
+        this._spawnToastLine(next.text, this.toastPending.length ? Math.min(next.duration, 1.5) : next.duration);
       }
       if (!this.toastActive.length) {
         this.toastEl.classList.remove('show');
       }
     }
     if (this.whisperT > 0 && (this.whisperT -= dt) <= 0 && this.whisperEl) {
-      this.whisperEl.classList.remove('show');
+      if (this.whisperPages?.length) this._nextWhisper();
+      else {
+        this.whisperEl.classList.remove('show');
+        document.body.classList.remove('thi-tham');
+      }
     }
     if (this.worldBannerT > 0 && !uiPaused) {
       this.worldBannerT -= dt;
@@ -625,44 +660,28 @@ export class Hud {
       if (m.boss) continue;
       const named = m.elite || m.leader || m.giant || m.partyLeader || m.uniqueBoss;
       const alwaysShowNamed = m.uniqueBoss || m.giant || m.partyLeader;
-      const hidden = alwaysShowNamed ? false : named ? !m.aggro && m.hp >= m.maxHp : m.hp >= m.maxHp;
-      if (m.dead || hidden || (!m.uniqueBoss && !fog.isExploredAt(m.pos.x, m.pos.z))) continue;
+      if (m.dead || m.immune) continue; // đang chui dưới đất thì không lộ chỗ
+      // Con thường: đang đánh nhau, đã mất máu, hoặc đứng đủ gần để người chơi xem hành rồi mới quyết định đánh
+      const far = hero ? Math.hypot(m.pos.x - hero.x, m.pos.z - hero.z) : 0;
+      if (!alwaysShowNamed && !m.aggro && m.hp >= m.maxHp && far > PLATE_RANGE) continue;
+      if (!m.uniqueBoss && !fog.isExploredAt(m.pos.x, m.pos.z)) continue;
+      v.set(m.pos.x, (m.pos.y || 0) + 2.3 * m.def.scale, m.pos.z).project(camera);
+      if (v.z > 1 || Math.abs(v.x) > 1.15 || Math.abs(v.y) > 1.25) continue;
       let bar = this.bars.get(m);
       if (!bar) {
-        bar = document.createElement('div');
-        bar.className = named ? 'mob-bar elite' : 'mob-bar';
-        bar.innerHTML = '<div class="fill"></div>';
-        if (m.uniqueBoss || m.giant || m.partyLeader || m.leader) {
-          bar.innerHTML += '<div class="name"></div>';
-          const nameEl = bar.lastChild;
-          if (m.uniqueBoss) {
-            nameEl.textContent = `👑 ${m.def.name}`;
-            nameEl.style.color = '#ffd86b';
-            nameEl.style.textShadow = '0 0 8px rgba(255, 120, 30, 0.9), 0 1px 2px #000';
-            nameEl.style.fontWeight = '800';
-          } else if (m.giant) {
-            nameEl.textContent = `🔥 ${m.def.name}`;
-            nameEl.style.color = '#ffb076';
-          } else if (m.partyLeader) {
-            nameEl.textContent = `⚔️ ${m.def.name}`;
-            nameEl.style.color = '#7ef7dc';
-          } else {
-            nameEl.textContent = m.def.name;
-          }
-        }
-        if (m.elite) {
-          bar.innerHTML += '<div class="shield"></div><div class="name"></div>';
-          // bản tách đôi không ghi tên để 2 tên không đè lên nhau
-          if (m.affix) bar.lastChild.textContent = `${m.def.name} · ${m.affix.name}`;
-        }
+        bar = this._makePlate(m, named);
         this.barLayer.appendChild(bar);
         this.bars.set(m, bar);
+        this._plateT = 0;
       }
       bar._seenFrame = frameStamp;
-      v.set(m.pos.x, (m.pos.y || 0) + 2.3 * m.def.scale, m.pos.z).project(camera);
-      bar.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px) translate(-50%, -50%)`;
-      bar.firstChild.style.transform = `scaleX(${Math.max(0, m.hp / m.maxHp)})`;
-      if (m.elite) bar.children[1].style.transform = `scaleX(${m.maxShield ? m.shield / m.maxShield : 0})`;
+      bar._x = (v.x * 0.5 + 0.5) * w;
+      bar._y = (-v.y * 0.5 + 0.5) * h;
+      bar._rank = named ? far - 100 : far;
+      bar.style.transform = `translate(${bar._x}px, ${bar._y}px) translate(-50%, -50%)`;
+      const hp = Math.max(0, m.hp / m.maxHp);
+      if (hp !== bar._hp) bar._fill.style.transform = `scaleX(${(bar._hp = hp)})`;
+      if (bar._shield) bar._shield.style.transform = `scaleX(${m.maxShield ? m.shield / m.maxShield : 0})`;
       bar.classList.toggle('broken', m.status.armorMul < 1);
     }
     for (const [m, bar] of this.bars) {
@@ -670,6 +689,54 @@ export class Hud {
         bar.remove();
         this.bars.delete(m);
       }
+    }
+    if ((this._plateT -= dt) <= 0) {
+      this._plateT = 0.15;
+      this._tidyPlates();
+    }
+  }
+
+  // Bảng trên đầu quái (HUY 2026-12-22): vòng tròn ngũ hành ở đầu thanh máu, tên quái ở dưới
+  _makePlate(m, named) {
+    const bar = document.createElement('div');
+    bar.className = named ? 'mob-bar elite' : 'mob-bar';
+    bar.innerHTML = `<div class="track"><div class="fill"></div></div>${m.elite ? '<div class="shield"></div>' : ''}<i class="hanh-nho" data-hanh="${m.element}"></i><div class="name"></div>`;
+    bar._fill = bar.querySelector('.fill');
+    bar._shield = bar.querySelector('.shield');
+    const nameEl = bar.lastChild;
+    const mark = m.uniqueBoss ? '👑 ' : m.giant ? '🔥 ' : m.partyLeader ? '⚔️ ' : '';
+    if (mark) bar.classList.add(m.uniqueBoss ? 'dai-yeu' : m.giant ? 'cu-yeu' : 'yeu-tuong');
+    // bản tách đôi của tinh anh không ghi tên để 2 tên không đè lên nhau
+    if (!m.elite) nameEl.textContent = mark + m.def.name;
+    else if (m.affix) nameEl.textContent = `${m.def.name} · ${m.affix.name}`;
+    bar._half = named ? 50 : 29;
+    bar._nameW = Math.max(bar._half * 2, nameEl.textContent.length * 7);
+    return bar;
+  }
+
+  // Quái đứng sát nhau: tên con gần người chơi (và thủ lĩnh) giữ lại, tên nào bị đè thì ẩn, vẫn còn vòng hành và máu
+  _tidyPlates() {
+    const list = this._plates;
+    list.length = 0;
+    for (const bar of this.bars.values()) list.push(bar);
+    list.sort((a, b) => a._rank - b._rank);
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      let clash = false;
+      for (let k = 0; k < i && !clash; k++) {
+        const b = list[k];
+        // Hàng tên của a (cách tâm thanh 6-22 px) có chạm vòng, thanh máu hoặc tên của b không
+        const l = a._x - a._half + 9;
+        const r = l + a._nameW;
+        const dy = b._y - a._y;
+        const bl = b._x - b._half;
+        clash =
+          (dy > -10 && dy < 34 && l < b._x + b._half && r > bl - 24) ||
+          (!b._off && Math.abs(dy) < 15 && l < bl + 9 + b._nameW && r > bl + 9);
+      }
+      if (clash !== a._off) a.classList.toggle('gon', (a._off = clash));
+      const z = list.length - i;
+      if (z !== a._z) a.style.zIndex = a._z = z;
     }
   }
 

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { makeModel } from '../render/models.js';
 import { NearVfx } from '../vfx/NearVfx.js';
 import { Status } from '../combat/Status.js';
+import { taoHanhVi } from './hanhVi.js';
 import { crowd as CROWD } from '../data/monsters.json';
 import elements from '../data/elements.json';
 import rules from '../data/rules.json';
@@ -114,6 +115,8 @@ export class Monster {
     this.walkT = game.rng.range(0, 10);
     this.velocity = new THREE.Vector3();
     this.surroundAngle = null;
+    this.hasteT = 0;
+    this.habit = taoHanhVi(this); // kiểu đánh riêng (hanhVi.js)
 
     // Thuộc tính tinh anh
     this.dir = new THREE.Vector3(0, 0, 1); // hướng mặt, hiệu ứng bám đọc trực tiếp
@@ -151,9 +154,10 @@ export class Monster {
 
   // indirect: sát thương từ độc, nổ ấn lửa (không bị phản đòn). Trả về lượng máu thực tế mất đi (cho hút máu)
   takeHit(amount, indirect = false, hitElement = null, hitDir = null) {
-    if (this.dead) return 0;
+    if (this.dead || this.immune) return 0;
     const a = this.affix;
     this.wake();
+    if (this.habit && !indirect) amount = this.habit.onHit(amount);
     // Khiên ngũ hành: chặn sát thương tới khi vỡ, phần dư vào máu
     if (this.shield > 0) {
       const block = Math.min(this.shield, amount);
@@ -203,6 +207,13 @@ export class Monster {
     if (this.state === 'return' && Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.stats.leashRange * rules.combat.monsterWakeReturnRatio) return;
     this.aggro = true;
     if (this.pack) for (const m of this.pack) if (!m.dead && m.state !== 'return') m.aggro = true;
+  }
+
+  // Chạy nhanh hơn một lúc (nghe bầy hú gọi)
+  haste(mul, time) {
+    if (this.hasteT <= 0) this.moveSpeed *= mul;
+    this.hasteMul = this.hasteT > 0 ? this.hasteMul : mul;
+    this.hasteT = time;
   }
 
   // Đi tới (x, z); không thấy đường thẳng thì theo bảng chỉ đường
@@ -299,6 +310,7 @@ export class Monster {
     this.cancelAttack();
     this.status.clear();
     if (this.aura) this.aura.release();
+    this.habit?.onDie();
     if (!this.game.benchmarking) {
       this.game.runKills = (this.game.runKills || 0) + 1;
       this.game.player.onKillMonster?.();
@@ -315,7 +327,7 @@ export class Monster {
       this.game.onFieldMonsterKilled?.(this);
     }
     this.game.vfx.play('quai_chet', {
-      element: this.game.mapElement,
+      element: this.element,
       origin: this.obj.position.clone(),
       direction: tmp.subVectors(this.obj.position, this.game.player.pos).setY(0).normalize(),
       radius: this.radius,
@@ -325,6 +337,7 @@ export class Monster {
   }
 
   cancelAttack() {
+    this.habit?.cancel();
     if (this.warnVfx) {
       this.game.vfx.release(this.warnVfx);
       this.warnVfx = null;
@@ -408,7 +421,7 @@ export class Monster {
     }
 
     if (this.affix) this.updateAffix(dt);
-    else if (!this.boss && this.rest()) return true;
+    if (!this.boss && this.rest()) return true;
 
     this.status.update(dt);
     if (this.dead) return true; // chết vì độc
@@ -431,9 +444,10 @@ export class Monster {
     }
     if (this.ccT > 0) {
       this.ccT -= dt;
-      if (this.state === 'windup') this.cancelAttack();
+      if (this.state === 'windup' || this.state === 'habit') this.cancelAttack();
       return true;
     }
+    if (this.hasteT > 0 && (this.hasteT -= dt) <= 0) this.moveSpeed /= this.hasteMul;
     const atkSpeed = this.attackSpeed * this.status.attackMul;
 
     const p = g.player.pos;
@@ -455,6 +469,7 @@ export class Monster {
       this.homeField = g.nav.field(this.home.x, this.home.z, this.homeField);
     }
 
+    if (this.habit) this.habit.update(dt, dist);
     const atk = this.attack;
     switch (this.state) {
       case 'idle':
@@ -548,7 +563,7 @@ export class Monster {
     if (dist < ANIMATE_RANGE) {
       this.model.animate(dt, {
         speed: this.velocity.length(),
-        windup: this.state === 'windup' ? Math.max(0.01, Math.min(1, this.stateT / atk.warningTime)) : 0,
+        windup: this.state === 'windup' ? Math.max(0.01, Math.min(1, this.stateT / atk.warningTime)) : this.habit?.pose || 0,
         lunge: this.state === 'lunge' ? Math.max(0.01, Math.min(1, this.stateT / 0.15)) : 0,
         strike: this.state === 'lunge' || this.state === 'recover',
         move: this.attack.anim,
@@ -656,6 +671,7 @@ export class Monster {
         timing,
       });
     }
+    this.habit?.onAttack(atk);
   }
 
   doStrike() {
@@ -692,7 +708,7 @@ export class Monster {
       this.state = 'lunge';
       this.stateT = 0;
       g.vfx.play(atk.vfxId, {
-        element: this.game.mapElement,
+        element: this.element,
         origin: this.strike.to.clone(),
         direction: s.dir,
         angle: 90,

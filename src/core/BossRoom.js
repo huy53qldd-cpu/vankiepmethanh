@@ -21,7 +21,7 @@ export class BossRoom {
     const centerGroundY = map.heightAt ? map.heightAt(x, z) : 0;
     this.center = new THREE.Vector3(x, centerGroundY, z);
     const span = Math.min(this.rect.x1 - this.rect.x0, this.rect.z1 - this.rect.z0);
-    map.addDrumMark([x, z], span * 0.38, '#c98a3a');
+    this.drumMark = map.addDrumMark([x, z], span * 0.38, '#c98a3a');
     const d = maze.bossGate?.dir || [0, 1];
     this.faceDir = new THREE.Vector3(d[0], 0, d[1]);
     // Boss đứng án ngữ trước cọc 4.2 m giữa Tế Đàn Cổ lộ thiên 46m, bị 3 xiềng xích đồng đen ghìm chặt vào Cọc Trấn Yểm
@@ -197,6 +197,10 @@ export class BossRoom {
   update(dt) {
     const g = this.game;
     const p = g.player;
+    // Đang đánh boss thì vân trống dưới sàn mờ đi, để vòng cảnh báo đòn là thứ nổi nhất trên mặt đất
+    const mo = !this.down && this.boss?.awake ? 0.22 : 1;
+    const vm = this.drumMark.material;
+    if (Math.abs(vm.opacity - mo) > 0.004) vm.opacity += (mo - vm.opacity) * Math.min(1, dt * 2.5);
 
     if (this.stakeSolid) {
       this.resolveEntity(p.pos, p.radius);

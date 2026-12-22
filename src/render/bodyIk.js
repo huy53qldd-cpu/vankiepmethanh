@@ -170,7 +170,7 @@ export function bodyIk(root, straight = []) {
     q2.premultiply(q1);
     up.quaternion.copy(up.parent.getWorldQuaternion(q).invert().multiply(q2));
     clampBoneAxialTwist(up, info.upBindLocalQ, 0.94); // <= 53.8 độ: triệt tiêu hoàn toàn rách/xoắn ống tay áo ở bả vai!
-    if (w < 0.999) up.quaternion.copy(prevUpQ).slerp(up.quaternion, w);
+    if (w < 0.999) up.quaternion.slerp(prevUpQ, 1 - w);
     up.updateMatrixWorld(true);
 
     here(low, b);
@@ -183,9 +183,20 @@ export function bodyIk(root, straight = []) {
     q2.premultiply(q1);
     low.quaternion.copy(low.parent.getWorldQuaternion(q).invert().multiply(q2));
     clampBoneAxialTwist(low, info.lowBindLocalQ, 0.82); // <= 47 độ tại khớp khuỷu bản lề
-    if (w < 0.999) low.quaternion.copy(prevLowQ).slerp(low.quaternion, w);
+    if (w < 0.999) low.quaternion.slerp(prevLowQ, 1 - w);
     low.updateMatrixWorld(true);
   }
 
-  return { here, turn, reach, upright };
+  // Chốt cuối: cẳng tay không xoắn quá max quanh trục của nó; bàn tay giữ nguyên hướng nên vẫn nắm đúng cán
+  function gioiHanXoan([up, low, end], max) {
+    const info = limbCache.get(up);
+    if (!info) return;
+    end.getWorldQuaternion(q2);
+    clampBoneAxialTwist(low, info.lowBindLocalQ, max);
+    low.updateMatrixWorld(true);
+    end.quaternion.copy(low.getWorldQuaternion(q1).invert().multiply(q2));
+    end.updateMatrixWorld(true);
+  }
+
+  return { here, turn, reach, upright, gioiHanXoan };
 }

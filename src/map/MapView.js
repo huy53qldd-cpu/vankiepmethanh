@@ -4,6 +4,7 @@ import { disposeTree } from '../render/disposeTree.js';
 import { FireDecor, placeFire } from './FireDecor.js';
 import { BiomeDecor } from './BiomeDecor.js';
 import { createTerrainSampler } from './TerrainHeight.js';
+import { datMocXuatPhat } from './MocXuatPhat.js';
 
 // Dựng hình 3D cho map theo phong cách của map (themes.json) và cung cấp:
 // va chạm hình tròn với tường, kiểm tra tầm nhìn (tường chắn), đổi tọa độ, cùng Cảnh quan & Cơ chế đặc trưng 10 Map (BiomeDecor).
@@ -40,6 +41,7 @@ export class MapView {
 
     this.biome = new BiomeDecor(this, mapDef, theme);
     this.group.add(this.biome.group);
+    datMocXuatPhat(this, mapDef);
 
     // Mặt trống đồng ở phòng xuất phát làm mốc
     this.addDrumMark(maze.startRoom.center, 3.2, '#d9a441');

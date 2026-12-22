@@ -1,7 +1,7 @@
 {
-  "_note": "3 mức đồ họa (GDD 12.3). renderScale nhân với mật độ điểm ảnh (tối đa maxPixelRatio). shadow: cỡ bản đồ bóng, 0 = tắt. shadowEvery: cập nhật bóng mỗi mấy khung hình (bỏ trống = mọi khung). bloom.scale: độ phân giải lớp sáng so với màn hình. auto: tự chọn, máy cảm ứng bắt đầu ở Trung, máy tính ở Cao; đo mỗi window giây, dưới ngưỡng strikes lần liên tiếp thì hạ 1 mức.",
+  "_note": "3 mức đồ họa (GDD 12.3). renderScale nhân với mật độ điểm ảnh (tối đa maxPixelRatio). foliage: vẽ bao nhiêu phần cây cỏ (bỏ trống = đủ). shadow: cỡ bản đồ bóng, 0 = tắt. shadowEvery: cập nhật bóng mỗi mấy khung hình (bỏ trống = mọi khung). bloom.scale: độ phân giải lớp sáng so với màn hình. auto: tự chọn, máy cảm ứng bắt đầu ở Trung, máy tính ở Cao; đo mỗi window giây, dưới ngưỡng strikes lần liên tiếp thì hạ 1 mức.",
   "levels": {
-    "low": { "name": "Thấp", "maxPixelRatio": 2, "renderScale": 0.75, "shadow": 512, "shadowEvery": 2, "bloom": null },
+    "low": { "name": "Thấp", "maxPixelRatio": 2, "renderScale": 0.55, "foliage": 0.6, "shadow": 512, "shadowEvery": 2, "bloom": null },
     "mid": { "name": "Trung", "maxPixelRatio": 2, "renderScale": 0.8, "shadow": 1024, "bloom": { "scale": 0.5, "strength": 0.35, "threshold": 0.82 } },
     "high": { "name": "Cao", "maxPixelRatio": 2.5, "renderScale": 0.8, "shadow": 1536, "bloom": { "scale": 1, "strength": 0.45, "threshold": 0.8 } }
   },

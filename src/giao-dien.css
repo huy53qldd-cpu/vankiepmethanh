@@ -152,6 +152,11 @@
   color: #ffd9a0;
 }
 
+/* Nền đỏ cũ của nút chính lòi ra ngoài bốn góc khung vẽ */
+.overlay .bag-box .main {
+  background: none;
+}
+
 /* Bảng Đạo Hiệu Hiệp Khách & Ngũ Hành ngay trên thanh máu */
 #hero-nameplate {
   --el-col: #f6cf78;
@@ -4314,4 +4319,108 @@ body.carousel-3d-open #quest-track {
 body.lang #btn-hpill,
 body.kiep #btn-hpill {
   display: none;
+}
+
+/* Màn chuyển tầng (src/ui/ManTai.js) */
+#chuyen-tang {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--mau, #d9a441) 26%, #140c07) 0%, #0b0705 68%);
+  color: #f6e3bd;
+  transition: opacity 0.36s ease-out;
+}
+#chuyen-tang[hidden] {
+  display: none;
+}
+#chuyen-tang.tan {
+  opacity: 0;
+  pointer-events: none;
+}
+.ct-khung {
+  width: min(520px, 80vw);
+  text-align: center;
+}
+.ct-hanh {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background-size: 500% 100%;
+  box-shadow: 0 0 0 2px #1a0f08, 0 0 34px color-mix(in srgb, var(--mau, #d9a441) 65%, transparent);
+}
+.ct-tang {
+  font-size: 15px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--mau, #d9a441) 55%, #fff3d6);
+}
+.ct-ten {
+  margin: 2px 0 16px;
+  font: 700 28px/1.2 'Playfair Display', serif;
+  text-wrap: balance;
+}
+.ct-thanh {
+  height: 10px;
+  padding: 2px;
+  border: 1px solid #a9793a;
+  border-radius: 6px;
+  background: #1c110a;
+}
+.ct-thanh i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a8691f, #ffdc8a);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.18s linear;
+}
+.ct-meo {
+  margin-top: 14px;
+  min-height: 2.8em;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #d9c39a;
+  text-wrap: balance;
+}
+
+/* Mất quyền vẽ 3D (src/ui/MatHinh.js) */
+#mat-hinh {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: #f4e6c8;
+  background: #140c08;
+  font-size: 16px;
+}
+
+#mat-hinh b {
+  font-size: 22px;
+  color: #e9c46a;
+}
+
+#mat-hinh p {
+  max-width: 420px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+#mat-hinh button {
+  min-width: 180px;
+  min-height: 50px;
+  border: 1px solid #e9c46a;
+  border-radius: 10px;
+  color: #fff3d2;
+  background: #7a1f16;
+  font: inherit;
+  font-weight: 700;
 }

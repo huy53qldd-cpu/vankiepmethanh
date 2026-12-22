@@ -155,18 +155,20 @@ const BIOME_PRESETS = {
     dread: { radius: 44, background: '#784838', sky: '#c47e5a', earth: '#462a1c', ambient: 0.98, sunColor: '#ff9654', sun: 1.22, rimColor: '#ffc466', rim: 1.22 },
   },
 
-  // Map 8 — Cổ địa đạo Đất Thép · Củ Chi: Hơi Dark · Hầm đất đỏ thâm trầm & đèn dầu mù u ấm
+  // Map 8 — Cổ địa đạo Đất Thép · Củ Chi: Hơi Dark · Hầm đất sét xám nâu, vách đất đỏ & đèn dầu mù u ấm
+  // Nền giữ màu trung tính: quái, đòn hành Hỏa và vòng cảnh báo đều đỏ cam, nền đỏ nữa thì không nhìn ra gì
   dia_dao_cu_chi: {
     tier: 'dark_fantasy',
-    background: '#281812',
+    background: '#1f1b19',
     fog: [23, 66],
-    mist: ['#2e1c15', '#5e3c2c'],
-    moteColor: '#ffb86c',
-    bricks: { floorTint: '#9a7258', wildTint: '#8c644a', wallTint: '#8c5e44', topTint: '#527846', moss: '#5c8248', patch: 0.32 },
+    mist: ['#28221e', '#56493e'],
+    moteColor: '#ffd49a',
+    light: { color: '#ffbe7a', pool: '#3a2412' },
+    bricks: { floorTint: '#8f9088', wildTint: '#848373', wallTint: '#8c6b54', topTint: '#527846', moss: '#5c8248', patch: 0.32 },
     jungleTint: '#8eb878',
     jungleBright: 0.98,
-    colors: { sky: '#a87c62', earth: '#422418', ambient: 1.12, sunColor: '#ffbe7c', sun: 1.22, rimColor: '#ffad66', rim: 1.16 },
-    dread: { radius: 44, background: '#180d0a', sky: '#784c38', earth: '#28130c', ambient: 0.9, sunColor: '#f07c44', sun: 1.0, rimColor: '#ff6e38', rim: 1.3 },
+    colors: { sky: '#97a5b0', earth: '#3a3029', ambient: 1.3, sunColor: '#f4e2c6', sun: 1.3, rimColor: '#8fd8cc', rim: 1.16 },
+    dread: { radius: 44, background: '#180d0a', sky: '#6e6460', earth: '#28201c', ambient: 1.0, sunColor: '#e8b48c', sun: 1.05, rimColor: '#ff8a50', rim: 1.3 },
   },
 
   // Map 9 — Chân núi Tản Viên: Chạng vạng sương lam tím linh sơn & đỉnh đồng rực lửa
@@ -263,12 +265,12 @@ const BIOME_PRESETS = {
   // Map 16 — Đê vỡ: Hơi Dark · Mưa lũ mây chì sông Hồng
   de_vo: {
     tier: 'dark_fantasy',
-    background: '#263442',
-    fog: [24, 70],
-    mist: ['#2c3c4c', '#5e7282'],
+    background: '#33434f',
+    fog: [26, 76],
+    mist: ['#384a58', '#6c8292'],
     moteColor: '#a8d4ec',
-    bricks: { floorTint: '#8e7c6c', wildTint: '#7e6c5a', wallTint: '#7e6e60', topTint: '#526852', moss: '#527858', patch: 0.32 },
-    colors: { sky: '#7e96ab', earth: '#3c3028', ambient: 1.12, sunColor: '#bcd2e6', sun: 1.22, rimColor: '#ffd175', rim: 1.22 },
+    bricks: { floorTint: '#a89c92', wildTint: '#9a8e80', wallTint: '#7e6e60', topTint: '#526852', moss: '#527858', patch: 0.32 },
+    colors: { sky: '#a6bacb', earth: '#54483c', ambient: 1.72, sunColor: '#d2e0ee', sun: 1.75, rimColor: '#ffd175', rim: 1.22 },
   },
 
   // Map 17 — Đầm Dạ Trạch: Hơi Dark · Sương mù đầm lầy huyền bí (Kiểu Đảo Tsurumi)
@@ -351,12 +353,12 @@ const BIOME_PRESETS = {
   // Map 23 — Nghĩa địa thuyền cổ: Hơi Dark · Vịnh sương chàm tịch mịch & đèn bão ma trơi
   nghia_dia_thuyen_co: {
     tier: 'dark_fantasy',
-    background: '#162634',
-    fog: [24, 68],
-    mist: ['#1c3040', '#48687c'],
+    background: '#20364a',
+    fog: [26, 74],
+    mist: ['#264054', '#587c92'],
     moteColor: '#7ef0d8',
-    bricks: { floorTint: '#7c8a94', wildTint: '#6a7c84', wallTint: '#6c7a84', topTint: '#465c64', moss: '#48988c', patch: 0.32 },
-    colors: { sky: '#6c98b0', earth: '#243038', ambient: 1.12, sunColor: '#9ecce0', sun: 1.2, rimColor: '#72ebd8', rim: 1.24 },
+    bricks: { floorTint: '#9aa8b2', wildTint: '#8a9ca4', wallTint: '#6c7a84', topTint: '#465c64', moss: '#48988c', patch: 0.32 },
+    colors: { sky: '#94bfd4', earth: '#3a4a56', ambient: 1.75, sunColor: '#bfe0ee', sun: 1.8, rimColor: '#72ebd8', rim: 1.24 },
   },
 
   // Map 24 — Rừng san hô đáy vịnh: Thủy cung san hô sáng trong (Kiểu Fontaine dưới nước)
@@ -406,15 +408,16 @@ const BIOME_PRESETS = {
     colors: { sky: '#80e4d8', earth: '#26524c', ambient: 1.26, sunColor: '#b8fcea', sun: 1.4, rimColor: '#7afce2', rim: 1.12 },
   },
 
-  // Map 28 — Núi lửa ngầm ngoài khơi: Hơi Dark · Đáy biển tối rực nham thạch đỏ cam
+  // Map 28 — Núi lửa ngầm ngoài khơi: Hơi Dark · Nền đá bazan xám lam, chỉ khe nham thạch là đỏ cam
   nui_lua_ngam: {
     tier: 'dark_fantasy',
-    background: '#261214',
+    background: '#151823',
     fog: [24, 68],
-    mist: ['#301618', '#682c28'],
+    mist: ['#1c202e', '#46404e'],
     moteColor: '#ff8c48',
-    bricks: { floorTint: '#826c66', wildTint: '#94604e', wallTint: '#705a56', topTint: '#544042', moss: '#d85828', patch: 0.34 },
-    colors: { sky: '#a8685c', earth: '#341818', ambient: 1.12, sunColor: '#ffa86e', sun: 1.24, rimColor: '#6ce4ff', rim: 1.28 },
+    light: { color: '#ffa868', pool: '#4a200e' },
+    bricks: { floorTint: '#7f8a9c', wildTint: '#7d8494', wallTint: '#666f80', topTint: '#484e5e', moss: '#d85828', patch: 0.34 },
+    colors: { sky: '#93a2c0', earth: '#2c2a34', ambient: 1.35, sunColor: '#f2dcd0', sun: 1.35, rimColor: '#ff9a5c', rim: 1.28 },
   },
 
   // Map 29 — Mắt bão biển Đông: Hơi Dark · Vòng mây bão xanh thép & cột sét kim quang
@@ -485,7 +488,7 @@ export function applyTienCanhToTheme(res, def) {
   // Cường độ đèn đuốc bản địa cân bằng theo từng tầng sáng:
   const lampPower = isBright ? 6.0 : isTwilight ? 22 : 36;
   const heroLamp = isBright ? 2.6 : isTwilight ? 7.8 : 11.5;
-  const poolHex = isBright ? '#14120c' : isTwilight ? '#462a10' : res.light?.pool || '#6e3410';
+  const poolHex = isBright ? '#14120c' : isTwilight ? '#462a10' : preset.light?.pool || res.light?.pool || '#6e3410';
 
   const out = {
     ...res,
@@ -504,6 +507,7 @@ export function applyTienCanhToTheme(res, def) {
     },
     light: {
       ...res.light,
+      ...preset.light,
       power: lampPower,
       hero: heroLamp,
       gloss: isBright ? Math.min(0.08, res.light?.gloss ?? 0.08) : Math.min(0.22, res.light?.gloss ?? 0.18),

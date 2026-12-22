@@ -13,7 +13,7 @@
         { "type": "kill", "weight": 5, "map": [-3, 0], "need": [12, 18] },
         { "type": "collect", "weight": 4, "map": [-3, 0], "need": [4, 6], "rate": 0.5 }
       ],
-      "reward": { "exp": 5, "coin": 30, "items": [{ "quality": "ha", "chance": 0.5 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 1, "chance": 1 }] }
+      "reward": { "exp": 8, "coin": 30, "items": [{ "quality": "ha", "chance": 0.5 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 1, "chance": 1 }] }
     },
     {
       "id": "thuong", "name": "Thường", "color": "#5fb4ff",
@@ -22,7 +22,7 @@
         { "type": "collect", "weight": 4, "map": [-2, 0], "need": [6, 9], "rate": 0.35 },
         { "type": "leader", "weight": 3, "map": [-2, 0], "need": [2, 3] }
       ],
-      "reward": { "exp": 12, "coin": 70, "items": [{ "quality": "trung", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 1, "chance": 1 }, { "id": "mat_ong_rung", "n": 1, "chance": 0.5 }] }
+      "reward": { "exp": 18, "coin": 70, "items": [{ "quality": "trung", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 1, "chance": 1 }, { "id": "mat_ong_rung", "n": 1, "chance": 0.5 }] }
     },
     {
       "id": "kho", "name": "Khó", "color": "#c98bff",
@@ -32,7 +32,7 @@
         { "type": "leader", "weight": 3, "map": [-1, 0], "need": [5, 6] },
         { "type": "kill", "weight": 2, "map": [-1, 0], "need": [70, 85] }
       ],
-      "reward": { "exp": 25, "coin": 150, "items": [{ "quality": "thuong", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 2, "chance": 1 }, { "id": "ho_kiep_dan", "n": 1, "chance": 0.5 }] }
+      "reward": { "exp": 36, "coin": 150, "items": [{ "quality": "thuong", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 2, "chance": 1 }, { "id": "ho_kiep_dan", "n": 1, "chance": 0.5 }] }
     },
     {
       "id": "thach_thuc", "name": "Thách thức", "color": "#ff7a45",
@@ -41,7 +41,7 @@
         { "type": "leader", "weight": 3, "map": [0, 0], "need": [10, 12] },
         { "type": "kill", "weight": 2, "map": [0, 0], "need": [140, 160] }
       ],
-      "reward": { "exp": 45, "coin": 300, "items": [{ "quality": "thuong", "chance": 1 }, { "quality": "trung", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 3, "chance": 1 }, { "id": "ho_kiep_dan", "n": 1, "chance": 1 }], "material": 1 }
+      "reward": { "exp": 65, "coin": 300, "items": [{ "quality": "thuong", "chance": 1 }, { "quality": "trung", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 3, "chance": 1 }, { "id": "ho_kiep_dan", "n": 1, "chance": 1 }], "material": 1 }
     }
   ],
   "_pieceNote": "Tên mảnh rơi: theo loài nếu có, không thì theo kiểu đánh.",

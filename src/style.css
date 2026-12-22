@@ -225,10 +225,56 @@ body {
   position: absolute;
   left: 0;
   top: 0;
-  width: 44px;
-  height: 5px;
+  width: 58px;
+  height: 10px;
+}
+
+.mob-bar .track {
+  height: 100%;
+  box-sizing: border-box;
   background: rgba(11, 8, 6, 0.8);
   border: 1px solid rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+
+/* Vòng ngũ hành: cùng hình với màn chọn hành, cắt nhỏ bằng tools/cat_hanh_nho.py */
+.hanh-nho {
+  --o: 26px;
+  display: inline-block;
+  width: var(--o);
+  height: var(--o);
+  border-radius: 50%;
+  background: url('./assets/giao-dien/hanh_nho.webp') 0 0 / 500% 100% no-repeat;
+}
+
+.hanh-nho[data-hanh='moc'] {
+  background-position-x: 25%;
+}
+
+.hanh-nho[data-hanh='thuy'] {
+  background-position-x: 50%;
+}
+
+.hanh-nho[data-hanh='hoa'] {
+  background-position-x: 75%;
+}
+
+.hanh-nho[data-hanh='tho'] {
+  background-position-x: 100%;
+}
+
+.mob-bar .hanh-nho {
+  position: absolute;
+  left: calc(var(--o) * -0.72);
+  top: 50%;
+  margin-top: calc(var(--o) / -2);
+  box-shadow: 0 0 0 1px #1a0f08, 0 1px 3px #000;
+}
+
+#boss-bar .hanh-nho {
+  --o: 24px;
+  margin-right: 6px;
+  vertical-align: middle;
 }
 
 .mob-bar .fill {
@@ -237,7 +283,7 @@ body {
   transform-origin: left center;
 }
 
-.mob-bar.broken {
+.mob-bar.broken .track {
   border-color: #f4e3a8;
   box-shadow: 0 0 4px #f4e3a8;
 }
@@ -442,8 +488,15 @@ body {
 }
 
 .mob-bar.elite {
-  width: 96px;
-  height: 7px;
+  width: 100px;
+  height: 12px;
+}
+
+.mob-bar.elite .hanh-nho {
+  --o: 34px;
+}
+
+.mob-bar.elite .track {
   border-color: var(--vang-kim);
 }
 
@@ -459,11 +512,12 @@ body {
 
 .mob-bar .name {
   position: absolute;
-  left: 50%;
-  bottom: 13px;
-  transform: translateX(-50%);
+  left: 9px;
+  top: calc(100% + 3px);
+  min-width: calc(100% - 9px);
+  text-align: center;
   font: 700 11px/1 system-ui, sans-serif;
-  color: #ffc46a;
+  color: #fff3d8;
   text-shadow: 0 0 3px #000, 0 1px 2px #000;
   white-space: nowrap;
 }
@@ -781,6 +835,29 @@ body {
   color: #ffd98a;
 }
 
+.mob-bar.gon .name {
+  visibility: hidden;
+}
+
+.mob-bar.elite .name {
+  left: 12px;
+  min-width: calc(100% - 12px);
+  color: #ffc46a;
+}
+
+.mob-bar.cu-yeu .name {
+  color: #ffb076;
+}
+
+.mob-bar.yeu-tuong .name {
+  color: #7ef7dc;
+}
+
+.mob-bar.dai-yeu .name {
+  color: #ffd86b;
+  text-shadow: 0 0 8px rgba(255, 120, 30, 0.9), 0 1px 2px #000;
+}
+
 .dmg.coin {
   color: #ffd24a;
   font-size: 15px;
@@ -793,6 +870,7 @@ body {
 }
 
 /* Trong làng: ẩn phần chỉ dùng khi đánh nhau */
+body.kiep :is(#seals, #compass, #minimap-box, #quest-track, #boss-bar),
 body.lang :is(#seals, #enrage-clock, #boss-bar, #compass, #minimap, #btn-attack) {
   display: none;
 }

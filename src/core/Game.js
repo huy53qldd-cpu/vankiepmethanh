@@ -21,6 +21,8 @@ import { SealQuest } from './SealQuest.js';
 import { BossRoom } from './BossRoom.js';
 import { Secrets } from './Secrets.js';
 import { Boss } from '../ai/Boss.js';
+import { DonCho } from '../ai/DonCho.js';
+import { themDonTinhAnh } from '../ai/hanhVi.js';
 import { Traps } from '../map/Traps.js';
 import { Nav } from '../map/Nav.js';
 import { makeRng } from './rng.js';
@@ -59,7 +61,7 @@ export function themeFor(def) {
 
 // Ghép mọi phần của một map: mê cung, mây mù, nhân vật, quái, đánh thường, VFX.
 
-const MONSTERS = Object.fromEntries((monstersData.data || monstersData).map((m) => [m.id, m]));
+const MONSTERS = Object.fromEntries((monstersData.data || monstersData).map((m) => [m.id, themDonTinhAnh(m)]));
 const BOSSES = Object.fromEntries(bossesData.data.map((b) => [b.id, b]));
 const BORROW = comboData.borrow || {};
 const SKILLS = Object.fromEntries((mainWeapons.data || mainWeapons).map((s) => [s.id, s]));
@@ -197,6 +199,7 @@ export class Game {
     this.ui = ui;
     this.feel = feel;
     this.vfx = new VfxManager(scene, { quality: 'mid' });
+    this.strikes = new DonCho(this); // đòn tròn hẹn giờ của quái và boss
 
     const initGender = char?.gender === 'nu' ? 'nu' : playerCfg.gender || 'nam';
     this.player = new Player(makeHero(initGender), { ...playerCfg, gender: initGender, name: char?.name || '' });
@@ -313,23 +316,33 @@ export class Game {
   // Dựng một map (GDD 2.1): mê cung, mây mù, quái, ấn triện, phòng boss, bẫy, kho báu.
   // Ảnh tường và sàn của theme phải nạp trước (loadBricks).
   loadMap(mapId, saved = null) {
+    const steps = this.loadSteps(mapId, saved);
+    while (!steps.next().done);
+  }
+
+  // Như loadMap nhưng chia nhỏ: mỗi lần yield trả về phần đã xong (0..1), để màn chuyển tầng vẽ kịp thanh tải.
+  // this.world chỉ có giá trị khi dựng xong hẳn, trước đó main.js không chạy trận đấu.
+  *loadSteps(mapId, saved = null) {
     if (this.world) this.unloadMap();
+    yield 0.05;
     this.mapDef = (mapsData.data || mapsData).find((m) => m.id === mapId);
     if (!this.mapDef) throw new Error(`Không có map ${mapId} trong maps.json`);
     this.mapElement = this.mapDef.element;
     this.theme = themeFor(this.mapDef);
-    this.world = new THREE.Group();
-    this.world.name = mapId;
-    this.root.add(this.world);
-    this.scene = this.world;
+    const world = new THREE.Group();
+    world.name = mapId;
+    this.scene = world;
 
     const L = this.mapDef.layout;
     this.maze = generateMaze(this.mapDef.seed, L);
     this.rng = this.maze.rng;
-    this.map = new MapView(this.world, this.maze, L, this.theme, this.mapDef);
+    yield 0.12;
+    this.map = new MapView(world, this.maze, L, this.theme, this.mapDef);
+    yield 0.5;
     applyTienCanhDecorPass(this.map.group, this.theme);
-    this.fog = new Fog(this.world, this.map, L, this.theme.mist, this.theme.cloudAlpha ?? 1);
+    this.fog = new Fog(world, this.map, L, this.theme.mist, this.theme.cloudAlpha ?? 1);
     this.nav = new Nav(this.map);
+    yield 0.58;
 
     this.monsters = [];
     this.surroundRef = 0;
@@ -354,7 +367,10 @@ export class Game {
       L.loopChance,
     ].join('x');
     this.applyProgress(saved?.layout === this.layoutKey ? saved : {});
-    this.startRun();
+    yield 0.64;
+    for (const k of this.runSteps()) yield 0.64 + k * 0.36;
+    this.root.add(world);
+    this.world = world;
   }
 
   // Bỏ map đang chơi, trả lại hết bộ nhớ GPU của nó (trước khi sang map khác)
@@ -362,6 +378,7 @@ export class Game {
     this.save();
     for (const m of this.monsters) m.dispose();
     this.monsters = [];
+    this.strikes.clear();
     this.attack.reset();
     this.subSkill?.reset();
     this.vfx.clear();
@@ -962,8 +979,13 @@ export class Game {
 
   // Bắt đầu (hoặc chơi lại) map. Bố cục giữ nguyên theo seed; quái hồi lại (GDD 2.3).
   startRun() {
+    for (const _ of this.runSteps());
+  }
+
+  *runSteps() {
     for (const m of this.monsters) m.dispose();
     this.monsters = [];
+    this.strikes.clear();
     this.attack.reset();
     this.subSkill?.reset();
     this.vfx.clear();
@@ -973,7 +995,10 @@ export class Game {
     this.hpOn = 0;
     this.respawnQueue = [];
     this.respawnT = 0;
-    for (const s of this.spawnPlan) this.spawnSlot(s);
+    for (let i = 0; i < this.spawnPlan.length; i++) {
+      this.spawnSlot(this.spawnPlan[i]);
+      if (i % 10 === 9) yield (i / this.spawnPlan.length) * 0.85;
+    }
     this.uniqueKillProgress = 0;
     this.dynamicGiantsSpawned = 0;
     this.uniqueBossSpawned = false;
@@ -982,6 +1007,7 @@ export class Game {
     this.elitePlan.forEach((s, index) => {
       if (!this.quest.downed.has(index)) this.spawnMonster(s.id, s.x, s.z, { affix: affixes[index], group: { index, alive: 0 } });
     });
+    yield 0.9;
     this.bossRoom.restart();
     if (!this.bossRoom.down) this.spawnBoss();
     this.traps.reset();
@@ -1029,7 +1055,7 @@ export class Game {
     );
     // Khiên đồng: quái đánh trúng bị phản hiệu ứng hành (skill vũ khí phụ mang hành nhân vật, GDD 6) và khiên lóe sóng đồng
     if (this.player.guard?.reflect && !monster.dead) {
-      monster.status.apply(this.player.element, _defCombatScratch);
+      monster.status.apply(this.player.element, pc);
       if (this.player.guard.vfx) this.vfx.retrigger(this.player.guard.vfx);
     }
     this.hurtPlayer(amount, this.feel.hurtShake);
@@ -1096,6 +1122,7 @@ export class Game {
     this.updateRespawn(simDt);
     this.separateMonsters();
     this.quest.update(simDt);
+    this.strikes.update(mobDt);
     this.bossRoom.update(mobDt);
     this.secrets.update(simDt);
     this.traps.update(mobDt);

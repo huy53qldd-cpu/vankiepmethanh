@@ -3,6 +3,18 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-22, Claude làm lại hoạt ảnh và VFX Rìu xéo, Giáo, Chuỗi hạt cườm (HUY giao, chờ HUY chơi thử trên điện thoại):**
+  - Hoạt ảnh: bảng tư thế `RIU`, `GIAO`, `CHAU` trong `src/render/vo_thuat.js`; nối vào `can_dai.js` và `ngoc_tho.js`. Muốn đổi dáng thì sửa số trong bảng. ĐỪNG để file phụ trong `src/render/weapons/`: thư mục đó nạp tự động, file lạ làm game không mở được.
+  - VFX: khối dùng chung `src/vfx/effects/_khoi/net_muc.js` và sáu file `ds_rx_attack*`, `ds_gi_attack*`, `ps_cc_attack*`. `smoothstep` của máy khi hai mốc trùng nhau sẽ vẽ ra ô vuông sáng (đã gặp trên máy tính), nên trong file này đã thay bằng hàm `mem`.
+  - Sửa lỗi cũ trong `src/render/bodyIk.js`: hàm `reach` với lực dưới 1 trước đây không có tác dụng. Đã đo lại đủ 12 vũ khí, Nam và Nữ, đạt quy tắc vàng.
+  - `src/render/weaponAudit.js`: với rìu và giáo đã nới giới hạn độ sát thân, vị trí tay so với ngực và độ cao lưỡi, vì tư thế mới có lấy đà sau lưng và bổ chạm đất. Giới hạn tay bám cán và cổ tay giữ nguyên, trừ tay trái nới từ 1,65 lên 2 cm.
+  - Đo trên máy tính: đòn nặng nhất thêm khoảng 2,6 ms mỗi khung. Chưa đo trên iPhone.
+- **2026-12-22, sửa 27 mục trong bản kiểm thử toàn game (HUY yêu cầu; mục 6 "mở sẵn 30 tầng" là cố ý, giữ nguyên):** danh sách ở `docs/KiemThu_ToanGame_2026-12-22.html`.
+  - Chống khựng: `src/render/giuChuongTrinh.js` giữ chương trình vẽ, `src/render/chuanBiTang.js` nạp trước, `src/ui/ManTai.js` là màn chờ. Đổi tầng mất khoảng 4,5–11 giây có màn chờ, vào trận không còn khung nào quá 100 ms ở Map 9.
+  - Quái: `src/ai/hanhVi.js`, `src/ai/DonCho.js`. Boss: `src/ai/tranBoss.js`. Cọc mốc chỗ xuất phát: `src/map/MocXuatPhat.js`. Mất hình do điện thoại thu hồi bộ nhớ: `src/ui/MatHinh.js`.
+  - Bẫy cần nhớ: `tools/excel_sang_json.py` ghi đè số đã chỉnh tay trong `main_weapons.json`, đừng chạy khi chưa cập nhật Excel. Màu trong `themes.json` bị `TienCanhPreset.js` ghi đè.
+  - Còn lại: dáng Nữ trong trận và hình hai viên đan cần Gemini vẽ, đơn soạn sẵn ở `docs/hinh-dich/DonHang_NuTranVaDan.md`, CHƯA GỬI, chờ HUY đồng ý. Quái Hồi 3 do tab Xưởng file GLB làm.
+- **2026-12-22, vòng ngũ hành và tên trên đầu quái (HUY vẽ mẫu):** `_makePlate`, `_tidyPlates` trong `src/ui/Hud.js`, kiểu `.mob-bar`, `.hanh-nho` trong `src/style.css`. Hình `hanh_nho.webp` cắt từ `ngu_hanh.webp` bằng `tools/cat_hanh_nho.py`; vẽ lại hình ngũ hành thì chạy lại tool. Thanh boss cũng có vòng hành. Ảnh `docs/anh-chup/thanh_mau_ngu_hanh.jpg`.
 - **2026-12-22, quái nhỏ lẻ và hệ nhiệm vụ (HUY yêu cầu, chờ HUY chơi thử):**
   - Rải quái: `src/core/SpawnPlan.js`, số ở `src/data/spawning.json` (tổng số quái vẫn ở `maps.json`). Quái lẻ, tốp, bãi; đi loanh quanh (`Monster.wander`); quái hiền; mọc lại (`Game.updateRespawn`). Tu vi mỗi con vẫn chia theo tổng số quái nên quét sạch một tầng được như cũ, nhưng quái mọc lại cho thêm tu vi.
   - Nhiệm vụ: luật và lưu `src/core/QuestLog.js` (nằm trong `save.data.quests`), bảng `src/ui/QuestPanel.js`, số ở `src/data/quests.json`. Ô theo dõi `#quest-track`, dấu `!` và `?` trên đầu Cụ Tiên Chỉ.

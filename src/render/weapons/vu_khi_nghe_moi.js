@@ -678,7 +678,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
   function xbowRecoilEnv(afterSec) {
     if (afterSec <= 0) return 0;
     const rise = clamp01(afterSec / 0.026);
-    const decay = Math.exp(-Math.max(0, afterSec - 0.022) * 8.2);
+    const decay = Math.exp(-Math.max(0, afterSec - 0.034) * 6.2);
     return rise * decay;
   }
 
@@ -724,7 +724,7 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
 
         // XUNG GIẬT THÂN TRÊN MẠNH MẼ KHI BẮN NỎ LIÊN CHÂU: báng nỏ thúc thẳng vào vai phải làm ngực ngửa giật về sau + xoắn vai phải!
         if (rec > 0.004) {
-          idlePose.p.z -= 0.048 * rec;
+          idlePose.p.z -= 0.08 * rec;
           idlePose.p.y -= 0.018 * rec;
           if (iSpine >= 0) {
             idlePose.q[iSpine].multiply(q.setFromAxisAngle(X_AXIS, -0.085 * rec));
@@ -898,12 +898,12 @@ function make(id, { root, bones = [], bone, isFemale = false, mocap }) {
       here(right.arm[0], rShLocal);
       const runBob = carryK > 0.05 ? Math.sin((s.idleT || 0) * 10.5) * 0.016 * carryK : 0;
       const baseX = (isFemale ? -0.155 : -0.185) + 0.075 * carryK;
-      const baseY = Math.max(isFemale ? 1.195 : 1.245, rShLocal.y - 0.1) - 0.1 * carryK + runBob + kick * 0.024;
-      const baseZ = (isFemale ? 0.195 : 0.215) + 0.068 * carryK - kick * 0.115;
+      const baseY = Math.max(isFemale ? 1.195 : 1.245, rShLocal.y - 0.1) - 0.1 * carryK + runBob + kick * 0.036;
+      const baseZ = (isFemale ? 0.195 : 0.215) + 0.068 * carryK - kick * 0.17;
       xbowGripPos.set(baseX, baseY, baseZ);
 
       // Góc nòng nỏ: khi bắn giật hất mũi nỏ lên đanh gọn (+15..22 độ); khi chạy xoay chéo 28 độ ngang ngực
-      const pitchUp = kick * 0.27 - carryK * 0.22;
+      const pitchUp = kick * 0.4 - carryK * 0.22;
       const yawCarry = -0.04 * (1 - carryK) + carryK * 0.48;
       const rollCant = -0.05 * (1 - carryK) + carryK * 0.14;
       const xbowQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-pitchUp, yawCarry, rollCant, 'YXZ'));

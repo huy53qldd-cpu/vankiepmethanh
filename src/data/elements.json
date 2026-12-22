@@ -14,5 +14,5 @@
     "tho":  { "name": "Thổ",  "primary": "#c95b14", "secondary": "#5c3318", "glow": "#ff9e42", "dark": "#170e08" }
   },
   "warningColor": "#d9381e",
-  "targetRingColor": "#ff6a2a"
+  "targetRingColor": "#fff0c2"
 }

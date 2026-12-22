@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import timingTable from '../data/vfx_timing.json';
 import elements from '../data/elements.json';
 import { createPlaceholder } from './placeholder/index.js';
+import { donHieuUng } from '../render/giuChuongTrinh.js';
 
 // Quản lý vòng đời hiệu ứng (GDD 11.5).
 // - Tìm hiệu ứng thật trong src/vfx/effects/<vfxId>.js (của AI VFX); chưa có thì dùng hiệu ứng tạm.
@@ -85,10 +86,33 @@ export class VfxManager {
       }
     }
 
+    const ctx = this.makeCtx(opts, timing, this.scene);
+    const inst = def ? def.create(ctx) : createPlaceholder(vfxId, ctx);
+    const h = {
+      id: vfxId,
+      inst,
+      timing,
+      loop,
+      t: 0,
+      phase: timing.charge <= 0 ? 'burst' : 'charge',
+      released: false,
+      budget,
+      real: !!def,
+      unscaled: opts.unscaled ?? UNSCALED_IDS.has(vfxId),
+      at: opts.targetPoint && !opts.live ? ctx.targetPoint : ctx.origin,
+    };
+    this.particleBudgetUsed += budget;
+    this.callPhase(h, h.phase);
+    this.active.push(h);
+    return h;
+  }
+
+  // Những gì một hiệu ứng được biết khi dựng (GDD 11.5)
+  makeCtx(opts, timing, scene) {
     // live: hiệu ứng BÁM đọc direction, targetPoint đang thay đổi (hào quang tinh anh), nên không clone
     const vec = (v) => (opts.live ? v : v.clone());
-    const ctx = {
-      scene: this.scene,
+    return {
+      scene,
       quality: this.quality,
       element: opts.element || 'kim',
       palette: VfxManager.palette(opts.element || 'kim'),
@@ -113,24 +137,27 @@ export class VfxManager {
       giaiRank: opts.giaiRank ?? 0,
       prismatic: !!opts.prismatic,
     };
-    const inst = def ? def.create(ctx) : createPlaceholder(vfxId, ctx);
-    const h = {
-      id: vfxId,
-      inst,
-      timing,
-      loop,
-      t: 0,
-      phase: timing.charge <= 0 ? 'burst' : 'charge',
-      released: false,
-      budget,
-      real: !!def,
-      unscaled: opts.unscaled ?? UNSCALED_IDS.has(vfxId),
-      at: opts.targetPoint && !opts.live ? ctx.targetPoint : ctx.origin,
-    };
-    this.particleBudgetUsed += budget;
-    this.callPhase(h, h.phase);
-    this.active.push(h);
-    return h;
+  }
+
+  // Dựng thử các hiệu ứng sắp dùng vào nhóm riêng, không vẽ, không tiếng: để máy biên dịch sẵn trong màn tải (render/chuanBiTang.js).
+  // list: [[vfxId, opts], …]. Trả về hàm dọn; chương trình vẽ vẫn được giữ lại sau khi dọn.
+  rehearse(list, group) {
+    const insts = [];
+    for (const [id, opts] of list) {
+      const def = REAL[id];
+      if (!def) continue;
+      try {
+        const inst = def.create(this.makeCtx(opts, { charge: 100, burst: 200, fade: 200 }, group));
+        insts.push(inst);
+        inst.onPhase?.('charge');
+        inst.update(0.016, 'charge', 16);
+        inst.onPhase?.('burst');
+        inst.update(0.016, 'burst', 116);
+      } catch (e) {
+        console.warn('Dựng thử hiệu ứng', id, e);
+      }
+    }
+    return () => donHieuUng(() => insts.forEach((i) => i.dispose()));
   }
 
   callPhase(h, phase) {
@@ -164,7 +191,7 @@ export class VfxManager {
   stop(h) {
     const i = this.active.indexOf(h);
     if (i < 0) return;
-    h.inst.dispose();
+    donHieuUng(() => h.inst.dispose());
     this.particleBudgetUsed -= h.budget;
     this.active.splice(i, 1);
   }
@@ -220,7 +247,7 @@ export class VfxManager {
       h.inst.update(stepDt, h.phase, h.t);
       const end = h.loop ? h.phase === 'fade' && h.t >= charge + burst + fade : h.t >= charge + burst + fade;
       if (end || (h.inst.isDone && h.inst.isDone())) {
-        h.inst.dispose();
+        donHieuUng(() => h.inst.dispose());
         this.particleBudgetUsed -= h.budget;
         this.active.splice(i, 1);
       }
@@ -231,7 +258,9 @@ export class VfxManager {
   }
 
   clear() {
-    for (const h of this.active) h.inst.dispose();
+    donHieuUng(() => {
+      for (const h of this.active) h.inst.dispose();
+    });
     this.active.length = 0;
     this.particleBudgetUsed = 0;
   }

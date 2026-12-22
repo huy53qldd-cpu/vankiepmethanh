@@ -1,242 +1,137 @@
-// src/vfx/effects/ps_cc_attack.js
-// Chuỗi cườm Pháp sư: vòng hạt cườm sáng lần lượt trước ngực lúc vận 0.5s (vẫn bước đi được),
-// bung luồng linh quang thẳng xuyên mọi mục tiêu 10m (gốc dày ngọn thon) rồi co thành sợi chỉ sáng và tắt.
-
 import * as THREE from 'three';
-import { createToeHat } from './_khoi/toe_hat.js';
-import {
-  getPhapSuGeos,
-  PS_SIMPLE_VERT,
-  PS_BEAM_FRAG,
-} from '../shaders/phap_su_shaders.js';
+import { BAY, HAT, ngauNhien, taoChau, taoDat, taoHat, taoMui, taoTrong, taoVanh, taoXoan } from './_khoi/net_muc.js';
 
-const Z_AXIS = new THREE.Vector3(0, 0, 1);
-const _dir = new THREE.Vector3();
-const _quat = new THREE.Quaternion();
+// Chuỗi hạt cườm: linh khí tụ thành mặt trống đồng trước lòng bàn tay, chuỗi hạt mã não xâu trên sợi sáng phóng xoắn xuyên 10 m,
+// hết đà thì dây đứt, hạt văng ra. Nhịp 3: mặt trống lớn dưới chân, luồng sáng to, hai chuỗi hạt xoắn đôi quanh luồng.
+const v = new THREE.Vector3();
+const p = new THREE.Vector3();
+const LEN = new THREE.Vector3(0, 1, 0);
 
-let _baseBeamMat = null;
-let _baseCoreMat = null;
-let _baseBeadMat = null;
+export function buildChuoiCuomEffect(ctx, ket, so) {
+  const it = ctx.quality === 'low';
+  const cho = Math.max(0.05, ctx.timing.charge / 1000);
+  const co = Math.max(0.85, ctx.size || 1);
+  const L = ctx.range || 10;
+  const huong = new THREE.Vector3(0, 0, 1);
+  const [a, b, tam] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const xa = ket ? 1.12 : 0.98; // mặt trống đứng trước lòng bàn tay
+  const cao = ket ? 1.22 : 1.28;
+  const chau = taoChau(ctx, ket ? { so: it ? 20 : 30, dai: 2, r: 0.58 * co, buoc: 1.15, quay: 10, gian: 0.3, co: 0.125 * co } : { so: it ? 18 : 26, dai: 1, r: 0.3 * co, buoc: 1.55, quay: 9, gian: 0.29, co: 0.115 * co });
+  const day = taoXoan(ctx, { dai: ket ? 2 : 1, r: (ket ? 0.58 : 0.3) * co, vong: ((ket ? 1.15 : 1.55) * L) / 6.283, quay: ket ? 10 : 9, rong: 0.13, thon: 0, doan: 90 });
+  const luong = taoMui(ctx, { rong: (ket ? 0.5 : 0.17) * co, kieu: 1 });
+  const trong = taoTrong(ctx);
+  const nen = ket ? taoTrong(ctx) : null;
+  const hat = taoHat(ctx, so);
+  let vanh = null;
+  let vet = null;
+  let now = 0;
+  let no = -1;
+  let gom = 0;
+  let xong = false;
 
-const ELEM_MAP = { kim: 0, moc: 1, thuy: 2, hoa: 3, tho: 4 };
-
-function ensureMats() {
-  if (_baseBeamMat) return;
-  _baseBeamMat = new THREE.ShaderMaterial({
-    vertexShader: PS_SIMPLE_VERT,
-    fragmentShader: PS_BEAM_FRAG,
-    uniforms: {
-      uPrimary: { value: new THREE.Color() },
-      uSecondary: { value: new THREE.Color() },
-      uGlow: { value: new THREE.Color() },
-      uDark: { value: new THREE.Color(0x140a04) },
-      uElement: { value: 0 },
-      uTime: { value: 0 },
-      uOpacity: { value: 0 },
-    },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.FrontSide,
-    blending: THREE.CustomBlending,
-    blendEquation: THREE.AddEquation,
-    blendSrc: THREE.OneFactor,
-    blendDst: THREE.OneMinusSrcAlphaFactor,
-  });
-  _baseCoreMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  _baseBeadMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 1,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-}
-
-export function buildChuoiCuomEffect(ctx, isFinisher) {
-  ensureMats();
-  const geos = getPhapSuGeos();
-  const { scene, palette, quality = 'mid', timing } = ctx;
-  const range = ctx.range || 10.0;
-  const widthMul = (isFinisher ? 0.78 : 0.56) * Math.max(0.85, (ctx.size || 1));
-
-  const root = new THREE.Group();
-  scene.add(root);
-
-  // Vòng 9 (hoặc 12) hạt cườm xoay trước tay lúc cast
-  const beadCount = isFinisher ? 12 : 9;
-  const beadMat = _baseBeadMat.clone();
-  const beadMesh = new THREE.InstancedMesh(geos.bead, beadMat, beadCount);
-  beadMesh.frustumCulled = false;
-  const tmpCol = new THREE.Color();
-  for (let i = 0; i < beadCount; i++) beadMesh.setColorAt(i, palette.secondary);
-  root.add(beadMesh);
-
-  // Luồng xuyên thẳng 10m
-  const beamMat = _baseBeamMat.clone();
-  beamMat.uniforms.uPrimary.value.copy(palette.primary);
-  beamMat.uniforms.uSecondary.value.copy(palette.secondary);
-  beamMat.uniforms.uGlow.value.copy(palette.glow);
-  if (palette.dark) beamMat.uniforms.uDark.value.copy(palette.dark);
-  beamMat.uniforms.uElement.value = ELEM_MAP[ctx.element] !== undefined ? ELEM_MAP[ctx.element] : 0;
-  const beamMesh = new THREE.Mesh(geos.beamCyl, beamMat);
-  beamMesh.renderOrder = 14;
-  beamMesh.visible = false;
-  root.add(beamMesh);
-
-  const coreMat = _baseCoreMat.clone();
-  coreMat.color.copy(palette.glow);
-  const coreMesh = new THREE.Mesh(geos.beamCore, coreMat);
-  coreMesh.renderOrder = 13;
-  coreMesh.visible = false;
-  root.add(coreMesh);
-
-  const chargeMs = Math.max(30, timing?.charge ?? 450);
-  const burstMs = Math.max(80, timing?.burst ?? 180);
-  const fadeMs = Math.max(80, timing?.fade ?? 240);
-
-  const dummy = new THREE.Object3D();
-  let sparks = null;
-  let phaseElapsed = 0;
-  let totalTime = 0;
-  let lockedOrigin = null;
-  let done = false;
-  let disposed = false;
-
-  function syncPose(lockPos) {
-    const pos = lockPos || ctx.origin;
-    _dir.copy(ctx.direction);
-    _dir.y = 0;
-    if (_dir.lengthSq() < 1e-5) _dir.set(0, 0, 1);
-    else _dir.normalize();
-    const pitch = THREE.MathUtils.clamp(ctx.slopePitch || 0, -0.60, 0.60);
-    if (Math.abs(pitch) > 0.005) {
-      const cosP = Math.cos(pitch);
-      _dir.set(_dir.x * cosP, Math.sin(pitch), _dir.z * cosP).normalize();
-    }
-    root.position.set(pos.x + _dir.x * 0.45, pos.y + 1.08, pos.z + _dir.z * 0.45);
-    _quat.setFromUnitVectors(Z_AXIS, _dir);
-    root.quaternion.copy(_quat);
-  }
+  const chot = () => {
+    huong.copy(ctx.direction).setY(0);
+    if (huong.lengthSq() < 1e-5) huong.set(0, 0, 1);
+    huong.normalize();
+    if (ctx.slopePitch) huong.multiplyScalar(Math.cos(ctx.slopePitch)).setY(Math.sin(ctx.slopePitch));
+    tam.copy(ctx.origin).addScaledVector(huong, xa);
+    tam.y += cao;
+    a.copy(tam);
+    b.copy(ctx.origin).addScaledVector(huong, L);
+    b.y += cao - 0.15;
+  };
 
   return {
     onPhase(phase) {
-      phaseElapsed = 0;
-      if (phase === 'burst') {
-        lockedOrigin = ctx.origin.clone();
-        syncPose(lockedOrigin);
-        beamMesh.visible = true;
-        coreMesh.visible = true;
-        sparks = createToeHat(scene, {
-          origin: root.position.clone(),
-          direction: _dir,
-          count: (quality === 'low' ? 10 : quality === 'mid' ? 24 : 46) * (isFinisher ? 1.3 : 1),
-          spreadAngle: 22,
-          verticalSpread: 18,
-          speedMin: 6.0,
-          speedMax: 14.0,
-          gravity: 1.5,
-          drag: 2.2,
-          sizeMin: 0.05,
-          sizeMax: 0.12,
-          stretch: 3.4,
-          lifeMin: 0.16,
-          lifeMax: 0.34,
-          coreColor: palette.glow,
-          color: palette.primary,
-          spawnRadius: 0.18,
-        });
-        return { shake: isFinisher ? 0.16 : 0.08 };
+      if (phase !== 'burst' || no >= 0) return;
+      no = now;
+      chot();
+      const dat = (t, r, luc, doi) => ({ p: a.clone().lerp(b, t), n: huong, r: r * co, luc: no + luc, doi });
+      vanh = taoVanh(ctx, ket ? [dat(0.02, 1.5, 0, 0.42), dat(0.22, 1.1, 0.03, 0.4), dat(0.5, 1.25, 0.06, 0.42), dat(0.97, 1.6, 0.11, 0.45)] : [dat(0.02, 0.8, 0, 0.3), dat(0.97, 0.85, 0.1, 0.34)]);
+      hat.phun(now, tam, v.set(0, 0, 0), { kieu: HAT.sao, co: ket ? 3.6 : 1.7, doi: 0.2 });
+      hat.phun(now + 0.1, b, v, { kieu: HAT.sao, co: ket ? 3.2 : 1.8, doi: 0.22 });
+      const bay = BAY[ctx.element] || BAY.kim;
+      for (let i = 0; i < so * 0.55; i++) {
+        const t = Math.random();
+        p.copy(a).lerp(b, t);
+        v.set(ngauNhien(-1, 1), ngauNhien(-0.5, 1.2), ngauNhien(-1, 1)).multiplyScalar(ket ? 2.6 : 1.5).addScaledVector(huong, ngauNhien(1, 6));
+        hat.phun(now + t * 0.1, p, v, { ...bay, doi: bay.doi * ngauNhien(0.8, 1.5), co: bay.co * ngauNhien(0.7, 1.3), can: 2.6 });
       }
-      return null;
-    },
-
-    update(dt, phase) {
-      if (disposed || done) return;
-      phaseElapsed += dt * 1000;
-      totalTime += dt;
-      beamMat.uniforms.uTime.value = totalTime;
-
-      if (phase === 'charge') {
-        syncPose(null);
-        const p = Math.min(1, phaseElapsed / chargeMs);
-        const litCount = Math.ceil(p * beadCount);
-        const ringR = (isFinisher ? 0.48 : 0.38) * (1.15 - p * 0.35);
-        for (let i = 0; i < beadCount; i++) {
-          const a = (i / beadCount) * Math.PI * 2 + totalTime * 5.0;
-          dummy.position.set(Math.cos(a) * ringR, Math.sin(a) * ringR, 0.08);
-          const lit = i < litCount;
-          dummy.scale.setScalar(lit ? 1.15 : 0.65);
-          dummy.updateMatrix();
-          beadMesh.setMatrixAt(i, dummy.matrix);
-          tmpCol.copy(lit ? palette.glow : palette.dark);
-          beadMesh.setColorAt(i, tmpCol);
-        }
-        beadMesh.instanceMatrix.needsUpdate = true;
-        if (beadMesh.instanceColor) beadMesh.instanceColor.needsUpdate = true;
-      } else if (phase === 'burst') {
-        const p = Math.min(1, phaseElapsed / burstMs);
-        const reach = 1 - Math.pow(1 - Math.min(1, p * 2.5), 3);
-        const curLen = Math.max(0.5, range * reach);
-        const pulseW = widthMul * (1.15 - p * 0.2);
-        beamMesh.scale.set(pulseW, pulseW, curLen);
-        coreMesh.scale.set(pulseW * 0.45, pulseW * 0.45, curLen);
-        beamMat.uniforms.uOpacity.value = 0.56;
-        coreMat.opacity = 0.68;
-
-        // Các hạt cườm phóng dọc theo trục luồng sáng
-        for (let i = 0; i < beadCount; i++) {
-          const a = (i / beadCount) * Math.PI * 2 + totalTime * 12.0;
-          const z = ((i / beadCount + p * 1.2) % 1.0) * curLen * 0.85;
-          const r = 0.22 * pulseW * (1 - z / (range * 1.2));
-          dummy.position.set(Math.cos(a) * r, Math.sin(a) * r, z);
-          dummy.scale.setScalar(0.95);
-          dummy.updateMatrix();
-          beadMesh.setMatrixAt(i, dummy.matrix);
-        }
-        beadMesh.instanceMatrix.needsUpdate = true;
-      } else if (phase === 'fade') {
-        const p = Math.min(1, phaseElapsed / fadeMs);
-        const inv = 1 - p;
-        // Co nhỏ thành sợi chỉ mảnh rồi tắt
-        const thin = widthMul * Math.max(0.04, inv * inv * 0.9);
-        beamMesh.scale.set(thin, thin, range);
-        coreMesh.scale.set(thin * 0.8, thin * 0.8, range);
-        beamMat.uniforms.uOpacity.value = inv * 0.85;
-        coreMat.opacity = inv * inv * 0.9;
-        beadMat.opacity = inv * inv;
-        if (p >= 1 && (!sparks || sparks.isFinished())) done = true;
+      if (ket && !it && ctx.getGroundY) {
+        const ng = huong.clone().setY(0).normalize();
+        const g = ctx.origin.clone().addScaledVector(ng, 1.3);
+        g.y = ctx.getGroundY(g.x, g.z);
+        vet = taoDat(ctx, { tam: g, huong: ng, R: 1.0, dai: 5.4 });
       }
-
-      if (sparks) sparks.update(dt);
     },
-
-    isDone() {
-      return done;
+    update(dt) {
+      now += dt;
+      if (no < 0) {
+        chot();
+        const k = Math.min(1, now / cho);
+        const hien = THREE.MathUtils.smoothstep(k, 0.3, 0.95);
+        trong.nhip(now, { tam, mat: huong, co: (ket ? 0.95 : 0.5) * co * (0.35 + 0.65 * hien), quay: now * 3 + k * k * 4, mo: hien * 0.9 });
+        if (nen) {
+          p.copy(ctx.origin);
+          p.y = (ctx.getGroundY ? ctx.getGroundY(p.x, p.z) : p.y) + 0.07;
+          nen.nhip(now, { tam: p, mat: LEN, co: 2.1 * co * (0.3 + 0.7 * THREE.MathUtils.smoothstep(k, 0, 0.6)), quay: now * 1.2, mo: THREE.MathUtils.smoothstep(k, 0, 0.35) * 0.85 });
+        }
+        // Hạt sáng bay vòng quanh rồi chui vào mặt trống
+        gom += dt * so * (ket ? 0.75 : 0.8);
+        while (gom > 1) {
+          gom -= 1;
+          const g = ngauNhien(0, 6.283);
+          const r = ngauNhien(0.6, ket ? 1.7 : 1);
+          v.set(Math.sin(g) * r, ngauNhien(-0.6, 0.7), Math.cos(g) * r);
+          p.copy(tam).add(v);
+          const doi = ngauNhien(0.2, 0.34);
+          v.multiplyScalar(-1 / doi).add(new THREE.Vector3(-Math.cos(g), 0.6, Math.sin(g)).multiplyScalar(0.9));
+          hat.phun(now, p, v, { kieu: ctx.element === 'moc' ? HAT.la : HAT.tan, doi, co: 0.085, keo: 0.06, can: 0.02 });
+        }
+      } else {
+        const t = now - no;
+        const chay = Math.min(1, t / 0.11);
+        const dau = 1 - (1 - chay) ** 1.6;
+        const tan = ket ? Math.max(0, (t - 0.24) / 0.36) : Math.max(0, (t - 0.16) / 0.3);
+        if (t < 0.03) {
+          chau.dat(a, b);
+          day.dat(a, b);
+          luong.dat(a, b);
+        }
+        // Chuỗi hạt đi tiếp sau đầu luồng cho mắt kịp thấy từng hạt
+        chau.nhip(now, L * dau + Math.max(0, t - 0.11) * 5, Math.max(0, (t - (ket ? 0.3 : 0.22)) / 0.4));
+        day.nhip(now, Math.min(1.4, dau * 1.05 + t * 0.6), tan);
+        luong.nhip(now, dau, Math.max(0, (t - (ket ? 0.2 : 0.1)) / (ket ? 0.32 : 0.2)));
+        trong.nhip(now, { tam, mat: huong, co: (ket ? 0.95 : 0.5) * co * (1 + 0.35 * Math.min(1, t / 0.12)), quay: now * 3 + 4 + t * 6, tan: Math.max(0, (t - 0.12) / 0.34) });
+        if (nen) {
+          p.copy(ctx.origin);
+          p.y = (ctx.getGroundY ? ctx.getGroundY(p.x, p.z) : p.y) + 0.07;
+          nen.nhip(now, { tam: p, mat: LEN, co: 2.1 * co * (1 + t * 0.5), quay: now * 1.2, tan: Math.min(1, t / 0.5), mo: 0.85 });
+        }
+        vanh.nhip(now);
+        if (vet) {
+          const u = vet.u;
+          u.uT.value = now;
+          u.uNo.value = Math.min(1, t / 0.1) * 0.7;
+          u.uChay.value = Math.min(1, t / 0.14);
+          u.uNong.value = Math.max(0, 1 - t / 0.5);
+          u.uMo.value = (1 - THREE.MathUtils.smoothstep(t, 0.35, 0.65)) * 0.8;
+        }
+        xong = t > 0.75;
+      }
+      hat.nhip(now);
     },
-
+    isDone: () => xong,
     dispose() {
-      if (disposed) return;
-      disposed = true;
-      scene.remove(root);
-      beadMesh.dispose();
-      beadMat.dispose();
-      beamMat.dispose();
-      coreMat.dispose();
-      if (sparks) sparks.dispose();
+      [chau, day, luong, trong, nen, hat, vanh, vet].forEach((k) => k?.dispose());
     },
   };
 }
 
 export default {
   id: 'ps_cc_attack',
-  budget: { low: 14, mid: 30, high: 60 },
+  budget: { low: 18, mid: 38, high: 64 },
   create(ctx) {
-    return buildChuoiCuomEffect(ctx, false);
+    return buildChuoiCuomEffect(ctx, false, this.budget[ctx.quality] || 38);
   },
 };

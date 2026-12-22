@@ -3,7 +3,8 @@
   "_pending": [
     "stats",
     "damageCoef",
-    "resetAfter"
+    "resetAfter",
+    "attacks[shape.type=tran]: mọi số liệu"
   ],
   "data": [
     {
@@ -103,6 +104,36 @@
           "damageCoef": 0.7,
           "warningVfx": "canh_bao_dat_troi",
           "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "trong_dong_doi_song",
+          "name": "Trống Đồng Dội Sóng",
+          "shape": {
+            "type": "tran",
+            "pattern": "vong",
+            "rings": [
+              [
+                3.4,
+                7
+              ],
+              [
+                6.2,
+                11
+              ]
+            ],
+            "ringGap": 0.65,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
         }
       ],
       "exp": 200
@@ -205,6 +236,31 @@
           "damageCoef": 0.78,
           "warningVfx": "canh_bao_dat_troi",
           "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "loi_an_tu_phuong",
+          "name": "Lôi Ấn Tứ Phương",
+          "shape": {
+            "type": "tran",
+            "pattern": "chu_thap",
+            "arms": 4,
+            "steps": 4,
+            "spacing": 2.5,
+            "stepGap": 0.16,
+            "turns": 2,
+            "turnGap": 0.85,
+            "radius": 1.35
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
         }
       ],
       "exp": 360
@@ -306,6 +362,30 @@
           "damageCoef": 0.76,
           "warningVfx": "canh_bao_dat_troi",
           "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "lien_chau_than_no",
+          "name": "Liên Châu Thần Nỏ",
+          "shape": {
+            "type": "tran",
+            "pattern": "quat",
+            "rays": 3,
+            "spread": 26,
+            "steps": 5,
+            "spacing": 2.2,
+            "stepGap": 0.13,
+            "radius": 1.2
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_mua_dong"
         }
       ],
       "exp": 320
@@ -408,6 +488,30 @@
           "damageCoef": 0.8,
           "warningVfx": "canh_bao_dat_troi",
           "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "cuong_trieu_dap_bo",
+          "name": "Cuồng Triều Dập Bờ",
+          "shape": {
+            "type": "tran",
+            "pattern": "song",
+            "width": 5,
+            "steps": 4,
+            "spacing": 2.8,
+            "stepGap": 0.34,
+            "gap": true,
+            "radius": 1.5
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
         }
       ],
       "exp": 420
@@ -508,6 +612,31 @@
           "damageType": "magic",
           "damageCoef": 0.74,
           "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "xoay_nuoc_tam_giang",
+          "name": "Xoáy Nước Tam Giang",
+          "shape": {
+            "type": "tran",
+            "pattern": "xoan_oc",
+            "arms": 2,
+            "steps": 8,
+            "from": 2.4,
+            "to": 8.6,
+            "sweep": 260,
+            "stepGap": 0.17,
+            "radius": 1.4
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
           "vfxId": "dong_nhan_mua_dong"
         }
       ],
@@ -610,6 +739,30 @@
           "damageCoef": 0.76,
           "warningVfx": "canh_bao_dat_troi",
           "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "neo_sat_vay_ham",
+          "name": "Neo Sắt Vây Hãm",
+          "shape": {
+            "type": "tran",
+            "pattern": "vay",
+            "count": 8,
+            "open": 2,
+            "ringRadius": 3.3,
+            "stepGap": 0.05,
+            "centerDelay": 0.75,
+            "radius": 1.4
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
         }
       ],
       "exp": 340
@@ -710,6 +863,30 @@
           "damageType": "magic",
           "damageCoef": 0.78,
           "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "den_quet_hai_dang",
+          "name": "Đèn Quét Hải Đăng",
+          "shape": {
+            "type": "tran",
+            "pattern": "quet",
+            "steps": 9,
+            "sweep": 200,
+            "reach": 3,
+            "spacing": 2.7,
+            "stepGap": 0.24,
+            "radius": 1.35
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
           "vfxId": "tan_vien_loi_tru"
         }
       ],
@@ -812,6 +989,32 @@
           "damageType": "magic",
           "damageCoef": 0.82,
           "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "song_long_tranh_chau",
+          "name": "Song Long Tranh Châu",
+          "shape": {
+            "type": "tran",
+            "pattern": "xoan_oc",
+            "arms": 2,
+            "steps": 9,
+            "from": 2.2,
+            "to": 9.2,
+            "sweep": 300,
+            "stepGap": 0.16,
+            "mirror": true,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
           "vfxId": "tan_vien_loi_tru"
         }
       ],

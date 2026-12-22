@@ -17,6 +17,7 @@
 ### Phân công 2 AI
 - AI CHÍNH (Claude): mọi phần trừ VFX – render nền, combat, skills, items, map, ai, ui, input, audio, save. AI chính KHÔNG viết hiệu ứng VFX chi tiết, chỉ viết hiệu ứng tạm (placeholder) theo mục 11.5.
 - AI VFX (Gemini, model Neon): chỉ viết code trong thư mục `src/vfx/effects/` và shader dùng chung trong `src/vfx/shaders/`, tuân thủ đúng giao diện ở mục 11.5.
+- Ngoại lệ (HUY 2026-12-22): VFX của Rìu xéo, Giáo, Chuỗi hạt cườm do Claude viết. Khối dùng chung của ba món này ở `src/vfx/effects/_khoi/net_muc.js`.
 - Hai bên chỉ nối với nhau qua giao diện mục 11.5. Bên nào muốn đổi giao diện phải báo chủ dự án, cập nhật GDD trước rồi mới sửa code.
 
 ---
@@ -68,6 +69,11 @@
 - Hiển thị: phần bẫy trên MẶT ĐẤT phải rõ nhất (vòng hoa văn trống đồng, vết nứt phát sáng báo trước); thân cột độ trong suốt cao (opacity thấp) để không che nhân vật và quái.
 - Loại cột theo hành của map (Kim – cột lôi điện / kiếm khí; Mộc – cột gai dây leo; Thủy – cột nước / băng; Hỏa – cột lửa; Thổ – cột đá trồi).
 - Lưu ý hiệu năng: cột trong suốt gây vẽ chồng (overdraw) trên điện thoại; giới hạn số cột hiện cùng lúc trên màn hình, mức đồ họa Thấp chỉ vẽ phần mặt đất và một lớp cột đơn giản.
+
+### 2.4.1 Kiểu đánh của quái và boss (2026-12-22, số liệu ⚠)
+- 59 loài quái có một trong 6 kiểu riêng: Nổ tung (chết xong chỗ đó nổ), Thủ thế (đỡ phía trước, hở sườn), Hú gọi bầy, Độn thổ, Nhảy lùi, Bắn loạt. Tinh Anh có thêm đòn thứ hai. Số ở `src/data/monster_behaviors.json`.
+- Boss có thêm 8 chiêu riêng xếp thành trận vòng nổ, luôn báo trước ⚠ 0,95 giây và luôn có khe để thoát. Số ở `src/data/bosses.json`, kiểu `tran`.
+- Boss còn nửa máu thì đổi hành thật. Nếu dữ liệu ghi trùng hành gốc thì lấy hành kế trong vòng tương sinh.
 
 ### 2.5 Vùng theo cảnh giới
 
@@ -255,8 +261,8 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Vũ khí | Nhịp 1 | Nhịp 2 | Nhịp 3 | Hitbox nhịp 3 |
 |---|---|---|---|---|
 | Đoản kiếm, Kiếm đồng | Chém chéo trái trên xuống phải dưới | Chém chéo phải trên xuống trái dưới | Xoay cả người chém ngang | Đoản kiếm: bằng đúng đường kiếm, nhịp 1, 2 góc 180° tầm 2,2 m, nhịp 3 góc 300° tầm 2,4 m (`combo.json`). Kiếm đồng: đo theo động tác khi làm |
-| Rìu xéo/Côn | Xoay người vung 300° từ phải sang trái | Xoay ngược lại, vung 300° | Nhảy lên, hai tay đập mạnh xuống vỡ đất | Vòng 300° 2,6 m → tròn 3,2 m; riêng rìu nhịp 3 mạnh gấp 2, lâu hơn 40% |
-| Giáo | Đâm thẳng ngang vai | Đâm từ dưới hông chếch lên | Hạ người lấy đà, đâm bằng sức cả thân | Bề ngang 1 → 1,25m |
+| Rìu xéo/Côn (Côn chưa làm) | Kéo rìu ra sau hông, bước chân phải, văng lưỡi ngang bụng từ phải sang trái | Rìu vòng sau lưng trái, hạ thấp rồi hất chéo lên vai phải | Thu người, bật lên, ưỡn cong, bổ rìu qua đầu cắm xuống đất | Vòng 300° 2,6 m → tròn 3,2 m; riêng rìu nhịp 3 mạnh gấp 2, lâu hơn 40% |
+| Giáo | Đâm thẳng, bước dài | Quét ngang 200° bằng cả cây giáo | Bật xoay người rồi đâm bằng sức cả thân, Chim Lạc bay theo mũi | Bề ngang 1 → 1,25m |
 | Cung gỗ, Cung | Bắn nhanh, cung nghiêng phải | Bắn nhanh, cung nghiêng trái | Hạ gối, kéo căng hết cỡ, ghì giữ rồi bắn mũi tên lớn đuôi sáng dài | Mũi tên to hơn 25%. Riêng cung gỗ: nhịp lâu hơn 60% (số tạm) |
 | Nỏ | Loạt 5 mũi, ngang hông phải | Loạt 5 mũi, ngang hông trái | Tì nỏ vào vai, chùn chân, giật lùi cả người | Góc 40° → 50°, vẫn 5 mũi, mỗi mũi to hơn 25% |
 | Phi châm | Tay phải phóng 3 châm | Tay trái phóng 3 châm | Xoay một vòng, hai tay phóng 3 châm lớn | Châm to hơn 25% |
@@ -402,6 +408,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - 1 nút nhỏ phía trên vòng cung: Bình MP (hiện từ Tụ Khí), có vòng hồi chiêu 20s.
 - Nút chưa mở thì ẩn, không hiện ô khóa.
 - Góc trên bên trái: thanh máu và thanh MP (MP hiện từ Tụ Khí).
+- Trên đầu quái (HUY 2026-12-22): vòng tròn ngũ hành (cùng hình màn chọn hành) ở đầu thanh máu, tên quái ở dưới. Quái thường hiện khi đứng cách ⚠ 13 m, đang đánh nhau hoặc đã mất máu. Đứng sát nhau thì ẩn bớt tên, vẫn giữ vòng hành.
 - Góc trên: minimap, la bàn thầy địa lý, đồng hồ đếm tới lúc boss cuồng nộ (15 phút), nút tạm dừng/menu.
 - Mọi nút có vòng hồi chiêu và rung nhẹ (nếu máy hỗ trợ) khi bấm.
 
@@ -414,7 +421,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
   - Dao găm (`dash`): lao vào mục tiêu. Bùa (`dash`): theo hướng joystick đang giữ; không giữ joystick thì theo hướng nhân vật đang quay.
   - Skill quanh thân (`self`): không cần ngắm.
 - Đánh thường: giữ nút để đánh liên tục.
-- Quái đang bị tự nhắm làm mục tiêu có viền vòng tròn đỏ cam (outline) dưới chân.
+- Quái đang bị tự nhắm làm mục tiêu có vòng tròn trắng ngà dưới chân.
 - Cảnh báo chiêu của quái và boss chia 3 tầng theo mức nguy hiểm (bỏ hoàn toàn mảng/viền màu tím dày gây rối mặt sàn đá cổ):
   - **Tầng 1 – Báo trên thân (`canh_bao_than`)**: dùng cho đòn cận chiến thường có hướng thân quái đã rõ (như Hổ xám vồ, cào). Không vẽ ô chữ nhật hay hình nón dưới đất, không dùng đốm flare lơ lửng; hổ thu thấp người nén lò xo, hai nhãn cầu 3D gắn trực tiếp vào hốc mắt xương `Head` rực sáng đỏ hổ phách (`depthTest: true` nên quay lưng tự khuất sau sọ) và 4 bàn chân bới sỏi đất 3D + bụi ngược về sau.
   - **Tầng 2 – Đất phồng rung sắp nứt (`canh_bao_dat_troi`)**: dùng cho chiêu nổ tại điểm từ dưới đất lên hoặc trên trời rơi xuống (như Tinh linh cây gọi rễ, Đồng Nhân mưa đồng). Tuyệt đối không có vòng tròn hay viền đứt nét bao quanh; tại chỗ sắp nổ, cụm mảng đất đá 3D phồng rộp lên, rung bần bật, sỏi đá nảy lăn tăn và khe nứt tối toác dần tự nhiên (kèm tàn đồng nóng rơi từ trên cao với hệ Hỏa).
@@ -424,8 +431,9 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Ngắm thủ công là TÙY CHỌN trong Cài đặt, mặc định TẮT. Khi bật: giữ và kéo nút skill để chọn hướng / vị trí, thả tay để tung, kéo về giữa nút để hủy.
 - Hệ quả cần lưu ý khi thiết kế boss: phòng boss nên có quái con để tạo áp lực dọn đường; vũ khí đơn mục tiêu (Phi châm) sẽ bắn vào quái con trước khi tới được boss.
 
-### 9.3 Không có nút Lướt
-- Game KHÔNG có nút Lướt. Né đòn bằng cách di chuyển; riêng Pháp sư cầm Bùa có dịch chuyển tức thời, Đấu sĩ cầm Dao găm có áp sát, Xạ tiễn cầm Áo tơi lá có tàng hình để thoát.
+### 9.3 Nút Lướt ⚠
+- ⚠ CHỜ HUY CHỐT: bản thiết kế cũ ghi game KHÔNG có nút Lướt, nhưng bản đang chạy có nút LƯỚT 2 lượt ở góc phải. Tạm giữ nút.
+- Bản thiết kế cũ: né đòn bằng cách di chuyển; riêng Pháp sư cầm Bùa có dịch chuyển tức thời, Đấu sĩ cầm Dao găm có áp sát, Xạ tiễn cầm Áo tơi lá có tàng hình để thoát.
 - Vì không có lướt, vòng cảnh báo chiêu của quái và boss hiện ít nhất 0.8s trước khi đánh, vùng cảnh báo đủ nhỏ để chạy bộ thoát được.
 
 ---
@@ -466,6 +474,13 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Cảm giác đòn: rung màn hình, khựng hình (hit-stop) khi trúng, số sát thương bật lên (đánh thường vật lý màu vàng kim, phép màu tím nhạt, chí mạng giữ màu và to hơn; độc Mộc xanh, Hỏa ấn cam), quái chớp trắng khi trúng.
 - Kỹ thuật: bloom, trail, dissolve, shader phù văn, GPU particles.
 - DÙNG CHUNG KHỐI HIỆU ỨNG: hiệu ứng được ghép từ các khối dùng chung, chỉ đổi màu, kích thước, số lượng. Ví dụ: sóng chấn đất (Rìu xéo, Địa Chấn Quyền, Ultimate Tản Viên); mưa tên (Hỏa Vũ Tiễn, Ultimate Liên Châu); vệt chém (mọi vũ khí cận chiến); vòng nổ tròn (Lôi châu, Mặt trống, Hỏa ấn). AI VFX làm khối trước, hiệu ứng riêng sau.
+
+### 11.2.1 Rìu xéo, Giáo, Chuỗi hạt cườm (Claude làm, 2026-12-22)
+- Hoạt ảnh không dùng clip mà dựng theo bảng tư thế trong `src/render/vo_thuat.js`: hông đi trước, chân bước thật, tay luôn bám cán. Đã đo: hai tay lệch cán không quá 2 cm trong mọi khung hình.
+- Rìu: vệt chém theo đúng lưỡi rìu; nhịp 3 nổ mặt trời Đông Sơn, nứt đất, tinh thể mọc dọc đường nứt.
+- Giáo: mũi khí xoáy ba dải; nhịp 3 có Chim Lạc đục xuyên bay theo mũi giáo.
+- Chuỗi hạt cườm: khí tụ thành mặt trống đồng, chuỗi hạt mã não xoắn quanh luồng sáng 10 m rồi đứt dây văng ra; nhịp 3 có mặt trống lớn dưới chân, hai chuỗi hạt xoắn đôi.
+- Đủ 5 hành, đủ 3 mức đồ họa. Ảnh: `docs/anh-chup/vfx_riu_giao.jpg`, `docs/anh-chup/vfx_chuoi_cuom.jpg`.
 
 ### 11.3 Asset 3D và animation
 - Giai đoạn 1: nhân vật, quái dùng model low-poly miễn phí bản quyền CC0 (ví dụ Quaternius, Kenney) hoặc tự dựng bằng khối hình học. Map dựng từ khối module (tường, sàn, cột) có texture đơn giản. Asset miễn phí phần lớn mang phong cách châu Á chung chung: phải tự làm texture hoa văn Việt và chỉnh trang phục cho đúng mục 10.1.
@@ -546,7 +561,7 @@ export default {
 ### 12.3 Mục tiêu hiệu năng
 - Máy kiểm tra chuẩn: iPhone 13 Pro Max (iOS, trình duyệt Safari). Lưu ý: Safari trên iPhone không cho trang web tự khóa màn hình ngang và không hỗ trợ rung; game hiện màn hình nhắc "xoay ngang điện thoại" khi đang cầm dọc, và bỏ qua rung trên iPhone.
 - 3 mức đồ họa, có chế độ tự chọn mức theo máy:
-  - Thấp: 30 FPS ổn định, không bloom, render scale 0.75, giới hạn hạt thấp.
+  - Thấp: 30 FPS ổn định, không bloom, render scale 0.55, vẽ 60% cây cỏ, giới hạn hạt thấp.
   - Trung: 60 FPS, bloom ở 1/2 độ phân giải, giới hạn hạt trung bình.
   - Cao: dành cho máy mạnh, đầy đủ hiệu ứng.
 - Kỹ thuật bắt buộc: model đơn giản, instancing, pool đối tượng (không tạo/xóa liên tục), giới hạn số hạt toàn cục, tắt vật thể ngoài camera.
@@ -753,3 +768,8 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-22 | 10, 11 | HUY duyệt 5 model 3D Map 14 Cổ Loa trong game: cổng thành, chòi hỏa hồi, rào cọc, điện Ngự Triều, giếng Ngọc |
 | 2026-12-22 | 11 | HUY: TIẾT KIỆM TÀI NGUYÊN MÁY NHƯNG KHÔNG QUÁ TAY. (1) Mỗi loài quái, boss một model riêng. (2) Mỗi map có một điểm nhấn dựng riêng. (3) Hàng rào, cổng, đèn, nhà cửa, đồ phụ lặp lại thì dùng đồ đang có, đổi màu, độ nổi khối (bevel and emboss) hoặc vân bề mặt, không dựng GLB mới. Món đã làm rồi thì giữ. Bảng `DIEM_NHAN`, `DUNG_LAI` trong `tools/build_danh_sach_3d.py` |
 | 2026-12-22 | 2.2, 2.6, 8.1 | HUY: phải có quái nhỏ lẻ, sinh quái học Võ Lâm Truyền Kỳ và SRO; thêm hệ nhiệm vụ 4 đẳng cấp nhận ở làng, thưởng đồ, kinh nghiệm, đan hồi phục, đan tăng tỉ lệ vượt thiên kiếp. Claude tạm đặt: người giao là Cụ Tiên Chỉ, đan hồi phục chỉ có từ nhiệm vụ, các con số |
+| 2026-12-22 | 9.1 | HUY vẽ mẫu: thanh máu quái có vòng tròn ngũ hành ở đầu (dùng hình của màn chọn ngũ hành), tên quái nằm dưới thanh máu |
+| 2026-12-22 | 0, 5.2.1, 11 | HUY giao Claude (Opus 5.6) tự làm lại TOÀN BỘ hoạt ảnh và VFX của Rìu xéo, Giáo, Chuỗi hạt cườm để thử khả năng. Ngoại lệ chỉ cho 3 vũ khí này, các hiệu ứng khác vẫn do Gemini |
+| 2026-12-22 | 13 | HUY: 30 tầng, đủ vũ khí, đủ hành mở sẵn trong menu là CỐ Ý để HUY chơi thử, không phải lỗi. Khóa lại khi làm bản chính thức |
+| 2026-12-22 | 2, 3.1, 9, 12.3 | Sửa 27 mục trong bản kiểm thử (`docs/KiemThu_ToanGame_2026-12-22.html`): giữ tiến độ khi tải lại, màn chờ khi đổi tầng, 6 kiểu đánh riêng của quái, chiêu riêng của boss, boss báo đúng hành, cân lại Mảnh ngọc và Cung, tăng EXP nhiệm vụ ⚠ |
+| 2026-12-22 | 9.2 | Vòng dưới chân mục tiêu đổi từ đỏ cam sang trắng ngà, vì đỏ cam trùng màu cảnh báo đòn địch (thay quyết định 2026-12-04) |

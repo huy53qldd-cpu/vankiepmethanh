@@ -11,6 +11,14 @@ import { patchWallOcclusion } from '../render/occlusionFade.js';
 const CELL = { duong_xi: 0, chuoi: 1, ray: 2, day_leo: 3 };
 const o = new THREE.Object3D();
 
+// Mức đồ họa Thấp vẽ bớt cây cỏ: cây được xếp xen kẽ sẵn nên cắt bớt phần cuối danh sách là thưa đều khắp map
+let phanCay = 1;
+let khomCay = [];
+export function datPhanCay(k) {
+  phanCay = k;
+  for (const m of khomCay) m.count = Math.ceil(m.userData.du * k);
+}
+
 function card(tilt, yaw, cell) {
   const g = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateX(-tilt).rotateY(yaw);
   if (cell !== undefined) {
@@ -28,6 +36,7 @@ export function buildJungle({ map, height, theme, tex, lamps }) {
   const J = theme.jungle;
   const mode = J?.mode || 'rainforest';
   const group = new THREE.Group();
+  khomCay = [];
   if (!J || mode === 'none') return group;
   const isCutaway = mode === 'cutaway_crust';
   const isKarst = mode === 'karst';
@@ -180,8 +189,9 @@ export function buildJungle({ map, height, theme, tex, lamps }) {
     tier !== 'legacy' && J.daylightBright ? J.daylightBright : J.mode ? J.bright ?? 0.92 : hasPrimeval ? 0.92 : J.bright;
   const minVar = tier === 'bright' ? 0.76 : tier === 'twilight' ? 0.66 : tier === 'dark_fantasy' ? 0.58 : 0.52;
 
-  for (const [kind, list] of Object.entries(lists)) {
-    if (!list.length) continue;
+  for (const [kind, thuTu] of Object.entries(lists)) {
+    if (!thuTu.length) continue;
+    const list = [0, 2, 4, 1, 3].flatMap((k) => thuTu.filter((_, i) => i % 5 === k));
     const vine = kind === 'day_leo';
     const geo =
       kind === 'cay_da'
@@ -203,6 +213,9 @@ export function buildJungle({ map, height, theme, tex, lamps }) {
       m.setColorAt(i, c);
     });
     m.computeBoundingSphere();
+    m.userData.du = list.length;
+    m.count = Math.ceil(list.length * phanCay);
+    khomCay.push(m);
     group.add(m);
   }
   return group;

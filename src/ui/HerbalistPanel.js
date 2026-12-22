@@ -11,6 +11,9 @@ const FILTERS = [
   { id: 'alchemy', label: 'Lò Luyện Đột Phá Đan' },
 ];
 
+// Nhắc phím tắt chỉ khi có bàn phím, điện thoại thì không
+const phim = (k) => (matchMedia('(pointer: coarse)').matches ? '' : ` · Phím ${k}`);
+
 export class HerbalistPanel {
   constructor(el, game, sound, onAlchemyVfx) {
     this.el = el;
@@ -180,7 +183,7 @@ export class HerbalistPanel {
         id: 'mat_ong_rung',
         kind: 'potion',
         icon: '🍯',
-        tag: 'Nam Dược Trợ Chiến · Phím Q',
+        tag: `Nam Dược Trợ Chiến${phim('Q')}`,
         name: p.name,
         delta: `▲ +${Math.round((p.buff?.attackSpeed || 0.25) * 100)}% Tốc đánh trong ${p.buff?.seconds || 10}s`,
         desc: 'Mật ong rừng già Cúc Phương luyện cùng tam thất, uống giữa trận giúp gân cốt bùng nổ tốc độ xuất chiêu.',
@@ -201,7 +204,7 @@ export class HerbalistPanel {
         id: 'nuoc_gieng_ngoc',
         kind: 'potion',
         icon: '💧',
-        tag: 'Linh Tuyền Hồi Khí · Phím R',
+        tag: `Linh Tuyền Hồi Khí${phim('R')}`,
         name: p.name,
         delta: `▲ Hồi tức thì ${Math.round((p.restore || 0.35) * 100)}% MP & +${totalOver}% MP duy trì`,
         desc: 'Linh tuyền mát lành mạch ngầm núi Tản, chuyên dùng cho Đấu Sĩ, Xạ Tiễn, Pháp Sư thi triển tuyệt kỹ pháp bảo.',

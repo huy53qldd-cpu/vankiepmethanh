@@ -106,6 +106,14 @@ export class Bloom {
     return xong;
   }
 
+  // Vẽ cảnh vào ảnh đệm, không đưa ra màn hình: để hình khối, bóng đổ lên GPU sẵn. Mức Thấp không có ảnh đệm thì bỏ qua.
+  renderHidden(scene, camera) {
+    if (!this.cfg || !this.image) return;
+    this.renderer.setRenderTarget(this.image);
+    this.renderer.render(scene, camera);
+    this.renderer.setRenderTarget(null);
+  }
+
   render(scene, camera) {
     const r = this.renderer;
     if (!this.cfg) {

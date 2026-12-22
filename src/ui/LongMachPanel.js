@@ -162,10 +162,11 @@ export class LongMachPanel {
     const clearedPts = pts.filter((p) => p.cleared);
     const activeD = clearedPts.length > 1 ? clearedPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') : '';
 
+    const to = innerHeight <= 480 ? 1.35 : 1; // điện thoại: chấm và số to hơn
     const nodesSvg = pts
       .map((p) => {
         const isBoss = p.m.index % 10 === 0;
-        const r = isBoss ? 7.2 : 4.8;
+        const r = (isBoss ? 7.2 : 4.8) * to;
         const cls = p.cleared ? 'cleared' : p.open ? 'open' : 'locked';
         const sel = p.m.id === this.focusMapId ? ' focused' : '';
         const labelLeft = p.x > 120;
@@ -173,7 +174,7 @@ export class LongMachPanel {
           <g class="slm-svg-node ${cls}${sel}" data-node-map="${p.m.id}">
             <circle cx="${p.x}" cy="${p.y}" r="${r + 2.6}" class="ring" />
             <circle cx="${p.x}" cy="${p.y}" r="${r}" class="core" />
-            <text x="${p.x + (labelLeft ? -11.5 : 11.5)}" y="${p.y + 3.2}" text-anchor="${labelLeft ? 'end' : 'start'}">${p.m.index}</text>
+            <text x="${p.x + (labelLeft ? -11.5 : 11.5) * to}" y="${p.y + 3.2}" text-anchor="${labelLeft ? 'end' : 'start'}">${p.m.index}</text>
           </g>`;
       })
       .join('');

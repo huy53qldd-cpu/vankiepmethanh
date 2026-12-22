@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Monster } from './Monster.js';
 import { NearVfx } from '../vfx/NearVfx.js';
+import { xepTran } from './tranBoss.js';
 import elements from '../data/elements.json';
 
 // Boss map (GDD 2.2): ngủ thành tượng → thức tỉnh khi người chơi vào phòng → giai đoạn 1 →
@@ -8,12 +9,22 @@ import elements from '../data/elements.json';
 // Boss không ra khỏi phòng. Người chơi rời phòng quá resetAfter giây thì boss về chỗ cũ, hồi đầy máu.
 // immune = true: không bị nhắm, không nhận sát thương (lúc là tượng, thức tỉnh, đổi hành).
 
+const sac = (key, color, emissive) => ({ key, color: new THREE.Color(color), emissive: new THREE.Color(emissive) });
+// Màu thân boss: tượng đá, và 5 hành lúc đổi hành. Kim, Hỏa có màu riêng trong model; 3 hành còn lại nhuộm nhẹ lên model.
 const LOOKS = {
-  stone: { color: new THREE.Color(0x7c8072), emissive: new THREE.Color(0x000000) },
-  kim: { color: new THREE.Color(0xffa648), emissive: new THREE.Color(0x3e2208) },
-  hoa: { color: new THREE.Color(0xd0522a), emissive: new THREE.Color(0x8a1d04) },
+  stone: sac('stone', 0x7c8072, 0x000000),
+  kim: sac('kim', 0xffa648, 0x3e2208),
+  hoa: sac('hoa', 0xd0522a, 0x8a1d04),
+  thuy: sac('thuy', 0x3f9fd8, 0x06365e),
+  moc: sac('moc', 0x45b574, 0x06401f),
+  tho: sac('tho', 0xb98344, 0x43260a),
 };
+const NHUOM = new Set(['thuy', 'moc', 'tho']);
 const STONE = LOOKS.stone;
+const TRANG = new THREE.Color(1, 1, 1);
+const DEN = new THREE.Color(0, 0, 0);
+// Dữ liệu ghi giai đoạn 2 trùng hành gốc của tầng thì lấy hành kế trong vòng tương sinh, để boss luôn đổi hành thật
+const SINH = { kim: 'thuy', thuy: 'moc', moc: 'hoa', hoa: 'tho', tho: 'kim' };
 
 export class Boss extends Monster {
   // room: { x0, z0, x1, z1 } mép sàn phòng boss (mét); faceDir: hướng ra cửa
@@ -23,6 +34,7 @@ export class Boss extends Monster {
     this.room = room;
     this.crater = game.maze?.bossCrater || null;
     this.baseElement = element;
+    this.element2 = def.phase2.element === element ? SINH[element] : def.phase2.element;
     this.faceDir = faceDir;
     this.rain = [];
     this.minions = [];
@@ -69,12 +81,12 @@ export class Boss extends Monster {
 
   look(a, b = a, k = 1) {
     if (this.model.setPhaseLook) {
-      const modeOf = (x) => (x === STONE ? 'stone' : x === LOOKS.hoa ? 'hoa' : 'kim');
-      this.model.setPhaseLook(modeOf(a), modeOf(b), k);
+      this.model.setPhaseLook(a.key, b.key, k);
+      const nhuom = NHUOM.has(b.key) ? k : 0;
       for (let i = 0; i < this.flashMats.length; i++) {
-        this.flashMats[i].color.setRGB(1, 1, 1);
-        this.baseEmissive[i].setRGB(0, 0, 0);
-        this.flashMats[i].emissive.setRGB(0, 0, 0);
+        this.flashMats[i].color.lerpColors(TRANG, b.color, nhuom * 0.55);
+        this.baseEmissive[i].lerpColors(DEN, b.emissive, nhuom * 0.6);
+        this.flashMats[i].emissive.copy(this.baseEmissive[i]);
       }
     } else {
       for (let i = 0; i < this.flashMats.length; i++) {
@@ -130,7 +142,6 @@ export class Boss extends Monster {
     g.vfx.play(this.def.wake.vfxId, this.bodyVfx());
     g.vfx.shake(0.34);
     g.bossRoom?.onBossAwaken?.(this);
-    g.ui.toast(`${this.def.name} giật đứt xiềng xích — Thức tỉnh!`);
   }
 
   bodyVfx(element = this.element) {
@@ -163,20 +174,20 @@ export class Boss extends Monster {
     this.status.clear();
     this.summoned = 0;
     this.velocity.set(0, 0, 0);
-    this.element = p2.element;
+    this.element = this.element2;
     if (this.backAuraVfx) {
       this.backAuraVfx.opts.element = this.element;
       this.backAuraVfx.stop();
     }
     this.game.vfx.play(p2.vfxId, this.bodyVfx());
-    this.game.ui.toast(`${this.def.name} nung đỏ, đổi sang hành Hỏa!`);
+    this.game.ui.toast(`${this.def.name} đổi sang hành ${elements.palettes[this.element].name}!`);
   }
 
   updateShift() {
     const g = this.game;
     const p2 = this.def.phase2;
     const s = p2.summon;
-    this.look(LOOKS[this.baseElement] || LOOKS.kim, LOOKS[p2.element], Math.min(1, this.stateT / s.at));
+    this.look(LOOKS[this.baseElement] || LOOKS.kim, LOOKS[this.element2], Math.min(1, this.stateT / s.at));
     // Hiệu ứng xuất hiện chạy trước 0,4 giây rồi quái mới hiện ra
     if (this.summoned === 0 && this.stateT >= s.at - 0.4) {
       this.summoned = 1;
@@ -185,7 +196,7 @@ export class Boss extends Monster {
         const v = new THREE.Vector3(this.pos.x + Math.sin(a) * s.distance, 0, this.pos.z + Math.cos(a) * s.distance);
         this.clampToRoom(v, 1);
         if (g.map?.heightAt) v.y = g.map.heightAt(v.x, v.z);
-        g.vfx.play('quai_xuat_hien', { element: g.mapElement, origin: v.clone(), radius: 0.8, range: 1.2 });
+        g.vfx.play('quai_xuat_hien', { element: this.element, origin: v.clone(), radius: 0.8, range: 1.2 });
         return v;
       });
     }
@@ -270,7 +281,25 @@ export class Boss extends Monster {
     return true;
   }
 
+  // Chiêu riêng: xếp cả trận vòng nổ rồi để DonCho lo, boss chỉ đứng ra chiêu một nhịp
+  castTran(p) {
+    const a = this.attack;
+    this.state = 'cast';
+    this.stateT = 0;
+    this.velocity.set(0, 0, 0);
+    this.cooldowns[this.def.attacks.indexOf(a)] = a.cooldown;
+    const cast = {};
+    let cuoi = 0;
+    for (const v of xepTran(a.shape, this, p)) {
+      if (!this.inRoom(v, 0.3)) continue;
+      cuoi = Math.max(cuoi, v.delay);
+      this.game.strikes.add({ owner: this, atk: a, x: v.x, z: v.z, radius: a.shape.radius, delay: 0.15 + v.delay, cast });
+    }
+    this.gapT = a.castTime + this.def.attackGap + cuoi * 0.6; // nương tay lúc trận còn đang nổ
+  }
+
   startAttack(p) {
+    if (this.attack.shape.type === 'tran') return this.castTran(p);
     if (this.attack.shape.type !== 'rain') {
       super.startAttack(p);
       return;
@@ -325,6 +354,7 @@ export class Boss extends Monster {
   clearRain() {
     for (const d of this.rain) if (d.warn) this.game.vfx.release(d.warn);
     this.rain = [];
+    this.game.strikes.clear(this);
   }
 
   // arm = giơ kiếm (0..1), leg = nhấc chân (0..1). Chém, dậm xuống nhanh nhưng không giật

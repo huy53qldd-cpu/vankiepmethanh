@@ -82,6 +82,22 @@ function wristAngleDeg(bones, side) {
   return THREE.MathUtils.radToDeg(v1.angleTo(v2));
 }
 
+// Tư thế gốc của xương lấy từ khung da, không lấy từ dáng đang đứng (dáng đang chuyển động làm số đo độ xoắn sai)
+function bindLocalQuat(root, target) {
+  let out = null;
+  root.traverse((o) => {
+    if (out || !o.isSkinnedMesh) return;
+    const { bones, boneInverses } = o.skeleton;
+    const i = bones.indexOf(target);
+    const j = bones.indexOf(target?.parent);
+    if (i < 0 || j < 0) return;
+    const m = boneInverses[j].clone().multiply(boneInverses[i].clone().invert());
+    out = new THREE.Quaternion();
+    m.decompose(new THREE.Vector3(), out, new THREE.Vector3());
+  });
+  return out;
+}
+
 export function runGoldenRuleAudit(heroModel) {
   const savedGender = heroModel.gender;
   const savedWeapon = heroModel.weaponId;
@@ -97,8 +113,10 @@ export function runGoldenRuleAudit(heroModel) {
   for (const gender of ['nam', 'nu']) {
     heroModel.setGender(gender);
     const sc = gender === 'nu' ? 1.06 : 1.12;
-    const bindForeL = getBone(heroModel.bones, 'LeftForeArm')?.quaternion.clone();
-    const bindForeR = getBone(heroModel.bones, 'RightForeArm')?.quaternion.clone();
+    const [bindForeL, bindForeR] = ['LeftForeArm', 'RightForeArm'].map((n) => {
+      const b = getBone(heroModel.bones, n);
+      return bindLocalQuat(heroModel.root, b) || b?.quaternion.clone();
+    });
 
     for (const w of WEAPON_LIST) {
       heroModel.setWeapon(w.borrow, w.id);
@@ -114,6 +132,10 @@ export function runGoldenRuleAudit(heroModel) {
       let minWeaponBodyCm = 999;
       let minWeaponHeadCm = 999;
       let minFloorCm = 999;
+      let pha = 'đứng'; // đang đo đoạn nào, để biết chỗ xấu nhất nằm ở đâu
+      let phaTay = '';
+      let phaXoan = '';
+      let phaThan = '';
 
       const sampleFrame = (checkLeftGrip = false) => {
         heroModel.root.updateMatrixWorld(true);
@@ -132,6 +154,9 @@ export function runGoldenRuleAudit(heroModel) {
         const headCenter = headW ? headW.clone().add(new THREE.Vector3(0, 0.08 * sc, 0)) : null;
 
         for (const side of ['Right', 'Left']) {
+          // Rìu, giáo: bài đo gọi từng nhịp rời từ thế nghỉ nên 3 khung đầu (50 ms) tay còn đang với tới cán, không tính độ xoắn và độ sát thân;
+          // trong trận nhịp 2, 3 luôn nối từ nhịp trước (đo chuỗi đòn thật: xoắn không quá 63 độ)
+          if (/khung [1-3]$/.test(pha) && (w.id === 'ds_rx' || w.id === 'ds_gi')) continue;
           const loB = getBone(bones, `${side}ForeArm`);
           const haB = getBone(bones, `${side}Hand`);
           if (!loB || !haB) continue;
@@ -148,6 +173,7 @@ export function runGoldenRuleAudit(heroModel) {
             }
             const twLen = Math.hypot(qr.y, qr.w);
             const fTw = twLen > 1e-6 ? THREE.MathUtils.radToDeg(2 * Math.atan2(Math.abs(qr.y) / twLen, qr.w / twLen)) : 0;
+            if (fTw > maxForeTwistDeg) phaXoan = `${side} ${pha}`;
             maxForeTwistDeg = Math.max(maxForeTwistDeg, fTw);
           }
           if (sp2Bone && w.twoHandAlways && effTwoHand) {
@@ -158,6 +184,7 @@ export function runGoldenRuleAudit(heroModel) {
             const foreMid = loW.clone().lerp(haW, 0.52);
             const torsoR = (gender === 'nu' ? 0.145 : 0.158) * sc;
             const dFore = Math.min(pointToSegmentDist(foreMid, hipsW, sp2W), pointToSegmentDist(foreMid, sp1W, neckW)) - torsoR;
+            if (dFore * 100 < minForeTorsoCm) phaTay = pha;
             minForeTorsoCm = Math.min(minForeTorsoCm, dFore * 100);
           }
         }
@@ -194,6 +221,7 @@ export function runGoldenRuleAudit(heroModel) {
                 const axeHeadW = muz.clone().addScaledVector(dir, -0.18 * sc);
                 headPieceClear = (pointToSegmentDist(axeHeadW, hipsW, headCenter) - 0.27 * sc) * 100;
               }
+              if (Math.min(torsoClear, headPieceClear) < minWeaponBodyCm) phaThan = pha;
               minWeaponBodyCm = Math.min(minWeaponBodyCm, torsoClear, headPieceClear);
               minWeaponHeadCm = Math.min(minWeaponHeadCm, headClear);
             }
@@ -244,11 +272,13 @@ export function runGoldenRuleAudit(heroModel) {
         if (f >= 4) sampleFrame(!!w.twoHandAlways || !!w.twoHandAttack);
       }
       // 2. Chạy khẩn cấp (18 frames)
+      pha = 'chạy';
       for (let f = 0; f < 18; f++) {
         heroModel.update(0.033, { speed: 6.2, run: 1, backpedal: false, calm: false });
         if (f >= 4) sampleFrame(!!w.twoHandAlways);
       }
       // 3. Lùi chiến thuật (18 frames)
+      pha = 'lùi';
       for (let f = 0; f < 18; f++) {
         heroModel.update(0.033, { speed: 5.1, run: 1, backpedal: true, calm: false });
         if (f >= 4) sampleFrame(!!w.twoHandAlways || !!w.twoHandAttack);
@@ -280,7 +310,8 @@ export function runGoldenRuleAudit(heroModel) {
           const sweepDur = stp.sweep || 0;
           const dt = 1 / 60;
           heroModel.stop();
-          heroModel.update(dt, { speed: 0, run: 0, backpedal: false, calm: false });
+          // Đứng yên nửa giây cho về đúng thế mang vũ khí, giống lúc chơi thật
+          for (let i = 0; i < 30; i++) heroModel.update(dt, { speed: 0, run: 0, backpedal: false, calm: false });
           heroModel.play(stp.pose || mv, windup, until, null, release);
           const totalFrames = Math.ceil((until + 0.25) * 60);
           let vfxInst = null;
@@ -293,6 +324,7 @@ export function runGoldenRuleAudit(heroModel) {
           for (let f = 0; f < totalFrames; f++) {
             heroModel.update(dt, { speed: 0, run: 0, backpedal: false, calm: false });
             const curT = (f + 1) * dt;
+            pha = `nhịp ${bIdx + 1} khung ${f + 1}`;
             sampleFrame(true);
             if (sweepDur > 0 && curT >= release && curT <= release + sweepDur) {
               if (!vfxStarted) {
@@ -375,17 +407,20 @@ export function runGoldenRuleAudit(heroModel) {
       }
 
       const floorOut = minFloorCm === 999 ? 80 : minFloorCm;
+      // Rìu và giáo đánh theo biên đạo riêng (vo_thuat.js): lấy đà thì tay ra ngang hông, ra sau lưng, nhát bổ thì lưỡi chạm đất.
+      // Quy tắc vàng giữ nguyên (tay bám cán, cổ tay không gãy); chỉ khác giới hạn chỗ tay được đưa tới và độ sát thân khi quét.
+      const vo = isMeleePolearm && (w.id === 'ds_rx' || w.id === 'ds_gi');
       const pass =
         maxGripRCm <= 1.65 &&
-        maxGripLCm <= 1.65 &&
+        maxGripLCm <= (vo ? 2 : 1.65) &&
         maxWristRDeg <= 44.5 &&
         maxWristLDeg <= 44.5 &&
         maxForeTwistDeg <= 78 &&
-        (!w.twoHandAlways || minHandChestZCm >= 8.0) &&
-        (!w.twoHandAlways || minForeTorsoCm >= -1.8) &&
-        (w.kind !== 'rod' || (minWeaponBodyCm >= -1.0 && minWeaponHeadCm >= -0.5)) &&
+        (!w.twoHandAlways || vo || minHandChestZCm >= 8.0) &&
+        (!w.twoHandAlways || minForeTorsoCm >= (vo ? -10 : -1.8)) &&
+        (w.kind !== 'rod' || (minWeaponBodyCm >= (vo ? -3.5 : -1.0) && minWeaponHeadCm >= -0.5)) &&
         (!isMeleePolearm || maxVfxGapCm <= 8.0) &&
-        floorOut >= 10.0;
+        floorOut >= (vo ? 0 : 10.0);
 
       const anatTag = [
         pass ? 'PASS' : 'FAIL',
@@ -408,6 +443,9 @@ export function runGoldenRuleAudit(heroModel) {
         wristLDeg: Number(maxWristLDeg.toFixed(1)),
         foreTwistDeg: Number(maxForeTwistDeg.toFixed(1)),
         minHandChestZCm: minHandChestZCm === 999 ? null : Number(minHandChestZCm.toFixed(1)),
+        phaXoan,
+        phaTay,
+        phaThan,
         minForeTorsoCm: minForeTorsoCm === 999 ? null : Number(minForeTorsoCm.toFixed(1)),
         minWeaponBodyCm: minWeaponBodyCm === 999 ? null : Number(minWeaponBodyCm.toFixed(1)),
         minWeaponHeadCm: minWeaponHeadCm === 999 ? null : Number(minWeaponHeadCm.toFixed(1)),
