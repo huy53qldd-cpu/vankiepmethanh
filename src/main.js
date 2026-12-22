@@ -52,7 +52,9 @@ import { SUBS } from './skills/SubSkill.js';
 import { loadAllMonPhu } from './render/mon_phu.js';
 import { runGoldenRuleAudit } from './render/weaponAudit.js';
 import { WeaponCarousel3D, loadCarouselWeapons } from './ui/WeaponCarousel3D.js';
-import { Tribulation, canBreak, pillFor } from './core/Tribulation.js';
+import { GUARD, Tribulation, canBreak, pillFor } from './core/Tribulation.js';
+import { LEVEL, QuestLog } from './core/QuestLog.js';
+import { QuestPanel } from './ui/QuestPanel.js';
 import { REALMS } from './core/Realm.js';
 import { TienCanhAtmosphereVfx, mountTienCanhShowcaseBar } from './render/TienCanhPreset.js';
 import { loadUiImages } from './ui/uiImages.js';
@@ -364,6 +366,7 @@ function getSkillMoveDir() {
 hud.onPill = () => game.usePill();
 hud.onSkill = () => game.useSub(getSkillMoveDir());
 hud.onMpot = () => game.useMpot();
+hud.onHpPill = () => game.useHpPill();
 hud.onDash = () => {
   if (panelOpen()) return;
   game.player.triggerDash(moveInput, rig.camera, village.active ? null : game);
@@ -388,6 +391,8 @@ hud.onAct = () => {
   if (spot.id === 'gate') enterMap(currentMapId());
   else if (spot.id === 'ong_lang') {
     pillMenu.open(spot.hello);
+  } else if (spot.id === 'tien_chi') {
+    questPanel.open({ village: true, greeting: spot.hello });
   } else if (spot.id === 'thay_dia_ly') {
     mapSelectAll = false;
     soLongMach.open({ hostNpc: 'thay_dia_ly', greeting: spot.hello, allowAll: false });
@@ -417,6 +422,7 @@ function formatNpcPersonalGreeting(spotId, baseLine) {
   if (!heroName || !baseLine) return baseLine;
   const prefixes = {
     thu_tu: `${heroName} cháu ta đấy ư! `,
+    tien_chi: `${heroName} đấy à! `,
     tho_ren: `${heroName} vào xem mẻ thép mới nào! `,
     ong_lang: `${heroName} lại hiên thuốc lão bắt mạch cho! `,
     ba_hang: `Này ${heroName}, phiên chợ hôm nay nhiều món quý lắm! `,
@@ -469,6 +475,7 @@ function goHome() {
   rig.snap();
   hud.toast(village.name);
   syncVillageStory();
+  if (quests.anyDone) hud.toast('Có việc đã xong, gặp Cụ Tiên Chỉ trước đình để nhận thưởng', 4);
 }
 // Vào mê cung: đi lại từ đầu, giữ tiến độ như khi chết (GDD 2.3).
 // Map khác map đang dựng (hoặc map vừa qua) thì bỏ map cũ, dựng map mới (việc 3.1).
@@ -530,6 +537,7 @@ function showFinish(seconds) {
   const s = String(Math.floor(seconds % 60)).padStart(2, '0');
   // Ghi đã qua, mở map sau; vào lại map này để cày thì đi từ đầu (GDD 2.3)
   save.clearMap(game.mapDef.id);
+  quests.onClear(game.mapDef);
   const next = MAPS[MAPS.indexOf(game.mapDef) + 1];
   if (next) save.setCurrent(next.id);
   const sm = story.maps[game.mapDef.id];
@@ -620,6 +628,13 @@ const menu = new Menu(
       label: () => `Sổ Long Mạch (${save.data.cleared.length}/${MAPS.length} cọc · ${save.data.lore.length}/${MAPS.length} thẻ tre)`,
       act: () => {
         soLongMach.open({ hostNpc: 'thay_dia_ly', allowAll: mapSelectAll });
+        return true;
+      },
+    },
+    {
+      label: () => `Nhiệm vụ đang làm (${quests.active.length})`,
+      act: () => {
+        questPanel.open({ greeting: 'Việc con đang gánh đây. Xong thì về đình gặp già.' });
         return true;
       },
     },
@@ -741,6 +756,62 @@ const menu = new Menu(
   ],
   () => sound.play('nut'),
 );
+// Nhiệm vụ của Cụ Tiên Chỉ (GDD 8.1)
+const quests = new QuestLog({
+  save,
+  maps: MAPS,
+  isUnlocked: unlocked,
+  realm: () => game.realm.realm,
+  onChange: (q, event) => {
+    if (event === 'step' || event === 'piece') hud.pulseQuest();
+    if (event === 'done') {
+      hud.pulseQuest();
+      hud.toast(`Xong việc: ${quests.title(q)}. Về làng gặp Cụ Tiên Chỉ nhận thưởng`, 4);
+      sound.play('len_tang');
+    }
+    if (event === 'died') hud.toast('Đã gục ngã, lượt này không tính cho việc "không gục ngã"', 4);
+  },
+});
+game.onQuestKill = (m, def) => quests.onKill(m, def);
+game.onPlayerDown = (def) => quests.onDeath(def);
+game.onMapReset = (def) => quests.onMapReset(def);
+const questPanel = new QuestPanel({
+  el: document.getElementById('nhiem-vu'),
+  log: quests,
+  game,
+  sound,
+  onNote: (text) => hud.toast(text),
+});
+const questTrack = document.getElementById('quest-track');
+questTrack.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (panelOpen()) return;
+  sound.play('nut');
+  questPanel.open({ greeting: 'Việc con đang gánh đây. Xong thì về đình gặp già.' });
+});
+// Ô theo dõi trong trận và dấu trên đầu Cụ Tiên Chỉ
+function drawQuests(home) {
+  hud.setQuests(
+    trib.active
+      ? []
+      : quests.active
+        .map((q) => {
+          const map = quests.mapOf(q);
+          const done = quests.isDone(q);
+          const here = !home && map.id === game.mapDef.id;
+          return {
+            text: `${here || done ? '' : `T${map.index} · `}${quests.short(q)}`,
+            prog: done ? 'Xong' : q.died ? 'Hỏng' : q.type === 'clear' ? '' : `${q.have}/${q.need}`,
+            done,
+            here,
+            color: LEVEL[q.level].color,
+          };
+        })
+        .sort((a, b) => b.here - a.here),
+  );
+  if (home) village.setQuestMark(quests.anyDone ? 'tra' : quests.full ? null : 'nhan');
+}
 const picker = new ElementPicker(
   document.getElementById('elements'),
   () => sound.play('nut'),
@@ -799,10 +870,12 @@ function startTrib() {
   scene.background = new THREE.Color(kiepCfg.look.background);
   scene.fog = new THREE.Fog(kiepCfg.look.background, ...kiepCfg.look.fog);
   applyLights(lights, kiepCfg.look.colors);
-  trib.start();
+  trib.start(guardUse);
   if (story.tribulation?.start) hud.whisper(story.tribulation.start.speaker, story.tribulation.start.text, 'jade', 6.4);
   rig.snap();
 }
+const guardMax = () => Math.min(GUARD.max, game.player.inventory.count(GUARD.pill));
+let guardUse = 0;
 const kiepNote = document.querySelector('#kiep .panel-note');
 const kiepMenu = new Menu(
   document.getElementById('kiep'),
@@ -813,6 +886,13 @@ const kiepMenu = new Menu(
       act: () => {
         startTrib();
         return true;
+      },
+    },
+    {
+      // Hộ Kiếp Đan (thưởng nhiệm vụ): chạm để đổi số viên uống
+      label: () => (guardMax() ? `Uống Hộ Kiếp Đan: ${guardUse}/${guardMax()} viên (sét nhẹ đi ${Math.round(guardUse * GUARD.reduce * 100)}%)` : 'Chưa có Hộ Kiếp Đan (thưởng nhiệm vụ khó)'),
+      act: () => {
+        guardUse = guardUse >= guardMax() ? 0 : guardUse + 1;
       },
     },
     { label: () => 'Để sau', act: () => true },
@@ -827,6 +907,7 @@ hud.onRealm = () => {
   if (!village.active) return hud.toast('Về Làng Thát Đoài rồi mới lên đỉnh núi Độ Thiên Kiếp');
   const nextRealmName = REALMS[game.realm.realm + 1]?.name || 'cảnh giới mới';
   kiepNote.textContent = `Bước lên Đỉnh Thiên Trụ đón 3 đợt Cửu Trọng Lôi Kiếp. Sống sót sẽ đột phá lên ${nextRealmName} (tiêu hao 1 ${pills[pillFor(game.realm)].name}). Thất bại vẫn giữ nguyên đan và về làng an toàn.`;
+  guardUse = guardMax();
   kiepMenu.open();
 };
 
@@ -895,7 +976,7 @@ const carousel = new WeaponCarousel3D({
 });
 
 function panelOpen() {
-  return carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
+  return questPanel.isOpen || carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
 }
 window.addEventListener('keydown', (e) => {
   if (carousel.isOpen) return;
@@ -904,7 +985,8 @@ window.addEventListener('keydown', (e) => {
     else if (!panelOpen()) bag.open();
   }
   if (e.code !== 'Escape') return;
-  if (soLongMach.isOpen) soLongMach.close();
+  if (questPanel.isOpen) questPanel.close();
+  else if (soLongMach.isOpen) soLongMach.close();
   else if (mapMenu.isOpen) mapMenu.close();
   else if (kiepMenu.isOpen) kiepMenu.close();
   else if (pillMenu.isOpen) pillMenu.close();
@@ -1424,7 +1506,7 @@ function drawMaps(p, now) {
     }
     if (!game.fog.isExploredAt(m.pos.x, m.pos.z)) continue;
     if (Math.hypot(m.pos.x - p.x, m.pos.z - p.z) > game.fog.radius + 2) continue;
-    const col = m.boss ? '#ff3b1f' : m.elite ? '#ff9a2e' : m.giant ? '#ff682b' : m.partyLeader ? '#3ef0c8' : '#e0442a';
+    const col = quests.wants(m, game.mapDef.id) ? '#ffe14a' : m.boss ? '#ff3b1f' : m.elite ? '#ff9a2e' : m.giant ? '#ff682b' : m.partyLeader ? '#3ef0c8' : '#e0442a';
     const rad = m.boss ? 7 : m.elite || m.giant ? 5.2 : m.partyLeader ? 4.8 : m.leader ? 4 : 3;
     markers.push({ x: m.pos.x, z: m.pos.z, color: col, r: rad });
   }
@@ -1449,7 +1531,7 @@ function frame(now) {
   const realDt = Math.max(0, now - last) / 1000; // khung đầu sau khi tải có thể mang mốc giờ cũ hơn last: không cho thời gian chạy lùi
   const dt = Math.min(realDt, 0.1);
   last = now;
-  const paused = carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
+  const paused = questPanel.isOpen || carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
   // Map chưa dựng xong: chỉ có sảnh chọn nhân vật
   if (!game.world) {
@@ -1530,6 +1612,7 @@ function frame(now) {
     hud.setAct(trib.active ? '' : home ? village.near(p)?.action : game.secrets.canUse ? 'Xoay trống' : '');
     hud.setClock(trib.active ? null : game.mapDef.bossEnrage.after - game.time, trib.active ? trib.label : null);
     hud.update(dt, rig.camera, viewW, viewH, home || trib.active ? [] : game.monsters, game.fog, paused);
+    drawQuests(home);
     if (!home && !trib.active) drawMaps(p, now);
 
     if (perf) renderer.info.reset();
@@ -1596,4 +1679,4 @@ showcaseBar = mountTienCanhShowcaseBar({
   },
 });
 
-window.__vkmt = { renderer, scene, camera: rig.camera, rig, game, carousel, joystick, keyboard, moveInput, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, trib, goHome, enterMap, runGoldenRuleAudit: () => runGoldenRuleAudit(game.player.model) };
+window.__vkmt = { renderer, scene, camera: rig.camera, rig, game, carousel, joystick, keyboard, moveInput, hud, quality, sound, save, menu, puzzle, bag, picker, village, npcPanel, mapMenu, pillMenu, kiepMenu, jobMenu, soLongMach, quests, questPanel, trib, goHome, enterMap, runGoldenRuleAudit: () => runGoldenRuleAudit(game.player.model) };

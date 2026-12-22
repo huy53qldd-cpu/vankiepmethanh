@@ -43,9 +43,10 @@
 - Mỗi map có: mây mù che bản đồ, minimap, la bàn thầy địa lý chỉ hướng boss, bẫy (xem 2.4), 1 câu đố trận pháp (xem 2.7), 1 kho báu ẩn (hũ vàng chôn / kho báu trong hang) (chắc chắn có đồ hiếm HOẶC mảnh đồ bộ HOẶC sách skill).
 
 ### 2.2 Độ khó
-- Quái thường đi theo bầy 8–12 con: một con phát hiện người chơi là cả bầy cùng lao vào; quái cận chiến tỏa ra vây quanh người chơi (⚠ khoảng cách vây sát 1,9 m), bị tường chắn thì tìm đường đi vòng theo hành lang, bị dẫn đi quá xa chỗ đứng gốc (⚠ 40 m) thì bỏ về và hồi máu. Để tránh cả bầy ra đòn đè chết cùng một nhịp, ⚠ mỗi lúc chỉ tối đa 3 quái cận chiến thường và 2 quái đánh xa thường được ra đòn (thủ lĩnh, tinh anh, boss không tính vào giới hạn này). Quái thường có chiêu có vòng cảnh báo trên đất, phải né.
+- Quái rải kiểu Võ Lâm Truyền Kỳ và Silkroad (HUY 2026-12-22): ⚠ khoảng 1/3 là quái lẻ đi lang thang khắp map, 1/4 là tốp 2–4 con dọc đường, còn lại là bãi 6–9 con có thủ lĩnh nằm sâu. Vài tầng đầu ⚠ nửa số quái lẻ hiền, bị đánh mới đánh lại. Quái đã hạ mọc lại khi người chơi đi xa (⚠ lẻ 45 giây, tốp 60, bãi 110, thủ lĩnh 240). Số liệu ở `src/data/spawning.json`.
+- Trong một bầy: một con phát hiện người chơi là cả bầy cùng lao vào; quái cận chiến tỏa ra vây quanh người chơi (⚠ khoảng cách vây sát 1,9 m), bị tường chắn thì tìm đường đi vòng theo hành lang, bị dẫn đi quá xa chỗ đứng gốc (⚠ 40 m) thì bỏ về và hồi máu. Để tránh cả bầy ra đòn đè chết cùng một nhịp, ⚠ mỗi lúc chỉ tối đa 3 quái cận chiến thường và 2 quái đánh xa thường được ra đòn (thủ lĩnh, tinh anh, boss không tính vào giới hạn này). Quái thường có chiêu có vòng cảnh báo trên đất, phải né.
 - Thủ lĩnh bầy (2–3 con mỗi map): ⚠ to gấp 1,35 lần quái thường cùng loại, máu gấp 6, sát thương +50%, tỷ lệ rơi trang bị 15% (⚠ tiền rơi 6–12 đồng). Map 1: tinh anh 100 máu, boss Đồng Nhân 600 máu.
-- KHÔNG có bình máu. Ngoài giao tranh (4 giây không đánh trúng và không bị đánh) tự hồi 1% máu tối đa mỗi 5 giây (lúc đầu là 1 máu / 5 giây), cố ý chậm để người chơi phải né. Số liệu ở `src/data/player.json`.
+- KHÔNG có bình máu bán trong tiệm; chỉ có Hồi Nguyên Đan từ nhiệm vụ (xem 8.1). Ngoài giao tranh (4 giây không đánh trúng và không bị đánh) tự hồi 1% máu tối đa mỗi 5 giây (lúc đầu là 1 máu / 5 giây), cố ý chậm để người chơi phải né. Số liệu ở `src/data/player.json`.
 - Quái tinh anh có 1 thuộc tính ngẫu nhiên, bốc lại mỗi lượt chơi, các tinh anh trong map không trùng nhau (số liệu ở `src/data/elite_affixes.json`):
   - Cuồng bạo: +30% sát thương, tốc chạy, tốc đánh (không rút ngắn vòng cảnh báo).
   - Phản đòn: trả lại 10% sát thương nhận vào.
@@ -91,7 +92,8 @@
 | Hỏa Diệm | Trà sen | Quế Trà My (tăng công ngắn) | Lông Chu Tước (rơi từ boss) |
 | Huyền Bí | Nước suối Thất Sơn | ⚠ Mật ong rừng U Minh (trước là hồi máu theo thời gian, xem lại vì đã bỏ bình máu) | Linh chi Thất Sơn |
 
-- Bình HP đã BỎ khỏi cả game (2026-12-07). Hồi máu: xem 2.2.
+- Bình HP đã BỎ (2026-12-07). HUY 2026-12-22 cho lại đan hồi phục, nhưng chỉ là phần thưởng nhiệm vụ: Hồi Nguyên Đan ⚠ hồi 35% máu trong 4 giây, hồi chiêu 40 giây, không bán.
+- Hộ Kiếp Đan (thưởng nhiệm vụ khó, thách thức): uống trước khi Độ Thiên Kiếp, ⚠ mỗi viên giảm 12% sát thương sét, tối đa 3 viên.
 - Bình MP: hồi tức thì 20% MP tối đa, cố định mọi vùng, hồi chiêu 20s. Mang tối đa 5 bình vào map (mua ở Ông lang); tinh anh rơi thêm 1–2 bình. Hết bình thì nút tối. Nút ẩn khi chưa có MP.
 - Đột phá đan của mỗi cảnh giới cần nguyên liệu của vùng đó.
 
@@ -382,7 +384,12 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
   - Ông thủ từ: giữ kho đồ.
   - Thầy địa lý: mượn mạch ngầm giếng cổ dịch chuyển tới các Huyệt Mê Thành (tầng) đã mở.
   - Lam (từ Hồi 2): cô lái đò nghe tiếng mạch nước, giữ Sổ Long Mạch để xem lại 50 huyệt cọc và các thẻ tre ký ức nhặt được.
-  - Bảng hương ước ở đình làng: nhiệm vụ phụ.
+  - Cụ Tiên Chỉ trước đình, giữ bảng hương ước: giao và trả nhiệm vụ.
+
+### 8.1 Nhiệm vụ (HUY 2026-12-22)
+- 4 đẳng cấp: Dễ, Thường, Khó, Thách thức. Mỗi đẳng cấp luôn có 1 việc đang chờ; giữ cùng lúc ⚠ tối đa 3 việc; đổi việc khác tốn ít tiền.
+- 4 loại việc: giết đủ số quái, thu thập mảnh rơi theo tỉ lệ từ một loài, hạ thủ lĩnh, vượt tầng (Thách thức: không gục lần nào).
+- Thưởng theo đẳng cấp và số tầng: tu vi, tiền, trang bị, Hồi Nguyên Đan, Mật ong rừng, Hộ Kiếp Đan, nguyên liệu Đột phá đan. Số liệu ở `src/data/quests.json`, ⚠ chưa chốt.
 
 ---
 
@@ -745,3 +752,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-22 | 13 | HUY cho phép Claude dựng và tải model trên trang Tencent HY 3D bằng tài khoản HUY đã đăng nhập sẵn (50k mặt, chỉ dùng lượt miễn phí, không bấm mua). |
 | 2026-12-22 | 10, 11 | HUY duyệt 5 model 3D Map 14 Cổ Loa trong game: cổng thành, chòi hỏa hồi, rào cọc, điện Ngự Triều, giếng Ngọc |
 | 2026-12-22 | 11 | HUY: TIẾT KIỆM TÀI NGUYÊN MÁY NHƯNG KHÔNG QUÁ TAY. (1) Mỗi loài quái, boss một model riêng. (2) Mỗi map có một điểm nhấn dựng riêng. (3) Hàng rào, cổng, đèn, nhà cửa, đồ phụ lặp lại thì dùng đồ đang có, đổi màu, độ nổi khối (bevel and emboss) hoặc vân bề mặt, không dựng GLB mới. Món đã làm rồi thì giữ. Bảng `DIEM_NHAN`, `DUNG_LAI` trong `tools/build_danh_sach_3d.py` |
+| 2026-12-22 | 2.2, 2.6, 8.1 | HUY: phải có quái nhỏ lẻ, sinh quái học Võ Lâm Truyền Kỳ và SRO; thêm hệ nhiệm vụ 4 đẳng cấp nhận ở làng, thưởng đồ, kinh nghiệm, đan hồi phục, đan tăng tỉ lệ vượt thiên kiếp. Claude tạm đặt: người giao là Cụ Tiên Chỉ, đan hồi phục chỉ có từ nhiệm vụ, các con số |

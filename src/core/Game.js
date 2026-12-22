@@ -7,6 +7,7 @@ import elements from '../data/elements.json';
 import playerCfg from '../data/player.json';
 import rules from '../data/rules.json';
 import themes from '../data/themes.json';
+import spawning from '../data/spawning.json';
 import { generateMaze } from '../map/MazeGen.js';
 import { MapView } from '../map/MapView.js';
 import { Fog } from '../map/Fog.js';
@@ -23,6 +24,7 @@ import { Boss } from '../ai/Boss.js';
 import { Traps } from '../map/Traps.js';
 import { Nav } from '../map/Nav.js';
 import { makeRng } from './rng.js';
+import { planSpawns, respawnTime } from './SpawnPlan.js';
 import { Inventory } from '../items/Inventory.js';
 import { BASES, makeStarterLoadout } from '../items/items.js';
 import { Realm } from './Realm.js';
@@ -588,6 +590,7 @@ export class Game {
   resetProgress() {
     this.finished = false;
     this.applyProgress({});
+    this.onMapReset?.(this.mapDef);
     this.startRun();
     this.save();
   }
@@ -622,7 +625,15 @@ export class Game {
 
   // Cộng tu vi khi hạ quái, tinh anh, boss (gọi từ SealQuest.dropLoot). Lưu khi lên tầng, còn lại lưu cùng tiến độ map
   gainExp(source) {
-    const v = this.realm.expFor(source, this.mapDef.index, this.spawnPlan.length);
+    this.addExp(this.realm.expFor(source, this.mapDef.index, this.spawnPlan.length));
+  }
+
+  // Tu vi thưởng nhiệm vụ
+  gainExpUnits(units, mapIndex) {
+    this.addExp(this.realm.expUnits(units, mapIndex));
+  }
+
+  addExp(v) {
     if (!v) return;
     const up = this.realm.gain(v);
     this.ui.setRealm(this.realm);
@@ -671,7 +682,28 @@ export class Game {
     return true;
   }
 
+  // Hồi Nguyên Đan (thưởng nhiệm vụ, không bán): hồi dần một phần máu, có hồi chiêu
+  useHpPill(id = 'hoi_nguyen_dan') {
+    const def = pills[id];
+    const p = this.player;
+    if (p.dead || this.hpWait > 0 || p.hp >= p.maxHp || p.inventory.count(id) <= 0) return false;
+    p.inventory.addPill(id, -1);
+    this.hpWait = def.cooldown;
+    this.hpOn = def.heal.seconds;
+    this.vfx.play('hoi_linh_luc', { element: 'moc', origin: p.pos, live: true });
+    this.vfx.emitSound('nhat_do', 'burst', p.pos);
+    return true;
+  }
+
   updatePills(dt) {
+    if (this.hpWait > 0) this.hpWait -= dt;
+    if (this.hpOn > 0 && !this.player.dead) {
+      const { heal } = pills.hoi_nguyen_dan;
+      const t = Math.min(dt, this.hpOn);
+      this.hpOn -= t;
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + (this.player.maxHp * heal.ratio * t) / heal.seconds);
+    }
+    this.ui.setHpPill(this.player.inventory.count('hoi_nguyen_dan'), this.hpWait || 0);
     if (this.mpotWait > 0) this.mpotWait -= dt;
     const sk = this.subSkill;
     this.ui.setSkill(sk.skill, sk.cost, sk.cd, this.player.mp >= sk.cost);
@@ -792,65 +824,58 @@ export class Game {
     return n < max;
   }
 
-  // Rải quái theo seed: từng bầy, ở phòng thường và hành lang xa phòng xuất phát, các bầy và tinh anh cách nhau packGap.
-  // Vài bầy có thủ lĩnh.
+  // Rải quái theo seed: quái lẻ, tốp nhỏ, bãi có thủ lĩnh (SpawnPlan.js, spawning.json)
   planSpawns() {
-    const md = this.mapDef.monsters;
-    const rng = this.rng;
-    const total = rng.int(md.count[0], md.count[1]);
-    const spots = [];
-    const eliteRooms = this.elitePlan.map((e) => e.room);
-    for (const r of this.maze.rooms) if (r.kind === 'normal' && !eliteRooms.includes(r)) spots.push({ c: r.center, spread: 5.4 });
-    const corridors = this.maze.corridorNodes.filter((n) => n.dist >= 3);
-    rng.shuffle(corridors);
-    for (const n of corridors) spots.push({ c: n.center, spread: 3.8 });
-    const plan = [];
-    const [sx, sz] = this.maze.startRoom.center;
-    const taken = [[sx, sz], ...this.elitePlan.map((e) => [e.x, e.z])];
-    const free = ({ c }) =>
-      Math.hypot(c[0] - sx, c[1] - sz) >= 20 &&
-      taken.every(([x, z]) => Math.hypot(x - c[0], z - c[1]) >= md.packGap);
-    const validPool = md.pool.filter((id) => !!MONSTERS[id]);
-    const activePool = validPool.length ? validPool : ['quai_ho_xam', 'quai_tinh_linh_cay'];
-    const far = activePool.filter((id) => MONSTERS[id]?.ai === 'ranged_caster');
-    const near = activePool.filter((id) => !far.includes(id));
-    const leaders = rng.int(md.leaders[0], md.leaders[1]);
-    let left = total;
-    let pack = 0;
-    for (const s of spots) {
-      if (left < md.packSize[0]) break; // phần lẻ không đủ một bầy thì bỏ
-      if (!free(s)) continue;
-      taken.push(s.c);
-      const size = Math.min(left, rng.int(md.packSize[0], md.packSize[1]));
-      const ranged = Math.round(size * md.ranged);
-      for (let i = 0; i < size; i++) {
-        const a = rng.range(0, Math.PI * 2);
-        const d = rng.range(0, s.spread);
-        const id = rng.pick(i < ranged ? far : near);
-        plan.push({ id, pack, x: s.c[0] + Math.cos(a) * d, z: s.c[1] + Math.sin(a) * d });
-      }
-      left -= size;
-      pack++;
+    const ok = this.mapDef.monsters.pool.filter((id) => !!MONSTERS[id]);
+    const pool = ok.length ? ok : ['quai_ho_xam', 'quai_tinh_linh_cay'];
+    const far = pool.filter((id) => MONSTERS[id].ai === 'ranged_caster');
+    const near = pool.filter((id) => !far.includes(id));
+    return planSpawns({
+      maze: this.maze,
+      monsters: this.mapDef.monsters,
+      mapIndex: this.mapDef.index,
+      elites: this.elitePlan,
+      rng: this.rng,
+      near: near.length ? near : far,
+      far: far.length ? far : near,
+    });
+  }
+
+  // Gọi con quái của một chỗ trong spawnPlan ra
+  spawnSlot(s) {
+    let pack = null;
+    if (s.pack !== undefined) {
+      pack = this.packs[s.pack] ||= [];
+      for (let i = pack.length - 1; i >= 0; i--) if (pack[i].dead) pack.splice(i, 1);
     }
-    // Phân bổ Thủ Lĩnh Bầy, Yêu Tướng Hộ Đàn (party_leader) và Cự Yêu Khổng Lồ (giant) trên các bãi săn mở
-    const shuffledPacks = rng.shuffle(Array.from({ length: pack }, (_, i) => i));
-    const leaderPacks = shuffledPacks.slice(0, leaders);
-    const giantPacks = shuffledPacks.slice(leaders, leaders + 2);
-    const partyPacks = shuffledPacks.slice(leaders + 2, leaders + 4);
-    leaderPacks.forEach((n, i) => {
-      const kinds = i % 2 ? far : near;
-      const pick = plan.find((s) => s.pack === n && kinds.includes(s.id)) || plan.find((s) => s.pack === n);
-      if (pick) pick.leader = true;
-    });
-    giantPacks.forEach((n) => {
-      const pick = plan.find((s) => s.pack === n && near.includes(s.id)) || plan.find((s) => s.pack === n);
-      if (pick) pick.giant = true;
-    });
-    partyPacks.forEach((n) => {
-      const pick = plan.find((s) => s.pack === n);
-      if (pick) pick.partyLeader = true;
-    });
-    return plan;
+    const m = this.spawnMonster(s.id, s.x, s.z, { pack, slot: s, leader: s.leader, giant: s.giant, partyLeader: s.partyLeader });
+    pack?.push(m);
+    return m;
+  }
+
+  // Quái đã hạ mọc lại sau một lúc, khi người chơi đã đi khỏi (như bãi luyện công Võ Lâm)
+  updateRespawn(dt) {
+    if (this.finished || this.benchmarking || !this.respawnQueue.length) return;
+    this.respawnT += dt;
+    if (this.respawnT < spawning.respawn.tick) return;
+    this.respawnT = 0;
+    const p = this.player.pos;
+    let n = spawning.respawn.perTick;
+    for (let i = 0; i < this.respawnQueue.length && n > 0; i++) {
+      const q = this.respawnQueue[i];
+      if (q.at > this.time || Math.hypot(q.s.x - p.x, q.s.z - p.z) < spawning.respawn.minDistance) continue;
+      this.respawnQueue.splice(i--, 1);
+      this.spawnSlot(q.s);
+      n--;
+    }
+  }
+
+  // Mọi quái chết trong mê thành đều qua đây (gọi từ Monster.die)
+  onMonsterDown(m) {
+    if (this.benchmarking) return;
+    const wait = m.slot ? respawnTime(m.slot) : 0;
+    if (wait) this.respawnQueue.push({ s: m.slot, at: this.time + wait });
+    if (!m.summoned) this.onQuestKill?.(m, this.mapDef);
   }
 
   // Khi người chơi đang săn quái ngoài đồng/rừng: tỷ lệ trồi lên Cự Yêu bất ngờ & tích cơ duyên triệu xuất Đại Yêu Duy Nhất Toàn Vùng!
@@ -944,11 +969,11 @@ export class Game {
     this.vfx.clear();
     this.elementalWake?.clear();
     this.ui.clearBars();
-    const packs = [];
-    for (const s of this.spawnPlan) {
-      const pack = (packs[s.pack] ||= []);
-      pack.push(this.spawnMonster(s.id, s.x, s.z, { pack, leader: s.leader, giant: s.giant, partyLeader: s.partyLeader }));
-    }
+    this.packs = [];
+    this.hpOn = 0;
+    this.respawnQueue = [];
+    this.respawnT = 0;
+    for (const s of this.spawnPlan) this.spawnSlot(s);
     this.uniqueKillProgress = 0;
     this.dynamicGiantsSpawned = 0;
     this.uniqueBossSpawned = false;
@@ -1068,6 +1093,7 @@ export class Game {
         this.monsters.splice(i, 1);
       }
     }
+    this.updateRespawn(simDt);
     this.separateMonsters();
     this.quest.update(simDt);
     this.bossRoom.update(mobDt);
@@ -1086,6 +1112,7 @@ export class Game {
       this.deadT += simDt;
       if (this.deadT > rules.death.showDelaySec && !this.deathShown) {
         this.deathShown = true;
+        this.onPlayerDown?.(this.mapDef);
         this.ui.showDeath(true, {
           lost: this.lostCoins || 0,
           time: this.time,

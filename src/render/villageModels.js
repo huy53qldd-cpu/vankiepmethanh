@@ -1717,6 +1717,27 @@ export function makeBuffalo() {
   return { root: b.root, mixer };
 }
 
+// Dấu ! (còn việc) và ? (trả việc) trên đầu người giao nhiệm vụ
+export function makeMark(ch, color) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.font = "800 112px 'Be Vietnam Pro', system-ui, sans-serif";
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  g.lineWidth = 16;
+  g.strokeStyle = 'rgba(48, 20, 6, 0.95)';
+  g.strokeText(ch, 64, 68);
+  g.fillStyle = color;
+  g.fillText(ch, 64, 68);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, fog: false }));
+  s.renderOrder = 61;
+  return s;
+}
+
 // Bảng tên nổi trên đầu NPC & Quýt / Cụp (dùng Be Vietnam Pro 800/700 chuẩn dấu tiếng Việt 100%, không hở dấu!)
 export function makeLabel(name, role, compact = false) {
   const c = document.createElement('canvas');

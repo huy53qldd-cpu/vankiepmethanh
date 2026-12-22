@@ -8,6 +8,7 @@ import { REALMS } from './Realm.js';
 // - Phối hợp trực tiếp bầu trời mây bão & Mặt Trống Đồng đục xuyên 6 Chim Lạc 3D (loi_kiep_troi)
 //   cùng Cột Sét Thiên Lôi 3D nhiều nhánh (loi_kiep_giang) và nguồn sáng chớp sấm 3D động.
 
+export const GUARD = cfg.guard;
 export const pillFor = (realm) => cfg.pills[REALMS[realm.realm].id];
 
 export function canBreak(realm, inv) {
@@ -311,7 +312,11 @@ export class Tribulation {
     }
   }
 
-  start() {
+  // guards: số Hộ Kiếp Đan uống trước khi lên đỉnh
+  start(guards = 0) {
+    const used = Math.min(guards, GUARD.max, this.game.player.inventory.count(GUARD.pill));
+    if (used) this.game.player.inventory.addPill(GUARD.pill, -used);
+    this.hurtMul = 1 - used * GUARD.reduce;
     const g = this.game;
     this.active = true;
     this.wave = 0;
@@ -429,7 +434,7 @@ export class Tribulation {
         g.ui.damageNumber(g.player.pos, 0, 'perfect');
         continue;
       }
-      const dmg = Math.round(g.player.maxHp * s.w.damage);
+      const dmg = Math.round(g.player.maxHp * s.w.damage * this.hurtMul);
       g.ui.damageNumber(g.player.pos, dmg, 'hurt');
       g.vfx.emitSound('trung_don', 'burst', g.player.pos);
       if (g.player.hp - dmg <= 0) {

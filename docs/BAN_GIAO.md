@@ -3,6 +3,12 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-22, quái nhỏ lẻ và hệ nhiệm vụ (HUY yêu cầu, chờ HUY chơi thử):**
+  - Rải quái: `src/core/SpawnPlan.js`, số ở `src/data/spawning.json` (tổng số quái vẫn ở `maps.json`). Quái lẻ, tốp, bãi; đi loanh quanh (`Monster.wander`); quái hiền; mọc lại (`Game.updateRespawn`). Tu vi mỗi con vẫn chia theo tổng số quái nên quét sạch một tầng được như cũ, nhưng quái mọc lại cho thêm tu vi.
+  - Nhiệm vụ: luật và lưu `src/core/QuestLog.js` (nằm trong `save.data.quests`), bảng `src/ui/QuestPanel.js`, số ở `src/data/quests.json`. Ô theo dõi `#quest-track`, dấu `!` và `?` trên đầu Cụ Tiên Chỉ.
+  - Hai viên đan mới trong `pills.json`: `hoi_nguyen_dan`, `ho_kiep_dan`.
+  - Đã thử: rải quái cả 30 map; nhận, làm, trả việc bằng chạm giả lập; lưu qua tải lại trang; máy tính khoảng 55–60 FPS ở Map 1. Chưa đo trên iPhone thật.
+  - Còn thiếu hình: Cụ Tiên Chỉ đang mượn dáng Ông Thủ Từ, chân dung tạm là chữ "Lệ"; nút Hồi máu và hai viên đan chưa có hình. Chờ Gemini vẽ. Ảnh `docs/anh-chup/quai_le_map1.jpg`, `nhiem_vu_lang.jpg`, `nhiem_vu_bang.jpg`.
 - **2026-12-22, rút ngắn thời gian chờ sau khi bấm XUẤT CHIẾN:** đo trên máy tính ở cỡ iPhone, từ 12,9 giây còn khoảng 6 giây (gồm 1,8 giây diễn nhân vật), lần đứng hình dài nhất từ khoảng 6 giây còn 1,6 giây.
   - Nguyên nhân lớn nhất: chất liệu phụ thuộc số đèn. Cảnh trận hiện ra khi 5 đèn của sảnh còn bật nên máy làm toàn bộ chất liệu hai lần. Nay `_chuanBiTran` (`WeaponCarousel3D.js`) chuẩn bị trước đúng một lần, chạy song song (`Bloom.compile`), và tắt đèn sảnh trước khi hiện cảnh trận. ĐỪNG cho cảnh trận hiện khi đèn sảnh còn bật.
   - `BrickWalls.js`: nhớ kết quả theo đỉnh lưới (`nho`), nhanh gấp khoảng 2,4 lần. Đã so cả 30 map, từng con số giống hệt bản cũ.

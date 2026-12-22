@@ -1,0 +1,17 @@
+{
+  "_note": "Cách rải quái ngoài mê thành, học Võ Lâm Truyền Kỳ và Silkroad (HUY 2026-12-22: 'phải có quái nhỏ lẻ'). Tổng số quái mỗi map vẫn ở maps.json (monsters.count). Ở đây chia tổng đó thành: camp = bãi (bầy đông, có thủ lĩnh, nằm sâu), group = tốp 2-4 con dọc đường, phần còn lại là quái lẻ đi lang thang khắp map. SỐ TẠM do Claude đề xuất, CHƯA CHỐT.",
+  "_pending": ["camp.share", "group.share", "stray", "respawn", "passive"],
+  "camp": { "share": 0.42, "size": [6, 9], "startGap": 30, "gap": 22, "wander": 1.6 },
+  "group": { "share": 0.24, "size": [2, 4], "startGap": 19, "gap": 11, "spread": 2.2, "wander": 2.4 },
+  "stray": { "startGap": 11, "gap": 6.5, "wander": 4.5, "wallGap": 1 },
+  "_zoneNote": "Mỗi vùng đất chủ yếu một loài như VLTK: ô rộng zoneSize mét, zoneMain phần con theo loài của vùng.",
+  "zoneSize": 26,
+  "zoneMain": 0.75,
+  "_passiveNote": "Quái lẻ hiền: không tự lao vào, chỉ đánh trả khi bị đánh (như quái tân thủ SRO). Giảm dần theo số map, hết ở map untilMap.",
+  "passive": { "start": 0.5, "untilMap": 8 },
+  "_wanderNote": "Đứng yên thì chốc chốc đi loanh quanh chỗ của mình. speed: phần tốc độ chạy; rest: giây nghỉ giữa 2 lần đi.",
+  "wanderSpeed": 0.38,
+  "wanderRest": [1.8, 6],
+  "_respawnNote": "Quái đã hạ mọc lại đúng chỗ sau ngần này giây, khi người chơi đã đi xa hơn minDistance mét. Cự Yêu, Yêu Tướng, Tinh Anh, Boss không mọc lại trong lượt.",
+  "respawn": { "stray": 45, "group": 60, "camp": 110, "leader": 240, "minDistance": 34, "perTick": 1, "tick": 0.4 }
+}

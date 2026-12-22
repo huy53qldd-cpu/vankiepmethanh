@@ -55,6 +55,13 @@ export class Realm {
     return v;
   }
 
+  // EXP thưởng ngoài việc hạ quái (nhiệm vụ): units lần quái thường gốc của map, cùng luật cảnh giới thấp
+  expUnits(units, mapIndex) {
+    const e = cfg.exp;
+    const v = units * e.base * (1 + e.growth) ** ((mapIndex - 1) % 10);
+    return realmOfMap(mapIndex) < this.realm ? v * e.lowerRealmMul : v;
+  }
+
   // Cộng EXP, trả về số tầng vừa lên
   gain(amount) {
     let up = 0;

@@ -5,6 +5,7 @@ import { Status } from '../combat/Status.js';
 import { crowd as CROWD } from '../data/monsters.json';
 import elements from '../data/elements.json';
 import rules from '../data/rules.json';
+import spawning from '../data/spawning.json';
 
 // Quái thường (GDD 2.2, 2.5). Hành vi theo trường "ai" trong monsters.json:
 // - melee_charger (Hổ xám): đuổi theo, tới gần thì dừng, hiện vòng cảnh báo đường thẳng, rồi vồ theo đường đó.
@@ -48,6 +49,10 @@ export class Monster {
     this.specialRank = this.uniqueBoss ? 'unique_boss' : this.giant ? 'giant' : this.partyLeader ? 'party_leader' : null;
     this.common = def.rank === 'normal' || this.giant || this.partyLeader;
     this.pack = opts.pack || null;
+    this.slot = opts.slot || null; // chỗ của nó trong spawnPlan: để đi loanh quanh và mọc lại
+    this.passive = !!this.slot?.passive; // quái hiền: chỉ đánh trả khi bị đánh
+    this.wanderT = Math.random() * spawning.wanderRest[1];
+    this.wanderTo = null;
     this.affix = opts.affix || null;
     this.group = opts.group || null;
     if (this.group) this.group.alive++;
@@ -208,6 +213,28 @@ export class Monster {
     return n;
   }
 
+  // Rảnh thì chốc chốc đi loanh quanh chỗ của mình (spawning.json: wander)
+  wander(dt) {
+    if (!this.wanderTo) {
+      if ((this.wanderT -= dt) > 0) return;
+      const a = Math.random() * Math.PI * 2;
+      const d = (0.35 + Math.random() * 0.65) * this.slot.wander;
+      const x = this.home.x + Math.cos(a) * d;
+      const z = this.home.z + Math.sin(a) * d;
+      this.wanderT = spawning.wanderRest[0];
+      if (!this.game.map.hasLineOfSight(this.pos.x, this.pos.z, x, z)) return;
+      this.wanderTo = { x, z, t: 6 };
+    }
+    const w = this.wanderTo;
+    if ((w.t -= dt) <= 0 || Math.hypot(w.x - this.pos.x, w.z - this.pos.z) < 0.35) {
+      this.wanderTo = null;
+      this.wanderT = spawning.wanderRest[0] + Math.random() * (spawning.wanderRest[1] - spawning.wanderRest[0]);
+      return;
+    }
+    this.moveTowards(w.x, w.z, this.moveSpeed * spawning.wanderSpeed, dt);
+    this.faceTowards(w.x, w.z, dt, 4);
+  }
+
   // Phản đòn: cộng dồn phần lẻ, đủ 1 điểm mới trừ máu người chơi
   applyReflect(a, amount) {
     if (!a?.reflect) return;
@@ -276,6 +303,7 @@ export class Monster {
       this.game.runKills = (this.game.runKills || 0) + 1;
       this.game.player.onKillMonster?.();
     }
+    this.game.onMonsterDown(this);
     if (this.group) {
       if (--this.group.alive === 0 && !this.game.benchmarking) this.game.quest.onEliteDown(this.group, this.pos, this.def);
     } else if (!this.summoned && !this.game.benchmarking) {
@@ -419,7 +447,7 @@ export class Monster {
 
     const playerAlive = !g.player.dead;
     const homeDist = Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z);
-    if (!this.aggro && playerAlive && !g.player.hidden && (this.state !== 'return' || homeDist <= this.stats.leashRange * rules.combat.monsterLeashResumeRatio) && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
+    if (!this.passive && !this.aggro && playerAlive && !g.player.hidden && (this.state !== 'return' || homeDist <= this.stats.leashRange * rules.combat.monsterLeashResumeRatio) && dist <= this.stats.aggroRange && this.canSeePlayer(dist)) this.wake();
     if (this.aggro && (!playerAlive || g.player.hidden || homeDist > this.stats.leashRange)) {
       this.aggro = false;
       this.cancelAttack();
@@ -473,7 +501,7 @@ export class Monster {
             this.faceTowards(n.x, n.z, dt);
           }
           this.hp = Math.min(this.maxHp, this.hp + this.maxHp * dt * rules.combat.monsterReturnHealPerSec);
-        }
+        } else if (this.slot?.wander && !this.status.rooted) this.wander(dt);
         break;
       }
       case 'windup': {

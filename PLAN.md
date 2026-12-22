@@ -129,6 +129,7 @@ HUY cho chuyển sang giai đoạn 3 ngày 2026-12-12; các việc 🔄 của gi
 | 3.12 | Chơi thử cả vùng 1–10 trên iPhone, cân lại số | HUY | ⬜ |
 | 3.13 | Luyện Khí Thuật (+1 đến +15, vũ khí phát sáng theo cấp), bãi quái mở và địa hình cao thấp, Cự Yêu / Yêu Tướng / Đại Yêu toàn vùng (HUY duyệt kế hoạch 2026-12-19) | GEMINI (code chính) + CLAUDE (sửa lỗi, nghiệm thu) | 🔄 làm xong trên máy 2026-12-19, đã commit và push, chờ HUY chơi thử. Ảnh `docs/anh-chup/luyen_khi_*.jpg`. Chưa đo FPS trên iPhone |
 | 3.14 | 4 điểm HUY góp ý 2026-12-20: dốc mượt, dáng chạy Giáo, vũ khí phụ đeo trên người, làm lại từng map một có duyệt | CLAUDE + GEMINI (hình) | 🔄 HUY duyệt bố cục Map 14 Cổ Loa và đơn hình `docs/hinh-dich/DonHang_CoLoa.md`; Gemini đã vẽ đủ 7 món và HUY duyệt; nền, cây đã ghép, 5 model 3D đã dựng, lắp vào Map 14, HUY duyệt 2026-12-22; dáng Giáo làm lại theo ảnh mẫu, chờ HUY duyệt; kế tiếp Map 15 Bát Tràng |
+| 3.15 | Quái nhỏ lẻ kiểu Võ Lâm, SRO và hệ nhiệm vụ 4 đẳng cấp (HUY 2026-12-22) | CLAUDE + GEMINI (hình Cụ Tiên Chỉ, hai viên đan) | 🔄 code xong, chạy trên máy, chờ HUY chơi thử; thiếu hình |
 
 ## Giai đoạn 4 – Đủ 3 nghề x 5 hành, map 11–50
 - **2026-12-18 → 2026-12-19 (Đã hoàn tất trên máy & push `main` tới hết Map 30):**

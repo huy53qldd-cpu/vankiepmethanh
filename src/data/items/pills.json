@@ -96,6 +96,18 @@
       ]
     }
   },
+  "hoi_nguyen_dan": {
+    "name": "Hồi Nguyên Đan",
+    "kind": "hp",
+    "heal": { "ratio": 0.35, "seconds": 4 },
+    "cooldown": 40,
+    "note": "Đan hồi phục, chỉ có từ nhiệm vụ của Cụ Tiên Chỉ, không bán. SỐ TẠM, CHƯA CHỐT."
+  },
+  "ho_kiep_dan": {
+    "name": "Hộ Kiếp Đan",
+    "kind": "kiep",
+    "note": "Uống trước khi Độ Thiên Kiếp, mỗi viên làm sét đánh nhẹ đi nên dễ đột phá hơn (tribulation.json: guard). Chỉ có từ nhiệm vụ khó và thách thức."
+  },
   "linh_phu_ho_khi": {
     "name": "Linh Phù Hộ Khí",
     "kind": "luyen_khi",

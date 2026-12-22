@@ -14,6 +14,14 @@ export const NPC_META = {
     subtitle: 'Sạp Chợ Phiên Làng Đoài · Mua bán binh khí & y phục',
     greet: (name) => (name ? `Này ${name}, lại sạp tre cô chọn cho món binh khí vừa tay nào!` : 'Lại sạp tre cô chọn cho món binh khí vừa tay nào!'),
   },
+  // Chưa có chân dung: tạm ghi chữ, chờ Gemini vẽ
+  tien_chi: {
+    portrait: null,
+    title: 'Cụ Tiên Chỉ',
+    seal: 'TIÊN CHỈ',
+    subtitle: 'Đình Thát Đoài · Giữ hương ước, giao việc làng và phát thưởng',
+    greet: (name) => (name ? `${name} đấy à? Làng đang có mấy việc cần người gánh vác, con xem đi.` : 'Làng đang có mấy việc cần người gánh vác, con xem đi.'),
+  },
   tho_ren: {
     portrait: thoRenUrl,
     title: 'Thợ Rèn Đa Sỹ',
@@ -58,7 +66,7 @@ export function renderNpcHeaderHtml(npcId, heroName = '', customSpeech = '', rig
   return `
     <div class="sm-npc-header">
       <div class="sm-portrait-frame">
-        <img src="${meta.portrait}" alt="${meta.title}" />
+        ${meta.portrait ? `<img src="${meta.portrait}" alt="${meta.title}" />` : '<span class="sm-portrait-chu">Lệ</span>'}
         <span class="sm-seal-stamp">${meta.seal}</span>
       </div>
       <div class="sm-npc-talk">

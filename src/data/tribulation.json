@@ -9,6 +9,8 @@
   "intro": 3,
   "rest": 2.5,
   "keepPillOnFail": true,
+  "_guardNote": "Hộ Kiếp Đan (thưởng nhiệm vụ): mỗi viên uống trước khi lên đỉnh giảm reduce sát thương sét, tối đa max viên một lần. Thắng hay thua đều mất. CHƯA CHỐT.",
+  "guard": { "pill": "ho_kiep_dan", "max": 3, "reduce": 0.12 },
   "waves": [
     {
       "strikes": 8,

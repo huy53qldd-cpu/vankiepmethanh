@@ -109,7 +109,9 @@ export class Hud {
     // Nút skill vũ khí phụ và bình MP (việc 3.11)
     this.onSkill = null;
     this.onMpot = null;
-    for (const [id, key, cb] of [['btn-skill', 'KeyF', 'onSkill'], ['btn-mpot', 'KeyR', 'onMpot']]) {
+    this.onHpPill = null;
+    this.hpPillBtn = document.getElementById('btn-hpill');
+    for (const [id, key, cb] of [['btn-skill', 'KeyF', 'onSkill'], ['btn-mpot', 'KeyR', 'onMpot'], ['btn-hpill', 'KeyC', 'onHpPill']]) {
       const el = document.getElementById(id);
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -280,6 +282,35 @@ export class Hud {
     this.mpotBtn.hidden = !show;
     this.mpotBtn.classList.toggle('wait', wait > 0 || n <= 0);
     this.mpotBtn.innerHTML = `Bình MP <b>×${n}</b>${wait > 0 ? `<small>${Math.ceil(wait)}s</small>` : ''}`;
+  }
+
+  setHpPill(n, wait) {
+    const key = `${n}|${Math.ceil(Math.max(wait, 0))}`;
+    if (key === this.lastHpPill) return;
+    this.lastHpPill = key;
+    this.hpPillBtn.hidden = n <= 0 && wait <= 0;
+    this.hpPillBtn.classList.toggle('wait', wait > 0 || n <= 0);
+    this.hpPillBtn.innerHTML = `Hồi máu <b>×${n}</b>${wait > 0 ? `<small>${Math.ceil(wait)}s</small>` : ''}`;
+  }
+
+  // Ô theo dõi nhiệm vụ. rows: [{ text, prog, done, here, color }]
+  setQuests(rows) {
+    const el = (this.questEl ||= document.getElementById('quest-track'));
+    const html = rows
+      .map((r) => `<div class="qt-row${r.done ? ' done' : ''}${r.here ? ' here' : ''}" style="--lv:${r.color}"><span>${r.text}</span><b>${r.prog}</b></div>`)
+      .join('');
+    if (html === this.lastQuests) return;
+    this.lastQuests = html;
+    el.hidden = !rows.length;
+    el.innerHTML = html;
+  }
+
+  pulseQuest() {
+    const el = this.questEl;
+    if (!el) return;
+    el.classList.remove('nhay');
+    void el.offsetWidth;
+    el.classList.add('nhay');
   }
 
   // n: số Mật ong đang có; wait: giây hồi còn lại; on: giây hiệu lực còn lại

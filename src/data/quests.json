@@ -1,0 +1,69 @@
+{
+  "_note": "Nhiệm vụ của Cụ Tiên Chỉ ở đình làng (HUY 2026-12-22, GDD 8.1): 4 đẳng cấp, mỗi đẳng cấp luôn có 1 việc đang chờ nhận. need: [ít nhất, nhiều nhất] ở mỗi loại việc. map: lùi mấy tầng so với tầng cao nhất đã mở (0 = tầng cao nhất). weight: tỉ lệ bốc trúng loại việc. SỐ TẠM do Claude đề xuất, CHƯA CHỐT.",
+  "_pending": ["levels.*.jobs", "levels.*.reward", "maxActive", "reroll"],
+  "maxActive": 3,
+  "reroll": { "coin": 15 },
+  "_jobNote": "kill = giết quái thường một loài (species) hoặc loài nào cũng được; collect = thu thập mảnh rơi từ một loài, rate là tỉ lệ rơi, trượt liên tiếp quá pity/rate con thì chắc chắn rơi; leader = giết thủ lĩnh (Thủ lĩnh bầy, Yêu Tướng, Cự Yêu, Đại Yêu); clear = hạ boss và qua tầng, noDeath: không gục lần nào.",
+  "pity": 2,
+  "_rewardNote": "exp: tính theo số quái thường gốc của tầng đó (cả một tầng khoảng 70). coin: nhân theo tầng như economy.growth. items: mỗi phần tử là một món, chance tỉ lệ có, quality phẩm. pills: id trong pills.json, chance tỉ lệ có, n số lượng. material: số nguyên liệu Đột phá đan của vùng.",
+  "levels": [
+    {
+      "id": "de", "name": "Dễ", "color": "#7fd06a",
+      "jobs": [
+        { "type": "kill", "weight": 5, "map": [-3, 0], "need": [12, 18] },
+        { "type": "collect", "weight": 4, "map": [-3, 0], "need": [4, 6], "rate": 0.5 }
+      ],
+      "reward": { "exp": 5, "coin": 30, "items": [{ "quality": "ha", "chance": 0.5 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 1, "chance": 1 }] }
+    },
+    {
+      "id": "thuong", "name": "Thường", "color": "#5fb4ff",
+      "jobs": [
+        { "type": "kill", "weight": 4, "map": [-2, 0], "need": [24, 32], "species": true },
+        { "type": "collect", "weight": 4, "map": [-2, 0], "need": [6, 9], "rate": 0.35 },
+        { "type": "leader", "weight": 3, "map": [-2, 0], "need": [2, 3] }
+      ],
+      "reward": { "exp": 12, "coin": 70, "items": [{ "quality": "trung", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 1, "chance": 1 }, { "id": "mat_ong_rung", "n": 1, "chance": 0.5 }] }
+    },
+    {
+      "id": "kho", "name": "Khó", "color": "#c98bff",
+      "jobs": [
+        { "type": "clear", "weight": 4, "map": [-1, 0], "need": [1, 1] },
+        { "type": "collect", "weight": 3, "map": [-1, 0], "need": [10, 13], "rate": 0.25 },
+        { "type": "leader", "weight": 3, "map": [-1, 0], "need": [5, 6] },
+        { "type": "kill", "weight": 2, "map": [-1, 0], "need": [70, 85] }
+      ],
+      "reward": { "exp": 25, "coin": 150, "items": [{ "quality": "thuong", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 2, "chance": 1 }, { "id": "ho_kiep_dan", "n": 1, "chance": 0.5 }] }
+    },
+    {
+      "id": "thach_thuc", "name": "Thách thức", "color": "#ff7a45",
+      "jobs": [
+        { "type": "clear", "weight": 5, "map": [0, 0], "need": [1, 1], "noDeath": true },
+        { "type": "leader", "weight": 3, "map": [0, 0], "need": [10, 12] },
+        { "type": "kill", "weight": 2, "map": [0, 0], "need": [140, 160] }
+      ],
+      "reward": { "exp": 45, "coin": 300, "items": [{ "quality": "thuong", "chance": 1 }, { "quality": "trung", "chance": 1 }], "pills": [{ "id": "hoi_nguyen_dan", "n": 3, "chance": 1 }, { "id": "ho_kiep_dan", "n": 1, "chance": 1 }], "material": 1 }
+    }
+  ],
+  "_pieceNote": "Tên mảnh rơi: theo loài nếu có, không thì theo kiểu đánh.",
+  "pieces": {
+    "melee_charger": "Mảnh giáp",
+    "ranged_caster": "Linh tủy",
+    "quai_m1_manh_ho": "Nanh hổ",
+    "quai_m1_ma_cay": "Lõi gỗ ma",
+    "quai_m2_giap_giai": "Càng đá",
+    "quai_m2_tinh_linh_suoi": "Giọt nước bạc",
+    "quai_m3_truc_tien_hau": "Vảy giao ngư",
+    "quai_m4_doi_huyet": "Cánh dơi",
+    "quai_m5_ngac_ngu": "Răng cá sấu",
+    "quai_m5_ma_troi": "Đốm lửa ma trơi",
+    "quai_m6_ung_yeu": "Lông chim ưng",
+    "quai_m7_bu_nhin": "Nắm rơm đen",
+    "quai_m7_co_trung_su": "Lọ cổ trùng",
+    "quai_m8_linh_the_co_ngu": "Đốt ngô công",
+    "quai_m10_van_loi_dieu": "Lông sấm",
+    "quai_m13_thien_tam_yeu": "Kén tơ trắng",
+    "quai_m13_bach_diep_nu": "Phấn bướm",
+    "quai_m17_dam_trach_xa": "Da mãng xà",
+    "quai_m18_linh_den_keo_quan": "Tim đèn"
+  }
+}

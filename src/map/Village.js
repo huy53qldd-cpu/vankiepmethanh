@@ -357,6 +357,7 @@ export class Village {
 
     // 13. CÁC NPC LÀNG THÁT ĐOÀI & CÔ LÁI ĐÒ LAM
     this.people = [];
+    this.questMarks = null; // dấu ! / ? trên đầu người giao nhiệm vụ
     this.spots = [{ ...data.gate, id: 'gate' }];
     this.lamEntry = null;
 
@@ -377,6 +378,14 @@ export class Village {
       const lblZ = n.id === 'lam' ? n.z - 0.48 : n.z;
       const lbl = addFloatingLabel(n.name, n.role, lblX, lblY, lblZ);
       this.people.push(npc);
+      if (n.id === 'tien_chi') {
+        this.questMarks = { nhan: M.makeMark('!', '#ffd84a'), tra: M.makeMark('?', '#8dff7a') };
+        for (const s of Object.values(this.questMarks)) {
+          s.position.set(n.x, lblY + 0.62, n.z);
+          s.visible = false;
+          this.scene.add(s);
+        }
+      }
 
       if (n.id === 'lam') {
         this.lamEntry = { npc, label: lbl, spot: n };
@@ -479,6 +488,11 @@ export class Village {
         petT: 0,
       },
     };
+  }
+
+  // 'nhan': còn việc nhận được; 'tra': có việc xong chờ trả; null: không hiện
+  setQuestMark(kind) {
+    for (const [k, s] of Object.entries(this.questMarks || {})) s.visible = k === kind;
   }
 
   petDog(dogId, heroName = '') {
@@ -857,6 +871,7 @@ export class Village {
 
   update(dt, playerPos = null) {
     this.t += dt;
+    for (const s of Object.values(this.questMarks || {})) s.scale.setScalar(0.72 + Math.sin(this.t * 4) * 0.05);
     for (const p of this.people) {
       if (p.root.visible) p.animate(this.t);
     }

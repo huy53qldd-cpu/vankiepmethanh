@@ -161,6 +161,69 @@
     right: calc(var(--mep-p) + 236px);
     bottom: calc(var(--mep-d) + 84px);
   }
+  #btn-hpill {
+    right: calc(var(--mep-p) + 320px);
+    bottom: calc(var(--mep-d) + 84px);
+    width: 76px;
+    height: 76px;
+    font-size: 13px;
+  }
+  /* Ô theo dõi nhiệm vụ: cột giữa, dưới đồng hồ. Đánh boss thì nhường chỗ cho thanh máu boss */
+  #quest-track {
+    top: calc(var(--mep-tr) + 62px);
+    left: calc(var(--mep-t) + 280px);
+    box-sizing: border-box;
+    justify-content: center;
+    width: 236px;
+    min-height: 44px;
+    font-size: 13.5px;
+  }
+  #boss-bar:not([hidden]) ~ #quest-track {
+    display: none;
+  }
+  /* Bảng nhiệm vụ: mỗi việc một hàng, nút bấm luôn nằm bên phải, không phải cuộn mới thấy */
+  .qp-grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+  }
+  .qp-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 10px;
+    padding: 6px 10px;
+  }
+  .qp-card > * {
+    grid-column: 1;
+  }
+  .qp-card .hl-foot {
+    grid-area: 1 / 2 / 9 / 3;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    justify-content: center;
+    width: 132px;
+    padding: 0;
+    border: 0;
+  }
+  .qp-card .hl-foot button {
+    flex: none;
+    width: 100%;
+    margin: 0;
+    white-space: normal;
+  }
+  .qp-card .hl-name {
+    font-size: 16px;
+  }
+  .qp-back {
+    text-align: center;
+  }
+  .sm-quest-box .sm-giay-do-quote span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  #btn-hpill small,
   #btn-skill small,
   #btn-mpot small,
   #btn-pill small {
@@ -570,6 +633,17 @@
   #enrage-clock {
     top: calc(var(--mep-tr) + 62px);
     left: calc(var(--mep-t) + 274px);
+  }
+  /* Nhiệm vụ nằm dưới đồng hồ, chỉ còn chỗ cho hai việc (việc ở tầng này xếp trước) */
+  #quest-track {
+    top: calc(var(--mep-tr) + 98px);
+    left: calc(var(--mep-t) + 274px);
+    width: 144px;
+    padding-inline: 7px;
+    font-size: 12.5px;
+  }
+  .qt-row:nth-child(n + 3) {
+    display: none;
   }
   #boss-bar {
     top: calc(var(--mep-tr) + 94px);
