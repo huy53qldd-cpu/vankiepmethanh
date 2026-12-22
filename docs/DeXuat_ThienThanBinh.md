@@ -1,6 +1,6 @@
 # Đề xuất: Đài mới, Thiên Thần Binh, giáp và chiêu tối thượng ở màn mở đầu
 
-Trạng thái: **HUY DUYỆT 2026-12-21** (đài phương án A, tên, giáp, chiêu). Đang vẽ hình mẫu đợt đầu: `docs/hinh-dich/DonHang_ThienThanBinh.md`. Chưa sửa gì trong game. Tên có dấu ★ là tên HUY đặt.
+Trạng thái: **HUY DUYỆT 2026-12-21** (đài phương án A, tên, giáp, chiêu). Đang vẽ hình mẫu đợt đầu: `docs/hinh-dich/DonHang_ThienThanBinh.md`. Đài đã vào game 2026-12-22 (`src/ui/DaiKimQuy.js`); phần "Tượng Nam, Nữ đứng trên hai đài nhỏ" chưa làm vì sau đó HUY tả lại màn chọn tướng. Tên có dấu ★ là tên HUY đặt.
 
 ## 1. Đài Thần Binh
 
@@ -40,7 +40,7 @@ Concept art of one single object: a grand divine-weapon altar for a 3D mobile fa
 
 Đổi ngày 2026-12-21: HUY chê Lưu Tinh Châm, Nhất Dạ Trượng, Bách Noãn Linh Châu. Tên dự phòng: Tuyệt Mệnh Châm, Vô Ảnh Châm; Phần Thiên Trượng, Hỗn Độn Trượng; Vô Lượng Châu, Vạn Kiếp Châu.
 
-Ba món Tán tu là đồ nhập môn, KHÔNG phải thần binh, không vẽ, không dựng 3D (HUY 2026-12-22). Ba thần binh còn thiếu cho đủ mười hai: song đao ★ **Nghịch Lân** (HUY chốt tên 2026-12-22, đúng hai chữ; hai lưỡi rèn từ vảy ngược của Lạc Long Quân); hai món còn lại chờ HUY chốt. Chuỗi hạt: HUY đổi tên thành ★ **Vô Vi** (2026-12-22, đúng hai chữ); tên file `ttb_luan_hoi_chau` giữ nguyên.
+Ba món Tán tu là đồ nhập môn, KHÔNG phải thần binh, không vẽ, không dựng 3D (HUY 2026-12-22). Ba thần binh còn thiếu cho đủ mười hai: song đao ★ **Nghịch Lân** (HUY chốt tên 2026-12-22, đúng hai chữ; hai lưỡi rèn từ vảy ngược của Lạc Long Quân); đàn ★ **Nhật Di** (Pháp sư, HUY chốt tên 2026-12-22; Di là vui vẻ, rạng rỡ, hi vọng: hình và chiêu phải ấm, sáng như bình minh, không tối, không ác); phi luân ★ **Thái Sơ** (Xạ tiễn, HUY chốt tên 2026-12-22; Thái Sơ là khởi đầu, đối với Tịch Diệt là kết thúc). Đủ mười hai: Đấu sĩ Tịch Diệt, Tản Viên Phủ, Đồ Thần Kích, Nghịch Lân · Xạ tiễn Hồng Bàng Cung, Lạc Hồng Thần Nỏ, Táng Tinh Châm, Thái Sơ · Pháp sư Tinh Hà Phiến, Thiên Phạt Trượng, Vô Vi, Nhật Di. Chuỗi hạt: HUY đổi tên thành ★ **Vô Vi** (2026-12-22, đúng hai chữ); tên file `ttb_luan_hoi_chau` giữ nguyên.
 
 Chín tên này thay tên bậc Thiên hiện có trong `bases.json`, không thêm bậc đồ mới, không đổi số cân bằng.
 

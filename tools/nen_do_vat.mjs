@@ -81,6 +81,10 @@ const MON = {
   ttb_tan_vien_phu: { mat: 9000, cao: 1.6, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
   ttb_hong_bang_cung: { mat: 9000, dai: 1.6, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
   ttb_thien_phat_truong: { mat: 9000, cao: 1.9, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
+  ttb_tang_tinh_cham: { mat: 3000, cao: 1, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
+  ttb_luan_hoi_chau: { mat: 13000, dai: 1.2, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
+  ttb_nghich_lan: { mat: 6000, cao: 1.15, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
+  ttb_thai_so: { mat: 9000, cao: 1, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,

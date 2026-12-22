@@ -59,6 +59,7 @@ import { REALMS } from './core/Realm.js';
 import { TienCanhAtmosphereVfx, mountTienCanhShowcaseBar } from './render/TienCanhPreset.js';
 import { loadUiImages } from './ui/uiImages.js';
 import { ManTai } from './ui/ManTai.js';
+import { PhimMoDau, chuaXemPhim } from './ui/PhimMoDau.js';
 import { giuChuongTrinh } from './render/giuChuongTrinh.js';
 import { canhMatHinh } from './ui/MatHinh.js';
 import { chuanBiTang, hieuUngCuaTang, hieuUngNhanVat, napAnh, napHieuUng } from './render/chuanBiTang.js';
@@ -152,6 +153,13 @@ const loadExtras = () => {
   loadUiImages();
   return Promise.all([loadAllMonPhu(), loadGeomancer()]);
 };
+// Phim mở đầu: tự chiếu ở lần đầu vào game, trong lúc đó game tải ngầm. ?phim=1 chiếu lại, ?phim=0 bỏ qua (để chạy thử)
+const sound = new Sound({ music: true, sfx: true, ...save.data.settings });
+const phim = (window.__phim = new PhimMoDau(sound));
+const phimXong =
+  willOpenStartupCarousel && bootParams.get('phim') !== '0' && (bootParams.get('phim') === '1' || (chuaXemPhim() && !bootParams.has('step') && !bootParams.has('map')))
+    ? phim.chieu()
+    : null;
 try {
   await Promise.all([loadModels(), loadHero(), loadCarouselWeapons(), ...(willOpenStartupCarousel ? [] : [loadWorldAssets(), loadExtras()])]);
 } catch (e) {
@@ -165,6 +173,7 @@ try {
 loading.dataset.giu = '1';
 loading.onclick = null;
 loading.textContent = 'Đang dựng cảnh…';
+await phimXong; // dựng cảnh làm máy đứng vài giây, chờ xem hết phim
 await new Promise((r) => setTimeout(r, 30)); // nhường một nhịp cho chữ kịp hiện, đoạn dưới dựng cảnh mất vài giây
 const container = document.getElementById('game');
 const { renderer, scene, sun, lights, onResize, resize } = createRenderer(container, renderCfg, false);
@@ -218,7 +227,7 @@ let showcaseBar = null;
 let inHomeView = false;
 
 // Âm thanh: iPhone chỉ mở tiếng sau khi người chơi chạm
-const sound = new Sound(settings);
+Object.assign(sound, { music: settings.music, sfx: settings.sfx });
 sound.listener = game.player.pos;
 game.vfx.onSound = (id, phase, at) => sound.play(id, phase, at);
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) window.addEventListener(ev, () => sound.unlock(), true);
@@ -772,6 +781,13 @@ const menu = new Menu(
       },
     },
     {
+      label: () => 'Xem lại phim mở đầu',
+      act: () => {
+        phim.chieu({ cho: false });
+        return true;
+      },
+    },
+    {
       label: () => `Nhạc: ${onOff(settings.music)}`,
       act: () => {
         keep({ music: !settings.music });
@@ -1087,7 +1103,7 @@ const carousel = new WeaponCarousel3D({
 });
 
 function panelOpen() {
-  return questPanel.isOpen || carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
+  return phim.dangChieu || questPanel.isOpen || carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden || !!bench;
 }
 window.addEventListener('keydown', (e) => {
   if (carousel.isOpen) return;
@@ -1656,7 +1672,7 @@ function frame(now) {
   const realDt = Math.max(0, now - last) / 1000; // khung đầu sau khi tải có thể mang mốc giờ cũ hơn last: không cho thời gian chạy lùi
   const dt = Math.min(realDt, 0.1);
   last = now;
-  if (dangDoiTang) return void requestAnimationFrame(frame);
+  if (dangDoiTang || phim.dangChieu) return void requestAnimationFrame(frame);
   const paused = questPanel.isOpen || carousel.isOpen || soLongMach.isOpen || jobMenu.isOpen || kiepMenu.isOpen || pillMenu.isOpen || mapMenu.isOpen || npcPanel.isOpen || picker.isOpen || menu.isOpen || bag.isOpen || puzzle.isOpen || !panel.hidden;
 
   // Đổi vũ khí thì nạp sẵn hiệu ứng của món mới, để nhát đầu tiên không khựng

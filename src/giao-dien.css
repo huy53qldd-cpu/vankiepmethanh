@@ -2729,6 +2729,16 @@ body.carousel-3d-open .joystick {
   transform: translateY(1px) scale(0.99);
 }
 
+.wc-launch-btn:disabled {
+  border-color: #6d6350;
+  background: #3a332a;
+  color: #cbbd9c;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  cursor: default;
+}
+
 /* Màn hình điện thoại xoay ngang chiều cao thấp (<= 480px) */
 @media (max-height: 480px) {
   .wc-header {

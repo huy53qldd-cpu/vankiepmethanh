@@ -77,7 +77,7 @@ HUY tự làm trên hy3d.tencent.ai: Image-to-3D, Single Image, 3DGeneration-V3.
 Nén: `node tools/nen_do_vat.mjs ttb_<tên> <file gốc>` ra `src/assets/thien-than-binh/` (giữ ảnh độ bóng kim loại). Sau đó nắn thẳng:
 `python -I -X utf8 tools/nan_thang_vu_khi.py src/assets/thien-than-binh/ttb_do_than_kich.glb 0.12 1.15` và `... ttb_tich_diet.glb 0 0.1 kiem` (mỗi lần nén lại phải chạy lại, chỉ chạy một lần).
 Mặt đài: Tencent dựng Chim Lạc bị nhòe, phủ hình đã duyệt (`mat_trong.webp`, phần phát sáng `mat_trong_sang.webp`).
-Xem thử: `/thu-thien-than-binh.html` (`?mon=ttb_nam` soi 4 phía, `&cao=1.5,1.95` soi gần, `?vu=ttb_tich_diet` đổi món trên đài). Chưa ghép vào game. Nam, Nữ chưa gắn xương.
+Xem thử: `/thu-thien-than-binh.html` (`?mon=ttb_nam` soi 4 phía, `&cao=1.5,1.95` soi gần, `?vu=ttb_tich_diet` đổi món trên đài). Đài đã ghép vào game 2026-12-22 (`src/ui/DaiKimQuy.js`), ảnh trong model nén từ 3,1 MB còn 1,7 MB.
 
 ### Đợt 2: năm món còn thiếu (2026-12-22)
 
@@ -95,7 +95,7 @@ Hình sạch nền xám để dựng 3D (đã vẽ, ảnh xem `thien_than_binh_d
 Phi châm chỉ dựng MỘT kim, trong game nhân thành chín cho nhẹ. Dây cung, hào quang, sét, thiên thạch làm trong game.
 Đã tải ảnh gốc năm món: bản lớn `nguon-hinh/thien-than-binh/3d_*.webp`, bản nạp Tencent `docs/hinh-dich/tencent-3d/ttb_*.jpg` (đã xóa dấu sao, nền phẳng).
 Thứ tự dựng: Tinh Hà Phiến, Lạc Hồng Thần Nỏ, Tản Viên Phủ, rồi các món còn lại.
-Có model nào thì thêm một dòng vào `THIEN_THAN_BINH` trong `src/ui/WeaponCarousel3D.js`. Đã lắp 7 món: Tịch Diệt, Đồ Thần Kích, Tinh Hà Phiến, Lạc Hồng Thần Nỏ, Tản Viên Phủ, Hồng Bàng Cung, Thiên Phạt Trượng (ảnh `docs/anh-chup/dai_thien_than_binh_7mon.jpg`). Còn Táng Tinh Châm, Vô Vi.
+Có model nào thì thêm một dòng vào `THIEN_THAN_BINH` trong `src/ui/WeaponCarousel3D.js`. Đã lắp 9 món: Tịch Diệt, Đồ Thần Kích, Tinh Hà Phiến, Lạc Hồng Thần Nỏ, Tản Viên Phủ, Hồng Bàng Cung, Thiên Phạt Trượng (ảnh `docs/anh-chup/dai_thien_than_binh_7mon.jpg`), Táng Tinh Châm, Vô Vi (ảnh `docs/anh-chup/dai_tang_tinh_cham_vo_vi.jpg`).
 Cách làm sau khi nén bằng `nen_do_vat.mjs` (mỗi lệnh chạy một lần, theo thứ tự; cuối cùng `python tools/nho_anh_glb.py <file> 1024 512 512`):
 - Rìu, gậy (Tencent dựng nằm chéo): `python -I -X utf8 tools/dung_dung_vu_khi.py <file> 1.6 .12 .5` (rìu), `... 1.9 .15 .4` (gậy, rồi `nan_thang_vu_khi.py <file> 0 .12 kiem`).
 - Quạt: `python -I -X utf8 tools/duc_chim_quat.py <file> nguon-hinh/thien-than-binh/3d_thien_ha_phien.webp` đục thật 10 Chim Lạc, viền vàng.
@@ -107,3 +107,14 @@ Gemini "Tạo video", 10 giây, 1280×720. Lượt 1 có nền; lượt 2 trong 
 - Nữ: https://gemini.google.com/app/a902e7656357f207
 - Nam: https://gemini.google.com/app/9fbe7afe8952afc3
 Clip gốc ở Downloads máy HUY, không đưa vào repo.
+
+### Đợt 3: ba thần binh mới (2026-12-22)
+
+| Món | Kết quả | Cuộc trò chuyện |
+|---|---|---|
+| Nghịch Lân (song đao) | HUY duyệt. Chỉ dựng MỘT đao rồi nhân đôi trong game; hình sạch sửa đốc chuôi cho hai đao giống nhau (vuốt giữ viên đỏ) | https://gemini.google.com/app/2a602d3ade85bf9a |
+| Thái Sơ (phi luân) | HUY duyệt. Chín lưỡi, tay cầm trơn ở vành; Chim Lạc trên vành còn cứng, sửa ở hình sạch | https://gemini.google.com/app/db7877e1cc118ec3 |
+| Nhật Di (đàn) | Phiên chính đặt vẽ ở `DonHang_PhimMoDau.md` (H9), duyệt tranh đó rồi mới vẽ hình sạch | |
+
+Ảnh xem `thien_than_binh_dot3.jpg` · lời vẽ `thien_than_binh_loi_ve_dot2.json` (khóa `nghich_lan`, `thai_so`).
+Nghịch Lân, Thái Sơ đã có GLB. Đã trưng trên đài với nhãn "Sắp ra mắt" (ảnh `docs/anh-chup/dai_nghich_lan_thai_so.jpg`). Phi luân dựng vành trơn rồi đục Chim Lạc bằng `tools/duc_chim_phi_luan.py ttb_thai_so.glb mat_trong_sang.webp .216 .3 -8`. Đao: `dung_dung_vu_khi.py … 1.15 .06 .25`.

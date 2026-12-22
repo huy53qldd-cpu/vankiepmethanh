@@ -46,7 +46,7 @@ export class Sound {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       const c = (this.ctx = new AC());
-      const comp = c.createDynamicsCompressor();
+      const comp = (this.comp = c.createDynamicsCompressor());
       comp.connect(c.destination);
       this.sfxBus = c.createGain();
       this.sfxBus.gain.value = this.sfx ? 0.8 : 0;
@@ -210,7 +210,7 @@ export class Sound {
 
   schedule() {
     const c = this.ctx;
-    if (!this.music || c.state !== 'running') return;
+    if (!this.music || c.state !== 'running' || this.mode === 'phim') return; // phim mở đầu có nhạc riêng (NhacPhim.js)
     const tune = this.mode === 'boss' ? BOSS_TUNE : MAP_TUNE;
     const until = c.currentTime + 0.4;
     if (this.nextT < c.currentTime - 1) this.restartTune();

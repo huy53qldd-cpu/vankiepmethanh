@@ -7,7 +7,7 @@ import urlDaiThanBinh from '../assets/nen-dai/dai_than_binh.webp?url';
 // eye: chỗ đứng của ống kính ở bước đó; half: nửa khung hình (theo tang góc nhìn);
 // chan: điểm nào của hình (0 = mép trên, 1 = mép dưới) nằm đúng chân vách. Đặt trên 0.8 là lộ dấu sao của Gemini.
 const A = { url: urlChonNhanVat, eye: [0, 1.48, 4.55], half: [0.77, 0.4], chan: 0.75, lech: 0 };
-const B = { url: urlDaiThanBinh, eye: [0.56, 1.42, 5.88], half: [0.77, 0.4], chan: 0.74, lech: 0 };
+const B = { url: urlDaiThanBinh, eye: [0.56, 2.75, 5.85], half: [0.77, 0.4], chan: 0.74, lech: 0 };
 const R = 8.3;
 
 const loader = new THREE.TextureLoader();

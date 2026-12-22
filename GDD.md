@@ -455,7 +455,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Cao Biền là nhân vật lịch sử có thật; trong game dùng theo hình tượng truyền thuyết dân gian (thầy phong thủy trấn yểm long mạch), không gắn với sự kiện chính trị hiện đại.
 - Thiên Linh Cái: thể hiện dạng oán linh, hồn quỷ bị luyện; KHÔNG vẽ hình ảnh thai nhi, hài cốt trẻ em.
 - Cương thi, oan hồn: giữ mức kinh dị nhẹ, không máu me chi tiết.
-- Kể bằng hội thoại ngắn đầu/cuối map và ghi chép trong kho báu. Không có cutscene dài.
+- Kể bằng hội thoại ngắn đầu/cuối map và ghi chép trong kho báu. Không có cutscene dài, trừ phim mở đầu (HUY 2026-12-22, `docs/KichBan_MoDau.md`), luôn có nút Bỏ qua.
 
 ---
 
@@ -782,3 +782,11 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-22 | 5, 11 | HUY đổi tên quạt thần binh Thiên Hà Phiến thành **Tinh Hà Phiến**. Mở game sẽ có video giới thiệu mười hai Thiên Thần Binh, lời nháp ở `docs/KichBan_MoDau.md` chờ duyệt |
 | 2026-12-22 | 5, 11 | HUY chốt tên song đao thần binh là **Nghịch Lân** (đúng hai chữ). Tên Luân Hồi Châu bị chê, đang chọn lại |
 | 2026-12-22 | 5, 11 | HUY đặt tên chuỗi hạt thần binh là **Vô Vi** (đúng hai chữ), thay Luân Hồi Châu |
+| 2026-12-22 | 5, 11 | HUY đặt tên đàn thần binh (Pháp sư) là **Nhật Di**. Phi luân (Xạ tiễn) đang chọn tên |
+| 2026-12-22 | 5, 11 | Nhật Di: Di là vui vẻ, rạng rỡ, hi vọng (HUY). Đàn này là thần binh duy nhất mang ánh sáng, hình và chiêu phải ấm và sáng |
+| 2026-12-22 | 5, 11 | HUY đặt tên phi luân thần binh (Xạ tiễn) là **Thái Sơ**. Đủ tên mười hai Thiên Thần Binh, mỗi nghề bốn món; ba món mới (Nghịch Lân, Thái Sơ, Nhật Di) chưa có hình, chưa có lối đánh trong game |
+| 2026-12-22 | 10 | HUY duyệt lời dẫn phim mở đầu. Phân cảnh 31 cảnh, khoảng 2 phút 29 giây, 15 tranh mới, chờ duyệt: `docs/KichBan_MoDau.md` |
+| 2026-12-22 | 10 | HUY duyệt ba tranh thử của phim mở đầu. Đã vẽ đủ 15 tranh, chờ duyệt: `docs/hinh-dich/phim_mo_dau_15_tranh.jpg` |
+| 2026-12-22 | 10 | HUY duyệt cả 15 tranh. Phim mở đầu đã dựng trong game: 31 cảnh, 150 giây, tự chiếu lần đầu vào game, luôn có nút Bỏ qua, xem lại trong menu Tạm dừng. Nhạc do game tự tổng hợp, chưa có giọng đọc |
+| 2026-12-22 | 5, 11 | Đài trống đồng Kim Quy (HUY duyệt 2026-12-21) đã vào bước chọn vũ khí: một đài lớn giữa sảnh, bỏ hết đĩa nhỏ, món hai bên chìm trong bóng tối, ánh sáng lòng trống theo màu hành, đổi vũ khí thì mặt trống xoay và đàn Chim Lạc bay lên một vòng |
+| 2026-12-22 | 5, 11 | HUY cho trưng Nghịch Lân và Thái Sơ lên Đài Thần Binh trước khi có lối đánh: hiện nhãn "Sắp ra mắt", khóa nút xuất chiến |

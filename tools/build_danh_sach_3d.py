@@ -763,14 +763,14 @@ ITEMS = [
         "prompt": "Divine black bronze staff, broken ring of jagged blades holding a storm crystal eye, golden dragon coiled on the upper shaft, spear foot, PBR"
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
         "map": "Thiên Thần Binh · Đài Thần Binh", "name": "Táng Tinh Châm (Phi châm)",
         "glb": "ttb_tang_tinh_cham.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_tang_tinh_cham.jpg",
         "spec": "Chỉ dựng MỘT kim, trong game nhân thành chín",
         "prompt": "Single divine throwing needle, faceted black crystal spike with a galaxy inside, ornate gold flame fitting and tail spike, PBR"
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
         "map": "Thiên Thần Binh · Đài Thần Binh", "name": "Vô Vi (Chuỗi cườm)",
         "glb": "ttb_luan_hoi_chau.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_luan_hoi_chau.jpg",
         "spec": "Khó: hạt trong, có phần khuất sau bánh xe",
