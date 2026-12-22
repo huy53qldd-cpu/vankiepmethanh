@@ -16,10 +16,13 @@ let rootMap = null;
 
 // cong_lang chỉ để thay thế khi thiếu cổng thành đá ong (BiomeDecor)
 export const roomModelNames = Object.keys(urls).filter((n) => n !== 'cong_lang' || !('2_cong_thanh_da_ong_sap' in urls));
+// Món co_loa_* chỉ Map 14 dùng: loadCoLoaModels() tải riêng, map khác không phải chờ
+const isCoLoa = (n) => n.startsWith('co_loa_');
+export const loadCoLoaModels = () => loadRoomModels(roomModelNames.filter(isCoLoa));
 // Chưa có file thì nơi gọi giữ hàng tạm
 export const hasRoomModel = (name) => name in urls;
 
-export async function loadRoomModels(names = roomModelNames) {
+export async function loadRoomModels(names = roomModelNames.filter((n) => !isCoLoa(n))) {
   await Promise.all(
     names.map(async (name) => {
       if (loaded[name]) return;

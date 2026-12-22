@@ -600,6 +600,41 @@ ITEMS = [
         "prompt": "Monumental ancient Vietnamese Co Loa divine multi-shot siege crossbow (No Than Lien Chau) forged from green-patina Dong Son bronze and ironwood on a carved laterite stone altar, PBR"
     },
     {
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 14 · Thành Cổ Loa (ĐÃ XONG)", "name": "Cổng Thành Đất Cổ Loa (Vọng lâu mái tranh)",
+        "glb": "co_loa_cong_thanh.glb", "destDir": r"src\assets\do-vat", "img": "co_loa_cong_thanh.png",
+        "spec": "Đã lắp vào Map 14 (8.95m × 7.5m × 3.7m · 13.984 tris · 1.063 KB)",
+        "prompt": "Ancient Vietnamese Co Loa citadel gate, two laterite block towers with an open passage between them, wooden watchtower with thatched roof on top, PBR"
+    },
+    {
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 14 · Thành Cổ Loa (ĐÃ XONG)", "name": "Ụ Hỏa Hồi (Chòi canh trên mặt thành)",
+        "glb": "co_loa_u_hoa_hoi.glb", "destDir": r"src\assets\do-vat", "img": "co_loa_u_hoa_hoi.png",
+        "spec": "Đã lắp vào Map 14 (3.8m × 4.2m × 3.5m · 6.782 tris · 427 KB)",
+        "prompt": "Ancient Vietnamese wooden watch platform with thatched roof, bronze fire cauldron and bronze-tipped spears, open sides, PBR"
+    },
+    {
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 14 · Thành Cổ Loa (ĐÃ XONG)", "name": "Rào Cọc Gỗ và Tre",
+        "glb": "co_loa_rao_coc.glb", "destDir": r"src\assets\do-vat", "img": "co_loa_rao_coc.png",
+        "spec": "Đã lắp vào Map 14 (3.25m × 2.2m × 0.23m · 2.446 tris · 239 KB)",
+        "prompt": "Straight palisade fence section of sharpened wooden stakes and bamboo poles lashed with rope to two horizontal beams, PBR"
+    },
+    {
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 14 · Thành Cổ Loa (ĐÃ XONG)", "name": "Điện Ngự Triều (Mái ngói đỏ, đôi ngựa đá)",
+        "glb": "co_loa_dien_ngu_trieu.glb", "destDir": r"src\assets\do-vat", "img": "co_loa_dien_ngu_trieu.png",
+        "spec": "Đã lắp vào Map 14 (11.9m × 7.5m × 9.7m · 14.000 tris · 906 KB)",
+        "prompt": "Ancient Vietnamese open royal hall with curved red tiled roof, dark wooden columns, laterite plinth with front steps and two stone horses, PBR"
+    },
+    {
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Map 14 · Thành Cổ Loa (ĐÃ XONG)", "name": "Giếng Ngọc và Am Dưới Gốc Đa",
+        "glb": "co_loa_gieng_ngoc.glb", "destDir": r"src\assets\do-vat", "img": "co_loa_gieng_ngoc.png",
+        "spec": "Đã lắp vào Map 14 (8.8m × 7.0m × 7.4m · 13.996 tris · 980 KB)",
+        "prompt": "Round laterite well with wooden pulley and jade water beside a small tiled shrine under an old banyan tree, on a round laterite base, PBR"
+    },
+    {
         "cat": "h2_canh", "catLabel": "Đại Kỳ Quan Hồi 2 (Map 11–20)", "doneGlb": False,
         "map": "Map 15 · Làng gốm Bát Tràng", "name": "Lò Gốm Bầu Hình Thân Rồng Bát Tràng",
         "glb": "m15_lo_gom_rong.glb", "destDir": r"src\assets\canh-quan", "img": "m15_lo_gom_rong.png",
@@ -691,6 +726,20 @@ ITEMS = [
         "glb": "ds_tv.glb", "destDir": r"src\assets\vu-khi", "img": "ds_tv.png",
         "spec": "Đã tích hợp hoàn chỉnh đeo hông & thổi chiến giốc Đấu Sĩ (0.52m × 0.25m × 0.14m · 1.600 tris · 137 KB)",
         "prompt": "Đã nén và tích hợp src/assets/vu-khi/ds_tv.glb vào Đấu Sĩ."
+    },
+    {
+        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
+        "map": "Thiên Thần Binh · Màn chọn nhân vật", "name": "Thiên Hà Phiến",
+        "glb": "ttb_thien_ha_phien.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_thien_ha_phien.jpg",
+        "spec": "Lỗ Chim Lạc đục thật sau khi có model",
+        "prompt": "Open folding war fan, slender silver ribs, deep indigo galaxy fan leaf with a ring of cut-out Lac birds, bronze drum pivot, short jade handle, PBR"
+    },
+    {
+        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
+        "map": "Thiên Thần Binh · Màn chọn nhân vật", "name": "Lạc Hồng Thần Nỏ",
+        "glb": "ttb_lac_hong_than_no.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_lac_hong_than_no.jpg",
+        "spec": "Không có dây và tên, hai thứ đó làm trong game",
+        "prompt": "Divine repeating crossbow of golden bronze and dark ironwood, bow limbs shaped as spread Lac-bird wings, Lac-bird head at the front, jade turtle claw trigger, no string, no bolts, PBR"
     },
     {
         "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
@@ -2118,7 +2167,7 @@ def build_markdown() -> str:
         ("h3_quai", f"## III. QUÁI & ĐẠI BOSS HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — {cat_count('h3_quai')} MÔ HÌNH"),
         ("h1_canh", f"## IV. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_canh')} MÔ HÌNH"),
         ("h1_den", f"## V. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_den')} MÔ HÌNH"),
-        ("h2_canh", f"## VI. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_canh')} MÔ HÌNH"),
+        ("h2_canh", f"## VI. ĐẠI KỲ QUAN HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_canh')} MÔ HÌNH"),
         ("h3_canh", f"## VII. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — {cat_count('h3_canh')} MÔ HÌNH"),
         ("vukhi_giap", f"## VIII. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — {cat_count('vukhi_giap')} MÔ HÌNH"),
         ("da_co_glb", f"## IX. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — {done_count} MÔ HÌNH"),

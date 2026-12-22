@@ -119,6 +119,13 @@ const riverMask = (ang) => {
   return 1 - ss(88, 104, d);
 };
 
+// Công trình lớn đứng trên sân: ô bên dưới là ô chặn, người và quái đều đi vòng. half: nửa bề rộng chỗ chặn (m); dir: hướng mặt tiền
+const BUILDINGS = {
+  dien_ngu_trieu: { x: CX, z: CZ - 15.5, half: [5.4, 3.6], dir: [0, 1] },
+  gieng_ngoc: { x: CX - 31, z: CZ + 44, half: [3.6, 3], dir: [0, 1] },
+};
+const inBuilding = (x, z) => Object.values(BUILDINGS).some((b) => Math.abs(x - b.x) < b.half[0] && Math.abs(z - b.z) < b.half[1]);
+
 const hash = (x, z) => {
   const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -151,7 +158,7 @@ export function coLoaHeight(x, z) {
   const crest = 0.9 + noise(x + 7, z + 3, 11) * 0.2; // mặt thành đất mòn lượn nhẹ
   let up = Math.max(rampart(dIn, INNER, 1), rampart(dMid, MID, crest), rampart(dOut, OUTER, crest));
   if (dIn > 0 && dIn < INNER.wall + 3) {
-    for (const [bx, bz] of BASTIONS) up = Math.max(up, (INNER.high + 0.75) * (1 - ss(1.3, 4.3, Math.hypot(x - bx, z - bz))));
+    for (const [bx, bz] of BASTIONS) up = Math.max(up, (INNER.high + 0.75) * (1 - ss(2.5, 4.9, Math.hypot(x - bx, z - bz))));
   }
   const wallMask = Math.max(ss(0, 1.2, dOut) * (1 - ss(OUTER.wall - 1.2, OUTER.wall, dOut)), 0);
   const midDitch = ditch(dMid, MID) * (1 - wallMask);
@@ -181,12 +188,13 @@ export function generateCoLoaMaze(seed, L) {
       const outside = dOut >= OUTER.wall;
       const onStart = Math.hypot(x - START[0], z - START[1]) < START_R;
       const border = tx < 3 || tz < 3 || tx >= W - 3 || tz >= H - 3;
-      const floor = !border && (lane < LANE || onStart || (!outside && !bands.some(Boolean)));
+      const built = inBuilding(x, z);
+      const floor = !border && !built && (lane < LANE || onStart || (!outside && !bands.some(Boolean)));
       tiles[k] = floor ? FLOOR : WALL;
       if (!floor && !bands.includes('wall') && (bands.includes('moat') || riverMask(ang) > 0.5)) wallKind[k] = WALL_KIND_ABYSS;
       // Đường lát gạch từ Trấn Nam Môn vào thành Nội, sân thành Nội lát gạch, còn lại là đất cỏ
       const road = Math.abs(x - CX) < 5 && z > CZ + INNER.hz - 4;
-      floorWild[k] = floor ? (road || lane < LANE ? 15 : innerDist(x, z) < 0 ? 85 : 205) : 235;
+      floorWild[k] = floor || built ? (road || lane < LANE ? 15 : innerDist(x, z) < 0 ? 85 : 205) : 235;
     }
   }
 
@@ -292,6 +300,7 @@ export function generateCoLoaMaze(seed, L) {
     rng,
     heightAt: coLoaHeight, // địa hình nặn liền: thành, hào, cửa thành nằm chung một mặt đất
     citadel: {
+      buildings: BUILDINGS,
       gates: GATES.map((g) => ({ id: g.id, x: g.door[0], z: g.door[1], dir: toC(g.door).map((v) => -v) })),
       bastions: BASTIONS.map(([x, z]) => ({ x, z, dir: toC([x, z]).map((v) => -v) })),
     },

@@ -147,6 +147,12 @@ function getBiomeFixtureSpec(kind) {
     flameY = 0.54;
     radius = 0.10;
     range = 0.22;
+  } else if (kind === 'than_vac_dong') {
+    // Map 14: chòi hỏa hồi (co_loa_u_hoa_hoi.glb) đã có vạc đồng, chỉ thêm than hồng và lửa
+    pushColoredGeo(parts, new THREE.DodecahedronGeometry(0.24, 0).scale(1.18, 0.55, 1.18).translate(0, 0.76, 0), '#ff7820', 0.95);
+    flameY = 0.82;
+    radius = 0.15;
+    range = 0.28;
   } else if (kind === 'fortress_brazier') {
     // Map 6: Vạc Sắt Tam Túc Đốt Lửa Pháo Đài (Đèo Hải Vân — vạc gang đen thấp vững chãi, 0% trụ đá!)
     for (let k = 0; k < 3; k++) {
@@ -434,6 +440,7 @@ export function placeFire(map, theme) {
       if (maze.bridgeZone && Math.hypot(px - maze.bridgeZone.cx, pz - maze.bridgeZone.cz) < maze.bridgeZone.span * 0.68) continue;
       if (biome === 'cuc_phuong' && maze.landmarkDrum && Math.hypot(px - maze.landmarkDrum.x, pz - maze.landmarkDrum.z) < 11.0) continue;
       if (biome === 'hang_con_moong' && maze.landmarkCenter && Math.hypot(px - maze.landmarkCenter.x, pz - maze.landmarkCenter.z) < 9.5) continue;
+      if (Object.values(maze.citadel?.buildings || {}).some((b) => Math.abs(px - b.x) < b.half[0] + 3 && Math.abs(pz - b.z) < b.half[1] + 3)) continue;
       const py = map.heightAt ? map.heightAt(px, pz) : 0;
       const fixtureKind = chooseFixtureKind(biome);
       posts.push({ ...s, x: px, y: py, z: pz, fixtureKind });
@@ -442,7 +449,9 @@ export function placeFire(map, theme) {
 
   // Cổ Loa: 18 ụ hỏa hồi trên thành Nội đều cháy lửa
   for (const b of maze.citadel?.bastions || []) {
-    posts.push({ x: b.x, y: map.heightAt(b.x, b.z), z: b.z, dx: b.dir[0], dz: b.dir[1], wk: WALL_KIND_JUNGLE, seen: true, wide: true, open: true, fixtureKind: chooseFixtureKind(biome) });
+    const choi = hasRoomModel('co_loa_u_hoa_hoi'); // có chòi thì lửa nằm trong vạc đồng trên sàn chòi
+    const y = map.heightAt(b.x, b.z) + (choi ? 0.75 : 0);
+    posts.push({ x: b.x, y, z: b.z, dx: b.dir[0], dz: b.dir[1], wk: WALL_KIND_JUNGLE, seen: true, wide: true, open: true, fixtureKind: choi ? 'than_vac_dong' : chooseFixtureKind(biome) });
   }
 
   const drums = [];

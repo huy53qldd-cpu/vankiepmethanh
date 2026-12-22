@@ -3,6 +3,11 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-22, 5 model Cổ Loa đã lắp vào Map 14, HUY duyệt:** HUY cho phép Claude thao tác trên trang Tencent trong trình duyệt của ứng dụng (HUY tự đăng nhập). Gói miễn phí 5 lượt một ngày, dựng cùng lúc tối đa 2 món.
+  - Quy trình: `tools/anh_nap_tencent.py` dọn ảnh (xóa dấu sao, nền phẳng) → dựng 50k mặt → `tools/nen_do_vat.mjs`. Hai tùy chọn mới trong bảng `MON`: `qua_moi_noi` (giảm được sâu hơn), `giu_anh: 30` (gạch ngói không bị xé hình). Thiếu `giu_anh` là ảnh nát.
+  - Cách đặt: `addCitadelBuildings` trong `BiomeDecorHoi2.js` (9 cổng, 18 chòi, rào hai bên cổng). Chỗ điện Ngự Triều (sau lưng Boss) và giếng Ngọc ở bảng `BUILDINGS` trong `CoLoaLayout.js`, ô bên dưới là ô chặn.
+  - `co_loa_*.glb` chỉ tải khi vào Map 14 (`loadCoLoaModels`), map khác không nặng thêm.
+  - Ảnh `docs/anh-chup/co_loa_3d_*.jpg`. Chưa đo FPS trên iPhone. Tán đa của giếng thưa lá hơn ảnh mẫu. Còn thiếu trong danh sách: 130 món.
 - **2026-12-21, màn chọn tướng bằng khung xương (HUY bỏ hẳn clip AI):** hai tượng xám nhắm mắt, chọn ai thì người đó thức tỉnh.
   - `src/ui/TuongXuong.js`: dáng tượng và dáng bay dựng bằng `Khung`; bài múa lấy đúng nhịp đánh của game qua `makeHero` (Nam: Thương `ds_gi` với hình Đồ Thần Kích `ttb_kich` trong `can_dai.js`; Nữ: Chuỗi Cườm `ps_cc`). Tốc độ, số lượt ở bảng `MUA`; chỗ đứng, độ sáng ở `CHO`; cỡ `CO`. HUY 2026-12-21: động tác phải vung thoáng, Nữ phải có khí khái nữ vương, váy bay như rất mỏng nhẹ, một đùi co khép sát chân kia, chân kia chúc mũi nhón gót, TUYỆT ĐỐI không để chân lòi khỏi váy (`chanBay`, `uyNghi`).
   - `src/ui/VaiNhe.js`: váy lụa của Nữ mô phỏng bằng hạt vải (16 dải x 5 đốt). Độ nhẹ, gió, độ xòe ở bảng `VAI`. Ảnh `docs/anh-chup/chon_tuong_khung_xuong.jpg`.
@@ -28,7 +33,7 @@ File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gm
   - **Dốc mượt:** bỏ phần tạo bậc trong `TerrainHeight.js` và vệt gờ tối trong `BrickWalls.js`, áp cho mọi map.
   - **Vũ khí phụ:** 8 món buộc thắt lưng, chỗ buộc ở bảng `BELT` trong `SubWeaponVisual.js`; khiên ở cẳng tay; áo tơi chỉ hiện mờ khi tàng hình. Phi tiễn và hình nhân mượn hình khối trong VFX của Gemini; thả `xt_pt.glb`, `ps_mt.glb` vào `src/assets/vu-khi/` là tự thay.
   - **Map 14 Cổ Loa:** bố cục riêng `src/map/CoLoaLayout.js` (`maps.json` generator `co_loa_citadel`). Map nào có `maze.heightAt` thì `BrickWalls.js` vẽ cả map thành một mặt đất liền; dùng lại cách này cho các map sau.
-  - **Tiếp theo:** HUY dựng 5 model trên trang Tencent (trang cấm công cụ tự động) từ `docs/hinh-dich/tencent-3d/co_loa_{cong_thanh,u_hoa_hoi,rao_coc,dien_ngu_trieu,gieng_ngoc}.png`; AI nén bằng `tools/nen_do_vat.mjs`, thay cổng tạm ở `addCitadelGates`, đặt các món còn lại. HUY duyệt dáng Giáo và độ dài 2,64 m. Sau đó Bát Tràng (map 15).
+  - **Tiếp theo:** HUY duyệt dáng Giáo và độ dài 2,64 m. Sau đó Bát Tràng (map 15).
   - **Lưu ý:** tải ảnh từ Gemini trong trình duyệt của ứng dụng thì HUY phải tự bấm hộp lưu file. Tài khoản Gemini đang là gói Plus: chỉ có Tự động và Heli, Neon bị khóa. Chưa thử Cổ Loa ở cỡ màn điện thoại.
 - **2026-12-20 (máy nhà), sửa tụt FPS iPhone mức Thấp (lỗi 29 PLAN.md), chờ HUY đo lại:**
   - Nguyên nhân tìm thấy: `InstancedMesh` trải khắp map thì GPU vẽ hết mọi món dù chỉ một món lọt màn hình. Map 1: 188 trụ biểu = 470 nghìn tam giác mỗi khung. Món NẶNG đứng yên phải đi qua `splitInstances()` (`src/render/splitInstances.js`); lá cây nhẹ thì không chia (tốn lượt vẽ mà không lợi).
@@ -522,7 +527,7 @@ File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gm
 - **Lời dặn của HUY, áp dụng trên mọi máy:**
   - KHÔNG tự đặt số cân bằng. Trước khi sửa số sát thương phải đọc dòng vũ khí (cả cột mô tả D) và sheet "Quy tắc cân bằng" trong `docs/BangSkill.xlsx`, nêu số cũ và số mới cho HUY chọn. Đánh xa phải yếu hơn đánh gần. Phát 3 của cung và ngọc chỉ hơn phát thường 20%.
   - Đăng nhập Google rất phiền: không đăng xuất, không xóa cookie của khung trình duyệt. Bị thoát thì đề xuất dùng Claude in Chrome.
-  - Trang hy3d.tencent.ai cấm công cụ tự động, HUY tự bấm.
+  - Trang hy3d.tencent.ai cấm công cụ tự động. Mặc định HUY tự bấm; AI chỉ thao tác khi HUY cho phép từng đợt.
   - HUY đã bỏ qua đề xuất tăng máu tinh linh cây 10 lên 13: không đổi, không hỏi lại.
 - Giai đoạn 1 (bản thử): việc 1.1–1.7 đã xong.
 - **Việc 1.7 – VFX thật do Gemini viết: XONG.** HUY đã duyệt cả 10 phiên (bảng phiên ở `docs/DonHangVFX_GD1.md` mục 5).

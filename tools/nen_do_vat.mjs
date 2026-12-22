@@ -20,6 +20,12 @@ const MON = {
   '3_goc_da_co_thu_re_banh': { mat: 4500, cao: 5.4, anh: 512 },
   '4_bia_da_tran_yem_gay': { mat: 3200, cao: 3.7, anh: 512 },
   '5_than_cay_muc_da_reu': { mat: 3500, cao: 2.2, anh: 512 },
+  // Map 14 Cổ Loa
+  co_loa_cong_thanh: { mat: 14000, cao: 7.5, anh: 1024, qua_moi_noi: 1, giu_anh: 30 },
+  co_loa_dien_ngu_trieu: { mat: 14000, cao: 7.5, anh: 1024, qua_moi_noi: 1, giu_anh: 30 },
+  co_loa_u_hoa_hoi: { mat: 4000, cao: 4.2, anh: 512, qua_moi_noi: 1, giu_anh: 30 },
+  co_loa_gieng_ngoc: { mat: 14000, cao: 7, anh: 1024, qua_moi_noi: 1, giu_anh: 30 },
+  co_loa_rao_coc: { mat: 1800, cao: 2.2, anh: 512, qua_moi_noi: 1, giu_anh: 30 },
   cung_go: { mat: 1500, cao: 1.3, anh: 512, muc: 'vu-khi' },
   ngoc_tho: { mat: 400, cao: 0.08, anh: 128, muc: 'vu-khi' },
   dai_kiem_dong: { mat: 2500, cao: 2.35, anh: 512, muc: 'vu-khi' },
@@ -131,7 +137,7 @@ for (let i = 0; i < count; i++) {
 }
 await MeshoptSimplifier.ready;
 const source = new Uint32Array(read(prim.indices));
-const [idx, err] = MeshoptSimplifier.simplifyWithAttributes(source, P, 3, attr, 5, [0.4, 0.4, 0.4, 1, 1], null, opt.mat * 3, 0.1, ['Prune']);
+const [idx, err] = MeshoptSimplifier.simplifyWithAttributes(source, P, 3, attr, 5, [0.4, 0.4, 0.4, opt.giu_anh || 1, opt.giu_anh || 1], null, opt.mat * 3, opt.sai || 0.1, opt.qua_moi_noi ? ['Prune', 'Permissive'] : ['Prune']);
 // Chỉ giữ đỉnh còn dùng
 const map = new Map();
 const index = new Uint16Array(idx.length);

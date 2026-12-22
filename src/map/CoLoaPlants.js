@@ -34,6 +34,7 @@ export function buildCoLoaPlants(map, tex) {
   const lists = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
   const kindAt = (tx, tz) => (tx < 0 || tz < 0 || tx >= W || tz >= H || !map.isWallTile(tx, tz) ? -1 : maze.wallKind[tz * W + tx]);
   const gates = maze.citadel.gates;
+  const buildings = Object.values(maze.citadel.buildings);
 
   // Cây cao h che mất khoảng đất phía sau nó: chỉ trồng khi khoảng đó không phải lối đi
   const hidesPath = (x, z, h) => {
@@ -43,7 +44,7 @@ export function buildCoLoaPlants(map, tex) {
   const put = (kind, x, z) => {
     const [a, b] = KINDS[kind].size;
     const s = rng.range(a, b);
-    if (hidesPath(x, z, s) || gates.some((g) => Math.hypot(g.x - x, g.z - z) < 7)) return false;
+    if (hidesPath(x, z, s) || gates.some((g) => Math.hypot(g.x - x, g.z - z) < 7) || buildings.some((b) => Math.hypot(b.x - x, b.z - z) < 9)) return false;
     lists[kind].push([x, map.heightAt(x, z) - 0.06 * s, z, s]);
     return true;
   };

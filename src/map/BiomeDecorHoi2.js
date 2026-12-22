@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WALL_KIND_ABYSS } from './MazeGen.js';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
+import { splitInstances } from '../render/splitInstances.js';
 import { hasRoomModel, placeRoomModel } from './RoomModels.js';
 import { getLandmarkSpriteTex } from './BiomeDecor.js';
 import { buildCoLoaPlants } from './CoLoaPlants.js';
@@ -298,21 +299,51 @@ function buildPlankBridge3D(d, bz, woodHex = 0x5c3e26, railHex = 0x8a623c) {
   }
 }
 
-// Cổng ở mọi cửa thành Cổ Loa (bố cục CoLoaLayout.js). Đang dùng model cổng đá ong sẵn có, chờ model cổng thành riêng.
-function addCitadelGates(d) {
-  const id = '2_cong_thanh_da_ong_sap';
-  const gates = d.map.maze.citadel?.gates;
-  if (!gates || !hasRoomModel(id)) return;
-  const mesh = placeRoomModel(
-    id,
-    gates.map(({ x, z, dir }) => ({ x, z, y: d._groundY(x, z) - 0.06, dx: dir[0], dz: dir[1], scale: 1.3 })),
-    { color: '#d8c4a4', emissive: '#2a1e12', shadow: true },
-  );
+// Đặt một món Cổ Loa (tools/nen_do_vat.mjs) ở nhiều chỗ, chia ô để máy không vẽ món ngoài màn hình
+function addCitadelModel(d, id, spots, look) {
+  if (!hasRoomModel(id)) return false;
+  const mesh = placeRoomModel(id, spots, { color: '#fff4e2', emissive: '#2a1e12', shadow: true, ...look });
   mesh.material = patchWallOcclusion(mesh.material);
-  d.group.add(mesh);
+  d.group.add(splitInstances(mesh));
+  return true;
+}
+
+const FENCE_STEP = 3.1; // m, bề ngang một tấm rào
+const GATE_SCALE = 1.3; // lối đi giữa hai trụ rộng khoảng 4,7 m
+
+function addCitadelBuildings(d) {
+  const { gates, bastions, buildings } = d.map.maze.citadel || {};
+  if (!gates) return;
+  const spot = ({ x, z, dir }, sink, scale) => ({ x, z, y: d._groundY(x, z) - sink, dx: dir[0], dz: dir[1], scale });
+  const real = addCitadelModel(d, 'co_loa_cong_thanh', gates.map((g) => spot(g, 0.12, GATE_SCALE)));
+  if (!real) addCitadelModel(d, '2_cong_thanh_da_ong_sap', gates.map((g) => spot(g, 0.06, 1.3)), { color: '#d8c4a4' });
+  const [side, r] = real ? [4.0, 1.5] : [3.6, 0.9];
   for (const { x, z, dir } of gates) {
-    for (const s of [-1, 1]) d.solidObstacles.push({ x: x - dir[1] * 3.6 * s, z: z + dir[0] * 3.6 * s, r: 0.9 });
+    for (const s of [-1, 1]) d.solidObstacles.push({ x: x - dir[1] * side * s, z: z + dir[0] * side * s, r });
   }
+
+  // Chòi trên 18 ụ, bậc thang quay vào trong thành. Ngọn lửa do FireDecor đặt đúng miệng vạc
+  addCitadelModel(d, 'co_loa_u_hoa_hoi', bastions.map((b) => spot({ ...b, dir: b.dir.map((v) => -v) }, 0.3, 1)));
+
+  // Rào cọc nối hai bên mỗi cổng, dò ngang thân thành để đứng đúng đường sống đất
+  const fences = [];
+  for (const { x, z, dir } of gates) {
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        const off = s * (7.9 + k * FENCE_STEP);
+        let best = null;
+        for (let t = -3; t <= 3; t += 0.5) {
+          const [px, pz] = [x - dir[1] * off + dir[0] * t, z + dir[0] * off + dir[1] * t];
+          const y = d._groundY(px, pz);
+          if (!best || y > best.y + 0.02) best = { x: px, z: pz, y };
+        }
+        if (bastions.some((b) => Math.hypot(b.x - best.x, b.z - best.z) < 4.2)) continue; // nhường chỗ cho chòi
+        fences.push({ ...best, y: best.y - 0.3, dx: dir[0], dz: dir[1] });
+      }
+    }
+  }
+  addCitadelModel(d, 'co_loa_rao_coc', fences);
+  for (const [name, b] of Object.entries(buildings)) addCitadelModel(d, `co_loa_${name}`, [spot(b, 0.08, 1)]);
 }
 
 export function buildHoi2Biome(d) {
@@ -412,7 +443,7 @@ export function buildHoi2Biome(d) {
 
       // Hào nước thành ốc Cổ Loa xanh ngọc bao trọn chân thành & hào quanh Nội Thành Boss (0% hố đen!)
       addAbyssWaterSheet(d, -0.18, '#2c6a66', '#4f9a8c', '#c4efe2', 0.3);
-      addCitadelGates(d);
+      addCitadelBuildings(d);
       if (d.map.maze.citadel) d.group.add(buildCoLoaPlants(d.map, getLandmarkSpriteTex('co_loa_cay')));
       placeLandmarkAtMid(d, 'lm_m14_no_than_co_loa', 10.2, 9.2, -0.06, 2.7, { emissive: '#281c0e', emissiveIntensity: 0.42 });
 

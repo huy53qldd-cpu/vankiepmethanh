@@ -14,6 +14,7 @@ import { loadBronzeBoss } from './render/bronzeBoss.js';
 import { loadRegionalMonsterSprites } from './render/regionalMonsters.js';
 import { loadBiomeLandmarkSprites, getLandmarkIdsForBiome } from './map/BiomeDecor.js';
 import { loadBricks } from './map/FireDecor.js';
+import { loadCoLoaModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
 import { HeroFootRing } from './render/HeroFootRing.js';
 import { setupOrientationGuard } from './ui/OrientationGuard.js';
@@ -99,7 +100,7 @@ async function preloadSpritesForMap(def) {
   const bossMdl = BOSSES_BY_ID[def.boss]?.model;
   if (bossMdl) monModels.add(bossMdl);
   const lmIds = getLandmarkIdsForBiome(def.biome);
-  await Promise.all([loadRegionalMonsterSprites([...monModels]), loadBiomeLandmarkSprites(lmIds)]);
+  await Promise.all([loadRegionalMonsterSprites([...monModels]), loadBiomeLandmarkSprites(lmIds), def.biome === 'thanh_co_loa' && loadCoLoaModels()]);
 }
 
 const reqMapParam = bootParams.get('map');

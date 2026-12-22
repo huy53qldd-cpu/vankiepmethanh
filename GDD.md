@@ -742,3 +742,5 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-20 | 5.2.1 | HUY gửi ảnh mẫu dáng cầm Giáo (`docs/hinh-dich/giao_dang_cam_mau.png`), THAY dòng dáng giáo cùng ngày ở trên: mũi giáo chúc chéo xuống đất bên phải, tay phải duỗi xuôi cạnh hông, cán luồn sau lưng, đốc nhô sau vai trái, tay trái tự do. Áp dụng cả khi đứng và chạy. Giáo kéo dài lại 2,64 m (Nam), 2,50 m (Nữ) cho gần tỉ lệ ảnh, chờ HUY duyệt độ dài |
 | 2026-12-20 | 10, 11 | HUY duyệt bố cục và 7 ảnh mẫu Map 14 Cổ Loa; đồng ý dùng Gemini chế độ Tự động, rồi Heli, cho đơn hình này vì tài khoản không mở Neon |
 | 2026-12-21 | 5, 11 | HUY duyệt hai hình nền Gemini cho màn chọn nhân vật (sảnh hang động, trống đồng) và Đài Thần Binh (đài trống đồng giữa hố núi đá vôi), nhà cửa mái đình Việt, không dùng mái kiểu Trung Quốc |
+| 2026-12-22 | 13 | HUY cho phép Claude dựng và tải model trên trang Tencent HY 3D bằng tài khoản HUY đã đăng nhập sẵn (50k mặt, chỉ dùng lượt miễn phí, không bấm mua). |
+| 2026-12-22 | 10, 11 | HUY duyệt 5 model 3D Map 14 Cổ Loa trong game: cổng thành, chòi hỏa hồi, rào cọc, điện Ngự Triều, giếng Ngọc |
