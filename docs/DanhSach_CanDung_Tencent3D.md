@@ -5,7 +5,7 @@
 > - **Click trái 1 lần vào tên file** → Hiện ngay ảnh mẫu nền xám chuẩn `#808080`.
 > - **Click chuột phải vào ảnh** → Bấm **`📋 Copy đường dẫn ảnh (C:\...\*.png)`** → Sang `https://hy3d.tencent.ai` bấm Upload → `Ctrl+V` + `Enter` là nạp xong trong 1 giây!
 
-Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng `47` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
+Tổng số mô hình cần dựng mới: **`79` mô hình** *(đã tách riêng `57` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
 
 ---
 
@@ -59,26 +59,26 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 ## I. QUÁI & ĐẠI BOSS HỒI 1 CÒN LẠI (MAP 7 → MAP 10) — 8 MÔ HÌNH
 
 <details>
-<summary><b>01.</b> <code>quai_m7_co_trung_su.glb</code> — <b>Cổ Trùng Vu Sư (Đánh xa · Hỏa)</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
+<summary><b>01.</b> <code>quai_m7_co_trung_su.glb</code> — <b>Đom Đóm Ma (Đánh xa · Hỏa)</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m7_co_trung_su.png" alt="Cổ Trùng Vu Sư (Đánh xa · Hỏa)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m7_co_trung_su.png" alt="Đom Đóm Ma (Đánh xa · Hỏa)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m7_co_trung_su.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m7_co_trung_su.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m7_co_trung_su.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.15m × 1.95m × 0.95m | Giữa 2 chân y=0, A-pose | 4.000 tris
-- **Prompt tiếng Anh:** `3D game asset, mysterious highland tribal hex shaman in dark indigo brocade robes and coiled cloth turban, holding spiral wooden root staff, surrounded by glowing orange two-winged fire butterflies, standing in A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 1.1m × 1.5m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level LOW: a simple, plain, slightly eerie beast, few details, natural colours, no magic, only a faint glint in the eyes. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Ghost Firefly: one giant firefly beetle as big as a dog, dark brown wing cases half open, thin wings, round amber lantern abdomen glowing warmly, small head with big dull eyes, six legs.`
 
 </details>
 
 <details>
-<summary><b>02.</b> <code>quai_m8_ho_phap_da.glb</code> — <b>Địa Giáp Đất Thép (Cận chiến · Thổ)</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
+<summary><b>02.</b> <code>quai_m8_ho_phap_da.glb</code> — <b>Tê Tê Đất Thép (Cận chiến · Thổ)</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m8_ho_phap_da.png" alt="Địa Giáp Đất Thép (Cận chiến · Thổ)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m8_ho_phap_da.png" alt="Tê Tê Đất Thép (Cận chiến · Thổ)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m8_ho_phap_da.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m8_ho_phap_da.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m8_ho_phap_da.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.55m × 2.25m × 1.15m | Giữa 2 chân y=0, A-pose | 4.300 tris
-- **Prompt tiếng Anh:** `3D game asset, subterranean kiln-fired red terracotta and dark laterite clay golem guardian, glowing molten furnace cracks across chest, carrying a massive rectangular red-laterite tower shield embossed with golden Dong Son sun emblem, strictly NO modern weapons and NO human bones, A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.2m × 1.4m × 2.6m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level LOW: a simple, plain, slightly eerie beast, few details, natural colours, no magic, only a faint glint in the eyes. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Iron-Earth Pangolin: a giant pangolin with overlapping scales like baked terracotta roof tiles, strong digging claws, long tail, back arched ready to roll.`
 
 </details>
 
@@ -95,38 +95,38 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>04.</b> <code>quai_m9_yeu_binh.glb</code> — <b>Thủy Ma Xâm Lăng (Cận chiến · Thủy)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
+<summary><b>04.</b> <code>quai_m9_yeu_binh.glb</code> — <b>Cá Trê Quỷ (Cận chiến · Thủy)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m9_yeu_binh.png" alt="Thủy Ma Xâm Lăng (Cận chiến · Thủy)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m9_yeu_binh.png" alt="Cá Trê Quỷ (Cận chiến · Thủy)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m9_yeu_binh.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m9_yeu_binh.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m9_yeu_binh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.30m × 2.12m × 0.95m | Giữa 2 chân y=0, A-pose | 4.200 tris
-- **Prompt tiếng Anh:** `3D game asset, abyssal flood-demon trident invader soldier, dark midnight-blue sea-scale armor with coral spikes and glowing cyan fins, wielding a three-pronged glowing aqua sea trident, standing in A-pose, dark fantasy PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 1.1m × 2.6m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level LOW: a simple, plain, slightly eerie beast, few details, natural colours, no magic, only a faint glint in the eyes. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Demon Catfish: a big flat-headed black catfish crawling on two strong front fins, slimy olive skin, long thick whiskers like whips, wide mouth.`
 
 </details>
 
 <details>
-<summary><b>05.</b> <code>quai_m9_hac_phap_su.glb</code> — <b>Cuồng Thủy Vu Sư (Đánh xa · Thủy)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
+<summary><b>05.</b> <code>quai_m9_hac_phap_su.glb</code> — <b>Ễnh Ương Gọi Lũ (Đánh xa · Thủy)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m9_hac_phap_su.png" alt="Cuồng Thủy Vu Sư (Đánh xa · Thủy)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m9_hac_phap_su.png" alt="Ễnh Ương Gọi Lũ (Đánh xa · Thủy)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m9_hac_phap_su.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m9_hac_phap_su.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m9_hac_phap_su.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.22m × 2.10m × 1.05m | Đáy xoáy nước y=0, A-pose | 4.000 tris
-- **Prompt tiếng Anh:** `3D game asset, abyssal tsunami warlock invader, tattered deep-sea kelp and dark indigo robes rising from a swirling black water vortex base, ring of floating dark-water orbs behind shoulders, glowing cyan eyes, A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.7m × 1.5m × 1.7m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level LOW: a simple, plain, slightly eerie beast, few details, natural colours, no magic, only a faint glint in the eyes. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Flood-calling Bullfrog: a huge fat banded bullfrog, brown and cream stripes, throat sac blown up like a drum, wet skin, wide mouth slightly open.`
 
 </details>
 
 <details>
-<summary><b>06.</b> <code>quai_m10_thien_loi_si.glb</code> — <b>Thiên Lôi Giáp Sĩ (Cận chiến · Kim)</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
+<summary><b>06.</b> <code>quai_m10_thien_loi_si.glb</code> — <b>Khỉ Đá Gọi Sấm (Cận chiến · Kim)</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m10_thien_loi_si.png" alt="Thiên Lôi Giáp Sĩ (Cận chiến · Kim)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m10_thien_loi_si.png" alt="Khỉ Đá Gọi Sấm (Cận chiến · Kim)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m10_thien_loi_si.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m10_thien_loi_si.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m10_thien_loi_si.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.45m × 2.28m × 1.05m | Giữa 2 chân y=0, A-pose | 4.500 tris
-- **Prompt tiếng Anh:** `3D game asset, celestial Dong Son thunder-armor sentinel, burnished antique gold and dark slate heavy plate armor, winged lightning pauldrons, wielding crackling cyan-gold thunder lance, A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.2m × 1.8m × 2.0m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level LOW: a simple, plain, slightly eerie beast, few details, natural colours, no magic, only a faint glint in the eyes. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Stone Monkey: a big mountain macaque on all fours with grey rock-like fur, shoulders covered in cracked stone plates, fangs bared, a few thin pale yellow lightning lines in the cracks.`
 
 </details>
 
@@ -143,20 +143,20 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>08.</b> <code>boss_dinh_tan_vien.glb</code> — <b>Đại Boss Cự Thần Lôi Ấn (Trấn Ải Đỉnh Tản Viên)</b> <i>(Map 10 · Đại Boss Vùng 1)</i></summary>
+<summary><b>08.</b> <code>boss_dinh_tan_vien.glb</code> — <b>Đại Boss Mộc Tinh · Xương Cuồng</b> <i>(Map 10 · Đại Boss Vùng 1)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/boss_dinh_tan_vien.png" alt="Đại Boss Cự Thần Lôi Ấn (Trấn Ải Đỉnh Tản Viên)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_boss_dinh_tan_vien.png" alt="Đại Boss Mộc Tinh · Xương Cuồng" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\boss_dinh_tan_vien.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_boss_dinh_tan_vien.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\boss_dinh_tan_vien.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.90m × 5.50m × 2.20m | Giữa 2 chân y=0, A-pose | 11.000 tris
-- **Prompt tiếng Anh:** `3D game asset, colossal 5.5m ancient Vietnamese Dong Son bronze storm colossus boss, dark oxidized black-bronze body riven with molten gold fissures, Lac-bird war crown, massive 12-ray Dong Son thunder-drum sun halo wheel floating behind back, wielding giant bronze greatsword, A-pose, AAA ARPG boss PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 4.8m × 5.5m × 4.0m | Chân chạm y=0, mặt nhìn về trước | 12.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. BOSS, the Tree Demon Xuong Cuong: a thousand-year-old giant dead sandalwood tree come alive, twisted trunk with a huge hollow mouth and two deep burning green eyes in the bark, branches like crooked claws, thick roots walking like many legs, hanging moss, faded red cloth strips tied on the branches by frightened villagers, sick green light deep inside the cracks.`
 
 </details>
 
 ---
 
-## II. QUÁI & ĐẠI BOSS HỒI 2 (MAP 11 → MAP 20) — 22 MÔ HÌNH
+## II. QUÁI & ĐẠI BOSS HỒI 2 (MAP 11 → MAP 20) — 19 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>quai_m11_thuy_giao.glb</code> — <b>Thủy Giao Tam Giang (Cận chiến · Thủy)</b> <i>(Map 11 · Ngã ba Bạch Hạc)</i></summary>
@@ -183,31 +183,19 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>03.</b> <code>quai_m12_sa_giap_giai.glb</code> — <b>Sa Giáp Cự Giải (Cận chiến · Thổ)</b> <i>(Map 12 · Bãi bồi chôn làng)</i></summary>
+<summary><b>03.</b> <code>quai_m12_tuong_dat_phu_sa.glb</code> — <b>Cà Cuống Cát Lún (Đánh xa · Thổ)</b> <i>(Map 12 · Bãi bồi chôn làng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m12_sa_giap_giai.png" alt="Sa Giáp Cự Giải (Cận chiến · Thổ)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m12_tuong_dat_phu_sa.png" alt="Cà Cuống Cát Lún (Đánh xa · Thổ)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m12_sa_giap_giai.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m12_sa_giap_giai.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.4m × 1.8m × 2.0m | Đáy chân y=0, Symmetrical stance | 5.500 tris
-- **Prompt tiếng Anh:** `Giant armored alluvial river-crab monster carrying sunken ancient Vietnamese terracotta roof tiles and mossy stone fragments fused onto its shell, glowing amber eyes, PBR`
-
-</details>
-
-<details>
-<summary><b>04.</b> <code>quai_m12_tuong_dat_phu_sa.glb</code> — <b>Tượng Đất Phù Sa (Đánh xa · Thổ)</b> <i>(Map 12 · Bãi bồi chôn làng)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m12_tuong_dat_phu_sa.png" alt="Tượng Đất Phù Sa (Đánh xa · Thổ)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m12_tuong_dat_phu_sa.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m12_tuong_dat_phu_sa.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m12_tuong_dat_phu_sa.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.4m × 1.3m | Giữa 2 chân y=0, A-pose | 5.500 tris
-- **Prompt tiếng Anh:** `Animated ancient Vietnamese communal-house terracotta guardian statue half-crusted in golden river sand with glowing amber earth vortex core in chest, NO skulls, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 2.0m × 1.0m × 2.4m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Quicksand Giant Water Bug: a buffalo-sized giant water bug, flat leaf-shaped brown shell crusted with sand, two huge raptorial grabbing forelegs, sharp beak, glowing amber lines along the shell seams.`
 
 </details>
 
 <details>
-<summary><b>05.</b> <code>quai_m13_thien_tam_yeu.glb</code> — <b>Thiên Tằm Độc Yêu (Cận chiến · Mộc)</b> <i>(Map 13 · Bãi dâu tơ trắng)</i></summary>
+<summary><b>04.</b> <code>quai_m13_thien_tam_yeu.glb</code> — <b>Thiên Tằm Độc Yêu (Cận chiến · Mộc)</b> <i>(Map 13 · Bãi dâu tơ trắng)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/quai_m13_thien_tam_yeu.png" alt="Thiên Tằm Độc Yêu (Cận chiến · Mộc)" width="340" /></p>
 
@@ -219,43 +207,43 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>06.</b> <code>quai_m13_bach_diep_nu.glb</code> — <b>Bạch Điệp Tơ Nữ (Đánh xa · Mộc)</b> <i>(Map 13 · Bãi dâu tơ trắng)</i></summary>
+<summary><b>05.</b> <code>quai_m13_bach_diep_nu.glb</code> — <b>Ngài Tằm Mặt Quỷ (Đánh xa · Mộc)</b> <i>(Map 13 · Bãi dâu tơ trắng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m13_bach_diep_nu.png" alt="Bạch Điệp Tơ Nữ (Đánh xa · Mộc)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m13_bach_diep_nu.png" alt="Ngài Tằm Mặt Quỷ (Đánh xa · Mộc)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m13_bach_diep_nu.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m13_bach_diep_nu.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m13_bach_diep_nu.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.3m × 2.4m × 1.2m | Floating T-wing A-pose | 6.000 tris
-- **Prompt tiếng Anh:** `Mystical Vietnamese silkmoth spirit maiden with luminous pearl-white and emerald moth wings, flowing silk robe and bronze hairpin, hovering gracefully, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 3.0m × 1.6m × 1.3m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Demon-faced Silk Moth: a giant pale silk moth with wings fully spread, the wing pattern forming one furious staring demon face, thick white fur collar, feathery antennae, poison-green glowing powder on the wing edges.`
 
 </details>
 
 <details>
-<summary><b>07.</b> <code>quai_m14_co_loa_giap_ve.glb</code> — <b>Cổ Loa Đồng Giáp Vệ (Cận chiến · Kim)</b> <i>(Map 14 · Thành Cổ Loa)</i></summary>
+<summary><b>06.</b> <code>quai_m14_co_loa_giap_ve.glb</code> — <b>Gà Trắng Thành Tinh (Cận chiến · Kim)</b> <i>(Map 14 · Thành Cổ Loa)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m14_co_loa_giap_ve.png" alt="Cổ Loa Đồng Giáp Vệ (Cận chiến · Kim)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m14_co_loa_giap_ve.png" alt="Gà Trắng Thành Tinh (Cận chiến · Kim)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m14_co_loa_giap_ve.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m14_co_loa_giap_ve.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m14_co_loa_giap_ve.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.4m × 1.3m | Giữa 2 chân y=0, A-pose | 6.500 tris
-- **Prompt tiếng Anh:** `Ancient Au Lac Co Loa bronze automaton sentinel wearing green-patina Dong Son spiral armor, enclosed bronze bird-crest helmet, carrying round bronze shield and halberd, NO bones, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.1m × 2.1m × 2.3m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, eerie but no blood or gore. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. Three-quarter front view from slightly above, whole body visible and centred with every leg clearly separated, soft even light, plain flat grey background #808080. No text, no ground, no shadow, no smoke, no loose floating pieces. The White Rooster Demon of Co Loa: a thousand-year-old fighting cock as big as a horse, bare muscular red neck and thighs like a Vietnamese fighting cock, ragged ash-white feathers, long torn tail, huge iron-grey spurs and a cracked bronze-coloured beak, pale glowing eyes, head lowered ready to strike.`
 
 </details>
 
 <details>
-<summary><b>08.</b> <code>quai_m14_than_co_xa_thu.glb</code> — <b>Thần Cơ Xạ Thủ (Đánh xa · Kim)</b> <i>(Map 14 · Thành Cổ Loa)</i></summary>
+<summary><b>07.</b> <code>quai_m14_than_co_xa_thu.glb</code> — <b>Cú Tinh Ngậm Bùa (Đánh xa · Kim)</b> <i>(Map 14 · Thành Cổ Loa)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m14_than_co_xa_thu.png" alt="Thần Cơ Xạ Thủ (Đánh xa · Kim)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m14_than_co_xa_thu.png" alt="Cú Tinh Ngậm Bùa (Đánh xa · Kim)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m14_than_co_xa_thu.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m14_than_co_xa_thu.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m14_than_co_xa_thu.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.3m × 1.4m | Giữa 2 chân y=0, A-pose | 6.000 tris
-- **Prompt tiếng Anh:** `Ancient Co Loa mechanical bronze crossbowman automaton with enclosed Dong Son bronze face-mask and repeating multi-bolt bronze crossbow, glowing golden core, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 2.6m × 2.0m × 1.4m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, eerie but no blood or gore. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. Three-quarter front view from slightly above, whole body visible and centred with every leg clearly separated, soft even light, plain flat grey background #808080. No text, no ground, no shadow, no smoke, no loose floating pieces. The Owl Demon: a giant barn owl with a pale heart-shaped face like an old mask, black sunken eyes with a small gold glint, dark bronze-brown feathers, wings half spread, holding one long strip of yellow paper charm in its beak, long bronze talons.`
 
 </details>
 
 <details>
-<summary><b>09.</b> <code>boss_co_loa_cu_tuong.glb</code> — <b>Hộ Thành Thần Cơ Cự Tượng · Cổ Loa (Đại Boss Map 14)</b> <i>(Map 14 · Tiểu Boss Cổ Loa)</i></summary>
+<summary><b>08.</b> <code>boss_co_loa_cu_tuong.glb</code> — <b>Hộ Thành Thần Cơ Cự Tượng · Cổ Loa (Đại Boss Map 14)</b> <i>(Map 14 · Tiểu Boss Cổ Loa)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/boss_co_loa_cu_tuong.png" alt="Hộ Thành Thần Cơ Cự Tượng · Cổ Loa (Đại Boss Map 14)" width="340" /></p>
 
@@ -267,91 +255,79 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>10.</b> <code>quai_m15_hoa_dao_khoi_loi.glb</code> — <b>Hỏa Đào Khôi Lỗi (Cận chiến · Hỏa)</b> <i>(Map 15 · Làng gốm Bát Tràng)</i></summary>
+<summary><b>09.</b> <code>quai_m15_hoa_dao_khoi_loi.glb</code> — <b>Nghê Gốm Nứt Lửa (Cận chiến · Hỏa)</b> <i>(Map 15 · Làng gốm Bát Tràng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m15_hoa_dao_khoi_loi.png" alt="Hỏa Đào Khôi Lỗi (Cận chiến · Hỏa)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m15_hoa_dao_khoi_loi.png" alt="Nghê Gốm Nứt Lửa (Cận chiến · Hỏa)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m15_hoa_dao_khoi_loi.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m15_hoa_dao_khoi_loi.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m15_hoa_dao_khoi_loi.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.9m × 2.6m × 1.6m | Giữa 2 chân y=0, A-pose | 6.500 tris
-- **Prompt tiếng Anh:** `Heavy Bat Trang blue-and-white crackled porcelain kiln golem with molten orange kiln-fire glowing inside ceramic cracks, wielding a giant kiln brick war-mallet, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 0.9m × 1.8m × 2.2m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. It is an animal body, not a person, no armour, no clothes, no weapon. The Cracked Kiln Nghe, redesigned: it must NOT look like a Chinese guardian lion or foo dog. A Vietnamese village nghe: a lean, slender dog-like body with long legs and a narrow waist, visible ribs, long flat muzzle like a hound, big round eyes, small pointed ears, only a few long flowing flame-shaped locks lying flat along the neck and spine, thin upright tail like a single flame, no big curly mane, no collar, no bell. It is an old brown and moss-green crackle-glazed Bat Trang ceramic statue come alive and corrupted, crouched low and snarling with long fangs, pieces of glaze broken away, bright orange kiln fire glowing through the cracks, in the mouth and eyes.`
 
 </details>
 
 <details>
-<summary><b>11.</b> <code>quai_m15_huyet_men_linh.glb</code> — <b>Huyết Men Hỏa Linh (Đánh xa · Hỏa)</b> <i>(Map 15 · Làng gốm Bát Tràng)</i></summary>
+<summary><b>10.</b> <code>quai_m15_huyet_men_linh.glb</code> — <b>Ma Xó (Đánh xa · Hỏa)</b> <i>(Map 15 · Làng gốm Bát Tràng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m15_huyet_men_linh.png" alt="Huyết Men Hỏa Linh (Đánh xa · Hỏa)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m15_huyet_men_linh.png" alt="Ma Xó (Đánh xa · Hỏa)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m15_huyet_men_linh.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m15_huyet_men_linh.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m15_huyet_men_linh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.4m × 1.4m | Floating A-pose | 5.000 tris
-- **Prompt tiếng Anh:** `Swirling kiln-fire elemental spirit armored in floating cobalt-blue and white Vietnamese porcelain shards, blazing orange flame core, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.6m × 2.0m × 1.4m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. All glow is painted on the body surface only: no flames, no lightning bolts, no smoke, no drips in the air. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. Ma Xo, the house-corner ghost: a gaunt hunched shadow spirit squatting and climbing out of a big broken brown clay jar, body made of black soot and ash like a dark silhouette, very long thin arms with long claws gripping the jar rim, no face at all, only two round ember-red glowing eyes, thin ember cracks along the arms. An adult-sized ghost creature, no clothes, no jewellery, no ethnic costume, no altar, no weapon, no skull, no wounds.`
 
 </details>
 
 <details>
-<summary><b>12.</b> <code>quai_m16_thiet_nguu_ma.glb</code> — <b>Thiết Ngưu Lũ Ma (Cận chiến · Thổ)</b> <i>(Map 16 · Đê vỡ sông Hồng)</i></summary>
+<summary><b>11.</b> <code>quai_m16_thiet_nguu_ma.glb</code> — <b>Trâu Lũ (Cận chiến · Thổ)</b> <i>(Map 16 · Đê vỡ sông Hồng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m16_thiet_nguu_ma.png" alt="Thiết Ngưu Lũ Ma (Cận chiến · Thổ)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m16_thiet_nguu_ma.png" alt="Trâu Lũ (Cận chiến · Thổ)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m16_thiet_nguu_ma.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m16_thiet_nguu_ma.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m16_thiet_nguu_ma.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.1m × 2.7m × 2.2m | Giữa 2 chân y=0, Heavy A-pose | 6.800 tris
-- **Prompt tiếng Anh:** `Hulking corrupted mud-and-stone water-buffalo minotaur juggernaut bound in broken iron dike chains and mossy dike stones, glowing amber eyes, Vietnamese dark fantasy PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.7m × 2.0m × 2.9m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, eerie but no blood or gore. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. Three-quarter front view from slightly above, whole body visible and centred with every leg clearly separated, soft even light, plain flat grey background #808080. No text, no ground, no shadow, no smoke, no loose floating pieces. The Flood Buffalo: a massive four-legged Vietnamese water buffalo caked in cracked red river mud, wide heavy crescent horns tangled with river weed and broken bamboo, dull amber glowing eyes, wet nostrils flared, charging pose with head low, all four hooves visible.`
 
 </details>
 
 <details>
-<summary><b>13.</b> <code>quai_m16_xoay_lu_quai.glb</code> — <b>Xoáy Lũ Thủy Quái (Đánh xa · Thủy)</b> <i>(Map 16 · Đê vỡ sông Hồng)</i></summary>
+<summary><b>12.</b> <code>quai_m16_xoay_lu_quai.glb</code> — <b>Đỉa Trâu (Đánh xa · Thủy)</b> <i>(Map 16 · Đê vỡ sông Hồng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m16_xoay_lu_quai.png" alt="Xoáy Lũ Thủy Quái (Đánh xa · Thủy)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m16_xoay_lu_quai.png" alt="Đỉa Trâu (Đánh xa · Thủy)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m16_xoay_lu_quai.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m16_xoay_lu_quai.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m16_xoay_lu_quai.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.8m × 2.5m × 1.8m | Đáy xoáy y=0, Floating vortex | 5.200 tris
-- **Prompt tiếng Anh:** `Raging muddy Red River flood-vortex elemental monster with swirling silt-red water tentacles and broken bamboo dike stakes orbiting its glowing core, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.2m × 1.6m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Giant Buffalo Leech: an enormous fat leech rearing up, wet black-brown body with ridged rings, round mouth with circles of small teeth, thin rust-orange glowing stripes along the sides, mud dripping from it.`
 
 </details>
 
 <details>
-<summary><b>14.</b> <code>quai_m17_dam_trach_xa.glb</code> — <b>Đầm Trạch Độc Xà (Cận chiến · Mộc)</b> <i>(Map 17 · Đầm Dạ Trạch)</i></summary>
+<summary><b>13.</b> <code>quai_m17_ho_diep_suong.glb</code> — <b>Ma Da (Đánh xa · Mộc)</b> <i>(Map 17 · Đầm Dạ Trạch)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m17_dam_trach_xa.png" alt="Đầm Trạch Độc Xà (Cận chiến · Mộc)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m17_ho_diep_suong.png" alt="Ma Da (Đánh xa · Mộc)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m17_dam_trach_xa.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m17_dam_trach_xa.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.7m × 2.5m × 2.4m | Bụng y=0, Coiled strike pose | 5.800 tris
-- **Prompt tiếng Anh:** `Giant Da Trach marsh cobra monster with dark emerald-moss scales, lotus-leaf hood frills and glowing venomous green fangs, coiled strike stance, PBR`
-
-</details>
-
-<details>
-<summary><b>15.</b> <code>quai_m17_ho_diep_suong.glb</code> — <b>Hồ Điệp Chướng Khí (Đánh xa · Mộc)</b> <i>(Map 17 · Đầm Dạ Trạch)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m17_ho_diep_suong.png" alt="Hồ Điệp Chướng Khí (Đánh xa · Mộc)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m17_ho_diep_suong.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m17_ho_diep_suong.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m17_ho_diep_suong.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.2m × 2.3m × 1.4m | Tâm ngực (0,0,0), T-wing hover | 5.200 tris
-- **Prompt tiếng Anh:** `Bioluminescent marsh miasma phantom butterfly monster with tattered jade-and-violet lotus wings trailing glowing swamp spores, dark fantasy PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.6m × 1.8m × 1.5m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. Ma Da, the drowned water ghost of Vietnamese rivers: a hunched crouching swamp spirit, body made of black wet tangled hair, river weed and dark mud, long thin arms with webbed clawed fingers reaching forward, face hidden by hair with only two pale green glowing eyes, poisonous green slime dripping. An adult-sized ghost creature, no armour, no weapon, fully covered by weed and hair, no wounds.`
 
 </details>
 
 <details>
-<summary><b>16.</b> <code>quai_m18_am_duong_khach.glb</code> — <b>Âm Dương Thương Khách (Cận chiến · Hỏa)</b> <i>(Map 18 · Chợ đêm Phố Hiến)</i></summary>
+<summary><b>14.</b> <code>quai_m18_am_duong_khach.glb</code> — <b>Ông Ba Bị (Cận chiến · Hỏa)</b> <i>(Map 18 · Chợ đêm Phố Hiến)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m18_am_duong_khach.png" alt="Âm Dương Thương Khách (Cận chiến · Hỏa)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m18_am_duong_khach.png" alt="Ông Ba Bị (Cận chiến · Hỏa)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m18_am_duong_khach.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m18_am_duong_khach.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m18_am_duong_khach.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.6m × 2.4m × 1.3m | Giữa 2 chân y=0, A-pose | 6.500 tris
-- **Prompt tiếng Anh:** `Corrupted Pho Hien night-market phantom swordsman wearing dark brocade merchant-warrior coat and theatrical bronze demon half-mask (NO skull), dual glowing flame sabers, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.3m × 1.3m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. Ong Ba Bi, the Vietnamese sack bogeyman: a tall bent old hooded bogey creature wrapped in ragged brown jute, face lost in black shadow, carrying three big bulging woven sedge bags with many straps, and exactly twelve round glowing orange eyes staring out from the holes in the bags, long bony fingers. No armour, no weapon, no children.`
 
 </details>
 
 <details>
-<summary><b>17.</b> <code>quai_m18_linh_den_keo_quan.glb</code> — <b>Linh Đèn Kéo Quân (Đánh xa · Hỏa)</b> <i>(Map 18 · Chợ đêm Phố Hiến)</i></summary>
+<summary><b>15.</b> <code>quai_m18_linh_den_keo_quan.glb</code> — <b>Linh Đèn Kéo Quân (Đánh xa · Hỏa)</b> <i>(Map 18 · Chợ đêm Phố Hiến)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/quai_m18_linh_den_keo_quan.png" alt="Linh Đèn Kéo Quân (Đánh xa · Hỏa)" width="340" /></p>
 
@@ -363,83 +339,59 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>18.</b> <code>quai_m19_thuy_quan_ta_hoa.glb</code> — <b>Đông A Thủy Quân Tà Hóa (Cận chiến · Thủy)</b> <i>(Map 19 · Bến Bình Than)</i></summary>
+<summary><b>16.</b> <code>quai_m19_thuy_quan_ta_hoa.glb</code> — <b>Rái Cá Móng Sắt (Cận chiến · Thủy)</b> <i>(Map 19 · Bến Bình Than)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m19_thuy_quan_ta_hoa.png" alt="Đông A Thủy Quân Tà Hóa (Cận chiến · Thủy)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m19_thuy_quan_ta_hoa.png" alt="Rái Cá Móng Sắt (Cận chiến · Thủy)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m19_thuy_quan_ta_hoa.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m19_thuy_quan_ta_hoa.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m19_thuy_quan_ta_hoa.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.6m × 2.5m × 1.4m | Giữa 2 chân y=0, A-pose, mặt nạ kín | 6.800 tris
-- **Prompt tiếng Anh:** `Possessed ancient Tran-dynasty heavy naval halberdier in dark bronze lamellar armor and FULL ENCLOSED bronze tiger-dragon war mask (ZERO skull/skeleton), wielding bronze polearm, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 0.9m × 1.4m × 2.7m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Iron-claw Otter: a tiger-sized river otter on four legs, sleek wet dark fur with spiky ridge on the back, long iron-grey metal claws and metal teeth, pale golden glow in the eyes and along the claws.`
 
 </details>
 
 <details>
-<summary><b>19.</b> <code>quai_m19_hoa_tien_xa.glb</code> — <b>Hỏa Tiễn Xa Binh (Đánh xa · Hỏa)</b> <i>(Map 19 · Bến Bình Than)</i></summary>
+<summary><b>17.</b> <code>quai_m19_hoa_tien_xa.glb</code> — <b>Nhím Lông Thép (Đánh xa · Hỏa)</b> <i>(Map 19 · Bến Bình Than)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m19_hoa_tien_xa.png" alt="Hỏa Tiễn Xa Binh (Đánh xa · Hỏa)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m19_hoa_tien_xa.png" alt="Nhím Lông Thép (Đánh xa · Hỏa)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m19_hoa_tien_xa.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m19_hoa_tien_xa.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m19_hoa_tien_xa.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.3m × 1.5m | Giữa 2 chân y=0, A-pose, mặt nạ kín | 6.200 tris
-- **Prompt tiếng Anh:** `Ancient Vietnamese naval fire-lance gunner wearing iron conical war hat, FULL ENCLOSED dark bronze face-guard mask (ZERO skull) and bronze dragon-mouth hand-cannon, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.9m × 2.0m × 2.2m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Steel-quill Porcupine: a giant porcupine on four legs with a huge raised fan of long steel needles, black and silver bands, small angry face with big teeth, the needle tips glowing white-gold as if ready to fire.`
 
 </details>
 
 <details>
-<summary><b>20.</b> <code>quai_m20_ngu_tinh_chien_giap.glb</code> — <b>Ngư Tinh Chiến Giáp (Cận chiến · Thủy)</b> <i>(Map 20 · Cửa biển Ngư Tinh)</i></summary>
+<summary><b>18.</b> <code>quai_m20_ngu_tinh_chien_giap.glb</code> — <b>Ngư Tinh Con (Cận chiến · Thủy)</b> <i>(Map 20 · Cửa biển Ngư Tinh)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m20_ngu_tinh_chien_giap.png" alt="Ngư Tinh Chiến Giáp (Cận chiến · Thủy)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m20_ngu_tinh_chien_giap.png" alt="Ngư Tinh Con (Cận chiến · Thủy)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m20_ngu_tinh_chien_giap.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m20_ngu_tinh_chien_giap.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m20_ngu_tinh_chien_giap.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.0m × 2.7m × 1.8m | Giữa 2 chân y=0, Heavy A-pose | 7.000 tris
-- **Prompt tiếng Anh:** `Towering abyssal fish-man warrior armored in barnacle-crusted ancient bronze plates and shark-fin pauldrons, wielding a heavy corroded bronze sea-trident, NO human bones, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 1.6m × 2.6m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, eerie but no blood or gore. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. Three-quarter front view from slightly above, whole body visible and centred with every leg clearly separated, soft even light, plain flat grey background #808080. No text, no ground, no shadow, no smoke, no loose floating pieces. The Fish Demon again: a monstrous FISH, not a dragon and not a snake. A broad flat ugly deep-sea fish head like a giant grouper mixed with an anglerfish, huge underbite jaw with uneven teeth, bulging cold round eyes, visible gill slits, no whiskers, no horns, no mane. A thick heavy fish body tapering to a fish tail, dark teal scales with a pale belly, broken spiny dorsal fin, barnacles. Along both sides one row of thick strong jointed centipede legs, bronze-brown, about ten on each side.`
 
 </details>
 
 <details>
-<summary><b>21.</b> <code>quai_m20_hai_yeu_cua_song.glb</code> — <b>Hải Yêu Cửa Sông (Đánh xa · Thủy)</b> <i>(Map 20 · Cửa biển Ngư Tinh)</i></summary>
+<summary><b>19.</b> <code>quai_m20_hai_yeu_cua_song.glb</code> — <b>Cá Nóc Gai (Đánh xa · Thủy)</b> <i>(Map 20 · Cửa biển Ngư Tinh)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m20_hai_yeu_cua_song.png" alt="Hải Yêu Cửa Sông (Đánh xa · Thủy)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m20_hai_yeu_cua_song.png" alt="Cá Nóc Gai (Đánh xa · Thủy)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m20_hai_yeu_cua_song.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m20_hai_yeu_cua_song.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m20_hai_yeu_cua_song.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.8m × 2.5m × 1.6m | Floating A-pose | 6.000 tris
-- **Prompt tiếng Anh:** `Abyssal estuary siren-elemental with bioluminescent cyan jellyfish fins, coral crown and swirling crimson-and-cyan water orbs, dark fantasy Vietnamese sea monster PBR`
-
-</details>
-
-<details>
-<summary><b>22.</b> <code>boss_ngu_tinh_tran_hai.glb</code> — <b>Đại Boss Trấn Ải Cửa Biển · Cự Quái Ngư Tinh</b> <i>(Map 20 · Đại Boss Vùng 2)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/boss_ngu_tinh_tran_hai.png" alt="Đại Boss Trấn Ải Cửa Biển · Cự Quái Ngư Tinh" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\boss_ngu_tinh_tran_hai.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\boss_ngu_tinh_tran_hai.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 4.2m × 5.5m × 3.8m | Giữa 2 chân y=0, Heavy A-pose | 16.000 tris
-- **Prompt tiếng Anh:** `Colossal 5.5m ancient Vietnamese folklore sea-demon leviathan warlord (Ngu Tinh) with dark teal abyssal scales, barnacle-encrusted golden Dong Son bronze war-armor, glowing amber eyes, dorsal fins and massive three-pronged bronze sea trident, NO human skulls, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 2.0m × 2.0m × 2.2m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. It is an animal body, not a person, no armour, no clothes, no weapon. The Spined Pufferfish, redesigned to be frightening, not cute and not funny: a giant swollen dark blue-black deep-sea pufferfish, scarred leathery skin, wide snarling jaws with thick broken shark-like teeth, small deep-set hateful glowing ice-blue eyes under heavy brows, long jagged spikes of ice bursting out all over the body, frost around their roots, cold blue light glowing through cracks in the skin, torn ragged fins.`
 
 </details>
 
 ---
 
-## III. QUÁI & ĐẠI BOSS HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — 22 MÔ HÌNH
+## III. QUÁI & ĐẠI BOSS HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — 15 MÔ HÌNH
 
 <details>
-<summary><b>01.</b> <code>quai_m21_cua_bien_giap.glb</code> — <b>Thiết Giáp Hải Giải (Cận chiến · Mộc)</b> <i>(Map 21 · Rừng đước cửa sông)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m21_cua_bien_giap.png" alt="Thiết Giáp Hải Giải (Cận chiến · Mộc)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m21_cua_bien_giap.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m21_cua_bien_giap.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.2m × 1.5m × 1.8m | Đáy chân y=0, đối xứng 6 chân 2 càng | 5.200 tris
-- **Prompt tiếng Anh:** `3D game asset, giant armored mangrove sea-crab monster with dark jade carapace and antique Dong Son bronze pincers, glowing emerald eyes, symmetrical stance, PBR`
-
-</details>
-
-<details>
-<summary><b>02.</b> <code>quai_m21_moc_duoc_yeu.glb</code> — <b>Đước Rễ Ma Tinh (Đánh xa · Mộc)</b> <i>(Map 21 · Rừng đước cửa sông)</i></summary>
+<summary><b>01.</b> <code>quai_m21_moc_duoc_yeu.glb</code> — <b>Đước Rễ Ma Tinh (Đánh xa · Mộc)</b> <i>(Map 21 · Rừng đước cửa sông)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/quai_m21_moc_duoc_yeu.png" alt="Đước Rễ Ma Tinh (Đánh xa · Mộc)" width="340" /></p>
 
@@ -451,43 +403,31 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>03.</b> <code>quai_m22_thach_lan_giap.glb</code> — <b>Thạch Lân Khôi Lỗi (Cận chiến · Thổ)</b> <i>(Map 22 · Mê cung núi đá vôi)</i></summary>
+<summary><b>02.</b> <code>quai_m22_thach_lan_giap.glb</code> — <b>Kỳ Đà Vảy Đá (Cận chiến · Thổ)</b> <i>(Map 22 · Mê cung núi đá vôi)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m22_thach_lan_giap.png" alt="Thạch Lân Khôi Lỗi (Cận chiến · Thổ)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m22_thach_lan_giap.png" alt="Kỳ Đà Vảy Đá (Cận chiến · Thổ)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m22_thach_lan_giap.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m22_thach_lan_giap.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m22_thach_lan_giap.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.3m × 1.2m | Giữa 2 chân y=0, A-pose | 5.800 tris
-- **Prompt tiếng Anh:** `3D game asset, ancient Ha Long limestone dragon-scale golem warrior wearing layered grey karst plates embossed with amber veins, wielding a stone cleaver, symmetrical A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.6m × 1.7m × 3.2m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Karst Monitor Lizard: a giant monitor lizard on four legs, body made of razor-sharp grey limestone blades and slabs, long spiked club tail, gaping jaws, forked tongue, glowing molten-amber cracks running all over the body and burning amber eyes.`
 
 </details>
 
 <details>
-<summary><b>04.</b> <code>quai_m22_hai_au_da.glb</code> — <b>Thạch Vũ Hải Điểu (Đánh xa · Thổ)</b> <i>(Map 22 · Mê cung núi đá vôi)</i></summary>
+<summary><b>03.</b> <code>quai_m23_thiet_mao_linh.glb</code> — <b>Cá Mặt Quỷ Vỏ Đồng (Cận chiến · Kim · 0% xương sọ)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m22_hai_au_da.png" alt="Thạch Vũ Hải Điểu (Đánh xa · Thổ)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m23_thiet_mao_linh.png" alt="Cá Mặt Quỷ Vỏ Đồng (Cận chiến · Kim · 0% xương sọ)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m22_hai_au_da.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m22_hai_au_da.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.8m × 1.3m × 1.6m | Tâm ngực (0,0,0), T-wing sải phẳng | 4.200 tris
-- **Prompt tiếng Anh:** `3D game asset, stone-feathered sea raptor monster with amber-grey layered limestone plumage and glowing golden crest, wings spread flat horizontally in T-wing pose, PBR`
-
-</details>
-
-<details>
-<summary><b>05.</b> <code>quai_m23_thiet_mao_linh.glb</code> — <b>Trầm Chu Thiết Giáp Linh (Cận chiến · Kim · 0% xương sọ)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m23_thiet_mao_linh.png" alt="Trầm Chu Thiết Giáp Linh (Cận chiến · Kim · 0% xương sọ)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m23_thiet_mao_linh.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m23_thiet_mao_linh.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m23_thiet_mao_linh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.2m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris
-- **Prompt tiếng Anh:** `3D game asset, ancient Vietnamese sect sunken-ship bronze armor sentinel with an ENCLOSED green-patina Dong Son Lac-bird helmet (strictly NO skull or human bones), holding a broken verdigris bronze broadsword, A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.9m × 1.9m × 2.6m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | CẦN ẢNH THÂN TRẦN (không lửa, sét, giọt độc) trước khi dựng | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Bronze Stonefish: a monstrous stonefish crawling on thick fins, warped demon face with huge upturned jaws full of needle teeth, body crusted with corroded green bronze plates, ship nails and broken chain grown into the flesh, venom spines on the back, crackling pale gold lightning glowing between the plates.`
 
 </details>
 
 <details>
-<summary><b>06.</b> <code>quai_m23_phao_dong_co.glb</code> — <b>Hồn Pháo Thuyền Cổ (Đánh xa · Kim)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
+<summary><b>04.</b> <code>quai_m23_phao_dong_co.glb</code> — <b>Hồn Pháo Thuyền Cổ (Đánh xa · Kim)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/quai_m23_phao_dong_co.png" alt="Hồn Pháo Thuyền Cổ (Đánh xa · Kim)" width="340" /></p>
 
@@ -499,19 +439,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>07.</b> <code>quai_m24_san_ho_giap.glb</code> — <b>San Hô Chiến Giáp (Cận chiến · Thủy)</b> <i>(Map 24 · Rừng san hô đáy vịnh)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m24_san_ho_giap.png" alt="San Hô Chiến Giáp (Cận chiến · Thủy)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m24_san_ho_giap.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m24_san_ho_giap.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.2m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris
-- **Prompt tiếng Anh:** `3D game asset, deep-bay coral-armored warrior wearing turquoise and crimson reef plates with enclosed pearl-visor helm, holding a spiked coral mace, A-pose, PBR`
-
-</details>
-
-<details>
-<summary><b>08.</b> <code>quai_m24_sua_linh_quang.glb</code> — <b>Sứa Lưu Ly Đáy Vịnh (Đánh xa · Thủy)</b> <i>(Map 24 · Rừng san hô đáy vịnh)</i></summary>
+<summary><b>05.</b> <code>quai_m24_sua_linh_quang.glb</code> — <b>Sứa Lưu Ly Đáy Vịnh (Đánh xa · Thủy)</b> <i>(Map 24 · Rừng san hô đáy vịnh)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/quai_m24_sua_linh_quang.png" alt="Sứa Lưu Ly Đáy Vịnh (Đánh xa · Thủy)" width="340" /></p>
 
@@ -523,19 +451,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>09.</b> <code>quai_m25_thanh_hoa_ve.glb</code> — <b>Thanh Hỏa Thủ Vệ (Cận chiến · Hỏa)</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m25_thanh_hoa_ve.png" alt="Thanh Hỏa Thủ Vệ (Cận chiến · Hỏa)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m25_thanh_hoa_ve.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m25_thanh_hoa_ve.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.25m × 1.1m | Giữa 2 chân y=0, A-pose | 5.600 tris
-- **Prompt tiếng Anh:** `3D game asset, nocturnal lighthouse guardian warrior in dark basalt-and-bronze armor with enclosed visor helm holding a halberd burning with emerald-cyan spirit flame, A-pose, PBR`
-
-</details>
-
-<details>
-<summary><b>10.</b> <code>quai_m25_linh_hoa_dang.glb</code> — <b>Thanh Liên Hỏa Linh (Đánh xa · Hỏa)</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh)</i></summary>
+<summary><b>06.</b> <code>quai_m25_linh_hoa_dang.glb</code> — <b>Thanh Liên Hỏa Linh (Đánh xa · Hỏa)</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/quai_m25_linh_hoa_dang.png" alt="Thanh Liên Hỏa Linh (Đánh xa · Hỏa)" width="340" /></p>
 
@@ -547,43 +463,31 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>11.</b> <code>boss_hai_dang_cu_tuong.glb</code> — <b>Hộ Đèn Thanh Hỏa Cự Tượng (Boss Map 25 &amp; 29)</b> <i>(Map 25 · Tiểu Boss Đảo Hải Đăng)</i></summary>
+<summary><b>07.</b> <code>boss_hai_dang_cu_tuong.glb</code> — <b>Boss Bạch Tuộc Cuốn Hải Đăng (Map 21–29)</b> <i>(Map 25 · Tiểu Boss Đảo Hải Đăng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/boss_hai_dang_cu_tuong.png" alt="Hộ Đèn Thanh Hỏa Cự Tượng (Boss Map 25 &amp; 29)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_boss_hai_dang_cu_tuong.png" alt="Boss Bạch Tuộc Cuốn Hải Đăng (Map 21–29)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\boss_hai_dang_cu_tuong.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_boss_hai_dang_cu_tuong.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\boss_hai_dang_cu_tuong.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 3.2m × 4.8m × 2.6m | Giữa 2 chân y=0, Heavy A-pose | 12.000 tris
-- **Prompt tiếng Anh:** `3D game asset, colossal 4.8m bronze-and-basalt lighthouse guardian boss with enclosed Dong Son Lac-bird helmet, glowing turquoise-emerald flame furnace in chest, holding a massive bronze anchor-halberd, heavy A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 5.0m × 5.0m × 5.0m | Chân chạm y=0, mặt nhìn về trước | 12.000 tris | CẦN ẢNH THÂN TRẦN (không lửa, sét, giọt độc) trước khi dựng | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. BOSS, the Lighthouse Kraken: a colossal nightmare octopus, dark purple-black scarred skin, crown of horn-like spikes on the head, one huge ring of teeth and several burning eyes, eight thick tentacles with hooked suckers curling up, wearing the broken top of an old stone lighthouse on its head like a hermit shell, ghostly blue-green fire burning along every tentacle and inside the lighthouse lamp.`
 
 </details>
 
 <details>
-<summary><b>12.</b> <code>quai_m26_thach_hoa_binh.glb</code> — <b>Thạch Hóa Hải Tà (Cận chiến · Thổ)</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu)</i></summary>
+<summary><b>08.</b> <code>quai_m26_am_thach_phu.glb</code> — <b>Vong Linh Hóa Đá (Đánh xa · Thổ)</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m26_thach_hoa_binh.png" alt="Thạch Hóa Hải Tà (Cận chiến · Thổ)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m26_am_thach_phu.png" alt="Vong Linh Hóa Đá (Đánh xa · Thổ)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m26_thach_hoa_binh.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m26_thach_hoa_binh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.2m × 1.15m | Giữa 2 chân y=0, A-pose | 5.400 tris
-- **Prompt tiếng Anh:** `3D game asset, petrified grey coastal stone warrior golem covered in weathered rock texture wielding a heavy stone warhammer with amber runes, strictly NO skulls, A-pose, PBR`
-
-</details>
-
-<details>
-<summary><b>13.</b> <code>quai_m26_am_thach_phu.glb</code> — <b>Hóa Thạch Tà Phù (Đánh xa · Thổ)</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m26_am_thach_phu.png" alt="Hóa Thạch Tà Phù (Đánh xa · Thổ)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m26_am_thach_phu.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m26_am_thach_phu.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m26_am_thach_phu.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.3m × 2.1m × 1.3m | Đáy lơ lửng y=0 | 4.200 tris
-- **Prompt tiếng Anh:** `3D game asset, floating hexagonal petrified stone rune monolith spirit orbited by four small glowing amber Dong Son stone talismans, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.7m × 2.3m × 1.3m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. All glow is painted on the body surface only: no flames, no lightning bolts, no smoke, no drips in the air. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy in cracks and veins over the whole body. The Petrified Lost Soul: a floating adult ghost trapped on a cursed island, the lower half is a rough pointed column of grey stone, the upper half is a torn hooded grey burial shroud stiffening into stone, inside the hood only black emptiness with two burning amber eyes, long thin stone fingers with claws reaching forward, bright amber cracks glowing across the stone and cloth. No skull, no bones, no visible face, no wounds, no weapon, no religious symbols.`
 
 </details>
 
 <details>
-<summary><b>14.</b> <code>quai_m27_hai_xa_rong.glb</code> — <b>Hải Xà Rong Xanh (Cận chiến · Mộc)</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
+<summary><b>09.</b> <code>quai_m27_hai_xa_rong.glb</code> — <b>Hải Xà Rong Xanh (Cận chiến · Mộc)</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/quai_m27_hai_xa_rong.png" alt="Hải Xà Rong Xanh (Cận chiến · Mộc)" width="340" /></p>
 
@@ -595,31 +499,19 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>15.</b> <code>quai_m27_linh_tao_nu.glb</code> — <b>Linh Tảo Tiên Ngư (Đánh xa · Mộc)</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
+<summary><b>10.</b> <code>quai_m27_linh_tao_nu.glb</code> — <b>Cá Ngựa Rong Độc (Đánh xa · Mộc)</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m27_linh_tao_nu.png" alt="Linh Tảo Tiên Ngư (Đánh xa · Mộc)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m27_linh_tao_nu.png" alt="Cá Ngựa Rong Độc (Đánh xa · Mộc)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m27_linh_tao_nu.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m27_linh_tao_nu.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m27_linh_tao_nu.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.2m × 1.2m | Đáy dải tảo y=0, Hovering A-pose | 5.600 tris
-- **Prompt tiếng Anh:** `3D game asset, graceful deep-ocean kelp siren spirit with flowing emerald seaweed robe-ribbons and pearl crown, hovering symmetrical A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.3m × 2.5m × 1.6m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | CẦN ẢNH THÂN TRẦN (không lửa, sét, giọt độc) trước khi dựng | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Venom Sea Horse: a giant twisted leafy sea dragon and sea horse creature, skeletal ridged body, long snout splitting open into needle teeth, ragged kelp blades like rotten wings, long poison thorns all over, whole body soaked in bright toxic green glowing venom that drips from the thorns, blazing green eyes.`
 
 </details>
 
 <details>
-<summary><b>16.</b> <code>quai_m28_nham_giap_giai.glb</code> — <b>Dung Nham Cự Giải (Cận chiến · Hỏa)</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m28_nham_giap_giai.png" alt="Dung Nham Cự Giải (Cận chiến · Hỏa)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m28_nham_giap_giai.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m28_nham_giap_giai.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.3m × 1.6m × 1.9m | Đáy 6 chân y=0 | 5.500 tris
-- **Prompt tiếng Anh:** `3D game asset, giant submarine volcanic crab monster with black obsidian shell cracked with glowing orange magma veins and molten pincers, PBR`
-
-</details>
-
-<details>
-<summary><b>17.</b> <code>quai_m28_hoa_hai_linh.glb</code> — <b>Hải Hỏa Nham Linh (Đánh xa · Hỏa)</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi)</i></summary>
+<summary><b>11.</b> <code>quai_m28_hoa_hai_linh.glb</code> — <b>Hải Hỏa Nham Linh (Đánh xa · Hỏa)</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/quai_m28_hoa_hai_linh.png" alt="Hải Hỏa Nham Linh (Đánh xa · Hỏa)" width="340" /></p>
 
@@ -631,55 +523,43 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>18.</b> <code>quai_m29_loi_hai_giap.glb</code> — <b>Lôi Hải Thiết Kỵ (Cận chiến · Kim)</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
+<summary><b>12.</b> <code>quai_m29_loi_hai_giap.glb</code> — <b>Cá Nhám Búa Sét (Cận chiến · Kim)</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m29_loi_hai_giap.png" alt="Lôi Hải Thiết Kỵ (Cận chiến · Kim)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m29_loi_hai_giap.png" alt="Cá Nhám Búa Sét (Cận chiến · Kim)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m29_loi_hai_giap.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m29_loi_hai_giap.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m29_loi_hai_giap.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.45m × 2.28m × 1.1m | Giữa 2 chân y=0, A-pose | 5.800 tris
-- **Prompt tiếng Anh:** `3D game asset, storm-eye sea knight in dark navy-and-gold Dong Son plate armor with enclosed visor helm wielding an electric cyan lightning lance, A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.9m × 1.4m × 3.0m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | CẦN ẢNH THÂN TRẦN (không lửa, sét, giọt độc) trước khi dựng | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Thunder Hammerhead: a brutal scarred hammerhead shark, hammer head like a jagged forged metal anvil, rows of steel teeth, blade-like fins, storm-grey skin split by bright white-gold lightning cracks, electric arcs crawling over the hammer and back fin, blazing eyes.`
 
 </details>
 
 <details>
-<summary><b>19.</b> <code>quai_m29_loi_dieu_bao.glb</code> — <b>Bão Lôi Hải Điểu (Đánh xa · Kim)</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
+<summary><b>13.</b> <code>quai_m29_loi_dieu_bao.glb</code> — <b>Chuồn Chuồn Ma Sấm Sét (Đánh xa · Kim)</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m29_loi_dieu_bao.png" alt="Bão Lôi Hải Điểu (Đánh xa · Kim)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m29_loi_dieu_bao.png" alt="Chuồn Chuồn Ma Sấm Sét (Đánh xa · Kim)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m29_loi_dieu_bao.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m29_loi_dieu_bao.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m29_loi_dieu_bao.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.9m × 1.35m × 1.7m | Tâm ngực (0,0,0), T-wing sải phẳng | 4.200 tris
-- **Prompt tiếng Anh:** `3D game asset, mythical storm-sea thunder bird spirit with burnished gold and electric-blue feathers, wings spread flat horizontally in T-wing pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 3.0m × 1.1m × 3.0m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. All glow is painted on the body surface only: no flames, no lightning bolts, no smoke, no drips in the air. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy in cracks and veins over the whole body. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Storm Ghost Dragonfly, clearly a dragonfly and not a wasp or scorpion: a horse-sized nightmare dragonfly hovering, very long thin perfectly STRAIGHT segmented tail stretched out behind the body, twice as long as head and chest together, four long narrow torn wings held straight out sideways like an aeroplane with electric blue-white glowing veins, giant round glowing compound eyes covering most of the head, small fanged jaws, six short hooked legs folded under the chest, dark steel-blue body with short spikes, white-gold lightning lines glowing between the tail segments.`
 
 </details>
 
 <details>
-<summary><b>20.</b> <code>quai_m30_long_ve_vuc.glb</code> — <b>Long Uyên Hộ Vệ (Cận chiến · Thủy)</b> <i>(Map 30 · Vực Hạ Long)</i></summary>
+<summary><b>14.</b> <code>quai_m30_huyen_thuy_su.glb</code> — <b>Cá Lồng Đèn Vực Sâu (Đánh xa · Thủy)</b> <i>(Map 30 · Vực Hạ Long)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/quai_m30_long_ve_vuc.png" alt="Long Uyên Hộ Vệ (Cận chiến · Thủy)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m30_huyen_thuy_su.png" alt="Cá Lồng Đèn Vực Sâu (Đánh xa · Thủy)" width="340" /></p>
 
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m30_long_ve_vuc.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m30_long_ve_vuc.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.5m × 2.3m × 1.15m | Giữa 2 chân y=0, A-pose | 6.000 tris
-- **Prompt tiếng Anh:** `3D game asset, abyssal Ha Long dragon-scale royal guard warrior in sapphire-jade scale armor and enclosed golden dragon-crest helmet wielding an azure polearm glaive, symmetrical A-pose, PBR`
-
-</details>
-
-<details>
-<summary><b>21.</b> <code>quai_m30_huyen_thuy_su.glb</code> — <b>Vực Thẳm Huyền Thủy Sư (Đánh xa · Thủy)</b> <i>(Map 30 · Vực Hạ Long)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/quai_m30_huyen_thuy_su.png" alt="Vực Thẳm Huyền Thủy Sư (Đánh xa · Thủy)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\quai_m30_huyen_thuy_su.png`
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m30_huyen_thuy_su.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m30_huyen_thuy_su.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 2.25m × 1.3m | Đáy xoáy nước y=0, A-pose | 5.600 tris
-- **Prompt tiếng Anh:** `3D game asset, abyssal Vietnamese water-sage spirit in deep-blue and gold ceremonial robes hovering over a small water vortex ring with five orbiting glowing cyan pearls, A-pose, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** 1.8m × 2.1m × 2.4m | Chân chạm y=0, mặt nhìn về trước | 6.000 tris | CẦN ẢNH THÂN TRẦN (không lửa, sét, giọt độc) trước khi dựng | Tải ảnh gốc từ Gemini rồi mới dựng
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Abyss Lantern Fish: a gigantic deep-sea anglerfish, almost all mouth, transparent needle teeth longer than its fins, black wrinkled skin with ice thorns, blind white eyes, one beautiful bright blue glowing lantern lure on a long stalk, cold blue glowing veins and spots over the whole body.`
 
 </details>
 
 <details>
-<summary><b>22.</b> <code>boss_giao_long_ha_long.glb</code> — <b>Đại Boss Giao Long Hộ Châu (Trấn Ải Vực Hạ Long · Map 30)</b> <i>(Map 30 · Đại Boss Vực Hạ Long)</i></summary>
+<summary><b>15.</b> <code>boss_giao_long_ha_long.glb</code> — <b>Đại Boss Giao Long Hộ Châu (Trấn Ải Vực Hạ Long · Map 30)</b> <i>(Map 30 · Đại Boss Vực Hạ Long)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/boss_giao_long_ha_long.png" alt="Đại Boss Giao Long Hộ Châu (Trấn Ải Vực Hạ Long · Map 30)" width="340" /></p>
 
@@ -1612,7 +1492,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 
 ---
 
-## IX. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — 47 MÔ HÌNH
+## IX. ĐÃ CÓ `.GLB` SẴN TRONG GAME (THAM CHIẾU — KHÔNG CẦN DỰNG LẠI) — 57 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>quai_m2_giap_giai.glb</code> — <b>Giáp Giải Đá (Cận chiến · Thủy)</b> <i>(Map 2 · Suối Đá Bạc (ĐÃ XONG))</i></summary>
@@ -1747,7 +1627,43 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>12.</b> <code>co_loa_cong_thanh.glb</code> — <b>⭐ Điểm nhấn: Cổng Thành Đất Cổ Loa (Vọng lâu mái tranh)</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
+<summary><b>12.</b> <code>quai_m12_sa_giap_giai.glb</code> — <b>Giun Đất Thành Tinh (Cận chiến · Thổ)</b> <i>(Map 12 · Bãi bồi chôn làng (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m12_sa_giap_giai.png" alt="Giun Đất Thành Tinh (Cận chiến · Thổ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m12_sa_giap_giai.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m12_sa_giap_giai.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (1.8m × 2.2m × 2.0m · 5.000 tris · 342 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. All glow is painted on the body surface only: no flames, no lightning bolts, no smoke, no drips in the air. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Giant Earthworm Demon: a colossal thick earthworm reared up in an S curve like a striking snake, fat ringed segments of dark red-brown skin caked with dry river mud, a wide round mouth facing the viewer with several rings of inward teeth, no eyes, short stiff bristles along the sides, glowing ochre-yellow cracks between the rings, tail coiled on the ground.`
+
+</details>
+
+<details>
+<summary><b>13.</b> <code>quai_m17_dam_trach_xa.glb</code> — <b>Hổ Mang Chúa Đầm Lầy (Cận chiến · Mộc)</b> <i>(Map 17 · Đầm Dạ Trạch (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m17_dam_trach_xa.png" alt="Hổ Mang Chúa Đầm Lầy (Cận chiến · Mộc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m17_dam_trach_xa.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m17_dam_trach_xa.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (1.9m × 2.2m × 2.2m · 5.500 tris · 270 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. All glow is painted on the body surface only: no flames, no lightning bolts, no smoke, no drips in the air. Threat level MIDDLE: clearly menacing and unnatural, larger and more ragged than the real animal, with one special magical feature that glows softly. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Swamp King Cobra: a giant king cobra standing tall with its broad hood fully spread, heavy coils below, dark olive and black banded scales with patches of swamp moss, long curved fangs, mouth open, eye-like pattern on the hood glowing poison green, green glowing veins down the throat. A natural snake, not a dragon: no horns, no legs, no fins, no mane.`
+
+</details>
+
+<details>
+<summary><b>14.</b> <code>boss_ngu_tinh_tran_hai.glb</code> — <b>Đại Boss Ngư Tinh</b> <i>(Map 20 · Đại Boss Vùng 2 (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_boss_ngu_tinh_tran_hai.png" alt="Đại Boss Ngư Tinh" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_boss_ngu_tinh_tran_hai.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\boss_ngu_tinh_tran_hai.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (3.6m × 4.6m × 6.0m · 12.000 tris · 850 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, eerie but no blood or gore. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. Three-quarter front view from slightly above, whole body visible and centred with every leg clearly separated, soft even light, plain flat grey background #808080. No text, no ground, no shadow, no smoke, no loose floating pieces. The Fish Demon of the Eastern Sea, a boss: an enormously long fish body like an ancient eel-carp, covered in dark teal scales, with rows of many jointed centipede legs along both sides, a huge gaping mouth with jagged teeth, torn spiny fins along the back, small cold eyes, barnacles on the head, the long body curved in an S so all of it fits in the picture.`
+
+</details>
+
+<details>
+<summary><b>15.</b> <code>co_loa_cong_thanh.glb</code> — <b>⭐ Điểm nhấn: Cổng Thành Đất Cổ Loa (Vọng lâu mái tranh)</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/co_loa_cong_thanh.png" alt="⭐ Điểm nhấn: Cổng Thành Đất Cổ Loa (Vọng lâu mái tranh)" width="340" /></p>
 
@@ -1759,7 +1675,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>13.</b> <code>co_loa_u_hoa_hoi.glb</code> — <b>Ụ Hỏa Hồi (Chòi canh trên mặt thành)</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
+<summary><b>16.</b> <code>co_loa_u_hoa_hoi.glb</code> — <b>Ụ Hỏa Hồi (Chòi canh trên mặt thành)</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/co_loa_u_hoa_hoi.png" alt="Ụ Hỏa Hồi (Chòi canh trên mặt thành)" width="340" /></p>
 
@@ -1771,7 +1687,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>14.</b> <code>co_loa_rao_coc.glb</code> — <b>Rào Cọc Gỗ và Tre</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
+<summary><b>17.</b> <code>co_loa_rao_coc.glb</code> — <b>Rào Cọc Gỗ và Tre</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/co_loa_rao_coc.png" alt="Rào Cọc Gỗ và Tre" width="340" /></p>
 
@@ -1783,7 +1699,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>15.</b> <code>co_loa_dien_ngu_trieu.glb</code> — <b>Điện Ngự Triều (Mái ngói đỏ, đôi ngựa đá)</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
+<summary><b>18.</b> <code>co_loa_dien_ngu_trieu.glb</code> — <b>Điện Ngự Triều (Mái ngói đỏ, đôi ngựa đá)</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/co_loa_dien_ngu_trieu.png" alt="Điện Ngự Triều (Mái ngói đỏ, đôi ngựa đá)" width="340" /></p>
 
@@ -1795,7 +1711,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>16.</b> <code>co_loa_gieng_ngoc.glb</code> — <b>Giếng Ngọc và Am Dưới Gốc Đa</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
+<summary><b>19.</b> <code>co_loa_gieng_ngoc.glb</code> — <b>Giếng Ngọc và Am Dưới Gốc Đa</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/co_loa_gieng_ngoc.png" alt="Giếng Ngọc và Am Dưới Gốc Đa" width="340" /></p>
 
@@ -1807,7 +1723,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>17.</b> <code>tt_dk.glb</code> — <b>Đoản Kiếm Đồng Thau — Đã tích hợp tt_dk.glb</b> <i>(Vũ khí chính · Tán Tu (ĐÃ XONG))</i></summary>
+<summary><b>20.</b> <code>tt_dk.glb</code> — <b>Đoản Kiếm Đồng Thau — Đã tích hợp tt_dk.glb</b> <i>(Vũ khí chính · Tán Tu (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/tt_dk.png" alt="Đoản Kiếm Đồng Thau — Đã tích hợp tt_dk.glb" width="340" /></p>
 
@@ -1819,7 +1735,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>18.</b> <code>xt_no.glb</code> — <b>Nỏ Liên Châu Âu Lạc — Đã tích hợp xt_no.glb + Dây nỏ 3D động</b> <i>(Vũ khí chính · Xạ Tiễn (ĐÃ XONG))</i></summary>
+<summary><b>21.</b> <code>xt_no.glb</code> — <b>Nỏ Liên Châu Âu Lạc — Đã tích hợp xt_no.glb + Dây nỏ 3D động</b> <i>(Vũ khí chính · Xạ Tiễn (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_no.png" alt="Nỏ Liên Châu Âu Lạc — Đã tích hợp xt_no.glb + Dây nỏ 3D động" width="340" /></p>
 
@@ -1831,7 +1747,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>19.</b> <code>xt_pc.glb</code> — <b>Phi Châm Đồng Đuôi Chỉ Đỏ — Đã tích hợp xt_pc.glb</b> <i>(Vũ khí chính · Xạ Tiễn (ĐÃ XONG))</i></summary>
+<summary><b>22.</b> <code>xt_pc.glb</code> — <b>Phi Châm Đồng Đuôi Chỉ Đỏ — Đã tích hợp xt_pc.glb</b> <i>(Vũ khí chính · Xạ Tiễn (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_pc.png" alt="Phi Châm Đồng Đuôi Chỉ Đỏ — Đã tích hợp xt_pc.glb" width="340" /></p>
 
@@ -1843,7 +1759,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>20.</b> <code>ps_ql.glb</code> — <b>Quạt Lông Chim Hạc &amp; Trĩ — Đã tích hợp ps_ql.glb</b> <i>(Vũ khí chính · Pháp Sư (ĐÃ XONG))</i></summary>
+<summary><b>23.</b> <code>ps_ql.glb</code> — <b>Quạt Lông Chim Hạc &amp; Trĩ — Đã tích hợp ps_ql.glb</b> <i>(Vũ khí chính · Pháp Sư (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_ql.png" alt="Quạt Lông Chim Hạc &amp; Trĩ — Đã tích hợp ps_ql.glb" width="340" /></p>
 
@@ -1855,7 +1771,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>21.</b> <code>tt_nb.glb</code> — <b>Ngọc Bội Hộ Tâm Đông Sơn — Đã tích hợp tt_nb.glb</b> <i>(Pháp bảo phụ · Tán Tu (ĐÃ XONG))</i></summary>
+<summary><b>24.</b> <code>tt_nb.glb</code> — <b>Ngọc Bội Hộ Tâm Đông Sơn — Đã tích hợp tt_nb.glb</b> <i>(Pháp bảo phụ · Tán Tu (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/tt_nb.png" alt="Ngọc Bội Hộ Tâm Đông Sơn — Đã tích hợp tt_nb.glb" width="340" /></p>
 
@@ -1867,7 +1783,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>22.</b> <code>ds_kh.glb</code> — <b>Khiên Tròn Trống Đồng Đông Sơn — Đã tích hợp ds_kh.glb</b> <i>(Pháp bảo phụ · Đấu Sĩ (ĐÃ XONG))</i></summary>
+<summary><b>25.</b> <code>ds_kh.glb</code> — <b>Khiên Tròn Trống Đồng Đông Sơn — Đã tích hợp ds_kh.glb</b> <i>(Pháp bảo phụ · Đấu Sĩ (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_kh.png" alt="Khiên Tròn Trống Đồng Đông Sơn — Đã tích hợp ds_kh.glb" width="340" /></p>
 
@@ -1879,7 +1795,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>23.</b> <code>ds_tv.glb</code> — <b>Tù Và Sừng Trâu Bọc Đồng — Đã tích hợp ds_tv.glb</b> <i>(Pháp bảo phụ · Đấu Sĩ (ĐÃ XONG))</i></summary>
+<summary><b>26.</b> <code>ds_tv.glb</code> — <b>Tù Và Sừng Trâu Bọc Đồng — Đã tích hợp ds_tv.glb</b> <i>(Pháp bảo phụ · Đấu Sĩ (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_tv.png" alt="Tù Và Sừng Trâu Bọc Đồng — Đã tích hợp ds_tv.glb" width="340" /></p>
 
@@ -1891,7 +1807,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>24.</b> <code>xt_lc.glb</code> — <b>Lôi Châu Đất Nung Bọc Lưới Mây — Đã tích hợp xt_lc.glb</b> <i>(Pháp bảo phụ · Xạ Tiễn (ĐÃ XONG))</i></summary>
+<summary><b>27.</b> <code>xt_lc.glb</code> — <b>Lôi Châu Đất Nung Bọc Lưới Mây — Đã tích hợp xt_lc.glb</b> <i>(Pháp bảo phụ · Xạ Tiễn (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_lc.png" alt="Lôi Châu Đất Nung Bọc Lưới Mây — Đã tích hợp xt_lc.glb" width="340" /></p>
 
@@ -1903,7 +1819,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>25.</b> <code>ps_qb.glb</code> — <b>Quả Bầu Hồ Lô Thu Yêu — Đã tích hợp ps_qb.glb</b> <i>(Pháp bảo phụ · Pháp Sư (ĐÃ XONG))</i></summary>
+<summary><b>28.</b> <code>ps_qb.glb</code> — <b>Quả Bầu Hồ Lô Thu Yêu — Đã tích hợp ps_qb.glb</b> <i>(Pháp bảo phụ · Pháp Sư (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_qb.png" alt="Quả Bầu Hồ Lô Thu Yêu — Đã tích hợp ps_qb.glb" width="340" /></p>
 
@@ -1915,7 +1831,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>26.</b> <code>ho_xam.glb</code> — <b>Mãnh Hổ Xám — Đã tích hợp ho_xam.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>29.</b> <code>ho_xam.glb</code> — <b>Mãnh Hổ Xám — Đã tích hợp ho_xam.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ho_xam.png" alt="Mãnh Hổ Xám — Đã tích hợp ho_xam.glb" width="340" /></p>
 
@@ -1927,7 +1843,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>27.</b> <code>tinh_linh_cay.glb</code> — <b>Tinh Linh Ma Cây Cổ Thụ — Đã tích hợp tinh_linh_cay.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>30.</b> <code>tinh_linh_cay.glb</code> — <b>Tinh Linh Ma Cây Cổ Thụ — Đã tích hợp tinh_linh_cay.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/tinh_linh_cay.png" alt="Tinh Linh Ma Cây Cổ Thụ — Đã tích hợp tinh_linh_cay.glb" width="340" /></p>
 
@@ -1939,7 +1855,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>28.</b> <code>boss_dong_nhan.glb</code> — <b>Boss Đồng Nhân Kim Quang — Đã tích hợp boss_dong_nhan.glb</b> <i>(Huyệt Boss (ĐÃ XONG))</i></summary>
+<summary><b>31.</b> <code>boss_dong_nhan.glb</code> — <b>Boss Đồng Nhân Kim Quang — Đã tích hợp boss_dong_nhan.glb</b> <i>(Huyệt Boss (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/boss_dong_nhan.png" alt="Boss Đồng Nhân Kim Quang — Đã tích hợp boss_dong_nhan.glb" width="340" /></p>
 
@@ -1951,7 +1867,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>29.</b> <code>thay_dia_ly.glb</code> — <b>NPC Thầy Địa Lý — Đã tích hợp thay_dia_ly.glb</b> <i>(Làng Thát Đoài (ĐÃ XONG))</i></summary>
+<summary><b>32.</b> <code>thay_dia_ly.glb</code> — <b>NPC Thầy Địa Lý — Đã tích hợp thay_dia_ly.glb</b> <i>(Làng Thát Đoài (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/thay_dia_ly.png" alt="NPC Thầy Địa Lý — Đã tích hợp thay_dia_ly.glb" width="340" /></p>
 
@@ -1963,7 +1879,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>30.</b> <code>cong_lang.glb</code> — <b>Cổng Làng Đá Ong — Đã tích hợp cong_lang.glb</b> <i>(Làng Thát Đoài (ĐÃ XONG))</i></summary>
+<summary><b>33.</b> <code>cong_lang.glb</code> — <b>Cổng Làng Đá Ong — Đã tích hợp cong_lang.glb</b> <i>(Làng Thát Đoài (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/cong_lang.png" alt="Cổng Làng Đá Ong — Đã tích hợp cong_lang.glb" width="340" /></p>
 
@@ -1975,7 +1891,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>31.</b> <code>tru_bieu.glb</code> — <b>Trụ Biểu Đá Hoa Sen — Đã tích hợp tru_bieu.glb</b> <i>(Map 1 · Phế Tích (ĐÃ XONG))</i></summary>
+<summary><b>34.</b> <code>tru_bieu.glb</code> — <b>Trụ Biểu Đá Hoa Sen — Đã tích hợp tru_bieu.glb</b> <i>(Map 1 · Phế Tích (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/tru_bieu.png" alt="Trụ Biểu Đá Hoa Sen — Đã tích hợp tru_bieu.glb" width="340" /></p>
 
@@ -1987,7 +1903,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>32.</b> <code>1_trong_dong_co_chim_dat.glb</code> — <b>Cổ Trống Đồng Đông Sơn Chìm Đất — 1_trong_dong_co_chim_dat.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>35.</b> <code>1_trong_dong_co_chim_dat.glb</code> — <b>Cổ Trống Đồng Đông Sơn Chìm Đất — 1_trong_dong_co_chim_dat.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/1_trong_dong_co_chim_dat.png" alt="Cổ Trống Đồng Đông Sơn Chìm Đất — 1_trong_dong_co_chim_dat.glb" width="340" /></p>
 
@@ -1999,7 +1915,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>33.</b> <code>2_cong_thanh_da_ong_sap.glb</code> — <b>Cổng Thành Đá Ong Đổ Sập — 2_cong_thanh_da_ong_sap.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>36.</b> <code>2_cong_thanh_da_ong_sap.glb</code> — <b>Cổng Thành Đá Ong Đổ Sập — 2_cong_thanh_da_ong_sap.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/2_cong_thanh_da_ong_sap.png" alt="Cổng Thành Đá Ong Đổ Sập — 2_cong_thanh_da_ong_sap.glb" width="340" /></p>
 
@@ -2011,7 +1927,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>34.</b> <code>3_goc_da_co_thu_re_banh.glb</code> — <b>Gốc Đa Cổ Thụ Rễ Bạnh — 3_goc_da_co_thu_re_banh.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>37.</b> <code>3_goc_da_co_thu_re_banh.glb</code> — <b>Gốc Đa Cổ Thụ Rễ Bạnh — 3_goc_da_co_thu_re_banh.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/3_goc_da_co_thu_re_banh.png" alt="Gốc Đa Cổ Thụ Rễ Bạnh — 3_goc_da_co_thu_re_banh.glb" width="340" /></p>
 
@@ -2023,7 +1939,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>35.</b> <code>4_bia_da_tran_yem_gay.glb</code> — <b>Bia Đá Trấn Yểm Gãy Quấn Xích — 4_bia_da_tran_yem_gay.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>38.</b> <code>4_bia_da_tran_yem_gay.glb</code> — <b>Bia Đá Trấn Yểm Gãy Quấn Xích — 4_bia_da_tran_yem_gay.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/4_bia_da_tran_yem_gay.png" alt="Bia Đá Trấn Yểm Gãy Quấn Xích — 4_bia_da_tran_yem_gay.glb" width="340" /></p>
 
@@ -2035,7 +1951,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>36.</b> <code>5_than_cay_muc_da_reu.glb</code> — <b>Thân Cây Mục &amp; Đá Rêu — 5_than_cay_muc_da_reu.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
+<summary><b>39.</b> <code>5_than_cay_muc_da_reu.glb</code> — <b>Thân Cây Mục &amp; Đá Rêu — 5_than_cay_muc_da_reu.glb</b> <i>(Map 1 · Cúc Phương (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/5_than_cay_muc_da_reu.png" alt="Thân Cây Mục &amp; Đá Rêu — 5_than_cay_muc_da_reu.glb" width="340" /></p>
 
@@ -2047,7 +1963,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>37.</b> <code>cung_go.glb</code> — <b>Cung Gỗ Tân Thủ — cung_go.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>40.</b> <code>cung_go.glb</code> — <b>Cung Gỗ Tân Thủ — cung_go.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/cung_go.png" alt="Cung Gỗ Tân Thủ — cung_go.glb" width="340" /></p>
 
@@ -2059,7 +1975,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>38.</b> <code>ngoc_tho.glb</code> — <b>Mảnh Ngọc Cổ — ngoc_tho.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>41.</b> <code>ngoc_tho.glb</code> — <b>Mảnh Ngọc Cổ — ngoc_tho.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ngoc_tho.png" alt="Mảnh Ngọc Cổ — ngoc_tho.glb" width="340" /></p>
 
@@ -2071,7 +1987,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>39.</b> <code>dai_kiem_dong.glb</code> — <b>Đại Kiếm Đồng — dai_kiem_dong.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>42.</b> <code>dai_kiem_dong.glb</code> — <b>Đại Kiếm Đồng — dai_kiem_dong.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/dai_kiem_dong.png" alt="Đại Kiếm Đồng — dai_kiem_dong.glb" width="340" /></p>
 
@@ -2083,7 +1999,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>40.</b> <code>ds_rx.glb</code> — <b>Rìu Xéo Đông Sơn — ds_rx.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>43.</b> <code>ds_rx.glb</code> — <b>Rìu Xéo Đông Sơn — ds_rx.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_rx.png" alt="Rìu Xéo Đông Sơn — ds_rx.glb" width="340" /></p>
 
@@ -2095,7 +2011,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>41.</b> <code>ds_gi.glb</code> — <b>Trường Thương Đông Sơn — ds_gi.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>44.</b> <code>ds_gi.glb</code> — <b>Trường Thương Đông Sơn — ds_gi.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_gi.png" alt="Trường Thương Đông Sơn — ds_gi.glb" width="340" /></p>
 
@@ -2107,7 +2023,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>42.</b> <code>xt_cu.glb</code> — <b>Cung Đỏ Chim Lạc — xt_cu.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>45.</b> <code>xt_cu.glb</code> — <b>Cung Đỏ Chim Lạc — xt_cu.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_cu.png" alt="Cung Đỏ Chim Lạc — xt_cu.glb" width="340" /></p>
 
@@ -2119,7 +2035,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>43.</b> <code>ps_cc.glb</code> — <b>Chuỗi Cườm Ngọc — ps_cc.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>46.</b> <code>ps_cc.glb</code> — <b>Chuỗi Cườm Ngọc — ps_cc.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_cc.png" alt="Chuỗi Cườm Ngọc — ps_cc.glb" width="340" /></p>
 
@@ -2131,7 +2047,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>44.</b> <code>ps_gt.glb</code> — <b>Gậy Thần Chim Lạc — ps_gt.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>47.</b> <code>ps_gt.glb</code> — <b>Gậy Thần Chim Lạc — ps_gt.glb</b> <i>(Vũ khí sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_gt.png" alt="Gậy Thần Chim Lạc — ps_gt.glb" width="340" /></p>
 
@@ -2143,7 +2059,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>45.</b> <code>ds_dg.glb</code> — <b>Dao Găm Đồng — ds_dg.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>48.</b> <code>ds_dg.glb</code> — <b>Dao Găm Đồng — ds_dg.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ds_dg.png" alt="Dao Găm Đồng — ds_dg.glb" width="340" /></p>
 
@@ -2155,7 +2071,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>46.</b> <code>xt_at.glb</code> — <b>Áo Tơi Lá — xt_at.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>49.</b> <code>xt_at.glb</code> — <b>Áo Tơi Lá — xt_at.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/xt_at.png" alt="Áo Tơi Lá — xt_at.glb" width="340" /></p>
 
@@ -2167,7 +2083,7 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>47.</b> <code>ps_bu.glb</code> — <b>Bùa Chú Chu Sa — ps_bu.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
+<summary><b>50.</b> <code>ps_bu.glb</code> — <b>Bùa Chú Chu Sa — ps_bu.glb</b> <i>(Pháp bảo sẵn có (ĐÃ XONG))</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/ps_bu.png" alt="Bùa Chú Chu Sa — ps_bu.glb" width="340" /></p>
 
@@ -2175,5 +2091,89 @@ Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\vu-khi\ps_bu.glb`
 - **Quy cách (`R×C×S` / Pivot / Poly):** Đã tích hợp hoàn chỉnh
 - **Prompt tiếng Anh:** `Đã có file src/assets/vu-khi/ps_bu.glb.`
+
+</details>
+
+<details>
+<summary><b>51.</b> <code>quai_m21_cua_bien_giap.glb</code> — <b>Cóc Độc Rừng Đước (Cận chiến · Mộc)</b> <i>(Map 21 · Rừng đước cửa sông (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m21_cua_bien_giap.png" alt="Cóc Độc Rừng Đước (Cận chiến · Mộc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m21_cua_bien_giap.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m21_cua_bien_giap.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (2.0m × 1.8m × 2.2m · 6.500 tris · 391 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. All glow is painted on the body surface only: no flames, no lightning bolts, no smoke, no drips in the air. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy in cracks and veins over the whole body. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Mangrove Poison Toad: a buffalo-sized monstrous toad squatting on four thick clawed legs, dark bark-like skin with crooked mangrove roots growing out of its back, huge swollen warts that are glowing toxic green poison sacs, inflated glowing throat, very wide mouth full of jagged teeth, long tongue curled inside, burning yellow-green eyes.`
+
+</details>
+
+<details>
+<summary><b>52.</b> <code>quai_m22_hai_au_da.glb</code> — <b>Độc Phong Vách Đá (Đánh xa · Thổ)</b> <i>(Map 22 · Mê cung núi đá vôi (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m22_hai_au_da.png" alt="Độc Phong Vách Đá (Đánh xa · Thổ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m22_hai_au_da.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m22_hai_au_da.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (2.6m × 1.6m × 2.0m · 6.000 tris · 428 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. All glow is painted on the body surface only: no flames, no lightning bolts, no smoke, no drips in the air. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy in cracks and veins over the whole body. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Cliff Venom Hornet: a horse-sized nightmare giant hornet, body plated like jagged grey limestone, enormous curved mandibles, long hooked legs, four torn translucent wings spread wide, swollen striped abdomen with glowing amber-gold venom inside, one huge dagger-like stinger pointing forward under the body, burning amber compound eyes.`
+
+</details>
+
+<details>
+<summary><b>53.</b> <code>quai_m24_san_ho_giap.glb</code> — <b>Tôm Hùm Tinh (Cận chiến · Thủy)</b> <i>(Map 24 · Rừng san hô đáy vịnh (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m24_san_ho_giap.png" alt="Tôm Hùm Tinh (Cận chiến · Thủy)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m24_san_ho_giap.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m24_san_ho_giap.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (2.2m × 1.8m × 2.8m · 6.000 tris · 465 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Abyssal Lobster: a gigantic spiny lobster, two monstrous uneven crushing claws, dark blue-black shell with sharp ice spikes and red coral thorns growing all over the body, frost on the shell edges, bright icy blue light glowing from every joint and from the eyes.`
+
+</details>
+
+<details>
+<summary><b>54.</b> <code>quai_m25_thanh_hoa_ve.glb</code> — <b>Linh Miêu Lửa Xanh (Cận chiến · Hỏa)</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m25_thanh_hoa_ve.png" alt="Linh Miêu Lửa Xanh (Cận chiến · Hỏa)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m25_thanh_hoa_ve.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m25_thanh_hoa_ve.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (0.9m × 1.7m × 2.6m · 5.000 tris · 340 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. Linh Mieu, the corpse-waking black cat: a panther-sized gaunt black cat on four legs, arched back, too-long fangs and claws, torn ears, burning ghostly blue-green flames running along the spine, tail and paws, glowing blue-green cracks over the ribs, empty blazing eyes.`
+
+</details>
+
+<details>
+<summary><b>55.</b> <code>quai_m26_thach_hoa_binh.glb</code> — <b>Ốc Mượn Hồn Hóa Đá (Cận chiến · Thổ)</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m26_thach_hoa_binh.png" alt="Ốc Mượn Hồn Hóa Đá (Cận chiến · Thổ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m26_thach_hoa_binh.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m26_thach_hoa_binh.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (2.3m × 2.1m × 2.2m · 5.500 tris · 397 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Petrified Hermit Crab: a giant hermit crab carrying a jagged stone sea-cliff as its shell, one enormous hammer claw of rock and one cutting claw, spiked legs, half its body turned to grey stone, bright amber runes and cracks glowing across the shell and claws, many small burning eyes.`
+
+</details>
+
+<details>
+<summary><b>56.</b> <code>quai_m28_nham_giap_giai.glb</code> — <b>Voi Ma Mút Dung Nham (Cận chiến · Hỏa)</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m28_nham_giap_giai.png" alt="Voi Ma Mút Dung Nham (Cận chiến · Hỏa)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m28_nham_giap_giai.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m28_nham_giap_giai.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (1.9m × 2.3m × 3.2m · 6.500 tris · 464 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. All glow is painted on the body surface only: no flames, no lightning bolts, no smoke, no drips in the air. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy in cracks and veins over the whole body. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Lava Mammoth: a colossal woolly mammoth charging, scorched black shaggy fur, high domed head, four huge curved tusks glowing red-hot at the tips, armour-like plates of cooled volcanic rock on shoulders and forehead, bright orange lava cracks glowing over legs, ribs and trunk, trunk raised, furious ember eyes, all four massive feet clearly visible.`
+
+</details>
+
+<details>
+<summary><b>57.</b> <code>quai_m30_long_ve_vuc.glb</code> — <b>Cá Chép Hóa Rồng Dở (Cận chiến · Thủy)</b> <i>(Map 30 · Vực Hạ Long (ĐÃ XONG))</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/dg_quai_m30_long_ve_vuc.png" alt="Cá Chép Hóa Rồng Dở (Cận chiến · Thủy)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\dg_quai_m30_long_ve_vuc.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\quai-vat\quai_m30_long_ve_vuc.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** Đã lắp vào game (1.7m × 1.9m × 3.0m · 6.000 tris · 427 KB)
+- **Prompt tiếng Anh:** `Generate one square image: a single monster for a stylised 3D mobile action RPG inspired by old Vietnamese folk tales. Hand-painted semi-realistic game art, chunky readable shapes, no blood or gore. Three-quarter front view from slightly above, whole body visible and centred with every limb clearly separated, plain flat grey background #808080. No text, no ground, no shadow, no loose floating pieces. Threat level HIGH: terrifying nightmare creature, exaggerated jaws, claws and spikes, sharp aggressive silhouette, dark body with strong bright glowing magical energy covering the whole body; the magic hugs the body closely and does not hide its shape. It is a real animal body, not a person: no human torso, no human hands, no armour, no clothes, no weapon. The Failed Dragon Carp: a huge carp that failed to become a dragon at the Vu Mon gate, stuck halfway: heavy carp body with torn golden-black scales, crooked half-grown antlers, two clawed front legs, long ragged whiskers, shredded fins, screaming jaws, ice spikes bursting through the back, cold blue light burning between the scales and in the eyes.`
 
 </details>

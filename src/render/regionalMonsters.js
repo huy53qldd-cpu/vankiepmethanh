@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { camera as camCfg } from '../data/render.json';
 import { bronzeBossReady, makeBronzeColossus } from './bronzeBoss.js';
 import { makeHoi3MonsterModel } from './hoi3Monsters.js';
+import { taoLuaThan } from './quaiLua.js';
 
 // Bộ Quái Đặc Hữu Vùng 1 & Vùng 2:
 // - Map 1 Cúc Phương: 3D GLB gốc (ho_xam.glb, tinh_linh_cay.glb).
@@ -26,6 +27,16 @@ const glbUrls = Object.fromEntries(
 // animMode: 0 = biped_warrior (sải chân + xoay thân vung đòn), 1 = flyer_wing (vỗ đôi cánh 3D + lao bổ),
 //           2 = serpent_swim (uốn sóng thân/đuôi chữ S + táp mồi), 3 = crab_scuttle (bò ngang + giương 2 càng đá bổ xuống),
 //           4 = elemental_vortex (xoắn lốc dải nước / cánh sen 3D + lơ lửng phát sáng)
+//           5 = thú bốn chân (chân đi chéo cặp, chạy nhanh thì phi, rình thấp người rồi chồm lên vồ)
+//           6 = cá có hai tay trước (hai tay bò luân phiên, thân và đuôi quẫy ngang, há miệng đớp)
+//           7 = rết biển thân dài cuộn chữ S (sóng chạy dọc thân, đầu ngóc lên bổ xuống)
+//           8 = tôm, ốc càng lớn (chân bò so le, hai càng giương cao rồi bổ xuống, râu và đuôi đong đưa)
+//           9 = rắn, giun cuộn khoanh ngóc đầu (khoanh trườn quanh tâm, cổ đong đưa, ngả ra sau rồi mổ tới)
+//           10 = cóc (nhảy từng nhịp, họng phập phồng, thụp xuống rồi phóng tới)
+//           11 = ong bay (cánh rung nhanh, bụng cong ra trước để chích)
+// chan (kiểu 5): [z khớp vai, z khớp hông, độ cao khớp, z gốc đuôi], mét, đo trên model đã nén.
+// nhip: tốc độ nhịp bước (thú nặng nhỏ hơn 1). doChan: độ vung chân (kiểu 5).
+// sang: mau = màu cần dò trong ảnh (chỉ chỗ gần giống mới sáng), toa = màu ánh sáng tỏa ra nếu muốn khác. lua: dải lửa ôm thân, xem quaiLua.js.
 const MONSTER_3D_SPECS = {
   m2_giap_giai: { glb: 'quai_m2_giap_giai', animMode: 3, height: 1.38, hoverY: 0, shadowR: 1.05, selfLight: 0.76 },
   m2_tinh_linh_suoi: { glb: 'quai_m2_tinh_linh_suoi', animMode: 4, height: 2.02, hoverY: 0.14, shadowR: 0.76, selfLight: 0.42 },
@@ -38,6 +49,60 @@ const MONSTER_3D_SPECS = {
   m6_cuong_phong: { glb: 'quai_m6_cuong_phong', animMode: 0, height: 1.98, hoverY: 0, shadowR: 0.94, selfLight: 0.78 },
   m6_ung_yeu: { glb: 'quai_m6_ung_yeu', animMode: 1, height: 1.62, hoverY: 0.62, shadowR: 0.84, selfLight: 0.72 },
   m7_bu_nhin: { glb: 'quai_m7_bu_nhin', animMode: 0, height: 2.05, hoverY: 0, shadowR: 0.86, selfLight: 0.78 },
+  boss_ngu_tinh_tran_hai: {
+    glb: 'boss_ngu_tinh_tran_hai', animMode: 7, height: 1.45, hoverY: 0, shadowR: 2.1, selfLight: 0.7,
+    chan: [-0.8, 0.95, 0.6, -0.3],
+    sang: { mau: 0x35e6f0, manh: 2.2, pha2: 0xff3a1a },
+  },
+  m28_nham_giap_giai: {
+    glb: 'quai_m28_nham_giap_giai', animMode: 5, height: 1.75, hoverY: 0, shadowR: 1.25, selfLight: 0.6, nhip: 0.62, doChan: 0.62,
+    chan: [0.3, -0.7, 0.62, -1.05],
+    sang: { mau: 0xff5a14, toa: 0xff3c06, manh: 1.7 },
+  },
+  m12_sa_giap_giai: {
+    glb: 'quai_m12_sa_giap_giai', animMode: 9, height: 1.65, hoverY: 0, shadowR: 1.1, selfLight: 0.55,
+    chan: [0, 0.1, 0.36, 0.8],
+    sang: { mau: 0xffc030, toa: 0xff9a10, manh: 0.85, giong: 0.987 },
+  },
+  m17_dam_trach_xa: {
+    glb: 'quai_m17_dam_trach_xa', animMode: 9, height: 1.7, hoverY: 0, shadowR: 1.1, selfLight: 0.6,
+    chan: [0, 0, 0.35, 0.75],
+    sang: { mau: 0x46ff5a, toa: 0x2cff4a, manh: 1.6 },
+  },
+  m21_cua_bien_giap: {
+    glb: 'quai_m21_cua_bien_giap', animMode: 10, height: 1.45, hoverY: 0, shadowR: 1.2, selfLight: 0.6,
+    chan: [0.7, 0, 0.45, 0.3],
+    sang: { mau: 0x8cf028, toa: 0x6cff20, manh: 1.4 },
+  },
+  m22_hai_au_da: {
+    glb: 'quai_m22_hai_au_da', animMode: 11, height: 1.65, hoverY: 0.55, shadowR: 1.05, selfLight: 0.65,
+    chan: [0.25, 0.95, -0.13, 0.83],
+    sang: { mau: 0xffa81e, toa: 0xff9208, manh: 1.5 },
+  },
+  m30_long_ve_vuc: {
+    glb: 'quai_m30_long_ve_vuc', animMode: 6, height: 1.3, hoverY: 0, shadowR: 1.3, selfLight: 0.6,
+    chan: [0.75, 1.3, 0.5, 0.3],
+    sang: { mau: 0x5ab8ff, manh: 1.4 },
+  },
+  m24_san_ho_giap: {
+    glb: 'quai_m24_san_ho_giap', animMode: 8, height: 1.45, hoverY: 0, shadowR: 1.15, selfLight: 0.6, rau: true,
+    chan: [0.55, 1.2, 0.5, 0.3],
+    sang: { mau: 0x3fc4ff, manh: 1.9 },
+  },
+  m26_thach_hoa_binh: {
+    glb: 'quai_m26_thach_hoa_binh', animMode: 8, height: 1.55, hoverY: 0, shadowR: 1.2, selfLight: 0.4,
+    chan: [0.45, 1.2, 0.5, 0.45],
+    sang: { mau: 0xff8a20, toa: 0xff4a06, manh: 1.5 },
+  },
+  m25_thanh_hoa_ve: {
+    glb: 'quai_m25_thanh_hoa_ve', animMode: 5, height: 1.25, hoverY: 0, shadowR: 1.05, selfLight: 0.95,
+    chan: [0.6, -0.26, 0.64, -0.62],
+    sang: { mau: 0x35e6f0, manh: 2.2 },
+    lua: {
+      ngoai: 0x0d8fb0, loi: 0x8dfff0, dam: 0.85,
+      diem: [[0, 0.78, 0.78, 0.4, 0.5], [0, 0.82, 0.55, 0.5, 0.72], [0, 0.8, 0.3, 0.52, 0.85], [0, 0.78, 0.04, 0.5, 0.74], [0, 0.76, -0.22, 0.46, 0.6], [0, 0.68, -0.48, 0.38, 0.46], [0, 0.3, -1.18, 0.24, 0.34]],
+    },
+  },
 };
 
 const texCache = new Map();
@@ -180,6 +245,11 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
   const uMoveK = { value: 0 };
   const uWindupK = { value: 0 };
   const uStrikeK = { value: 0 };
+  const uChan = { value: new THREE.Vector4(...(spec.chan || [0, 0, 1, 0])) };
+  const uSang = { value: new THREE.Color(spec.sang?.mau ?? 0) };
+  const uSangK = { value: spec.sang?.manh ?? 0 };
+  const uSangRa = { value: new THREE.Color(spec.sang?.toa ?? spec.sang?.mau ?? 0) }; // màu ánh sáng tỏa ra, boss đổi khi sang pha 2
+  const uDa = { value: 0 }; // 1 = đang ngủ, hóa đá
 
   const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   mat.color.setRGB(1.32, 1.26, 1.2);
@@ -188,14 +258,19 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
   const modeInt = spec.animMode;
   const maxH = Math.max(0.5, spec.height);
   const selfL = spec.selfLight.toFixed(2);
-  mat.customProgramCacheKey = () => `mob3d_bio_${modeInt}_${selfL}`;
+  mat.customProgramCacheKey = () => `mob3d_bio_${modeInt}_${maxH}_${selfL}_${spec.sang ? spec.sang.giong ?? 1 : 0}_${spec.rau ? 1 : 0}_${spec.doChan ?? 1}`;
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uBioPhase = uPhase;
     sh.uniforms.uBioMove = uMoveK;
     sh.uniforms.uBioWind = uWindupK;
     sh.uniforms.uBioStrike = uStrikeK;
+    sh.uniforms.uChan = uChan;
+    sh.uniforms.uSang = uSang;
+    sh.uniforms.uSangK = uSangK;
+    sh.uniforms.uSangRa = uSangRa;
+    sh.uniforms.uDa = uDa;
     sh.vertexShader =
-      `uniform float uBioPhase;\nuniform float uBioMove;\nuniform float uBioWind;\nuniform float uBioStrike;\n` +
+      `uniform float uBioPhase;\nuniform float uBioMove;\nuniform float uBioWind;\nuniform float uBioStrike;\nuniform vec4 uChan;\n` +
       sh.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
@@ -230,6 +305,133 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
           float pulse = 1.0 + sin(uBioPhase * 1.5 + hNorm * 4.0) * 0.038 + uBioWind * 0.08;
           transformed.x = xz.x * pulse;
           transformed.z = xz.y * pulse;
+        } else if (${modeInt} == 5) {
+          // Thú bốn chân: mỗi chân quay quanh khớp vai hoặc khớp hông, chân đang đưa tới thì nhấc lên
+          float truoc = step((uChan.x + uChan.y) * 0.5, transformed.z);
+          float phai = step(0.0, transformed.x);
+          float khongDuoi = smoothstep(uChan.w - 0.08, uChan.w, transformed.z);
+          float duoi = smoothstep(uChan.w, uChan.w - 0.75, transformed.z);
+          float w = (1.0 - smoothstep(uChan.z * 0.5, uChan.z * 1.05, transformed.y)) * khongDuoi;
+          float phi = smoothstep(0.45, 0.95, uBioMove);
+          float leDi = mix(phai, 1.0 - phai, truoc) * 3.1416;
+          float lePhi = truoc * 2.7 + phai * 0.55;
+          float pha = uBioPhase + mix(leDi, lePhi, phi);
+          float goc = sin(pha) * mix(0.42, 0.62, phi) * uBioMove;
+          goc += truoc * (uBioStrike * 0.95 + uBioWind * 0.22) - (1.0 - truoc) * (uBioStrike * 0.5 + uBioWind * 0.12);
+          goc *= w * ${(spec.doChan ?? 1).toFixed(2)};
+          float khopZ = mix(uChan.y, uChan.x, truoc);
+          vec2 c = vec2(transformed.z - khopZ, transformed.y - uChan.z);
+          float cg = cos(goc);
+          float sg = sin(goc);
+          transformed.z = khopZ + c.x * cg - c.y * sg;
+          transformed.y = uChan.z + c.x * sg * 0.35 + c.y * cg;
+          transformed.y += max(0.0, cos(pha)) * 0.16 * w * w * uBioMove;
+          // Thân: lưng nhún theo nhịp phi, rình thì hạ mình, đầu lắc nhẹ khi đứng thở
+          float than = 1.0 - w;
+          transformed.y += than * sin(uBioPhase + 0.6) * transformed.z * 0.075 * uBioMove * phi;
+          transformed.y -= smoothstep(0.1, uChan.z, transformed.y) * uBioWind * 0.17;
+          float dau = smoothstep(uChan.x + 0.1, uChan.x + 0.6, transformed.z) * than;
+          transformed.x += dau * sin(uBioPhase * 0.42) * 0.045 * (1.0 - uBioMove);
+          transformed.y += dau * (uBioStrike * 0.1 - uBioWind * 0.1);
+          transformed.x += duoi * sin(uBioPhase * 0.55 + transformed.z * 2.6) * 0.2;
+          transformed.y += duoi * (uBioMove * 0.24 + uBioWind * 0.2);
+        } else if (${modeInt} == 6) {
+          // Cá hai tay: uChan = [z khớp vai, z mũi, độ cao khớp vai, nửa bề ngang thân]
+          float tay = smoothstep(uChan.w * 0.75, uChan.w * 1.25, abs(transformed.x)) * smoothstep(0.75, 0.35, abs(transformed.z - uChan.x));
+          tay = max(tay, (1.0 - smoothstep(uChan.z * 0.35, uChan.z * 0.75, transformed.y)) * smoothstep(0.85, 0.45, abs(transformed.z - uChan.x)));
+          tay *= 1.0 - smoothstep(uChan.z * 0.9, uChan.z * 1.25, transformed.y);
+          float ben = step(0.0, transformed.x);
+          float pha = uBioPhase + ben * 3.1416;
+          float goc = (sin(pha) * 0.5 * uBioMove + uBioStrike * 0.85 - uBioWind * 0.35) * tay;
+          vec2 c = vec2(transformed.z - uChan.x, transformed.y - uChan.z);
+          float cg = cos(goc);
+          float sg = sin(goc);
+          transformed.z = uChan.x + c.x * cg - c.y * sg;
+          transformed.y = uChan.z + c.x * sg * 0.35 + c.y * cg + max(0.0, cos(pha)) * 0.14 * tay * uBioMove;
+          float duoi = smoothstep(uChan.x, uChan.x - 2.2, transformed.z);
+          transformed.x += duoi * sin(uBioPhase * 0.8 + transformed.z * 1.9) * (0.16 + 0.26 * uBioMove);
+          float dau = smoothstep(uChan.x, uChan.y, transformed.z) * (1.0 - tay);
+          transformed.y += dau * (uBioWind * 0.26 - uBioStrike * 0.12);
+          transformed.x += dau * sin(uBioPhase * 0.4) * 0.05 * (1.0 - uBioMove);
+        } else if (${modeInt} == 8) {
+          // Càng lớn: uChan = [z gốc càng, z mũi càng, độ cao bụng, |x| gốc chân]
+          float ben = sign(transformed.x + 0.001);
+          float cang = smoothstep(uChan.x, mix(uChan.x, uChan.y, 0.55), transformed.z) * smoothstep(0.08, 0.3, abs(transformed.x));
+          cang *= 1.0 - smoothstep(${(maxH * 0.72).toFixed(2)}, ${(maxH * 0.88).toFixed(2)}, transformed.y);
+          float chan = (1.0 - smoothstep(uChan.z * 0.4, uChan.z * 1.1, transformed.y)) * smoothstep(uChan.w, uChan.w + 0.2, abs(transformed.x)) * (1.0 - cang);
+          float pha = uBioPhase * 1.5 + floor(transformed.z * 3.2) * 2.1 + ben * 1.57;
+          transformed.z += chan * sin(pha) * 0.13 * uBioMove;
+          transformed.y += chan * max(0.0, cos(pha)) * 0.13 * uBioMove;
+          float dua = sin(uBioPhase * 0.55 + ben * 0.9) * 0.05;
+          transformed.y += cang * (dua + uBioWind * 0.55 - uBioStrike * 0.12);
+          transformed.z += cang * (uBioStrike * 0.24 - uBioWind * 0.2);
+          transformed.x -= cang * ben * uBioStrike * 0.16;
+          if (${spec.rau ? 1 : 0} == 1) {
+            float rau = smoothstep(${(maxH * 0.68).toFixed(2)}, ${maxH.toFixed(2)}, transformed.y);
+            transformed.x += rau * sin(uBioPhase * 0.6 + transformed.z * 2.2) * 0.09;
+            float duoi = smoothstep(-0.35, -1.2, transformed.z) * (1.0 - rau);
+            transformed.y += duoi * (sin(uBioPhase * 0.7) * 0.05 + uBioWind * 0.16 + abs(sin(uBioPhase)) * 0.08 * uBioMove);
+          }
+        } else if (${modeInt} == 9) {
+          // Rắn, giun ngóc đầu: uChan = [x gốc cổ, z gốc cổ, độ cao đỉnh khoanh, bán kính khoanh]
+          float ngoc = smoothstep(uChan.z * 0.75, ${maxH.toFixed(2)}, transformed.y);
+          float khoanh = 1.0 - smoothstep(uChan.z * 0.8, uChan.z * 1.35, transformed.y);
+          float gocK = atan(transformed.z, transformed.x);
+          float song = sin(gocK * 2.0 - uBioPhase * 1.1);
+          float ria = smoothstep(uChan.w * 0.25, uChan.w, length(transformed.xz));
+          transformed.y += khoanh * ria * (song + 1.0) * (0.012 + 0.035 * uBioMove);
+          transformed.xz *= 1.0 + khoanh * ria * cos(gocK * 2.0 - uBioPhase * 1.1) * (0.02 + 0.06 * uBioMove);
+          float goc = ngoc * (uBioStrike * 0.85 - uBioWind * 0.38 + sin(uBioPhase * 0.5) * 0.05);
+          vec2 c = vec2(transformed.z - uChan.y, transformed.y - uChan.z);
+          float cg = cos(goc);
+          float sg = sin(goc);
+          transformed.z = uChan.y + c.x * cg + c.y * sg + ngoc * uBioStrike * 0.3;
+          transformed.y = uChan.z - c.x * sg + c.y * cg;
+          transformed.x += ngoc * (sin(uBioPhase * 0.62 - ngoc * 1.6) * (0.13 + 0.05 * uBioMove)) * (1.0 - uBioStrike);
+        } else if (${modeInt} == 10) {
+          // Cóc: uChan = [z vai, z hông, độ cao bụng, |x| gốc chân]
+          float nhay = max(0.0, sin(uBioPhase)) * uBioMove;
+          float chan = (1.0 - smoothstep(uChan.z * 0.5, uChan.z * 1.3, transformed.y)) * smoothstep(uChan.w * 0.7, uChan.w * 1.3, abs(transformed.x));
+          float sau = 1.0 - smoothstep(uChan.y, uChan.x, transformed.z);
+          float duoiThang = max(nhay, uBioStrike);
+          transformed.z += chan * duoiThang * mix(0.2, -0.42, sau);
+          transformed.y -= chan * duoiThang * mix(0.02, 0.2, sau);
+          float thup = uBioWind * 0.2 + uBioMove * max(0.0, -sin(uBioPhase)) * 0.12;
+          transformed.y *= 1.0 - thup;
+          transformed.x *= 1.0 + thup * 0.35;
+          float hong = smoothstep(uChan.x - 0.1, uChan.x + 0.3, transformed.z) * (1.0 - smoothstep(uChan.z * 1.1, uChan.z * 1.9, transformed.y)) * (1.0 - chan);
+          float phong = 0.5 + 0.5 * sin(uBioPhase * 1.3);
+          transformed.xy *= 1.0 + hong * vec2(0.09, 0.05) * phong * (1.0 - uBioMove);
+          float dau = smoothstep(uChan.x, uChan.x + 0.5, transformed.z) * (1.0 - chan);
+          transformed.z += dau * (uBioStrike * 0.3 - uBioWind * 0.12);
+          transformed.y += dau * uBioStrike * 0.1;
+        } else if (${modeInt} == 11) {
+          // Ong: uChan = [|x| gốc cánh, độ cao gốc cánh, z đầu bụng, độ cao khớp bụng]
+          float canh = smoothstep(uChan.x, uChan.x + 0.25, abs(transformed.x)) * smoothstep(uChan.y - 0.06, uChan.y + 0.12, transformed.y);
+          float xa = max(0.0, abs(transformed.x) - uChan.x);
+          transformed.y += canh * xa * sin(uBioPhase * 4.6) * 0.5;
+          transformed.z += canh * xa * cos(uBioPhase * 4.6) * 0.14;
+          float bung = smoothstep(uChan.z + 0.05, uChan.z - 0.3, transformed.z) * (1.0 - canh);
+          float goc = bung * (uBioStrike * 1.0 - uBioWind * 0.3 + sin(uBioPhase * 0.4) * 0.06);
+          vec2 c = vec2(transformed.z - uChan.z, transformed.y - uChan.w);
+          float cg = cos(goc);
+          float sg = sin(goc);
+          transformed.z = uChan.z + c.x * cg - c.y * sg;
+          transformed.y = uChan.w + c.x * sg + c.y * cg;
+          float chan = (1.0 - smoothstep(uChan.w * 0.3, uChan.w * 0.9, transformed.y)) * (1.0 - bung) * (1.0 - canh);
+          transformed.z += chan * (sin(uBioPhase * 0.7 + transformed.x * 5.0) * 0.05 - uBioMove * 0.14 + uBioStrike * 0.18);
+        } else if (${modeInt} == 7) {
+          // Rết biển: uChan = [z cổ, z đầu, độ cao thân, x ngăn giữa cổ và đuôi]. Đầu luôn ngóc, sóng chạy từ đầu xuống đuôi
+          float dau = smoothstep(uChan.x, uChan.y, transformed.z) * (1.0 - smoothstep(uChan.w - 0.35, uChan.w, transformed.x));
+          float doc = transformed.z * 1.6 + transformed.x * 1.1;
+          float than = 1.0 - dau;
+          transformed.y += than * sin(doc - uBioPhase) * (0.035 + 0.07 * uBioMove) * smoothstep(0.02, 0.35, transformed.y);
+          transformed.x += than * cos(doc - uBioPhase) * (0.03 + 0.06 * uBioMove);
+          float chan = than * (1.0 - smoothstep(0.1, 0.35, transformed.y));
+          transformed.z += chan * sin(uBioPhase * 2.4 + doc * 9.0) * 0.06 * (0.35 + uBioMove);
+          transformed.y += dau * (0.8 + uBioWind * 0.4 - uBioStrike * 0.75 + sin(uBioPhase * 0.5) * 0.06);
+          transformed.z += dau * (0.25 + uBioStrike * 0.75 - uBioWind * 0.4);
+          transformed.x += dau * sin(uBioPhase * 0.35) * 0.12;
         } else {
           // Thủy Quỷ Giáp Sắt, Thạch Giáp Khôi Lỗi & Thiết Giáp Trấn Quan: sải chân trái/phải + vặn vai vung binh khí bổ mạnh!
           float legK = 1.0 - smoothstep(0.05, 0.48, hNorm);
@@ -248,9 +450,22 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
       );
     sh.fragmentShader = sh.fragmentShader.replace(
       '#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ${selfL};`,
+      `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ${selfL};` +
+        (spec.sang
+          ? `
+          float dinhSang = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+          float giongMau = dot(normalize(diffuseColor.rgb + 0.001), normalize(uSang + 0.001));
+          float vet = smoothstep(${spec.sang.giong ?? 0.95}, ${spec.sang.giong ? (spec.sang.giong + 1) / 2 : 0.99}, giongMau) * smoothstep(0.16, 0.5, dinhSang);
+          totalEmissiveRadiance = mix(totalEmissiveRadiance, uSangRa * uSangK, vet);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uSangRa * 0.4, vet);`
+          : ''),
     );
+    if (spec.sang) sh.fragmentShader = `uniform vec3 uSang;\nuniform vec3 uSangRa;\nuniform float uSangK;\nuniform float uDa;\n` + sh.fragmentShader;
+    if (spec.sang) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.8, 0.84, 0.8), uDa);`);
   };
+
+  const lua = spec.lua ? taoLuaThan(kind, spec.lua, { uBioPhase: uPhase, uBioMove: uMoveK, uBioWind: uWindupK, uChan }) : null;
+  if (lua) motionRig.add(lua.mesh);
 
   let mesh = null;
   const attachProto = (proto) => {
@@ -276,10 +491,10 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
   let strikeDecay = 0;
 
   function animate(dt, { speed = 0, windup = 0, lunge = 0, strike = false } = {}) {
-    const isFlyer = modeInt === 1 || modeInt === 4;
+    const isFlyer = modeInt === 1 || modeInt === 4 || modeInt === 11;
     const isHeavy = kind === 'm4_thach_giap' || kind === 'm2_giap_giai';
     const moveK = Math.min(1, speed / (isHeavy ? 2.5 : 3.6));
-    phase += dt * (modeInt === 1 ? 8.2 + moveK * 4.2 : modeInt === 4 ? 3.8 + moveK * 2.5 : 3.2 + moveK * 7.6);
+    phase += dt * (spec.nhip ?? 1) * (modeInt === 1 || modeInt === 11 ? 8.2 + moveK * 4.2 : modeInt === 5 ? 3.0 + moveK * 8.6 : modeInt === 4 ? 3.8 + moveK * 2.5 : 3.2 + moveK * 7.6);
 
     if (lunge > 0) strikeDecay = Math.sin(lunge * Math.PI);
     else if (strike) strikeDecay = Math.max(strikeDecay, 0.85);
@@ -295,7 +510,15 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
     let rollZ = 0;
     let surgeZ = 0;
 
-    if (isFlyer) {
+    if (modeInt === 5) {
+      bobY += moveK > 0.06 ? Math.abs(Math.sin(phase + 0.4)) * 0.08 * moveK : 0;
+      rollZ = Math.sin(phase) * 0.02 * moveK;
+    } else if (modeInt === 9) {
+      surgeZ = 0; // trườn: khoanh nằm sát đất, chỉ cổ và khoanh chuyển động
+    } else if (modeInt === 10) {
+      bobY += Math.max(0, Math.sin(phase)) * 0.42 * moveK;
+      pitchX = -Math.cos(phase) * 0.16 * moveK;
+    } else if (isFlyer) {
       bobY += Math.sin(phase * 0.65) * 0.11;
       rollZ = Math.sin(phase * 0.45) * 0.06 * (0.4 + moveK);
       pitchX = moveK * 0.14;
@@ -308,7 +531,26 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
       bobY += Math.sin(phase * 0.8) * 0.018;
     }
 
-    if (windup > 0) {
+    if (modeInt === 5) {
+      // Rình: lùi người ra sau. Vồ: ngóc thân trước, nhấc khỏi đất rồi lao tới
+      surgeZ = windup > 0 ? -windup * 0.2 : strikeDecay * 0.3;
+      if (windup <= 0) {
+        pitchX -= strikeDecay * 0.3;
+        bobY += strikeDecay * 0.2;
+      }
+    } else if (modeInt === 9) {
+      surgeZ = windup > 0 ? -windup * 0.08 : strikeDecay * 0.3;
+    } else if (modeInt === 10) {
+      surgeZ = windup > 0 ? -windup * 0.12 : strikeDecay * 0.45;
+      if (windup <= 0) {
+        bobY += strikeDecay * 0.32;
+        pitchX -= strikeDecay * 0.12;
+      }
+    } else if (modeInt === 11) {
+      surgeZ = windup > 0 ? -windup * 0.25 : strikeDecay * 0.4;
+      bobY += windup * 0.2 - (windup > 0 ? 0 : strikeDecay * 0.15);
+      pitchX -= windup * 0.12 + (windup > 0 ? 0 : strikeDecay * 0.35);
+    } else if (windup > 0) {
       pitchX -= windup * (modeInt === 1 ? 0.24 : 0.16);
       surgeZ = -windup * 0.14;
       bobY += modeInt === 1 ? windup * 0.14 : -windup * 0.05;
@@ -320,9 +562,10 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
 
     motionRig.position.set(0, bobY, surgeZ);
     motionRig.rotation.set(pitchX, 0, rollZ);
+    if (lua) lua.update(dt, Math.max(windup, strikeDecay));
 
     const shadowScale = Math.max(0.65, 1 - (bobY - spec.hoverY) * 0.38);
-    shadowMesh.scale.set(spec.shadowR * shadowScale, 1, spec.shadowR * 0.85 * shadowScale);
+    shadowMesh.scale.set(spec.shadowR * shadowScale, 1, spec.shadowR * (modeInt === 5 ? 1.35 : 0.85) * shadowScale);
   }
 
   return {
@@ -330,8 +573,33 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
     animate,
     flashMats: [mat],
     height: (spec.height + spec.hoverY) * scale,
+    uSangRa,
+    uSangK,
+    uDa,
   };
 }
+// Boss dựng từ GLB: cùng cách chuyển động với quái, thêm hóa đá lúc ngủ và đổi màu sáng khi sang pha 2 (giao diện Boss.look / Boss.pose)
+function build3DGlbBoss(kind, scale) {
+  const m = build3DGlbMonster(kind, scale);
+  const spec = MONSTER_3D_SPECS[kind];
+  const mauOf = (x) => new THREE.Color(x === 'hoa' ? spec.sang.pha2 ?? 0xff6a1a : spec.sang.toa ?? spec.sang.mau);
+  return {
+    ...m,
+    eyes: new THREE.Group(), // mắt sáng nằm sẵn trong ảnh của model
+    setPhaseLook(a, b = a, k = 1) {
+      m.uDa.value = (a === 'stone' ? 1 - k : 0) + (b === 'stone' ? k : 0);
+      m.uSangRa.value.lerpColors(mauOf(a), mauOf(b), k);
+      m.uSangK.value = spec.sang.manh * (1 - m.uDa.value * 0.85);
+    },
+    // arm: lấy đà bằng thân trên, leg: nhấc mình dậm xuống
+    animate(arm = 0, leg = 0, phase = 0, moveK = 0, info = {}) {
+      const da = info.state === 'windup' || info.state === 'cast';
+      const k = Math.max(arm, leg);
+      m.animate(Math.min(info.dt ?? 0.016, 0.05), { speed: moveK * 3.6, windup: da ? k : 0, strike: !da && k > 0.3 });
+    },
+  };
+}
+
 const MONSTER_25D_SPECS = {
   // Map 2 — Khe suối Đá Bạc
   m2_giap_giai: { w: 2.1, h: 1.65, faceSign: -1, hoverY: 0, shadowR: 1.05, style: 'heavy' },
@@ -735,14 +1003,15 @@ export function makeRegionalMonsterModel(kind, scale = 1, color = null, fallback
   if (kind === 'storm_colossus') {
     return buildStormColossusBoss(scale, fallbacks.makeBronzeMan);
   }
+  if (kind.startsWith('boss_') && kind in MONSTER_3D_SPECS) return build3DGlbBoss(kind, scale);
   if (kind === 'boss_co_loa_cu_tuong' || kind === 'boss_ngu_tinh_tran_hai') {
     return buildHoi2BossModel(kind, scale);
   }
-  const hoi3 = makeHoi3MonsterModel(kind, scale);
-  if (hoi3) return hoi3;
   if (kind in MONSTER_3D_SPECS) {
     return build3DGlbMonster(kind, scale, color);
   }
+  const hoi3 = makeHoi3MonsterModel(kind, scale);
+  if (hoi3) return hoi3;
   if (kind in MONSTER_25D_SPECS) {
     return buildNanoBanana25DMonster(kind, scale);
   }

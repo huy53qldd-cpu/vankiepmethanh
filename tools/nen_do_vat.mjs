@@ -59,6 +59,17 @@ const MON = {
   quai_m6_cuong_phong: { mat: 4200, cao: 1.98, anh: 512, muc: 'quai-vat' },
   quai_m6_ung_yeu: { mat: 3400, cao: 1.62, anh: 512, muc: 'quai-vat' },
   quai_m7_bu_nhin: { mat: 3400, cao: 2.05, anh: 512, muc: 'quai-vat' },
+  // Thú và nỗi sợ xưa (HUY duyệt 2026-12-22)
+  quai_m25_thanh_hoa_ve: { mat: 5000, cao: 1.25, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  boss_ngu_tinh_tran_hai: { mat: 12000, cao: 1.45, xoay: 90, anh: 1024, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m30_long_ve_vuc: { mat: 6000, cao: 1.3, xoay: 90, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m24_san_ho_giap: { mat: 6000, cao: 1.45, xoay: 90, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m26_thach_hoa_binh: { mat: 5500, cao: 1.55, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m28_nham_giap_giai: { mat: 6500, cao: 1.75, xoay: 78.5, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m12_sa_giap_giai: { mat: 5000, cao: 1.65, xoay: 90, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m17_dam_trach_xa: { mat: 5500, cao: 1.7, xoay: 90, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m21_cua_bien_giap: { mat: 6500, cao: 1.45, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m22_hai_au_da: { mat: 6000, cao: 1.65, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
   // Thiên Thần Binh ở màn chọn nhân vật (docs/DeXuat_ThienThanBinh.md). bong: giữ ảnh độ bóng kim loại. nghieng: xoay cho vũ khí đứng thẳng, mũi lên trên.
   ttb_dai: { mat: 14000, cao: 1.05, anh: 2048, muc: 'thien-than-binh', bong: 1 },
   ttb_nam: { mat: 20000, cao: 2.05, anh: 2048, muc: 'thien-than-binh', bong: 1 },

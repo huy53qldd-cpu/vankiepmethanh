@@ -37,6 +37,10 @@ Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ng�
 
 Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), HUY tạo ngày 2026-12-18 và 2026-12-19 từ bộ ảnh mẫu nền xám `docs/hinh-dich/tencent-3d/quai_m2..m7_*.png`. Đã sửa: giảm còn 2.700–6.856 mặt, thu nhỏ ảnh `512×512` (`tools/nen_do_vat.mjs` -> `src/assets/quai-vat/quai_m*.glb`) và gắn shader chuyển động sinh học 3D GPU trong `src/render/regionalMonsters.js`.
 
+## Quái và boss dân gian (Map 11, 12, 16, 17, 20, 21, 22, 24, 25, 26, 28, 30)
+
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), tạo ngày 2026-12-22 bằng tài khoản HUY từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_QuaiDanGian.md`). Đã sửa: giảm còn 5.000–12.000 mặt, thu nhỏ ảnh, xoay mặt về trước (`tools/nen_do_vat.mjs`). File: `quai_m12_sa_giap_giai.glb`, `quai_m17_dam_trach_xa.glb`, `quai_m21_cua_bien_giap.glb`, `quai_m22_hai_au_da.glb`, `quai_m28_nham_giap_giai.glb`, `quai_m24_san_ho_giap.glb`, `quai_m25_thanh_hoa_ve.glb`, `quai_m26_thach_hoa_binh.glb`, `quai_m30_long_ve_vuc.glb`, `boss_ngu_tinh_tran_hai.glb`.
+
 ## Rễ đa
 
 Hình do AI tạo: **Google Gemini** vẽ ngày 2026-12-08 (`docs/hinh-dich/DoVat3D.md`). Đã sửa: tách nền (`tools/anh_do_vat.py`).

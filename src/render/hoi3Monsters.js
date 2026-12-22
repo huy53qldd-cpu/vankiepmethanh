@@ -76,125 +76,14 @@ function getShadowDiscMesh(rx = 0.85, rz = 0.85) {
 }
 
 // ----------------------------------------------------------------------------
-// 1. HỌ CUA GIÁP BIỂN & DUNG NHAM (m21_cua_bien_giap, m28_nham_giap_giai)
-// ----------------------------------------------------------------------------
-function buildArmoredCrab3D(kind, scale = 1) {
-  const isMagma = kind === 'm28_nham_giap_giai';
-  const shellHex = isMagma ? '#362220' : '#264b42';
-  const plateHex = isMagma ? '#6b2a1c' : '#4a7a5c';
-  const accentHex = isMagma ? '#ff6a1e' : '#c89b3c';
-  const eyeHex = isMagma ? 0xffa62b : 0x62f5b8;
-
-  const root = new THREE.Group();
-  root.scale.setScalar(scale);
-  root.add(getShadowDiscMesh(0.95, 0.82));
-
-  const vMat = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: isMagma ? 0.52 : 0.45,
-    metalness: isMagma ? 0.25 : 0.38,
-    emissive: new THREE.Color(isMagma ? 0x3b1004 : 0x081a14),
-    emissiveIntensity: 0.55,
-  });
-
-  const bodyGeo = g(`crab_body_${kind}`, () => {
-    const pts = [];
-    pts.push(bakeColor(new THREE.SphereGeometry(0.62, 12, 9).scale(1.28, 0.56, 0.96).translate(0, 0.54, 0), shellHex));
-    pts.push(bakeColor(new THREE.CylinderGeometry(0.48, 0.64, 0.24, 8).translate(0, 0.72, -0.04), plateHex));
-    for (let i = -2; i <= 2; i++) {
-      pts.push(
-        bakeColor(
-          new THREE.ConeGeometry(0.1, 0.32, 5).rotateX(-0.35).translate(i * 0.22, 0.88, -0.18),
-          accentHex,
-          isMagma ? 1.35 : 1.05,
-        ),
-      );
-    }
-    return mergeBaked(pts);
-  });
-
-  const bodyPivot = new THREE.Group();
-  root.add(bodyPivot);
-  const bodyMesh = new THREE.Mesh(bodyGeo, vMat);
-  bodyMesh.castShadow = true;
-  bodyPivot.add(bodyMesh);
-
-  const eyeMat = new THREE.MeshBasicMaterial({ color: eyeHex });
-  const eyeGeo = g('crab_eye', () => new THREE.SphereGeometry(0.065, 7, 6));
-  for (const sx of [-0.22, 0.22]) {
-    const em = new THREE.Mesh(eyeGeo, eyeMat);
-    em.position.set(sx, 0.66, 0.56);
-    bodyPivot.add(em);
-  }
-
-  const clawGeo = g(`crab_claw_${kind}`, () => {
-    const pts = [];
-    pts.push(bakeColor(new THREE.BoxGeometry(0.18, 0.16, 0.42).translate(0, 0, 0.2), plateHex));
-    pts.push(bakeColor(new THREE.ConeGeometry(0.22, 0.56, 6).rotateX(Math.PI * 0.5).translate(0, 0.04, 0.56), shellHex));
-    pts.push(bakeColor(new THREE.ConeGeometry(0.12, 0.44, 5).rotateX(Math.PI * 0.58).translate(0, -0.1, 0.52), accentHex, 1.2));
-    return mergeBaked(pts);
-  });
-
-  const clawL = new THREE.Mesh(clawGeo, vMat);
-  clawL.position.set(0.62, 0.48, 0.22);
-  clawL.castShadow = true;
-  const clawR = new THREE.Mesh(clawGeo, vMat);
-  clawR.position.set(-0.62, 0.48, 0.22);
-  clawR.castShadow = true;
-  bodyPivot.add(clawL, clawR);
-
-  const legGeo = g(`crab_leg_${kind}`, () => {
-    const pts = [];
-    pts.push(bakeColor(new THREE.CylinderGeometry(0.055, 0.04, 0.58, 6).rotateZ(0.85).translate(0.22, -0.12, 0), plateHex));
-    pts.push(bakeColor(new THREE.ConeGeometry(0.045, 0.42, 5).rotateZ(Math.PI - 0.18).translate(0.44, -0.36, 0), accentHex));
-    return mergeBaked(pts);
-  });
-
-  const legs = [];
-  for (let side of [-1, 1]) {
-    for (let k = 0; k < 3; k++) {
-      const lg = new THREE.Mesh(legGeo, vMat);
-      lg.position.set(side * 0.52, 0.44, (k - 1) * 0.28);
-      if (side < 0) lg.scale.x = -1;
-      bodyPivot.add(lg);
-      legs.push({ mesh: lg, side, idx: k });
-    }
-  }
-
-  let t = 0;
-  function animate(arm = 0, _leg = 0, phase = 0, moveK = 0, info = {}) {
-    const dt = Math.min(info?.dt ?? 0.016, 0.05);
-    t += dt;
-    bodyPivot.position.y = Math.sin(t * 3.2) * 0.03 + Math.abs(Math.sin(phase)) * 0.06 * moveK;
-    bodyPivot.rotation.z = Math.sin(phase) * 0.06 * moveK;
-    bodyPivot.rotation.x = arm * 0.22;
-    clawL.rotation.y = -0.25 + arm * 0.65;
-    clawR.rotation.y = 0.25 - arm * 0.65;
-    clawL.rotation.x = -arm * 0.35;
-    clawR.rotation.x = -arm * 0.35;
-    for (const l of legs) {
-      const w = Math.sin(phase * 1.4 + l.idx * 1.8 + (l.side > 0 ? 0 : Math.PI)) * 0.28 * moveK;
-      l.mesh.rotation.y = w;
-      l.mesh.rotation.z = l.side * w * 0.45;
-    }
-  }
-
-  return { root, animate, flashMats: [vMat], height: 1.35 * scale };
-}
-
-// ----------------------------------------------------------------------------
 // 2. HỌ CHIẾN BINH / KHÔI LỖI GIÁP ĐỒNG & ĐÁ BIỂN (0% XƯƠNG SỌ!)
-// (m22_thach_lan_giap, m23_thiet_mao_linh, m24_san_ho_giap, m25_thanh_hoa_ve,
-//  m26_thach_hoa_binh, m29_loi_hai_giap, m30_long_ve_vuc)
+// (m22_thach_lan_giap, m23_thiet_mao_linh,
+//  m29_loi_hai_giap)
 // ----------------------------------------------------------------------------
 const WARRIOR_PALETTES = {
   m22_thach_lan_giap: { armor: '#68767d', trim: '#a89668', core: '#f0c45c', eye: 0xffd66b, wpn: 'cleaver' },
   m23_thiet_mao_linh: { armor: '#3a5854', trim: '#b88c42', core: '#6ce8d4', eye: 0x72f6ff, wpn: 'blade' },
-  m24_san_ho_giap: { armor: '#34667a', trim: '#e05a74', core: '#5cf2ff', eye: 0x72fbff, wpn: 'mace' },
-  m25_thanh_hoa_ve: { armor: '#273848', trim: '#38d8c0', core: '#4effdf', eye: 0x68ffea, wpn: 'halberd' },
-  m26_thach_hoa_binh: { armor: '#6e7078', trim: '#988868', core: '#e6b450', eye: 0xffbe55, wpn: 'hammer' },
   m29_loi_hai_giap: { armor: '#2a3854', trim: '#e2b84c', core: '#72d8ff', eye: 0x9cf0ff, wpn: 'lance' },
-  m30_long_ve_vuc: { armor: '#1d4c60', trim: '#d8ae48', core: '#58f0ff', eye: 0x8efbff, wpn: 'glaive' },
 };
 
 function buildMarineWarrior3D(kind, scale = 1) {
@@ -307,7 +196,7 @@ function buildMarineWarrior3D(kind, scale = 1) {
 }
 
 // ----------------------------------------------------------------------------
-// 3. HỌ HẢI ĐIỂU & PHÁO ĐỒNG CỔ & HẢI XÀ (m22_hai_au_da, m29_loi_dieu_bao, m23_phao_dong_co, m27_hai_xa_rong)
+// 3. HỌ HẢI ĐIỂU & PHÁO ĐỒNG CỔ & HẢI XÀ (m29_loi_dieu_bao, m23_phao_dong_co, m27_hai_xa_rong)
 // ----------------------------------------------------------------------------
 function buildWingedSeaBird3D(kind, scale = 1) {
   const isStorm = kind === 'm29_loi_dieu_bao';
@@ -871,25 +760,18 @@ function buildGiaoLongHaLongBoss3D(scale = 1.62) {
 }
 
 const HOI3_BUILDERS = {
-  m21_cua_bien_giap: (sc) => buildArmoredCrab3D('m21_cua_bien_giap', sc),
   m21_moc_duoc_yeu: (sc) => buildMarineCaster3D('m21_moc_duoc_yeu', sc),
   m22_thach_lan_giap: (sc) => buildMarineWarrior3D('m22_thach_lan_giap', sc),
-  m22_hai_au_da: (sc) => buildWingedSeaBird3D('m22_hai_au_da', sc),
   m23_thiet_mao_linh: (sc) => buildMarineWarrior3D('m23_thiet_mao_linh', sc),
   m23_phao_dong_co: (sc) => buildAncientCannonSpirit3D(sc),
-  m24_san_ho_giap: (sc) => buildMarineWarrior3D('m24_san_ho_giap', sc),
   m24_sua_linh_quang: (sc) => buildMarineCaster3D('m24_sua_linh_quang', sc),
-  m25_thanh_hoa_ve: (sc) => buildMarineWarrior3D('m25_thanh_hoa_ve', sc),
   m25_linh_hoa_dang: (sc) => buildMarineCaster3D('m25_linh_hoa_dang', sc),
-  m26_thach_hoa_binh: (sc) => buildMarineWarrior3D('m26_thach_hoa_binh', sc),
   m26_am_thach_phu: (sc) => buildMarineCaster3D('m26_am_thach_phu', sc),
   m27_hai_xa_rong: (sc) => buildKelpSerpent3D(sc),
   m27_linh_tao_nu: (sc) => buildMarineCaster3D('m27_linh_tao_nu', sc),
-  m28_nham_giap_giai: (sc) => buildArmoredCrab3D('m28_nham_giap_giai', sc),
   m28_hoa_hai_linh: (sc) => buildMarineCaster3D('m28_hoa_hai_linh', sc),
   m29_loi_hai_giap: (sc) => buildMarineWarrior3D('m29_loi_hai_giap', sc),
   m29_loi_dieu_bao: (sc) => buildWingedSeaBird3D('m29_loi_dieu_bao', sc),
-  m30_long_ve_vuc: (sc) => buildMarineWarrior3D('m30_long_ve_vuc', sc),
   m30_huyen_thuy_su: (sc) => buildMarineCaster3D('m30_huyen_thuy_su', sc),
   boss_hai_dang_cu_tuong: (sc) => buildLighthouseColossusBoss3D(sc),
   boss_giao_long_ha_long: (sc) => buildGiaoLongHaLongBoss3D(sc),

@@ -1630,7 +1630,7 @@
     },
     {
       "id": "quai_m12_sa_giap_giai",
-      "name": "Sa Giáp Cự Giải",
+      "name": "Giun Đất Thành Tinh",
       "rank": "normal",
       "region": "song_nuoc",
       "element": "tho",
@@ -1651,7 +1651,7 @@
       "attacks": [
         {
           "id": "atk_m12_sa_giap_giai",
-          "name": "Xung kích",
+          "name": "Trồi đất ngoạm",
           "aimType": "direction",
           "shape": {
             "type": "line",
@@ -1717,7 +1717,7 @@
     },
     {
       "id": "tinh_anh_m12_sa_giai_vuong",
-      "name": "Bãi Bồi Cự Giải Vương",
+      "name": "Giun Chúa Bãi Bồi",
       "rank": "elite",
       "region": "song_nuoc",
       "element": "tho",
@@ -1739,7 +1739,7 @@
       "attacks": [
         {
           "id": "ta_m12_1",
-          "name": "Chấn mạch xung kích",
+          "name": "Quẫy mình chấn đất",
           "aimType": "area",
           "shape": {
             "type": "circle",
@@ -2297,7 +2297,7 @@
     },
     {
       "id": "quai_m17_dam_trach_xa",
-      "name": "Đầm Trạch Mãng Xà",
+      "name": "Hổ Mang Chúa Đầm Lầy",
       "rank": "normal",
       "region": "song_nuoc",
       "element": "moc",
@@ -2318,7 +2318,7 @@
       "attacks": [
         {
           "id": "atk_m17_dam_trach_xa",
-          "name": "Xung kích",
+          "name": "Mổ nanh độc",
           "aimType": "direction",
           "shape": {
             "type": "line",
@@ -2384,7 +2384,7 @@
     },
     {
       "id": "tinh_anh_m17_mang_xa_vuong",
-      "name": "Dạ Trạch Độc Mãng Vương",
+      "name": "Hổ Mang Chúa Đầu Đàn",
       "rank": "elite",
       "region": "song_nuoc",
       "element": "moc",
@@ -2406,7 +2406,7 @@
       "attacks": [
         {
           "id": "ta_m17_1",
-          "name": "Đột kích phá trận",
+          "name": "Phóng mổ liên hoàn",
           "aimType": "direction",
           "shape": {
             "type": "line",
@@ -2830,7 +2830,7 @@
     },
     {
       "id": "quai_m21_cua_bien_giap",
-      "name": "Thiết Giáp Hải Giải",
+      "name": "Cóc Độc Rừng Đước",
       "rank": "normal",
       "region": "bien_dao",
       "element": "moc",
@@ -2843,7 +2843,7 @@
       "attacks": [
         {
           "id": "atk_m21_cua_bien_giap",
-          "name": "Kẹp càng đồng",
+          "name": "Nhảy đè",
           "aimType": "direction",
           "shape": { "type": "line", "width": 1.4 },
           "range": 4.4,
@@ -2892,7 +2892,7 @@
     },
     {
       "id": "tinh_anh_m21_hai_giai_vuong",
-      "name": "Cửa Hải Thiết Giải Vương",
+      "name": "Cóc Độc Đầu Đàn",
       "rank": "elite",
       "region": "bien_dao",
       "element": "moc",
@@ -2906,7 +2906,7 @@
       "attacks": [
         {
           "id": "ta_m21_1",
-          "name": "Song kìm phá triều",
+          "name": "Phóng mình phá triều",
           "aimType": "direction",
           "shape": { "type": "cone", "angle": 135 },
           "range": 4.7,
@@ -2956,7 +2956,7 @@
     },
     {
       "id": "quai_m22_hai_au_da",
-      "name": "Thạch Vũ Hải Điểu",
+      "name": "Độc Phong Vách Đá",
       "rank": "normal",
       "region": "bien_dao",
       "element": "tho",
@@ -2969,7 +2969,7 @@
       "attacks": [
         {
           "id": "atk_m22_hai_au_da",
-          "name": "Vũ thạch rơi",
+          "name": "Gai đá độc rơi",
           "aimType": "area",
           "shape": { "type": "circle", "radius": 1.66 },
           "range": 9.8,
@@ -3115,7 +3115,7 @@
     },
     {
       "id": "quai_m24_san_ho_giap",
-      "name": "San Hô Chiến Giáp",
+      "name": "Tôm Hùm Tinh",
       "rank": "normal",
       "region": "bien_dao",
       "element": "thuy",
@@ -3128,7 +3128,7 @@
       "attacks": [
         {
           "id": "atk_m24_san_ho_giap",
-          "name": "Chùy san hô gai",
+          "name": "Càng kẹp gai băng",
           "aimType": "direction",
           "shape": { "type": "line", "width": 1.38 },
           "range": 4.4,
@@ -3177,7 +3177,7 @@
     },
     {
       "id": "tinh_anh_m24_san_ho_vuong",
-      "name": "Đáy Vịnh San Hô Cự Tướng",
+      "name": "Tôm Hùm Chúa Gai Băng",
       "rank": "elite",
       "region": "bien_dao",
       "element": "thuy",
@@ -3210,7 +3210,7 @@
     },
     {
       "id": "quai_m25_thanh_hoa_ve",
-      "name": "Thanh Hỏa Thủ Vệ",
+      "name": "Linh Miêu Lửa Xanh",
       "rank": "normal",
       "region": "bien_dao",
       "element": "hoa",
@@ -3223,7 +3223,7 @@
       "attacks": [
         {
           "id": "atk_m25_thanh_hoa_ve",
-          "name": "Kích lửa xanh",
+          "name": "Vồ lửa xanh",
           "aimType": "direction",
           "shape": { "type": "line", "width": 1.38 },
           "range": 4.5,
@@ -3272,7 +3272,7 @@
     },
     {
       "id": "tinh_anh_m25_thanh_hoa_tuong",
-      "name": "Hải Đăng Thanh Hỏa Thống Lĩnh",
+      "name": "Linh Miêu Đầu Đàn",
       "rank": "elite",
       "region": "bien_dao",
       "element": "hoa",
@@ -3305,7 +3305,7 @@
     },
     {
       "id": "quai_m26_thach_hoa_binh",
-      "name": "Thạch Hóa Hải Tà",
+      "name": "Ốc Mượn Hồn Hóa Đá",
       "rank": "normal",
       "region": "bien_dao",
       "element": "tho",
@@ -3318,7 +3318,7 @@
       "attacks": [
         {
           "id": "atk_m26_thach_hoa_binh",
-          "name": "Búa đá tà chú",
+          "name": "Càng đá bổ",
           "aimType": "direction",
           "shape": { "type": "line", "width": 1.4 },
           "range": 4.4,
@@ -3367,7 +3367,7 @@
     },
     {
       "id": "tinh_anh_m26_thach_ta_vuong",
-      "name": "Trấn Đảo Thạch Tà Thống Lĩnh",
+      "name": "Ốc Mượn Hồn Đầu Đàn",
       "rank": "elite",
       "region": "bien_dao",
       "element": "tho",
@@ -3495,7 +3495,7 @@
     },
     {
       "id": "quai_m28_nham_giap_giai",
-      "name": "Dung Nham Cự Giải",
+      "name": "Voi Ma Mút Dung Nham",
       "rank": "normal",
       "region": "bien_dao",
       "element": "hoa",
@@ -3508,7 +3508,7 @@
       "attacks": [
         {
           "id": "atk_m28_nham_giap_giai",
-          "name": "Càng dung nham",
+          "name": "Húc ngà dung nham",
           "aimType": "direction",
           "shape": { "type": "line", "width": 1.42 },
           "range": 4.4,
@@ -3557,7 +3557,7 @@
     },
     {
       "id": "tinh_anh_m28_nham_hai_vuong",
-      "name": "Hỏa Sơn Dung Nham Bá Chủ",
+      "name": "Voi Ma Mút Đầu Đàn",
       "rank": "elite",
       "region": "bien_dao",
       "element": "hoa",
@@ -3571,7 +3571,7 @@
       "attacks": [
         {
           "id": "ta_m28_1",
-          "name": "Dung Nham Bạo Liệt",
+          "name": "Dậm đất nứt dung nham",
           "aimType": "area",
           "shape": { "type": "circle", "radius": 3.8, "center": "self" },
           "range": 3.8,
@@ -3685,7 +3685,7 @@
     },
     {
       "id": "quai_m30_long_ve_vuc",
-      "name": "Long Uyên Hộ Vệ",
+      "name": "Cá Chép Hóa Rồng Dở",
       "rank": "normal",
       "region": "bien_dao",
       "element": "thuy",
@@ -3698,7 +3698,7 @@
       "attacks": [
         {
           "id": "atk_m30_long_ve_vuc",
-          "name": "Long kích vực sâu",
+          "name": "Vuốt rồng quẫy sóng",
           "aimType": "direction",
           "shape": { "type": "line", "width": 1.4 },
           "range": 4.6,
@@ -3747,7 +3747,7 @@
     },
     {
       "id": "tinh_anh_m30_giao_ve_truong",
-      "name": "Hạ Long Hộ Châu Thống Lĩnh",
+      "name": "Cá Chép Hóa Rồng Đầu Đàn",
       "rank": "elite",
       "region": "bien_dao",
       "element": "thuy",

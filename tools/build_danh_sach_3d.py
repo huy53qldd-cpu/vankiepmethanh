@@ -1309,7 +1309,68 @@ DUNG_LAI |= {
     "bo_chien_giap_huyen": ("bo_chien_giap_hoang", "chỉ dựng bộ Hoàng Giai, bộ Huyền Giai đổi sang vân thép bạc"),
     "bo_dao_bao_huyen": ("bo_dao_bao_hoang", "chỉ dựng bộ Hoàng Giai, bộ Huyền Giai đổi màu, thêm hoa văn phù"),
 }
+# HUY 2026-12-22: bớt quái hình người mặc giáp, thay bằng thú và nỗi sợ xưa của Đại Việt; càng lên cao càng đáng sợ.
+# Giữ nguyên tên file GLB vì game gọi theo tên đó. Ảnh dg_*.png là ảnh xem cỡ nhỏ: khi dựng phải tải ảnh gốc từ Gemini
+# (link ở docs/hinh-dich/DonHang_QuaiDanGian.md). THAN_TRAN: có lửa, sét, giọt độc rời, phải nhờ Gemini vẽ bản thân trần trước khi dựng.
+# mã file: (mã lời vẽ, tên mới, rộng × cao × dài)
+DOI_QUAI = {
+    "quai_m7_co_trung_su": ("m7r", "Đom Đóm Ma", "1.4m × 1.1m × 1.5m"),
+    "quai_m8_ho_phap_da": ("m8m", "Tê Tê Đất Thép", "1.2m × 1.4m × 2.6m"),
+    "quai_m9_yeu_binh": ("m9m", "Cá Trê Quỷ", "1.4m × 1.1m × 2.6m"),
+    "quai_m9_hac_phap_su": ("m9r", "Ễnh Ương Gọi Lũ", "1.7m × 1.5m × 1.7m"),
+    "quai_m10_thien_loi_si": ("m10m", "Khỉ Đá Gọi Sấm", "1.2m × 1.8m × 2.0m"),
+    "boss_dinh_tan_vien": ("m10b", "Đại Boss Mộc Tinh · Xương Cuồng", "4.8m × 5.5m × 4.0m"),
+    "quai_m12_tuong_dat_phu_sa": ("m12r", "Cà Cuống Cát Lún", "2.0m × 1.0m × 2.4m"),
+    "quai_m13_bach_diep_nu": ("m13r", "Ngài Tằm Mặt Quỷ", "3.0m × 1.6m × 1.3m"),
+    "quai_m14_co_loa_giap_ve": ("m14m", "Gà Trắng Thành Tinh", "1.1m × 2.1m × 2.3m"),
+    "quai_m14_than_co_xa_thu": ("m14r", "Cú Tinh Ngậm Bùa", "2.6m × 2.0m × 1.4m"),
+    "quai_m15_hoa_dao_khoi_loi": ("m15m", "Nghê Gốm Nứt Lửa", "0.9m × 1.8m × 2.2m"),
+    "quai_m16_thiet_nguu_ma": ("m16m", "Trâu Lũ", "1.7m × 2.0m × 2.9m"),
+    "quai_m16_xoay_lu_quai": ("m16r", "Đỉa Trâu", "1.5m × 2.2m × 1.6m"),
+    "quai_m17_ho_diep_suong": ("m17r", "Ma Da", "1.6m × 1.8m × 1.5m"),
+    "quai_m18_am_duong_khach": ("m18m", "Ông Ba Bị", "1.4m × 2.3m × 1.3m"),
+    "quai_m19_thuy_quan_ta_hoa": ("m19m", "Rái Cá Móng Sắt", "0.9m × 1.4m × 2.7m"),
+    "quai_m19_hoa_tien_xa": ("m19r", "Nhím Lông Thép", "1.9m × 2.0m × 2.2m"),
+    "quai_m20_ngu_tinh_chien_giap": ("m20m", "Ngư Tinh Con", "1.5m × 1.6m × 2.6m"),
+    "quai_m20_hai_yeu_cua_song": ("m20r", "Cá Nóc Gai", "2.0m × 2.0m × 2.2m"),
+    "boss_ngu_tinh_tran_hai": ("m20b", "Đại Boss Ngư Tinh", "3.6m × 4.6m × 6.0m"),
+    "quai_m22_thach_lan_giap": ("m22m", "Kỳ Đà Vảy Đá", "1.6m × 1.7m × 3.2m"),
+    "quai_m23_thiet_mao_linh": ("m23m", "Cá Mặt Quỷ Vỏ Đồng", "1.9m × 1.9m × 2.6m"),
+    "quai_m24_san_ho_giap": ("m24m", "Tôm Hùm Tinh", "2.2m × 1.8m × 2.8m"),
+    "quai_m25_thanh_hoa_ve": ("m25m", "Linh Miêu Lửa Xanh", "0.9m × 1.7m × 2.6m"),
+    "boss_hai_dang_cu_tuong": ("m25b", "Boss Bạch Tuộc Cuốn Hải Đăng (Map 21–29)", "5.0m × 5.0m × 5.0m"),
+    "quai_m26_thach_hoa_binh": ("m26m", "Ốc Mượn Hồn Hóa Đá", "2.3m × 2.1m × 2.2m"),
+    "quai_m27_linh_tao_nu": ("m27r", "Cá Ngựa Rong Độc", "1.3m × 2.5m × 1.6m"),
+    "quai_m29_loi_hai_giap": ("m29m", "Cá Nhám Búa Sét", "1.9m × 1.4m × 3.0m"),
+    "quai_m30_long_ve_vuc": ("m30m", "Cá Chép Hóa Rồng Dở", "1.7m × 1.9m × 3.0m"),
+    "quai_m30_huyen_thuy_su": ("m30r", "Cá Lồng Đèn Vực Sâu", "1.8m × 2.1m × 2.4m"),
+    # Đợt 3 (HUY duyệt tên và hình 2026-12-22): đổi con chưa dựng bị trùng loài
+    "quai_m12_sa_giap_giai": ("m12c", "Giun Đất Thành Tinh", "1.8m × 2.2m × 2.0m"),
+    "quai_m15_huyet_men_linh": ("m15r", "Ma Xó", "1.6m × 2.0m × 1.4m"),
+    "quai_m17_dam_trach_xa": ("m17c", "Hổ Mang Chúa Đầm Lầy", "1.9m × 2.2m × 2.2m"),
+    "quai_m21_cua_bien_giap": ("m21c", "Cóc Độc Rừng Đước", "2.0m × 1.8m × 2.2m"),
+    "quai_m22_hai_au_da": ("m22r", "Độc Phong Vách Đá", "2.6m × 1.6m × 2.0m"),
+    "quai_m26_am_thach_phu": ("m26r", "Vong Linh Hóa Đá", "1.7m × 2.3m × 1.3m"),
+    "quai_m28_nham_giap_giai": ("m28c", "Voi Ma Mút Dung Nham", "1.9m × 2.3m × 3.2m"),
+    "quai_m29_loi_dieu_bao": ("m29r", "Chuồn Chuồn Ma Sấm Sét", "3.0m × 1.1m × 3.0m"),
+}
+THAN_TRAN = {"m23m", "m25b", "m27r", "m29m", "m30r"}  # m25m đã có bản thân trần
+DA_CO_GOC = {"m25m", "m24m", "m26m", "m30m", "m20b", "m28c", "m12c", "m17c", "m21c", "m22r"}  # ảnh gốc 2048 px cất ở nguon-hinh/quai-dan-gian/*.webp
+DA_LAP = {"m25m": "5.000 tris · 340 KB", "m24m": "6.000 tris · 465 KB", "m26m": "5.500 tris · 397 KB", "m30m": "6.000 tris · 427 KB", "m20b": "12.000 tris · 850 KB",
+          "m28c": "6.500 tris · 464 KB", "m12c": "5.000 tris · 342 KB", "m17c": "5.500 tris · 270 KB", "m21c": "6.500 tris · 391 KB", "m22r": "6.000 tris · 428 KB"}
 BY_ID = {it["glb"].replace(".glb", ""): it for it in ITEMS}
+with open(os.path.join(ROOT, "docs", "hinh-dich", "quai_dan_gian_loi_ve.json"), encoding="utf-8") as f:
+    LOI_VE = {x["id"]: x.get("p_ve_lai") or x["p"] for x in json.load(f)}
+for key, (ma, ten, co) in DOI_QUAI.items():
+    it = BY_ID[key]
+    duoi = it["name"][it["name"].rfind(" ("):] if key.startswith("quai_") else ""
+    it.update(name=ten + duoi, img=f"dg_{key}.png", prompt=LOI_VE[ma],
+              spec=f"{co} | Chân chạm y=0, mặt nhìn về trước | {'12.000' if key.startswith('boss_') else '6.000'} tris"
+                   + (" | CẦN ẢNH THÂN TRẦN (không lửa, sét, giọt độc) trước khi dựng" if ma in THAN_TRAN else "")
+                   + ("" if ma in DA_CO_GOC else " | Tải ảnh gốc từ Gemini rồi mới dựng"))
+    if ma in DA_LAP:
+        it.update(cat="da_co_glb", catLabel="Đã có GLB sẵn (Không cần dựng lại)", doneGlb=True,
+                  map=it["map"] + " (ĐÃ XONG)", spec=f"Đã lắp vào game ({co} · {DA_LAP[ma]})")
 for key, (src, how) in DUNG_LAI.items():
     it = BY_ID[key]
     assert not it["doneGlb"] and "quai" not in it["cat"] and key not in DIEM_NHAN.values(), key
