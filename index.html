@@ -16,8 +16,11 @@
       // hơn 480 px, mọi quy tắc trong dien-thoai.css tự tắt và nút co lại. Ở đây game tự đặt bề ngang trang theo cỡ máy thật,
       // trình duyệt phóng cho vừa màn hình, nên cỡ trang của trình duyệt không còn ảnh hưởng.
       (function () {
-        var TO = 1.15; // phóng to cả giao diện bao nhiêu lần
-        var CAO_IT = 320, CAO_NHIEU = 430; // chiều cao trang mà dien-thoai.css xếp vừa
+        var CO = { nho: 0.9, vua: 1, to: 1.15 }; // chọn trong menu Tạm dừng, "Cỡ nút và chữ"
+        var chon = 'vua';
+        try { chon = localStorage.getItem('vkmt_co_hud') || chon; } catch (_) {}
+        if (!CO[chon]) chon = 'vua';
+        var CAO_IT = 320, CAO_NHIEU = 475; // chiều cao trang mà dien-thoai.css xếp vừa
         var meta = document.querySelector('meta[name="viewport"]');
         var ngan = Math.min(screen.width, screen.height), dai = Math.max(screen.width, screen.height);
         var cham = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -27,8 +30,8 @@
         function dat() {
           var doc = matchMedia('(orientation: portrait)').matches;
           var ti = doc ? dai / ngan : innerWidth / innerHeight;
-          var ngang = Math.max(Math.min(hepNhat, dai), Math.min(Math.max(dai / TO, CAO_IT * ti), CAO_NHIEU * ti));
-          window.__tiLeHud = Math.max(1, dai / ngang); // Quality.js nhân vào để hình 3D không bị mờ đi
+          var ngang = Math.max(Math.min(hepNhat, dai), Math.min(Math.max(dai / CO[chon], CAO_IT * ti), CAO_NHIEU * ti));
+          window.__tiLeHud = dai / ngang; // Quality.js nhân vào để hình 3D không bị mờ đi
           var rong = Math.round(doc ? ngan : ngang);
           if (Math.abs(rong - dang) < 12) return;
           dang = rong;
@@ -46,6 +49,16 @@
             }
           }
         }
+        // Menu gọi: không tham số thì trả về cỡ đang chọn; true thì sang cỡ kế tiếp
+        window.__coHud = function (sang) {
+          var ds = Object.keys(CO);
+          if (sang) {
+            chon = ds[(ds.indexOf(chon) + 1) % ds.length];
+            try { localStorage.setItem('vkmt_co_hud', chon); } catch (_) {}
+            dat();
+          }
+          return { nho: 'Nhỏ', vua: 'Vừa', to: 'To' }[chon];
+        };
         dat();
         window.addEventListener('resize', dat);
         window.addEventListener('orientationchange', function () { setTimeout(dat, 250); });

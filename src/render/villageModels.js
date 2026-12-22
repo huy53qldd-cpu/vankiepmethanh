@@ -1767,7 +1767,7 @@ export function makeLabel(name, role, compact = false) {
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, fog: false }));
   // Điện thoại (index.html đặt __tiLeHud): tên to hơn hẳn, giữ nguyên mép dưới để không che đầu người
-  const to = window.__tiLeHud ? 1.65 : 1;
+  const to = window.__tiLeHud ? 1.35 : 1;
   s.scale.set((compact ? 1.95 : 2.68) * to, (compact ? 0.55 : 0.75) * to, 1);
   s.center.set(0.5, 0.5 / to);
   s.renderOrder = 60;

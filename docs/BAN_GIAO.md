@@ -3,6 +3,7 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-22, cân lại cỡ HUD điện thoại (HUY chê quá to), chờ HUY xem lại:** nút Đánh 118 px, Lướt 76, đan dược 56, cần điều khiển bán kính 76 (`input.json`), bản đồ thu 0,87, bảng phóng 1,06. Menu Tạm dừng có "Cỡ nút và chữ" (Nhỏ 0,9; Vừa 1; To 1,15), lưu ở `localStorage` khóa `vkmt_co_hud`, số ở đầu `index.html`. HUY chọn cỡ nào thì đặt cỡ đó làm mặc định. Các số cũ trong mục ngay dưới (`TO` = 1.15, tên người làng 1,65) đã thay.
 - **2026-12-22, HUD điện thoại vẫn bé (HUY báo), đã sửa, chờ HUY xem lại trên máy:**
   - Nguyên nhân nghi nhất, chưa xác nhận trên máy HUY: Safari để cỡ trang dưới 100% (nút aA) làm trang cao hơn 480 px nên cả `src/dien-thoai.css` tự tắt.
   - Cách sửa: đoạn đầu `index.html` đặt `width=` của thẻ viewport theo cỡ máy (`TO` = 1.15). Đổi độ to của cả giao diện thì sửa `TO`; trang phải cao từ 320 đến 430 px, máy tai thỏ rộng ít nhất 800 px.

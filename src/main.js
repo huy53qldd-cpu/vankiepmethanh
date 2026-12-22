@@ -763,6 +763,15 @@ const menu = new Menu(
       act: () => keep({ quality: quality.next() }),
     },
     {
+      // Chỉ điện thoại có (đoạn đầu index.html)
+      label: () => `Cỡ nút và chữ: ${window.__coHud?.() ?? ''}`,
+      show: () => !!window.__coHud,
+      act: () => {
+        window.__coHud(true);
+        quality.apply(quality.level); // giữ nguyên độ nét hình 3D
+      },
+    },
+    {
       label: () => `Nhạc: ${onOff(settings.music)}`,
       act: () => {
         keep({ music: !settings.music });

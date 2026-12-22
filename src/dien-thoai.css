@@ -1,18 +1,18 @@
 /* Cỡ giao diện trên điện thoại cầm ngang (HUY 2026-12-22: "HUD bé vô cùng, ấn lần được lần không, phải làm to lên").
    Nạp sau cùng, chỉ áp dụng khi màn hình thấp hơn 480 px (đoạn đầu index.html đặt bề ngang trang để điện thoại luôn vào đây). Quy tắc: nút cao ít nhất 44 px, chữ ít nhất 12 px, các nút
-   cách nhau ít nhất 6 px. Sửa cỡ giao diện điện thoại thì sửa ở đây, đừng thu nhỏ lại trong giao-dien.css. */
+   cách nhau ít nhất 6 px. Mốc cân bằng (HUY 2026-12-22, sau khi chê bé rồi chê to): nút Đánh 118 px, khoảng 19 mm trên iPhone 13 Pro Max. Sửa cỡ giao diện điện thoại thì sửa ở đây, đừng thu nhỏ lại trong giao-dien.css. */
 @media (max-height: 480px) {
   :root {
     --mep-t: max(12px, env(safe-area-inset-left));
     --mep-p: max(12px, env(safe-area-inset-right));
     --mep-d: max(10px, env(safe-area-inset-bottom));
     --mep-tr: max(6px, env(safe-area-inset-top));
-    --to: 1.2; /* các bảng phóng to bao nhiêu lần */
+    --to: 1.06; /* các bảng phóng to bao nhiêu lần */
   }
 
   /* ===== TRONG TRẬN ===== */
   #top-left {
-    zoom: 1.15;
+    zoom: 1;
     display: grid;
     grid-template-columns: auto auto 1fr;
     align-items: center;
@@ -61,30 +61,34 @@
   }
   #btn-menu,
   #btn-bag {
-    width: 68px;
-    height: 68px;
+    width: 54px;
+    height: 54px;
     background-size: 62%, auto;
   }
   #btn-menu {
     top: max(0px, calc(env(safe-area-inset-top) - 4px));
-    left: calc(var(--mep-t) + 268px);
+    left: calc(var(--mep-t) + 237px);
   }
   #enrage-clock {
     top: var(--mep-tr);
-    left: calc(var(--mep-t) + 341px);
+    left: calc(var(--mep-t) + 298px);
     padding-inline: 9px;
     transform: none;
-    font-size: 15px;
+    font-size: 14.5px;
     white-space: nowrap;
   }
   #compass .dist {
-    font-size: 14px;
+    font-size: 15px;
+  }
+  #minimap-box,
+  #compass {
+    zoom: 0.87;
   }
   /* Thanh máu boss nằm giữa thanh máu nhân vật và bản đồ, dưới đồng hồ */
   #boss-bar {
-    top: calc(var(--mep-tr) + 70px);
-    left: calc(var(--mep-t) + 270px);
-    right: calc(var(--mep-p) + 150px);
+    top: calc(var(--mep-tr) + 56px);
+    left: calc(var(--mep-t) + 240px);
+    right: calc(var(--mep-p) + 130px);
     width: auto;
     max-width: none;
     transform: none;
@@ -99,8 +103,8 @@
   #boss-bar:not([hidden]) ~ #story-whisper {
     top: var(--mep-tr) !important;
     bottom: auto !important;
-    left: calc(var(--mep-t) + 342px);
-    right: calc(var(--mep-p) + 148px);
+    left: calc(var(--mep-t) + 298px);
+    right: calc(var(--mep-p) + 186px);
     width: auto;
     min-width: 0;
     max-width: none !important;
@@ -126,21 +130,21 @@
   }
   /* Thông báo: mỗi lúc một dòng, hiện tạm vào chỗ ô nhiệm vụ. Mép dưới đã dành cho nút đan dược */
   #toast {
-    top: calc(var(--mep-tr) + 70px) !important;
+    top: calc(var(--mep-tr) + 58px) !important;
     bottom: auto !important;
-    left: calc(var(--mep-t) + 280px);
+    left: calc(var(--mep-t) + 246px);
     width: 252px;
     max-width: none !important;
     transform: none;
   }
   #boss-bar:not([hidden]) ~ #toast {
-    top: calc(var(--mep-tr) + 112px) !important;
+    top: calc(var(--mep-tr) + 100px) !important;
   }
   #hud:has(#toast.show) #quest-track {
     visibility: hidden;
   }
   body.thi-tham #toast {
-    top: calc(var(--mep-tr) + 96px) !important;
+    top: calc(var(--mep-tr) + 88px) !important;
   }
   #toast .toast-line {
     padding: 4px 10px;
@@ -148,7 +152,7 @@
     text-wrap: balance;
   }
   .mob-bar .name {
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
   /* Cụm nút tay phải: Đánh ở góc, Lướt và Kỹ năng vòng ngoài, hai bình thuốc vòng ngoài cùng.
@@ -156,31 +160,31 @@
   #btn-attack {
     right: calc(var(--mep-p) + 6px);
     bottom: var(--mep-d);
-    width: 146px;
-    height: 146px;
+    width: 118px;
+    height: 118px;
   }
   #btn-dash {
-    right: calc(var(--mep-p) + 162px);
+    right: calc(var(--mep-p) + 132px);
     bottom: var(--mep-d);
-    width: 92px;
-    height: 92px;
+    width: 76px;
+    height: 76px;
   }
   #btn-dash .dash-lbl {
-    font-size: 17px;
+    font-size: 14.5px;
   }
   #btn-dash .dash-sec {
-    font-size: 14px;
+    font-size: 13px;
   }
   #btn-dash .pip {
-    width: 11px;
-    height: 11px;
+    width: 9px;
+    height: 9px;
   }
   #btn-skill {
-    right: calc(var(--mep-p) + 140px);
-    bottom: calc(var(--mep-d) + 101px);
-    width: 88px;
-    height: 88px;
-    font-size: 14px;
+    right: calc(var(--mep-p) + 114px);
+    bottom: calc(var(--mep-d) + 83px);
+    width: 72px;
+    height: 72px;
+    font-size: 12.5px;
   }
   #btn-pill,
   #btn-mpot {
@@ -188,38 +192,38 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 66px;
-    height: 66px;
-    padding: 3px;
+    width: 56px;
+    height: 56px;
+    padding: 2px;
     border-radius: 50%;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.1;
   }
   /* Hai viên đan nằm sát mép dưới, thấp hơn chân nhân vật; đặt cao hơn là che mất người */
   #btn-pill {
-    right: calc(var(--mep-p) + 260px);
+    right: calc(var(--mep-p) + 216px);
     bottom: var(--mep-d);
   }
   #btn-mpot {
-    right: calc(var(--mep-p) + 237px);
-    bottom: calc(var(--mep-d) + 74px);
+    right: calc(var(--mep-p) + 194px);
+    bottom: calc(var(--mep-d) + 66px);
   }
   #btn-hpill {
-    right: calc(var(--mep-p) + 332px);
+    right: calc(var(--mep-p) + 280px);
     bottom: var(--mep-d);
-    width: 66px;
-    height: 66px;
-    font-size: 12.5px;
+    width: 56px;
+    height: 56px;
+    font-size: 12px;
   }
   /* Ô theo dõi nhiệm vụ: cột giữa, dưới đồng hồ. Đánh boss thì nhường chỗ cho thanh máu boss */
   #quest-track {
-    top: calc(var(--mep-tr) + 70px);
-    left: calc(var(--mep-t) + 280px);
+    top: calc(var(--mep-tr) + 58px);
+    left: calc(var(--mep-t) + 246px);
     box-sizing: border-box;
     justify-content: center;
     width: 236px;
     min-height: 44px;
-    font-size: 13.5px;
+    font-size: 13px;
   }
   #boss-bar:not([hidden]) ~ #quest-track {
     display: none;
@@ -274,10 +278,10 @@
   }
   #btn-act,
   body.lang #btn-act {
-    bottom: calc(var(--mep-d) + 172px);
-    min-height: 58px;
-    padding: 16px 32px;
-    font-size: 20px;
+    bottom: calc(var(--mep-d) + 136px);
+    min-height: 48px;
+    padding: 11px 26px;
+    font-size: 17px;
   }
   body.lang #btn-act {
     bottom: calc(var(--mep-d) + 20px);
@@ -489,16 +493,16 @@
   }
   .wc-primary-btn,
   .wc-ghost-btn {
-    min-height: 52px;
-    padding: 10px 24px;
-    font-size: 16px;
+    min-height: 46px;
+    padding: 8px 22px;
+    font-size: 15px;
   }
   .wc-bottom-actions {
     bottom: var(--mep-d);
   }
 
   .wc-plaque {
-    bottom: calc(var(--mep-d) + 62px);
+    bottom: calc(var(--mep-d) + 56px);
     width: min(210px, 24vw);
     padding: 9px 12px;
   }
@@ -514,7 +518,7 @@
     letter-spacing: 0.04em;
   }
   .wc-plaque b {
-    font-size: 22px;
+    font-size: 20px;
   }
   .wc-plaque small {
     font-size: 13.5px;
@@ -581,13 +585,13 @@
   }
   .wc-emblem {
     flex: none;
-    min-width: 176px;
-    min-height: 52px;
+    min-width: 160px;
+    min-height: 46px;
     padding: 4px 12px 4px 4px;
   }
   .wc-emblem-ico {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
   }
   .wc-emblem-ico svg {
     width: 21px;
@@ -603,12 +607,12 @@
     display: none;
   }
   .wc-spin-arrow {
-    width: 54px;
-    height: 84px;
-    font-size: 38px;
+    width: 46px;
+    height: 70px;
+    font-size: 32px;
   }
   .wc-prev {
-    left: calc(var(--mep-t) + 194px);
+    left: calc(var(--mep-t) + 178px);
   }
   .wc-next {
     right: calc(var(--mep-p) + min(360px, 41vw) + 8px);
@@ -644,8 +648,8 @@
   }
   .wc-launch-btn,
   .wc-back-inline {
-    min-height: 52px;
-    font-size: 16px;
+    min-height: 46px;
+    font-size: 15px;
   }
   .wc-back-inline {
     font-size: 14px;
