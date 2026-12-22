@@ -5,7 +5,7 @@
 > - **Click trái 1 lần vào tên file** → Hiện ngay ảnh mẫu nền xám chuẩn `#808080`.
 > - **Click chuột phải vào ảnh** → Bấm **`📋 Copy đường dẫn ảnh (C:\...\*.png)`** → Sang `https://hy3d.tencent.ai` bấm Upload → `Ctrl+V` + `Enter` là nạp xong trong 1 giây!
 
-Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riêng `47` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
+Tổng số mô hình cần dựng mới: **`89` mô hình** *(đã tách riêng `47` mô hình đã có sẵn `.glb` ở cuối file để không dựng trùng)*.
 
 ---
 
@@ -16,118 +16,10 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 
 ---
 
-## 0. LÀNG THÁT ĐOÀI, ĐÔI CHÓ QUÝT & CỤP VÀ CÁC NPC — 13 MÔ HÌNH
+## 0. NPC LÀNG THÁT ĐOÀI — 3 MÔ HÌNH
 
 <details>
-<summary><b>01.</b> <code>lang_dinh_5_gian.glb</code> — <b>Đình Làng Thát Đoài 5 Gian (Mái ngói mũi hài &amp; Đôi Nghê Đá)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/lang_dinh_5_gian.png" alt="Đình Làng Thát Đoài 5 Gian (Mái ngói mũi hài &amp; Đôi Nghê Đá)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_dinh_5_gian.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_dinh_5_gian.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 13.5m × 6.5m × 8.6m | Đáy nền đá xanh y=0, mặt tiền hướng +Z | 8.500 tris
-- **Prompt tiếng Anh:** `3D game asset, traditional 5-bay Northern Vietnamese communal temple Dinh Lang, dark ironwood columns, curved reddish-brown mossy fish-scale tiled roof with upturned dragon-tail eaves, carved bluestone plinth with 5 front steps and twin stone Nghe guardian statues, PBR`
-
-</details>
-
-<details>
-<summary><b>02.</b> <code>lang_cay_da_mieu.glb</code> — <b>Cây Đa Cổ Thụ Nghìn Năm &amp; Miếu Gốc Đa</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/lang_cay_da_mieu.png" alt="Cây Đa Cổ Thụ Nghìn Năm &amp; Miếu Gốc Đa" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cay_da_mieu.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cay_da_mieu.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 9.5m × 8.8m × 9.5m | Tâm gốc đa y=0, miếu gạch hướng +Z | 7.200 tris
-- **Prompt tiếng Anh:** `3D game asset, ancient giant Vietnamese village banyan tree Cay Da with gnarled buttress roots, hanging aerial roots, lush golden-lit green canopy, and a weathered small red-brick root shrine with curved tiled roof and bronze incense bowl at its base, PBR`
-
-</details>
-
-<details>
-<summary><b>03.</b> <code>lang_gieng_da_ong.glb</code> — <b>Giếng Nước Đá Ong Tròn Xứ Đoài (Rêu Phong &amp; Gầu Gỗ)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/lang_gieng_da_ong.png" alt="Giếng Nước Đá Ong Tròn Xứ Đoài (Rêu Phong &amp; Gầu Gỗ)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_gieng_da_ong.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_gieng_da_ong.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.6m × 0.96m × 2.6m | Đáy sân đá y=0 | 2.600 tris
-- **Prompt tiếng Anh:** `3D game asset, round traditional Northern Vietnamese Xu Doai village well built from porous reddish-brown honeycomb laterite stone blocks covered with weathered green moss, carved grey stone rim, wooden water bucket beside well, PBR`
-
-</details>
-
-<details>
-<summary><b>04.</b> <code>lang_lo_ren_da_sy.glb</code> — <b>Lò Rèn Đa Sỹ (Mái tranh, Ống khói gạch, Lửa bễ, Đe sắt &amp; Giá thương)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/lang_lo_ren_da_sy.png" alt="Lò Rèn Đa Sỹ (Mái tranh, Ống khói gạch, Lửa bễ, Đe sắt &amp; Giá thương)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_lo_ren_da_sy.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_lo_ren_da_sy.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 5.8m × 4.2m × 4.3m | Đáy cột y=0, mặt lò hướng +Z | 5.400 tris
-- **Prompt tiếng Anh:** `3D game asset, traditional Vietnamese village thatched-roof blacksmith forge shed with red-brick furnace glowing with hot coals, brick chimney, heavy iron anvil mounted on a thick tree stump, wooden workbench, and wooden spear weapon rack, PBR`
-
-</details>
-
-<details>
-<summary><b>05.</b> <code>lang_sap_cho_tre.glb</code> — <b>Sạp Chợ Tre Bà Hàng (Mái liếp tre, Thúng mẹt &amp; Chum sành nâu)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/lang_sap_cho_tre.png" alt="Sạp Chợ Tre Bà Hàng (Mái liếp tre, Thúng mẹt &amp; Chum sành nâu)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_sap_cho_tre.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_sap_cho_tre.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 4.5m × 2.5m × 3.0m | Đáy cột tre y=0, mặt sạp hướng +Z | 3.800 tris
-- **Prompt tiếng Anh:** `3D game asset, rustic Vietnamese village slatted bamboo market stall awning, woven bamboo table, round woven bamboo baskets and trays with dried goods, and glossy brown glazed terracotta jars on ground, PBR`
-
-</details>
-
-<details>
-<summary><b>06.</b> <code>lang_hien_thuoc_nam.glb</code> — <b>Hiên Thuốc Nam Ông Lang (Mái ngói, 5 Mẹt thảo dược &amp; Bầu hồ lô)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/lang_hien_thuoc_nam.png" alt="Hiên Thuốc Nam Ông Lang (Mái ngói, 5 Mẹt thảo dược &amp; Bầu hồ lô)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_hien_thuoc_nam.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_hien_thuoc_nam.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 5.9m × 4.1m × 4.7m | Đáy cột y=0, bậc thềm hướng +Z | 5.200 tris
-- **Prompt tiếng Anh:** `3D game asset, traditional Vietnamese wooden herbalist house porch with weathered reddish-brown fish-scale tiled roof, raised wooden deck with 3 wooden steps, 5 round woven bamboo herb-drying trays with colorful herbs, and hanging dried bottle gourds, PBR`
-
-</details>
-
-<details>
-<summary><b>07.</b> <code>lang_cho_quyt.glb</code> — <b>Chó Cỏ &#x27;Quýt&#x27; (Lông đen pha vàng, 4 mắt, Tai vểnh, Đuôi cong)</b> <i>(Làng Thát Đoài · Chó cỏ sân đình)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/lang_cho_quyt.png" alt="Chó Cỏ &#x27;Quýt&#x27; (Lông đen pha vàng, 4 mắt, Tai vểnh, Đuôi cong)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cho_quyt.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cho_quyt.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.35m × 0.58m × 0.76m | 4 bàn chân y=0, tư thế đứng chuẩn gắn xương 4 chân, mặt hướng +Z | 3.200 tris
-- **Prompt tiếng Anh:** `3D game character asset, medium native Vietnamese village dog Cho Co named Quyt, black saddle back blending into warm roasted golden-tan muzzle chest and legs, tan eyebrow pips, alert upright pointed prick ears, upward-curved sickle tail, standing symmetrical pose for quadruped rigging, PBR`
-
-</details>
-
-<details>
-<summary><b>08.</b> <code>lang_cho_cup.glb</code> — <b>Chó Con &#x27;Cụp&#x27; (~1 tháng tuổi, Đen điểm đốm trắng, Tai cụp, Mặt rất hiền)</b> <i>(Làng Thát Đoài · Cún con 1 tháng tuổi)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/lang_cho_cup.png" alt="Chó Con &#x27;Cụp&#x27; (~1 tháng tuổi, Đen điểm đốm trắng, Tai cụp, Mặt rất hiền)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cho_cup.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cho_cup.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.22m × 0.30m × 0.38m | 4 bàn chân y=0, tư thế cún con mũm mĩm mặt hướng +Z | 2.800 tris
-- **Prompt tiếng Anh:** `3D game character asset, tiny chubby 1-month-old Vietnamese puppy named Cup, soft jet-black fur with small white spots on chest bib four paw tips forehead dot and tail tip, soft drooping floppy puppy ears, big round gentle innocent dark eyes, cute chubby proportions, PBR`
-
-</details>
-
-<details>
-<summary><b>09.</b> <code>npc_thu_tu.glb</code> — <b>Ông Thủ Từ Đình Làng (Áo dài khăn xếp, Râu bạc)</b> <i>(Làng Thát Đoài · NPC Kho đồ)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/npc_thu_tu.png" alt="Ông Thủ Từ Đình Làng (Áo dài khăn xếp, Râu bạc)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_thu_tu.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_thu_tu.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.68m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris
-- **Prompt tiếng Anh:** `3D game character asset, kindly elderly Northern Vietnamese village temple keeper Ong Thu Tu in traditional dark crimson-brown long robe ao dai and black khan xep turban, long silver-white goatee beard, symmetrical A-pose for rigging, PBR`
-
-</details>
-
-<details>
-<summary><b>10.</b> <code>npc_tho_ren.glb</code> — <b>Thợ Rèn Đa Sỹ (Áo nâu xắn tay, Tạp dề da, Khăn đỏ buộc đầu)</b> <i>(Làng Thát Đoài · NPC Lò rèn)</i></summary>
+<summary><b>01.</b> <code>npc_tho_ren.glb</code> — <b>Thợ Rèn Đa Sỹ (Áo nâu xắn tay, Tạp dề da, Khăn đỏ buộc đầu)</b> <i>(Làng Thát Đoài · NPC Lò rèn)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/npc_tho_ren.png" alt="Thợ Rèn Đa Sỹ (Áo nâu xắn tay, Tạp dề da, Khăn đỏ buộc đầu)" width="340" /></p>
 
@@ -139,19 +31,7 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>11.</b> <code>npc_ong_lang.glb</code> — <b>Ông Lang Thuốc Nam (Áo chàm, Khăn vấn, Đeo bầu hồ lô thuốc)</b> <i>(Làng Thát Đoài · NPC Hiên thuốc)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/npc_ong_lang.png" alt="Ông Lang Thuốc Nam (Áo chàm, Khăn vấn, Đeo bầu hồ lô thuốc)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_ong_lang.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_ong_lang.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.67m | Đáy bàn chân y=0, A-pose đối xứng gắn xương Mixamo | 4.200 tris
-- **Prompt tiếng Anh:** `3D game character asset, wise elderly Vietnamese herbalist doctor Ong Lang wearing indigo-brown traditional robe, dark cloth turban, dried double-bulb medicine gourd tied at waist sash, white goatee, symmetrical A-pose for rigging, PBR`
-
-</details>
-
-<details>
-<summary><b>12.</b> <code>npc_ba_hang.glb</code> — <b>Bà Hàng Chợ Phiên (Áo tứ thân, Yếm đào, Khăn mỏ quạ)</b> <i>(Làng Thát Đoài · NPC Chợ phiên)</i></summary>
+<summary><b>02.</b> <code>npc_ba_hang.glb</code> — <b>Bà Hàng Chợ Phiên (Áo tứ thân, Yếm đào, Khăn mỏ quạ)</b> <i>(Làng Thát Đoài · NPC Chợ phiên)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/npc_ba_hang.png" alt="Bà Hàng Chợ Phiên (Áo tứ thân, Yếm đào, Khăn mỏ quạ)" width="340" /></p>
 
@@ -163,7 +43,7 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>13.</b> <code>npc_co_lai_do_lam.glb</code> — <b>Cô Lái Đò Lam (Áo bà ba chàm ngọc, Tóc tết, Nón lá đeo lưng)</b> <i>(Làng Thát Đoài · NPC Bến đò Ao Sen)</i></summary>
+<summary><b>03.</b> <code>npc_co_lai_do_lam.glb</code> — <b>Cô Lái Đò Lam (Áo bà ba chàm ngọc, Tóc tết, Nón lá đeo lưng)</b> <i>(Làng Thát Đoài · NPC Bến đò Ao Sen)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/npc_co_lai_do_lam.png" alt="Cô Lái Đò Lam (Áo bà ba chàm ngọc, Tóc tết, Nón lá đeo lưng)" width="340" /></p>
 
@@ -812,12 +692,12 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 
 ---
 
-## IV. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — 28 MÔ HÌNH
+## IV. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — 9 MÔ HÌNH
 
 <details>
-<summary><b>01.</b> <code>m02_vach_thac_da_bac.glb</code> — <b>Vách Đá Thác Đá Bạc Thượng Nguồn</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
+<summary><b>01.</b> <code>m02_vach_thac_da_bac.glb</code> — <b>⭐ Điểm nhấn: Vách Đá Thác Đá Bạc Thượng Nguồn</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m02_vach_thac_da_bac.png" alt="Vách Đá Thác Đá Bạc Thượng Nguồn" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m02_vach_thac_da_bac.png" alt="⭐ Điểm nhấn: Vách Đá Thác Đá Bạc Thượng Nguồn" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m02_vach_thac_da_bac.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m02_vach_thac_da_bac.glb`
@@ -827,45 +707,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>02.</b> <code>m02_cau_go_day_thung.glb</code> — <b>Cầu Gỗ Dây Thừng Rêu Phong</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
+<summary><b>02.</b> <code>m03_xac_chien_thuyen_vo.glb</code> — <b>⭐ Điểm nhấn: Xác Chiến Thuyền Cổ Vỡ Đôi Mắc Cọc</b> <i>(Map 3 · Bãi Cọc Bạch Đằng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m02_cau_go_day_thung.png" alt="Cầu Gỗ Dây Thừng Rêu Phong" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m02_cau_go_day_thung.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m02_cau_go_day_thung.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 7.6m × 1.5m × 16.0m | Tâm đáy minY=0 | 2.800 tris
-- **Prompt tiếng Anh:** `Ancient weathered dark ironwood plank bridge overgrown with wet moss, thick timber posts with bronze bands and sagging hemp rope handrails, PBR`
-
-</details>
-
-<details>
-<summary><b>03.</b> <code>m02_mach_linh_tuyen.glb</code> — <b>Bệ Đá Cuội Mạch Linh Tuyền (Tương tác hồi máu)</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m02_mach_linh_tuyen.png" alt="Bệ Đá Cuội Mạch Linh Tuyền (Tương tác hồi máu)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m02_mach_linh_tuyen.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m02_mach_linh_tuyen.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 4.6m × 0.45m × 4.6m | Tâm đáy minY=0 | 1.200 tris
-- **Prompt tiếng Anh:** `Circular silver river-cobble spring basin inlaid with ancient Vietnamese Dong Son bronze wave runes, glowing turquoise water pool, PBR`
-
-</details>
-
-<details>
-<summary><b>04.</b> <code>m03_coc_go_lim_bach_dang.glb</code> — <b>Cọc Gỗ Lim Bạch Đằng Bịt Đồng</b> <i>(Map 3 · Bãi Cọc Bạch Đằng)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m03_coc_go_lim_bach_dang.png" alt="Cọc Gỗ Lim Bạch Đằng Bịt Đồng" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m03_coc_go_lim_bach_dang.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m03_coc_go_lim_bach_dang.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.55m × 3.4m × 0.55m | Đáy gốc cọc minY=0 | 650 tris
-- **Prompt tiếng Anh:** `Sharpened ancient Vietnamese Bach Dang ironwood river stake, wet dark bark, verdigris oxidized bronze reinforcing collar band near sharp conical tip, PBR`
-
-</details>
-
-<details>
-<summary><b>05.</b> <code>m03_xac_chien_thuyen_vo.glb</code> — <b>Xác Chiến Thuyền Cổ Vỡ Đôi Mắc Cọc</b> <i>(Map 3 · Bãi Cọc Bạch Đằng)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m03_xac_chien_thuyen_vo.png" alt="Xác Chiến Thuyền Cổ Vỡ Đôi Mắc Cọc" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m03_xac_chien_thuyen_vo.png" alt="⭐ Điểm nhấn: Xác Chiến Thuyền Cổ Vỡ Đôi Mắc Cọc" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m03_xac_chien_thuyen_vo.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m03_xac_chien_thuyen_vo.glb`
@@ -875,21 +719,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>06.</b> <code>m03_tru_coc_dong_tran_giang.glb</code> — <b>Trụ Cọc Đồng Trấn Giang (Tương tác)</b> <i>(Map 3 · Bãi Cọc Bạch Đằng)</i></summary>
+<summary><b>03.</b> <code>m04_dai_tru_thach_nhu.glb</code> — <b>⭐ Điểm nhấn: Đại Trụ Thạch Nhũ Chống Trời &amp; Ốc Hóa Thạch</b> <i>(Map 4 · Hang Con Moong)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m03_tru_coc_dong_tran_giang.png" alt="Trụ Cọc Đồng Trấn Giang (Tương tác)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m03_tru_coc_dong_tran_giang.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m03_tru_coc_dong_tran_giang.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.8m × 2.1m × 1.8m | Tâm đáy minY=0 | 1.400 tris
-- **Prompt tiếng Anh:** `Master river-sealing wooden stake capped with heavy octagonal verdigris Dong Son bronze head engraved with Lac birds, muddy estuary stone base, PBR`
-
-</details>
-
-<details>
-<summary><b>07.</b> <code>m04_dai_tru_thach_nhu.glb</code> — <b>Đại Trụ Thạch Nhũ Chống Trời &amp; Ốc Hóa Thạch</b> <i>(Map 4 · Hang Con Moong)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m04_dai_tru_thach_nhu.png" alt="Đại Trụ Thạch Nhũ Chống Trời &amp; Ốc Hóa Thạch" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m04_dai_tru_thach_nhu.png" alt="⭐ Điểm nhấn: Đại Trụ Thạch Nhũ Chống Trời &amp; Ốc Hóa Thạch" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m04_dai_tru_thach_nhu.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m04_dai_tru_thach_nhu.glb`
@@ -899,33 +731,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>08.</b> <code>m04_vach_khac_thu_co.glb</code> — <b>Bia Đá Khắc Hươu Cổ &amp; Chim Lạc Phát Sáng</b> <i>(Map 4 · Hang Con Moong)</i></summary>
+<summary><b>04.</b> <code>m05_vom_dong_ham_rong.glb</code> — <b>⭐ Điểm nhấn: Vòm Thủy Động Hàm Rồng Tràng An</b> <i>(Map 5 · Thủy Động Tràng An)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m04_vach_khac_thu_co.png" alt="Bia Đá Khắc Hươu Cổ &amp; Chim Lạc Phát Sáng" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m04_vach_khac_thu_co.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m04_vach_khac_thu_co.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.9m × 2.8m × 0.95m | Tâm đáy minY=0 | 1.500 tris
-- **Prompt tiếng Anh:** `Prehistoric dark limestone cave stele monolith engraved with glowing golden-amber ancient deer, sun-star and Lac bird petroglyphs, small stone fire bowl at base, strictly NO human skulls, PBR`
-
-</details>
-
-<details>
-<summary><b>09.</b> <code>m04_thach_nhu_roi.glb</code> — <b>Cụm Thạch Nhũ Rung Chấn (Bẫy rơi)</b> <i>(Map 4 · Hang Con Moong)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m04_thach_nhu_roi.png" alt="Cụm Thạch Nhũ Rung Chấn (Bẫy rơi)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m04_thach_nhu_roi.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m04_thach_nhu_roi.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.0m × 2.3m × 1.0m | Pivot tại mặt phẳng đỉnh trên cùng | 700 tris
-- **Prompt tiếng Anh:** `Jagged cluster of wet cave limestone stalactite spikes pointing downward, pivot at flat top base, glowing amber mineral cracks, PBR`
-
-</details>
-
-<details>
-<summary><b>10.</b> <code>m05_vom_dong_ham_rong.glb</code> — <b>Vòm Thủy Động Hàm Rồng Tràng An</b> <i>(Map 5 · Thủy Động Tràng An)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m05_vom_dong_ham_rong.png" alt="Vòm Thủy Động Hàm Rồng Tràng An" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m05_vom_dong_ham_rong.png" alt="⭐ Điểm nhấn: Vòm Thủy Động Hàm Rồng Tràng An" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m05_vom_dong_ham_rong.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m05_vom_dong_ham_rong.glb`
@@ -935,33 +743,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>11.</b> <code>m05_thuyen_rong_co_xich.glb</code> — <b>Thuyền Rồng Gỗ Cổ 25m Neo Xích Đồng</b> <i>(Map 5 · Thủy Động Tràng An)</i></summary>
+<summary><b>05.</b> <code>m06_hai_van_quan.glb</code> — <b>⭐ Điểm nhấn: Cửa Ải Hải Vân Quan &amp; Vọng Hải Lâu</b> <i>(Map 6 · Đèo Hải Vân)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m05_thuyen_rong_co_xich.png" alt="Thuyền Rồng Gỗ Cổ 25m Neo Xích Đồng" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m05_thuyen_rong_co_xich.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m05_thuyen_rong_co_xich.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 8.6m × 3.2m × 19.5m | Tâm đáy thuyền minY=0 | 7.200 tris
-- **Prompt tiếng Anh:** `Ancient 25m half-sunken carved dark wooden Vietnamese ceremonial Dragon Boat with walkable planked deck, sculpted bronze-trimmed dragon figurehead prow, upturned tail stern, heavy oxidized bronze anchor chains, PBR`
-
-</details>
-
-<details>
-<summary><b>12.</b> <code>m05_hoa_dang_hoa_sung.glb</code> — <b>Đèn Hoa Đăng Đồng Cổ &amp; Hoa Súng Tím</b> <i>(Map 5 · Thủy Động Tràng An)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m05_hoa_dang_hoa_sung.png" alt="Đèn Hoa Đăng Đồng Cổ &amp; Hoa Súng Tím" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m05_hoa_dang_hoa_sung.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m05_hoa_dang_hoa_sung.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 0.45m × 1.4m | Mặt nước y=0 | 900 tris
-- **Prompt tiếng Anh:** `Floating antique bronze lotus lantern glowing with warm golden candlelight beside glowing violet water-lily blossoms on dark green lily pads, PBR`
-
-</details>
-
-<details>
-<summary><b>13.</b> <code>m06_hai_van_quan.glb</code> — <b>Cửa Ải Hải Vân Quan &amp; Vọng Hải Lâu</b> <i>(Map 6 · Đèo Hải Vân)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m06_hai_van_quan.png" alt="Cửa Ải Hải Vân Quan &amp; Vọng Hải Lâu" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m06_hai_van_quan.png" alt="⭐ Điểm nhấn: Cửa Ải Hải Vân Quan &amp; Vọng Hải Lâu" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m06_hai_van_quan.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m06_hai_van_quan.glb`
@@ -971,33 +755,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>14.</b> <code>m06_than_cong_dong_xanh.glb</code> — <b>Thần Công Đồng Xanh Cổ Trên Bờ Thành</b> <i>(Map 6 · Đèo Hải Vân)</i></summary>
+<summary><b>06.</b> <code>m07_nha_san_mai_chau.glb</code> — <b>⭐ Điểm nhấn: Nhà Sàn Gỗ Mái Lá Khau Cút Mai Châu</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m06_than_cong_dong_xanh.png" alt="Thần Công Đồng Xanh Cổ Trên Bờ Thành" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m06_than_cong_dong_xanh.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m06_than_cong_dong_xanh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.2m × 1.3m × 2.6m | Đáy bánh xe minY=0 | 1.900 tris
-- **Prompt tiếng Anh:** `Antique 19th-century Vietnamese oxidized verdigris green-bronze coastal fortress cannon mounted on weathered dark ironwood wheeled carriage, PBR`
-
-</details>
-
-<details>
-<summary><b>15.</b> <code>m06_dai_ky_dong_son.glb</code> — <b>Đại Kỳ Đỏ Đông Sơn Phần Phật</b> <i>(Map 6 · Đèo Hải Vân)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m06_dai_ky_dong_son.png" alt="Đại Kỳ Đỏ Đông Sơn Phần Phật" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m06_dai_ky_dong_son.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m06_dai_ky_dong_son.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.8m × 3.9m × 0.35m | Đáy cán cờ minY=0 | 800 tris
-- **Prompt tiếng Anh:** `Tattered ancient crimson Vietnamese war banner emblazoned with golden 12-ray Dong Son sun-drum emblem on tall dark wooden spear pole, PBR`
-
-</details>
-
-<details>
-<summary><b>16.</b> <code>m07_nha_san_mai_chau.glb</code> — <b>Nhà Sàn Gỗ Mái Lá Khau Cút Mai Châu</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m07_nha_san_mai_chau.png" alt="Nhà Sàn Gỗ Mái Lá Khau Cút Mai Châu" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m07_nha_san_mai_chau.png" alt="⭐ Điểm nhấn: Nhà Sàn Gỗ Mái Lá Khau Cút Mai Châu" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m07_nha_san_mai_chau.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m07_nha_san_mai_chau.glb`
@@ -1007,45 +767,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>17.</b> <code>m07_guong_nuoc_tre.glb</code> — <b>Guồng Nước 12 Ống Tre Bản Cổ</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
+<summary><b>07.</b> <code>m08_gieng_ngam_bep_am.glb</code> — <b>⭐ Điểm nhấn: Giếng Nước Ngầm Đá Ong &amp; Bếp Âm Hoàng Cầm</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m07_guong_nuoc_tre.png" alt="Guồng Nước 12 Ống Tre Bản Cổ" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m07_guong_nuoc_tre.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m07_guong_nuoc_tre.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.8m × 4.8m × 4.8m | Chân giá gỗ minY=0 (bánh guồng tách trục quay) | 2.400 tris
-- **Prompt tiếng Anh:** `Traditional Vietnamese highland bamboo and dark timber waterwheel with 12 bamboo water tubes and woven paddles, A-frame timber stand and bamboo aqueduct flume, PBR`
-
-</details>
-
-<details>
-<summary><b>18.</b> <code>m07_chieng_dong_dau_ban.glb</code> — <b>Chiêng Đồng Đầu Bản (Tương tác sóng âm Kim)</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m07_chieng_dong_dau_ban.png" alt="Chiêng Đồng Đầu Bản (Tương tác sóng âm Kim)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m07_chieng_dong_dau_ban.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m07_chieng_dong_dau_ban.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.7m × 2.5m × 0.75m | Chân khung gỗ minY=0 | 1.600 tris
-- **Prompt tiếng Anh:** `Ornate Dong Son sun-star bronze gong with raised central boss suspended on carved dark timber gateway frame, PBR`
-
-</details>
-
-<details>
-<summary><b>19.</b> <code>m08_nap_ham_u_moi.glb</code> — <b>Nắp Hầm Gỗ Ngụy Trang Lá Khô &amp; Ụ Mối Thông Hơi</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m08_nap_ham_u_moi.png" alt="Nắp Hầm Gỗ Ngụy Trang Lá Khô &amp; Ụ Mối Thông Hơi" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m08_nap_ham_u_moi.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m08_nap_ham_u_moi.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.4m × 1.2m × 1.4m | Mặt đất minY=0 | 1.100 tris
-- **Prompt tiếng Anh:** `Camouflaged slatted dark-wood subterranean trapdoor hatch covered in dry forest leaves cracked slightly open with warm firelight, paired with conical red-clay termite mound air vent, PBR`
-
-</details>
-
-<details>
-<summary><b>20.</b> <code>m08_gieng_ngam_bep_am.glb</code> — <b>Giếng Nước Ngầm Đá Ong &amp; Bếp Âm Hoàng Cầm</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m08_gieng_ngam_bep_am.png" alt="Giếng Nước Ngầm Đá Ong &amp; Bếp Âm Hoàng Cầm" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m08_gieng_ngam_bep_am.png" alt="⭐ Điểm nhấn: Giếng Nước Ngầm Đá Ong &amp; Bếp Âm Hoàng Cầm" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m08_gieng_ngam_bep_am.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m08_gieng_ngam_bep_am.glb`
@@ -1055,45 +779,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>21.</b> <code>m08_bay_ham_chong_tre.glb</code> — <b>Bẫy Hầm Chông Tre Bật Nắp (Bẫy địa đạo)</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
+<summary><b>08.</b> <code>m09_nui_son_tinh_chan_lu.glb</code> — <b>⭐ Điểm nhấn: Núi Đá Phù Văn Sơn Tinh Đè Xúc Tu Hóa Đá</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m08_bay_ham_chong_tre.png" alt="Bẫy Hầm Chông Tre Bật Nắp (Bẫy địa đạo)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m08_bay_ham_chong_tre.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m08_bay_ham_chong_tre.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.0m × 0.85m × 2.0m | Viền miệng hầm y=0 | 1.300 tris
-- **Prompt tiếng Anh:** `Ancient subterranean split woven-bamboo pitfall trapdoor grate opening over sharpened bamboo punji stakes in dark red-clay pit, NO bones, PBR`
-
-</details>
-
-<details>
-<summary><b>22.</b> <code>m08_ong_thong_khoi_hoa.glb</code> — <b>Ống Thông Khói Phụt Linh Hỏa (Tương tác)</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m08_ong_thong_khoi_hoa.png" alt="Ống Thông Khói Phụt Linh Hỏa (Tương tác)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m08_ong_thong_khoi_hoa.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m08_ong_thong_khoi_hoa.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.1m × 1.7m × 1.1m | Tâm đáy minY=0 | 1.100 tris
-- **Prompt tiếng Anh:** `Ancient banded red-terracotta and bronze subterranean kiln fire-vent chimney glowing with molten ember core at top, PBR`
-
-</details>
-
-<details>
-<summary><b>23.</b> <code>m09_tam_quan_den_thuong.glb</code> — <b>Cổng Tam Quan Đá &amp; Thành Rồng Đền Thượng (Tôn nghiêm)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m09_tam_quan_den_thuong.png" alt="Cổng Tam Quan Đá &amp; Thành Rồng Đền Thượng (Tôn nghiêm)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m09_tam_quan_den_thuong.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m09_tam_quan_den_thuong.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 16.0m × 5.5m × 9.5m | Tâm đáy bậc thềm minY=0 | 6.800 tris
-- **Prompt tiếng Anh:** `Majestic intact ancient Vietnamese mossy grey-stone Tam Quan triple-arch temple gate with two-tier curved yin-yang tile roofs, golden lotus finials, carved stone dragon staircase balustrades and bronze tripod incense censers, dignified and sacred, PBR`
-
-</details>
-
-<details>
-<summary><b>24.</b> <code>m09_nui_son_tinh_chan_lu.glb</code> — <b>Núi Đá Phù Văn Sơn Tinh Đè Xúc Tu Hóa Đá</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m09_nui_son_tinh_chan_lu.png" alt="Núi Đá Phù Văn Sơn Tinh Đè Xúc Tu Hóa Đá" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m09_nui_son_tinh_chan_lu.png" alt="⭐ Điểm nhấn: Núi Đá Phù Văn Sơn Tinh Đè Xúc Tu Hóa Đá" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m09_nui_son_tinh_chan_lu.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m09_nui_son_tinh_chan_lu.glb`
@@ -1103,21 +791,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>25.</b> <code>m09_chuong_dong_ho_thanh.glb</code> — <b>Gác Chuông Đồng Hộ Thánh (Tăng chí mạng)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
+<summary><b>09.</b> <code>m10_sung_rong_hoa_thach.glb</code> — <b>⭐ Điểm nhấn: Đôi Sừng Rồng Hóa Thạch Nứt Mạch Vàng (16m)</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m09_chuong_dong_ho_thanh.png" alt="Gác Chuông Đồng Hộ Thánh (Tăng chí mạng)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m09_chuong_dong_ho_thanh.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m09_chuong_dong_ho_thanh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 2.8m × 3.8m × 2.8m | Tâm bệ đá minY=0 | 2.600 tris
-- **Prompt tiếng Anh:** `Sacred four-pillar stone temple belfry with curved yin-yang tile roof housing a gleaming golden-bronze Vietnamese temple bell embossed with dragons, PBR`
-
-</details>
-
-<details>
-<summary><b>26.</b> <code>m10_sung_rong_hoa_thach.glb</code> — <b>Đôi Sừng Rồng Hóa Thạch Nứt Mạch Vàng (16m)</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m10_sung_rong_hoa_thach.png" alt="Đôi Sừng Rồng Hóa Thạch Nứt Mạch Vàng (16m)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m10_sung_rong_hoa_thach.png" alt="⭐ Điểm nhấn: Đôi Sừng Rồng Hóa Thạch Nứt Mạch Vàng (16m)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m10_sung_rong_hoa_thach.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m10_sung_rong_hoa_thach.glb`
@@ -1126,150 +802,510 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 
 </details>
 
+---
+
+## V. DÙNG LẠI ĐỒ CÓ SẴN, ĐỔI MÀU HOẶC VÂN BỀ MẶT (KHÔNG DỰNG MỚI) — 41 MÓN
+
 <details>
-<summary><b>27.</b> <code>m10_mat_rong_thuc_tinh.glb</code> — <b>Gờ Đá Mắt Rồng Nóng Chảy Thức Tỉnh</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
+<summary><b>01.</b> <code>m02_cau_go_day_thung.glb</code> — <b>Cầu Gỗ Dây Thừng Rêu Phong</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m02_cau_go_day_thung.png" alt="Cầu Gỗ Dây Thừng Rêu Phong" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m02_cau_go_day_thung.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m02_cau_go_day_thung.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>02.</b> <code>m02_mach_linh_tuyen.glb</code> — <b>Bệ Đá Cuội Mạch Linh Tuyền (Tương tác hồi máu)</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m02_mach_linh_tuyen.png" alt="Bệ Đá Cuội Mạch Linh Tuyền (Tương tác hồi máu)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m02_mach_linh_tuyen.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m02_mach_linh_tuyen.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>03.</b> <code>m03_coc_go_lim_bach_dang.glb</code> — <b>Cọc Gỗ Lim Bạch Đằng Bịt Đồng</b> <i>(Map 3 · Bãi Cọc Bạch Đằng)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m03_coc_go_lim_bach_dang.png" alt="Cọc Gỗ Lim Bạch Đằng Bịt Đồng" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m03_coc_go_lim_bach_dang.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m03_coc_go_lim_bach_dang.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>04.</b> <code>m03_tru_coc_dong_tran_giang.glb</code> — <b>Trụ Cọc Đồng Trấn Giang (Tương tác)</b> <i>(Map 3 · Bãi Cọc Bạch Đằng)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m03_tru_coc_dong_tran_giang.png" alt="Trụ Cọc Đồng Trấn Giang (Tương tác)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m03_tru_coc_dong_tran_giang.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m03_tru_coc_dong_tran_giang.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>05.</b> <code>m04_vach_khac_thu_co.glb</code> — <b>Bia Đá Khắc Hươu Cổ &amp; Chim Lạc Phát Sáng</b> <i>(Map 4 · Hang Con Moong)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m04_vach_khac_thu_co.png" alt="Bia Đá Khắc Hươu Cổ &amp; Chim Lạc Phát Sáng" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m04_vach_khac_thu_co.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m04_vach_khac_thu_co.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>06.</b> <code>m04_thach_nhu_roi.glb</code> — <b>Cụm Thạch Nhũ Rung Chấn (Bẫy rơi)</b> <i>(Map 4 · Hang Con Moong)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m04_thach_nhu_roi.png" alt="Cụm Thạch Nhũ Rung Chấn (Bẫy rơi)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m04_thach_nhu_roi.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m04_thach_nhu_roi.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>07.</b> <code>m05_thuyen_rong_co_xich.glb</code> — <b>Thuyền Rồng Gỗ Cổ 25m Neo Xích Đồng</b> <i>(Map 5 · Thủy Động Tràng An)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m05_thuyen_rong_co_xich.png" alt="Thuyền Rồng Gỗ Cổ 25m Neo Xích Đồng" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m05_thuyen_rong_co_xich.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m05_thuyen_rong_co_xich.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>08.</b> <code>m05_hoa_dang_hoa_sung.glb</code> — <b>Đèn Hoa Đăng Đồng Cổ &amp; Hoa Súng Tím</b> <i>(Map 5 · Thủy Động Tràng An)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m05_hoa_dang_hoa_sung.png" alt="Đèn Hoa Đăng Đồng Cổ &amp; Hoa Súng Tím" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m05_hoa_dang_hoa_sung.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m05_hoa_dang_hoa_sung.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>09.</b> <code>m06_than_cong_dong_xanh.glb</code> — <b>Thần Công Đồng Xanh Cổ Trên Bờ Thành</b> <i>(Map 6 · Đèo Hải Vân)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m06_than_cong_dong_xanh.png" alt="Thần Công Đồng Xanh Cổ Trên Bờ Thành" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m06_than_cong_dong_xanh.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m06_than_cong_dong_xanh.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>10.</b> <code>m06_dai_ky_dong_son.glb</code> — <b>Đại Kỳ Đỏ Đông Sơn Phần Phật</b> <i>(Map 6 · Đèo Hải Vân)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m06_dai_ky_dong_son.png" alt="Đại Kỳ Đỏ Đông Sơn Phần Phật" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m06_dai_ky_dong_son.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m06_dai_ky_dong_son.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>11.</b> <code>m07_guong_nuoc_tre.glb</code> — <b>Guồng Nước 12 Ống Tre Bản Cổ</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m07_guong_nuoc_tre.png" alt="Guồng Nước 12 Ống Tre Bản Cổ" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m07_guong_nuoc_tre.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m07_guong_nuoc_tre.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>12.</b> <code>m07_chieng_dong_dau_ban.glb</code> — <b>Chiêng Đồng Đầu Bản (Tương tác sóng âm Kim)</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m07_chieng_dong_dau_ban.png" alt="Chiêng Đồng Đầu Bản (Tương tác sóng âm Kim)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m07_chieng_dong_dau_ban.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m07_chieng_dong_dau_ban.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>13.</b> <code>m08_nap_ham_u_moi.glb</code> — <b>Nắp Hầm Gỗ Ngụy Trang Lá Khô &amp; Ụ Mối Thông Hơi</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m08_nap_ham_u_moi.png" alt="Nắp Hầm Gỗ Ngụy Trang Lá Khô &amp; Ụ Mối Thông Hơi" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m08_nap_ham_u_moi.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m08_nap_ham_u_moi.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>14.</b> <code>m08_bay_ham_chong_tre.glb</code> — <b>Bẫy Hầm Chông Tre Bật Nắp (Bẫy địa đạo)</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m08_bay_ham_chong_tre.png" alt="Bẫy Hầm Chông Tre Bật Nắp (Bẫy địa đạo)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m08_bay_ham_chong_tre.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m08_bay_ham_chong_tre.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>15.</b> <code>m08_ong_thong_khoi_hoa.glb</code> — <b>Ống Thông Khói Phụt Linh Hỏa (Tương tác)</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m08_ong_thong_khoi_hoa.png" alt="Ống Thông Khói Phụt Linh Hỏa (Tương tác)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m08_ong_thong_khoi_hoa.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m08_ong_thong_khoi_hoa.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>16.</b> <code>m09_tam_quan_den_thuong.glb</code> — <b>Cổng Tam Quan Đá &amp; Thành Rồng Đền Thượng (Tôn nghiêm)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m09_tam_quan_den_thuong.png" alt="Cổng Tam Quan Đá &amp; Thành Rồng Đền Thượng (Tôn nghiêm)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m09_tam_quan_den_thuong.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m09_tam_quan_den_thuong.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>17.</b> <code>m09_chuong_dong_ho_thanh.glb</code> — <b>Gác Chuông Đồng Hộ Thánh (Tăng chí mạng)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m09_chuong_dong_ho_thanh.png" alt="Gác Chuông Đồng Hộ Thánh (Tăng chí mạng)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m09_chuong_dong_ho_thanh.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m09_chuong_dong_ho_thanh.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>18.</b> <code>m10_mat_rong_thuc_tinh.glb</code> — <b>Gờ Đá Mắt Rồng Nóng Chảy Thức Tỉnh</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/m10_mat_rong_thuc_tinh.png" alt="Gờ Đá Mắt Rồng Nóng Chảy Thức Tỉnh" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m10_mat_rong_thuc_tinh.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m10_mat_rong_thuc_tinh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 7.2m × 2.4m × 4.8m | Tâm đáy minY=0 | 2.200 tris
-- **Prompt tiếng Anh:** `Massive petrified dark basalt dragon brow ridge framing a colossal glowing molten-gold vertical-slit dragon eye fissure embedded in mountain stone, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>28.</b> <code>m10_dai_tru_xich_dong.glb</code> — <b>Đại Trụ Lục Giác Đông Sơn &amp; Xích Đồng Trấn Thiên</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
+<summary><b>19.</b> <code>m10_dai_tru_xich_dong.glb</code> — <b>Đại Trụ Lục Giác Đông Sơn &amp; Xích Đồng Trấn Thiên</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/m10_dai_tru_xich_dong.png" alt="Đại Trụ Lục Giác Đông Sơn &amp; Xích Đồng Trấn Thiên" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m10_dai_tru_xich_dong.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m10_dai_tru_xich_dong.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 3.1m × 7.0m × 3.1m | Tâm đáy trụ minY=0 | 2.600 tris
-- **Prompt tiếng Anh:** `Towering 7m hexagonal dark basalt totem pillar engraved with glowing golden Dong Son thunder runes, heavy burnished bronze shackle collar and giant golden-bronze chain links, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng 4_bia_da_tran_yem_gay
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng 4_bia_da_tran_yem_gay: phóng to, vân đá đen viền đồng.`
 
 </details>
 
----
-
-## V. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — 9 MÔ HÌNH
-
 <details>
-<summary><b>01.</b> <code>den_m02_chong_cuoi_duoc.glb</code> — <b>Chồng Đá Cuội Cắm Đuốc Dầu (cairn_torch)</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
+<summary><b>20.</b> <code>den_m02_chong_cuoi_duoc.glb</code> — <b>Chồng Đá Cuội Cắm Đuốc Dầu (cairn_torch)</b> <i>(Map 2 · Suối Đá Bạc)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m02_chong_cuoi_duoc.png" alt="Chồng Đá Cuội Cắm Đuốc Dầu (cairn_torch)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m02_chong_cuoi_duoc.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m02_chong_cuoi_duoc.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.85m × 2.15m × 0.85m | fireY = 2.18m | 700 tris
-- **Prompt tiếng Anh:** `Stacked wet river-cobble stone cairn holding a resinous ironwood bamboo torch wrapped in hemp rope, moss accents, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>02.</b> <code>den_m03_coc_treo_den_bao.glb</code> — <b>Cọc Gỗ Lim Treo Đèn Bão Đồng (bach_dang_lantern)</b> <i>(Map 3 · Bãi Cọc Bạch Đằng)</i></summary>
+<summary><b>21.</b> <code>den_m03_coc_treo_den_bao.glb</code> — <b>Cọc Gỗ Lim Treo Đèn Bão Đồng (bach_dang_lantern)</b> <i>(Map 3 · Bãi Cọc Bạch Đằng)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m03_coc_treo_den_bao.png" alt="Cọc Gỗ Lim Treo Đèn Bão Đồng (bach_dang_lantern)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m03_coc_treo_den_bao.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m03_coc_treo_den_bao.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.90m × 2.55m × 0.70m | fireY = 2.02m | 850 tris
-- **Prompt tiếng Anh:** `Tilted sharpened Bach Dang ironwood river stake with bronze band and iron hook suspending an antique bronze storm lantern, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>03.</b> <code>den_m04_chau_lua_da_co.glb</code> — <b>Chậu Lửa Đá Cổ Khắc Hình Thú (cave_brazier)</b> <i>(Map 4 · Hang Con Moong)</i></summary>
+<summary><b>22.</b> <code>den_m04_chau_lua_da_co.glb</code> — <b>Chậu Lửa Đá Cổ Khắc Hình Thú (cave_brazier)</b> <i>(Map 4 · Hang Con Moong)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m04_chau_lua_da_co.png" alt="Chậu Lửa Đá Cổ Khắc Hình Thú (cave_brazier)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m04_chau_lua_da_co.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m04_chau_lua_da_co.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.95m × 1.55m × 0.95m | fireY = 1.58m | 800 tris
-- **Prompt tiếng Anh:** `Prehistoric rough carved limestone stalagmite pedestal topped with round stone ember fire bowl engraved with amber petroglyph lines, NO bones, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>04.</b> <code>den_m05_dai_sen_dong.glb</code> — <b>Đài Sen Đồng Tràng An (lotus_pedestal)</b> <i>(Map 5 · Thủy Động Tràng An)</i></summary>
+<summary><b>23.</b> <code>den_m05_dai_sen_dong.glb</code> — <b>Đài Sen Đồng Tràng An (lotus_pedestal)</b> <i>(Map 5 · Thủy Động Tràng An)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m05_dai_sen_dong.png" alt="Đài Sen Đồng Tràng An (lotus_pedestal)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m05_dai_sen_dong.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m05_dai_sen_dong.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.85m × 1.68m × 0.85m | fireY = 1.72m | 950 tris
-- **Prompt tiếng Anh:** `Weathered karst stone pillar crowned with an 8-petal verdigris Dong Son bronze lotus fire bowl, Vietnamese water-temple prop PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>05.</b> <code>den_m06_chau_lua_thanh_diep.glb</code> — <b>Chậu Lửa Sắt Rèn Thành Điệp (fortress_brazier)</b> <i>(Map 6 · Đèo Hải Vân)</i></summary>
+<summary><b>24.</b> <code>den_m06_chau_lua_thanh_diep.glb</code> — <b>Chậu Lửa Sắt Rèn Thành Điệp (fortress_brazier)</b> <i>(Map 6 · Đèo Hải Vân)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m06_chau_lua_thanh_diep.png" alt="Chậu Lửa Sắt Rèn Thành Điệp (fortress_brazier)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m06_chau_lua_thanh_diep.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m06_chau_lua_thanh_diep.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.92m × 1.82m × 0.92m | fireY = 1.86m | 900 tris
-- **Prompt tiếng Anh:** `Heavy granite fortress battlement plinth supporting a blackened wrought-iron tripod war brazier basket with bronze rivets, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>06.</b> <code>den_m07_cot_tre_den_long.glb</code> — <b>Cột Tre Treo Đèn Lồng Lụa Đỏ (village_lantern)</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
+<summary><b>25.</b> <code>den_m07_cot_tre_den_long.glb</code> — <b>Cột Tre Treo Đèn Lồng Lụa Đỏ (village_lantern)</b> <i>(Map 7 · Thung Lũng Mai Châu)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m07_cot_tre_den_long.png" alt="Cột Tre Treo Đèn Lồng Lụa Đỏ (village_lantern)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m07_cot_tre_den_long.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m07_cot_tre_den_long.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.95m × 2.65m × 0.65m | fireY = 2.12m | 750 tris
-- **Prompt tiếng Anh:** `Curved highland bamboo lantern pole tied with rattan lashing suspending a warm glowing red Vietnamese silk-and-bamboo lantern with tassel, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>07.</b> <code>den_m08_hoc_den_dau_dia_dao.glb</code> — <b>Trụ Gỗ Đá Ong Đặt Đèn Dầu Mù U (tunnel_lamp)</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
+<summary><b>26.</b> <code>den_m08_hoc_den_dau_dia_dao.glb</code> — <b>Trụ Gỗ Đá Ong Đặt Đèn Dầu Mù U (tunnel_lamp)</b> <i>(Map 8 · Địa Đạo Củ Chi)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m08_hoc_den_dau_dia_dao.png" alt="Trụ Gỗ Đá Ong Đặt Đèn Dầu Mù U (tunnel_lamp)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m08_hoc_den_dau_dia_dao.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m08_hoc_den_dau_dia_dao.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.58m × 1.32m × 0.58m | fireY = 1.28m | 650 tris
-- **Prompt tiếng Anh:** `Low subterranean laterite-brick and dark timber tunnel support post holding an antique Vietnamese terracotta coconut-oilwick lamp, NO modern items, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>08.</b> <code>den_m09_dinh_dong_ho_thanh.glb</code> — <b>Đỉnh Đồng Tam Túc Hộ Thánh (temple_censer)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
+<summary><b>27.</b> <code>den_m09_dinh_dong_ho_thanh.glb</code> — <b>Đỉnh Đồng Tam Túc Hộ Thánh (temple_censer)</b> <i>(Map 9 · Chân Núi Tản Viên)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m09_dinh_dong_ho_thanh.png" alt="Đỉnh Đồng Tam Túc Hộ Thánh (temple_censer)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m09_dinh_dong_ho_thanh.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m09_dinh_dong_ho_thanh.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 0.95m × 1.85m × 0.95m | fireY = 1.88m | 1.100 tris
-- **Prompt tiếng Anh:** `Sacred Vietnamese bluestone pedestal supporting an ornate golden-bronze tripod temple incense-and-fire censer embossed with dragon clouds, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
 
 </details>
 
 <details>
-<summary><b>09.</b> <code>den_m10_tru_lua_vay_rong.glb</code> — <b>Trụ Lửa Vảy Rồng Móng Đồng (dragon_brazier)</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
+<summary><b>28.</b> <code>den_m10_tru_lua_vay_rong.glb</code> — <b>Trụ Lửa Vảy Rồng Móng Đồng (dragon_brazier)</b> <i>(Map 10 · Đỉnh Đầu Rồng)</i></summary>
 
 <p><img src="./hinh-dich/tencent-3d/den_m10_tru_lua_vay_rong.png" alt="Trụ Lửa Vảy Rồng Móng Đồng (dragon_brazier)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\den_m10_tru_lua_vay_rong.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\den_m10_tru_lua_vay_rong.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 1.00m × 2.08m × 1.00m | fireY = 2.12m | 1.000 tris
-- **Prompt tiếng Anh:** `Hexagonal dark basalt dragon-scale obsidian pillar riven with glowing molten-gold cracks, crowned with 3 bronze dragon claws holding lightning fire bowl, PBR`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>29.</b> <code>m14_no_than_co_loa.glb</code> — <b>Đài Nỏ Thần Liên Châu Cổ Loa Khổng Lồ</b> <i>(Map 14 · Thành Cổ Loa)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/m14_no_than_co_loa.png" alt="Đài Nỏ Thần Liên Châu Cổ Loa Khổng Lồ" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m14_no_than_co_loa.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m14_no_than_co_loa.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>30.</b> <code>bo_chien_giap_huyen.glb</code> — <b>Bộ Hàn Thiết Chiến Giáp Ngân Văn (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 3 Huyền Giai)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/bo_chien_giap_huyen.png" alt="Bộ Hàn Thiết Chiến Giáp Ngân Văn (A-Pose chuẩn Mixamo)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\bo_chien_giap_huyen.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\do-mac\bo_chien_giap_huyen.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng bo_chien_giap_hoang
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng bo_chien_giap_hoang: chỉ dựng bộ Hoàng Giai, bộ Huyền Giai đổi sang vân thép bạc.`
+
+</details>
+
+<details>
+<summary><b>31.</b> <code>bo_dao_bao_huyen.glb</code> — <b>Bộ Huyền Y Thêu Linh Phù Lam Quang (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 3 Huyền Giai)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/bo_dao_bao_huyen.png" alt="Bộ Huyền Y Thêu Linh Phù Lam Quang (A-Pose chuẩn Mixamo)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\bo_dao_bao_huyen.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\do-mac\bo_dao_bao_huyen.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng bo_dao_bao_hoang
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng bo_dao_bao_hoang: chỉ dựng bộ Hoàng Giai, bộ Huyền Giai đổi màu, thêm hoa văn phù.`
+
+</details>
+
+<details>
+<summary><b>32.</b> <code>lang_dinh_5_gian.glb</code> — <b>Đình Làng Thát Đoài 5 Gian (Mái ngói mũi hài &amp; Đôi Nghê Đá)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_dinh_5_gian.png" alt="Đình Làng Thát Đoài 5 Gian (Mái ngói mũi hài &amp; Đôi Nghê Đá)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_dinh_5_gian.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_dinh_5_gian.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng co_loa_dien_ngu_trieu
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng co_loa_dien_ngu_trieu: đổi nền sang màu đá xám.`
+
+</details>
+
+<details>
+<summary><b>33.</b> <code>lang_cay_da_mieu.glb</code> — <b>Cây Đa Cổ Thụ Nghìn Năm &amp; Miếu Gốc Đa</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_cay_da_mieu.png" alt="Cây Đa Cổ Thụ Nghìn Năm &amp; Miếu Gốc Đa" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cay_da_mieu.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cay_da_mieu.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng co_loa_gieng_ngoc
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng co_loa_gieng_ngoc: chung một model với giếng làng.`
+
+</details>
+
+<details>
+<summary><b>34.</b> <code>lang_gieng_da_ong.glb</code> — <b>Giếng Nước Đá Ong Tròn Xứ Đoài (Rêu Phong &amp; Gầu Gỗ)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_gieng_da_ong.png" alt="Giếng Nước Đá Ong Tròn Xứ Đoài (Rêu Phong &amp; Gầu Gỗ)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_gieng_da_ong.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_gieng_da_ong.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng co_loa_gieng_ngoc
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng co_loa_gieng_ngoc: một model gồm cả giếng, cây đa và miếu.`
+
+</details>
+
+<details>
+<summary><b>35.</b> <code>lang_lo_ren_da_sy.glb</code> — <b>Lò Rèn Đa Sỹ (Mái tranh, Ống khói gạch, Lửa bễ, Đe sắt &amp; Giá thương)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_lo_ren_da_sy.png" alt="Lò Rèn Đa Sỹ (Mái tranh, Ống khói gạch, Lửa bễ, Đe sắt &amp; Giá thương)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_lo_ren_da_sy.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_lo_ren_da_sy.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>36.</b> <code>lang_sap_cho_tre.glb</code> — <b>Sạp Chợ Tre Bà Hàng (Mái liếp tre, Thúng mẹt &amp; Chum sành nâu)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_sap_cho_tre.png" alt="Sạp Chợ Tre Bà Hàng (Mái liếp tre, Thúng mẹt &amp; Chum sành nâu)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_sap_cho_tre.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_sap_cho_tre.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>37.</b> <code>lang_hien_thuoc_nam.glb</code> — <b>Hiên Thuốc Nam Ông Lang (Mái ngói, 5 Mẹt thảo dược &amp; Bầu hồ lô)</b> <i>(Làng Thát Đoài · Phương án 1)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_hien_thuoc_nam.png" alt="Hiên Thuốc Nam Ông Lang (Mái ngói, 5 Mẹt thảo dược &amp; Bầu hồ lô)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_hien_thuoc_nam.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_hien_thuoc_nam.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>38.</b> <code>lang_cho_quyt.glb</code> — <b>Chó Cỏ &#x27;Quýt&#x27; (Lông đen pha vàng, 4 mắt, Tai vểnh, Đuôi cong)</b> <i>(Làng Thát Đoài · Chó cỏ sân đình)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_cho_quyt.png" alt="Chó Cỏ &#x27;Quýt&#x27; (Lông đen pha vàng, 4 mắt, Tai vểnh, Đuôi cong)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cho_quyt.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cho_quyt.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>39.</b> <code>lang_cho_cup.glb</code> — <b>Chó Con &#x27;Cụp&#x27; (~1 tháng tuổi, Đen điểm đốm trắng, Tai cụp, Mặt rất hiền)</b> <i>(Làng Thát Đoài · Cún con 1 tháng tuổi)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/lang_cho_cup.png" alt="Chó Con &#x27;Cụp&#x27; (~1 tháng tuổi, Đen điểm đốm trắng, Tai cụp, Mặt rất hiền)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lang_cho_cup.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\lang-that-doai\lang_cho_cup.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng hình đang có sẵn trong game
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng hình đang có sẵn trong game: giữ nguyên.`
+
+</details>
+
+<details>
+<summary><b>40.</b> <code>npc_thu_tu.glb</code> — <b>Ông Thủ Từ Đình Làng (Áo dài khăn xếp, Râu bạc)</b> <i>(Làng Thát Đoài · NPC Kho đồ)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/npc_thu_tu.png" alt="Ông Thủ Từ Đình Làng (Áo dài khăn xếp, Râu bạc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_thu_tu.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_thu_tu.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng thay_dia_ly
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng thay_dia_ly: đổi áo sang màu nâu đỏ.`
+
+</details>
+
+<details>
+<summary><b>41.</b> <code>npc_ong_lang.glb</code> — <b>Ông Lang Thuốc Nam (Áo chàm, Khăn vấn, Đeo bầu hồ lô thuốc)</b> <i>(Làng Thát Đoài · NPC Hiên thuốc)</i></summary>
+
+<p><img src="./hinh-dich/tencent-3d/npc_ong_lang.png" alt="Ông Lang Thuốc Nam (Áo chàm, Khăn vấn, Đeo bầu hồ lô thuốc)" width="340" /></p>
+
+- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\npc_ong_lang.png`
+- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\nhan-vat\npc_ong_lang.glb`
+- **Quy cách (`R×C×S` / Pivot / Poly):** KHÔNG DỰNG MỚI. Dùng thay_dia_ly
+- **Prompt tiếng Anh:** `Không gửi Tencent. Dùng thay_dia_ly: đổi áo sang màu chàm.`
 
 </details>
 
 ---
 
-## VI. ĐẠI KỲ QUAN HỒI 2 (MAP 11 → MAP 20) — 10 MÔ HÌNH
+## VI. ĐẠI KỲ QUAN HỒI 2 (MAP 11 → MAP 20) — 9 MÔ HÌNH
 
 <details>
-<summary><b>01.</b> <code>m11_ben_do_tam_giang.glb</code> — <b>Bến Đò Gỗ Cổ &amp; Thuyền Nan Cô Lái Đò Lam</b> <i>(Map 11 · Ngã ba Bạch Hạc)</i></summary>
+<summary><b>01.</b> <code>m11_ben_do_tam_giang.glb</code> — <b>⭐ Điểm nhấn: Bến Đò Gỗ Cổ &amp; Thuyền Nan Cô Lái Đò Lam</b> <i>(Map 11 · Ngã ba Bạch Hạc)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m11_ben_do_tam_giang.png" alt="Bến Đò Gỗ Cổ &amp; Thuyền Nan Cô Lái Đò Lam" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m11_ben_do_tam_giang.png" alt="⭐ Điểm nhấn: Bến Đò Gỗ Cổ &amp; Thuyền Nan Cô Lái Đò Lam" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m11_ben_do_tam_giang.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m11_ben_do_tam_giang.glb`
@@ -1279,9 +1315,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>02.</b> <code>m12_mai_dinh_chon_cat.glb</code> — <b>Mái Đình Cổ Ngói Mũi Hài Bị Chôn Cát</b> <i>(Map 12 · Bãi bồi chôn làng)</i></summary>
+<summary><b>02.</b> <code>m12_mai_dinh_chon_cat.glb</code> — <b>⭐ Điểm nhấn: Mái Đình Cổ Ngói Mũi Hài Bị Chôn Cát</b> <i>(Map 12 · Bãi bồi chôn làng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m12_mai_dinh_chon_cat.png" alt="Mái Đình Cổ Ngói Mũi Hài Bị Chôn Cát" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m12_mai_dinh_chon_cat.png" alt="⭐ Điểm nhấn: Mái Đình Cổ Ngói Mũi Hài Bị Chôn Cát" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m12_mai_dinh_chon_cat.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m12_mai_dinh_chon_cat.glb`
@@ -1291,9 +1327,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>03.</b> <code>m13_ken_tam_khong_lo.glb</code> — <b>Đại Kén Tằm Khổng Lồ Trói Xích Đồng</b> <i>(Map 13 · Bãi dâu tơ trắng)</i></summary>
+<summary><b>03.</b> <code>m13_ken_tam_khong_lo.glb</code> — <b>⭐ Điểm nhấn: Đại Kén Tằm Khổng Lồ Trói Xích Đồng</b> <i>(Map 13 · Bãi dâu tơ trắng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m13_ken_tam_khong_lo.png" alt="Đại Kén Tằm Khổng Lồ Trói Xích Đồng" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m13_ken_tam_khong_lo.png" alt="⭐ Điểm nhấn: Đại Kén Tằm Khổng Lồ Trói Xích Đồng" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m13_ken_tam_khong_lo.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m13_ken_tam_khong_lo.glb`
@@ -1303,21 +1339,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>04.</b> <code>m14_no_than_co_loa.glb</code> — <b>Đài Nỏ Thần Liên Châu Cổ Loa Khổng Lồ</b> <i>(Map 14 · Thành Cổ Loa)</i></summary>
+<summary><b>04.</b> <code>m15_lo_gom_rong.glb</code> — <b>⭐ Điểm nhấn: Lò Gốm Bầu Hình Thân Rồng Bát Tràng</b> <i>(Map 15 · Làng gốm Bát Tràng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m14_no_than_co_loa.png" alt="Đài Nỏ Thần Liên Châu Cổ Loa Khổng Lồ" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m14_no_than_co_loa.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m14_no_than_co_loa.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** 10.2m × 7.8m × 9.2m | Tâm bệ đá ong minY=0 | 5.000 tris
-- **Prompt tiếng Anh:** `Monumental ancient Vietnamese Co Loa divine multi-shot siege crossbow (No Than Lien Chau) forged from green-patina Dong Son bronze and ironwood on a carved laterite stone altar, PBR`
-
-</details>
-
-<details>
-<summary><b>05.</b> <code>m15_lo_gom_rong.glb</code> — <b>Lò Gốm Bầu Hình Thân Rồng Bát Tràng</b> <i>(Map 15 · Làng gốm Bát Tràng)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/m15_lo_gom_rong.png" alt="Lò Gốm Bầu Hình Thân Rồng Bát Tràng" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m15_lo_gom_rong.png" alt="⭐ Điểm nhấn: Lò Gốm Bầu Hình Thân Rồng Bát Tràng" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m15_lo_gom_rong.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m15_lo_gom_rong.glb`
@@ -1327,9 +1351,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>06.</b> <code>m16_trau_da_tran_thuy.glb</code> — <b>Tượng Trâu Đá Trấn Thủy Khổng Lồ</b> <i>(Map 16 · Đê vỡ sông Hồng)</i></summary>
+<summary><b>05.</b> <code>m16_trau_da_tran_thuy.glb</code> — <b>⭐ Điểm nhấn: Tượng Trâu Đá Trấn Thủy Khổng Lồ</b> <i>(Map 16 · Đê vỡ sông Hồng)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m16_trau_da_tran_thuy.png" alt="Tượng Trâu Đá Trấn Thủy Khổng Lồ" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m16_trau_da_tran_thuy.png" alt="⭐ Điểm nhấn: Tượng Trâu Đá Trấn Thủy Khổng Lồ" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m16_trau_da_tran_thuy.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m16_trau_da_tran_thuy.glb`
@@ -1339,9 +1363,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>07.</b> <code>m17_non_gay_da_trach.glb</code> — <b>Nón Lá &amp; Cây Gậy Thần Chử Đồng Tử Hóa Đá</b> <i>(Map 17 · Đầm Dạ Trạch)</i></summary>
+<summary><b>06.</b> <code>m17_non_gay_da_trach.glb</code> — <b>⭐ Điểm nhấn: Nón Lá &amp; Cây Gậy Thần Chử Đồng Tử Hóa Đá</b> <i>(Map 17 · Đầm Dạ Trạch)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m17_non_gay_da_trach.png" alt="Nón Lá &amp; Cây Gậy Thần Chử Đồng Tử Hóa Đá" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m17_non_gay_da_trach.png" alt="⭐ Điểm nhấn: Nón Lá &amp; Cây Gậy Thần Chử Đồng Tử Hóa Đá" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m17_non_gay_da_trach.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m17_non_gay_da_trach.glb`
@@ -1351,9 +1375,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>08.</b> <code>m18_thap_den_keo_quan.glb</code> — <b>Tháp Đèn Kéo Quân Khổng Lồ Phố Hiến</b> <i>(Map 18 · Chợ đêm Phố Hiến)</i></summary>
+<summary><b>07.</b> <code>m18_thap_den_keo_quan.glb</code> — <b>⭐ Điểm nhấn: Tháp Đèn Kéo Quân Khổng Lồ Phố Hiến</b> <i>(Map 18 · Chợ đêm Phố Hiến)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m18_thap_den_keo_quan.png" alt="Tháp Đèn Kéo Quân Khổng Lồ Phố Hiến" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m18_thap_den_keo_quan.png" alt="⭐ Điểm nhấn: Tháp Đèn Kéo Quân Khổng Lồ Phố Hiến" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m18_thap_den_keo_quan.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m18_thap_den_keo_quan.glb`
@@ -1363,9 +1387,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>09.</b> <code>m19_soai_thuyen_binh_than.glb</code> — <b>Đại Soái Thuyền Đầu Rồng Đông A · Bình Than</b> <i>(Map 19 · Bến Bình Than)</i></summary>
+<summary><b>08.</b> <code>m19_soai_thuyen_binh_than.glb</code> — <b>⭐ Điểm nhấn: Đại Soái Thuyền Đầu Rồng Đông A · Bình Than</b> <i>(Map 19 · Bến Bình Than)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m19_soai_thuyen_binh_than.png" alt="Đại Soái Thuyền Đầu Rồng Đông A · Bình Than" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m19_soai_thuyen_binh_than.png" alt="⭐ Điểm nhấn: Đại Soái Thuyền Đầu Rồng Đông A · Bình Than" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m19_soai_thuyen_binh_than.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m19_soai_thuyen_binh_than.glb`
@@ -1375,9 +1399,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>10.</b> <code>m20_cong_ham_ngu_tinh.glb</code> — <b>Cổng Vòm Xương Hàm Cự Ngư Trấn Hải</b> <i>(Map 20 · Cửa biển Ngư Tinh)</i></summary>
+<summary><b>09.</b> <code>m20_cong_ham_ngu_tinh.glb</code> — <b>⭐ Điểm nhấn: Cổng Vòm Xương Hàm Cự Ngư Trấn Hải</b> <i>(Map 20 · Cửa biển Ngư Tinh)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/m20_cong_ham_ngu_tinh.png" alt="Cổng Vòm Xương Hàm Cự Ngư Trấn Hải" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/m20_cong_ham_ngu_tinh.png" alt="⭐ Điểm nhấn: Cổng Vòm Xương Hàm Cự Ngư Trấn Hải" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\m20_cong_ham_ngu_tinh.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\canh-quan\m20_cong_ham_ngu_tinh.glb`
@@ -1391,9 +1415,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 ## VII. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — 10 MÔ HÌNH
 
 <details>
-<summary><b>01.</b> <code>lm_m21_cay_duoc_re_nom.glb</code> — <b>Cổ Đước Rễ Nơm Khổng Lồ Đi Bằng Rễ Như Đôi Chân</b> <i>(Map 21 · Rừng đước cửa sông)</i></summary>
+<summary><b>01.</b> <code>lm_m21_cay_duoc_re_nom.glb</code> — <b>⭐ Điểm nhấn: Cổ Đước Rễ Nơm Khổng Lồ Đi Bằng Rễ Như Đôi Chân</b> <i>(Map 21 · Rừng đước cửa sông)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m21_cay_duoc_re_nom.png" alt="Cổ Đước Rễ Nơm Khổng Lồ Đi Bằng Rễ Như Đôi Chân" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m21_cay_duoc_re_nom.png" alt="⭐ Điểm nhấn: Cổ Đước Rễ Nơm Khổng Lồ Đi Bằng Rễ Như Đôi Chân" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m21_cay_duoc_re_nom.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m21_cay_duoc_re_nom.glb`
@@ -1403,9 +1427,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>02.</b> <code>lm_m22_dao_da_vay_rong.glb</code> — <b>Đảo Đá Vảy Rồng Xếp Lớp Như Mái Ngói Cổ</b> <i>(Map 22 · Mê cung núi đá vôi)</i></summary>
+<summary><b>02.</b> <code>lm_m22_dao_da_vay_rong.glb</code> — <b>⭐ Điểm nhấn: Đảo Đá Vảy Rồng Xếp Lớp Như Mái Ngói Cổ</b> <i>(Map 22 · Mê cung núi đá vôi)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m22_dao_da_vay_rong.png" alt="Đảo Đá Vảy Rồng Xếp Lớp Như Mái Ngói Cổ" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m22_dao_da_vay_rong.png" alt="⭐ Điểm nhấn: Đảo Đá Vảy Rồng Xếp Lớp Như Mái Ngói Cổ" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m22_dao_da_vay_rong.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m22_dao_da_vay_rong.glb`
@@ -1415,9 +1439,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>03.</b> <code>lm_m23_thuyen_co_gay_doi.glb</code> — <b>Chiến Thuyền Cổ Tông Môn Gãy Đôi Dựng Đứng (0% xương người)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
+<summary><b>03.</b> <code>lm_m23_thuyen_co_gay_doi.glb</code> — <b>⭐ Điểm nhấn: Chiến Thuyền Cổ Tông Môn Gãy Đôi Dựng Đứng (0% xương người)</b> <i>(Map 23 · Nghĩa địa thuyền cổ)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m23_thuyen_co_gay_doi.png" alt="Chiến Thuyền Cổ Tông Môn Gãy Đôi Dựng Đứng (0% xương người)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m23_thuyen_co_gay_doi.png" alt="⭐ Điểm nhấn: Chiến Thuyền Cổ Tông Môn Gãy Đôi Dựng Đứng (0% xương người)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m23_thuyen_co_gay_doi.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m23_thuyen_co_gay_doi.glb`
@@ -1427,9 +1451,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>04.</b> <code>lm_m24_cu_trai_trong_ngoc.glb</code> — <b>Cự Trai Ngọc Khổng Lồ Há Miệng Trống Ngọc</b> <i>(Map 24 · Rừng san hô đáy vịnh)</i></summary>
+<summary><b>04.</b> <code>lm_m24_cu_trai_trong_ngoc.glb</code> — <b>⭐ Điểm nhấn: Cự Trai Ngọc Khổng Lồ Há Miệng Trống Ngọc</b> <i>(Map 24 · Rừng san hô đáy vịnh)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m24_cu_trai_trong_ngoc.png" alt="Cự Trai Ngọc Khổng Lồ Há Miệng Trống Ngọc" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m24_cu_trai_trong_ngoc.png" alt="⭐ Điểm nhấn: Cự Trai Ngọc Khổng Lồ Há Miệng Trống Ngọc" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m24_cu_trai_trong_ngoc.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m24_cu_trai_trong_ngoc.glb`
@@ -1439,9 +1463,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>05.</b> <code>lm_m25_hai_dang_lua_xanh.glb</code> — <b>Ngọn Hải Đăng Đá Cổ Cháy Bùng Lửa Xanh Lam Ngọc</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh)</i></summary>
+<summary><b>05.</b> <code>lm_m25_hai_dang_lua_xanh.glb</code> — <b>⭐ Điểm nhấn: Ngọn Hải Đăng Đá Cổ Cháy Bùng Lửa Xanh Lam Ngọc</b> <i>(Map 25 · Đảo Hải Đăng Lửa Xanh)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m25_hai_dang_lua_xanh.png" alt="Ngọn Hải Đăng Đá Cổ Cháy Bùng Lửa Xanh Lam Ngọc" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m25_hai_dang_lua_xanh.png" alt="⭐ Điểm nhấn: Ngọn Hải Đăng Đá Cổ Cháy Bùng Lửa Xanh Lam Ngọc" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m25_hai_dang_lua_xanh.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m25_hai_dang_lua_xanh.glb`
@@ -1451,9 +1475,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>06.</b> <code>lm_m26_hon_vong_phu.glb</code> — <b>Tượng Đá Hòn Vọng Phu Uy Nghiêm Ngóng Biển</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu)</i></summary>
+<summary><b>06.</b> <code>lm_m26_hon_vong_phu.glb</code> — <b>⭐ Điểm nhấn: Tượng Đá Hòn Vọng Phu Uy Nghiêm Ngóng Biển</b> <i>(Map 26 · Đảo Hóa Đá · Hòn Vọng Phu)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m26_hon_vong_phu.png" alt="Tượng Đá Hòn Vọng Phu Uy Nghiêm Ngóng Biển" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m26_hon_vong_phu.png" alt="⭐ Điểm nhấn: Tượng Đá Hòn Vọng Phu Uy Nghiêm Ngóng Biển" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m26_hon_vong_phu.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m26_hon_vong_phu.glb`
@@ -1463,9 +1487,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>07.</b> <code>lm_m27_rung_rong_bien_sau.glb</code> — <b>Cụm Đại Lâm Rong Biển Khổng Lồ Cao Như Rừng Tre</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
+<summary><b>07.</b> <code>lm_m27_rung_rong_bien_sau.glb</code> — <b>⭐ Điểm nhấn: Cụm Đại Lâm Rong Biển Khổng Lồ Cao Như Rừng Tre</b> <i>(Map 27 · Vườn rong biển sâu)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m27_rung_rong_bien_sau.png" alt="Cụm Đại Lâm Rong Biển Khổng Lồ Cao Như Rừng Tre" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m27_rung_rong_bien_sau.png" alt="⭐ Điểm nhấn: Cụm Đại Lâm Rong Biển Khổng Lồ Cao Như Rừng Tre" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m27_rung_rong_bien_sau.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m27_rung_rong_bien_sau.glb`
@@ -1475,9 +1499,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>08.</b> <code>lm_m28_mieng_nui_lua_ngam.glb</code> — <b>Miệng Núi Lửa Ngầm Đỏ Rực &amp; Bia Cọc Hai Tầng Chữ</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi)</i></summary>
+<summary><b>08.</b> <code>lm_m28_mieng_nui_lua_ngam.glb</code> — <b>⭐ Điểm nhấn: Miệng Núi Lửa Ngầm Đỏ Rực &amp; Bia Cọc Hai Tầng Chữ</b> <i>(Map 28 · Núi lửa ngầm ngoài khơi)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m28_mieng_nui_lua_ngam.png" alt="Miệng Núi Lửa Ngầm Đỏ Rực &amp; Bia Cọc Hai Tầng Chữ" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m28_mieng_nui_lua_ngam.png" alt="⭐ Điểm nhấn: Miệng Núi Lửa Ngầm Đỏ Rực &amp; Bia Cọc Hai Tầng Chữ" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m28_mieng_nui_lua_ngam.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m28_mieng_nui_lua_ngam.glb`
@@ -1487,9 +1511,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>09.</b> <code>lm_m29_cot_set_mat_bao.glb</code> — <b>Đài Mắt Bão &amp; Cột Sét Kim Quang Đứng Yên</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
+<summary><b>09.</b> <code>lm_m29_cot_set_mat_bao.glb</code> — <b>⭐ Điểm nhấn: Đài Mắt Bão &amp; Cột Sét Kim Quang Đứng Yên</b> <i>(Map 29 · Mắt bão biển Đông)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m29_cot_set_mat_bao.png" alt="Đài Mắt Bão &amp; Cột Sét Kim Quang Đứng Yên" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m29_cot_set_mat_bao.png" alt="⭐ Điểm nhấn: Đài Mắt Bão &amp; Cột Sét Kim Quang Đứng Yên" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m29_cot_set_mat_bao.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m29_cot_set_mat_bao.glb`
@@ -1499,9 +1523,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>10.</b> <code>lm_m30_long_chau_day_vuc.glb</code> — <b>Long Đài &amp; Viên Ngọc Rồng (Long Châu) To Bằng Mặt Trăng</b> <i>(Map 30 · Vực Hạ Long)</i></summary>
+<summary><b>10.</b> <code>lm_m30_long_chau_day_vuc.glb</code> — <b>⭐ Điểm nhấn: Long Đài &amp; Viên Ngọc Rồng (Long Châu) To Bằng Mặt Trăng</b> <i>(Map 30 · Vực Hạ Long)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/lm_m30_long_chau_day_vuc.png" alt="Long Đài &amp; Viên Ngọc Rồng (Long Châu) To Bằng Mặt Trăng" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/lm_m30_long_chau_day_vuc.png" alt="⭐ Điểm nhấn: Long Đài &amp; Viên Ngọc Rồng (Long Châu) To Bằng Mặt Trăng" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\lm_m30_long_chau_day_vuc.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\phe-tich\lm_m30_long_chau_day_vuc.glb`
@@ -1512,7 +1536,7 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 
 ---
 
-## VIII. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — 8 MÔ HÌNH
+## VIII. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — 6 MÔ HÌNH
 
 <details>
 <summary><b>01.</b> <code>ttb_thien_ha_phien.glb</code> — <b>Thiên Hà Phiến</b> <i>(Thiên Thần Binh · Màn chọn nhân vật)</i></summary>
@@ -1583,30 +1607,6 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\do-mac\bo_dao_bao_hoang.glb`
 - **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.74m | Chân chạm y=0, Symmetrical Mixamo A-Pose (rỗng mặt/tay) | 7.500 tris
 - **Prompt tiếng Anh:** `Full-body 3D Vietnamese mystic martial scholar robe set in symmetrical Mixamo A-pose on hollow invisible form, folded indigo cloth turban khan-xep with bronze pin, flax-and-indigo robe with bronze lotus belt clasp, cloth boots, PBR`
-
-</details>
-
-<details>
-<summary><b>07.</b> <code>bo_chien_giap_huyen.glb</code> — <b>Bộ Hàn Thiết Chiến Giáp Ngân Văn (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 3 Huyền Giai)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/bo_chien_giap_huyen.png" alt="Bộ Hàn Thiết Chiến Giáp Ngân Văn (A-Pose chuẩn Mixamo)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\bo_chien_giap_huyen.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\do-mac\bo_chien_giap_huyen.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.74m | Chân chạm y=0, Symmetrical Mixamo A-Pose (rỗng mặt/tay) | 9.000 tris
-- **Prompt tiếng Anh:** `Full-body 3D Vietnamese cold-forged dark steel battleplate armor set in symmetrical Mixamo A-pose on hollow invisible form, helmet with silver Lac-bird crest, silver-inlaid dark iron lamellar cuirass, gauntlets and war boots, PBR`
-
-</details>
-
-<details>
-<summary><b>08.</b> <code>bo_dao_bao_huyen.glb</code> — <b>Bộ Huyền Y Thêu Linh Phù Lam Quang (A-Pose chuẩn Mixamo)</b> <i>(Phòng cụ · Giai 3 Huyền Giai)</i></summary>
-
-<p><img src="./hinh-dich/tencent-3d/bo_dao_bao_huyen.png" alt="Bộ Huyền Y Thêu Linh Phù Lam Quang (A-Pose chuẩn Mixamo)" width="340" /></p>
-
-- **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\bo_dao_bao_huyen.png`
-- **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\do-mac\bo_dao_bao_huyen.glb`
-- **Quy cách (`R×C×S` / Pivot / Poly):** Cao 1.74m | Chân chạm y=0, Symmetrical Mixamo A-Pose (rỗng mặt/tay) | 8.000 tris
-- **Prompt tiếng Anh:** `Full-body 3D Vietnamese midnight-indigo silk Taoist robe set in symmetrical Mixamo A-pose on hollow invisible form, silver lotus crown, flowing dark indigo robe embroidered with glowing cyan spirit talismans, PBR`
 
 </details>
 
@@ -1747,9 +1747,9 @@ Tổng số mô hình cần dựng mới: **`130` mô hình** *(đã tách riên
 </details>
 
 <details>
-<summary><b>12.</b> <code>co_loa_cong_thanh.glb</code> — <b>Cổng Thành Đất Cổ Loa (Vọng lâu mái tranh)</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
+<summary><b>12.</b> <code>co_loa_cong_thanh.glb</code> — <b>⭐ Điểm nhấn: Cổng Thành Đất Cổ Loa (Vọng lâu mái tranh)</b> <i>(Map 14 · Thành Cổ Loa (ĐÃ XONG))</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/co_loa_cong_thanh.png" alt="Cổng Thành Đất Cổ Loa (Vọng lâu mái tranh)" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/co_loa_cong_thanh.png" alt="⭐ Điểm nhấn: Cổng Thành Đất Cổ Loa (Vọng lâu mái tranh)" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\co_loa_cong_thanh.png`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\do-vat\co_loa_cong_thanh.glb`

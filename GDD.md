@@ -744,3 +744,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-21 | 5, 11 | HUY duyệt hai hình nền Gemini cho màn chọn nhân vật (sảnh hang động, trống đồng) và Đài Thần Binh (đài trống đồng giữa hố núi đá vôi), nhà cửa mái đình Việt, không dùng mái kiểu Trung Quốc |
 | 2026-12-22 | 13 | HUY cho phép Claude dựng và tải model trên trang Tencent HY 3D bằng tài khoản HUY đã đăng nhập sẵn (50k mặt, chỉ dùng lượt miễn phí, không bấm mua). |
 | 2026-12-22 | 10, 11 | HUY duyệt 5 model 3D Map 14 Cổ Loa trong game: cổng thành, chòi hỏa hồi, rào cọc, điện Ngự Triều, giếng Ngọc |
+| 2026-12-22 | 11 | HUY: TIẾT KIỆM TÀI NGUYÊN MÁY NHƯNG KHÔNG QUÁ TAY. (1) Mỗi loài quái, boss một model riêng. (2) Mỗi map có một điểm nhấn dựng riêng. (3) Hàng rào, cổng, đèn, nhà cửa, đồ phụ lặp lại thì dùng đồ đang có, đổi màu, độ nổi khối (bevel and emboss) hoặc vân bề mặt, không dựng GLB mới. Món đã làm rồi thì giữ. Bảng `DIEM_NHAN`, `DUNG_LAI` trong `tools/build_danh_sach_3d.py` |

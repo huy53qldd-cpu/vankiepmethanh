@@ -26,6 +26,10 @@ Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, là
 - **QUY TẮC VÀNG (HUY chốt 2026-12-13, bất di bất dịch):** tay nhân vật luôn phải NẮM VÀO vũ khí, trong mọi động tác và mọi khung hình. Thêm hoặc sửa vũ khí, động tác thì phải đo khoảng cách lòng bàn tay (cả tay phụ nếu cầm hai tay) tới cán ở nhiều thời điểm của mỗi nhịp, có số đo và ảnh cận tay rồi mới báo xong.
   - Bổ sung (HUY chốt 2026-12-13): mọi vũ khí phải chuyển động theo hướng cầm của bàn tay (tay vung, cổ tay xoay thì vũ khí lắc lư theo, không đứng cứng một hướng), và cổ tay không được bẻ góc dị dạng. Đo thêm góc gập cổ tay (giữa cẳng tay và bàn tay) ở mọi trạng thái: nghỉ, chạy các hướng, từng nhịp đánh.
   - Bổ sung Quy tắc vàng đồng bộ vung tay & chiêu thức (HUY chốt 2026-12-17): mọi chiêu thức tung ra phải hợp lý tuyệt đối so với hành trình tay — tay phải vung ra tới đúng điểm bung lực (release apex) rồi vũ khí / đạn / kiếm khí tầm xa mới rời tay phóng đi (tuyệt đối không để đạn hiện lơ lửng trước khi vung tay, cũng không để tay vung hết hành trình rồi đạn mới bay ra trễ); với cận chiến, vệt chém nguyên tố phải bám sát đúng bán kính và mặt phẳng quét của lưỡi vũ khí thật (không bay lệch cách xa vũ khí).
+- **TIẾT KIỆM TÀI NGUYÊN MÁY (HUY chốt 2026-12-22):** game chạy trên điện thoại nên phải nhẹ, nhưng không tiết kiệm quá tay.
+  - Phải riêng: mỗi loài quái, boss một model; mỗi map một điểm nhấn.
+  - Phải dùng lại: hàng rào, cổng, đèn, nhà cửa, đồ phụ lặp lại. Dò đồ đang có trong game trước (model, hình 2.5D, hình dựng bằng code), rồi đổi màu, độ nổi khối hoặc vân bề mặt. Không dựng GLB mới khi chưa dò.
+  - Danh sách ở `tools/build_danh_sach_3d.py` (`DIEM_NHAN`, `DUNG_LAI`). GLB mới phải nén, và chỉ tải ở map dùng tới.
 - Không lưu mật khẩu, khóa API hay file bí mật vào repo.
 
 ## Khi xong một việc

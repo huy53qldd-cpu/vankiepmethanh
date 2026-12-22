@@ -7,7 +7,8 @@ File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gm
   - Quy trình: `tools/anh_nap_tencent.py` dọn ảnh (xóa dấu sao, nền phẳng) → dựng 50k mặt → `tools/nen_do_vat.mjs`. Hai tùy chọn mới trong bảng `MON`: `qua_moi_noi` (giảm được sâu hơn), `giu_anh: 30` (gạch ngói không bị xé hình). Thiếu `giu_anh` là ảnh nát.
   - Cách đặt: `addCitadelBuildings` trong `BiomeDecorHoi2.js` (9 cổng, 18 chòi, rào hai bên cổng). Chỗ điện Ngự Triều (sau lưng Boss) và giếng Ngọc ở bảng `BUILDINGS` trong `CoLoaLayout.js`, ô bên dưới là ô chặn.
   - `co_loa_*.glb` chỉ tải khi vào Map 14 (`loadCoLoaModels`), map khác không nặng thêm.
-  - Ảnh `docs/anh-chup/co_loa_3d_*.jpg`. Chưa đo FPS trên iPhone. Tán đa của giếng thưa lá hơn ảnh mẫu. Còn thiếu trong danh sách: 130 món.
+  - Ảnh `docs/anh-chup/co_loa_3d_*.jpg`. Chưa đo FPS trên iPhone. Tán đa của giếng thưa lá hơn ảnh mẫu.
+  - **HUY chốt: tiết kiệm tài nguyên nhưng không quá tay.** Quái, boss riêng từng con; mỗi map một điểm nhấn riêng; cổng, rào, đèn, nhà cửa, đồ phụ thì dùng đồ đang có, đổi màu hoặc vân. Danh sách còn 89 món cần dựng, 41 món dùng lại (`DIEM_NHAN`, `DUNG_LAI` trong `tools/build_danh_sach_3d.py`). Món dùng lại model chưa lắp vào đâu.
 - **2026-12-22, phóng to toàn bộ giao diện trên điện thoại (HUY yêu cầu):** mọi cỡ nằm trong file mới `src/dien-thoai.css`, nạp sau cùng, chỉ áp dụng khi màn hình thấp hơn 480 px nên máy tính giữ nguyên.
   - Quy tắc: nút bấm cao ít nhất khoảng 44 px, chữ chính ít nhất khoảng 12 px. Các bảng dùng `zoom` theo biến `--to`. Sửa cỡ điện thoại thì sửa ở file này.
   - Lỗi "ấn lần được lần không" ở sảnh: lớp nền bước Ngũ Hành nằm trên ba nút bước nên bấm không ăn, đã đưa nút lên trên.

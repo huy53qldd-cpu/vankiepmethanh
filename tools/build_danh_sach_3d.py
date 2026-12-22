@@ -1275,6 +1275,52 @@ ITEMS = [
     },
 ]
 
+# HUY 2026-12-22: tiết kiệm tài nguyên máy nhưng đừng tiết kiệm quá.
+#  1. Quái và boss: mỗi con một model riêng, không đổi màu con này thành con khác.
+#  2. Mỗi map có một điểm nhấn dựng riêng (DIEM_NHAN).
+#  3. Đồ phụ, cổng, rào, đèn, nhà cửa lặp lại: dùng hình hoặc model đang có, đổi màu, độ nổi khối, vân bề mặt (DUNG_LAI).
+# Thêm món mới vào ITEMS thì phải dò DUNG_LAI trước. Lắp xong từng món vẫn chụp ảnh đưa HUY duyệt.
+DIEM_NHAN = {
+    2: "m02_vach_thac_da_bac", 3: "m03_xac_chien_thuyen_vo", 4: "m04_dai_tru_thach_nhu", 5: "m05_vom_dong_ham_rong",
+    6: "m06_hai_van_quan", 7: "m07_nha_san_mai_chau", 8: "m08_gieng_ngam_bep_am", 9: "m09_nui_son_tinh_chan_lu",
+    10: "m10_sung_rong_hoa_thach", 11: "m11_ben_do_tam_giang", 12: "m12_mai_dinh_chon_cat", 13: "m13_ken_tam_khong_lo",
+    14: "co_loa_cong_thanh", 15: "m15_lo_gom_rong", 16: "m16_trau_da_tran_thuy", 17: "m17_non_gay_da_trach",
+    18: "m18_thap_den_keo_quan", 19: "m19_soai_thuyen_binh_than", 20: "m20_cong_ham_ngu_tinh", 21: "lm_m21_cay_duoc_re_nom",
+    22: "lm_m22_dao_da_vay_rong", 23: "lm_m23_thuyen_co_gay_doi", 24: "lm_m24_cu_trai_trong_ngoc", 25: "lm_m25_hai_dang_lua_xanh",
+    26: "lm_m26_hon_vong_phu", 27: "lm_m27_rung_rong_bien_sau", 28: "lm_m28_mieng_nui_lua_ngam", 29: "lm_m29_cot_set_mat_bao",
+    30: "lm_m30_long_chau_day_vuc",
+}
+CO_SAN = "hình đang có sẵn trong game"
+DUNG_LAI = {k: (CO_SAN, "giữ nguyên") for k in """
+    m02_cau_go_day_thung m02_mach_linh_tuyen m03_coc_go_lim_bach_dang m03_tru_coc_dong_tran_giang m04_vach_khac_thu_co m04_thach_nhu_roi
+    m05_thuyen_rong_co_xich m05_hoa_dang_hoa_sung m06_than_cong_dong_xanh m06_dai_ky_dong_son m07_guong_nuoc_tre m07_chieng_dong_dau_ban
+    m08_nap_ham_u_moi m08_bay_ham_chong_tre m08_ong_thong_khoi_hoa m09_tam_quan_den_thuong m09_chuong_dong_ho_thanh
+    m10_mat_rong_thuc_tinh m14_no_than_co_loa lang_lo_ren_da_sy lang_sap_cho_tre lang_hien_thuoc_nam lang_cho_quyt lang_cho_cup
+    den_m02_chong_cuoi_duoc den_m03_coc_treo_den_bao den_m04_chau_lua_da_co den_m05_dai_sen_dong den_m06_chau_lua_thanh_diep
+    den_m07_cot_tre_den_long den_m08_hoc_den_dau_dia_dao den_m09_dinh_dong_ho_thanh den_m10_tru_lua_vay_rong
+""".split()}
+DUNG_LAI |= {
+    "m10_dai_tru_xich_dong": ("4_bia_da_tran_yem_gay", "phóng to, vân đá đen viền đồng"),
+    "lang_dinh_5_gian": ("co_loa_dien_ngu_trieu", "đổi nền sang màu đá xám"),
+    "lang_gieng_da_ong": ("co_loa_gieng_ngoc", "một model gồm cả giếng, cây đa và miếu"),
+    "lang_cay_da_mieu": ("co_loa_gieng_ngoc", "chung một model với giếng làng"),
+    "npc_thu_tu": ("thay_dia_ly", "đổi áo sang màu nâu đỏ"),
+    "npc_ong_lang": ("thay_dia_ly", "đổi áo sang màu chàm"),
+    "bo_chien_giap_huyen": ("bo_chien_giap_hoang", "chỉ dựng bộ Hoàng Giai, bộ Huyền Giai đổi sang vân thép bạc"),
+    "bo_dao_bao_huyen": ("bo_dao_bao_hoang", "chỉ dựng bộ Hoàng Giai, bộ Huyền Giai đổi màu, thêm hoa văn phù"),
+}
+BY_ID = {it["glb"].replace(".glb", ""): it for it in ITEMS}
+for key, (src, how) in DUNG_LAI.items():
+    it = BY_ID[key]
+    assert not it["doneGlb"] and "quai" not in it["cat"] and key not in DIEM_NHAN.values(), key
+    assert src == CO_SAN or src in BY_ID, src
+    it.update(cat="dung_lai", catLabel="Dùng lại đồ có sẵn (Không dựng mới)", doneGlb=True,
+              spec=f"KHÔNG DỰNG MỚI. Dùng {src}", prompt=f"Không gửi Tencent. Dùng {src}: {how}.")
+for m, key in DIEM_NHAN.items():
+    assert BY_ID[key]["map"].startswith(f"Map {m} "), (m, key, BY_ID[key]["map"])
+    BY_ID[key]["name"] = "⭐ Điểm nhấn: " + BY_ID[key]["name"]
+assert set(DIEM_NHAN) == set(range(2, 31))
+
 # Kiểm định nghiêm ngặt: 100% ảnh mẫu phải tồn tại thật trên ổ cứng
 for idx, it in enumerate(ITEMS, 1):
     it["id"] = it["glb"].replace(".glb", "")
@@ -1283,9 +1329,9 @@ for idx, it in enumerate(ITEMS, 1):
     assert os.path.isfile(full_img) and os.path.getsize(full_img) > 1024, f"Missing/corrupt image: {full_img}"
 
 need_count = sum(1 for x in ITEMS if not x["doneGlb"])
-done_count = sum(1 for x in ITEMS if x["doneGlb"])
 cat_count = lambda c: sum(1 for x in ITEMS if x["cat"] == c)
-print(f"Validated {len(ITEMS)} items ({need_count} need 3D build, {done_count} already have GLB).")
+done_count = cat_count("da_co_glb")
+print(f"Validated {len(ITEMS)} items ({need_count} need 3D build, {done_count} already have GLB, {cat_count('dung_lai')} reuse old models).")
 
 
 def build_html(rel_img_prefix: str) -> str:
@@ -1748,15 +1794,15 @@ def build_html(rel_img_prefix: str) -> str:
 
   <div class="controls-bar">
     <button class="tab-btn active" data-cat="need_all">🔥 Cần dựng ({need_count})</button>
-    <button class="tab-btn" data-cat="lang_that_doai">🏡 Làng Thát Đoài & Quýt Cụp ({cat_count('lang_that_doai')})</button>
+    <button class="tab-btn" data-cat="lang_that_doai">🏡 NPC Làng Thát Đoài ({cat_count('lang_that_doai')})</button>
     <button class="tab-btn" data-cat="h1_quai">Quái & Boss Hồi 1 ({cat_count('h1_quai')})</button>
     <button class="tab-btn" data-cat="h2_quai">Quái & Boss Hồi 2 ({cat_count('h2_quai')})</button>
     <button class="tab-btn" data-cat="h3_quai">🌊 Quái & Boss Hồi 3 ({cat_count('h3_quai')})</button>
     <button class="tab-btn" data-cat="h1_canh">Kỳ Quan Hồi 1 ({cat_count('h1_canh')})</button>
-    <button class="tab-btn" data-cat="h1_den">Đèn Hồi 1 ({cat_count('h1_den')})</button>
     <button class="tab-btn" data-cat="h2_canh">Kỳ Quan Hồi 2 ({cat_count('h2_canh')})</button>
     <button class="tab-btn" data-cat="h3_canh">🐉 Kỳ Quan Hồi 3 ({cat_count('h3_canh')})</button>
     <button class="tab-btn" data-cat="vukhi_giap">Vũ Khí & Giáp ({cat_count('vukhi_giap')})</button>
+    <button class="tab-btn" data-cat="dung_lai">♻️ Dùng lại đồ có sẵn ({cat_count('dung_lai')})</button>
     <button class="tab-btn" data-cat="da_co_glb">✅ Đã có GLB ({done_count})</button>
 
     <input id="search-box" class="search-input" type="search" placeholder="🔍 Tìm tên file, quái, map..." />
@@ -2161,12 +2207,12 @@ def build_markdown() -> str:
     ]
 
     groups = [
-        ("lang_that_doai", f"## 0. LÀNG THÁT ĐOÀI, ĐÔI CHÓ QUÝT & CỤP VÀ CÁC NPC — {cat_count('lang_that_doai')} MÔ HÌNH"),
+        ("lang_that_doai", f"## 0. NPC LÀNG THÁT ĐOÀI — {cat_count('lang_that_doai')} MÔ HÌNH"),
         ("h1_quai", f"## I. QUÁI & ĐẠI BOSS HỒI 1 CÒN LẠI (MAP 7 → MAP 10) — {cat_count('h1_quai')} MÔ HÌNH"),
         ("h2_quai", f"## II. QUÁI & ĐẠI BOSS HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_quai')} MÔ HÌNH"),
         ("h3_quai", f"## III. QUÁI & ĐẠI BOSS HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — {cat_count('h3_quai')} MÔ HÌNH"),
         ("h1_canh", f"## IV. KỲ QUAN & ĐẠO CỤ TƯƠNG TÁC HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_canh')} MÔ HÌNH"),
-        ("h1_den", f"## V. 9 ĐÈN NGUỒN SÁNG BẢN ĐỊA HỒI 1 (MAP 2 → MAP 10) — {cat_count('h1_den')} MÔ HÌNH"),
+        ("dung_lai", f"## V. DÙNG LẠI ĐỒ CÓ SẴN, ĐỔI MÀU HOẶC VÂN BỀ MẶT (KHÔNG DỰNG MỚI) — {cat_count('dung_lai')} MÓN"),
         ("h2_canh", f"## VI. ĐẠI KỲ QUAN HỒI 2 (MAP 11 → MAP 20) — {cat_count('h2_canh')} MÔ HÌNH"),
         ("h3_canh", f"## VII. 10 ĐẠI KỲ QUAN TRUNG TÂM HỒI 3 BIỂN ĐẢO (MAP 21 → MAP 30) — {cat_count('h3_canh')} MÔ HÌNH"),
         ("vukhi_giap", f"## VIII. VŨ KHÍ, PHÁP BẢO & GIÁP TRỤ CHƯA CÓ GLB — {cat_count('vukhi_giap')} MÔ HÌNH"),
