@@ -30,7 +30,7 @@ Create an image: concept art of one single legendary weapon for a 3D mobile fant
 
 - **Tịch Diệt:** `A two-handed great sword named Silent Extinction. The blade is wide and straight, black like a starless sky, polished obsidian metal, with one thin jagged crack of pure white light running along its centre from guard to tip. Guard: two old-gold Ly dynasty dragons facing outward. Long wrapped grip in dark red cord with room for two hands, pommel a small bronze drum with a cut-out star. The blade edge bends the light around it slightly.`
 - **Đồ Thần Kích:** `A long polearm named God Slayer Halberd. One long leaf-shaped Dong Son spear point in white-gold metal, plus ONE single crescent-moon blade on one side only below the point, both glowing red-gold at the edges. A golden Ly dynasty dragon coils around the upper quarter of the shaft only. The rest of the shaft is a smooth, straight, dark ironwood pole with bronze rings, free of ornaments so two hands can grip it. Bronze spike at the butt. Shown horizontally, full length.`
-- **Thiên Hà Phiến:** `An open folding war fan named Milky Way Fan. Slender silver ribs, the fan leaf is a living Milky Way: deep indigo to violet with a flowing river of stars and tiny golden constellations. Long feather-like silver tips along the top edge. One ring of flying Lac birds with long beaks and long tails is cut clean through the leaf so the background is visible through the holes. Pivot is a small bronze-drum disc with a star, short jade handle and an indigo tassel.`
+- **Tinh Hà Phiến:** `An open folding war fan named Milky Way Fan. Slender silver ribs, the fan leaf is a living Milky Way: deep indigo to violet with a flowing river of stars and tiny golden constellations. Long feather-like silver tips along the top edge. One ring of flying Lac birds with long beaks and long tails is cut clean through the leaf so the background is visible through the holes. Pivot is a small bronze-drum disc with a star, short jade handle and an indigo tassel.`
 - **Lạc Hồng Thần Nỏ:** `A repeating crossbow named Lac Hong Divine Crossbow, from the Vietnamese legend of Co Loa citadel. Body of golden bronze and dark ironwood, the two bow limbs are spread Lac-bird wings with long metal feathers, the front ends in a Lac-bird head with a long beak and crest. The trigger mechanism holds one glowing jade-green claw of the golden turtle Kim Quy. On top a drum-shaped magazine with a cut-out star showing light inside, several golden bolts ready in a row. Clear stock and grip for the hands. Shown in three-quarter side view.`
 
 ## Duyệt
@@ -39,7 +39,7 @@ Create an image: concept art of one single legendary weapon for a 3D mobile fant
 |---|---|---|
 | 1 Đài | 4 | Gemini Heli, 2026-12-21. Đã sửa: Chim Lạc sáng xuyên, rùa thật, đài thấp lại. **HUY DUYỆT 2026-12-21.** https://gemini.google.com/app/bf2646321562c189 |
 | 2 Nam, 3 Nữ | Nam 2, Nữ 1 | Nam đã sửa cho rực hơn; vai vẫn là đầu rồng có sừng, chưa ra rồng Lý. CHỜ HUY DUYỆT. https://gemini.google.com/app/115d04ebcf94b76a |
-| 4 Tịch Diệt, 5 Đồ Thần Kích, 6 Thiên Hà Phiến, 7 Lạc Hồng Thần Nỏ | mỗi món 2 | Đã sửa: kiếm đen vỡ mảnh, lưỡi trăng quay đúng chiều, quạt sáng hơn, nỏ bỏ báng súng. CHỜ HUY DUYỆT. https://gemini.google.com/app/0ddc5ed3fde19a64 |
+| 4 Tịch Diệt, 5 Đồ Thần Kích, 6 Tinh Hà Phiến, 7 Lạc Hồng Thần Nỏ | mỗi món 2 | Đã sửa: kiếm đen vỡ mảnh, lưỡi trăng quay đúng chiều, quạt sáng hơn, nỏ bỏ báng súng. CHỜ HUY DUYỆT. https://gemini.google.com/app/0ddc5ed3fde19a64 |
 
 Hình bản lớn: `nguon-hinh/thien-than-binh/*.webp` (2688×1512). Góc phải dưới có dấu sao Gemini, cắt đi trước khi dựng 3D.
 
@@ -53,7 +53,7 @@ HUY duyệt đài và Nam; bắt làm lại Nữ và bốn thần binh: phải l
 | Tịch Diệt | nhật thực, lỗ đen, mảnh vỡ đứng yên | https://gemini.google.com/app/cdaa22f555574e62 (hình 1) |
 | Đồ Thần Kích | rồng lửa cuộn, vầng sáng nứt, sét đỏ | cùng cuộc (hình 2) |
 | Lạc Hồng Thần Nỏ | trống đồng, chim lửa, khiên mai rùa ngọc, đàn tên hóa chim | cùng cuộc (hình 5) |
-| Thiên Hà Phiến | thiên hà xoáy, hành tinh, chim sao | https://gemini.google.com/app/75220a4f35d8f583 |
+| Tinh Hà Phiến | thiên hà xoáy, hành tinh, chim sao | https://gemini.google.com/app/75220a4f35d8f583 |
 
 
 ### Hình sạch để dựng 3D (2026-12-21)
@@ -73,11 +73,33 @@ HUY tự làm trên hy3d.tencent.ai: Image-to-3D, Single Image, 3DGeneration-V3.
 
 ### Model 3D (2026-12-21)
 
-Đã dựng: đài, Nam, Nữ, Đồ Thần Kích, Tịch Diệt. Còn thiếu: Thiên Hà Phiến, Lạc Hồng Thần Nỏ (hết 5 lượt miễn phí trong ngày). GLB gốc ở Downloads máy HUY, không đưa vào repo.
+Đã dựng: đài, Nam, Nữ, Đồ Thần Kích, Tịch Diệt. Các món sau xem Đợt 2 bên dưới. GLB gốc ở Downloads máy HUY, không đưa vào repo.
 Nén: `node tools/nen_do_vat.mjs ttb_<tên> <file gốc>` ra `src/assets/thien-than-binh/` (giữ ảnh độ bóng kim loại). Sau đó nắn thẳng:
 `python -I -X utf8 tools/nan_thang_vu_khi.py src/assets/thien-than-binh/ttb_do_than_kich.glb 0.12 1.15` và `... ttb_tich_diet.glb 0 0.1 kiem` (mỗi lần nén lại phải chạy lại, chỉ chạy một lần).
 Mặt đài: Tencent dựng Chim Lạc bị nhòe, phủ hình đã duyệt (`mat_trong.webp`, phần phát sáng `mat_trong_sang.webp`).
 Xem thử: `/thu-thien-than-binh.html` (`?mon=ttb_nam` soi 4 phía, `&cao=1.5,1.95` soi gần, `?vu=ttb_tich_diet` đổi món trên đài). Chưa ghép vào game. Nam, Nữ chưa gắn xương.
+
+### Đợt 2: năm món còn thiếu (2026-12-22)
+
+HUY: ưu tiên dựng 3D các Thiên Thần Binh trước để thay vào Đài Thần Binh. HUY chê bản đầu (trừ Rìu): hình nền xám kiểu bản kỹ thuật nhìn hiền. Bài học: vẽ tranh bìa nền tối có hào quang trước, duyệt xong mới vẽ hình sạch để dựng 3D.
+
+| Món | Kết quả | Cuộc trò chuyện |
+|---|---|---|
+| Tản Viên Phủ | HUY ưng, `tan_vien_phu.jpg`, dựng được luôn (nền xám) | https://gemini.google.com/app/7739f2cd7fdb7796 (hình 1) |
+| Vô Vi, Táng Tinh Châm, Thiên Phạt Trượng | HUY ok | https://gemini.google.com/app/4fea0943ef5127fc (hình 2, 3, 4) |
+| Hồng Bàng Cung | HUY: sải cánh rộng, cung cong, nhiều lông đan xen. **HUY DUYỆT 2026-12-22** | https://gemini.google.com/app/d4343dfbb95ad179 |
+
+Ảnh xem `thien_than_binh_dot2_ve_lai.jpg` · lời vẽ `thien_than_binh_loi_ve_dot2.json`.
+
+Hình sạch nền xám để dựng 3D (đã vẽ, ảnh xem `thien_than_binh_dot2_hinh_sach.jpg`): cung ở cuộc d4343dfbb95ad179 hình cuối; ba món kia ở cuộc 4fea0943ef5127fc: hình 6 chuỗi cườm, hình 7 phi châm, hình 9 (cuối) gậy. ĐỪNG dùng hình 8, con mắt trời còn lơ lửng.
+Phi châm chỉ dựng MỘT kim, trong game nhân thành chín cho nhẹ. Dây cung, hào quang, sét, thiên thạch làm trong game.
+Đã tải ảnh gốc năm món: bản lớn `nguon-hinh/thien-than-binh/3d_*.webp`, bản nạp Tencent `docs/hinh-dich/tencent-3d/ttb_*.jpg` (đã xóa dấu sao, nền phẳng).
+Thứ tự dựng: Tinh Hà Phiến, Lạc Hồng Thần Nỏ, Tản Viên Phủ, rồi các món còn lại.
+Có model nào thì thêm một dòng vào `THIEN_THAN_BINH` trong `src/ui/WeaponCarousel3D.js`. Đã lắp 7 món: Tịch Diệt, Đồ Thần Kích, Tinh Hà Phiến, Lạc Hồng Thần Nỏ, Tản Viên Phủ, Hồng Bàng Cung, Thiên Phạt Trượng (ảnh `docs/anh-chup/dai_thien_than_binh_7mon.jpg`). Còn Táng Tinh Châm, Vô Vi.
+Cách làm sau khi nén bằng `nen_do_vat.mjs` (mỗi lệnh chạy một lần, theo thứ tự; cuối cùng `python tools/nho_anh_glb.py <file> 1024 512 512`):
+- Rìu, gậy (Tencent dựng nằm chéo): `python -I -X utf8 tools/dung_dung_vu_khi.py <file> 1.6 .12 .5` (rìu), `... 1.9 .15 .4` (gậy, rồi `nan_thang_vu_khi.py <file> 0 .12 kiem`).
+- Quạt: `python -I -X utf8 tools/duc_chim_quat.py <file> nguon-hinh/thien-than-binh/3d_thien_ha_phien.webp` đục thật 10 Chim Lạc, viền vàng.
+Ba món Tán Tu (Thiên Quang Thần Kiếm, Nhật Nguyệt Thần Cung, Hồng Hoang Thiên Ngọc) chưa có mô tả hình dáng, chưa vẽ.
 
 ### Clip chọn tướng (2026-12-21)
 

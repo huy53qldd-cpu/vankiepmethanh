@@ -728,18 +728,53 @@ ITEMS = [
         "prompt": "Đã nén và tích hợp src/assets/vu-khi/ds_tv.glb vào Đấu Sĩ."
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
-        "map": "Thiên Thần Binh · Màn chọn nhân vật", "name": "Thiên Hà Phiến",
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Thiên Thần Binh · Màn chọn nhân vật", "name": "Tinh Hà Phiến",
         "glb": "ttb_thien_ha_phien.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_thien_ha_phien.jpg",
         "spec": "Lỗ Chim Lạc đục thật sau khi có model",
         "prompt": "Open folding war fan, slender silver ribs, deep indigo galaxy fan leaf with a ring of cut-out Lac birds, bronze drum pivot, short jade handle, PBR"
     },
     {
-        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
         "map": "Thiên Thần Binh · Màn chọn nhân vật", "name": "Lạc Hồng Thần Nỏ",
         "glb": "ttb_lac_hong_than_no.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_lac_hong_than_no.jpg",
         "spec": "Không có dây và tên, hai thứ đó làm trong game",
         "prompt": "Divine repeating crossbow of golden bronze and dark ironwood, bow limbs shaped as spread Lac-bird wings, Lac-bird head at the front, jade turtle claw trigger, no string, no bolts, PBR"
+    },
+    {
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Thiên Thần Binh · Đài Thần Binh", "name": "Tản Viên Phủ (Rìu)",
+        "glb": "ttb_tan_vien_phu.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_tan_vien_phu.jpg",
+        "spec": "Cán trơn cho hai tay; mạch dung nham phát sáng",
+        "prompt": "Two-handed battle axe, asymmetric mountain rock blade with lava veins, bronze cutting edge, golden dragon head counterweight, ironwood shaft, PBR"
+    },
+    {
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Thiên Thần Binh · Đài Thần Binh", "name": "Hồng Bàng Cung (Cung)",
+        "glb": "ttb_hong_bang_cung.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_hong_bang_cung.jpg",
+        "spec": "Không có dây, dây làm trong game; chừa chỗ tay nắm",
+        "prompt": "Phoenix war bow, two huge wings of dense layered gold and crimson feathers as limbs, golden phoenix head, slim dark-red grip, no string, PBR"
+    },
+    {
+        "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
+        "map": "Thiên Thần Binh · Đài Thần Binh", "name": "Thiên Phạt Trượng (Gậy thần)",
+        "glb": "ttb_thien_phat_truong.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_thien_phat_truong.jpg",
+        "spec": "Thân dưới trơn để cầm; sét, thiên thạch làm trong game",
+        "prompt": "Divine black bronze staff, broken ring of jagged blades holding a storm crystal eye, golden dragon coiled on the upper shaft, spear foot, PBR"
+    },
+    {
+        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
+        "map": "Thiên Thần Binh · Đài Thần Binh", "name": "Táng Tinh Châm (Phi châm)",
+        "glb": "ttb_tang_tinh_cham.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_tang_tinh_cham.jpg",
+        "spec": "Chỉ dựng MỘT kim, trong game nhân thành chín",
+        "prompt": "Single divine throwing needle, faceted black crystal spike with a galaxy inside, ornate gold flame fitting and tail spike, PBR"
+    },
+    {
+        "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,
+        "map": "Thiên Thần Binh · Đài Thần Binh", "name": "Vô Vi (Chuỗi cườm)",
+        "glb": "ttb_luan_hoi_chau.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_luan_hoi_chau.jpg",
+        "spec": "Khó: hạt trong, có phần khuất sau bánh xe",
+        "prompt": "Wheel of samsara half gold half obsidian, chain of giant crystal beads, golden dragon head biting a bead, flame tail blade, PBR"
     },
     {
         "cat": "vukhi_giap", "catLabel": "Vũ Khí, Pháp Bảo & Giáp Trụ", "doneGlb": False,

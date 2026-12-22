@@ -11,6 +11,13 @@ import urlChuoiCuom from '../assets/vu-khi/ps_cc.glb?url';
 import urlQuatLong from '../assets/vu-khi/ps_ql.glb?url';
 import urlPhiCham from '../assets/vu-khi/xt_pc.glb?url';
 import urlNgoc from '../assets/vu-khi/ngoc_tho.glb?url';
+import urlTichDiet from '../assets/thien-than-binh/ttb_tich_diet.glb?url';
+import urlDoThanKich from '../assets/thien-than-binh/ttb_do_than_kich.glb?url';
+import urlThienHaPhien from '../assets/thien-than-binh/ttb_thien_ha_phien.glb?url';
+import urlLacHongThanNo from '../assets/thien-than-binh/ttb_lac_hong_than_no.glb?url';
+import urlTanVienPhu from '../assets/thien-than-binh/ttb_tan_vien_phu.glb?url';
+import urlHongBangCung from '../assets/thien-than-binh/ttb_hong_bang_cung.glb?url';
+import urlThienPhatTruong from '../assets/thien-than-binh/ttb_thien_phat_truong.glb?url';
 import { loadProfWeapons, buildFeatherFanModel, buildCrossbowModel, buildSilverNeedlesModel } from '../render/weapons/vu_khi_nghe_moi.js';
 import elementsData from '../data/elements.json';
 import rules from '../data/rules.json';
@@ -127,6 +134,19 @@ const SUGGESTED_NAMES = {
 export const WEAPON_TIER_MODELS = {
   tiers: ['tan_thu', 'hoang', 'huyen', 'dia', 'thien'],
   note: 'Binh khí Khởi Đầu · Diện mạo Hoàng → Huyền → Địa → Thiên mở dần theo 50 tầng Mê Thành',
+};
+
+// Trên đài trưng Thiên Thần Binh (docs/DeXuat_ThienThanBinh.md); vào trận vẫn cầm vũ khí khởi đầu.
+// Có model món nào thì thêm một dòng ở đây; món chưa có dòng thì đài vẫn hiện vũ khí khởi đầu.
+// xoay: xoay model trước khi đặt lên đài (radian); giuHuong: giữ nguyên chiều đứng, không tự dựng cạnh dài nhất lên; dayCung: nối dây cung.
+const THIEN_THAN_BINH = {
+  ds_kd: { url: urlTichDiet, title: 'Tịch Diệt', targetSpan: 1.62, tagline: 'Lưỡi đen như trời không sao, giữa nứt một đường sáng trắng. Một nhát chém xuống, vạn vật lặng im.' },
+  ds_gi: { url: urlDoThanKich, title: 'Đồ Thần Kích', targetSpan: 1.78, tagline: 'Mũi thương kèm một lưỡi trăng khuyết, rồng vàng quấn cán. Phóng lên trời, rơi xuống thành cột sáng.' },
+  ds_rx: { url: urlTanVienPhu, title: 'Tản Viên Phủ', targetSpan: 1.6, giuHuong: true, tagline: 'Lưỡi là một mảnh núi Tản còn chảy dung nham, đầu rồng đồng ghì phía sau. Bổ xuống, đất nứt đến chân trời.' },
+  ps_ql: { url: urlThienHaPhien, title: 'Tinh Hà Phiến', targetSpan: 1.5, giuHuong: true, tagline: 'Mười một nan kiếm bạc giữ một dải ngân hà, mười Chim Lạc đục xuyên mặt quạt. Phất một cái, sao cuốn thành lốc.' },
+  xt_no: { url: urlLacHongThanNo, title: 'Lạc Hồng Thần Nỏ', targetSpan: 1.5, xoay: [Math.PI, 0, 0], tagline: 'Hai cánh Chim Lạc dang làm cánh nỏ, lẫy giữ vuốt ngọc Kim Quy. Một phát bắn ra, nghìn tên hóa thành đàn chim.' },
+  xt_cu: { url: urlHongBangCung, title: 'Hồng Bàng Cung', targetSpan: 1.75, giuHuong: true, xoay: [0, 0, -Math.PI / 2], dayCung: true, tagline: 'Phượng hoàng dang cánh làm thân cung, lông vàng lông lửa đan dày. Giương lên, trời đỏ như bình minh dựng nước.' },
+  ps_gt: { url: urlThienPhatTruong, title: 'Thiên Phạt Trượng', targetSpan: 1.75, giuHuong: true, tagline: 'Rồng vàng quấn cán, vòng đồng vỡ ghì lấy một con mắt bão. Mắt mở ra, sét trời giáng xuống.' },
 };
 
 export const CAROUSEL_WEAPONS = [
@@ -391,7 +411,7 @@ function buildProceduralShortSword() {
   return g;
 }
 
-function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false) {
+function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false, giuHuong = false) {
   const holder = new THREE.Group();
   scene.updateMatrixWorld(true);
   const rawMeshes = [];
@@ -420,12 +440,10 @@ function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false) 
     { axis: 2, len: size.z },
   ].sort((a, b) => b.len - a.len);
 
-  const axY = dims[0].axis;
-  const axX = dims[1].axis;
-  const axZ = dims[2].axis;
+  const [axY, axX, axZ] = giuHuong ? [1, 0, 2] : dims.map((d) => d.axis);
   const maxSpan = Math.max(0.001, dims[0].len);
   const scale = targetSpan / maxSpan;
-  const permSign = axX === (axY + 1) % 3 && axZ === (axY + 2) % 3 ? 1 : -1;
+  const permSign = giuHuong || (axX === (axY + 1) % 3 && axZ === (axY + 2) % 3) ? 1 : -1;
 
   for (const item of rawMeshes) {
     const pos = item.geo.attributes.position;
@@ -519,6 +537,13 @@ export async function loadCarouselWeapons() {
   await Promise.all(
     CAROUSEL_WEAPONS.map(async (w) => {
       if (protoCache.has(w.id)) return;
+      const ttb = THIEN_THAN_BINH[w.id];
+      if (ttb) {
+        const gltf = await loader.loadAsync(ttb.url);
+        if (ttb.xoay) gltf.scene.rotation.set(...ttb.xoay);
+        protoCache.set(w.id, normalizeGlbForDisplay(gltf.scene, ttb.targetSpan, ttb.dayCung, ttb.giuHuong));
+        return;
+      }
       if (!w.url) {
         if (w.procedural === 'ps_ql') {
           const g = buildFeatherFanModel().group;
@@ -1922,8 +1947,9 @@ export class WeaponCarousel3D {
     const genderLabel = this.gender === 'nu' ? 'Nữ Hiệp' : 'Nam Hiệp';
     const nameLabel = this.heroName ? `${this.heroName} · ` : '';
     this.cardBadge.textContent = `${nameLabel}${genderLabel} · ${w.jobLabel} · Hành ${elInfo.name}`;
-    this.cardTitle.textContent = w.title.toUpperCase();
-    this.cardDesc.textContent = w.tagline;
+    const ttb = THIEN_THAN_BINH[w.id] || w;
+    this.cardTitle.textContent = ttb.title.toUpperCase();
+    this.cardDesc.textContent = ttb.tagline;
 
     const rows = this._computePreviewStats(w);
     this.statRowsEl.innerHTML = rows

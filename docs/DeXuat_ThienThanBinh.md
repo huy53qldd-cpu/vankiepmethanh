@@ -34,13 +34,13 @@ Concept art of one single object: a grand divine-weapon altar for a 3D mobile fa
 | Cung | Hồng Bàng Cung | Hai cánh cung là đôi cánh chim lửa, dây cung là tia sáng | **Xích Điểu Quy Tổ**: một mũi tên hóa chim khổng lồ |
 | Nỏ | ★ Lạc Hồng Thần Nỏ | Thân đồng Cổ Loa, lẫy là vuốt Kim Quy phát sáng | **Vạn Tiễn Lạc Hồng**: nghìn mũi tên thành đàn Chim Lạc |
 | Phi châm | Táng Tinh Châm | Chín kim pha lê đen, lõi sáng như sao sắp tắt, bay quanh tay | **Quần Tinh Táng**: chín kim găm thành chòm sao quanh địch, sao lần lượt tắt rồi sụp vào tâm và nổ |
-| Quạt | ★ Thiên Hà Phiến | Nan bạc, mặt quạt là dải ngân hà đang trôi | **Ngân Hà Đảo Quyển**: phất quạt, dải sao cuốn thành lốc |
+| Quạt | ★ Tinh Hà Phiến | Nan bạc, mặt quạt là dải ngân hà đang trôi | **Ngân Hà Đảo Quyển**: phất quạt, dải sao cuốn thành lốc |
 | Gậy thần | Thiên Phạt Trượng | Gậy đồng đen quấn tia sét, đầu gậy là con mắt trời đang mở | **Thiên Phạt**: mây xoáy, trời nứt ra, một thiên thạch khổng lồ giáng xuống |
-| Chuỗi cườm | Luân Hồi Châu | Chuỗi hạt lớn bay thành vòng quanh người, mỗi hạt là một kiếp người mờ ảo bên trong | **Lục Đạo Luân Hồi**: chuỗi hạt nở thành bánh xe sáng sau lưng, quay nhanh rồi bắn một luồng sáng xuyên thấu |
+| Chuỗi cườm | ★ Vô Vi | Chuỗi hạt lớn bay thành vòng quanh người, mỗi hạt là một kiếp người mờ ảo bên trong | **Lục Đạo Luân Hồi**: chuỗi hạt nở thành bánh xe sáng sau lưng, quay nhanh rồi bắn một luồng sáng xuyên thấu |
 
 Đổi ngày 2026-12-21: HUY chê Lưu Tinh Châm, Nhất Dạ Trượng, Bách Noãn Linh Châu. Tên dự phòng: Tuyệt Mệnh Châm, Vô Ảnh Châm; Phần Thiên Trượng, Hỗn Độn Trượng; Vô Lượng Châu, Vạn Kiếp Châu.
 
-Ba món Tán tu giữ tên Thiên Giai sẵn có: Thiên Quang Thần Kiếm, Nhật Nguyệt Thần Cung, Hồng Hoang Thiên Ngọc.
+Ba món Tán tu là đồ nhập môn, KHÔNG phải thần binh, không vẽ, không dựng 3D (HUY 2026-12-22). Ba thần binh còn thiếu cho đủ mười hai: song đao ★ **Nghịch Lân** (HUY chốt tên 2026-12-22, đúng hai chữ; hai lưỡi rèn từ vảy ngược của Lạc Long Quân); hai món còn lại chờ HUY chốt. Chuỗi hạt: HUY đổi tên thành ★ **Vô Vi** (2026-12-22, đúng hai chữ); tên file `ttb_luan_hoi_chau` giữ nguyên.
 
 Chín tên này thay tên bậc Thiên hiện có trong `bases.json`, không thêm bậc đồ mới, không đổi số cân bằng.
 
