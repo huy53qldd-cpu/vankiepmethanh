@@ -8,6 +8,14 @@ File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gm
   - Cách đặt: `addCitadelBuildings` trong `BiomeDecorHoi2.js` (9 cổng, 18 chòi, rào hai bên cổng). Chỗ điện Ngự Triều (sau lưng Boss) và giếng Ngọc ở bảng `BUILDINGS` trong `CoLoaLayout.js`, ô bên dưới là ô chặn.
   - `co_loa_*.glb` chỉ tải khi vào Map 14 (`loadCoLoaModels`), map khác không nặng thêm.
   - Ảnh `docs/anh-chup/co_loa_3d_*.jpg`. Chưa đo FPS trên iPhone. Tán đa của giếng thưa lá hơn ảnh mẫu. Còn thiếu trong danh sách: 130 món.
+- **2026-12-22, phóng to toàn bộ giao diện trên điện thoại (HUY yêu cầu):** mọi cỡ nằm trong file mới `src/dien-thoai.css`, nạp sau cùng, chỉ áp dụng khi màn hình thấp hơn 480 px nên máy tính giữ nguyên.
+  - Quy tắc: nút bấm cao ít nhất khoảng 44 px, chữ chính ít nhất khoảng 12 px. Các bảng dùng `zoom` theo biến `--to`. Sửa cỡ điện thoại thì sửa ở file này.
+  - Lỗi "ấn lần được lần không" ở sảnh: lớp nền bước Ngũ Hành nằm trên ba nút bước nên bấm không ăn, đã đưa nút lên trên.
+  - Đã thử chạm giả lập ở 844x390; soi nút đè nhau, bị che ở 667x331, 844x340, 932x430. Chưa thử trên iPhone thật.
+- **2026-12-22, sửa màn chọn tướng và ngũ hành bị đơ, trang tự tải lại (HUY báo):** nguyên nhân là map được dựng ngầm ngay lúc người chơi đang chọn (đứng hình 2,7 giây trên máy tính), hai tượng dùng ảnh 2048 rất tốn bộ nhớ.
+  - `src/main.js` `napMapNgam`: lúc chọn chỉ tải file; bấm XUẤT CHIẾN mới bỏ hai tượng khỏi bộ nhớ (`CapTuong.huy`) rồi dựng map, nút hiện "ĐANG DỰNG CẢNH…". ĐỪNG đưa việc dựng map trở lại lúc đang chọn.
+  - `tools/nho_anh_glb.py`: thu ảnh bề mặt trong GLB. Chạy lại `gan_xuong_ttb.py` thì PHẢI chạy tool này sau đó. Model mới cho điện thoại: ảnh tối đa 1024.
+  - Dựng từng tượng, có nhường màn hình; ảnh thần binh nạp dần trước khi sang bước vũ khí (`_napAnhVuKhi`); máy yếu tự hạ mức đồ họa ngay ở màn chọn. Chưa thử trên iPhone thật.
 - **2026-12-21, màn chọn tướng bằng khung xương (HUY bỏ hẳn clip AI):** hai tượng xám nhắm mắt, chọn ai thì người đó thức tỉnh.
   - `src/ui/TuongXuong.js`: dáng tượng và dáng bay dựng bằng `Khung`; bài múa lấy đúng nhịp đánh của game qua `makeHero` (Nam: Thương `ds_gi` với hình Đồ Thần Kích `ttb_kich` trong `can_dai.js`; Nữ: Chuỗi Cườm `ps_cc`). Tốc độ, số lượt ở bảng `MUA`; chỗ đứng, độ sáng ở `CHO`; cỡ `CO`. HUY 2026-12-21: động tác phải vung thoáng, Nữ phải có khí khái nữ vương, váy bay như rất mỏng nhẹ, một đùi co khép sát chân kia, chân kia chúc mũi nhón gót, TUYỆT ĐỐI không để chân lòi khỏi váy (`chanBay`, `uyNghi`).
   - `src/ui/VaiNhe.js`: váy lụa của Nữ mô phỏng bằng hạt vải (16 dải x 5 đốt). Độ nhẹ, gió, độ xòe ở bảng `VAI`. Ảnh `docs/anh-chup/chon_tuong_khung_xuong.jpg`.

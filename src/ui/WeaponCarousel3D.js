@@ -819,6 +819,7 @@ const _col = new THREE.Color();
 export class WeaponCarousel3D {
   constructor({ rootEl, renderer, scene, game, rig, footRing, sound, onBeforeOpen, onLaunched }) {
     this.el = rootEl;
+    this.renderer = renderer;
     this.scene = scene;
     this.game = game;
     this.rig = rig;
@@ -1342,6 +1343,12 @@ export class WeaponCarousel3D {
     if (this.ringGroup) this.ringGroup.visible = nextStep === 'weapon';
     if (this.backHalo) this.backHalo.visible = nextStep === 'weapon'; // bước khác thì che mất trống đồng trong nền
 
+    // Quay lại bước trước trong lúc chờ map: thôi không tự xuất chiến nữa
+    if (this.waitLaunch && nextStep !== 'weapon') {
+      this.waitLaunch = false;
+      this.launchBtn.textContent = 'XUẤT CHIẾN';
+    }
+
     this.capTuong.nhom.visible = nextStep === 'gender';
     if (nextStep === 'gender') this.capTuong.tai().catch((e) => console.error(e));
     if (nextStep !== 'name' && this.footRing?.mesh) this.footRing.mesh.visible = false;
@@ -1476,6 +1483,8 @@ export class WeaponCarousel3D {
     g.name = 'ancestral_sanctuary_3d';
     g.position.copy(this.anchorPos);
     this.stageGroup = g;
+    this.anhCho = null; // xem _napAnhVuKhi
+    this.demNap = 0;
     this.weaponNodes = [];
     this.torchLights = [];
     this.mistLayers = [];
@@ -1763,6 +1772,20 @@ export class WeaponCarousel3D {
     this.hiddenWorld = null;
   }
 
+  // Đưa ảnh của các thần binh lên card đồ họa dần dần, mỗi vài khung một ảnh, để lúc sang bước chọn vũ khí không bị khựng
+  _napAnhVuKhi() {
+    if (this.step === 'weapon' || !this.ringGroup || this.demNap++ % 4) return;
+    if (!this.anhCho) {
+      const ds = new Set();
+      this.ringGroup.traverse((o) => {
+        for (const m of [].concat(o.material || [])) for (const t of Object.values(m)) if (t?.isTexture && t.image) ds.add(t);
+      });
+      this.anhCho = [...ds];
+    }
+    const t = this.anhCho.pop();
+    if (t) this.renderer.initTexture(t);
+  }
+
   _syncElementColors() {
     const th = ELEMENT_THEME[this.element] || ELEMENT_THEME.kim;
     if (this.floorMat) this.floorMat.emissive.setHex(th.hex);
@@ -1887,7 +1910,14 @@ export class WeaponCarousel3D {
 
     // Bước 4 UI
     for (const b of this.emblemBtns) {
-      b.classList.toggle('active', Number(b.dataset.idx) === this.selectedIdx);
+      const on = Number(b.dataset.idx) === this.selectedIdx;
+      if (on && !b.classList.contains('active')) this.emblemCuon = b;
+      b.classList.toggle('active', on);
+    }
+    // Cuộn danh sách tới món đang chọn (chỉ cuộn được khi bước 4 đang hiện)
+    if (this.step === 'weapon' && this.emblemCuon) {
+      this.emblemCuon.scrollIntoView({ block: 'nearest' });
+      this.emblemCuon = null;
     }
     const genderLabel = this.gender === 'nu' ? 'Nữ Hiệp' : 'Nam Hiệp';
     const nameLabel = this.heroName ? `${this.heroName} · ` : '';
@@ -1944,10 +1974,10 @@ export class WeaponCarousel3D {
     }
   }
 
-  // Map còn tải ngầm. pct: phần trăm; loi: hết lượt tải lại, chạm nút để thử lại
-  setWorldLoading({ pct = 0, loi = false }) {
+  // Map còn tải ngầm. pct: phần trăm; loi: hết lượt tải lại, chạm nút để thử lại; dung: tải đủ, đang dựng
+  setWorldLoading({ pct = 0, loi = false, dung = false }) {
     this.worldFailed = loi;
-    if (this.waitLaunch) this.launchBtn.textContent = loi ? 'MẠNG LỖI · CHẠM THỬ LẠI' : `ĐANG TẢI CẢNH ${pct}%`;
+    if (this.waitLaunch) this.launchBtn.textContent = loi ? 'MẠNG LỖI · CHẠM THỬ LẠI' : dung ? 'ĐANG DỰNG CẢNH…' : `ĐANG TẢI CẢNH ${pct}%`;
   }
 
   // Map vừa dựng xong sau lưng sảnh: dời sảnh tới chỗ xuất phát của map, ống kính dời theo nên không thấy giật
@@ -1974,6 +2004,7 @@ export class WeaponCarousel3D {
       this.waitLaunch = true;
       if (this.worldFailed) this.onRetryWorld?.();
       this.setWorldLoading(this.worldProgress?.() || {});
+      this.onNeedWorld?.();
       return;
     }
     if (ASK_NAME && !this.heroName) this.heroName = (this.nameInput?.value || '').trim() || 'Vô Danh Hiệp Khách';
@@ -2023,6 +2054,7 @@ export class WeaponCarousel3D {
     if (this.phase === 'closed' || !this.stageGroup) return;
     this.time += dt;
     const th = ELEMENT_THEME[this.element] || ELEMENT_THEME.kim;
+    this._napAnhVuKhi();
 
     // 1. Nền vẽ & ánh lửa hắt sàn đá xanh bập bùng sống động
     this.nenDai.update(dt, this.step === 'weapon');
@@ -2240,7 +2272,8 @@ export class WeaponCarousel3D {
   _disposeStage3D() {
     this._showWorld();
     if (!this.stageGroup) return;
-    this.stageGroup.remove(this.capTuong.nhom); // dùng lại lần sau, không hủy
+    this.stageGroup.remove(this.capTuong.nhom);
+    this.capTuong.huy();
     this.scene.remove(this.stageGroup);
     this.stageGroup.traverse((o) => {
       if (o.isMesh || o.isInstancedMesh) {

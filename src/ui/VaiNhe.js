@@ -24,7 +24,7 @@ const VAI = {
 function boVun(P, mat) {
   const id = [], cha = [], o = new Map();
   for (let i = 0; i < P.count; i++) {
-    const k = [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 2000)).join();
+    const k = (Math.round(P.getX(i) * 2000) + 4096) * 8192 * 8192 + (Math.round(P.getY(i) * 2000) + 1024) * 8192 + Math.round(P.getZ(i) * 2000) + 4096; // số nhanh hơn chữ nhiều lần
     if (!o.has(k)) o.set(k, cha.push(cha.length) - 1);
     id.push(o.get(k));
   }
@@ -33,8 +33,8 @@ function boVun(P, mat) {
     return x;
   };
   for (let i = 0; i < mat.length; i += 3) for (const j of [1, 2]) cha[tim(id[mat[i + j]])] = tim(id[mat[i]]);
-  const dem = {};
-  for (let i = 0; i < mat.length; i += 3) dem[tim(id[mat[i]])] = (dem[tim(id[mat[i]])] || 0) + 1;
+  const dem = new Uint32Array(cha.length);
+  for (let i = 0; i < mat.length; i += 3) dem[tim(id[mat[i]])]++;
   return mat.filter((_, i) => dem[tim(id[mat[i - (i % 3)]])] >= 30);
 }
 
@@ -159,7 +159,7 @@ export class VaiNhe {
     const xa = new Map();
     const truoc = vay.filter((i) => P.getZ(i) > 0.02 && Math.abs(P.getX(i)) < 0.17 && P.getY(i) < 0.95);
     const co = new Set(truoc);
-    const o = (x, y) => `${Math.round(x / O)},${Math.round(y / O)}`;
+    const o = (x, y) => Math.round(x / O) * 4096 + Math.round(y / O);
     // Rải điểm trên từng mặt lưới (mặt của vạt rất to, chỉ xét đỉnh thì sót phần giữa)
     const a = V(), b = V(), c = V(), q = V();
     for (let f = 0; f < mat.length; f += 3) {

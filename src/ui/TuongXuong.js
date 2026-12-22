@@ -602,6 +602,12 @@ const CHAN = ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', '
 // Giữa lòng bàn tay trái (tọa độ thế giới)
 const k_tam = (k, out) => k.b.LeftHand.getWorldPosition(out).lerp(k.b.LeftHandMiddle1.getWorldPosition(v2), 0.8);
 
+// Chờ màn hình vẽ xong một khung (trang bị ẩn thì không có khung nào, đi tiếp sau 60 ms)
+const nhuong = () => new Promise((r) => {
+  requestAnimationFrame(() => setTimeout(r));
+  setTimeout(r, 60);
+});
+
 // ===== Cặp tượng trên sân khấu chọn tướng =====
 const CHO = { nam: { x: -1.12, quay: 0.12, sang: 1 }, nu: { x: 1.12, quay: -0.12, sang: 0.36 } }; // chỗ đứng hai bên, hơi xoay vào giữa; sang: độ sáng màu thật (áo trắng của Nữ dễ chói)
 const CO = 0.86; // cỡ người so với thật
@@ -617,11 +623,17 @@ export class CapTuong {
 
   // Tải một lần, gọi lại không sao; lỗi mạng thì lần gọi sau tải lại
   tai() {
-    this.dang ??= taiTuong().then((tai) => {
+    this.dang ??= taiTuong().then(async (tai) => {
       const pm = new THREE.PMREMGenerator(this.renderer);
-      const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+      this.env = pm.fromScene(new RoomEnvironment(), 0.04);
       pm.dispose();
-      this.tuong = { nam: new TuongNam(tai, env), nu: new TuongNu(tai, env) };
+      // Dựng từng người, nhường màn hình ở giữa để nút bấm không bị đơ
+      await nhuong();
+      const tuong = { nam: new TuongNam(tai, this.env.texture) };
+      await nhuong();
+      tuong.nu = new TuongNu(tai, this.env.texture);
+      await nhuong();
+      this.tuong = tuong;
       for (const [g, h] of Object.entries(this.tuong)) {
         h.nhom.position.x = CHO[g].x;
         h.nhom.rotation.y = CHO[g].quay;
@@ -631,11 +643,30 @@ export class CapTuong {
         h.ve = 0;
         this.nhom.add(h.nhom);
       }
+      if (this.chon) this.phat(this.chon);
     }).catch((e) => {
       this.dang = null;
       throw e;
     });
     return this.dang;
+  }
+
+  // Bỏ hai tượng khỏi bộ nhớ trước khi dựng map (iPhone hết bộ nhớ thì trang tự tải lại). Mở lại sảnh thì tải lại
+  huy() {
+    if (!this.tuong) return;
+    const anh = new Set();
+    this.nhom.traverse((o) => {
+      o.geometry?.dispose();
+      o.skeleton?.dispose();
+      for (const m of [].concat(o.material || [])) {
+        for (const t of Object.values(m)) if (t?.isTexture) anh.add(t);
+        m.dispose();
+      }
+    });
+    for (const t of anh) t.dispose();
+    this.env.dispose();
+    this.nhom.clear();
+    this.tuong = this.dang = this.env = null;
   }
 
   phat(g) {

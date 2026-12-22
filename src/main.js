@@ -475,7 +475,10 @@ function goHome() {
 let switching = false;
 let mapSelectAll = false;
 async function enterMap(id, bypassUnlock = false) {
-  if (!game.world) await worldReady;
+  if (!game.world) {
+    canMap();
+    await worldReady;
+  }
   const def = mapById(id);
   if (switching || !def || (!bypassUnlock && !unlocked(def))) return;
   if (id !== game.mapDef.id || game.finished) {
@@ -1013,8 +1016,12 @@ if (!skipStartupCarousel) {
 loading.remove();
 booted = true;
 
-// Tải ngầm và dựng map trong lúc người chơi chọn nhân vật, vũ khí
+// Lúc người chơi chọn nhân vật, vũ khí: chỉ tải file ngầm. Dựng map làm máy đứng hình vài giây và rất tốn bộ nhớ,
+// nên chờ tới khi bấm XUẤT CHIẾN (hoặc vào map bằng đường khác) mới dựng, sau khi đã bỏ hai tượng khỏi bộ nhớ.
+let canMap;
+const luotCanMap = new Promise((r) => (canMap = r));
 async function napMapNgam() {
+  carousel.onNeedWorld = canMap;
   const goc = demTai();
   const pct = () => {
     const n = demTai();
@@ -1035,11 +1042,16 @@ async function napMapNgam() {
       clearInterval(bao);
     }
   }
+  carousel.worldProgress = () => ({ dung: true });
+  loadExtras().catch((e) => console.warn(e));
+  await luotCanMap;
+  carousel.setWorldLoading({ dung: true });
+  carousel.capTuong.huy();
+  await new Promise((r) => setTimeout(r, 80)); // cho chữ "Đang dựng cảnh" kịp hiện
   game.loadMap(startId, save.mapProgress(startId));
   minimap.setMap(game.map, game.fog);
   applyTheme();
   carousel.onWorldReady();
-  loadExtras().catch((e) => console.warn(e));
 }
 const worldReady = willOpenStartupCarousel ? napMapNgam() : Promise.resolve();
 
@@ -1451,6 +1463,7 @@ function frame(now) {
       sun.target.position.copy(game.player.pos);
       quality.beforeRender();
       quality.bloom.render(scene, rig.camera);
+      quality.measure(realDt); // máy yếu thì hạ mức đồ họa ngay từ màn chọn nhân vật
     }
     requestAnimationFrame(frame);
     return;

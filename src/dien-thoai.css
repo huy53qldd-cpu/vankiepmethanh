@@ -1,0 +1,608 @@
+/* Cỡ giao diện trên điện thoại cầm ngang (HUY 2026-12-22: "HUD bé vô cùng, ấn lần được lần không, phải làm to lên").
+   Nạp sau cùng, chỉ áp dụng khi màn hình thấp hơn 480 px. Quy tắc: nút cao ít nhất 44 px, chữ ít nhất 12 px, các nút
+   cách nhau ít nhất 6 px. Sửa cỡ giao diện điện thoại thì sửa ở đây, đừng thu nhỏ lại trong giao-dien.css. */
+@media (max-height: 480px) {
+  :root {
+    --mep-t: max(12px, env(safe-area-inset-left));
+    --mep-p: max(12px, env(safe-area-inset-right));
+    --mep-d: max(10px, env(safe-area-inset-bottom));
+    --mep-tr: max(6px, env(safe-area-inset-top));
+    --to: 1.2; /* các bảng phóng to bao nhiêu lần */
+  }
+
+  /* ===== TRONG TRẬN ===== */
+  #top-left {
+    zoom: 1.15;
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 5px 8px;
+  }
+  /* Tiền, ấn triện, FPS chung một hàng để không đè lên cần điều khiển */
+  #top-left > :not(#coins, #seals, #fps) {
+    grid-column: 1 / -1;
+  }
+  #build-tag {
+    display: none;
+  }
+  #hero-nameplate .hn-name {
+    font-size: 14px;
+  }
+  #hero-nameplate .hn-meta {
+    font-size: 12px;
+  }
+  #hp .text {
+    font-size: 14px;
+  }
+  #tuvi {
+    height: 20px;
+  }
+  #tuvi .text {
+    font-size: 12.5px;
+    line-height: 19px;
+  }
+  #tuvi small {
+    font-size: 11px;
+  }
+  /* Đủ điều kiện đột phá thì phải bấm được bằng ngón tay */
+  #tuvi.ready {
+    height: 38px;
+  }
+  #tuvi.ready .text {
+    line-height: 37px;
+  }
+  #mp {
+    height: 18px;
+  }
+  #mp .text {
+    font-size: 12px;
+    line-height: 17px;
+  }
+  #btn-menu,
+  #btn-bag {
+    width: 68px;
+    height: 68px;
+    background-size: 62%, auto;
+  }
+  #btn-menu {
+    top: max(0px, calc(env(safe-area-inset-top) - 4px));
+    left: calc(var(--mep-t) + 268px);
+  }
+  #enrage-clock {
+    top: var(--mep-tr);
+    left: calc(var(--mep-t) + 342px);
+    transform: none;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  #compass .dist {
+    font-size: 14px;
+  }
+  /* Thanh máu boss nằm giữa thanh máu nhân vật và bản đồ, dưới đồng hồ */
+  #boss-bar {
+    top: calc(var(--mep-tr) + 58px);
+    left: calc(var(--mep-t) + 270px);
+    right: calc(var(--mep-p) + 150px);
+    width: auto;
+    max-width: none;
+    transform: none;
+    scale: none;
+  }
+  #boss-bar .name {
+    margin: -8px 0 0;
+    font-size: 14px;
+  }
+  #boss-bar:not([hidden]) ~ #story-whisper {
+    top: calc(var(--mep-tr) + 122px);
+  }
+  #story-whisper .sw-head {
+    font-size: 13px;
+  }
+  #story-whisper .sw-text {
+    font-size: 15px;
+  }
+  #toast .toast-line {
+    font-size: 16px !important;
+  }
+  .mob-bar .name {
+    font-size: 13px;
+  }
+
+  /* Cụm nút tay phải: Đánh ở góc, Lướt và Kỹ năng vòng ngoài, hai bình thuốc vòng ngoài cùng.
+     Không đặt nút phía trên nút Đánh vì máy thấp sẽ đè vào bản đồ */
+  #btn-attack {
+    right: calc(var(--mep-p) + 6px);
+    bottom: var(--mep-d);
+    width: 146px;
+    height: 146px;
+  }
+  #btn-dash {
+    right: calc(var(--mep-p) + 162px);
+    bottom: var(--mep-d);
+    width: 92px;
+    height: 92px;
+  }
+  #btn-dash .dash-lbl {
+    font-size: 17px;
+  }
+  #btn-dash .dash-sec {
+    font-size: 14px;
+  }
+  #btn-dash .pip {
+    width: 11px;
+    height: 11px;
+  }
+  #btn-skill {
+    right: calc(var(--mep-p) + 140px);
+    bottom: calc(var(--mep-d) + 101px);
+    width: 88px;
+    height: 88px;
+    font-size: 14px;
+  }
+  #btn-pill,
+  #btn-mpot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    padding: 4px;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  #btn-pill {
+    right: calc(var(--mep-p) + 262px);
+    bottom: var(--mep-d);
+  }
+  #btn-mpot {
+    right: calc(var(--mep-p) + 236px);
+    bottom: calc(var(--mep-d) + 84px);
+  }
+  #btn-skill small,
+  #btn-mpot small,
+  #btn-pill small {
+    font-size: 12px;
+  }
+  #btn-act,
+  body.lang #btn-act {
+    bottom: calc(var(--mep-d) + 172px);
+    min-height: 58px;
+    padding: 16px 32px;
+    font-size: 20px;
+  }
+  body.lang #btn-act {
+    bottom: calc(var(--mep-d) + 20px);
+  }
+  body.lang #btn-dash {
+    right: calc(var(--mep-p) + 14px);
+    bottom: calc(var(--mep-d) + 10px);
+  }
+
+  /* ===== CÁC BẢNG: phóng to cả bảng, bề rộng và cao chia lại cho vừa màn hình, phần dài thì cuộn ===== */
+  .overlay > :is(.panel, .bag-box) {
+    zoom: var(--to);
+    max-height: calc((100dvh - 8px) / var(--to)) !important;
+  }
+  .overlay > .bag-box,
+  .overlay > .sm-npc-box,
+  .overlay > .slm-panel {
+    width: calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px) / var(--to)) !important;
+    height: calc((100dvh - 8px) / var(--to)) !important;
+    max-width: none;
+  }
+  .overlay > .panel:not(.slm-panel, .sm-npc-box) {
+    width: min(640px, calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px) / var(--to))) !important;
+  }
+  #menu .panel,
+  #nghe .panel,
+  #kiep .panel,
+  #ong-lang .panel,
+  #maps .panel {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 18px 10px;
+  }
+  #menu .panel-title,
+  #nghe .panel-title,
+  #kiep .panel-title {
+    margin-bottom: 4px;
+    font-size: 19px;
+  }
+  .overlay > .panel .menu-list {
+    width: 100% !important;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  #menu .menu-list button {
+    font-size: 14px !important;
+  }
+  .bag-box .cell {
+    font-size: 12px;
+  }
+  .bag-head {
+    padding-left: 6px;
+  }
+  .bag-head .stats {
+    min-width: 0;
+    font-size: 11.5px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .bag-head .stats small {
+    font-size: 11px;
+  }
+  .bag-head button {
+    flex: none;
+  }
+  #bag .bag-box {
+    grid-template-columns: 116px minmax(0, 1fr) 192px;
+    gap: 6px 9px;
+  }
+
+  /* Bảng người làng: phần đầu còn một hàng, thanh lọc vuốt ngang, nhường chỗ cho đồ và nút bấm */
+  .sm-npc-box {
+    padding: 7px 12px 9px !important;
+    gap: 5px;
+  }
+  .sm-npc-header {
+    padding-bottom: 5px;
+  }
+  .sm-npc-talk {
+    gap: 2px;
+  }
+  .sm-npc-sub {
+    display: none;
+  }
+  .sm-giay-do-quote {
+    padding: 2px 8px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .sm-seal-stamp {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .sm-close-btn {
+    min-height: 40px !important;
+  }
+  .sm-filter-bar,
+  .sm-filter-pills {
+    flex-wrap: nowrap;
+  }
+  .sm-filter-bar {
+    overflow-x: auto;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+  .sm-filter-pill {
+    flex: none;
+    min-height: 37px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+  .sm-herb-pouch {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .sm-herb-chip {
+    white-space: nowrap;
+  }
+  .bag-box .cell .q-tag {
+    font-size: 10px;
+  }
+  .sm-npc-body {
+    grid-template-columns: 112px minmax(0, 1fr) 220px;
+    gap: 7px;
+  }
+  .sm-npc-box.kho .sm-npc-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 190px;
+  }
+  .sm-col {
+    gap: 4px;
+    padding: 5px 6px 6px;
+  }
+  .sm-col-head {
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sm-npc-body .worn {
+    grid-template: none !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: 44px !important;
+  }
+  .sm-npc-body .grid,
+  .sm-npc-box.kho .worn {
+    grid-template: none !important;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)) !important;
+    grid-auto-rows: 44px !important;
+    align-content: start;
+  }
+  .slm-workspace {
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .slm-map-canvas {
+    padding: 4px;
+  }
+  .slm-map-caption,
+  .slm-legend,
+  .slm-progress-pill {
+    display: none;
+  }
+  .slm-card-top {
+    gap: 7px;
+  }
+  .slm-go-btn {
+    min-height: 38px !important;
+    font-size: 13px !important;
+  }
+
+  /* ===== SẢNH CHỌN NHÂN VẬT ===== */
+  .wc-stepper,
+  .wc-plaque,
+  .wc-stat-card,
+  .wc-name-scroll {
+    backdrop-filter: none; /* làm nhòe nền rất tốn máy trên điện thoại */
+  }
+  .wc-header {
+    display: none;
+  }
+  /* Nằm trên mọi bước: trước đây lớp nền bước Ngũ Hành che mất, bấm không ăn */
+  .wc-stepper {
+    top: var(--mep-tr);
+    right: var(--mep-p);
+    z-index: 9;
+    gap: 6px;
+    padding: 4px;
+  }
+  .wc-step-pill {
+    min-height: 44px;
+    padding: 4px 14px 4px 9px;
+    font-size: 14px;
+  }
+  .wc-step-pill i {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .wc-primary-btn,
+  .wc-ghost-btn {
+    min-height: 52px;
+    padding: 10px 24px;
+    font-size: 16px;
+  }
+  .wc-bottom-actions {
+    bottom: var(--mep-d);
+  }
+
+  .wc-plaque {
+    bottom: calc(var(--mep-d) + 62px);
+    width: min(210px, 24vw);
+    padding: 9px 12px;
+  }
+  .wc-plaque[data-pick-gender='nam'] {
+    left: var(--mep-t);
+  }
+  .wc-plaque[data-pick-gender='nu'] {
+    right: var(--mep-p);
+    align-items: flex-end;
+  }
+  .wc-plaque-tag {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .wc-plaque b {
+    font-size: 22px;
+  }
+  .wc-plaque small {
+    font-size: 13.5px;
+  }
+
+  /* Ngũ hành: vòng tròn bên trái cao gần hết màn hình, chữ và nút bên phải */
+  .wc-element-stage {
+    display: grid;
+    grid-template: 58px auto 1fr auto / auto minmax(0, 1fr);
+    column-gap: 22px;
+    padding: var(--mep-tr) var(--mep-p) var(--mep-d) var(--mep-t);
+  }
+  .wc-element-stage[hidden] {
+    display: none;
+  }
+  .wc-nh-vong {
+    grid-area: 1 / 1 / 5 / 2;
+    align-self: center;
+    width: min(calc(100dvh - 24px), 46vw);
+    height: min(calc(100dvh - 24px), 46vw);
+  }
+  .wc-nh-vong .hanh b {
+    font-size: 18px;
+  }
+  .wc-nh-chu {
+    grid-area: 2 / 2;
+    width: auto;
+    margin: 4px 0 0;
+    text-align: left;
+    font-size: 15.5px;
+    line-height: 1.4;
+  }
+  .wc-nh-chu h3 {
+    font-size: 24px;
+  }
+  .wc-nh-chu h3 small {
+    font-size: 15px;
+  }
+  .wc-nh-mui-ten {
+    position: static;
+    grid-area: 3 / 2;
+    align-self: center;
+    font-size: 13.5px;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .wc-element-stage .wc-bottom-actions {
+    position: static;
+    grid-area: 4 / 2;
+    justify-content: flex-end;
+  }
+  .wc-element-stage .wc-primary-btn {
+    flex: 1;
+  }
+
+  .wc-left-rail {
+    left: calc(var(--mep-t) - 4px);
+    top: 0;
+    bottom: 0;
+    transform: none;
+    gap: 7px;
+    max-height: none;
+    padding-block: 10px;
+  }
+  .wc-emblem {
+    flex: none;
+    min-width: 176px;
+    min-height: 52px;
+    padding: 4px 12px 4px 4px;
+  }
+  .wc-emblem-ico {
+    width: 34px;
+    height: 34px;
+  }
+  .wc-emblem-ico svg {
+    width: 21px;
+    height: 21px;
+  }
+  .wc-emblem-txt b {
+    font-size: 15px;
+  }
+  .wc-emblem-txt small {
+    font-size: 12px;
+  }
+  .wc-chevron {
+    display: none;
+  }
+  .wc-spin-arrow {
+    width: 54px;
+    height: 84px;
+    font-size: 38px;
+  }
+  .wc-prev {
+    left: calc(var(--mep-t) + 194px);
+  }
+  .wc-next {
+    right: calc(var(--mep-p) + min(360px, 41vw) + 8px);
+  }
+  .wc-stat-card {
+    right: var(--mep-p);
+    top: calc(var(--mep-tr) + 60px);
+    bottom: var(--mep-d);
+    width: min(360px, 41vw);
+  }
+  .wc-card-title {
+    font-size: 18px;
+  }
+  .wc-card-badge,
+  .wc-divider {
+    display: none; /* nhường chỗ cho đủ 9 dòng chỉ số */
+  }
+  .wc-stat-rows {
+    gap: 2px;
+    scrollbar-width: none;
+  }
+  .wc-stat-row {
+    font-size: 13px;
+  }
+  .wc-stat-row b {
+    word-break: normal;
+  }
+  .wc-stat-row.power {
+    font-size: 15px;
+  }
+  .wc-stat-row.power b {
+    font-size: 18px;
+  }
+  .wc-launch-btn,
+  .wc-back-inline {
+    min-height: 52px;
+    font-size: 16px;
+  }
+  .wc-back-inline {
+    font-size: 14px;
+  }
+  .wc-launch-btn {
+    letter-spacing: 0.06em;
+  }
+}
+
+/* Máy hẹp (iPhone SE, 8): ba nút bước và cột vũ khí gọn hơn một chút */
+@media (max-height: 480px) and (max-width: 740px) {
+  .wc-step-pill {
+    padding: 4px 10px 4px 7px;
+    font-size: 13px;
+  }
+  .wc-emblem {
+    min-width: 150px;
+  }
+  .wc-prev {
+    left: calc(var(--mep-t) + 184px);
+  }
+  .wc-stat-row {
+    font-size: 12px;
+  }
+  .wc-back-inline {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .wc-launch-btn {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+  .wc-spin-arrow {
+    width: 46px;
+  }
+  /* Hàng trên không đủ chỗ: đồng hồ xuống dưới nút tạm dừng, thanh máu boss dưới đồng hồ */
+  #enrage-clock {
+    top: calc(var(--mep-tr) + 62px);
+    left: calc(var(--mep-t) + 274px);
+  }
+  #boss-bar {
+    top: calc(var(--mep-tr) + 94px);
+    right: calc(var(--mep-p) + 142px);
+  }
+  #btn-act {
+    left: 55%;
+    bottom: calc(var(--mep-d) + 152px);
+  }
+  #bag .bag-box {
+    grid-template-columns: 108px minmax(0, 1fr) 178px;
+  }
+  #bag .grid {
+    grid-template: repeat(6, minmax(42px, 1fr)) / repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Màn rất thấp (iPhone SE, hoặc Safari còn hiện thanh địa chỉ): bỏ lời chào để danh sách đồ còn đủ chỗ */
+@media (max-height: 350px) {
+  :root {
+    --to: 1.1;
+  }
+  .sm-giay-do-quote {
+    display: none;
+  }
+  .sm-portrait-frame {
+    width: 40px;
+    height: 40px;
+  }
+  .sm-seal-stamp {
+    display: none;
+  }
+  .sm-filter-pill {
+    min-height: 40px !important;
+  }
+}
