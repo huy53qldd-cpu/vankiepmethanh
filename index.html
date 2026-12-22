@@ -12,6 +12,48 @@
     <meta name="theme-color" content="#0b0806" />
     <title>Vạn Kiếp Mê Thành</title>
     <script>
+      // Cỡ giao diện trên điện thoại (HUY 2026-12-22: "HUD vẫn bé tí"). Safari để cỡ trang 75% (nút aA) thì màn hình bị tính cao
+      // hơn 480 px, mọi quy tắc trong dien-thoai.css tự tắt và nút co lại. Ở đây game tự đặt bề ngang trang theo cỡ máy thật,
+      // trình duyệt phóng cho vừa màn hình, nên cỡ trang của trình duyệt không còn ảnh hưởng.
+      (function () {
+        var TO = 1.15; // phóng to cả giao diện bao nhiêu lần
+        var CAO_IT = 320, CAO_NHIEU = 430; // chiều cao trang mà dien-thoai.css xếp vừa
+        var meta = document.querySelector('meta[name="viewport"]');
+        var ngan = Math.min(screen.width, screen.height), dai = Math.max(screen.width, screen.height);
+        var cham = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+        if (!cham || !ngan || ngan > 560) return; // máy tính và máy tính bảng giữ nguyên
+        var hepNhat = dai / ngan > 1.9 ? 800 : 667; // máy có tai thỏ mất chỗ hai mép
+        var dang = 0;
+        function dat() {
+          var doc = matchMedia('(orientation: portrait)').matches;
+          var ti = doc ? dai / ngan : innerWidth / innerHeight;
+          var ngang = Math.max(Math.min(hepNhat, dai), Math.min(Math.max(dai / TO, CAO_IT * ti), CAO_NHIEU * ti));
+          window.__tiLeHud = Math.max(1, dai / ngang); // Quality.js nhân vào để hình 3D không bị mờ đi
+          var rong = Math.round(doc ? ngan : ngang);
+          if (Math.abs(rong - dang) < 12) return;
+          dang = rong;
+          meta.content = 'width=' + rong + ', user-scalable=no, viewport-fit=cover';
+        }
+        // Trình duyệt nào không nghe bề ngang vừa đặt thì ít nhất vẫn bật các quy tắc cỡ điện thoại
+        function epCo() {
+          if (matchMedia('(orientation: portrait)').matches || innerHeight <= 480) return;
+          for (var i = 0; i < document.styleSheets.length; i++) {
+            var luat;
+            try { luat = document.styleSheets[i].cssRules; } catch (_) { continue; }
+            for (var j = 0; j < luat.length; j++) {
+              var m = luat[j].media;
+              if (m && /480px/.test(m.mediaText)) m.mediaText = m.mediaText.replace(/\([^)]*height[^)]*480px\)( and )?/, '') || 'all';
+            }
+          }
+        }
+        dat();
+        window.addEventListener('resize', dat);
+        window.addEventListener('orientationchange', function () { setTimeout(dat, 250); });
+        window.addEventListener('load', function () { dat(); setTimeout(epCo, 1500); });
+        window.addEventListener('orientationchange', function () { setTimeout(epCo, 1500); });
+      })();
+    </script>
+    <script>
       // Lỗi trong lúc mở game: tự mở lại hoặc báo cho người chơi chạm tải lại, không đứng im ở "Đang tải…"
       (function () {
         // Vừa có bản mới thì máy có thể còn giữ trang cũ, đi tìm file không còn trên máy chủ: tự mở lại bản mới, một lần thôi
@@ -174,7 +216,7 @@
       <div class="panel">
         <p class="panel-title">Tạm dừng</p>
         <div class="menu-list"></div>
-        <p style="margin: 8px 0 0; font-size: 11px; opacity: 0.6">Nhân vật chính: Meshy (meshy.ai), CC BY 4.0, đã chỉnh sửa</p>
+        <p style="margin: 8px 0 0; font-size: 11px; opacity: 0.6">Nhân vật chính: Meshy (meshy.ai), CC BY 4.0, đã chỉnh sửa<span class="cho-man"></span></p>
       </div>
     </div>
 

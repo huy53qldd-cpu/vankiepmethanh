@@ -3,6 +3,12 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-22, HUD điện thoại vẫn bé (HUY báo), đã sửa, chờ HUY xem lại trên máy:**
+  - Nguyên nhân nghi nhất, chưa xác nhận trên máy HUY: Safari để cỡ trang dưới 100% (nút aA) làm trang cao hơn 480 px nên cả `src/dien-thoai.css` tự tắt.
+  - Cách sửa: đoạn đầu `index.html` đặt `width=` của thẻ viewport theo cỡ máy (`TO` = 1.15). Đổi độ to của cả giao diện thì sửa `TO`; trang phải cao từ 320 đến 430 px, máy tai thỏ rộng ít nhất 800 px.
+  - `window.__tiLeHud` chỉ có trên điện thoại; `Quality.js` nhân vào để hình 3D không mờ, `villageModels.js` dùng để phóng tên người làng.
+  - Menu Tạm dừng, dòng cuối ghi cỡ trang và cỡ máy: xin HUY chụp dòng này nếu còn thấy bé.
+  - Đã thử giả lập iPhone 13 Pro Max, iPhone 14, iPhone SE, cỡ trang 75%, mở dọc rồi xoay ngang. Ảnh `docs/anh-chup/hud_dien_thoai_to.jpg`.
 - **2026-12-22, Claude làm lại hoạt ảnh và VFX Rìu xéo, Giáo, Chuỗi hạt cườm (HUY giao, chờ HUY chơi thử trên điện thoại):**
   - Hoạt ảnh: bảng tư thế `RIU`, `GIAO`, `CHAU` trong `src/render/vo_thuat.js`; nối vào `can_dai.js` và `ngoc_tho.js`. Muốn đổi dáng thì sửa số trong bảng. ĐỪNG để file phụ trong `src/render/weapons/`: thư mục đó nạp tự động, file lạ làm game không mở được.
   - VFX: khối dùng chung `src/vfx/effects/_khoi/net_muc.js` và sáu file `ds_rx_attack*`, `ds_gi_attack*`, `ps_cc_attack*`. `smoothstep` của máy khi hai mốc trùng nhau sẽ vẽ ra ô vuông sáng (đã gặp trên máy tính), nên trong file này đã thay bằng hàm `mem`.

@@ -1,5 +1,5 @@
 /* Cỡ giao diện trên điện thoại cầm ngang (HUY 2026-12-22: "HUD bé vô cùng, ấn lần được lần không, phải làm to lên").
-   Nạp sau cùng, chỉ áp dụng khi màn hình thấp hơn 480 px. Quy tắc: nút cao ít nhất 44 px, chữ ít nhất 12 px, các nút
+   Nạp sau cùng, chỉ áp dụng khi màn hình thấp hơn 480 px (đoạn đầu index.html đặt bề ngang trang để điện thoại luôn vào đây). Quy tắc: nút cao ít nhất 44 px, chữ ít nhất 12 px, các nút
    cách nhau ít nhất 6 px. Sửa cỡ giao diện điện thoại thì sửa ở đây, đừng thu nhỏ lại trong giao-dien.css. */
 @media (max-height: 480px) {
   :root {
@@ -71,9 +71,10 @@
   }
   #enrage-clock {
     top: var(--mep-tr);
-    left: calc(var(--mep-t) + 342px);
+    left: calc(var(--mep-t) + 341px);
+    padding-inline: 9px;
     transform: none;
-    font-size: 16px;
+    font-size: 15px;
     white-space: nowrap;
   }
   #compass .dist {
@@ -81,7 +82,7 @@
   }
   /* Thanh máu boss nằm giữa thanh máu nhân vật và bản đồ, dưới đồng hồ */
   #boss-bar {
-    top: calc(var(--mep-tr) + 58px);
+    top: calc(var(--mep-tr) + 70px);
     left: calc(var(--mep-t) + 270px);
     right: calc(var(--mep-p) + 150px);
     width: auto;
@@ -123,14 +124,23 @@
   body.thi-tham :is(#enrage-clock, #quest-track) {
     visibility: hidden;
   }
-  /* Thông báo: mỗi lúc một dòng, ở mép dưới giữa cần điều khiển và cụm nút, không che thanh boss và nhân vật */
+  /* Thông báo: mỗi lúc một dòng, hiện tạm vào chỗ ô nhiệm vụ. Mép dưới đã dành cho nút đan dược */
   #toast {
-    top: auto !important;
-    bottom: var(--mep-d) !important;
-    left: calc(var(--mep-t) + 222px);
+    top: calc(var(--mep-tr) + 70px) !important;
+    bottom: auto !important;
+    left: calc(var(--mep-t) + 280px);
     width: 252px;
     max-width: none !important;
     transform: none;
+  }
+  #boss-bar:not([hidden]) ~ #toast {
+    top: calc(var(--mep-tr) + 112px) !important;
+  }
+  #hud:has(#toast.show) #quest-track {
+    visibility: hidden;
+  }
+  body.thi-tham #toast {
+    top: calc(var(--mep-tr) + 96px) !important;
   }
   #toast .toast-line {
     padding: 4px 10px;
@@ -138,7 +148,7 @@
     text-wrap: balance;
   }
   .mob-bar .name {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   /* Cụm nút tay phải: Đánh ở góc, Lướt và Kỹ năng vòng ngoài, hai bình thuốc vòng ngoài cùng.
@@ -178,31 +188,32 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 76px;
-    height: 76px;
-    padding: 4px;
+    width: 66px;
+    height: 66px;
+    padding: 3px;
     border-radius: 50%;
-    font-size: 13px;
+    font-size: 12.5px;
     line-height: 1.1;
   }
+  /* Hai viên đan nằm sát mép dưới, thấp hơn chân nhân vật; đặt cao hơn là che mất người */
   #btn-pill {
-    right: calc(var(--mep-p) + 262px);
+    right: calc(var(--mep-p) + 260px);
     bottom: var(--mep-d);
   }
   #btn-mpot {
-    right: calc(var(--mep-p) + 236px);
-    bottom: calc(var(--mep-d) + 84px);
+    right: calc(var(--mep-p) + 237px);
+    bottom: calc(var(--mep-d) + 74px);
   }
   #btn-hpill {
-    right: calc(var(--mep-p) + 320px);
-    bottom: calc(var(--mep-d) + 84px);
-    width: 76px;
-    height: 76px;
-    font-size: 13px;
+    right: calc(var(--mep-p) + 332px);
+    bottom: var(--mep-d);
+    width: 66px;
+    height: 66px;
+    font-size: 12.5px;
   }
   /* Ô theo dõi nhiệm vụ: cột giữa, dưới đồng hồ. Đánh boss thì nhường chỗ cho thanh máu boss */
   #quest-track {
-    top: calc(var(--mep-tr) + 62px);
+    top: calc(var(--mep-tr) + 70px);
     left: calc(var(--mep-t) + 280px);
     box-sizing: border-box;
     justify-content: center;
@@ -736,8 +747,16 @@
     font-size: 12px;
     line-height: 1.22;
   }
-  #toast {
+  #toast,
+  body.thi-tham #toast,
+  #boss-bar:not([hidden]) ~ #toast {
+    top: auto !important;
+    bottom: var(--mep-d) !important;
+    left: calc(var(--mep-t) + 222px);
     width: 152px;
+  }
+  #hud:has(#toast.show) #quest-track {
+    visibility: visible;
   }
   #toast .toast-line {
     font-size: 12.5px !important;
@@ -771,6 +790,23 @@
   }
   #bag .grid {
     grid-template: repeat(6, minmax(42px, 1fr)) / repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Safari còn hiện thanh địa chỉ: bảng chỉ số ở Đài Thần Binh nhường chỗ cho thêm dòng */
+@media (max-height: 350px) and (min-width: 741px) {
+  .wc-stat-card {
+    top: calc(var(--mep-tr) + 56px);
+    padding-block: 7px;
+  }
+  .wc-launch-btn,
+  .wc-back-inline {
+    min-height: 46px;
+    padding-block: 6px;
+  }
+  .wc-stat-row {
+    padding-block: 1px;
+    font-size: 12.5px;
   }
 }
 

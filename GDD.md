@@ -776,3 +776,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-22 | 13 | HUY: 30 tầng, đủ vũ khí, đủ hành mở sẵn trong menu là CỐ Ý để HUY chơi thử, không phải lỗi. Khóa lại khi làm bản chính thức |
 | 2026-12-22 | 2, 3.1, 9, 12.3 | Sửa 27 mục trong bản kiểm thử (`docs/KiemThu_ToanGame_2026-12-22.html`): giữ tiến độ khi tải lại, màn chờ khi đổi tầng, 6 kiểu đánh riêng của quái, chiêu riêng của boss, boss báo đúng hành, cân lại Mảnh ngọc và Cung, tăng EXP nhiệm vụ ⚠ |
 | 2026-12-22 | 9.2 | Vòng dưới chân mục tiêu đổi từ đỏ cam sang trắng ngà, vì đỏ cam trùng màu cảnh báo đòn địch (thay quyết định 2026-12-04) |
+| 2026-12-22 | 9.1, 12.3 | HUY báo HUD trên điện thoại vẫn bé tí dù đã phóng to. Game tự đặt bề ngang trang theo cỡ máy, không phụ thuộc cỡ trang của trình duyệt; cả giao diện to thêm khoảng 15%, tên người làng to 1,65 lần |

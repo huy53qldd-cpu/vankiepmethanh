@@ -479,7 +479,7 @@ export class Hud {
     this.whisperEl.dataset.kind = kind;
     this.whisperWho.textContent = speaker;
     // Điện thoại: lời dài chia thành nhiều trang ngắn ở mép trên, không che trận đấu
-    this.whisperPages = chiaTrang(text, innerHeight > 480 ? 400 : innerWidth <= 740 ? 62 : 92);
+    this.whisperPages = chiaTrang(text, innerHeight > 480 ? 400 : innerWidth <= 860 ? 62 : 92);
     this.whisperEach = Math.max(2.8, seconds / this.whisperPages.length);
     this._nextWhisper();
   }

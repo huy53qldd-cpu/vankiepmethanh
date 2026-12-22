@@ -129,6 +129,9 @@ export class Menu {
   }
 
   refresh(opening = false) {
+    // Để HUY chụp gửi khi thấy nút bé: cỡ trang trình duyệt đang dùng và cỡ máy thật
+    const man = this.el.querySelector('.cho-man');
+    if (man) man.textContent = ` · Màn ${innerWidth}×${innerHeight}, máy ${screen.width}×${screen.height}`;
     for (const [b, it] of this.buttons) {
       b.hidden = !!it.show && !it.show();
       b.textContent = it.label(opening);

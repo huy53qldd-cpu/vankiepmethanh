@@ -381,7 +381,7 @@ export class Village {
       if (n.id === 'tien_chi') {
         this.questMarks = { nhan: M.makeMark('!', '#ffd84a'), tra: M.makeMark('?', '#8dff7a') };
         for (const s of Object.values(this.questMarks)) {
-          s.position.set(n.x, lblY + 0.62, n.z);
+          s.position.set(n.x, lblY - 0.13 + lbl.scale.y, n.z);
           s.visible = false;
           this.scene.add(s);
         }

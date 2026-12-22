@@ -37,7 +37,7 @@ export class Quality {
   apply(level) {
     this.level = level;
     const c = Q.levels[level];
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, c.maxPixelRatio) * c.renderScale);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, c.maxPixelRatio) * c.renderScale * (window.__tiLeHud || 1));
     const hasShadow = c.shadow > 0;
     this.renderer.shadowMap.enabled = hasShadow;
     this.sun.castShadow = hasShadow;
