@@ -887,7 +887,7 @@ export class WeaponCarousel3D {
   }
 
   get controlsCamera() {
-    return this.phase === 'select' || this.phase === 'manifest';
+    return this.isOpen;
   }
 
   _buildDom() {
@@ -1991,11 +1991,33 @@ export class WeaponCarousel3D {
       this._showWorld();
       this._hideWorld();
     }
-    this.launchBtn.textContent = 'XUẤT CHIẾN';
     if (this.waitLaunch) {
       this.waitLaunch = false;
       this.launch();
-    }
+    } else this.launchBtn.textContent = 'XUẤT CHIẾN';
+  }
+
+  _tatDenSanh(tat) {
+    for (const tl of this.torchLights) tl.light.visible = !tat;
+    if (this.skyLight) this.skyLight.visible = !tat;
+  }
+
+  // Chất liệu phụ thuộc số đèn đang chiếu. Cảnh trận chỉ hiện ra sau khi đã tắt 5 đèn của sảnh, nên chuẩn bị sẵn theo
+  // số đèn của trận; riêng nhân vật còn đứng trong sảnh một lúc nên chuẩn bị thêm theo đèn sảnh.
+  // Đừng cho cảnh trận hiện khi đèn sảnh còn bật: toàn bộ chất liệu sẽ bị làm hai lần, máy đứng hình nhiều giây.
+  async _chuanBiTran() {
+    const p = this.game.player.obj;
+    const hien = p.visible;
+    p.visible = true;
+    const viec = [this.chuanBiChatLieu(p)];
+    this._showWorld();
+    this._tatDenSanh(true);
+    viec.push(this.chuanBiChatLieu(this.scene));
+    this._tatDenSanh(false);
+    this._hideWorld();
+    p.visible = hien;
+    // Quá lâu thì cứ vào trận, phần còn lại máy làm nốt lúc vẽ
+    await Promise.race([Promise.all(viec), new Promise((r) => setTimeout(r, 12000))]);
   }
 
   launch() {
@@ -2009,9 +2031,6 @@ export class WeaponCarousel3D {
     }
     if (ASK_NAME && !this.heroName) this.heroName = (this.nameInput?.value || '').trim() || 'Vô Danh Hiệp Khách';
     const w = CAROUSEL_WEAPONS[this.selectedIdx];
-    this.sound?.play('len_tang', 'burst', this.anchorPos);
-
-
     this.game.applyArsenalLoadout({
       name: this.heroName,
       gender: this.gender,
@@ -2021,6 +2040,21 @@ export class WeaponCarousel3D {
       subId: w.subId,
     });
 
+    // Từ đây khóa sảnh lại (phase khác 'select') cho tới khi chuẩn bị xong
+    this.phase = 'chuan_bi';
+    this.launchBtn.textContent = 'ĐANG VÀO TRẬN…';
+    this.el.classList.add('chuan-bi');
+    this._chuanBiTran()
+      .catch((e) => console.warn(e))
+      .then(() => {
+        this.el.classList.remove('chuan-bi');
+        this.launchBtn.textContent = 'XUẤT CHIẾN';
+        if (this.phase === 'chuan_bi' && this.stageGroup) this._xuatChien(w);
+      });
+  }
+
+  _xuatChien(w) {
+    this.sound?.play('len_tang', 'burst', this.anchorPos);
     const p = this.game.player;
     p.pos.copy(this.anchorPos);
     p.velocity?.set(0, 0, 0);
@@ -2063,7 +2097,7 @@ export class WeaponCarousel3D {
     }
 
     // Nhịp thở mạch Long Mạch dưới sàn đá
-    if (this.floorMat && this.phase === 'select') {
+    if (this.floorMat && this.phase !== 'manifest') {
       this.floorMat.emissiveIntensity = 0.78 + 0.24 * Math.sin(this.time * 2.6);
     }
 
@@ -2112,7 +2146,7 @@ export class WeaponCarousel3D {
 
     this.capTuong.update(dt, this.rig.camera);
 
-    if (this.phase === 'select') {
+    if (this.phase !== 'manifest') {
       // Cập nhật Vòng xoay 12 Thần Binh 3D ở Bước 4
       if (this.step === 'weapon') {
         this.ringAngle += (this.targetRingAngle - this.ringAngle) * (1 - Math.exp(-10.5 * dt));
@@ -2220,7 +2254,10 @@ export class WeaponCarousel3D {
       this.sound?.play('nhat_do', 'burst', this.anchorPos);
     }
 
-    if (t >= 1.12 && this.hiddenWorld) this._showWorld();
+    if (t >= 1.12 && this.hiddenWorld) {
+      this._tatDenSanh(true); // phải tắt trước khi cảnh trận hiện, xem _chuanBiTran
+      this._showWorld();
+    }
     const ruinFade = t < 1.12 ? 1 : Math.max(0, 1 - (t - 1.12) / 0.68);
     for (const f of this.fadeMats) f.mat.opacity = f.baseOp * ruinFade;
     for (const tl of this.torchLights) tl.light.intensity = tl.baseInt * ruinFade;

@@ -49,50 +49,80 @@ export function buildBricks({
   const [yaw, pitch] = [camera.yaw, camera.pitch].map(THREE.MathUtils.degToRad);
   const view = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
 
-  const groundY = (x, z) => (map.heightAt ? map.heightAt(x, z) : 0);
+  // Mỗi đỉnh lưới 0,5 m được 4 tới 8 mặt dùng chung. Nhớ kết quả theo đỉnh để không tính lại (dựng map nhanh hơn nhiều,
+  // hình ra y hệt). Chỉ dùng cho hàm chỉ phụ thuộc (x, z). Dựng xong thì bỏ bộ nhớ này đi.
+  const GW = W * ts * 2 + 1;
+  const GH = H * ts * 2 + 1;
+  const boNho = [];
+  const nho = (fn) => {
+    const o = { a: new Array(GW * GH) };
+    boNho.push(o);
+    return (x, z) => {
+      const i = x * 2;
+      const j = z * 2;
+      if (!o.a || i < 0 || j < 0 || i >= GW || j >= GH || i !== Math.floor(i) || j !== Math.floor(j)) return fn(x, z);
+      const k = j * GW + i;
+      const v = o.a[k];
+      return v !== undefined ? v : (o.a[k] = fn(x, z));
+    };
+  };
+
+  const groundY = nho((x, z) => (map.heightAt ? map.heightAt(x, z) : 0));
   const _nVec = new THREE.Vector3(0, 1, 0);
-  const groundNormal = (x, z) => {
+  const groundNormal = nho((x, z) => {
     if (!map.normalAt) return [0, 1, 0];
     map.normalAt(x, z, _nVec);
     return [_nVec.x, _nVec.y, _nVec.z];
-  };
+  });
 
-  const half = new THREE.Vector3();
   const pale = warm.clone().lerp(new THREE.Color('#fff0d8'), 0.6);
   function light(x, y, z, n, base, gloss) {
     let sum = 0;
     let shine = 0;
+    const far2 = lamp.distance * lamp.distance;
     for (const l of close) {
       const dx = l.x - x;
       const dy = l.y - y;
       const dz = l.z - z;
-      const d = Math.hypot(dx, dy, dz);
-      if (d > lamp.distance) continue;
-      const facing = Math.max(0, (dx * n[0] + dy * n[1] + dz * n[2]) / d) * 0.8 + 0.2;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 > far2) continue;
       if (!map.hasLineOfSight(l.x, l.z, x + n[0] * 0.2, z + n[2] * 0.2)) continue;
+      const d = Math.sqrt(d2);
+      const facing = Math.max(0, (dx * n[0] + dy * n[1] + dz * n[2]) / d) * 0.8 + 0.2;
       sum += (facing * (1 - d / lamp.distance) ** 1.75 * lamp.power) / (1 + d * 0.32);
-      half.set(dx / d, dy / d, dz / d).add(view).normalize();
-      shine += gloss * Math.max(0, half.x * n[0] + half.y * n[1] + half.z * n[2]) ** 22 * (1 - d / lamp.distance);
+      if (!gloss) continue;
+      const hx = dx / d + view.x;
+      const hy = dy / d + view.y;
+      const hz = dz / d + view.z;
+      const cos = (hx * n[0] + hy * n[1] + hz * n[2]) / (Math.sqrt(hx * hx + hy * hy + hz * hz) || 1);
+      shine += gloss * Math.max(0, cos) ** 22 * (1 - d / lamp.distance);
     }
     const softSum = sum / (1 + sum * 0.18);
     const softShine = Math.min(0.22, shine);
-    return ['r', 'g', 'b'].map((k) => base * (1 + softSum * warm[k] + softShine * pale[k]));
+    return [
+      base * (1 + softSum * warm.r + softShine * pale.r),
+      base * (1 + softSum * warm.g + softShine * pale.g),
+      base * (1 + softSum * warm.b + softShine * pale.b),
+    ];
   }
 
   const spot = (i, j) => Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5453) % 1;
   const noise = (x, z, size) => {
-    const [u, v] = [x / size, z / size];
-    const [i, j] = [Math.floor(u), Math.floor(v)];
-    const [a, b] = [u - i, v - j].map((t) => t * t * (3 - 2 * t));
+    const u = x / size;
+    const v = z / size;
+    const i = Math.floor(u);
+    const j = Math.floor(v);
+    const a = (u - i) * (u - i) * (3 - 2 * (u - i));
+    const b = (v - j) * (v - j) * (3 - 2 * (v - j));
     return (spot(i, j) * (1 - a) + spot(i + 1, j) * a) * (1 - b) + (spot(i, j + 1) * (1 - a) + spot(i + 1, j + 1) * a) * b;
   };
-  const dapple = (x, z) => {
+  const dapple = nho((x, z) => {
     const macro = noise(x, z, 7.5) * 0.65 + noise(x + 19.4, z + 41.2, 2.8) * 0.35;
     const minD = isBright ? 0.78 : isTwilight ? 0.54 : isDarkFantasy ? 0.42 : 0.28;
     return Math.max(minD, 1 + patch * (macro * 2.1 - 1.08));
-  };
+  });
 
-  const wildAt = (x, z) => {
+  const wildAt = nho((x, z) => {
     if (!maze.floorWild) return 0;
     const fx = Math.max(0, Math.min(W - 1.001, x / ts - 0.5));
     const fz = Math.max(0, Math.min(H - 1.001, z / ts - 0.5));
@@ -109,7 +139,7 @@ export function buildBricks({
     const base = (v00 * (1 - tx) + v10 * tx) * (1 - tz) + (v01 * (1 - tx) + v11 * tx) * tz;
     const invasion = (noise(x + 13, z + 29, 5.2) - 0.38) * 0.62 + (noise(x * 1.4 + 7, z * 1.4, 2.1) - 0.5) * 0.24;
     return Math.max(0, Math.min(1, base + invasion));
-  };
+  });
 
   const wallKindOf = (tx, tz) => {
     if (tx < 0 || tz < 0 || tx >= W || tz >= H) return hasPrimeval ? WALL_KIND_JUNGLE : 1;
@@ -165,24 +195,32 @@ export function buildBricks({
       }
       faceN = [nx / len, ny / len, nz / len];
     }
-    for (const [x, y, z, u, v, s, wVal = 0] of pts) {
+    for (const pt of pts) {
+      const x = pt[0];
+      const y = pt[1];
+      const z = pt[2];
+      const s = pt[5];
       const vn = usePerVertexNormal ? groundNormal(x, z) : faceN;
       o.p.push(x, y, z);
-      o.n.push(...vn);
-      o.uv.push(u / uv, v / uv);
-      o.w.push(wVal);
-      o.c.push(...(o === top ? [s, s, s] : o === floor ? floorLight(x, y, z, vn, s) : light(x, y, z, vn, s, 0)));
+      o.n.push(vn[0], vn[1], vn[2]);
+      o.uv.push(pt[3] / uv, pt[4] / uv);
+      o.w.push(pt[6] || 0);
+      if (o === top) o.c.push(s, s, s);
+      else {
+        const c = o !== floor ? light(x, y, z, vn, s, 0) : usePerVertexNormal ? floorLightDinh(x, y, z, vn, s) : floorLight(x, y, z, vn, s);
+        o.c.push(c[0], c[1], c[2]);
+      }
     }
     o.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
 
   const e = 0.08;
   const cornerVal = isBright ? 0.76 : isTwilight ? 0.56 : isDarkFantasy ? 0.46 : 0.36;
-  const corner = (x, z) => {
+  const corner = nho((x, z) => {
     if (sculpted) return 1;
     for (const dx of [-e, e]) for (const dz of [-e, e]) if (map.isWallAt(x + dx, z + dz)) return cornerVal;
     return 1;
-  };
+  });
   const UP = [0, 1, 0];
   const lit = new Map();
   const green = moss && new THREE.Color(moss);
@@ -203,6 +241,18 @@ export function buildBricks({
     if (slope < 0.03) return 1;
     const sunDot = n[0] * 0.56 + n[2] * 0.52;
     return 1 + sunDot * Math.min(0.44, slope * 0.95);
+  };
+
+  // Màu của đỉnh có pháp tuyến theo đỉnh: các ô chung đỉnh ra cùng màu nếu cùng độ cao và độ đậm.
+  // Khóa theo cụm vì danh sách đèn gần (close) đổi theo cụm.
+  let mauDinh = new Map();
+  const floorLightDinh = (x, y, z, n, mult) => {
+    const key = Math.round(x * 4) * 16384 + Math.round(z * 4);
+    const cu = mauDinh.get(key);
+    if (cu && cu.x === x && cu.z === z && cu.y === y && cu.mult === mult) return cu.c;
+    const c = floorLight(x, y, z, n, mult);
+    mauDinh.set(key, { x, y, z, mult, c });
+    return c;
   };
 
   const floorLight = (x, y, z, n, mult = 1) => {
@@ -240,12 +290,48 @@ export function buildBricks({
     if (v === undefined) fdCache.set(key, (v = floorDistTiles(tx, tz, 3)));
     return v;
   };
-  const pointFd = (x, z) => {
+  const pointFd = nho((x, z) => {
     let best = 9;
     for (const ox of [-0.05, 0.05])
       for (const oz of [-0.05, 0.05]) best = Math.min(best, tileFd(Math.floor((x + ox) / ts), Math.floor((z + oz) / ts)));
     return best;
+  });
+
+  // Đỉnh của vách đá vôi / bờ đồi tự nhiên (WALL_KIND_JUNGLE)
+  const heightScale = bankProfile === 'cave' ? 1.9 : bankProfile === 'summit' ? 1.6 : bankProfile === 'estuary' ? 0.72 : 1.05;
+  const touchesNonJungle = (x, z) => {
+    for (const ox of [-0.42, 0.42]) {
+      for (const oz of [-0.42, 0.42]) {
+        const ntx = Math.floor((x + ox) / ts);
+        const ntz = Math.floor((z + oz) / ts);
+        if (!map.isWallTile(ntx, ntz) || wallKindOf(ntx, ntz) !== WALL_KIND_JUNGLE) return true;
+      }
+    }
+    return false;
   };
+  const bankPt = nho((x, z) => {
+    const gy = groundY(x, z);
+    const fd = pointFd(x, z);
+    const edgeNear = touchesNonJungle(x, z);
+    const rockJagged = noise(x * 1.35 + 17, z * 1.35 + 9, 1.8) * 0.65 + noise(x, z, 3.1) * 0.35;
+    const rise = edgeNear ? -0.03 : (0.54 + rockJagged * 0.88) * heightScale * Math.min(1.6, fd * 0.68);
+    const dark = isBright
+      ? edgeNear
+        ? 0.92
+        : Math.max(0.7, 0.92 - fd * 0.05 + (rockJagged - 0.5) * 0.12)
+      : isTwilight
+        ? edgeNear
+          ? 0.82
+          : Math.max(0.46, 0.76 - fd * 0.07 + (rockJagged - 0.5) * 0.14)
+        : isDarkFantasy
+          ? edgeNear
+            ? 0.76
+            : Math.max(0.34, 0.66 - fd * 0.08 + (rockJagged - 0.5) * 0.15)
+          : edgeNear
+            ? 0.72
+            : Math.max(0.22, 0.58 - fd * 0.1 + (rockJagged - 0.5) * 0.16);
+    return [x, gy + rise, z, x, -z, dark, 1.0];
+  });
 
   function buildTile(tx, tz) {
     const x0 = tx * ts;
@@ -352,40 +438,6 @@ export function buildBricks({
       // 2) Vách đá vôi / cồn bùn / sườn đèo / bờ đồi tự nhiên (WALL_KIND_JUNGLE): nhấp nhô 3D bám trên nền cao độ
       if (wk === WALL_KIND_JUNGLE) {
         {
-          const heightScale = bankProfile === 'cave' ? 1.9 : bankProfile === 'summit' ? 1.6 : bankProfile === 'estuary' ? 0.72 : 1.05;
-          const touchesNonJungle = (x, z) => {
-            for (const ox of [-0.42, 0.42]) {
-              for (const oz of [-0.42, 0.42]) {
-                const ntx = Math.floor((x + ox) / ts);
-                const ntz = Math.floor((z + oz) / ts);
-                if (!map.isWallTile(ntx, ntz) || wallKindOf(ntx, ntz) !== WALL_KIND_JUNGLE) return true;
-              }
-            }
-            return false;
-          };
-          const bankPt = (x, z) => {
-            const gy = groundY(x, z);
-            const fd = pointFd(x, z);
-            const edgeNear = touchesNonJungle(x, z);
-            const rockJagged = noise(x * 1.35 + 17, z * 1.35 + 9, 1.8) * 0.65 + noise(x, z, 3.1) * 0.35;
-            const rise = edgeNear ? -0.03 : (0.54 + rockJagged * 0.88) * heightScale * Math.min(1.6, fd * 0.68);
-            const dark = isBright
-              ? edgeNear
-                ? 0.92
-                : Math.max(0.7, 0.92 - fd * 0.05 + (rockJagged - 0.5) * 0.12)
-              : isTwilight
-                ? edgeNear
-                  ? 0.82
-                  : Math.max(0.46, 0.76 - fd * 0.07 + (rockJagged - 0.5) * 0.14)
-                : isDarkFantasy
-                  ? edgeNear
-                    ? 0.76
-                    : Math.max(0.34, 0.66 - fd * 0.08 + (rockJagged - 0.5) * 0.15)
-                  : edgeNear
-                    ? 0.72
-                    : Math.max(0.22, 0.58 - fd * 0.1 + (rockJagged - 0.5) * 0.16);
-            return f(x, z, gy + rise, dark, 1.0);
-          };
           const xm = (x0 + x1) * 0.5;
           const zm = (z0 + z1) * 0.5;
           for (const [ax, az, bx, bz] of [
@@ -587,6 +639,7 @@ export function buildBricks({
     for (let cx = 0; cx < W; cx += CHUNK) {
       [floor, wall, top] = [make(), make(), make()];
       const out = (v, c) => Math.max(0, c * ts - v, v - (c + CHUNK) * ts);
+      mauDinh = new Map();
       close = lamps.filter((l) => Math.hypot(out(l.x, cx), out(l.z, cz)) < lamp.distance);
       for (let tz = cz; tz < Math.min(H, cz + CHUNK); tz++) {
         for (let tx = cx; tx < Math.min(W, cx + CHUNK); tx++) buildTile(tx, tz);
@@ -635,5 +688,6 @@ export function buildBricks({
     if (skirtTarget === floor) add(floor, floorMat, true);
     else add(top, topMat, false);
   }
+  for (const o of boNho) o.a = null;
   return group;
 }

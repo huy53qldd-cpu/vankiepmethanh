@@ -3,6 +3,10 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-22, rút ngắn thời gian chờ sau khi bấm XUẤT CHIẾN:** đo trên máy tính ở cỡ iPhone, từ 12,9 giây còn khoảng 6 giây (gồm 1,8 giây diễn nhân vật), lần đứng hình dài nhất từ khoảng 6 giây còn 1,6 giây.
+  - Nguyên nhân lớn nhất: chất liệu phụ thuộc số đèn. Cảnh trận hiện ra khi 5 đèn của sảnh còn bật nên máy làm toàn bộ chất liệu hai lần. Nay `_chuanBiTran` (`WeaponCarousel3D.js`) chuẩn bị trước đúng một lần, chạy song song (`Bloom.compile`), và tắt đèn sảnh trước khi hiện cảnh trận. ĐỪNG cho cảnh trận hiện khi đèn sảnh còn bật.
+  - `BrickWalls.js`: nhớ kết quả theo đỉnh lưới (`nho`), nhanh gấp khoảng 2,4 lần. Đã so cả 30 map, từng con số giống hệt bản cũ.
+  - Chưa đo trên iPhone thật.
 - **2026-12-22, 5 model Cổ Loa đã lắp vào Map 14, HUY duyệt:** HUY cho phép Claude thao tác trên trang Tencent trong trình duyệt của ứng dụng (HUY tự đăng nhập). Gói miễn phí 5 lượt một ngày, dựng cùng lúc tối đa 2 món.
   - Quy trình: `tools/anh_nap_tencent.py` dọn ảnh (xóa dấu sao, nền phẳng) → dựng 50k mặt → `tools/nen_do_vat.mjs`. Hai tùy chọn mới trong bảng `MON`: `qua_moi_noi` (giảm được sâu hơn), `giu_anh: 30` (gạch ngói không bị xé hình). Thiếu `giu_anh` là ảnh nát.
   - Cách đặt: `addCitadelBuildings` trong `BiomeDecorHoi2.js` (9 cổng, 18 chòi, rào hai bên cổng). Chỗ điện Ngự Triều (sau lưng Boss) và giếng Ngọc ở bảng `BUILDINGS` trong `CoLoaLayout.js`, ô bên dưới là ô chặn.

@@ -94,6 +94,18 @@ export class Bloom {
     this.renderer.render(this.scene, this.cam);
   }
 
+  // Chuẩn bị trước chất liệu của obj để lúc vẽ thật không đứng hình; đèn lấy theo những đèn đang hiện trong scene.
+  // Phải đặt đúng ảnh đích như render(), khác ảnh đích là three coi như chất liệu khác và làm lại từ đầu.
+  compile(obj, scene, camera) {
+    const r = this.renderer;
+    const { width: w, height: h } = r.domElement;
+    if (this.cfg && (!this.image || this.size.x !== w || this.size.y !== h)) this.build(w, h);
+    r.setRenderTarget(this.cfg ? this.image : null);
+    const xong = r.compileAsync(obj, camera, scene);
+    r.setRenderTarget(null);
+    return xong;
+  }
+
   render(scene, camera) {
     const r = this.renderer;
     if (!this.cfg) {

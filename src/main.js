@@ -1018,6 +1018,7 @@ booted = true;
 
 // Lúc người chơi chọn nhân vật, vũ khí: chỉ tải file ngầm. Dựng map làm máy đứng hình vài giây và rất tốn bộ nhớ,
 // nên chờ tới khi bấm XUẤT CHIẾN (hoặc vào map bằng đường khác) mới dựng, sau khi đã bỏ hai tượng khỏi bộ nhớ.
+carousel.chuanBiChatLieu = (obj) => quality.bloom.compile(obj, scene, rig.camera);
 let canMap;
 const luotCanMap = new Promise((r) => (canMap = r));
 async function napMapNgam() {
