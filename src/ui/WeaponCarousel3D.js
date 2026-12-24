@@ -29,11 +29,8 @@ import { HANH_TEXT, HANH_SPOT } from './ElementPicker.js';
 import { makeHero } from '../render/hero.js';
 import { NenDai, makeFloorEdgeFade } from './NenDai.js';
 import { DAI, DaiKimQuy, taiDai } from './DaiKimQuy.js';
-import mainWeaponsData from '../data/skills/main_weapons.json';
-import classesData from '../data/classes.json';
-import playerCfg from '../data/player.json';
-import { BASES, RARITY, itemTierBaseName, makeStarterLoadout, sumStats } from '../items/items.js';
-import { reductionPercent } from '../combat/damage.js';
+import soLieuHao from '../data/hao_quang.json';
+import { HAO_QUANG, HaoQuang, PHAN_CHIEU, phongPhanChieu } from './HaoQuangThanBinh.js';
 
 // Luồng tạo nhân vật trong một sảnh 3D: (đặt tên) → Ngũ Hành → Đài Thần Binh → Nam / Nữ → XUẤT CHIẾN (thứ tự HUY chốt 2026-12-24)
 // - name: khắc Đạo Hiệu trên cuốn thư sơn mài (2–16 ký tự), đang tắt ở rules.json.
@@ -46,8 +43,6 @@ import { reductionPercent } from '../combat/damage.js';
 //   HUY 2026-12-24 bỏ bản khung xương múa (TuongXuong.js) vì quá nặng và không ưng hiệu ứng; đừng nối lại.
 //   Bấm XUẤT CHIẾN: nhân vật hiện thân tung tuyệt kỹ 1.82s rồi camera bay mượt ra đúng 15.1m sau lưng — KHÔNG CẮT CẢNH ĐEN!
 
-const SKILLS_BY_ID = Object.fromEntries((mainWeaponsData.data || mainWeaponsData).map((s) => [s.id, s]));
-const CLASSES_BY_ID = Object.fromEntries((classesData.data || []).map((c) => [c.id, c]));
 
 const ELEMENT_THEME = {
   kim: {
@@ -144,20 +139,21 @@ export const WEAPON_TIER_MODELS = {
 // Trên đài trưng Thiên Thần Binh (docs/DeXuat_ThienThanBinh.md); vào trận vẫn cầm vũ khí khởi đầu.
 // Có model món nào thì thêm một dòng ở đây; món chưa có dòng thì đài vẫn hiện vũ khí khởi đầu.
 // xoay: xoay model trước khi đặt lên đài (radian); giuHuong: giữ nguyên chiều đứng, không tự dựng cạnh dài nhất lên; dayCung: nối dây cung.
+// nghieng, quay: thay cho tiltZ, yawBias của món thường khi thần binh cần thế đặt riêng (radian). nghiengDt: độ ngả trên điện thoại, tránh hàng nút phía trên.
 // xoe: nhân một model thành nhiều cây xòe nan quạt { so, goc: góc giữa hai cây (radian), hong: khoảng hở từ tâm quạt tới đốc }.
 // cheo: nhân đôi thành cặp bắt chéo { goc: độ ngả mỗi bên (radian), cao: chỗ hai lưỡi cắt nhau, 0 là đốc, 1 là mũi }.
 const THIEN_THAN_BINH = {
-  ds_kd: { url: urlTichDiet, title: 'Tịch Diệt', targetSpan: 1.62, tagline: 'Lưỡi đen như trời không sao, giữa nứt một đường sáng trắng. Một nhát chém xuống, vạn vật lặng im.' },
-  ds_gi: { url: urlDoThanKich, title: 'Đồ Thần Kích', targetSpan: 1.78, tagline: 'Mũi thương kèm một lưỡi trăng khuyết, rồng vàng quấn cán. Phóng lên trời, rơi xuống thành cột sáng.' },
-  ds_rx: { url: urlTanVienPhu, title: 'Tản Viên Phủ', targetSpan: 1.6, giuHuong: true, tagline: 'Lưỡi là một mảnh núi Tản còn chảy dung nham, đầu rồng đồng ghì phía sau. Bổ xuống, đất nứt đến chân trời.' },
-  ps_ql: { url: urlThienHaPhien, title: 'Tinh Hà Phiến', targetSpan: 1.5, giuHuong: true, tagline: 'Mười một nan kiếm bạc giữ một dải ngân hà, mười Chim Lạc đục xuyên mặt quạt. Phất một cái, sao cuốn thành lốc.' },
-  xt_no: { url: urlLacHongThanNo, title: 'Lạc Hồng Thần Nỏ', targetSpan: 1.5, xoay: [Math.PI, 0, 0], tagline: 'Hai cánh Chim Lạc dang làm cánh nỏ, lẫy giữ vuốt ngọc Kim Quy. Một phát bắn ra, nghìn tên hóa thành đàn chim.' },
-  xt_cu: { url: urlHongBangCung, title: 'Hồng Bàng Cung', targetSpan: 1.75, giuHuong: true, xoay: [0, 0, -Math.PI / 2], dayCung: true, tagline: 'Phượng hoàng dang cánh làm thân cung, lông vàng lông lửa đan dày. Giương lên, trời đỏ như bình minh dựng nước.' },
-  ps_gt: { url: urlThienPhatTruong, title: 'Thiên Phạt Trượng', targetSpan: 1.75, giuHuong: true, tagline: 'Rồng vàng quấn cán, vòng đồng vỡ ghì lấy một con mắt bão. Mắt mở ra, sét trời giáng xuống.' },
-  xt_pc: { url: urlTangTinhCham, title: 'Táng Tinh Châm', targetSpan: 0.68, giuHuong: true, xoe: { so: 9, goc: 0.3, hong: 0.2 }, tagline: 'Chín cây kim pha lê đen, trong mỗi cây còn một vì sao sắp tắt. Kim găm xuống, sao trên trời lần lượt tắt theo.' },
-  ps_cc: { url: urlVoVi, title: 'Vô Vi', targetSpan: 1.6, giuHuong: true, tagline: 'Rồng vàng ngậm viên ngọc sáng, chuỗi ngọc luồn qua bánh xe nửa vàng nửa tối. Nó không hề động, vạn vật quanh nó tự tan.' },
-  ds_sd: { url: urlNghichLan, title: 'Nghịch Lân', targetSpan: 1.55, giuHuong: true, cheo: { goc: 0.72, cao: 0.52 }, tagline: 'Cặp đao rèn từ hai chiếc vảy ngược nơi cổ Lạc Long Quân, mép lưỡi cháy đỏ như máu rồng. Ai chạm vào, rồng nổi giận.' },
-  xt_pl: { url: urlThaiSo, title: 'Thái Sơ', targetSpan: 1.5, giuHuong: true, tagline: 'Chín lưỡi xoáy quanh quả trứng vũ trụ vừa nứt, chín Chim Lạc đục xuyên vành vàng. Tịch Diệt là kết thúc, Thái Sơ là khởi đầu.' },
+  ds_kd: { url: urlTichDiet, title: 'Tịch Diệt', so: soLieuHao.tich_diet, tagline: 'Cái ác thuần túy. Kiếm rời vỏ, vạn vật quên cả tiếng thở.' },
+  ds_gi: { url: urlDoThanKich, title: 'Đồ Thần Kích', so: soLieuHao.do_than_kich, giuHuong: true, nghieng: -0.92, nghiengDt: 0.85, quay: 0, tagline: 'Nắm trọn Liệt Hỏa Chi Khí. Mũi kích đi qua, máu thần cũng bốc cháy.' },
+  ds_rx: { url: urlTanVienPhu, title: 'Tản Viên Phủ', so: soLieuHao.tan_vien_phu, giuHuong: true, nghieng: -0.12, quay: 0, tagline: 'Bổ xuống, đất nứt làm đôi, núi mọc thành hàng.' },
+  ps_ql: { url: urlThienHaPhien, title: 'Tinh Hà Phiến', loai: 'Quạt', so: soLieuHao.thien_ha_phien, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Một cái phất tay, nghiêng ngả cả phiến Tinh Vực.' },
+  xt_no: { url: urlLacHongThanNo, title: 'Lạc Hồng Thần Nỗ', so: soLieuHao.lac_hong_than_no, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc.' },
+  xt_cu: { url: urlHongBangCung, title: 'Hồng Bàng Cung', loai: 'Cung', so: soLieuHao.hong_bang_cung, giuHuong: true, dayCung: true, nghieng: 0, quay: 0, tagline: 'Buông dây, chim lửa che kín mặt trời.' },
+  ps_gt: { url: urlThienPhatTruong, title: 'Thiên Phạt Trượng', loai: 'Trượng', so: soLieuHao.thien_phat_truong, giuHuong: true, nghieng: 0.93, quay: 0, tagline: 'Chỉ lên, trời cao mở mắt.' },
+  xt_pc: { url: urlTangTinhCham, title: 'Táng Tinh Châm', so: soLieuHao.tang_tinh_cham, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Chín cây kim, chôn chín vì sao.' },
+  ps_cc: { url: urlVoVi, title: 'Vô Vi', so: soLieuHao.luan_hoi_chau, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Không hề động. Chỉ là quanh nó, vạn vật tự tan biến.' },
+  ds_sd: { url: urlNghichLan, title: 'Nghịch Lân', so: soLieuHao.nghich_lan, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Rèn từ hai chiếc vảy ngược nơi cổ Lạc Long Quân. Ai chạm vào, rồng nổi giận.' },
+  xt_pl: { url: urlThaiSo, title: 'Thái Sơ', so: soLieuHao.thai_so, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Tịch Diệt là kết thúc, Thái Sơ là khởi đầu.' },
 };
 
 export const CAROUSEL_WEAPONS = [
@@ -450,7 +446,7 @@ function buildProceduralShortSword() {
   return g;
 }
 
-function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false, giuHuong = false) {
+function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false, giuHuong = false, giuThep = false) {
   const holder = new THREE.Group();
   scene.updateMatrixWorld(true);
   const rawMeshes = [];
@@ -482,6 +478,7 @@ function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false, 
   const [axY, axX, axZ] = giuHuong ? [1, 0, 2] : dims.map((d) => d.axis);
   const maxSpan = Math.max(0.001, dims[0].len);
   const scale = targetSpan / maxSpan;
+  holder.userData.quyDoi = { tam: center.toArray(), ti: scale }; // từ tọa độ trong file (đã xoay) sang tọa độ trên đài, khi giữ nguyên hướng
   const permSign = giuHuong || (axX === (axY + 1) % 3 && axZ === (axY + 2) % 3) ? 1 : -1;
 
   for (const item of rawMeshes) {
@@ -499,6 +496,7 @@ function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false, 
     const mat = new THREE.MeshStandardMaterial({
       map: baseMat?.map || null,
       normalMap: baseMat?.normalMap || null,
+      ...(giuThep && { metalnessMap: baseMat?.metalnessMap || null, roughnessMap: baseMat?.roughnessMap || null }),
       emissiveMap: baseMat?.map || null,
       color: new THREE.Color(1.52, 1.45, 1.36),
       emissive: new THREE.Color(0.42, 0.38, 0.32),
@@ -615,9 +613,10 @@ export async function loadCarouselWeapons() {
       const ttb = THIEN_THAN_BINH[w.id];
       if (ttb) {
         const gltf = await loader.loadAsync(ttb.url);
-        if (ttb.xoay) gltf.scene.rotation.set(...ttb.xoay);
-        const mon = normalizeGlbForDisplay(gltf.scene, ttb.targetSpan, ttb.dayCung, ttb.giuHuong);
-        protoCache.set(w.id, ttb.xoe ? xoeNanQuat(mon, ttb.targetSpan, ttb.xoe, w.tiltZ) : ttb.cheo ? batCheo(mon, ttb.targetSpan, ttb.cheo) : mon);
+        if (ttb.so.xoay) gltf.scene.rotation.set(...ttb.so.xoay);
+        const mon = normalizeGlbForDisplay(gltf.scene, ttb.so.cao, ttb.dayCung, ttb.giuHuong, !!HAO_QUANG[w.id]);
+        mon.userData.quyDoi.xoay = ttb.so.xoay || [0, 0, 0];
+        protoCache.set(w.id, ttb.so.xoe ? xoeNanQuat(mon, ttb.so.cao, ttb.so.xoe, ttb.nghieng ?? w.tiltZ) : ttb.so.cheo ? batCheo(mon, ttb.so.cao, ttb.so.cheo) : mon);
         return;
       }
       if (!w.url) {
@@ -1149,12 +1148,9 @@ export class WeaponCarousel3D {
         <button type="button" class="wc-spin-arrow wc-next" aria-label="Vũ khí tiếp">›</button>
 
         <section class="wc-stat-card">
-          <div class="wc-card-badge"></div>
           <h2 class="wc-card-title"></h2>
           <p class="wc-card-desc"></p>
-          <div class="wc-tier-note">${WEAPON_TIER_MODELS.note}</div>
-          <div class="wc-divider"><span>THUỘC TÍNH KHỞI ĐẦU</span></div>
-          <div class="wc-stat-rows" data-native-touch></div>
+          <div class="wc-stat-rows"></div>
           <div class="wc-card-btn-row">
             <button type="button" class="wc-ghost-btn wc-back-inline" data-back-step="element">‹ Ngũ Hành</button>
             <button type="button" id="btn-carousel-launch" class="wc-launch-btn">XUẤT CHIẾN</button>
@@ -1177,7 +1173,6 @@ export class WeaponCarousel3D {
     this.elemPassiveEl = this.el.querySelector('#wc-elem-passive');
 
     this.emblemBtns = [...this.el.querySelectorAll('.wc-emblem')];
-    this.cardBadge = this.el.querySelector('.wc-card-badge');
     this.cardTitle = this.el.querySelector('.wc-card-title');
     this.cardDesc = this.el.querySelector('.wc-card-desc');
     this.statRowsEl = this.el.querySelector('.wc-stat-rows');
@@ -1425,7 +1420,7 @@ export class WeaponCarousel3D {
       'wheel',
       (e) => {
         if (this.phase !== 'select' || this.step !== 'weapon') return;
-        if (e.target.closest('.wc-left-rail') || e.target.closest('.wc-stat-rows')) return;
+        if (e.target.closest('.wc-left-rail')) return;
         e.preventDefault();
         this.stepWeapon(e.deltaY > 0 ? 1 : -1);
       },
@@ -1713,6 +1708,7 @@ export class WeaponCarousel3D {
     const th = ELEMENT_THEME[this.element] || ELEMENT_THEME.kim;
 
     // 1. SÀN ĐÁ XANH THANH HÓA CỔ KÍNH + PHÙ ĐIÊU TRỐNG ĐỒNG ĐÔNG SƠN & RÃNH LONG MẠCH PHẢN CHIẾU ÁNH LỬA
+    this.toi = 0; // xem _lamToi
     this.floorMat = new THREE.MeshStandardMaterial({
       map: this.floorTextures.albedoTex,
       alphaMap: this.floorFadeTex,
@@ -1878,7 +1874,8 @@ export class WeaponCarousel3D {
       slot.position.set(Math.sin(angle) * VONG_R, 0, Math.cos(angle) * VONG_R);
 
       const tiltHolder = new THREE.Group();
-      tiltHolder.rotation.z = w.tiltZ;
+      const ttbDat = THIEN_THAN_BINH[w.id];
+      tiltHolder.rotation.z = (window.innerHeight <= 500 && ttbDat?.nghiengDt) || (ttbDat?.nghieng ?? w.tiltZ);
 
       const proto = protoCache.get(w.id) || buildProceduralShortSword();
       const meshClone = proto.clone(true);
@@ -1891,9 +1888,14 @@ export class WeaponCarousel3D {
         }
       });
       tiltHolder.add(meshClone);
+      let hao = null;
+      if (HAO_QUANG[w.id]) {
+        this.phongGuong ??= phongPhanChieu(this.renderer);
+        hao = new HaoQuang(w.id, tiltHolder, meshClone, THIEN_THAN_BINH[w.id].so.cao, this.phongGuong.texture);
+      }
 
       let astralRing = null;
-      if (w.haloRing) {
+      if (w.haloRing && !hao) {
         const rMat = new THREE.MeshBasicMaterial({
           color: th.hex,
           transparent: true,
@@ -1915,6 +1917,7 @@ export class WeaponCarousel3D {
         tiltHolder,
         meshClone,
         mats: clonedMats,
+        hao,
         astralRing,
       });
     }
@@ -2067,76 +2070,6 @@ export class WeaponCarousel3D {
     }
   }
 
-  _computePreviewStats(w) {
-    const sk = SKILLS_BY_ID[w.id] || SKILLS_BY_ID.tt_dk;
-    const cls = w.jobId ? CLASSES_BY_ID[w.jobId] : null;
-    const elMods = {
-      kim: { syn: 42, crit: 4 },
-      moc: { syn: 36, crit: 2 },
-      thuy: { syn: 38, crit: 3 },
-      hoa: { syn: 48, crit: 4 },
-      tho: { syn: 40, crit: 1 },
-    };
-    const em = elMods[this.element] || elMods.kim;
-    const th = ELEMENT_THEME[this.element] || ELEMENT_THEME.kim;
-    const genderCrit = this.gender === 'nu' ? 2 : 0;
-
-    const starter = makeStarterLoadout({
-      weaponSkill: w.id,
-      subSkill: w.subId,
-      jobId: w.jobId,
-      element: this.element,
-    });
-    const curEq = this.game.player?.inventory?.equipped || {};
-    const simEq = { ...starter };
-    for (const [slot, it] of Object.entries(curEq)) {
-      if (!it || it.starter) continue;
-      if (slot === 'vu_khi_chinh') {
-        if (BASES[it.base]?.weaponSkill === w.id) simEq[slot] = it;
-        continue;
-      }
-      if (slot === 'vu_khi_phu') {
-        if (BASES[it.base]?.subSkill === w.subId) simEq[slot] = it;
-        continue;
-      }
-      simEq[slot] = it;
-    }
-
-    const gear = sumStats(simEq, this.element);
-    const realm = this.game.realm;
-    const rHp = realm?.stat?.('maxHp') || 0;
-    const rAtk = realm?.stat?.('atk') || 0;
-    const rArmor = realm?.stat?.('armor') || 0;
-    const rMr = realm?.stat?.('magicResist') || 0;
-
-    const hp = Math.round(((playerCfg.maxHp || 100) + rHp) * (cls?.stats?.hpMul || 1) + gear.hp);
-    const baseAtk = ((playerCfg.atk || 20) + rAtk) * (cls?.stats?.atkMul || 1);
-    const rawAtk = Math.round(baseAtk + gear.atk);
-    const armor = Math.round((playerCfg.armor || 10) + rArmor + gear.armor);
-    const mr = Math.round((playerCfg.magicResist ?? 10) + rMr + gear.magicResist);
-    const physRed = Math.round(reductionPercent(armor));
-    const magRed = Math.round(reductionPercent(mr));
-    const skillDmg = Math.round(rawAtk * (sk.damageCoef || 0.4) * (sk.hitsPerAttack || 1));
-    const aps = Number(sk.attackSpeed || 1.8).toFixed(1);
-    const critVal = Math.round(8 + (w.jobId === 'xa_tien' ? 11 : w.jobId === 'dau_si' ? 6 : 8) + em.crit + genderCrit + (gear.critChance || 0) * 100);
-    const starterWeaponName = itemTierBaseName(simEq.vu_khi_chinh);
-    const giaiName = RARITY[simEq.vu_khi_chinh.rarity]?.shortName || 'Tân Thủ';
-    const archName = BASES[simEq.ao?.base]?.armorType === 'dao_bao' ? 'Đạo Bào (Kháng Phép)' : 'Chiến Giáp (Kháng VL)';
-    const power = Math.round(hp * 1.9 + rawAtk * 15 + (armor + mr) * 3.5 + skillDmg * 11 + Number(aps) * 90 + critVal * 8 + em.syn);
-
-    return [
-      ['Binh khí khởi đầu', `${starterWeaponName} (${giaiName})`],
-      ['Y phục hộ thân', `${archName}`],
-      ['Sinh lực tối đa', hp],
-      ['Công kích (Gốc + Đồ)', `${rawAtk} (${Math.round(baseAtk)}+${Math.round(gear.atk)}) · ${skillDmg}/đòn`],
-      ['Giáp VL / Kháng Phép', `${armor} (−${physRed}%) / ${mr} (−${magRed}%)`],
-      ['Tốc đánh & Tầm đánh', `${aps} đòn/s · ${sk.range || 2.5}m`],
-      ['Nội tại Ngũ Hành', th.passive],
-      ['Pháp bảo phụ', w.subLabel],
-      ['Lực chiến tổng', power, true],
-    ];
-  }
-
   _refreshUi() {
     const w = CAROUSEL_WEAPONS[this.selectedIdx];
     const elInfo = elementsData.palettes[this.element];
@@ -2184,22 +2117,18 @@ export class WeaponCarousel3D {
       this.emblemCuon.scrollIntoView({ block: 'nearest' });
       this.emblemCuon = null;
     }
-    const genderLabel = this.genderAwakened ? `${this.genderAwakened === 'nu' ? 'Nữ Hiệp' : 'Nam Hiệp'} · ` : '';
-    const nameLabel = this.heroName ? `${this.heroName} · ` : '';
-    this.cardBadge.textContent = `${nameLabel}${genderLabel}${w.jobLabel} · Hành ${elInfo.name}`;
     const ttb = THIEN_THAN_BINH[w.id] || w;
-    this.cardTitle.textContent = ttb.title.toUpperCase();
+    this.cardTitle.textContent = ttb.title;
     this.cardDesc.textContent = ttb.tagline;
 
     // Món chưa có lối đánh: khóa nút
     this.launchBtn.disabled = !!w.sapRaMat;
     if (this.phase === 'select') this.launchBtn.textContent = w.sapRaMat ? 'SẮP RA MẮT' : this.chiVuKhi ? 'XUẤT CHIẾN' : 'CHỌN THẦN BINH ❯';
 
-    const rows = w.sapRaMat
-      ? [['Loại vũ khí', w.title], ['Nghề', w.jobLabel], ['Lối đánh', 'Đang rèn'], ['Tình trạng', 'Sắp ra mắt', true]]
-      : this._computePreviewStats(w);
-    this.statRowsEl.innerHTML = rows
-      .map(([k, val, hi]) => `<div class="wc-stat-row${hi ? ' power' : ''}"><span>${k}</span><b>${val}</b></div>`)
+    // "Đại Kiếm" thành "Đại kiếm"
+    const thuong = (t) => t[0] + t.slice(1).toLowerCase();
+    this.statRowsEl.innerHTML = [['Loại vũ khí', ttb.loai || w.shortName], ['Class', w.jobLabel]]
+      .map(([k, val]) => `<div class="wc-stat-row"><span>${k}</span><b>${thuong(val)}</b></div>`)
       .join('');
   }
 
@@ -2243,6 +2172,9 @@ export class WeaponCarousel3D {
     } else {
       this.wantCamPos.set(this.anchorPos.x + MAY_DAI[0] + swayX, this.anchorPos.y + MAY_DAI[1] + swayY, this.anchorPos.z + MAY_DAI[2]);
       this.wantCamLook.set(this.anchorPos.x + 0.6, this.anchorPos.y + 1.4, this.anchorPos.z + DAI.z);
+      // Món có hào quang: máy hạ thấp, lại gần, để nhìn ngước lên thần binh chứ không phải nhìn xuống đồ để bàn
+      this.wantCamPos.add(_v1.set(-0.06, -1.0, -1.15).multiplyScalar(this.toi));
+      this.wantCamLook.add(_v1.set(-0.1, 0.33, 0).multiplyScalar(this.toi));
     }
   }
 
@@ -2271,6 +2203,24 @@ export class WeaponCarousel3D {
       this.waitLaunch = false;
       this.launch();
     } else this._refreshUi();
+  }
+
+  // Món có hào quang riêng đứng giữa thì cả sảnh tối lại cho nó tỏa sáng, các món khác thì sảnh sáng như cũ
+  _lamToi(dt) {
+    if (this.phase === 'manifest') return;
+    const muon = (this.step === 'weapon' && this.weaponNodes[this.selectedIdx]?.hao?.cfg.toi) || 0;
+    this.toi += (muon - this.toi) * (1 - Math.exp(-5 * dt));
+    if (this.toi < 0.002 && !muon) this.toi = 0;
+    const s = 1 - this.toi;
+    this.nenDai.mat.uniforms.uSang.value = 1 - this.toi * 0.86;
+    this.floorMat.color.setScalar(1 - this.toi * 0.8);
+    this.floorMat.emissiveIntensity *= 1 - this.toi * 0.9;
+    this.altarGlowMat.opacity = 0.46 * s;
+    this.centerSpotlightMat.opacity = 0.24 * s;
+    this.skyBeamMat.opacity = 0.045 * s;
+    for (const [i, ml] of this.mistLayers.entries()) ml.mat.opacity = (i ? 0.16 : 0.26) * s;
+    for (const tl of this.torchLights) tl.light.intensity *= 1 - this.toi * 0.55;
+    this.skyLight.intensity = 2.2 * (1 - this.toi * 0.5);
   }
 
   _tatDenSanh(tat) {
@@ -2416,7 +2366,7 @@ export class WeaponCarousel3D {
         // Hạt bay sát ống kính thì nhỏ dần rồi tắt, không thì thành ô vuông trắng che mặt nhân vật
         _v1.copy(this.camPos).sub(this.anchorPos);
         const gan = THREE.MathUtils.smoothstep(_dummy.position.distanceTo(_v1), 1.4, 3.8);
-        const pulse = m.s * (0.75 + 0.3 * Math.sin(this.time * 5 + i)) * gan;
+        const pulse = m.s * (0.75 + 0.3 * Math.sin(this.time * 5 + i)) * gan * (1 - this.toi * 0.5);
         _dummy.scale.setScalar(pulse);
         _dummy.rotation.set(this.time * 1.5 + i, this.time * 1.1 + i, 0);
         _dummy.updateMatrix();
@@ -2428,6 +2378,7 @@ export class WeaponCarousel3D {
       if (this.motesMesh.instanceColor) this.motesMesh.instanceColor.needsUpdate = true;
     }
 
+    this._lamToi(dt);
     this.dai?.update(dt, this.time, this.step === 'weapon' && this.phase !== 'manifest');
 
     // Dịch sẵn chất liệu của đài và các thần binh lúc còn ở bước trước, không thì sang Đài Thần Binh máy đứng hơn 1 giây
@@ -2497,7 +2448,7 @@ export class WeaponCarousel3D {
           n.slot.position.set(Math.sin(goc) * VONG_R, bob, Math.cos(goc) * VONG_R);
           n.slot.scale.setScalar(0.66 + focus * 0.34);
 
-          const targetSpin = -this.ringAngle + n.cfg.yawBias + Math.sin(this.time * 1.35 + n.index) * 0.18;
+          const targetSpin = -this.ringAngle + (THIEN_THAN_BINH[n.cfg.id]?.quay ?? n.cfg.yawBias) + Math.sin(this.time * 1.35 + n.index) * 0.18;
           n.tiltHolder.rotation.y = targetSpin;
           if (n.astralRing) {
             n.astralRing.rotation.z = this.time * 1.4;
@@ -2505,9 +2456,16 @@ export class WeaponCarousel3D {
             n.astralRing.material.opacity = 0.06 + focus * 0.68;
           }
 
-          const bright = 0.2 + focus * 1.06;
+          n.hao?.update(this.time, focus);
+          const bright = (0.2 + focus * 1.06) * (n.hao ? 1 : 1 - this.toi * 0.85);
           for (const mat of n.mats) {
             mat.opacity = 0.8 + focus * 0.2;
+            if (mat.userData.haoQuang) {
+              mat.color.setScalar(0.2 + focus * 0.86);
+              mat.envMapIntensity = PHAN_CHIEU * (0.2 + focus * 0.8);
+              mat.emissive.setScalar(0);
+              continue;
+            }
             mat.color.setRGB(1.04 * bright, 1.0 * bright, 0.94 * bright);
             _col.setHex(th.hex).multiplyScalar(0.05 + focus * 0.35);
             mat.emissive.setRGB(0.2 * bright + _col.r, 0.17 * bright + _col.g, 0.14 * bright + _col.b);
@@ -2535,6 +2493,7 @@ export class WeaponCarousel3D {
     this.ringGroup.rotation.y += dt * 2.6;
     for (const n of this.weaponNodes) {
       for (const mat of n.mats) mat.opacity = ringFade * 0.85;
+      if (n.hao?.nhom.visible) n.hao.update(this.time, ringFade);
       if (n.astralRing) n.astralRing.material.opacity = ringFade * 0.6;
     }
     this.ringGroup.visible = this.coVong && ringFade > 0.01;
@@ -2648,6 +2607,7 @@ export class WeaponCarousel3D {
     for (const st of Object.values(this.statues)) for (const m of st.savedMats) m.greyMap?.dispose();
     this.stoneTrimMat = null;
     this.scene.remove(this.stageGroup);
+    for (const n of this.weaponNodes) n.hao?.dispose();
     this.stageGroup.traverse((o) => {
       if (o.isMesh || o.isInstancedMesh) {
         o.geometry?.dispose();
@@ -2666,5 +2626,7 @@ export class WeaponCarousel3D {
     this.mistLayers = [];
     this.fadeMats = [];
     this.motesMesh = null;
+    this.phongGuong?.dispose();
+    this.phongGuong = null;
   }
 }

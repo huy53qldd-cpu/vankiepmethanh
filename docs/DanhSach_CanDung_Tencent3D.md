@@ -1795,9 +1795,9 @@ Tổng số mô hình cần dựng mới: **`77` mô hình** *(đã tách riêng
 </details>
 
 <details>
-<summary><b>28.</b> <code>ttb_lac_hong_than_no.glb</code> — <b>Lạc Hồng Thần Nỏ</b> <i>(Thiên Thần Binh · Màn chọn nhân vật)</i></summary>
+<summary><b>28.</b> <code>ttb_lac_hong_than_no.glb</code> — <b>Lạc Hồng Thần Nỗ</b> <i>(Thiên Thần Binh · Màn chọn nhân vật)</i></summary>
 
-<p><img src="./hinh-dich/tencent-3d/ttb_lac_hong_than_no.jpg" alt="Lạc Hồng Thần Nỏ" width="340" /></p>
+<p><img src="./hinh-dich/tencent-3d/ttb_lac_hong_than_no.jpg" alt="Lạc Hồng Thần Nỗ" width="340" /></p>
 
 - **Đường dẫn ảnh mẫu nạp Tencent 3D:** `C:\Users\PC\Desktop\VanKiepMeThanh\docs\hinh-dich\tencent-3d\ttb_lac_hong_than_no.jpg`
 - **Đường dẫn lưu `.glb` đích:** `C:\Users\PC\Desktop\VanKiepMeThanh\src\assets\thien-than-binh\ttb_lac_hong_than_no.glb`

@@ -54,6 +54,7 @@ export class NenDai {
         uMix: { value: this.mix },
         uTime: { value: 0 },
         uOpacity: { value: 1 },
+        uSang: { value: 1 }, // món thần binh có hào quang riêng thì nền tối đi
       },
       vertexShader: /* glsl */ `
         varying vec3 vP;
@@ -65,7 +66,7 @@ export class NenDai {
         uniform sampler2D texA, texB;
         uniform vec3 eyeA, eyeB;
         uniform vec4 frameA, frameB;
-        uniform float uMix, uTime, uOpacity;
+        uniform float uMix, uTime, uOpacity, uSang;
         varying vec3 vP;
         vec3 nen(sampler2D tex, vec3 eye, vec4 f) {
           vec3 d = vP - eye;
@@ -82,7 +83,7 @@ export class NenDai {
         void main() {
           // Đài Thần Binh dịu bớt để vũ khí nổi lên trước nền
           vec3 c = mix(nen(texA, eyeA, frameA), nen(texB, eyeB, frameB) * 0.62, uMix);
-          gl_FragColor = vec4(c, uOpacity);
+          gl_FragColor = vec4(c * uSang, uOpacity);
           #include <colorspace_fragment>
         }`,
       side: THREE.DoubleSide,

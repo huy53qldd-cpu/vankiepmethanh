@@ -43,7 +43,7 @@ Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), tạo ngày 2
 
 ## Thiên Thần Binh trên Đài Thần Binh
 
-Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), tạo ngày 2026-12-21 và 2026-12-22 bằng tài khoản HUY từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_ThienThanBinh.md`): Tịch Diệt, Đồ Thần Kích, Tinh Hà Phiến, Lạc Hồng Thần Nỏ, Tản Viên Phủ, Hồng Bàng Cung, Thiên Phạt Trượng, Táng Tinh Châm, Vô Vi, Nghịch Lân, Thái Sơ. Đã sửa: giảm còn 3.000 đến 17.000 mặt, thu nhỏ ảnh, dựng thẳng, đục lỗ Chim Lạc trên quạt (`tools/nen_do_vat.mjs`, `dung_dung_vu_khi.py`, `duc_chim_quat.py`, `duc_chim_phi_luan.py`). Dây cung vẽ bằng code.
+Model 3D do AI tạo: **Tencent HY 3D** (https://hy3d.tencent.ai), tạo ngày 2026-12-21 và 2026-12-22 bằng tài khoản HUY từ hình **Google Gemini** vẽ (`docs/hinh-dich/DonHang_ThienThanBinh.md`): Tịch Diệt, Đồ Thần Kích, Tinh Hà Phiến, Lạc Hồng Thần Nỗ, Tản Viên Phủ, Hồng Bàng Cung, Thiên Phạt Trượng, Táng Tinh Châm, Vô Vi, Nghịch Lân, Thái Sơ. Đã sửa: giảm còn 3.000 đến 17.000 mặt, thu nhỏ ảnh, dựng thẳng, đục lỗ Chim Lạc trên quạt (`tools/nen_do_vat.mjs`, `dung_dung_vu_khi.py`, `duc_chim_quat.py`, `duc_chim_phi_luan.py`). Dây cung vẽ bằng code.
 
 ## Rễ đa
 

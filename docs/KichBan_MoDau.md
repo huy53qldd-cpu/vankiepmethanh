@@ -25,7 +25,7 @@ Tịch Diệt, cái ác thuần túy. Kiếm rời vỏ, vạn vật quên cả 
 Tinh Hà Phiến, một cái phất tay, nghiêng ngả cả phiến Tinh Vực.
 Tản Viên Phủ bổ xuống, đất nứt làm đôi, núi mọc thành hàng.
 Hồng Bàng Cung buông dây, chim lửa che kín mặt trời.
-Lạc Hồng Thần Nỏ gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc.
+Lạc Hồng Thần Nỗ gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc.
 Táng Tinh Châm, chín cây kim, chôn chín vì sao.
 Thiên Phạt Trượng chỉ lên, trời cao mở mắt.
 Vô Vi không hề động. Chỉ là quanh nó, vạn vật tự tan biến.
@@ -89,7 +89,7 @@ Tổng 31 cảnh, khoảng 2 phút 29 giây. Giây tính theo giọng đọc ch�
 | 10 | 0:43.5 | 4 | Tinh Hà Phiến, một cái phất tay, nghiêng ngả cả phiến Tinh Vực. | Tinh Hà Phiến giữa thiên hà | có sẵn | Quạt nghiêng, cả dải sao nghiêng theo | Gió lớn quét từ trái sang phải |
 | 11 | 0:47.5 | 4 | Tản Viên Phủ bổ xuống, đất nứt làm đôi, núi mọc thành hàng. | Tản Viên Phủ bổ xuống, núi mọc hai bên vết nứt | H7 | Hình rung một nhịp, đá bay | Tiếng đất nứt trầm |
 | 12 | 0:51.5 | 3.5 | Hồng Bàng Cung buông dây, chim lửa che kín mặt trời. | Hồng Bàng Cung cháy đỏ | có sẵn | Bóng chim lửa phủ ngang mặt trời | Dây cung bật, chim rít |
-| 13 | 0:55.0 | 4.5 | Lạc Hồng Thần Nỏ gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc. | Lạc Hồng Thần Nỏ trước trống đồng | có sẵn | Tên bắn ra hóa đàn Chim Lạc đục xuyên, bay qua sát màn hình | Loạt tên, đập cánh dồn dập |
+| 13 | 0:55.0 | 4.5 | Lạc Hồng Thần Nỗ gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc. | Lạc Hồng Thần Nỗ trước trống đồng | có sẵn | Tên bắn ra hóa đàn Chim Lạc đục xuyên, bay qua sát màn hình | Loạt tên, đập cánh dồn dập |
 | 14 | 0:59.5 | 3 | Táng Tinh Châm, chín cây kim, chôn chín vì sao. | Táng Tinh Châm quanh hố đen | có sẵn | Chín vì sao tắt lần lượt | Chín tiếng chuông nhỏ |
 | 15 | 1:02.5 | 3 | Thiên Phạt Trượng chỉ lên, trời cao mở mắt. | Thiên Phạt Trượng giữa giông | có sẵn | Con mắt trời mở ra | Sấm |
 | 16 | 1:05.5 | 5 | Vô Vi không hề động. Chỉ là quanh nó, vạn vật tự tan biến. | Vô Vi, chuỗi ngọc đứng yên | có sẵn | Vật duy nhất KHÔNG động. Cảnh xung quanh tan thành bụi | Nhạc rút hết, còn tiếng ù |

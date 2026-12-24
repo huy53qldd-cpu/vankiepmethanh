@@ -736,7 +736,7 @@ ITEMS = [
     },
     {
         "cat": "da_co_glb", "catLabel": "Đã có GLB sẵn (Không cần dựng lại)", "doneGlb": True,
-        "map": "Thiên Thần Binh · Màn chọn nhân vật", "name": "Lạc Hồng Thần Nỏ",
+        "map": "Thiên Thần Binh · Màn chọn nhân vật", "name": "Lạc Hồng Thần Nỗ",
         "glb": "ttb_lac_hong_than_no.glb", "destDir": r"src\assets\thien-than-binh", "img": "ttb_lac_hong_than_no.jpg",
         "spec": "Không có dây và tên, hai thứ đó làm trong game",
         "prompt": "Divine repeating crossbow of golden bronze and dark ironwood, bow limbs shaped as spread Lac-bird wings, Lac-bird head at the front, jade turtle claw trigger, no string, no bolts, PBR"

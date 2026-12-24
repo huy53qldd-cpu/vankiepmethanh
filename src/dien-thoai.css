@@ -619,37 +619,24 @@
   }
   .wc-stat-card {
     right: var(--mep-p);
-    top: calc(var(--mep-tr) + 60px);
-    bottom: var(--mep-d);
-    width: min(360px, 41vw);
+    width: min(330px, 38vw);
   }
   .wc-card-title {
-    font-size: 18px;
-  }
-  .wc-card-badge,
-  .wc-divider {
-    display: none; /* nhường chỗ cho đủ 9 dòng chỉ số */
-  }
-  .wc-stat-rows {
-    gap: 2px;
-    scrollbar-width: none;
+    font-size: 23px;
   }
   .wc-stat-row {
     font-size: 13px;
-  }
-  .wc-stat-row b {
-    word-break: normal;
-  }
-  .wc-stat-row.power {
-    font-size: 15px;
-  }
-  .wc-stat-row.power b {
-    font-size: 18px;
   }
   .wc-launch-btn,
   .wc-back-inline {
     min-height: 46px;
     font-size: 15px;
+  }
+  .wc-stat-card .wc-launch-btn {
+    padding-inline: 6px;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
   .wc-back-inline {
     font-size: 14px;
@@ -800,8 +787,7 @@
 /* Safari còn hiện thanh địa chỉ: bảng chỉ số ở Đài Thần Binh nhường chỗ cho thêm dòng */
 @media (max-height: 350px) and (min-width: 741px) {
   .wc-stat-card {
-    top: calc(var(--mep-tr) + 56px);
-    padding-block: 7px;
+    padding-block: 9px;
   }
   .wc-launch-btn,
   .wc-back-inline {

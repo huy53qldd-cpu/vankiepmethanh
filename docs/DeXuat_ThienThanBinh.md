@@ -32,7 +32,7 @@ Concept art of one single object: a grand divine-weapon altar for a 3D mobile fa
 | Rìu | Tản Viên Phủ | Lưỡi đá núi bọc đồng, mạch dung nham | **Khai Sơn**: bổ xuống, đất nứt, núi đá trồi hai bên |
 | Thương | ★ Đồ Thần Kích | Mũi thương thêm một lưỡi trăng khuyết, rồng quấn cán | **Đồ Thần**: xoay thương, phóng lên trời, rơi xuống thành cột sáng |
 | Cung | Hồng Bàng Cung | Hai cánh cung là đôi cánh chim lửa, dây cung là tia sáng | **Xích Điểu Quy Tổ**: một mũi tên hóa chim khổng lồ |
-| Nỏ | ★ Lạc Hồng Thần Nỏ | Thân đồng Cổ Loa, lẫy là vuốt Kim Quy phát sáng | **Vạn Tiễn Lạc Hồng**: nghìn mũi tên thành đàn Chim Lạc |
+| Nỏ | ★ Lạc Hồng Thần Nỗ | Thân đồng Cổ Loa, lẫy là vuốt Kim Quy phát sáng | **Vạn Tiễn Lạc Hồng**: nghìn mũi tên thành đàn Chim Lạc |
 | Phi châm | Táng Tinh Châm | Chín kim pha lê đen, lõi sáng như sao sắp tắt, bay quanh tay | **Quần Tinh Táng**: chín kim găm thành chòm sao quanh địch, sao lần lượt tắt rồi sụp vào tâm và nổ |
 | Quạt | ★ Tinh Hà Phiến | Nan bạc, mặt quạt là dải ngân hà đang trôi | **Ngân Hà Đảo Quyển**: phất quạt, dải sao cuốn thành lốc |
 | Gậy thần | Thiên Phạt Trượng | Gậy đồng đen quấn tia sét, đầu gậy là con mắt trời đang mở | **Thiên Phạt**: mây xoáy, trời nứt ra, một thiên thạch khổng lồ giáng xuống |
@@ -40,7 +40,7 @@ Concept art of one single object: a grand divine-weapon altar for a 3D mobile fa
 
 Đổi ngày 2026-12-21: HUY chê Lưu Tinh Châm, Nhất Dạ Trượng, Bách Noãn Linh Châu. Tên dự phòng: Tuyệt Mệnh Châm, Vô Ảnh Châm; Phần Thiên Trượng, Hỗn Độn Trượng; Vô Lượng Châu, Vạn Kiếp Châu.
 
-Ba món Tán tu là đồ nhập môn, KHÔNG phải thần binh, không vẽ, không dựng 3D (HUY 2026-12-22). Ba thần binh còn thiếu cho đủ mười hai: song đao ★ **Nghịch Lân** (HUY chốt tên 2026-12-22, đúng hai chữ; hai lưỡi rèn từ vảy ngược của Lạc Long Quân); đàn ★ **Nhật Di** (Pháp sư, HUY chốt tên 2026-12-22; Di là vui vẻ, rạng rỡ, hi vọng: hình và chiêu phải ấm, sáng như bình minh, không tối, không ác); phi luân ★ **Thái Sơ** (Xạ tiễn, HUY chốt tên 2026-12-22; Thái Sơ là khởi đầu, đối với Tịch Diệt là kết thúc). Đủ mười hai: Đấu sĩ Tịch Diệt, Tản Viên Phủ, Đồ Thần Kích, Nghịch Lân · Xạ tiễn Hồng Bàng Cung, Lạc Hồng Thần Nỏ, Táng Tinh Châm, Thái Sơ · Pháp sư Tinh Hà Phiến, Thiên Phạt Trượng, Vô Vi, Nhật Di. Chuỗi hạt: HUY đổi tên thành ★ **Vô Vi** (2026-12-22, đúng hai chữ); tên file `ttb_luan_hoi_chau` giữ nguyên.
+Ba món Tán tu là đồ nhập môn, KHÔNG phải thần binh, không vẽ, không dựng 3D (HUY 2026-12-22). Ba thần binh còn thiếu cho đủ mười hai: song đao ★ **Nghịch Lân** (HUY chốt tên 2026-12-22, đúng hai chữ; hai lưỡi rèn từ vảy ngược của Lạc Long Quân); đàn ★ **Nhật Di** (Pháp sư, HUY chốt tên 2026-12-22; Di là vui vẻ, rạng rỡ, hi vọng: hình và chiêu phải ấm, sáng như bình minh, không tối, không ác); phi luân ★ **Thái Sơ** (Xạ tiễn, HUY chốt tên 2026-12-22; Thái Sơ là khởi đầu, đối với Tịch Diệt là kết thúc). Đủ mười hai: Đấu sĩ Tịch Diệt, Tản Viên Phủ, Đồ Thần Kích, Nghịch Lân · Xạ tiễn Hồng Bàng Cung, Lạc Hồng Thần Nỗ, Táng Tinh Châm, Thái Sơ · Pháp sư Tinh Hà Phiến, Thiên Phạt Trượng, Vô Vi, Nhật Di. Chuỗi hạt: HUY đổi tên thành ★ **Vô Vi** (2026-12-22, đúng hai chữ); tên file `ttb_luan_hoi_chau` giữ nguyên.
 
 Chín tên này thay tên bậc Thiên hiện có trong `bases.json`, không thêm bậc đồ mới, không đổi số cân bằng.
 

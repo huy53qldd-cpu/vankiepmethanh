@@ -75,7 +75,7 @@ const MON = {
   ttb_nam: { mat: 20000, cao: 2.05, anh: 2048, muc: 'thien-than-binh', bong: 1 },
   ttb_nu: { mat: 20000, cao: 1.95, anh: 2048, muc: 'thien-than-binh', bong: 1 },
   ttb_do_than_kich: { mat: 9000, cao: 2.6, anh: 1024, muc: 'thien-than-binh', bong: 1, nghieng: 63.1 },
-  ttb_tich_diet: { mat: 9000, cao: 1.5, anh: 1024, muc: 'thien-than-binh', bong: 1, nghieng: 61.8 },
+  ttb_tich_diet: { mat: 9000, cao: 1.5, anh: 1024, muc: 'thien-than-binh', bong: 1, nghieng: 61.8 }, // nén xong chạy tools/nan_thang_kiem.py, xem BAN_GIAO.md
   ttb_thien_ha_phien: { mat: 9000, cao: 0.95, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
   ttb_lac_hong_than_no: { mat: 9000, dai: 1.3, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
   ttb_tan_vien_phu: { mat: 9000, cao: 1.6, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
