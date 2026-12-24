@@ -25,7 +25,7 @@ import { NEN } from './NenHaoQuang.js';
 // - hoDen: viên ngọc hố đen. tam: tâm, r: bán kính (phần của chiều cao, gốc ở giữa vũ khí); nho, lon: độ sáng vành quanh ngọc và vành sau lưng.
 // - sam: hệ số nhân màu phần không phát sáng; chuaVang: 1 thì chừa chỗ ngả vàng ra.
 // - nen: cảnh ánh sáng sau lưng (NenHaoQuang.js). tam, r tính bằng mét trên đài. hat: hạt bay, bán kính đi từ tu tới toi, len: bốc lên.
-// - sao: ngôi sao ở mũi từng cây châm.
+// - sao: ngôi sao ở mũi từng cây châm. vet: vệt sáng sau đuôi cây đang phi. hoDen.sau: hố đen lùi về sau bao nhiêu.
 // - tia: dây và mũi tên bằng ánh sáng, tọa độ trong file GLB. trong: mặt trống đồng sau lưng. chim: đàn Chim Lạc bay vòng. khien: khiên mai rùa.
 // - toi: đài tối đi bao nhiêu khi món này đứng giữa.
 export const HAO_QUANG = {
@@ -121,10 +121,11 @@ export const HAO_QUANG = {
     toa: 0.7,
     tuMau: 1,
     sam: [0.95, 0.85, 0.95],
-    nen: { loai: 'tinhVan', tam: [0, 0], r: 0.86 },
-    hoDen: { anh: urlQuangTichDiet, tam: [0, -0.63], r: 0.14, nho: 1.0, den: true },
-    sao: { mau: 0xc9a8ff, co: 0.13 },
-    hat: { so: 26, mau: 0xc6a4ff, tu: 0.72, toi: 0.05, xoay: 1.8, len: 0, co: 0.01, tam: [0, -0.31] },
+    nen: { loai: 'tinhVan', tam: [0.3, 0.12, -0.75], r: 0.9 },
+    hoDen: { anh: urlQuangTichDiet, tam: [1.5, 0.72], r: 0.3, nho: 0.9, den: true, sau: -1.6 },
+    vet: { mau: 0xa06bff, dai: 2.3, rong: 0.5 },
+    sao: { mau: 0xc9a8ff, co: 0.11 },
+    hat: { so: 26, mau: 0xc6a4ff, tu: 0.7, toi: 0.05, xoay: 1.8, len: 0, co: 0.008, tam: [0.5, 0.25] },
     toi: 0.9,
   },
   xt_pl: {
@@ -280,8 +281,21 @@ export class HaoQuang {
       return m;
     };
     const tam = new THREE.PlaneGeometry(cfg.so.kho[0] * cao, cfg.so.kho[1] * cao);
+    // Nhiều cây đang phi: quầng, sao, vệt sáng gắn vào từng cây để bay theo cây đó
+    this.cay = [];
+    model.traverse((o) => o.name === 'cay_phi' && this.cay.push({ o, goc: o.position.clone(), huong: new THREE.Vector3(0, 1, 0).applyQuaternion(o.quaternion), phu: new THREE.Group() }));
+    for (const c of this.cay) c.o.add(c.phu);
+    const quanh = (geo, mat, thu, z = 0) => {
+      const cha = this.cay.length ? this.cay.map((c) => c.phu) : [this.nhom];
+      for (const g of cha) {
+        const m = new THREE.Mesh(geo, mat);
+        m.renderOrder = thu;
+        m.position.z = z;
+        g.add(m);
+      }
+    };
     // Quầng quanh dáng: nằm sau vũ khí, lung linh như hơi nóng
-    them(tam, cong({ ...this.u, tex: { value: tex }, mau: { value: new THREE.Color(cfg.mau) }, k: { value: cfg.vien } }, vert, /* glsl */ `
+    quanh(tam, cong({ ...this.u, tex: { value: tex }, mau: { value: new THREE.Color(cfg.mau) }, k: { value: cfg.vien } }, vert, /* glsl */ `
       uniform sampler2D tex; uniform vec3 mau; uniform float uTime, uMo, k; varying vec2 vUv; ${nhieu}
       void main() {
         float n = nhieu(vec2(vUv.x * 9.0, vUv.y * 13.0 - uTime * 1.1));
@@ -289,10 +303,10 @@ export class HaoQuang {
         float a = texture2D(tex, vec2(uv.x * 0.5, uv.y)).r;
         a = a * (0.62 + 0.62 * n) * (0.92 + 0.08 * sin(uTime * 2.1));
         gl_FragColor = vec4(mau * a * k * uMo, 1.0);
-      }`), 3).position.z = (cfg.sauLung ?? -0.05) * cao;
+      }`), 3, (cfg.sauLung ?? -0.05) * cao);
     // Quầng của tia sét: trùm lên trên, luồng sáng chạy từ chuôi lên mũi, thỉnh thoảng lóe
     if (cfg.set) {
-      them(tam, cong({ ...this.u, tex: { value: tex }, mau: { value: new THREE.Color(cfg.set) }, k: { value: cfg.toa ?? 1 } }, vert, /* glsl */ `
+      quanh(tam, cong({ ...this.u, tex: { value: tex }, mau: { value: new THREE.Color(cfg.set) }, k: { value: cfg.toa ?? 1 } }, vert, /* glsl */ `
         uniform sampler2D tex; uniform vec3 mau; uniform float uTime, uMo, k; varying vec2 vUv; ${nhieu}
         void main() {
           float a = texture2D(tex, vec2(0.5 + vUv.x * 0.5, vUv.y)).r;
@@ -305,7 +319,8 @@ export class HaoQuang {
     if (cfg.trong) this._trong(them, cao);
     if (cfg.nen) this._nen(them);
     if (cfg.hat) this._hat(them);
-    if (cfg.sao) this._sao(them, cao);
+    if (cfg.vet) this._vet(cao);
+    if (cfg.sao) this._sao(cao);
     if (cfg.chim) this._chim(them, cfg.nen ? 1 : cao);
     if (cfg.khien) this._khien(them, cao);
     if (cfg.hoDen) {
@@ -333,13 +348,14 @@ export class HaoQuang {
         m.frustumCulled = false;
         return m;
       };
-      vanh(h.r, h.nho, false, 10, 0.03, true);
+      const xa = h.sau !== undefined; // hố đen nằm tít phía sau, vũ khí che lên trên
+      vanh(h.r, h.nho, xa, xa ? 2 : 10, h.sau ?? 0.03, true);
       if (h.den) {
         const m = them(mot, new THREE.ShaderMaterial({
-          uniforms: { ...this.u, uCo: { value: h.r * cao * 1.02 } }, vertexShader: vertMat, transparent: true, depthWrite: false, depthTest: false,
+          uniforms: { ...this.u, uCo: { value: h.r * cao * 1.02 } }, vertexShader: vertMat, transparent: true, depthWrite: false, depthTest: xa,
           fragmentShader: 'uniform float uMo; varying vec2 vUv; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, uMo * smoothstep(1.0, 0.9, length(vUv * 2.0 - 1.0))); }',
-        }), 9.5);
-        m.position.set(h.tam[0] * cao, h.tam[1] * cao, 0.03 * cao);
+        }), xa ? 1.5 : 9.5);
+        m.position.set(h.tam[0] * cao, h.tam[1] * cao, (h.sau ?? 0.03) * cao);
         m.frustumCulled = false;
       }
       if (!h.rLon) return;
@@ -452,7 +468,7 @@ export class HaoQuang {
           gl_FragColor = vec4(o * smoothstep(1.0, 0.8, r), clamp(toi, 0.0, 1.0)) * uMo;
         }`,
     }), 1);
-    m.position.set(c.tam[0], c.tam[1], -0.3);
+    m.position.set(c.tam[0], c.tam[1], c.tam[2] ?? -0.3);
     m.frustumCulled = false;
   }
 
@@ -489,36 +505,54 @@ export class HaoQuang {
   }
 
   // Sao ở mũi từng cây châm, lần lượt tắt rồi sáng lại từ trái sang phải
-  _sao(them, cao) {
-    const { so, goc, hong } = this.cfg.so.xoe;
-    const cho = [];
-    for (let i = 0; i < so; i++) {
-      const g = (i - (so - 1) / 2) * goc;
-      const l = hong + cao * (i % 2 ? 0.86 : 1) + 0.02;
-      cho.push(Math.sin(g) * l, Math.cos(g) * l - (hong + cao) / 2, i / so);
-    }
-    const geo = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(2, 2));
-    geo.instanceCount = so;
-    geo.setAttribute('cho', new THREE.InstancedBufferAttribute(new Float32Array(cho), 3));
-    const m = them(geo, cong({ ...this.u, mau: { value: new THREE.Color(this.cfg.sao.mau) }, co: { value: this.cfg.sao.co } }, /* glsl */ `
-      attribute vec3 cho; uniform float uTime, co; varying vec2 vUv; varying float vSang;
-      void main() {
-        vec4 t = modelViewMatrix * vec4(cho.xy, 0.0, 1.0);
-        float d = fract(uTime * 0.16 - cho.z * 0.8);
-        vSang = 0.16 + 0.95 * smoothstep(0.02, 0.16, d) + 1.6 * exp(-pow((d - 0.1) / 0.05, 2.0));
-        t.xy += position.xy * co * (0.65 + 0.35 * vSang) * length(modelMatrix[0].xyz);
-        vUv = position.xy;
-        gl_Position = projectionMatrix * t;
-      }`, /* glsl */ `
-      uniform vec3 mau; uniform float uMo; varying vec2 vUv; varying float vSang;
-      void main() {
-        vec2 a = abs(vUv);
-        float l = length(vUv);
-        float tia = exp(-a.x * 32.0) * exp(-a.y * 3.6) + exp(-a.y * 32.0) * exp(-a.x * 3.6);
-        vec3 o = mau * (tia * 0.9 + exp(-l * 7.0) * 0.7) + vec3(1.0) * exp(-l * 22.0) * 1.3;
-        gl_FragColor = vec4(o * smoothstep(1.0, 0.6, l) * vSang * uMo, 1.0);
-      }`, false), 11);
-    m.frustumCulled = false;
+  _sao(cao) {
+    this.cay.forEach((c, i) => {
+      const geo = new THREE.PlaneGeometry(2, 2);
+      const m = new THREE.Mesh(geo, cong({ ...this.u, mau: { value: new THREE.Color(this.cfg.sao.mau) }, co: { value: this.cfg.sao.co * (i ? 0.7 : 1) }, thu: { value: i / this.cay.length } }, /* glsl */ `
+        uniform float uTime, co, thu; varying vec2 vUv; varying float vSang;
+        void main() {
+          vec4 t = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          float d = fract(uTime * 0.3 - thu * 0.8);
+          vSang = 0.16 + 0.95 * smoothstep(0.02, 0.16, d) + 1.6 * exp(-pow((d - 0.1) / 0.05, 2.0));
+          t.xy += position.xy * co * (0.65 + 0.35 * vSang) * length(modelMatrix[0].xyz);
+          vUv = position.xy;
+          gl_Position = projectionMatrix * t;
+        }`, /* glsl */ `
+        uniform vec3 mau; uniform float uMo; varying vec2 vUv; varying float vSang;
+        void main() {
+          vec2 a = abs(vUv);
+          float l = length(vUv);
+          float tia = exp(-a.x * 32.0) * exp(-a.y * 3.6) + exp(-a.y * 32.0) * exp(-a.x * 3.6);
+          vec3 o = mau * (tia * 0.9 + exp(-l * 7.0) * 0.7) + vec3(1.0) * exp(-l * 22.0) * 1.3;
+          gl_FragColor = vec4(o * smoothstep(1.0, 0.6, l) * vSang * uMo, 1.0);
+        }`, false));
+      m.renderOrder = 11;
+      m.position.y = cao * 0.5;
+      m.frustumCulled = false;
+      c.phu.add(m);
+    });
+  }
+
+  // Vệt sáng kéo dài sau đuôi cây đang phi: lõi trắng mảnh, hai bên tím, luồng sáng chạy ngược về sau
+  _vet(cao) {
+    const v = this.cfg.vet;
+    const dai = v.dai * cao;
+    const geo = new THREE.PlaneGeometry(v.rong * cao, dai);
+    geo.translate(0, cao * 0.2 - dai / 2, -0.04 * cao);
+    this.cay.forEach((c, i) => {
+      const m = new THREE.Mesh(geo, cong({ ...this.u, mau: { value: new THREE.Color(v.mau) }, thu: { value: i } }, vert, /* glsl */ `
+        uniform vec3 mau; uniform float uTime, uMo, thu; varying vec2 vUv; ${nhieu}
+        void main() {
+          float x = abs(vUv.x * 2.0 - 1.0), y = vUv.y;
+          float tat = pow(y, 1.6) * smoothstep(1.0, 0.86, y);
+          float soi = nhieu(vec2(vUv.x * 22.0, y * 5.0 + uTime * 3.2 + thu * 7.0));
+          float loi = exp(-x * x * mix(900.0, 90.0, y));
+          float toa = exp(-x * x * mix(60.0, 9.0, y)) * (0.35 + 0.9 * soi * soi);
+          gl_FragColor = vec4((mau * toa * 1.5 + vec3(0.92, 0.88, 1.0) * loi * (0.8 + 0.6 * soi)) * tat * uMo, 1.0);
+        }`));
+      m.renderOrder = 4;
+      c.phu.add(m);
+    });
   }
 
   // Đàn Chim Lạc bay vòng quanh trống, ngược chiều kim đồng hồ như trên mặt trống Đông Sơn
@@ -625,6 +659,12 @@ export class HaoQuang {
     this.u.uTime.value = t;
     this.u.uMo.value = k;
     this.nhom.visible = k > 0.01;
+    this.cay.forEach((c, i) => {
+      c.phu.visible = k > 0.01;
+      // Cây đầu lao tới lui nhẹ; hai cây sau chờ, chốc chốc nhích lên như sắp phóng
+      const n = i ? Math.pow(0.5 + 0.5 * Math.sin(t * 1.5 + i * 2.4), 3) * 0.05 : Math.sin(t * 1.9) * 0.018;
+      c.o.position.copy(c.goc).addScaledVector(c.huong, n);
+    });
     this.khien?.forEach((m, i) => {
       const g = t * 0.35 + (i / this.khien.length) * Math.PI * 2 + 0.6;
       m.position.set(Math.cos(g) * this.vongKhien, Math.sin(g) * this.vongKhien * 0.72 + Math.sin(t * 1.3 + i) * 0.015, Math.sin(g + 0.8) * 0.12);

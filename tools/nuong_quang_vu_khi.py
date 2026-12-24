@@ -53,14 +53,8 @@ if __name__ == '__main__':
     if 'xoay' in mon: P = P @ quay(*mon['xoay']).T
     lo, hi = P.min(0), P.max(0)
     P = (P - (lo + hi) / 2) * cao / (hi - lo).max()
-    # Xếp nhiều cây giống xoeNanQuat và batCheo trong WeaponCarousel3D.js
+    # Xếp hai thanh giống batCheo trong WeaponCarousel3D.js. Mục phi (nhiều cây đang bay) chỉ nướng một cây, game gắn quầng vào từng cây
     ban = [P]
-    if 'xoe' in mon:
-        x = mon['xoe']; ban = []
-        for i in range(x['so']):
-            c = 1 if i % 2 == 0 else .86
-            q = P * c + [0, x['hong'] + cao / 2 * c, -.03 if i % 2 else .03]
-            ban.append(q @ quay(0, 0, -(i - (x['so'] - 1) / 2) * x['goc']).T + [0, -(x['hong'] + cao) / 2, 0])
     if 'cheo' in mon:
         x = mon['cheo']; ban = []
         for ben in (1, -1):

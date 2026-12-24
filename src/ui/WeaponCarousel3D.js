@@ -140,7 +140,7 @@ export const WEAPON_TIER_MODELS = {
 // Có model món nào thì thêm một dòng ở đây; món chưa có dòng thì đài vẫn hiện vũ khí khởi đầu.
 // xoay: xoay model trước khi đặt lên đài (radian); giuHuong: giữ nguyên chiều đứng, không tự dựng cạnh dài nhất lên; dayCung: nối dây cung.
 // nghieng, quay: thay cho tiltZ, yawBias của món thường khi thần binh cần thế đặt riêng (radian). nghiengDt: độ ngả trên điện thoại, tránh hàng nút phía trên.
-// xoe: nhân một model thành nhiều cây xòe nan quạt { so, goc: góc giữa hai cây (radian), hong: khoảng hở từ tâm quạt tới đốc }.
+// phi: nhân một model thành nhiều cây đang phi tới, mỗi cây { tam: chỗ đứng, huong: hướng mũi, ti: cỡ }.
 // cheo: nhân đôi thành cặp bắt chéo { goc: độ ngả mỗi bên (radian), cao: chỗ hai lưỡi cắt nhau, 0 là đốc, 1 là mũi }.
 const THIEN_THAN_BINH = {
   ds_kd: { url: urlTichDiet, title: 'Tịch Diệt', so: soLieuHao.tich_diet, tagline: 'Cái ác thuần túy. Kiếm rời vỏ, vạn vật quên cả tiếng thở.' },
@@ -435,7 +435,7 @@ const MAY_DAI = [0.56, 2.75, 5.85];
 const CO_TREN_MAN = {
   ds_gi: 0.9, ps_gt: 0.88, // kích to nhất, trượng thứ nhì (bày chéo nên còn dài hơn món đứng)
   ds_kd: 0.86, xt_cu: 0.84, ds_rx: 0.82, xt_no: 0.86, tt_cg: 0.8, ds_sd: 0.8, ps_ql: 0.78, xt_pl: 0.77,
-  tt_dk: 0.62, xt_pc: 0.62, // đoản kiếm, châm: ngắn hơn hẳn đại kiếm
+  tt_dk: 0.62, xt_pc: 0.62, // đoản kiếm, chùm ba cây châm: ngắn hơn hẳn đại kiếm
   ps_cc: 0.52, // chuỗi hạt cầm tay
   tt_nt: 0.36, // mảnh ngọc nằm gọn trong lòng bàn tay
 };
@@ -629,21 +629,21 @@ function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false, 
   return holder;
 }
 
-// Nhân một cây thành nan quạt; các cây dùng chung lưới và vật liệu nên không tốn thêm bộ nhớ
-function xoeNanQuat(cay, cao, { so, goc, hong }, nghieng = 0) {
-  const quat = new THREE.Group();
-  for (let i = 0; i < so; i++) {
-    const k = i - (so - 1) / 2;
-    const nan = new THREE.Group();
-    const c = cay.clone();
-    c.scale.setScalar(i % 2 ? 0.86 : 1);
-    c.position.set(0, hong + (cao / 2) * c.scale.y, i % 2 ? -0.03 : 0.03);
-    nan.add(c);
-    nan.rotation.z = -k * goc - nghieng; // bù độ nghiêng của bệ cho quạt đứng cân
-    nan.position.y = -(hong + cao) / 2;
-    quat.add(nan);
+// Nhiều cây đang phi tới: mỗi cây một chỗ đứng, một hướng mũi, một cỡ (mục phi trong hao_quang.json, tính theo chiều dài một cây)
+function xepPhi(cay, cao, ds) {
+  const dan = new THREE.Group();
+  for (const d of ds) {
+    const y = new THREE.Vector3(...d.huong).normalize(); // mũi châm
+    const z = new THREE.Vector3(0, 0, 1).addScaledVector(y, -y.z).normalize(); // mặt dẹt hướng về ống kính
+    const g = new THREE.Group();
+    g.name = 'cay_phi';
+    g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z));
+    g.position.set(...d.tam).multiplyScalar(cao);
+    g.scale.setScalar(d.ti);
+    g.add(cay.clone());
+    dan.add(g);
   }
-  return quat;
+  return dan;
 }
 
 // Cặp đao bắt chéo, thanh kia quay lưng lại nên soi gương nhau; dùng chung lưới và vật liệu
@@ -677,7 +677,7 @@ export async function loadCarouselWeapons() {
         if (ttb.so.xoay) gltf.scene.rotation.set(...ttb.so.xoay);
         const mon = normalizeGlbForDisplay(gltf.scene, ttb.so.cao, ttb.dayCung, ttb.giuHuong, !!HAO_QUANG[w.id]);
         mon.userData.quyDoi.xoay = ttb.so.xoay || [0, 0, 0];
-        protoCache.set(w.id, ttb.so.xoe ? xoeNanQuat(mon, ttb.so.cao, ttb.so.xoe, ttb.nghieng ?? w.tiltZ) : ttb.so.cheo ? batCheo(mon, ttb.so.cao, ttb.so.cheo) : mon);
+        protoCache.set(w.id, ttb.so.phi ? xepPhi(mon, ttb.so.cao, ttb.so.phi) : ttb.so.cheo ? batCheo(mon, ttb.so.cao, ttb.so.cheo) : mon);
         return;
       }
       if (!w.url) {

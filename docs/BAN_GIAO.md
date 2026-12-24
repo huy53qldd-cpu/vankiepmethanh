@@ -3,6 +3,7 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-24, Táng Tinh Châm còn 3 cây đang phi tới (HUY: xòe 9 cây dễ nhầm với quạt):** ảnh `docs/anh-chup/dai_phi_cham_3_cay.jpg`. Không làm lại GLB: file vốn là một cây, `xepPhi` nhân ra theo mục `phi` trong `src/data/hao_quang.json` (`tam` chỗ đứng, `huong` hướng mũi, `ti` cỡ). Quầng, sao, vệt bay (`vet`) gắn vào từng cây trong `src/ui/HaoQuangThanBinh.js`. Kiểu xòe nan quạt cũ (`xoe`) đã bỏ.
 - **2026-12-24, sửa cỡ thần binh trên đài (HUY: mảnh ngọc, chuỗi cườm to như vậy là "cực kỳ vô lý"):** ảnh `docs/anh-chup/dai_co_hop_ly.jpg`. Bảng `CO_TREN_MAN` trong `src/ui/WeaponCarousel3D.js`: vũ khí lớn từ 0,77 tới 0,9 màn; đoản kiếm, châm 0,62; chuỗi hạt 0,52; mảnh ngọc 0,36. Bỏ hẳn vòng sáng quanh món (`haloRing`). ĐỪNG ép mọi món đầy khung như nhau.
 - **2026-12-24, chữ tên game ở cảnh cuối phim mở đầu (HUY duyệt mẫu chữ):** ảnh `docs/anh-chup/phim_hien_ten_game.jpg`.
   - Chữ Gemini vẽ `nguon-hinh/phim-mo-dau/ten_d_ngoc_vang.webp`, tách thành hai dòng nền trong bằng `tools/tach_chu_ten_game.py`. Các bản bị loại và lý do: `docs/hinh-dich/DonHang_ChuTenGame.md`.
