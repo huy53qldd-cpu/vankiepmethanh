@@ -2,6 +2,7 @@ import D from '../data/phim_mo_dau.json';
 import { NhacPhim } from '../audio/NhacPhim.js';
 import { MayChieu } from './phimMayChieu.js';
 import { veCham, veHat } from './phimHat.js';
+import { boTen, taiTen, tenSan, veTen } from './phimTen.js';
 
 // Phim mở đầu "Mười hai Thiên Thần Binh" (docs/KichBan_MoDau.md). Tranh vẽ sẵn, game tự cho chuyển động nên nhẹ và nét.
 // Số liệu từng cảnh ở data/phim_mo_dau.json. Tự chạy lần đầu mở game, sau đó xem lại trong menu.
@@ -76,7 +77,6 @@ export class PhimMoDau {
     const el = (this.el = document.createElement('div'));
     el.id = 'phim-mo-dau';
     el.innerHTML = `<canvas class="pm-hinh"></canvas><canvas class="pm-hat"></canvas><div class="pm-mep"></div>
-      <div class="pm-ten"><small>MƯỜI HAI THIÊN THẦN BINH</small><strong>LẠC HỒNG<br>DIỄN CA</strong></div>
       <div class="pm-loi" aria-live="polite"></div>
       <div class="pm-mo"><span>Chạm để bắt đầu</span><small>Nên bật tiếng và đeo tai nghe</small></div>
       <button type="button" class="pm-bo">Bỏ qua</button>
@@ -86,7 +86,6 @@ export class PhimMoDau {
     this.hat = el.querySelector('.pm-hat');
     this.g = this.hat.getContext('2d');
     this.loi = el.querySelector('.pm-loi');
-    this.ten = el.querySelector('.pm-ten');
     const chan = (e) => e.stopPropagation();
     for (const ev of ['pointerdown', 'pointermove', 'keydown']) el.addEventListener(ev, chan);
     el.addEventListener('pointerup', (e) => {
@@ -122,6 +121,7 @@ export class PhimMoDau {
   }
 
   canAnh(i) {
+    if (i >= CANH.length - 4) taiTen();
     const can = new Set();
     for (let k = i; k < Math.min(CANH.length, i + 4); k++) for (const n of CANH[k].can) can.add(n);
     if (i) for (const n of CANH[i - 1].can) can.add(n); // cảnh trước còn mờ dần
@@ -153,7 +153,7 @@ export class PhimMoDau {
   }
 
   san(c) {
-    return c.can.every((n) => this.kho.get(n) === 'xong' || this.kho.get(n) === 'hong');
+    return (!c.ten || tenSan()) && c.can.every((n) => this.kho.get(n) === 'xong' || this.kho.get(n) === 'hong');
   }
 
   chiSo(t) {
@@ -192,7 +192,7 @@ export class PhimMoDau {
     if (i !== this.canh) {
       this.canh = i;
       this.canAnh(i);
-      this.ten.classList.toggle('hien', !!CANH[i].ten);
+      this.el.classList.toggle('ten', !!CANH[i].ten);
       this.dong_ = null;
     }
     const c = CANH[i];
@@ -259,6 +259,7 @@ export class PhimMoDau {
     if (c.anh) this.may.ve(c, t, mo, W / H, this.t);
     else veCham(this.g, W, H, t, moHat);
     veHat(this.g, W, H, c, t, moHat);
+    if (c.ten) veTen(this.g, W, H, c.ten, t, moHat);
   }
 
   xongPhim() {
@@ -282,6 +283,7 @@ export class PhimMoDau {
     this.khoa = null;
     for (const im of this.kho.values()) im.close?.();
     this.kho = null;
+    boTen();
     this.may?.huy();
     this.may = null;
     this.nhac = null;

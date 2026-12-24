@@ -3,7 +3,7 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
-- **2026-12-24, chữ tên game ở cảnh cuối phim mở đầu (HUY duyệt mẫu chữ), chưa commit, chờ HUY xem hiệu ứng:** ảnh `docs/anh-chup/phim_hien_ten_game.jpg`.
+- **2026-12-24, chữ tên game ở cảnh cuối phim mở đầu (HUY duyệt mẫu chữ):** ảnh `docs/anh-chup/phim_hien_ten_game.jpg`.
   - Chữ Gemini vẽ `nguon-hinh/phim-mo-dau/ten_d_ngoc_vang.webp`, tách thành hai dòng nền trong bằng `tools/tach_chu_ten_game.py`. Các bản bị loại và lý do: `docs/hinh-dich/DonHang_ChuTenGame.md`.
   - Hiệu ứng ở `src/ui/phimTen.js`; mốc giây ở `src/data/phim_mo_dau.json` cảnh 31, mục `ten` (`quet` đường kiếm từng dòng, `no` nhịp trống chốt, `luot` ánh sáng lướt). Cảnh dài 7 giây (trước 4,5).
   - Đã chạy hết cảnh, tự đóng, không lỗi, ở khung 926x428 và 667x331. FPS và iPhone thật chưa đo: máy thử không có card hình.

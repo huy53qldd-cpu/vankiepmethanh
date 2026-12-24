@@ -54,7 +54,7 @@ function dom(mau) {
   return c;
 }
 
-function cham(g, mau, x, y, co, mo) {
+export function cham(g, mau, x, y, co, mo) {
   if (mo <= 0.01) return;
   g.globalAlpha = Math.min(1, mo);
   g.drawImage(dom(mau), x - co, y - co, co * 2, co * 2);

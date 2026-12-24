@@ -122,7 +122,7 @@ Tổng 31 cảnh, khoảng 2 phút 29 giây. Giây tính theo giọng đọc ch�
 | 28 | 2:12.0 | 7 | Ngươi không có thần binh. Ngươi chỉ có một món vũ khí thô, và một viên ngọc nứt trước ngực. | Một người quay lưng, áo vải, tay nắm món vũ khí bọc vải, ngọc nứt trước ngực sáng nhẹ. Không rõ nam hay nữ vì người chơi chưa chọn | H15 | Áo bay trong gió, ngọc đập theo nhịp tim | Nhịp tim người hòa với tim rồng |
 | 29 | 2:19.0 | 4.5 | Nhưng dưới lòng đất, mười hai giọng nói cùng gọi một cái tên. | Dưới chân người ấy, mười hai ánh sáng hiện lên trong lòng đất | H15 | Mười hai ánh sáng lần lượt sáng | Mười hai giọng gọi |
 | 30 | 2:23.5 | 2 | Tên của ngươi. | Màn đen, chỉ còn viên ngọc | máy vẽ | Ngọc nứt thêm một đường | Im hẳn |
-| 31 | 2:25.5 | 3.5 | LẠC HỒNG DIỄN CA. | Tên game trên mặt trống đồng | máy vẽ | Chữ vàng hiện, trống tỏa sáng, mờ dần sang màn chọn Nam / Nữ | Một hồi trống đồng |
+| 31 | 2:26 | 7 | LẠC HỒNG DIỄN CA. | Tên game trên mặt trống đồng | chữ Gemini vẽ, máy cho chuyển động | Đường kiếm sáng lướt qua từng dòng, tới đâu chữ hiện tới đó, trắng nóng rồi dịu thành ngọc và vàng; trống chốt thì chữ bừng sáng; ánh sáng mảnh lướt qua mặt chữ | Hai tiếng kiếm, trống dồn, chiêng, chuông |
 
 ## Hình cần vẽ: 15 tấm mới
 
