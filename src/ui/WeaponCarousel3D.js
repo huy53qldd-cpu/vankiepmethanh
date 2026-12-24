@@ -146,12 +146,12 @@ const THIEN_THAN_BINH = {
   ds_kd: { url: urlTichDiet, title: 'Tịch Diệt', so: soLieuHao.tich_diet, tagline: 'Cái ác thuần túy. Kiếm rời vỏ, vạn vật quên cả tiếng thở.' },
   ds_gi: { url: urlDoThanKich, title: 'Đồ Thần Kích', so: soLieuHao.do_than_kich, giuHuong: true, nghieng: -0.92, nghiengDt: 0.97, quay: 0, tagline: 'Nắm trọn Liệt Hỏa Chi Khí. Mũi kích đi qua, máu thần cũng bốc cháy.' },
   ds_rx: { url: urlTanVienPhu, title: 'Tản Viên Phủ', so: soLieuHao.tan_vien_phu, giuHuong: true, nghieng: -0.12, quay: 0, tagline: 'Bổ xuống, đất nứt làm đôi, núi mọc thành hàng.' },
-  ps_ql: { url: urlThienHaPhien, title: 'Tinh Hà Phiến', noi: 1.12, loai: 'Quạt', so: soLieuHao.thien_ha_phien, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Một cái phất tay, nghiêng ngả cả phiến Tinh Vực.' },
-  xt_no: { url: urlLacHongThanNo, title: 'Lạc Hồng Thần Nỗ', noi: 1.08, so: soLieuHao.lac_hong_than_no, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc.' },
+  ps_ql: { url: urlThienHaPhien, title: 'Tinh Hà Phiến', loai: 'Quạt', so: soLieuHao.thien_ha_phien, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Một cái phất tay, nghiêng ngả cả phiến Tinh Vực.' },
+  xt_no: { url: urlLacHongThanNo, title: 'Lạc Hồng Thần Nỗ', so: soLieuHao.lac_hong_than_no, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc.' },
   xt_cu: { url: urlHongBangCung, title: 'Hồng Bàng Cung', loai: 'Cung', so: soLieuHao.hong_bang_cung, giuHuong: true, dayCung: true, nghieng: 0, quay: 0, tagline: 'Buông dây, chim lửa che kín mặt trời.' },
   ps_gt: { url: urlThienPhatTruong, title: 'Thiên Phạt Trượng', loai: 'Trượng', so: soLieuHao.thien_phat_truong, giuHuong: true, nghieng: 0.93, quay: 0, tagline: 'Chỉ lên, trời cao mở mắt.' },
-  xt_pc: { url: urlTangTinhCham, title: 'Táng Tinh Châm', noi: 1.26, giua: 0.45, so: soLieuHao.tang_tinh_cham, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Chín cây kim, chôn chín vì sao.' },
-  ps_cc: { url: urlVoVi, title: 'Vô Vi', noi: 1.08, cao: 0.8, so: soLieuHao.luan_hoi_chau, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Không hề động. Chỉ là quanh nó, vạn vật tự tan biến.' },
+  xt_pc: { url: urlTangTinhCham, title: 'Táng Tinh Châm', so: soLieuHao.tang_tinh_cham, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Chín cây kim, chôn chín vì sao.' },
+  ps_cc: { url: urlVoVi, title: 'Vô Vi', so: soLieuHao.luan_hoi_chau, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Không hề động. Chỉ là quanh nó, vạn vật tự tan biến.' },
   ds_sd: { url: urlNghichLan, title: 'Nghịch Lân', so: soLieuHao.nghich_lan, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Rèn từ hai chiếc vảy ngược nơi cổ Lạc Long Quân. Ai chạm vào, rồng nổi giận.' },
   xt_pl: { url: urlThaiSo, title: 'Thái Sơ', so: soLieuHao.thai_so, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Tịch Diệt là kết thúc, Thái Sơ là khởi đầu.' },
 };
@@ -334,7 +334,6 @@ export const CAROUSEL_WEAPONS = [
     targetSpan: 0.88,
     tiltZ: 0.16,
     yawBias: 0.18,
-    haloRing: true,
     sigMove: 'nhip_3',
     sigCast: 0.34,
     sigDur: 1.32,
@@ -415,7 +414,6 @@ export const CAROUSEL_WEAPONS = [
     targetSpan: 0.62,
     tiltZ: 0.18,
     yawBias: 0.2,
-    haloRing: true,
     sigMove: 'nhip_3',
     sigCast: 0.34,
     sigDur: 1.3,
@@ -430,11 +428,19 @@ const protoCache = new Map();
 const VONG_R = 2.6;
 const CAO_TREN_DAI = 0.86;
 const MAY_DAI = [0.56, 2.75, 5.85];
-// HUY 2026-12-24: thần binh phải chiếm ít nhất 75% khung. Ống kính tự lại gần từng món tới khi dáng món đó (không tính hào quang)
-// cao bằng CAO_KHUNG màn hình, hoặc rộng vừa khoảng trống giữa cột biểu tượng và bảng tên. GIUA_KHUNG: tâm món ở đâu theo chiều cao.
-const CAO_KHUNG = 0.86;
-const LAC = 0.18;
+// HUY 2026-12-24: vũ khí phải chiếm ít nhất 75% khung, NHƯNG cỡ các món phải hợp lý với nhau: mảnh ngọc, chuỗi hạt mà to bằng
+// kiếm, nỏ là "cực kỳ vô lý". Ống kính lại gần từng món tới khi dáng món đó (không tính hào quang) cao bằng CO_TREN_MAN lần
+// chiều cao màn hình (món xòe ngang thì bị chặn bởi khoảng trống giữa cột biểu tượng và bảng tên).
+// Vũ khí lớn từ 0.75 trở lên; món nhỏ ngoài đời thì nhỏ theo. GIUA_KHUNG: tâm món ở đâu theo chiều cao.
+const CO_TREN_MAN = {
+  ds_gi: 0.9, ps_gt: 0.88, // kích to nhất, trượng thứ nhì (bày chéo nên còn dài hơn món đứng)
+  ds_kd: 0.86, xt_cu: 0.84, ds_rx: 0.82, xt_no: 0.86, tt_cg: 0.8, ds_sd: 0.8, ps_ql: 0.78, xt_pl: 0.77,
+  tt_dk: 0.62, xt_pc: 0.62, // đoản kiếm, châm: ngắn hơn hẳn đại kiếm
+  ps_cc: 0.52, // chuỗi hạt cầm tay
+  tt_nt: 0.36, // mảnh ngọc nằm gọn trong lòng bàn tay
+};
 const GIUA_KHUNG = 0.49;
+const LAC = 0.18;
 // Cột biểu tượng xếp hai hàng dọc theo nghề: trái Đấu sĩ rồi Pháp sư, phải Xạ tiễn rồi Tán tu
 const O_NGHE = { dau_si: [1, 1], xa_tien: [2, 1], phap_su: [1, 6], tan_tu: [2, 6] };
 const doDaXep = {};
@@ -1951,24 +1957,6 @@ export class WeaponCarousel3D {
         hao = new HaoQuang(w.id, tiltHolder, meshClone, THIEN_THAN_BINH[w.id].so.cao, this.phongGuong.texture);
       }
 
-      let astralRing = null;
-      if (w.haloRing && !hao) {
-        const rMat = new THREE.MeshBasicMaterial({
-          color: th.hex,
-          transparent: true,
-          opacity: 0.72,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-        });
-        astralRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.018, 8, 36), rMat);
-        if (khung) {
-          let xa = 0;
-          for (let j = 0; j < khung.diem.length; j += 3) xa = Math.max(xa, Math.hypot(khung.diem[j], khung.diem[j + 1]));
-          astralRing.scale.setScalar(xa / 0.56);
-        }
-        tiltHolder.add(astralRing);
-      }
-
       slot.add(tiltHolder);
       this.ringGroup.add(slot);
       this.weaponNodes.push({
@@ -1981,7 +1969,6 @@ export class WeaponCarousel3D {
         khung,
         mats: clonedMats,
         hao,
-        astralRing,
       });
     }
 
@@ -2128,9 +2115,6 @@ export class WeaponCarousel3D {
     if (this.selectionBeamMat) this.selectionBeamMat.color.setHex(th.hex);
     if (this.mistLayers[1]) this.mistLayers[1].mat.color.setHex(th.hex);
     this.dai?.doiMau(th.hex);
-    for (const n of this.weaponNodes) {
-      if (n.astralRing) n.astralRing.material.color.setHex(th.hex);
-    }
   }
 
   _refreshUi() {
@@ -2254,9 +2238,8 @@ export class WeaponCarousel3D {
       const trai = cot.right + 8; // mũi tên trái trong suốt, món rộng được lấn qua
       const phai = bang.left + 10;
       const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-      // cao: riêng Vô Vi thấp hơn, chuỗi hạt không được trông to hơn nỏ hay kích (HUY). noi: món xòe ngang được lấn sang hai bên bấy nhiêu lần, chỗ đó nằm trên bảng tên nên không che chữ
-      const { noi = 1, giua = GIUA_KHUNG, cao = CAO_KHUNG } = THIEN_THAN_BINH[this.weaponNodes[this.selectedIdx].cfg.id] || {};
-      const cho = tinhChoNgam(k, tan, W / H, cao, ((phai - trai) * noi) / W, (trai + phai) / 2 / W, giua);
+      const id = this.weaponNodes[this.selectedIdx].cfg.id;
+      const cho = tinhChoNgam(k, tan, W / H, CO_TREN_MAN[id] ?? 0.8, (phai - trai) / W, (trai + phai) / 2 / W, GIUA_KHUNG);
       Object.assign(k, { W, H, cho });
     }
     const x = this.anchorPos.x + k.cho.x;
@@ -2538,12 +2521,6 @@ export class WeaponCarousel3D {
 
           const targetSpin = -this.ringAngle + (THIEN_THAN_BINH[n.cfg.id]?.quay ?? n.cfg.yawBias) + Math.sin(this.time * 1.35 + n.index) * LAC;
           n.tiltHolder.rotation.y = targetSpin;
-          if (n.astralRing) {
-            n.astralRing.rotation.z = this.time * 1.4;
-            n.astralRing.rotation.x = Math.sin(this.time * 0.9) * 0.35;
-            n.astralRing.material.opacity = 0.06 + focus * 0.68;
-          }
-
           n.hao?.update(this.time, focus);
           const bright = (0.2 + focus * 1.06) * (n.hao ? 1 : 1 - this.toi * 0.85);
           for (const mat of n.mats) {
@@ -2582,7 +2559,6 @@ export class WeaponCarousel3D {
     for (const n of this.weaponNodes) {
       for (const mat of n.mats) mat.opacity = ringFade * 0.85;
       if (n.hao?.nhom.visible) n.hao.update(this.time, ringFade);
-      if (n.astralRing) n.astralRing.material.opacity = ringFade * 0.6;
     }
     this.ringGroup.visible = this.coVong && ringFade > 0.01;
 
