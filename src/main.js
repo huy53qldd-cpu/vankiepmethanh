@@ -674,7 +674,7 @@ const menu = new Menu(
           hud.toast('Đang huyết chiến với Boss, không thể mở Đài Thần Binh!');
           return false;
         }
-        carousel.open({ startStep: 'weapon' });
+        carousel.open({ startStep: 'weapon', chiVuKhi: true });
         return true;
       },
     },
@@ -1226,7 +1226,7 @@ loading.remove();
 booted = true;
 
 // Lúc người chơi chọn nhân vật, vũ khí: chỉ tải file ngầm. Dựng map làm máy đứng hình vài giây và rất tốn bộ nhớ,
-// nên chờ tới khi bấm XUẤT CHIẾN (hoặc vào map bằng đường khác) mới dựng, sau khi đã bỏ hai tượng khỏi bộ nhớ.
+// nên chờ tới khi bấm XUẤT CHIẾN (hoặc vào map bằng đường khác) mới dựng.
 // Lượt chuẩn bị cả cảnh trận thì nạp luôn ảnh và hiệu ứng của tầng, để vào trận không khựng.
 carousel.chuanBiChatLieu = (obj) => {
   const viec = [quality.bloom.compile(obj, scene, rig.camera)];
@@ -1269,7 +1269,6 @@ async function napMapNgam() {
   loadExtras().catch((e) => console.warn(e));
   await luotCanMap;
   carousel.setWorldLoading({ dung: true });
-  carousel.capTuong.huy();
   await new Promise((r) => setTimeout(r, 80)); // cho chữ "Đang dựng cảnh" kịp hiện
   for (const _ of game.loadSteps(startId, save.mapProgress(startId))) await khungKe();
   minimap.setMap(game.map, game.fog);

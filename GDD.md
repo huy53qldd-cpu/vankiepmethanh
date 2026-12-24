@@ -135,7 +135,7 @@
 
 ### 4.1 Tạo nhân vật
 - Chọn hành: Kim, Mộc, Thủy, Hỏa, Thổ.
-- Chọn giới tính (Nam / Nữ): ngay tại màn khởi tạo nhân vật cùng bảng chọn hành (bản thử cho đổi lại ngoài giao tranh trong menu Tạm dừng); chỉ khác ngoại hình, dùng chung bộ xương, 9 động tác, 3 vũ khí Tán tu và đồ mặc kiểu MU.
+- Chọn giới tính (Nam / Nữ): bước cuối của màn khởi tạo nhân vật, theo thứ tự Ngũ Hành → Đài Thần Binh → Nam / Nữ (HUY chốt 2026-12-24; bản thử cho đổi lại ngoài giao tranh trong menu Tạm dừng); chỉ khác ngoại hình, dùng chung bộ xương, 9 động tác, 3 vũ khí Tán tu và đồ mặc kiểu MU.
 
 ### 4.2 Giai đoạn Tán tu (Dẫn Linh, map 1–10)
 - Chọn 1 trong 3 vũ khí chính: cung gỗ, đoản kiếm, mảnh ngọc tàn phiến.
@@ -790,3 +790,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-22 | 10 | HUY duyệt cả 15 tranh. Phim mở đầu đã dựng trong game: 31 cảnh, 150 giây, tự chiếu lần đầu vào game, luôn có nút Bỏ qua, xem lại trong menu Tạm dừng. Nhạc do game tự tổng hợp, chưa có giọng đọc |
 | 2026-12-22 | 5, 11 | Đài trống đồng Kim Quy (HUY duyệt 2026-12-21) đã vào bước chọn vũ khí: một đài lớn giữa sảnh, bỏ hết đĩa nhỏ, món hai bên chìm trong bóng tối, ánh sáng lòng trống theo màu hành, đổi vũ khí thì mặt trống xoay và đàn Chim Lạc bay lên một vòng |
 | 2026-12-22 | 5, 11 | HUY cho trưng Nghịch Lân và Thái Sơ lên Đài Thần Binh trước khi có lối đánh: hiện nhãn "Sắp ra mắt", khóa nút xuất chiến |
+| 2026-12-24 | 4.1, 5, 11 | HUY bỏ màn chọn tướng khung xương múa (quá nặng, hiệu ứng không ưng), trả lại hai tượng xám bản cũ: chạm vào thì hiện màu thật và vung kiếm. Thứ tự chọn đổi thành Ngũ Hành → Đài Thần Binh → Nam / Nữ → Xuất chiến |

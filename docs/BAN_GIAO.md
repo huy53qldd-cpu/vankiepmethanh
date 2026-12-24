@@ -3,6 +3,13 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-24, file gốc của game đã dời chỗ:** GLB gốc từ Tencent, hình gốc từ Gemini và thư mục `weapon` chuyển từ `Downloads` sang `D:\VanKiepMeThanh-file-goc\Downloads\` (máy công ty, 148 file, giữ nguyên tên). Chỗ nào trong tài liệu ghi GLB, hình gốc ở `Downloads` thì tìm ở đây. Clip mẫu .mp4 vẫn ở `Downloads`.
+- **2026-12-24, trả lại màn chọn Nam / Nữ bản cũ, đưa ra sau Đài Thần Binh (HUY yêu cầu):** bản khung xương múa quá nặng và hiệu ứng không ưng, đã gỡ khỏi game. ĐỪNG nối lại.
+  - Thứ tự mới: Ngũ Hành → Đài Thần Binh → Nam / Nữ → XUẤT CHIẾN (`STEPS` trong `src/ui/WeaponCarousel3D.js`). Nút xuất chiến, chữ báo tải cảnh nằm ở bước Nam / Nữ (`nutXuatChien`). Mở "Đài Thần Binh 3D" từ menu trong trận (`chiVuKhi`) thì chọn vũ khí xong xuất chiến luôn.
+  - Hai tượng xám là nhân vật của game (`makeHero`), chạm vào thì hiện màu thật, vung Đoản Kiếm hai nhịp. Dựng ngầm từng tượng ở bước trước (`_dungTuong`).
+  - Đài Thần Binh: chất liệu dịch sẵn, ảnh vũ khí nạp dần (`_napAnhVuKhi`), món chưa nạp xong ảnh thì chưa hiện trên vòng. Trước đó sang bước này máy tính đứng hơn 1 giây.
+  - Ảnh `docs/anh-chup/chon_nam_nu_sau_than_binh.jpg`. Chưa thử trên iPhone thật.
+  - `TuongXuong.js`, `TuongHieuUng.js`, `VaiNhe.js`, hai file `ttb_*_xuong.glb` còn giữ cho trang thử `thu-thien-than-binh.html`, game không tải.
 - **2026-12-22, cân lại cỡ HUD điện thoại (HUY chê quá to), chờ HUY xem lại:** nút Đánh 118 px, Lướt 76, đan dược 56, cần điều khiển bán kính 76 (`input.json`), bản đồ thu 0,87, bảng phóng 1,06. Menu Tạm dừng có "Cỡ nút và chữ" (Nhỏ 0,9; Vừa 1; To 1,15), lưu ở `localStorage` khóa `vkmt_co_hud`, số ở đầu `index.html`. HUY chọn cỡ nào thì đặt cỡ đó làm mặc định. Các số cũ trong mục ngay dưới (`TO` = 1.15, tên người làng 1,65) đã thay.
 - **2026-12-22, HUD điện thoại vẫn bé (HUY báo), đã sửa, chờ HUY xem lại trên máy:**
   - Nguyên nhân nghi nhất, chưa xác nhận trên máy HUY: Safari để cỡ trang dưới 100% (nút aA) làm trang cao hơn 480 px nên cả `src/dien-thoai.css` tự tắt.
@@ -61,10 +68,10 @@ File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gm
   - Lỗi "ấn lần được lần không" ở sảnh: lớp nền bước Ngũ Hành nằm trên ba nút bước nên bấm không ăn, đã đưa nút lên trên.
   - Đã thử chạm giả lập ở 844x390; soi nút đè nhau, bị che ở 667x331, 844x340, 932x430. Chưa thử trên iPhone thật.
 - **2026-12-22, sửa màn chọn tướng và ngũ hành bị đơ, trang tự tải lại (HUY báo):** nguyên nhân là map được dựng ngầm ngay lúc người chơi đang chọn (đứng hình 2,7 giây trên máy tính), hai tượng dùng ảnh 2048 rất tốn bộ nhớ.
-  - `src/main.js` `napMapNgam`: lúc chọn chỉ tải file; bấm XUẤT CHIẾN mới bỏ hai tượng khỏi bộ nhớ (`CapTuong.huy`) rồi dựng map, nút hiện "ĐANG DỰNG CẢNH…". ĐỪNG đưa việc dựng map trở lại lúc đang chọn.
+  - `src/main.js` `napMapNgam`: lúc chọn chỉ tải file; bấm XUẤT CHIẾN mới dựng map, nút hiện "ĐANG DỰNG CẢNH…". ĐỪNG đưa việc dựng map trở lại lúc đang chọn.
   - `tools/nho_anh_glb.py`: thu ảnh bề mặt trong GLB. Chạy lại `gan_xuong_ttb.py` thì PHẢI chạy tool này sau đó. Model mới cho điện thoại: ảnh tối đa 1024.
   - Dựng từng tượng, có nhường màn hình; ảnh thần binh nạp dần trước khi sang bước vũ khí (`_napAnhVuKhi`); máy yếu tự hạ mức đồ họa ngay ở màn chọn. Chưa thử trên iPhone thật.
-- **2026-12-21, màn chọn tướng bằng khung xương (HUY bỏ hẳn clip AI):** hai tượng xám nhắm mắt, chọn ai thì người đó thức tỉnh.
+- **[ĐÃ GỠ KHỎI GAME 2026-12-24] 2026-12-21, màn chọn tướng bằng khung xương (HUY bỏ hẳn clip AI):** hai tượng xám nhắm mắt, chọn ai thì người đó thức tỉnh.
   - `src/ui/TuongXuong.js`: dáng tượng và dáng bay dựng bằng `Khung`; bài múa lấy đúng nhịp đánh của game qua `makeHero` (Nam: Thương `ds_gi` với hình Đồ Thần Kích `ttb_kich` trong `can_dai.js`; Nữ: Chuỗi Cườm `ps_cc`). Tốc độ, số lượt ở bảng `MUA`; chỗ đứng, độ sáng ở `CHO`; cỡ `CO`. HUY 2026-12-21: động tác phải vung thoáng, Nữ phải có khí khái nữ vương, váy bay như rất mỏng nhẹ, một đùi co khép sát chân kia, chân kia chúc mũi nhón gót, TUYỆT ĐỐI không để chân lòi khỏi váy (`chanBay`, `uyNghi`).
   - `src/ui/VaiNhe.js`: váy lụa của Nữ mô phỏng bằng hạt vải (16 dải x 5 đốt). Độ nhẹ, gió, độ xòe ở bảng `VAI`. Ảnh `docs/anh-chup/chon_tuong_khung_xuong.jpg`.
   - `src/ui/TuongHieuUng.js`: vòng vàng, rồng, đàn hạc. Xương gắn bằng `tools/gan_xuong_ttb.py nam|nu`.
@@ -90,7 +97,7 @@ File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gm
   - **Vũ khí phụ:** 8 món buộc thắt lưng, chỗ buộc ở bảng `BELT` trong `SubWeaponVisual.js`; khiên ở cẳng tay; áo tơi chỉ hiện mờ khi tàng hình. Phi tiễn và hình nhân mượn hình khối trong VFX của Gemini; thả `xt_pt.glb`, `ps_mt.glb` vào `src/assets/vu-khi/` là tự thay.
   - **Map 14 Cổ Loa:** bố cục riêng `src/map/CoLoaLayout.js` (`maps.json` generator `co_loa_citadel`). Map nào có `maze.heightAt` thì `BrickWalls.js` vẽ cả map thành một mặt đất liền; dùng lại cách này cho các map sau.
   - **Tiếp theo:** HUY duyệt dáng Giáo và độ dài 2,64 m. Sau đó Bát Tràng (map 15).
-  - **Lưu ý:** tải ảnh từ Gemini trong trình duyệt của ứng dụng thì HUY phải tự bấm hộp lưu file. Tài khoản Gemini đang là gói Plus: chỉ có Tự động và Heli, Neon bị khóa. Chưa thử Cổ Loa ở cỡ màn điện thoại.
+  - **Lưu ý:** tải ảnh từ Gemini trong trình duyệt của ứng dụng thì HUY phải tự bấm hộp lưu file. Cập nhật 2026-12-24: tài khoản Gemini đã lên gói Pro, mọi đơn dùng model Neon. HUY đồng ý dùng Chrome (Claude in Chrome) cho Gemini và Tencent 3D: file tải về tự lưu vào Downloads, không phải bấm Save. Trình duyệt của ứng dụng thì Claude không tự bấm hộp Save được. Chưa thử Cổ Loa ở cỡ màn điện thoại.
 - **2026-12-20 (máy nhà), sửa tụt FPS iPhone mức Thấp (lỗi 29 PLAN.md), chờ HUY đo lại:**
   - Nguyên nhân tìm thấy: `InstancedMesh` trải khắp map thì GPU vẽ hết mọi món dù chỉ một món lọt màn hình. Map 1: 188 trụ biểu = 470 nghìn tam giác mỗi khung. Món NẶNG đứng yên phải đi qua `splitInstances()` (`src/render/splitInstances.js`); lá cây nhẹ thì không chia (tốn lượt vẽ mà không lợi).
   - Map 1 mức Thấp: khoảng 703 → 273 nghìn tam giác mỗi khung; đánh 15 quái: 422 nghìn.

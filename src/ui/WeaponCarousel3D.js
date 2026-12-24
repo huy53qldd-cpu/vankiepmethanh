@@ -26,7 +26,7 @@ import { loadProfWeapons, buildFeatherFanModel, buildCrossbowModel, buildSilverN
 import elementsData from '../data/elements.json';
 import rules from '../data/rules.json';
 import { HANH_TEXT, HANH_SPOT } from './ElementPicker.js';
-import { CapTuong } from './TuongXuong.js';
+import { makeHero } from '../render/hero.js';
 import { NenDai, makeFloorEdgeFade } from './NenDai.js';
 import { DAI, DaiKimQuy, taiDai } from './DaiKimQuy.js';
 import mainWeaponsData from '../data/skills/main_weapons.json';
@@ -35,15 +35,15 @@ import playerCfg from '../data/player.json';
 import { BASES, RARITY, itemTierBaseName, makeStarterLoadout, sumStats } from '../items/items.js';
 import { reductionPercent } from '../combat/damage.js';
 
-// Chặng 2 (Đại tu Toàn diện): Luồng Khởi Tạo Nhân Vật 4 Bước Điện Ảnh & Mật Thất Điện Thờ Đài Thần Binh 3D
-// - Bước 1 (name): Khắc Đạo Hiệu Hiệp Khách trên cuốn thư sơn mài – đồng cổ (2–16 ký tự, gợi ý tên cổ phong Việt, lưu Save.js).
-// - Bước 2 (gender): Song Tượng Xám Thức Tỉnh 3D — Nam & Nữ đứng 2 dáng idle riêng ở sắc xám thạch tượng;
-//   chạm vào người nào thì người đó thức tỉnh màu thật + hào quang chân + rút kiếm vung chuỗi kiếm vũ hướng ống kính, bấm CHỌN NHÂN VẬT để chốt.
-// - Bước 3 (element): Chọn Bản Mệnh Ngũ Hành trên vòng tương sinh, tương khắc (hình Gemini vẽ, dùng chung với ElementPicker);
+// Luồng tạo nhân vật trong một sảnh 3D: (đặt tên) → Ngũ Hành → Đài Thần Binh → Nam / Nữ → XUẤT CHIẾN (thứ tự HUY chốt 2026-12-24)
+// - name: khắc Đạo Hiệu trên cuốn thư sơn mài (2–16 ký tự), đang tắt ở rules.json.
+// - element: Chọn Bản Mệnh Ngũ Hành trên vòng tương sinh, tương khắc (hình Gemini vẽ, dùng chung với ElementPicker);
 //   đổi tức thì ánh sáng giếng trời, rãnh long mạch dưới sàn, vòng chân và nhát kiếm khí nguyên tố biểu diễn.
-// - Bước 4 (weapon): Đại Điện Thờ Đài Thần Binh 3D — sàn đá xanh chạm nổi Trống Đồng phản chiếu ánh lửa,
+// - weapon: Đại Điện Thờ Đài Thần Binh 3D — sàn đá xanh chạm nổi Trống Đồng phản chiếu ánh lửa,
 //   nền hang động, đình làng do Gemini vẽ (NenDai.js), sương linh khí là là mặt sàn,
 //   đài trống đồng Kim Quy dưới món đang chọn (DaiKimQuy.js), món hai bên bay trong bóng tối, và VFX sóng xung kích + cột linh quang + tinh linh cuốn quanh vũ khí mỗi khi chọn!
+// - gender: hai tượng xám là nhân vật của game, chạm vào ai thì người đó hiện màu thật và vung kiếm hai nhịp.
+//   HUY 2026-12-24 bỏ bản khung xương múa (TuongXuong.js) vì quá nặng và không ưng hiệu ứng; đừng nối lại.
 //   Bấm XUẤT CHIẾN: nhân vật hiện thân tung tuyệt kỹ 1.82s rồi camera bay mượt ra đúng 15.1m sau lưng — KHÔNG CẮT CẢNH ĐEN!
 
 const SKILLS_BY_ID = Object.fromEntries((mainWeaponsData.data || mainWeaponsData).map((s) => [s.id, s]));
@@ -99,7 +99,7 @@ const ELEMENT_THEME = {
 
 // Bước đặt tên: HUY 2026-12-19 tạm bỏ khi còn thử, bật lại lúc ra bản chính thức (rules.json, heroCreate.askName)
 const ASK_NAME = rules.heroCreate.askName;
-const STEPS = ASK_NAME ? ['name', 'gender', 'element', 'weapon'] : ['gender', 'element', 'weapon'];
+const STEPS = ASK_NAME ? ['name', 'element', 'weapon', 'gender'] : ['element', 'weapon', 'gender'];
 const STEP_LABEL = { name: 'Đạo Hiệu', gender: 'Nam / Nữ', element: 'Ngũ Hành', weapon: 'Đài Thần Binh' };
 
 const SUGGESTED_NAMES = {
@@ -685,6 +685,62 @@ function getGreyStoneTexture(srcTex) {
   return tex;
 }
 
+function captureOriginalMaterials(root) {
+  const list = [];
+  const seen = new Set();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (seen.has(m)) continue;
+      seen.add(m);
+      list.push({
+        mat: m,
+        map: m.map || null,
+        emissiveMap: m.emissiveMap || null,
+        greyMap: getGreyStoneTexture(m.map),
+        color: m.color ? m.color.clone() : new THREE.Color(1, 1, 1),
+        emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0, 0, 0),
+        roughness: m.roughness ?? 0.6,
+        metalness: m.metalness ?? 0.2,
+      });
+    }
+  });
+  return list;
+}
+
+function applyStatueStoneState(savedMats, isAwakened, elemHex = 0xffd166) {
+  for (const s of savedMats) {
+    const m = s.mat;
+    if (isAwakened) {
+      if (m.map !== s.map) {
+        m.map = s.map;
+        m.emissiveMap = s.emissiveMap;
+        m.needsUpdate = true;
+      }
+      m.color?.copy(s.color);
+      m.emissive?.copy(s.emissive);
+      if (m.emissive) {
+        const ec = new THREE.Color(elemHex).multiplyScalar(0.08);
+        m.emissive.add(ec);
+      }
+      if ('roughness' in m) m.roughness = s.roughness;
+      if ('metalness' in m) m.metalness = s.metalness;
+    } else {
+      const gMap = s.greyMap || s.map;
+      if (m.map !== gMap) {
+        m.map = gMap;
+        m.emissiveMap = gMap;
+        m.needsUpdate = true;
+      }
+      m.color?.setRGB(0.92, 0.95, 1.02);
+      m.emissive?.setRGB(0.16, 0.17, 0.21);
+      if ('roughness' in m) m.roughness = 0.86;
+      if ('metalness' in m) m.metalness = 0.08;
+    }
+  }
+}
+
 // Bộ Texture Sàn Đá Xanh Thanh Hóa + Phù Điêu Trống Đồng Đông Sơn + Rãnh Long Mạch Phát Sáng (1024x1024)
 function makeSanctuaryFloorTextures() {
   const size = 1024;
@@ -916,6 +972,9 @@ function makeMistTexture() {
 
 const _dummy = new THREE.Object3D();
 const _col = new THREE.Color();
+const _v1 = new THREE.Vector3();
+const _raycaster = new THREE.Raycaster();
+const _ndc = new THREE.Vector2();
 
 export class WeaponCarousel3D {
   constructor({ rootEl, renderer, scene, game, rig, footRing, sound, onBeforeOpen, onLaunched }) {
@@ -941,6 +1000,9 @@ export class WeaponCarousel3D {
     this.namePoolIdx = 0;
     this.gender = game.player.gender || 'nam';
     this.genderAwakened = null; // null = cả hai đều là tượng xám; 'nam' | 'nu' = người đó đã thức tỉnh
+    this.statueShowcaseT = 0;
+    this.statueSecondSlash = false;
+    this.chiVuKhi = false; // mở từ menu trong trận chỉ để đổi vũ khí: bấm là xuất chiến luôn, không hỏi lại Nam / Nữ
 
     this.element = game.player.element || 'kim';
 
@@ -957,6 +1019,8 @@ export class WeaponCarousel3D {
 
     this.stageGroup = null;
     this.ringGroup = null;
+    this.statuesGroup = null;
+    this.statues = {};
     this.dai = null;
     this.weaponNodes = [];
     this.torchLights = [];
@@ -980,7 +1044,6 @@ export class WeaponCarousel3D {
     this.mistTex = makeMistTexture();
 
     this._buildDom();
-    this.capTuong = new CapTuong(renderer);
     this._bindInput();
   }
 
@@ -1007,7 +1070,7 @@ export class WeaponCarousel3D {
         ${STEPS.map((k, i) => `<button type="button" class="wc-step-pill" data-goto-step="${k}"><i>${i + 1}</i><span>${STEP_LABEL[k]}</span></button>`).join('')}
       </nav>
 
-      <!-- BƯỚC 1: ĐẶT TÊN NHÂN VẬT (CUỐN THƯ SƠN MÀI - KHẢM ĐỒNG) -->
+      <!-- ĐẶT TÊN NHÂN VẬT (CUỐN THƯ SƠN MÀI - KHẢM ĐỒNG) -->
       <section class="wc-step-view wc-name-scroll" data-step-panel="name">
         <div class="wc-scroll-ornament">✦ DANH XƯNG HIỆP KHÁCH ✦</div>
         <h1 class="wc-scroll-title">KHẮC ĐẠO HIỆU XUẤT SƠN</h1>
@@ -1023,7 +1086,7 @@ export class WeaponCarousel3D {
         <button type="button" id="btn-step-name-next" class="wc-primary-btn">KHẮC ĐẠO HIỆU · TIẾP TỤC ❯</button>
       </section>
 
-      <!-- BƯỚC 2: CHỌN NAM / NỮ (hai tượng xám thức tỉnh, xem TuongXuong.js) -->
+      <!-- CHỌN NAM / NỮ (hai tượng xám thức tỉnh) -->
       <section class="wc-step-view wc-gender-stage" data-step-panel="gender" hidden>
         <div class="wc-statue-plaques">
           <button type="button" class="wc-plaque" data-pick-gender="nam">
@@ -1038,12 +1101,12 @@ export class WeaponCarousel3D {
           </button>
         </div>
         <div class="wc-bottom-actions">
-          ${ASK_NAME ? '<button type="button" class="wc-ghost-btn" data-back-step="name">‹ Đổi tên</button>' : ''}
-          <button type="button" id="btn-step-gender-next" class="wc-primary-btn" disabled>CHỌN NHÂN VẬT ❯</button>
+          <button type="button" class="wc-ghost-btn" data-back-step="weapon">‹ Thần Binh</button>
+          <button type="button" id="btn-step-gender-next" class="wc-primary-btn" disabled>XUẤT CHIẾN</button>
         </div>
       </section>
 
-      <!-- BƯỚC 3: CHỌN BẢN MỆNH NGŨ HÀNH (VÒNG TƯƠNG SINH TƯƠNG KHẮC, HUY chốt 2026-12-19) -->
+      <!-- CHỌN BẢN MỆNH NGŨ HÀNH (VÒNG TƯƠNG SINH TƯƠNG KHẮC, HUY chốt 2026-12-19) -->
       <section class="wc-step-view wc-element-stage" data-step-panel="element" hidden>
         <div class="wc-nh-vong">
           <div class="sao-hinh"></div>
@@ -1061,12 +1124,12 @@ export class WeaponCarousel3D {
           <p class="wc-nh-noi-tai" id="wc-elem-passive"></p>
         </div>
         <div class="wc-bottom-actions">
-          <button type="button" class="wc-ghost-btn" data-back-step="gender">‹ Nam / Nữ</button>
+          ${ASK_NAME ? '<button type="button" class="wc-ghost-btn" data-back-step="name">‹ Đổi tên</button>' : ''}
           <button type="button" id="btn-step-element-next" class="wc-primary-btn">CHỌN ❯</button>
         </div>
       </section>
 
-      <!-- BƯỚC 4: ĐẠI ĐIỆN ĐÀI THẦN BINH 3D -->
+      <!-- ĐẠI ĐIỆN ĐÀI THẦN BINH 3D -->
       <div class="wc-weapon-stage" data-step-panel="weapon" hidden>
         <aside class="wc-left-rail" data-native-touch>
           ${CAROUSEL_WEAPONS.map(
@@ -1189,11 +1252,9 @@ export class WeaponCarousel3D {
     for (const pill of this.stepPills) {
       bindInstantTap(pill, () => {
         if (this.phase !== 'select') return;
-        const dest = pill.dataset.gotoStep;
+        let dest = pill.dataset.gotoStep;
         if (ASK_NAME && dest !== 'name' && !this._validateAndCommitName(false)) return;
-        if ((dest === 'element' || dest === 'weapon') && !this.genderAwakened) {
-          this.genderAwakened = this.gender || 'nam';
-        }
+        if (dest === 'gender' && CAROUSEL_WEAPONS[this.selectedIdx].sapRaMat) dest = 'weapon'; // món chưa ra mắt thì phải chọn món khác
         this.sound?.play('nut');
         this.setStep(dest);
       });
@@ -1206,7 +1267,7 @@ export class WeaponCarousel3D {
       });
     }
 
-    // Bước 1: Nhập tên & Xúc xắc gợi ý tên cổ phong
+    // Nhập tên & Xúc xắc gợi ý tên cổ phong
     bindInstantTap(this.el.querySelector('#btn-name-dice'), () => {
       if (this.phase !== 'select') return;
       const pool = [...SUGGESTED_NAMES.nam, ...SUGGESTED_NAMES.nu];
@@ -1249,7 +1310,7 @@ export class WeaponCarousel3D {
         if (this._validateAndCommitName(true)) {
           this.nameInput.blur();
           this.sound?.play('len_tang', 'burst', this.anchorPos);
-          this.setStep('gender');
+          this.setStep('element');
         }
       }
     });
@@ -1259,25 +1320,23 @@ export class WeaponCarousel3D {
       if (this._validateAndCommitName(true)) {
         this.nameInput.blur();
         this.sound?.play('len_tang', 'burst', this.anchorPos);
-        this.setStep('gender');
+        this.setStep('element');
       }
     });
 
-    // Bước 2: Chạm thẻ bệ tượng Nam / Nữ hoặc click trực tiếp vào mô hình 3D trên sân khấu
+    // Nam / Nữ: chạm thẻ bệ tượng Nam / Nữ hoặc click trực tiếp vào mô hình 3D trên sân khấu
     for (const plaque of this.plaqueBtns) {
       bindInstantTap(plaque, () => {
         if (this.phase !== 'select' || this.step !== 'gender') return;
-        this.chonTuong(plaque.dataset.pickGender);
+        this.awakenGenderStatue(plaque.dataset.pickGender);
       });
     }
 
     bindInstantTap(this.genderNextBtn, () => {
-      if (this.phase !== 'select' || this.step !== 'gender' || !this.genderAwakened) return;
-      this.sound?.play('len_tang', 'burst', this.anchorPos);
-      this.setStep('element');
+      if (this.phase === 'select' && this.step === 'gender' && this.genderAwakened) this.launch();
     });
 
-    // Bước 3: Chọn Bản Mệnh Ngũ Hành
+    // Chọn Bản Mệnh Ngũ Hành
     for (const orb of this.elemOrbBtns) {
       bindInstantTap(orb, () => {
         if (this.phase !== 'select' || this.step !== 'element') return;
@@ -1291,7 +1350,7 @@ export class WeaponCarousel3D {
       this.setStep('weapon');
     });
 
-    // Bước 4: Xoay & Chọn Thần Binh 3D
+    // Xoay & Chọn Thần Binh 3D
     for (const btn of this.emblemBtns) {
       bindScrollSafeTap(btn, () => {
         if (this.phase !== 'select' || this.step !== 'weapon') return;
@@ -1307,12 +1366,12 @@ export class WeaponCarousel3D {
     });
 
     bindInstantTap(this.launchBtn, () => {
-      if (this.phase === 'select' && this.step === 'weapon') this.launch();
+      if (this.phase === 'select' && this.step === 'weapon') this._chotVuKhi();
     });
 
     // Tương tác trên vùng sân khấu 3D:
-    // - Ở Bước 2 (gender): chạm nửa trái / nửa phải để chọn Nam / Nữ
-    // - Ở Bước 4 (weapon): vuốt ngang để xoay vòng Thần Binh 3D!
+    // - Bước gender: chạm thẳng vào tượng Nam hoặc Nữ để thức tỉnh
+    // - Bước weapon: vuốt ngang để xoay vòng Thần Binh 3D!
     let dragging = false;
     let startX = 0;
     let startAngle = 0;
@@ -1320,10 +1379,11 @@ export class WeaponCarousel3D {
     this.dragZone.addEventListener('pointerdown', (e) => {
       if (this.phase !== 'select') return;
       if (this.step === 'gender') {
-        // Chưa chọn ai: chạm nửa trái là Nam, nửa phải là Nữ. Đã chọn thì đổi bằng hai thẻ.
-        if (this.genderAwakened) return;
-        e.preventDefault();
-        this.chonTuong(e.clientX < window.innerWidth / 2 ? 'nam' : 'nu');
+        const hitGender = this._pickStatueAtClient(e.clientX, e.clientY);
+        if (hitGender) {
+          e.preventDefault();
+          this.awakenGenderStatue(hitGender);
+        }
         return;
       }
       if (this.step !== 'weapon') return;
@@ -1384,8 +1444,11 @@ export class WeaponCarousel3D {
           this.stepWeapon(1);
         } else if (e.code === 'Enter') {
           e.preventDefault();
-          this.launch();
+          this._chotVuKhi();
         }
+      } else if (this.step === 'gender' && e.code === 'Enter' && this.genderAwakened) {
+        e.preventDefault();
+        this.launch();
       }
     });
   }
@@ -1408,11 +1471,65 @@ export class WeaponCarousel3D {
     return true;
   }
 
-  chonTuong(g) {
+  _chotVuKhi() {
+    if (this.chiVuKhi) return this.launch();
+    if (CAROUSEL_WEAPONS[this.selectedIdx].sapRaMat) return;
+    this.sound?.play('len_tang', 'burst', this.anchorPos);
+    this.setStep('gender');
+  }
+
+  _pickStatueAtClient(clientX, clientY) {
+    if (!this.statues.nu || !this.rig?.camera) return null;
+    const rect = this.el.getBoundingClientRect();
+    _ndc.x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    _ndc.y = -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+    _raycaster.setFromCamera(_ndc, this.rig.camera);
+    const hitsNam = _raycaster.intersectObject(this.statues.nam.hitBox, false);
+    const hitsNu = _raycaster.intersectObject(this.statues.nu.hitBox, false);
+    if (hitsNam.length && hitsNu.length) {
+      return hitsNam[0].distance <= hitsNu[0].distance ? 'nam' : 'nu';
+    }
+    if (hitsNam.length) return 'nam';
+    if (hitsNu.length) return 'nu';
+    return null;
+  }
+
+  awakenGenderStatue(g) {
     const picked = g === 'nu' ? 'nu' : 'nam';
     this.gender = picked;
     this.genderAwakened = picked;
-    this.capTuong.phat(picked);
+    this.statueShowcaseT = 0.001;
+    this.statueSecondSlash = false;
+
+    if (this.statues.nu) {
+      this._capNhatTuong();
+      for (const k of ['nam', 'nu']) {
+        const st = this.statues[k];
+        st.hero.stop();
+        if (k === picked) {
+          // Nhân vật được chọn lập tức vung kiếm biểu diễn dứt khoát hướng về ống kính (không lóa mặt)!
+          st.hero.play('cheo_trai', 0.05, 0.42, 'ngang', 0.18);
+          const worldOrigin = new THREE.Vector3(
+            this.anchorPos.x + st.holder.position.x,
+            this.anchorPos.y + 0.14,
+            this.anchorPos.z + st.holder.position.z + 0.34,
+          );
+          this.game.vfx.play('tt_dk_attack', {
+            element: this.element,
+            origin: worldOrigin,
+            direction: new THREE.Vector3(0, 0, 1),
+            angle: 130,
+            range: 1.78,
+            swing: -1,
+            unscaled: true,
+          });
+          this._triggerFloorShockwave(st.holder.position.x, st.holder.position.z + 0.14);
+          this._emitCinemaSparks(new THREE.Vector3(worldOrigin.x, worldOrigin.y + 0.72, worldOrigin.z), 16);
+        }
+      }
+    }
+
+    this.sound?.play('chem', 'burst', this.anchorPos);
     this._refreshUi();
   }
 
@@ -1436,8 +1553,8 @@ export class WeaponCarousel3D {
 
     const hints = {
       name: 'Khắc danh hiệu hiệp khách vào cuốn thư Sổ Long Mạch',
-      gender: 'Chạm để chọn Nam Hiệp hoặc Nữ Hiệp',
-      weapon: 'Vuốt ngang hoặc chọn huy hiệu để triệu hồi Thần Binh 3D và Xuất Chiến',
+      weapon: 'Vuốt ngang hoặc chọn huy hiệu để triệu hồi Thần Binh 3D',
+      gender: 'Chạm vào tượng Nam Hiệp hoặc Nữ Hiệp để thức tỉnh rồi Xuất Chiến',
     };
     if (this.stepHintEl) this.stepHintEl.textContent = hints[nextStep] ? `Bước ${STEPS.indexOf(nextStep) + 1}/${STEPS.length} · ${hints[nextStep]}` : '';
 
@@ -1445,21 +1562,19 @@ export class WeaponCarousel3D {
     if (this.ringGroup) this.ringGroup.visible = nextStep === 'weapon';
     if (this.backHalo) this.backHalo.visible = nextStep === 'weapon'; // bước khác thì che mất trống đồng trong nền
 
-    // Quay lại bước trước trong lúc chờ map: thôi không tự xuất chiến nữa
-    if (this.waitLaunch && nextStep !== 'weapon') {
-      this.waitLaunch = false;
-      this.launchBtn.textContent = 'XUẤT CHIẾN';
-    }
+    if (nextStep !== 'weapon') this.chiVuKhi = false;
+    this.waitLaunch = false; // đổi bước trong lúc chờ map: thôi không tự xuất chiến nữa
 
-    this.capTuong.nhom.visible = nextStep === 'gender';
-    if (nextStep === 'gender') this.capTuong.tai().catch((e) => console.error(e));
     if (nextStep !== 'name' && this.footRing?.mesh) this.footRing.mesh.visible = false;
-    if (nextStep === 'element') {
-      if (!this.genderAwakened) this.genderAwakened = this.gender || 'nam';
+    if (nextStep === 'gender') {
+      for (const k of ['nam', 'nu']) this._dungTuong(k);
+      this._capNhatTuong();
+    } else if (nextStep === 'element') {
       this.pickElementLive(this.element, false);
     } else if (nextStep === 'weapon') {
       this._triggerWeaponSelectVfx();
     }
+    if (this.statuesGroup) this.statuesGroup.visible = nextStep === 'gender';
 
     if (nextStep === 'name') {
       setTimeout(() => {
@@ -1539,7 +1654,8 @@ export class WeaponCarousel3D {
     }
   }
 
-  open({ startStep = STEPS[0], name, gender, element, weaponId } = {}) {
+  open({ startStep = STEPS[0], name, gender, element, weaponId, chiVuKhi = false } = {}) {
+    this.chiVuKhi = chiVuKhi;
     this.onBeforeOpen?.();
 
     this.heroName = (name ?? this.game.player.name ?? '').trim();
@@ -1550,10 +1666,10 @@ export class WeaponCarousel3D {
     const foundIdx = CAROUSEL_WEAPONS.findIndex((w) => w.id === curWeapon);
     const startIdx = foundIdx >= 0 ? foundIdx : 0;
 
-    // Nếu vào từ Bước 1 (tạo nhân vật mới), chưa chọn ai: hai tượng xám đứng cạnh nhau
+    // Tạo nhân vật mới: chưa chọn ai, hai tượng xám đứng cạnh nhau. Đã có nhân vật (vào thẳng bước vũ khí): giữ người cũ
     const validStep = STEPS.includes(startStep) ? startStep : STEPS[0];
-    this.capTuong.xoaChon();
-    this.genderAwakened = validStep === 'element' || validStep === 'weapon' ? this.gender : null;
+    this.genderAwakened = validStep === 'weapon' ? this.gender : null;
+    this.statueShowcaseT = 0;
 
     this.anchorPos.copy(this.game.player.pos);
     this._buildStage3D();
@@ -1588,6 +1704,7 @@ export class WeaponCarousel3D {
     this.stageGroup = g;
     this.anhCho = null; // xem _napAnhVuKhi
     this.demNap = 0;
+    this.daDichDai = false;
     this.weaponNodes = [];
     this.torchLights = [];
     this.mistLayers = [];
@@ -1740,9 +1857,13 @@ export class WeaponCarousel3D {
     this.selectionBeamMesh.visible = false;
     g.add(this.selectionBeamMesh);
 
-    g.add(this.capTuong.nhom);
+    // Song tượng Nam & Nữ: dựng sau, từng người một, trong lúc người chơi còn ở bước trước (_dungTuong)
+    this.bronzeTrimMat = bronzeTrimMat;
+    this.statuesGroup = new THREE.Group();
+    this.statuesGroup.visible = false;
+    g.add(this.statuesGroup);
 
-    // 8. ĐÀI KIM QUY VÀ VÒNG XOAY CÁC VŨ KHÍ 3D (.GLB THẬT) (Bước 4)
+    // 8. ĐÀI KIM QUY VÀ VÒNG XOAY CÁC VŨ KHÍ 3D (.GLB THẬT)
     this.dai = new DaiKimQuy(th.hex);
     g.add(this.dai.nhom);
     this.ringGroup = new THREE.Group();
@@ -1829,6 +1950,67 @@ export class WeaponCarousel3D {
     this._hideWorld();
   }
 
+  // Một tượng ở bước Nam / Nữ, dùng chung model và ảnh với nhân vật trong trận nên không phải tải thêm gì
+  _dungTuong(genderKey) {
+    if (this.statues[genderKey] || !this.statuesGroup) return;
+    const [posX, yaw] = genderKey === 'nam' ? [-0.88, 0.16] : [0.88, -0.16];
+    const holder = new THREE.Group();
+    holder.position.set(posX, 0, -0.06);
+
+    // Bệ đá bát giác chạm đồng dưới chân tượng
+    this.stoneTrimMat ??= new THREE.MeshStandardMaterial({ color: 0x353a44, emissive: 0x101318, roughness: 0.62, metalness: 0.18 });
+    const pedStone = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.68, 0.14, 8), this.stoneTrimMat);
+    pedStone.position.y = 0.07;
+    const pedBronze = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.025, 6, 24), this.bronzeTrimMat);
+    pedBronze.rotation.x = Math.PI / 2;
+    pedBronze.position.y = 0.14;
+    const pedRingMat = new THREE.MeshBasicMaterial({
+      color: 0x667080,
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const pedRing = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.68, 28), pedRingMat);
+    pedRing.rotation.x = -Math.PI / 2;
+    pedRing.position.y = 0.15;
+    holder.add(pedStone, pedBronze, pedRing);
+
+    const h = makeHero(genderKey, { chi: ['tt_dk'] });
+    h.setWeapon('tt_dk', 'tt_dk');
+    h.root.position.y = 0.14;
+    h.root.rotation.y = yaw;
+    // Hai dáng đứng khác nhau: Nam thế thủ trầm ổn, Nữ dáng kiếm nữ thanh thoát
+    h.st.idle = genderKey === 'nam' ? 0.4 : 2.25;
+    h.update(0.05, { speed: 0, run: 0, calm: genderKey === 'nu' });
+    holder.add(h.root);
+
+    // Khối bắt chạm vô hình bao quanh thân tượng
+    const hitBox = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 2.05, 10), new THREE.MeshBasicMaterial({ visible: false }));
+    hitBox.position.y = 1.15;
+    holder.add(hitBox);
+
+    const savedMats = captureOriginalMaterials(h.root);
+    this.statues[genderKey] = { hero: h, holder, pedestalRingMat: pedRingMat, hitBox, savedMats };
+    this.statuesGroup.add(holder);
+    // Dịch sẵn chất liệu ở cả hai trạng thái, đưa ảnh lên card đồ họa dần dần: lúc sang bước này và lúc chạm không khựng
+    this.chuanBiChatLieu?.(holder);
+    applyStatueStoneState(savedMats, false);
+    this.chuanBiChatLieu?.(holder);
+    for (const m of savedMats) for (const t of [m.map, m.greyMap]) if (t) this.anhCho?.push({ t });
+  }
+
+  _capNhatTuong() {
+    for (const k of ['nam', 'nu']) {
+      const st = this.statues[k];
+      const on = this.genderAwakened === k;
+      applyStatueStoneState(st.savedMats, on, ELEMENT_THEME[this.element].hex);
+      st.pedestalRingMat.opacity = on ? 0.92 : 0.14;
+      st.pedestalRingMat.color.setHex(on ? ELEMENT_THEME[this.element].hex : 0x667080);
+    }
+  }
+
   // Cất cảnh map đi trong lúc ở sảnh: đất map có gò cao thấp nên cỏ cây sẽ chọc qua sàn, lại đỡ tốn máy vẽ thứ bị che
   _hideWorld() {
     const g = this.game;
@@ -1842,18 +2024,31 @@ export class WeaponCarousel3D {
     this.hiddenWorld = null;
   }
 
-  // Đưa ảnh của các thần binh lên card đồ họa dần dần, mỗi vài khung một ảnh, để lúc sang bước chọn vũ khí không bị khựng
+  // Đưa ảnh của đài, các thần binh, hai tượng lên card đồ họa dần dần, hai khung hình một ảnh, để đổi bước không bị khựng.
+  // Món nào chưa đủ ảnh thì chưa hiện trên vòng; món đang chọn và các món cạnh nó được nạp trước.
   _napAnhVuKhi() {
-    if (this.step === 'weapon' || !this.ringGroup || this.demNap++ % 4) return;
+    if (!this.ringGroup || this.demNap++ % 2) return;
     if (!this.anhCho) {
-      const ds = new Set();
-      for (const nh of [this.ringGroup, this.dai.nhom]) nh.traverse((o) => {
-        for (const m of [].concat(o.material || [])) for (const t of Object.values(m)) if (t?.isTexture && t.image) ds.add(t);
-      });
-      this.anhCho = [...ds];
+      const anhCua = (nh) => {
+        const ds = new Set();
+        nh.traverse((o) => {
+          for (const m of [].concat(o.material || [])) for (const t of Object.values(m)) if (t?.isTexture && t.image) ds.add(t);
+        });
+        return [...ds];
+      };
+      const n = this.weaponNodes.length;
+      const xa = (nd) => Math.min((nd.index - this.selectedIdx + n) % n, (this.selectedIdx - nd.index + n) % n);
+      this.anhCho = anhCua(this.dai.nhom).map((t) => ({ t }));
+      for (const nd of [...this.weaponNodes].sort((a, b) => xa(a) - xa(b))) {
+        const ds = anhCua(nd.meshClone);
+        nd.choAnh = ds.length;
+        for (const t of ds) this.anhCho.push({ t, nd });
+      }
     }
-    const t = this.anhCho.pop();
-    if (t) this.renderer.initTexture(t);
+    const a = this.anhCho.shift();
+    if (!a) return;
+    this.renderer.initTexture(a.t);
+    if (a.nd) a.nd.choAnh--;
   }
 
   _syncElementColors() {
@@ -1957,19 +2152,19 @@ export class WeaponCarousel3D {
       pill.classList.toggle('done', idx < curStepIdx);
     }
 
-    // Bước 2 UI
+    // Nam / Nữ
     for (const p of this.plaqueBtns) {
       const on = this.genderAwakened === p.dataset.pickGender;
       p.classList.toggle('active', on);
     }
-    if (this.genderNextBtn) {
-      this.genderNextBtn.disabled = !this.genderAwakened;
+    this.genderNextBtn.disabled = !this.genderAwakened;
+    if (this.phase === 'select' && !this.waitLaunch) {
       this.genderNextBtn.textContent = this.genderAwakened
-        ? `CHỌN NHÂN VẬT · ${this.genderAwakened === 'nu' ? 'NỮ HIỆP' : 'NAM HIỆP'} ❯`
-        : 'CHẠM ĐỂ CHỌN NAM / NỮ';
+        ? `XUẤT CHIẾN · ${this.genderAwakened === 'nu' ? 'NỮ HIỆP' : 'NAM HIỆP'}`
+        : 'CHẠM TƯỢNG NAM / NỮ ĐỂ THỨC TỈNH';
     }
 
-    // Bước 3 UI
+    // Ngũ Hành
     for (const orb of this.elemOrbBtns) {
       orb.classList.toggle('active', orb.dataset.pickEl === this.element);
     }
@@ -1978,28 +2173,27 @@ export class WeaponCarousel3D {
     this.elemPassiveEl.textContent = `Nội tại: ${th.passive}`;
     this.elemNextBtn.textContent = `CHỌN HÀNH ${elInfo.name.toUpperCase()} ❯`;
 
-    // Bước 4 UI
+    // Đài Thần Binh
     for (const b of this.emblemBtns) {
       const on = Number(b.dataset.idx) === this.selectedIdx;
       if (on && !b.classList.contains('active')) this.emblemCuon = b;
       b.classList.toggle('active', on);
     }
-    // Cuộn danh sách tới món đang chọn (chỉ cuộn được khi bước 4 đang hiện)
+    // Cuộn danh sách tới món đang chọn (chỉ cuộn được khi bước vũ khí đang hiện)
     if (this.step === 'weapon' && this.emblemCuon) {
       this.emblemCuon.scrollIntoView({ block: 'nearest' });
       this.emblemCuon = null;
     }
-    const genderLabel = this.gender === 'nu' ? 'Nữ Hiệp' : 'Nam Hiệp';
+    const genderLabel = this.genderAwakened ? `${this.genderAwakened === 'nu' ? 'Nữ Hiệp' : 'Nam Hiệp'} · ` : '';
     const nameLabel = this.heroName ? `${this.heroName} · ` : '';
-    this.cardBadge.textContent = `${nameLabel}${genderLabel} · ${w.jobLabel} · Hành ${elInfo.name}`;
+    this.cardBadge.textContent = `${nameLabel}${genderLabel}${w.jobLabel} · Hành ${elInfo.name}`;
     const ttb = THIEN_THAN_BINH[w.id] || w;
     this.cardTitle.textContent = ttb.title.toUpperCase();
     this.cardDesc.textContent = ttb.tagline;
 
-    // Món chưa có lối đánh: khóa nút, đang chờ map mà vuốt sang món này thì thôi không tự xuất chiến nữa
-    if (w.sapRaMat) this.waitLaunch = false;
+    // Món chưa có lối đánh: khóa nút
     this.launchBtn.disabled = !!w.sapRaMat;
-    if (this.phase === 'select' && !this.waitLaunch) this.launchBtn.textContent = w.sapRaMat ? 'SẮP RA MẮT' : 'XUẤT CHIẾN';
+    if (this.phase === 'select') this.launchBtn.textContent = w.sapRaMat ? 'SẮP RA MẮT' : this.chiVuKhi ? 'XUẤT CHIẾN' : 'CHỌN THẦN BINH ❯';
 
     const rows = w.sapRaMat
       ? [['Loại vũ khí', w.title], ['Nghề', w.jobLabel], ['Lối đánh', 'Đang rèn'], ['Tình trạng', 'Sắp ra mắt', true]]
@@ -2052,10 +2246,14 @@ export class WeaponCarousel3D {
     }
   }
 
+  get nutXuatChien() {
+    return this.chiVuKhi ? this.launchBtn : this.genderNextBtn;
+  }
+
   // Map còn tải ngầm. pct: phần trăm; loi: hết lượt tải lại, chạm nút để thử lại; dung: tải đủ, đang dựng
   setWorldLoading({ pct = 0, loi = false, dung = false }) {
     this.worldFailed = loi;
-    if (this.waitLaunch) this.launchBtn.textContent = loi ? 'MẠNG LỖI · CHẠM THỬ LẠI' : dung ? 'ĐANG DỰNG CẢNH…' : `ĐANG TẢI CẢNH ${pct}%`;
+    if (this.waitLaunch) this.nutXuatChien.textContent = loi ? 'MẠNG LỖI · CHẠM THỬ LẠI' : dung ? 'ĐANG DỰNG CẢNH…' : `ĐANG TẢI CẢNH ${pct}%`;
   }
 
   // Map vừa dựng xong sau lưng sảnh: dời sảnh tới chỗ xuất phát của map, ống kính dời theo nên không thấy giật
@@ -2121,13 +2319,12 @@ export class WeaponCarousel3D {
 
     // Từ đây khóa sảnh lại (phase khác 'select') cho tới khi chuẩn bị xong
     this.phase = 'chuan_bi';
-    this.launchBtn.textContent = 'ĐANG VÀO TRẬN…';
+    this.nutXuatChien.textContent = 'ĐANG VÀO TRẬN…';
     this.el.classList.add('chuan-bi');
     this._chuanBiTran()
       .catch((e) => console.warn(e))
       .then(() => {
         this.el.classList.remove('chuan-bi');
-        this.launchBtn.textContent = 'XUẤT CHIẾN';
         if (this.phase === 'chuan_bi' && this.stageGroup) this._xuatChien(w);
       });
   }
@@ -2143,6 +2340,11 @@ export class WeaponCarousel3D {
     p.obj.rotation.set(0, 0.14, 0);
     p.obj.visible = true;
     if (this.footRing?.mesh) this.footRing.mesh.visible = true;
+
+    if (this.statuesGroup) this.statuesGroup.visible = false;
+    this.mayTu = this.camPos.clone().sub(this.anchorPos); // ống kính bay tiếp từ chỗ đang đứng
+    this.nhinTu = this.camLook.clone().sub(this.anchorPos);
+    this.coVong = this.ringGroup.visible;
 
     p.model.stop();
     const warmupMove = w.sigMove === 'ngang' ? 'cheo_trai' : 'nhip_1';
@@ -2211,7 +2413,10 @@ export class WeaponCarousel3D {
         m.a += m.va * dt;
         if (m.y > 4.5) m.y = 0.12;
         _dummy.position.set(Math.cos(m.a) * m.r, m.y, Math.sin(m.a) * m.r);
-        const pulse = m.s * (0.75 + 0.3 * Math.sin(this.time * 5 + i));
+        // Hạt bay sát ống kính thì nhỏ dần rồi tắt, không thì thành ô vuông trắng che mặt nhân vật
+        _v1.copy(this.camPos).sub(this.anchorPos);
+        const gan = THREE.MathUtils.smoothstep(_dummy.position.distanceTo(_v1), 1.4, 3.8);
+        const pulse = m.s * (0.75 + 0.3 * Math.sin(this.time * 5 + i)) * gan;
         _dummy.scale.setScalar(pulse);
         _dummy.rotation.set(this.time * 1.5 + i, this.time * 1.1 + i, 0);
         _dummy.updateMatrix();
@@ -2223,16 +2428,65 @@ export class WeaponCarousel3D {
       if (this.motesMesh.instanceColor) this.motesMesh.instanceColor.needsUpdate = true;
     }
 
-    this.capTuong.update(dt, this.rig.camera);
     this.dai?.update(dt, this.time, this.step === 'weapon' && this.phase !== 'manifest');
 
+    // Dịch sẵn chất liệu của đài và các thần binh lúc còn ở bước trước, không thì sang Đài Thần Binh máy đứng hơn 1 giây
+    if (!this.daDichDai && this.time > 0.3 && this.chuanBiChatLieu) {
+      this.daDichDai = true;
+      for (const nh of [this.ringGroup, this.dai.nhom]) this.chuanBiChatLieu(nh);
+    }
+    // Dựng sẵn hai tượng, mỗi khung hình tối đa một tượng, để sang bước Nam / Nữ là có ngay
+    if (this.phase === 'select' && !this.chiVuKhi && this.time > 0.8 && !this.statues.nu) this._dungTuong(this.statues.nam ? 'nu' : 'nam');
+
     if (this.phase !== 'manifest') {
-      // Cập nhật Vòng xoay 12 Thần Binh 3D ở Bước 4
+      // Cập nhật diễn hoạt Song Tượng ở bước chọn Nam / Nữ
+      if (this.step === 'gender') {
+        if (this.statueShowcaseT > 0) {
+          this.statueShowcaseT += dt;
+          if (!this.statueSecondSlash && this.statueShowcaseT >= 0.36 && this.genderAwakened) {
+            this.statueSecondSlash = true;
+            const st = this.statues[this.genderAwakened];
+            st.hero.play('ngang', 0.06, 0.62, null, 0.22);
+            const worldOrigin = new THREE.Vector3(
+              this.anchorPos.x + st.holder.position.x,
+              this.anchorPos.y + 0.14,
+              this.anchorPos.z + st.holder.position.z + 0.18,
+            );
+            this.game.vfx.play('tt_dk_attack3', {
+              element: this.element,
+              origin: worldOrigin,
+              direction: new THREE.Vector3(0, 0, 1),
+              angle: 300,
+              range: 2.05,
+              swing: 1,
+              unscaled: true,
+            });
+          }
+          if (this.statueShowcaseT > 1.2) this.statueShowcaseT = 0;
+        }
+
+        for (const k of ['nam', 'nu']) {
+          const st = this.statues[k];
+          const isAwake = this.genderAwakened === k;
+          const wantZ = isAwake ? 0.22 : -0.10;
+          const wantScale = isAwake ? 1.05 : 0.95;
+          st.holder.position.z += (wantZ - st.holder.position.z) * (1 - Math.exp(-8 * dt));
+          const curS = st.holder.scale.x;
+          st.holder.scale.setScalar(curS + (wantScale - curS) * (1 - Math.exp(-8 * dt)));
+          // Nam đứng dáng Alert chiến binh (calm: false), Nữ đứng dáng kiếm nữ uyển chuyển (calm: !isAwake || idle)
+          const useCalm = k === 'nu' && !st.hero.st.move;
+          const glowCol = isAwake ? th.css : '#555c68';
+          st.hero.update(dt, { speed: 0, run: 0, calm: useCalm, glow: glowCol });
+        }
+      }
+
+      // Vòng xoay các Thần Binh 3D
       if (this.step === 'weapon') {
         this.ringAngle += (this.targetRingAngle - this.ringAngle) * (1 - Math.exp(-10.5 * dt));
         this.ringGroup.rotation.y = this.ringAngle;
 
         for (const n of this.weaponNodes) {
+          n.slot.visible = n.choAnh === 0 || n.index === this.selectedIdx;
           const worldAng = n.baseAngle + this.ringAngle;
           // Lệch khỏi giữa bao nhiêu ô: chỉ món ở giữa đài sáng, món bên cạnh lùi ra và chìm vào bóng tối
           const lech = Math.atan2(Math.sin(worldAng), Math.cos(worldAng));
@@ -2283,7 +2537,7 @@ export class WeaponCarousel3D {
       for (const mat of n.mats) mat.opacity = ringFade * 0.85;
       if (n.astralRing) n.astralRing.material.opacity = ringFade * 0.6;
     }
-    this.ringGroup.visible = ringFade > 0.01;
+    this.ringGroup.visible = this.coVong && ringFade > 0.01;
 
     const dropK = Math.max(0, 1 - t / 0.34);
     p.obj.position.set(this.anchorPos.x, this.anchorPos.y + dropK * dropK * 0.46, this.anchorPos.z);
@@ -2347,11 +2601,11 @@ export class WeaponCarousel3D {
     const pushK = Math.min(1, t / 1.18);
     const pushEase = 1 - Math.pow(1 - pushK, 2.4);
     const pullOut = t > 1.25 ? Math.pow((t - 1.25) / 0.57, 2) * 1.85 : 0;
-    const camZ = MAY_DAI[2] + pushEase * (3 - MAY_DAI[2]) + pullOut;
-    const camY = MAY_DAI[1] + pushEase * (1.26 - MAY_DAI[1]) + pullOut * 0.55;
-    const camX = (1 - pushEase) * MAY_DAI[0] + Math.sin(u * Math.PI) * 0.18;
+    const camZ = this.mayTu.z + pushEase * (3 - this.mayTu.z) + pullOut;
+    const camY = this.mayTu.y + pushEase * (1.26 - this.mayTu.y) + pullOut * 0.55;
+    const camX = (1 - pushEase) * this.mayTu.x + Math.sin(u * Math.PI) * 0.18;
     this.camPos.set(this.anchorPos.x + camX, this.anchorPos.y + camY, this.anchorPos.z + camZ);
-    this.camLook.set(this.anchorPos.x, this.anchorPos.y + 1.18, this.anchorPos.z - pullOut * 0.45);
+    this.camLook.set(0, 1.18, -pullOut * 0.45).lerp(this.nhinTu, 1 - Math.min(1, pushEase * 1.6)).add(this.anchorPos);
 
     if (u >= 1) {
       this._finishLaunch();
@@ -2390,8 +2644,9 @@ export class WeaponCarousel3D {
   _disposeStage3D() {
     this._showWorld();
     if (!this.stageGroup) return;
-    this.stageGroup.remove(this.capTuong.nhom);
-    this.capTuong.huy();
+    // Ảnh màu là của nhân vật trong trận, giữ lại; chỉ bỏ ảnh xám khỏi card đồ họa
+    for (const st of Object.values(this.statues)) for (const m of st.savedMats) m.greyMap?.dispose();
+    this.stoneTrimMat = null;
     this.scene.remove(this.stageGroup);
     this.stageGroup.traverse((o) => {
       if (o.isMesh || o.isInstancedMesh) {
@@ -2402,6 +2657,8 @@ export class WeaponCarousel3D {
     });
     this.stageGroup = null;
     this.ringGroup = null;
+    this.statuesGroup = null;
+    this.statues = {};
     this.dai = null;
     this.weaponNodes = [];
     this.torchLights = [];

@@ -1950,7 +1950,7 @@ body.carousel-3d-open .joystick {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
   right: max(18px, env(safe-area-inset-right));
-  z-index: 7;
+  z-index: 9; /* nằm trên lớp nền bước Ngũ Hành, không thì bấm không ăn */
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2226,7 +2226,7 @@ body.carousel-3d-open .joystick {
 }
 
 /* ----------------------------------------------------------------------------
-   BƯỚC 2: CHỌN GIỚI TÍNH NAM / NỮ (SONG TƯỢNG XÁM THỨC TỈNH 3D)
+   CHỌN GIỚI TÍNH NAM / NỮ (SONG TƯỢNG XÁM THỨC TỈNH 3D)
    Hai bài vị đặt hai bên sườn màn hình để nhường trọn trung tâm cho 2 tượng 3D!
    ---------------------------------------------------------------------------- */
 .wc-gender-stage {
@@ -2270,6 +2270,7 @@ body.carousel-3d-open .joystick {
 
 .wc-plaque[data-pick-gender='nu'] {
   right: max(22px, 3.5vw);
+  align-items: flex-end;
   text-align: right;
 }
 
@@ -2319,7 +2320,7 @@ body.carousel-3d-open .joystick {
 }
 
 /* ----------------------------------------------------------------------------
-   BƯỚC 3: CHỌN BẢN MỆNH NGŨ HÀNH (HUY chốt 2026-12-19)
+   CHỌN BẢN MỆNH NGŨ HÀNH (HUY chốt 2026-12-19)
    Vòng tương sinh, tương khắc cao 2/3 màn hình, hành đang chọn sáng lên, vài dòng chú thích bên dưới
    ---------------------------------------------------------------------------- */
 .wc-element-stage {
@@ -2412,8 +2413,12 @@ body.carousel-3d-open .joystick {
   pointer-events: auto;
 }
 
+.wc-element-stage .wc-primary-btn {
+  margin-left: auto; /* chỉ có một nút thì vẫn nằm góc phải */
+}
+
 /* ----------------------------------------------------------------------------
-   BƯỚC 4: ĐẠI ĐIỆN ĐÀI THẦN BINH 3D
+   ĐẠI ĐIỆN ĐÀI THẦN BINH 3D
    ---------------------------------------------------------------------------- */
 .wc-weapon-stage {
   position: absolute;
