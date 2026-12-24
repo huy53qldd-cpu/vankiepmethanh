@@ -3,6 +3,11 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-24, chạy thử giai đoạn 3 trên máy tính:** máy tự chơi một mạch map 1 tới 11 có thiên kiếp và chọn nghề Đấu sĩ; Xạ tiễn, Pháp sư chơi map 9, 10 từ bản lưu tầng 10. Không lỗi trang.
+  - Sửa `src/map/MazeGen.js`: cầu đá trước cửa boss Map 1 bị một hàng tường chắn, trước đây không thể qua Map 1 bằng đường bình thường. Ảnh `docs/anh-chup/map1_cau_da_da_thong.jpg`.
+  - Sửa `src/map/MapView.js` (`clearSpot`), `src/core/SealQuest.js`: quái đi xuyên nhà, thuyền, cột đá nên đồ và ấn triện có thể rơi vào giữa vật cứng, người chơi không với tới. Nay đồ luôn rơi ra ngoài.
+  - Số đo khi máy chơi (né được khoảng 75% đòn): mỗi map 3 tới 8 phút, lên tầng 10 ở map 6 tới 8, thiên kiếp 33 tới 43 giây. Boss Map 10: Tán tu tầng 10 thua 7 lần liền; Đấu sĩ thắng lần 3, Xạ tiễn lần 4, Pháp sư lần 1. Nấm lim xanh thừa nhiều: cần 5, tới map 8 đã có 31.
+  - Chưa đo trên iPhone. Danh sách cho HUY: `docs/ChoiThu_iPhone_GiaiDoan3.md`.
 - **2026-12-24, đổi tên game thành LẠC HỒNG DIỄN CA (HUY yêu cầu):** tên cũ Vạn Kiếp Mê Thành. Chữ "Mê Thành" trong truyện và giao diện thành "Mê Trận". GIỮ NGUYÊN địa chỉ GitHub, link game, tên thư mục, `vkmt_save`, `window.__vkmt` (đổi là mất bản lưu của người chơi). Nhật ký cũ, `docs/gemini`, `docs/TroChuyen*` không sửa.
 - **2026-12-24, file gốc của game đã dời chỗ:** GLB gốc từ Tencent, hình gốc từ Gemini và thư mục `weapon` chuyển từ `Downloads` sang `D:\VanKiepMeThanh-file-goc\Downloads\` (máy công ty, 148 file, giữ nguyên tên). Chỗ nào trong tài liệu ghi GLB, hình gốc ở `Downloads` thì tìm ở đây. Clip mẫu .mp4 vẫn ở `Downloads`.
 - **2026-12-24, trả lại màn chọn Nam / Nữ bản cũ, đưa ra sau Đài Thần Binh (HUY yêu cầu):** bản khung xương múa quá nặng và hiệu ứng không ưng, đã gỡ khỏi game. ĐỪNG nối lại.

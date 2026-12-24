@@ -215,6 +215,25 @@ export class MapView {
     }
   }
 
+  // Dời một điểm tới chỗ trống gần nhất mà người chơi đứng được: ngoài tường và ngoài vật cứng (nhà, thuyền, cột đá).
+  // Quái đi xuyên vật cứng nên có thể chết bên trong; đồ, ấn triện rơi ở đó thì người chơi không với tới.
+  clearSpot(pos, r) {
+    const solids = this.biome?.solidObstacles || [];
+    const free = (x, z) => !this.isWallAt(x, z) && !solids.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + r - 0.01);
+    this.resolveCircle(pos, r);
+    if (free(pos.x, pos.z)) return;
+    for (let d = 0.4; d < 14; d += 0.4)
+      for (let k = 0; k < 16; k++) {
+        const x = pos.x + Math.cos((k / 16) * Math.PI * 2) * d;
+        const z = pos.z + Math.sin((k / 16) * Math.PI * 2) * d;
+        if (!free(x, z)) continue;
+        pos.x = x;
+        pos.z = z;
+        this.resolveCircle(pos, r);
+        return;
+      }
+  }
+
   // Có nhìn thẳng được từ a tới b không (tường chắn thì không) – GDD 9.2
   hasLineOfSight(ax, az, bx, bz) {
     const dx = bx - ax;

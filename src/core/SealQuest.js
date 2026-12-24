@@ -192,7 +192,7 @@ export class SealQuest {
   addDrop(kind, x, z, item = null) {
     const g = this.game;
     const pos = new THREE.Vector3(x, 0, z);
-    g.map.resolveCircle(pos, 0.5);
+    g.map.clearSpot(pos, 0.5);
     if (g.map.heightAt) pos.y = g.map.heightAt(pos.x, pos.z);
     const drop = { kind, pos, t: 0, item };
     if (kind === 'seal') {

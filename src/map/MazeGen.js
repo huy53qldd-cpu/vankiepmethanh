@@ -227,7 +227,8 @@ function generatePrimevalRuinMaze(seed, L) {
   }
 
   const gateTiles = [];
-  for (let tz = 34; tz <= 36; tz++) {
+  // Tới hàng 37: vành vực ở trên dày 3,2 ô nên lấp luôn hàng này, thiếu nó thì cầu đá bị cắt, không vào được phòng boss
+  for (let tz = 34; tz <= 37; tz++) {
     for (let tx = 23; tx <= 26; tx++) {
       const k = idx(tx, tz);
       tiles[k] = FLOOR;
