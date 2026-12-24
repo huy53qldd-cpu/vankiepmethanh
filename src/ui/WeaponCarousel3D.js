@@ -144,14 +144,14 @@ export const WEAPON_TIER_MODELS = {
 // cheo: nhân đôi thành cặp bắt chéo { goc: độ ngả mỗi bên (radian), cao: chỗ hai lưỡi cắt nhau, 0 là đốc, 1 là mũi }.
 const THIEN_THAN_BINH = {
   ds_kd: { url: urlTichDiet, title: 'Tịch Diệt', so: soLieuHao.tich_diet, tagline: 'Cái ác thuần túy. Kiếm rời vỏ, vạn vật quên cả tiếng thở.' },
-  ds_gi: { url: urlDoThanKich, title: 'Đồ Thần Kích', so: soLieuHao.do_than_kich, giuHuong: true, nghieng: -0.92, nghiengDt: 0.85, quay: 0, tagline: 'Nắm trọn Liệt Hỏa Chi Khí. Mũi kích đi qua, máu thần cũng bốc cháy.' },
+  ds_gi: { url: urlDoThanKich, title: 'Đồ Thần Kích', so: soLieuHao.do_than_kich, giuHuong: true, nghieng: -0.92, nghiengDt: 0.97, quay: 0, tagline: 'Nắm trọn Liệt Hỏa Chi Khí. Mũi kích đi qua, máu thần cũng bốc cháy.' },
   ds_rx: { url: urlTanVienPhu, title: 'Tản Viên Phủ', so: soLieuHao.tan_vien_phu, giuHuong: true, nghieng: -0.12, quay: 0, tagline: 'Bổ xuống, đất nứt làm đôi, núi mọc thành hàng.' },
-  ps_ql: { url: urlThienHaPhien, title: 'Tinh Hà Phiến', loai: 'Quạt', so: soLieuHao.thien_ha_phien, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Một cái phất tay, nghiêng ngả cả phiến Tinh Vực.' },
-  xt_no: { url: urlLacHongThanNo, title: 'Lạc Hồng Thần Nỗ', so: soLieuHao.lac_hong_than_no, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc.' },
+  ps_ql: { url: urlThienHaPhien, title: 'Tinh Hà Phiến', noi: 1.12, loai: 'Quạt', so: soLieuHao.thien_ha_phien, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Một cái phất tay, nghiêng ngả cả phiến Tinh Vực.' },
+  xt_no: { url: urlLacHongThanNo, title: 'Lạc Hồng Thần Nỗ', noi: 1.08, so: soLieuHao.lac_hong_than_no, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Gầm lên, vạn tiễn hóa thành vạn cánh Chim Lạc.' },
   xt_cu: { url: urlHongBangCung, title: 'Hồng Bàng Cung', loai: 'Cung', so: soLieuHao.hong_bang_cung, giuHuong: true, dayCung: true, nghieng: 0, quay: 0, tagline: 'Buông dây, chim lửa che kín mặt trời.' },
   ps_gt: { url: urlThienPhatTruong, title: 'Thiên Phạt Trượng', loai: 'Trượng', so: soLieuHao.thien_phat_truong, giuHuong: true, nghieng: 0.93, quay: 0, tagline: 'Chỉ lên, trời cao mở mắt.' },
-  xt_pc: { url: urlTangTinhCham, title: 'Táng Tinh Châm', so: soLieuHao.tang_tinh_cham, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Chín cây kim, chôn chín vì sao.' },
-  ps_cc: { url: urlVoVi, title: 'Vô Vi', so: soLieuHao.luan_hoi_chau, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Không hề động. Chỉ là quanh nó, vạn vật tự tan biến.' },
+  xt_pc: { url: urlTangTinhCham, title: 'Táng Tinh Châm', noi: 1.26, giua: 0.45, so: soLieuHao.tang_tinh_cham, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Chín cây kim, chôn chín vì sao.' },
+  ps_cc: { url: urlVoVi, title: 'Vô Vi', noi: 1.08, cao: 0.8, so: soLieuHao.luan_hoi_chau, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Không hề động. Chỉ là quanh nó, vạn vật tự tan biến.' },
   ds_sd: { url: urlNghichLan, title: 'Nghịch Lân', so: soLieuHao.nghich_lan, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Rèn từ hai chiếc vảy ngược nơi cổ Lạc Long Quân. Ai chạm vào, rồng nổi giận.' },
   xt_pl: { url: urlThaiSo, title: 'Thái Sơ', so: soLieuHao.thai_so, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Tịch Diệt là kết thúc, Thái Sơ là khởi đầu.' },
 };
@@ -430,6 +430,61 @@ const protoCache = new Map();
 const VONG_R = 2.6;
 const CAO_TREN_DAI = 0.86;
 const MAY_DAI = [0.56, 2.75, 5.85];
+// HUY 2026-12-24: thần binh phải chiếm ít nhất 75% khung. Ống kính tự lại gần từng món tới khi dáng món đó (không tính hào quang)
+// cao bằng CAO_KHUNG màn hình, hoặc rộng vừa khoảng trống giữa cột biểu tượng và bảng tên. GIUA_KHUNG: tâm món ở đâu theo chiều cao.
+const CAO_KHUNG = 0.86;
+const LAC = 0.18;
+const GIUA_KHUNG = 0.49;
+// Cột biểu tượng xếp hai hàng dọc theo nghề: trái Đấu sĩ rồi Pháp sư, phải Xạ tiễn rồi Tán tu
+const O_NGHE = { dau_si: [1, 1], xa_tien: [2, 1], phap_su: [1, 6], tan_tu: [2, 6] };
+const doDaXep = {};
+function oBieuTuong(w, idx) {
+  if (idx === 0) for (const k in doDaXep) delete doDaXep[k];
+  const nghe = O_NGHE[w.jobId] ? w.jobId : 'tan_tu';
+  const thu = (doDaXep[nghe] = (doDaXep[nghe] ?? -1) + 1);
+  return `grid-column:${O_NGHE[nghe][0]};grid-row:${O_NGHE[nghe][1] + thu}`;
+}
+// Dáng vũ khí ở chỗ bày: một nhúm điểm trên bề mặt, đủ để tính nó chiếm bao nhiêu màn hình
+function doKhung(tiltHolder, model) {
+  tiltHolder.updateMatrixWorld(true);
+  const diem = [];
+  const v = new THREE.Vector3();
+  let tong = 0;
+  model.traverse((o) => (tong += o.isMesh ? o.geometry.attributes.position.count : 0));
+  const buoc = Math.max(1, Math.floor(tong / 2500));
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i += buoc) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      // Món luôn đung đưa qua lại LAC radian: tính cả hai đầu để không lúc nào thò ra ngoài khung
+      for (const g of [-LAC, LAC]) diem.push(v.x * Math.cos(g) + v.z * Math.sin(g), v.y, v.z * Math.cos(g) - v.x * Math.sin(g));
+    }
+  });
+  return diem.length ? { diem } : null;
+}
+// Chỗ đứng của ống kính (nhìn thẳng) để dáng đó cao đúng tỉ lệ `cao` hoặc rộng đúng `rong` của màn hình, tâm ở (gx, gy), 0..1
+function tinhChoNgam({ diem }, tan, tiLe, cao, rong, gx, gy) {
+  let x = 0;
+  let y = 0;
+  let z = 4;
+  for (let lan = 0; lan < 14; lan++) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < diem.length; i += 3) {
+      const sau = Math.max(0.3, z - diem[i + 2]) * tan * 2;
+      const u = 0.5 + (diem[i] - x) / (sau * tiLe);
+      const w = 0.5 - (diem[i + 1] - y) / sau;
+      if (u < x0) x0 = u;
+      if (u > x1) x1 = u;
+      if (w < y0) y0 = w;
+      if (w > y1) y1 = w;
+    }
+    x += ((x0 + x1) / 2 - gx) * z * tan * 2 * tiLe;
+    y -= ((y0 + y1) / 2 - gy) * z * tan * 2;
+    z = Math.max(0.9, z * Math.max((y1 - y0) / cao, (x1 - x0) / rong));
+  }
+  return { x, y, z };
+}
 const greyTexCache = new WeakMap();
 
 function buildProceduralShortSword() {
@@ -1133,7 +1188,7 @@ export class WeaponCarousel3D {
         <aside class="wc-left-rail" data-native-touch>
           ${CAROUSEL_WEAPONS.map(
             (w, idx) => `
-            <button type="button" class="wc-emblem" data-idx="${idx}" title="${w.title} (${w.jobLabel})">
+            <button type="button" class="wc-emblem${w.sapRaMat ? ' sap' : ''}" data-idx="${idx}" style="${oBieuTuong(w, idx)}" aria-label="${w.shortName}" title="${w.title} (${w.jobLabel})">
               <span class="wc-chevron">❯</span>
               <span class="wc-emblem-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${w.iconSvg}</svg></span>
               <span class="wc-emblem-txt">
@@ -1152,7 +1207,7 @@ export class WeaponCarousel3D {
           <p class="wc-card-desc"></p>
           <div class="wc-stat-rows"></div>
           <div class="wc-card-btn-row">
-            <button type="button" class="wc-ghost-btn wc-back-inline" data-back-step="element">‹ Ngũ Hành</button>
+            <button type="button" class="wc-ghost-btn wc-back-inline" data-back-step="element" aria-label="Về bước Ngũ Hành">‹</button>
             <button type="button" id="btn-carousel-launch" class="wc-launch-btn">XUẤT CHIẾN</button>
           </div>
         </section>
@@ -1888,6 +1943,8 @@ export class WeaponCarousel3D {
         }
       });
       tiltHolder.add(meshClone);
+      tiltHolder.rotation.y = ttbDat?.quay ?? w.yawBias ?? 0;
+      const khung = doKhung(tiltHolder, meshClone);
       let hao = null;
       if (HAO_QUANG[w.id]) {
         this.phongGuong ??= phongPhanChieu(this.renderer);
@@ -1904,6 +1961,11 @@ export class WeaponCarousel3D {
           depthWrite: false,
         });
         astralRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.018, 8, 36), rMat);
+        if (khung) {
+          let xa = 0;
+          for (let j = 0; j < khung.diem.length; j += 3) xa = Math.max(xa, Math.hypot(khung.diem[j], khung.diem[j + 1]));
+          astralRing.scale.setScalar(xa / 0.56);
+        }
         tiltHolder.add(astralRing);
       }
 
@@ -1916,6 +1978,7 @@ export class WeaponCarousel3D {
         slot,
         tiltHolder,
         meshClone,
+        khung,
         mats: clonedMats,
         hao,
         astralRing,
@@ -2127,9 +2190,7 @@ export class WeaponCarousel3D {
 
     // "Đại Kiếm" thành "Đại kiếm"
     const thuong = (t) => t[0] + t.slice(1).toLowerCase();
-    this.statRowsEl.innerHTML = [['Loại vũ khí', ttb.loai || w.shortName], ['Class', w.jobLabel]]
-      .map(([k, val]) => `<div class="wc-stat-row"><span>${k}</span><b>${thuong(val)}</b></div>`)
-      .join('');
+    this.statRowsEl.innerHTML = `<b>${thuong(ttb.loai || w.shortName)}</b><i></i><b>${thuong(w.jobLabel)}</b>`;
   }
 
   _emitCinemaSparks(origin, count = 18) {
@@ -2175,7 +2236,34 @@ export class WeaponCarousel3D {
       // Món có hào quang: máy hạ thấp, lại gần, để nhìn ngước lên thần binh chứ không phải nhìn xuống đồ để bàn
       this.wantCamPos.add(_v1.set(-0.06, -1.0, -1.15).multiplyScalar(this.toi));
       this.wantCamLook.add(_v1.set(-0.1, 0.33, 0).multiplyScalar(this.toi));
+      this._ngamGan(swayX, swayY);
     }
+  }
+
+  // Đưa ống kính lại gần món đang chọn cho đầy khung, đặt món vào giữa khoảng trống của màn hình
+  _ngamGan(swayX, swayY) {
+    const k = this.weaponNodes[this.selectedIdx]?.khung;
+    const cam = this.rig?.camera;
+    if (!k || !cam) return;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    if (k.W !== W || k.H !== H) {
+      const cot = this.el.querySelector('.wc-left-rail').getBoundingClientRect();
+      const bang = this.el.querySelector('.wc-stat-card').getBoundingClientRect();
+      if (!cot.width || !bang.width) return;
+      const trai = cot.right + 8; // mũi tên trái trong suốt, món rộng được lấn qua
+      const phai = bang.left + 10;
+      const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+      // cao: riêng Vô Vi thấp hơn, chuỗi hạt không được trông to hơn nỏ hay kích (HUY). noi: món xòe ngang được lấn sang hai bên bấy nhiêu lần, chỗ đó nằm trên bảng tên nên không che chữ
+      const { noi = 1, giua = GIUA_KHUNG, cao = CAO_KHUNG } = THIEN_THAN_BINH[this.weaponNodes[this.selectedIdx].cfg.id] || {};
+      const cho = tinhChoNgam(k, tan, W / H, cao, ((phai - trai) * noi) / W, (trai + phai) / 2 / W, giua);
+      Object.assign(k, { W, H, cho });
+    }
+    const x = this.anchorPos.x + k.cho.x;
+    const y = this.anchorPos.y + DAI.cao + CAO_TREN_DAI + k.cho.y;
+    const z = this.anchorPos.z + DAI.z;
+    this.wantCamLook.set(x, y, z);
+    this.wantCamPos.set(x + swayX, y + 0.12 + swayY, z + k.cho.z);
   }
 
   get nutXuatChien() {
@@ -2444,11 +2532,11 @@ export class WeaponCarousel3D {
           const o = Math.min(1, (Math.abs(lech) * this.weaponNodes.length) / (Math.PI * 2));
           const focus = 1 - o * o * (3 - 2 * o);
           const goc = lech + Math.sign(lech) * 0.16 * o * (1 - Math.abs(lech) / Math.PI) - this.ringAngle;
-          const bob = Math.sin(this.time * 2.2 + n.index * 0.9) * 0.045;
+          const bob = Math.sin(this.time * 2.2 + n.index * 0.9) * 0.022; // máy ở gần, nhấp nhô ít thôi
           n.slot.position.set(Math.sin(goc) * VONG_R, bob, Math.cos(goc) * VONG_R);
           n.slot.scale.setScalar(0.66 + focus * 0.34);
 
-          const targetSpin = -this.ringAngle + (THIEN_THAN_BINH[n.cfg.id]?.quay ?? n.cfg.yawBias) + Math.sin(this.time * 1.35 + n.index) * 0.18;
+          const targetSpin = -this.ringAngle + (THIEN_THAN_BINH[n.cfg.id]?.quay ?? n.cfg.yawBias) + Math.sin(this.time * 1.35 + n.index) * LAC;
           n.tiltHolder.rotation.y = targetSpin;
           if (n.astralRing) {
             n.astralRing.rotation.z = this.time * 1.4;

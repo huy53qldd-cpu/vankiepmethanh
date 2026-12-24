@@ -575,74 +575,44 @@
   }
 
   .wc-left-rail {
-    left: calc(var(--mep-t) - 4px);
-    top: 0;
-    bottom: 0;
-    transform: none;
-    gap: 7px;
-    max-height: none;
-    padding-block: 10px;
-  }
-  .wc-emblem {
-    flex: none;
-    min-width: 160px;
-    min-height: 46px;
-    padding: 4px 12px 4px 4px;
-  }
-  .wc-emblem-ico {
-    width: 30px;
-    height: 30px;
-  }
-  .wc-emblem-ico svg {
-    width: 21px;
-    height: 21px;
-  }
-  .wc-emblem-txt b {
-    font-size: 15px;
-  }
-  .wc-emblem-txt small {
-    font-size: 12px;
-  }
-  .wc-chevron {
-    display: none;
+    left: var(--mep-t);
+    grid-template-columns: repeat(2, 46px);
+    grid-template-rows: repeat(4, 46px) 2px repeat(3, 46px);
+    gap: 5px;
+    padding-block: 6px;
   }
   .wc-spin-arrow {
-    width: 46px;
-    height: 70px;
-    font-size: 32px;
+    width: 44px;
+    height: 64px;
+    font-size: 30px;
   }
   .wc-prev {
-    left: calc(var(--mep-t) + 178px);
+    left: calc(var(--mep-t) + 103px);
   }
   .wc-next {
-    right: calc(var(--mep-p) + min(360px, 41vw) + 8px);
+    right: var(--mep-p);
+    top: 36%;
   }
   .wc-stat-card {
     right: var(--mep-p);
-    width: min(330px, 38vw);
+    bottom: var(--mep-d);
+    width: min(236px, 27vw);
   }
   .wc-card-title {
     font-size: 23px;
   }
-  .wc-stat-row {
+  .wc-card-desc {
+    font-size: 14px;
+  }
+  .wc-stat-rows {
     font-size: 13px;
   }
-  .wc-launch-btn,
-  .wc-back-inline {
+  .wc-launch-btn {
     min-height: 46px;
-    font-size: 15px;
-  }
-  .wc-stat-card .wc-launch-btn {
     padding-inline: 6px;
     font-size: 13px;
     letter-spacing: 0.02em;
     white-space: nowrap;
-  }
-  .wc-back-inline {
-    font-size: 14px;
-  }
-  .wc-launch-btn {
-    letter-spacing: 0.06em;
   }
 }
 
@@ -652,25 +622,11 @@
     padding: 4px 10px 4px 7px;
     font-size: 13px;
   }
-  .wc-emblem {
-    min-width: 150px;
-  }
-  .wc-prev {
-    left: calc(var(--mep-t) + 184px);
-  }
-  .wc-stat-row {
-    font-size: 12px;
-  }
-  .wc-back-inline {
-    padding-inline: 10px;
-    font-size: 13px;
+  .wc-card-title {
+    font-size: 20px;
   }
   .wc-launch-btn {
-    padding-inline: 8px;
-    white-space: nowrap;
-  }
-  .wc-spin-arrow {
-    width: 46px;
+    font-size: 12px;
   }
   /* Cụm nút tay phải thu nhỏ theo vòng cung sát góc để khỏi che chỗ đánh nhau; nút nhỏ nhất vẫn 58 px */
   #btn-attack {
@@ -784,19 +740,19 @@
   }
 }
 
-/* Safari còn hiện thanh địa chỉ: bảng chỉ số ở Đài Thần Binh nhường chỗ cho thêm dòng */
-@media (max-height: 350px) and (min-width: 741px) {
-  .wc-stat-card {
-    padding-block: 9px;
+/* Màn thấp (Safari còn hiện thanh địa chỉ): bảy hàng biểu tượng vẫn vừa một màn */
+@media (max-height: 375px) {
+  .wc-left-rail {
+    grid-template-rows: repeat(4, 44px) 0 repeat(3, 44px);
+    gap: 2px 5px;
+    padding-block: 2px;
   }
-  .wc-launch-btn,
-  .wc-back-inline {
-    min-height: 46px;
-    padding-block: 6px;
+  .wc-card-desc {
+    margin: 3px 0 5px;
+    font-size: 13px;
   }
-  .wc-stat-row {
-    padding-block: 1px;
-    font-size: 12.5px;
+  .wc-stat-rows {
+    margin-bottom: 7px;
   }
 }
 

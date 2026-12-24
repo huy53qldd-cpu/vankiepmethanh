@@ -3,6 +3,14 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-24, chữ tên game ở cảnh cuối phim mở đầu (HUY duyệt mẫu chữ), chưa commit, chờ HUY xem hiệu ứng:** ảnh `docs/anh-chup/phim_hien_ten_game.jpg`.
+  - Chữ Gemini vẽ `nguon-hinh/phim-mo-dau/ten_d_ngoc_vang.webp`, tách thành hai dòng nền trong bằng `tools/tach_chu_ten_game.py`. Các bản bị loại và lý do: `docs/hinh-dich/DonHang_ChuTenGame.md`.
+  - Hiệu ứng ở `src/ui/phimTen.js`; mốc giây ở `src/data/phim_mo_dau.json` cảnh 31, mục `ten` (`quet` đường kiếm từng dòng, `no` nhịp trống chốt, `luot` ánh sáng lướt). Cảnh dài 7 giây (trước 4,5).
+  - Đã chạy hết cảnh, tự đóng, không lỗi, ở khung 926x428 và 667x331. FPS và iPhone thật chưa đo: máy thử không có card hình.
+- **2026-12-24, chia lại màn Đài Thần Binh (HUY: vũ khí phải chiếm ít nhất 75% khung):** ảnh `docs/anh-chup/dai_than_binh_75_khung.jpg`.
+  - Ống kính tự lại gần từng món cho đầy màn: `doKhung`, `tinhChoNgam`, `_ngamGan` trong `src/ui/WeaponCarousel3D.js`. Chỉnh cỡ ở `CAO_KHUNG`; món xòe ngang chỉnh `noi`, `giua` trong `THIEN_THAN_BINH`. KHÔNG phóng model, nên hào quang giữ đúng tỉ lệ.
+  - Danh sách còn hai cột biểu tượng thấy đủ 14 món, không phải cuộn (`O_NGHE`). Bảng tên không khung, góc phải dưới. Hai bước kia trên điện thoại chỉ hiện số.
+  - Đo ở khung iPhone 13 Pro Max có chừa tai thỏ: dáng vũ khí cao 76% tới 94% màn hình, riêng Táng Tinh Châm (xòe ngang) 69% tới 80% theo nhịp đung đưa. Màn rất hẹp như iPhone SE thì món xòe ngang chỉ khoảng 60% tới 74%. iPhone thật chưa thử.
 - **2026-12-24, chạy thử giai đoạn 3 trên máy tính:** máy tự chơi một mạch map 1 tới 11 có thiên kiếp và chọn nghề Đấu sĩ; Xạ tiễn, Pháp sư chơi map 9, 10 từ bản lưu tầng 10. Không lỗi trang.
   - Sửa `src/map/MazeGen.js`: cầu đá trước cửa boss Map 1 bị một hàng tường chắn, trước đây không thể qua Map 1 bằng đường bình thường. Ảnh `docs/anh-chup/map1_cau_da_da_thong.jpg`.
   - Sửa `src/map/MapView.js` (`clearSpot`), `src/core/SealQuest.js`: quái đi xuyên nhà, thuyền, cột đá nên đồ và ấn triện có thể rơi vào giữa vật cứng, người chơi không với tới. Nay đồ luôn rơi ra ngoài.
