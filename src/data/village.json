@@ -7,12 +7,12 @@
   "center": [18, 18],
   "spawn": [21.9, 21.6],
   "spawnYawDeg": -129,
-  "gate": { "x": 11.9, "z": 21.8, "use": 3.2, "action": "Vào mê thành" },
+  "gate": { "x": 11.9, "z": 21.8, "use": 3.2, "action": "Vào mê trận" },
   "npcs": [
     { "id": "thu_tu", "name": "Ông Thủ Từ", "role": "Kho đồ Đình Làng", "x": 13.9, "z": 15.7, "face": 35, "use": 2.6, "action": "Mở kho", "hello": "Giếng đình cạn trơ đáy mấy hôm nay rồi con ạ. Đồ đạc cứ gửi ở đình, già giữ cho." },
     { "id": "tien_chi", "model": "thu_tu", "_modelNote": "Tạm mượn dáng Ông Thủ Từ, chờ Gemini vẽ hình và chân dung riêng", "name": "Cụ Tiên Chỉ", "role": "Giao nhiệm vụ", "x": 16.4, "z": 13.4, "face": 20, "use": 2.6, "action": "Nhiệm vụ", "hello": "Hương ước làng ta: việc khó cùng gánh, có công thì có thưởng. Con xem việc nào vừa sức thì nhận." },
     { "id": "tho_ren", "name": "Thợ Rèn Đa Sỹ", "role": "Tôi luyện · Phân giải", "x": 20.4, "z": 12.6, "face": -39, "use": 2.7, "action": "Rèn đồ", "hello": "Mạch đất nghẹt làm lửa bễ cũng lụi bớt. Đưa binh khí đây chú tôi lại cho cứng tay!" },
-    { "id": "thay_dia_ly", "name": "Thầy Địa Lý", "role": "Long mạch & Chọn tầng", "x": 14.8, "z": 19.4, "face": 82, "use": 2.6, "action": "Long mạch", "hello": "Qua giếng đá ong cổ này, lão dẫn con vào từng Huyệt Mê Thành đã mở." },
+    { "id": "thay_dia_ly", "name": "Thầy Địa Lý", "role": "Long mạch & Chọn tầng", "x": 14.8, "z": 19.4, "face": 82, "use": 2.6, "action": "Long mạch", "hello": "Qua giếng đá ong cổ này, lão dẫn con vào từng Huyệt Mê Trận đã mở." },
     { "id": "ong_lang", "model": "ong_lang", "name": "Ông Lang", "role": "Bốc thuốc · Luyện đan", "x": 23.6, "z": 16.3, "face": -45, "use": 2.7, "action": "Bốc thuốc", "hello": "Nguồn nước cạn làm thảo dược héo rũ cả. Nam dược trị Nam nhân, cần gì cứ hỏi lão." },
     { "id": "ba_hang", "name": "Bà Hàng Chợ Phiên", "role": "Mua bán trang bị", "x": 18.2, "z": 25.4, "face": 135, "use": 2.6, "action": "Mua bán", "hello": "Giếng làng khô khốc, may vẫn còn ít binh khí tốt để dành cho con đây." },
     { "id": "lam", "model": "lam", "name": "Cô Lái Đò Lam", "role": "Bến đò Sông Nước", "x": 18.6, "z": 8.2, "face": 48, "use": 2.7, "action": "Hỏi đò Long Mạch", "afterMap10": true, "hello": "Nước mạch đã dâng về ao sen! Bước xuống bến đò, em chèo đưa người xuôi dòng Sông Hồng." }

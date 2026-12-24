@@ -1,6 +1,6 @@
 # Đơn hàng hình mẫu NPC Thầy địa lý (việc 3.1, HUY chọn làm ngay 2026-12-12)
 
-Vai trò trong game: người đứng ở làng Thát Đoài, đưa người chơi vào các tầng mê thành đã mở (GDD 8: "Thầy địa lý: dịch chuyển tới tầng đã qua"; GDD 2.3 gọi là "Trận pháp sư", cùng một vai). Hiện bảng chọn map đang tạm đặt ở cổng làng; có model thì chuyển sang ông.
+Vai trò trong game: người đứng ở làng Thát Đoài, đưa người chơi vào các tầng mê trận đã mở (GDD 8: "Thầy địa lý: dịch chuyển tới tầng đã qua"; GDD 2.3 gọi là "Trận pháp sư", cùng một vai). Hiện bảng chọn map đang tạm đặt ở cổng làng; có model thì chuyển sang ông.
 
 Đường đi: Gemini 4 Neon vẽ 4 mẫu → HUY chọn → Gemini vẽ riêng mẫu đã chọn ở tư thế chữ A → HUY dựng 3D trên Tencent HY 3D (HUY tự bấm) → Claude gắn xương, tạo dáng đứng thở như người làng khác, ghép vào làng.
 

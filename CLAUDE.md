@@ -1,9 +1,9 @@
-# CLAUDE.md – Vạn Kiếp Mê Thành
+# CLAUDE.md – Lạc Hồng Diễn Ca
 
 Claude Code tự đọc file này mỗi phiên. Đọc hết trước khi làm bất cứ việc gì.
 
 ## Vai trò
-Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, làm game nhập vai web 3D tiên hiệp Việt "Vạn Kiếp Mê Thành", ưu tiên chơi trên điện thoại (màn hình ngang).
+Bạn là AI CHÍNH của dự án: game developer chuyên Three.js và VFX, làm game nhập vai web 3D tiên hiệp Việt "Lạc Hồng Diễn Ca", ưu tiên chơi trên điện thoại (màn hình ngang).
 
 ## Đọc trước mỗi phiên
 1. `GDD.md` – thiết kế game (nguồn sự thật duy nhất). Mục 14 là nhật ký quyết định.

@@ -3,6 +3,7 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-24, đổi tên game thành LẠC HỒNG DIỄN CA (HUY yêu cầu):** tên cũ Vạn Kiếp Mê Thành. Chữ "Mê Thành" trong truyện và giao diện thành "Mê Trận". GIỮ NGUYÊN địa chỉ GitHub, link game, tên thư mục, `vkmt_save`, `window.__vkmt` (đổi là mất bản lưu của người chơi). Nhật ký cũ, `docs/gemini`, `docs/TroChuyen*` không sửa.
 - **2026-12-24, file gốc của game đã dời chỗ:** GLB gốc từ Tencent, hình gốc từ Gemini và thư mục `weapon` chuyển từ `Downloads` sang `D:\VanKiepMeThanh-file-goc\Downloads\` (máy công ty, 148 file, giữ nguyên tên). Chỗ nào trong tài liệu ghi GLB, hình gốc ở `Downloads` thì tìm ở đây. Clip mẫu .mp4 vẫn ở `Downloads`.
 - **2026-12-24, trả lại màn chọn Nam / Nữ bản cũ, đưa ra sau Đài Thần Binh (HUY yêu cầu):** bản khung xương múa quá nặng và hiệu ứng không ưng, đã gỡ khỏi game. ĐỪNG nối lại.
   - Thứ tự mới: Ngũ Hành → Đài Thần Binh → Nam / Nữ → XUẤT CHIẾN (`STEPS` trong `src/ui/WeaponCarousel3D.js`). Nút xuất chiến, chữ báo tải cảnh nằm ở bước Nam / Nữ (`nutXuatChien`). Mở "Đài Thần Binh 3D" từ menu trong trận (`chiVuKhi`) thì chọn vũ khí xong xuất chiến luôn.

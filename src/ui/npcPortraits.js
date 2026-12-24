@@ -47,7 +47,7 @@ export const NPC_META = {
     portrait: thayDiaLyUrl,
     title: 'Thầy Địa Lý',
     seal: 'ĐỊA ĐỒ',
-    subtitle: 'Giếng Đá Ong Cổ · Khai mở Huyệt Mê Thành & Sổ Long Mạch',
+    subtitle: 'Giếng Đá Ong Cổ · Khai mở Huyệt Mê Trận & Sổ Long Mạch',
     greet: (name) => (name ? `${name} thiếu hiệp, la bàn Đông Sơn đã chỉ rõ long mạch biến động qua từng tầng!` : 'La bàn Đông Sơn đã chỉ rõ long mạch biến động qua từng tầng!'),
   },
   lam: {

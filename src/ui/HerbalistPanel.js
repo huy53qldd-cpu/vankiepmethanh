@@ -143,7 +143,7 @@ export class HerbalistPanel {
     const ok = inv.buyPill(def, pillId);
     if (ok) {
       this.sound?.play('nhat_tien');
-      this.speech = `Đã gói xong 1 phần ${def.name}! Vào Mê Thành gặp nguy cấp nhớ dùng ngay cho nóng nhé.`;
+      this.speech = `Đã gói xong 1 phần ${def.name}! Vào Mê Trận gặp nguy cấp nhớ dùng ngay cho nóng nhé.`;
       this._triggerAlchemySmoke(`ĐÃ BỐC ${def.name.toUpperCase()}`, 'moc');
     } else {
       this.sound?.play('nut');

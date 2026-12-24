@@ -171,7 +171,7 @@ export class QuestLog {
     return { ok: true, items };
   }
 
-  // Một con quái vừa chết trong mê thành
+  // Một con quái vừa chết trong mê trận
   onKill(m, mapDef) {
     if (m.boss) return;
     const chief = m.leader || !!m.specialRank;

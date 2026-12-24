@@ -468,7 +468,7 @@ function syncVillageStory() {
   }
   if (!save.data.story?.hintVillageGate && save.data.char?.element) {
     save.setStoryFlag('hintVillageGate', true);
-    hud.toast('💡 Gợi ý tân thủ: Tiến qua Cổng Làng Đá Ong (phía Đông Bắc) để bước vào Mê Thành!', 4.2);
+    hud.toast('💡 Gợi ý tân thủ: Tiến qua Cổng Làng Đá Ong (phía Đông Bắc) để bước vào Mê Trận!', 4.2);
   }
 }
 
@@ -691,7 +691,7 @@ const menu = new Menu(
       },
     },
     {
-      label: () => `Chọn Huyệt Mê Thành (Đang ở Tầng ${game.mapDef.index}/${MAPS.length})`,
+      label: () => `Chọn Huyệt Mê Trận (Đang ở Tầng ${game.mapDef.index}/${MAPS.length})`,
       show: () => !trib.active,
       act: () => {
         if (game.bossRoom?.boss?.awake) {
@@ -1056,7 +1056,7 @@ const jobMenu = new Menu(
 );
 const needJob = () => game.realm.realm >= 1 && !game.player.job;
 
-// Giao diện 5: Địa Đồ Sổ Long Mạch & Chọn Huyệt Mê Thành (Thầy Địa Lý & Cô Lái Đò Lam)
+// Giao diện 5: Địa Đồ Sổ Long Mạch & Chọn Huyệt Mê Trận (Thầy Địa Lý & Cô Lái Đò Lam)
 const soLongMach = new LongMachPanel({
   el: document.getElementById('so-long-mach'),
   maps: MAPS,

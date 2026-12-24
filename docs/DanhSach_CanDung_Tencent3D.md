@@ -1,4 +1,4 @@
-# SỔ TAY & DANH SÁCH CẦN DỰNG 3D (TENCENT HY 3D) — VẠN KIẾP MÊ THÀNH
+# SỔ TAY & DANH SÁCH CẦN DỰNG 3D (TENCENT HY 3D) — LẠC HỒNG DIỄN CA
 
 > ⚡ **BẢNG TƯƠNG TÁC LÀM NHANH (CLICK TÊN FILE HIỆN ẢNH + CHUỘT PHẢI COPY ĐƯỜNG DẪN):**
 > - Mở trực tiếp file HTML tại gốc dự án: **[danh-sach-3d.html](../danh-sach-3d.html)** *(hoặc trên trình duyệt dev: `http://localhost:5173/danh-sach-3d.html`)*.

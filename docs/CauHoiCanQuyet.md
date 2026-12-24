@@ -120,7 +120,7 @@ Nhật ký ngày 2026-12-04 đã chốt hướng làm; số liệu vẫn ⚠.
 - **A (đề xuất):** Duyệt số hiện tại làm số khởi điểm, cân lại khi chơi thử giai đoạn 2.
 - B: Để ⚠ tới giai đoạn 2.
 
-**25. Kẻ đứng sau mê thành** (GDD 10)
+**25. Kẻ đứng sau mê trận** (GDD 10)
 - **A (đề xuất):** Tàn hồn Cao Biền, đúng như GDD ghi (bùa trấn yểm thức tỉnh, Thiên Linh Cái do hắn luyện, "ma tôn" chính là Cao Biền, thiên kiếp có Lôi Công và mặt trống đồng trên trời).
 - B: Giữ bí mật, quyết khi viết cốt truyện giai đoạn 3.
 

@@ -11,7 +11,7 @@
       "trigger": "map_start",
       "once": true,
       "lines": [
-        { "speaker": "su_phu", "text": "Con tỉnh rồi à. Trận ngũ hành đã vỡ, mê thành này vừa trồi lên từ lòng đất." },
+        { "speaker": "su_phu", "text": "Con tỉnh rồi à. Trận ngũ hành đã vỡ, mê trận này vừa trồi lên từ lòng đất." },
         { "speaker": "nguoi_choi", "text": "Sư phụ... người vẫn còn đây?" },
         { "speaker": "su_phu", "text": "Chỉ là chút tàn hồn trong ngọc bội. Tìm ba ấn triện trên người lũ yêu thú mạnh nhất, cửa trong mới mở." }
       ]

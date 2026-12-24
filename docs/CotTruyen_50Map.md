@@ -1,6 +1,6 @@
 # Cốt truyện xuyên suốt 50 map: CỨU RỒNG (HUY duyệt 2026-12-13, nâng cấp 2026-12-16)
 
-Trạng thái: **ĐÃ DUYỆT** (T1 A, T2 A, T3 A; bổ sung cơ chế "Trận đè lên trận", Huyệt Mê Thành và thiết kế Cọc Trấn Yểm 2026-12-16). Giữ khung 5 hồi, boss cuối vùng và quy tắc văn hóa của GDD mục 2.5 và 10.
+Trạng thái: **ĐÃ DUYỆT** (T1 A, T2 A, T3 A; bổ sung cơ chế "Trận đè lên trận", Huyệt Mê Trận và thiết kế Cọc Trấn Yểm 2026-12-16). Giữ khung 5 hồi, boss cuối vùng và quy tắc văn hóa của GDD mục 2.5 và 10.
 
 ## 1. Cả game trong một câu
 
@@ -8,9 +8,10 @@ Trạng thái: **ĐÃ DUYỆT** (T1 A, T2 A, T3 A; bổ sung cơ chế "Trận �
 
 Long mạch vì vậy không còn là vệt sáng trang trí. Nó là **nhân vật chính thứ hai**: lúc đầu xám tro nằm im như đá, càng nhổ cọc càng ấm sáng và đập mạnh dần.
 
-### Vì sao gọi là "Vạn Kiếp Mê Thành"?
-- **Mê Thành (Huyệt Mê Trận)**: Mỗi cây cọc trấn yểm đâm xuống một danh thắng làm địa khí quanh huyệt xoắn vặn thành một **ảo cảnh phong thủy đổi lối liên tục**, nhốt sinh linh và yêu thú bên trong. Thầy địa lý ở quê nhà **Làng Thát Đoài** mượn mạch ngầm giếng cổ để đưa nhân vật đi xuyên lòng đất tới từng huyệt cọc khắp Bắc – Trung – Nam.
-- **Vạn Kiếp**: Vừa là ngàn năm thân rồng chịu kiếp nạn bị đóng đinh khóa mạch, vừa là những lần độ **Thiên Kiếp** dưới mặt trống đồng Đông Sơn của chính người tu luyện để đủ sức đi tới huyệt cuối cùng.
+### Vì sao gọi là "Lạc Hồng Diễn Ca"? (HUY đổi tên và duyệt lời 2026-12-24, trước đó là Vạn Kiếp Mê Thành)
+- **Lạc Hồng**: dòng giống Lạc Long Quân và họ Hồng Bàng. Con rồng nằm dưới đất Việt chính là **Lạc Long Quân** hóa thân (phim mở đầu), nên nhổ cọc cứu rồng là chuyện con cháu Lạc Hồng cứu tổ tiên mình. Chim Lạc trên đai đồng, trên mặt trống và trên ấn tông môn là dấu của dòng giống ấy.
+- **Diễn Ca**: lối kể sử bằng thơ của người Việt. Cọc đồng đen ghim xuống làm rồng câm lặng, khúc ca của đất nước đứt thành 50 đoạn. Mỗi map là một **khúc**: nhổ được cọc thì khúc ấy cất lại, nhịp tim rồng làm nhịp trống, **thẻ tre ký ức** giữ lời, Lam chép vào **Sổ Long Mạch**. Khúc thứ 50 là khúc tiễn sư phụ, hát xong thì rồng bay lên.
+- **Huyệt Mê Trận** (tên cũ: Huyệt Mê Thành): mỗi cây cọc trấn yểm đâm xuống một danh thắng làm địa khí quanh huyệt xoắn vặn thành một **ảo cảnh phong thủy đổi lối liên tục**, nhốt sinh linh và yêu thú bên trong. Thầy địa lý ở quê nhà **Làng Thát Đoài** mượn mạch ngầm giếng cổ để đưa nhân vật đi xuyên lòng đất tới từng huyệt cọc khắp Bắc – Trung – Nam.
 
 | Vùng | Map | Phần thân rồng | Nhổ đủ 10 cọc thì |
 |---|---|---|---|

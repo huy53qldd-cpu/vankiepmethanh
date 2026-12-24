@@ -1437,7 +1437,7 @@ def build_html(rel_img_prefix: str) -> str:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Danh Sách Cần Dựng 3D (Tencent HY 3D) — Vạn Kiếp Mê Thành</title>
+<title>Danh Sách Cần Dựng 3D (Tencent HY 3D) — Lạc Hồng Diễn Ca</title>
 <style>
   :root {{
     --bg: #111318;
@@ -1881,7 +1881,7 @@ def build_html(rel_img_prefix: str) -> str:
 <header>
   <div class="top-row">
     <div>
-      <h1>🛠️ BẢNG DỰNG 3D NHANH (TENCENT HY 3D) — VẠN KIẾP MÊ THÀNH</h1>
+      <h1>🛠️ BẢNG DỰNG 3D NHANH (TENCENT HY 3D) — LẠC HỒNG DIỄN CA</h1>
     </div>
     <div class="hint-pill">
       👆 Click 1 lần vào tên file = Hiện ảnh ngay &nbsp;|&nbsp; 🖱️ Click chuột phải vào ảnh = Copy đường dẫn nạp Tencent 3D
@@ -2284,7 +2284,7 @@ renderList();
 
 def build_markdown() -> str:
     lines = [
-        "# SỔ TAY & DANH SÁCH CẦN DỰNG 3D (TENCENT HY 3D) — VẠN KIẾP MÊ THÀNH",
+        "# SỔ TAY & DANH SÁCH CẦN DỰNG 3D (TENCENT HY 3D) — LẠC HỒNG DIỄN CA",
         "",
         "> ⚡ **BẢNG TƯƠNG TÁC LÀM NHANH (CLICK TÊN FILE HIỆN ẢNH + CHUỘT PHẢI COPY ĐƯỜNG DẪN):**",
         "> - Mở trực tiếp file HTML tại gốc dự án: **[danh-sach-3d.html](../danh-sach-3d.html)** *(hoặc trên trình duyệt dev: `http://localhost:5173/danh-sach-3d.html`)*.",

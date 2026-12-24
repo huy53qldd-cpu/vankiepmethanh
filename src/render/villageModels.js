@@ -592,7 +592,7 @@ export function makeWell() {
   return root;
 }
 
-// ---------- 4. TƯỜNG ĐÁ ONG XỨ ĐOÀI & VÒM XOÁY CỔNG MÊ THÀNH ----------
+// ---------- 4. TƯỜNG ĐÁ ONG XỨ ĐOÀI & VÒM XOÁY CỔNG MÊ TRẬN ----------
 export function makeLateriteWall(len = 6.0, height = 1.85) {
   const root = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.52, height, len), LATERITE_MAT);

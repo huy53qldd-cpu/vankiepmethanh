@@ -1,5 +1,5 @@
 // src/vfx/effects/loi_kiep_giang.js
-// Tia set giang xuong cho canh Thien Kiep (Van Kiep Me Thanh)
+// Tia set giang xuong cho canh Thien Kiep (Lac Hong Dien Ca)
 
 import * as THREE from 'three';
 import { createToeHat } from './_khoi/toe_hat.js';

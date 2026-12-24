@@ -368,7 +368,7 @@ export class Village {
       return s;
     };
 
-    addFloatingLabel('Cổng Làng', 'Vào Huyệt Mê Thành', data.gate.x, 2.15, data.gate.z);
+    addFloatingLabel('Cổng Làng', 'Vào Huyệt Mê Trận', data.gate.x, 2.15, data.gate.z);
 
     for (const n of data.npcs) {
       const npc = n.id === 'thay_dia_ly' ? makeGeomancer() : M.makeNpc(n.model || n.id);
@@ -878,7 +878,7 @@ export class Village {
     this.buffalo.update(dt);
     this._updateDogs(dt, playerPos);
 
-    // Vòm xoáy Cổng Mê Thành & Lửa Lò Rèn Đa Sỹ
+    // Vòm xoáy Cổng Mê Trận & Lửa Lò Rèn Đa Sỹ
     this.mist.material.opacity = 0.68 + Math.sin(this.t * 2.1) * 0.14;
     this.fire.material.emissiveIntensity = 1.65 + Math.sin(this.t * 9.5) * 0.28 + Math.sin(this.t * 23) * 0.16;
 

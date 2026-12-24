@@ -1,4 +1,4 @@
-# PLAN – VẠN KIẾP MÊ THÀNH
+# PLAN – LẠC HỒNG DIỄN CA
 
 > File theo dõi tiến độ. GDD.md trả lời "game là gì", PLAN.md trả lời "đang làm đến đâu, ai làm, việc tiếp theo là gì".
 > Mỗi việc phải đủ nhỏ để làm xong và chạy thử được trong 1 phiên.

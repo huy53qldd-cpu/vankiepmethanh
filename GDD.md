@@ -1,4 +1,4 @@
-# VẠN KIẾP MÊ THÀNH – TÀI LIỆU THIẾT KẾ GAME (GDD)
+# LẠC HỒNG DIỄN CA – TÀI LIỆU THIẾT KẾ GAME (GDD)
 
 > File này là nguồn sự thật duy nhất của dự án. AI phải đọc lại file này ở đầu mỗi phiên làm việc.
 > Ký hiệu ⚠ ĐỀ XUẤT = phương án tạm, chủ dự án chưa duyệt. Khi gặp mục ⚠ chưa duyệt mà cần dùng tới, phải HỎI, không tự quyết.
@@ -388,7 +388,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
   - Ông lang: đan dược, Đột phá đan (cảm hứng "Nam dược trị Nam nhân").
   - Bà hàng chợ phiên: đổi hàng theo phiên (theo ngày).
   - Ông thủ từ: giữ kho đồ.
-  - Thầy địa lý: mượn mạch ngầm giếng cổ dịch chuyển tới các Huyệt Mê Thành (tầng) đã mở.
+  - Thầy địa lý: mượn mạch ngầm giếng cổ dịch chuyển tới các Huyệt Mê Trận (tầng) đã mở.
   - Lam (từ Hồi 2): cô lái đò nghe tiếng mạch nước, giữ Sổ Long Mạch để xem lại 50 huyệt cọc và các thẻ tre ký ức nhặt được.
   - Cụ Tiên Chỉ trước đình, giữ bảng hương ước: giao và trả nhiệm vụ.
 
@@ -441,7 +441,8 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 ## 10. CỐT TRUYỆN
 
 - Chi tiết từng map: `docs/CotTruyen_50Map.md` (HUY duyệt 2026-12-13, nâng cấp chi tiết 2026-12-16).
-- Bối cảnh **"Cứu Rồng – Trận đè lên trận"**: Đất Việt là thân rồng đang ngủ. Ngàn năm trước Cao Biền đóng 50 cây cọc đồng đen pha sắt hàn từ Tản Viên xuống Cửu Long để hút máu rồng cầu bất tử; tổ sư tông môn không thể nhổ thẳng (sợ đứt mạch rồng) nên khắc đè đai đồng chim Lạc Đông Sơn lên 49 cọc để giam ngược hồn Cao Biền vào giấc ngủ của rồng, còn cọc tâm thứ 50 rèn thành **viên ngọc bội chưởng môn**. Mỗi cây cọc làm địa khí quanh danh thắng xoắn vặn thành một **Huyệt Mê Thành** (ảo cảnh mê cung đổi lối liên tục).
+- Bối cảnh **"Cứu Rồng – Trận đè lên trận"**: Đất Việt là thân rồng đang ngủ. Ngàn năm trước Cao Biền đóng 50 cây cọc đồng đen pha sắt hàn từ Tản Viên xuống Cửu Long để hút máu rồng cầu bất tử; tổ sư tông môn không thể nhổ thẳng (sợ đứt mạch rồng) nên khắc đè đai đồng chim Lạc Đông Sơn lên 49 cọc để giam ngược hồn Cao Biền vào giấc ngủ của rồng, còn cọc tâm thứ 50 rèn thành **viên ngọc bội chưởng môn**. Mỗi cây cọc làm địa khí quanh danh thắng xoắn vặn thành một **Huyệt Mê Trận** (ảo cảnh mê cung đổi lối liên tục).
+- Tên game **Lạc Hồng Diễn Ca**: con rồng dưới đất Việt là Lạc Long Quân hóa thân; 50 cọc làm khúc ca của đất nước đứt thành 50 đoạn, mỗi map nhổ một cọc là nối lại một khúc.
 - Nhân vật chính là đệ tử cuối cùng sống sót sau đêm dư đảng tà phái đốt tông môn tìm cọc thứ 50, mang ngọc bội chứa tàn hồn sư phụ chạy về quê nhà **Làng Thát Đoài** (nơi giếng cổ đã cạn khô vì cọc số 1 ở Cúc Phương chặn mạch), rồi lần lượt đi nhổ từng cọc từ đầu tới đuôi rồng.
 - 5 hồi theo cảnh giới: báo thù diệt môn và khơi lại mạch giếng quê nhà → gặp cô lái đò Lam và sư huynh Khải trên sông Hồng → sự thật "Trận đè lên trận" (nhổ cọc giúp rồng hồi sức nhưng cũng mở lồng cho Cao Biền mạnh dần) → bị Khải giật mất ngọc bội ở Hải Vân vì Cao Biền giam hồn mẹ và em gái anh trong vạc đồng tầng 49 → Khải tỉnh ngộ tử chiến giữ cửa ở tầng 48, người chơi phá lò cứu hồn gia đình anh ở tầng 49 rồi đối mặt Cao Biền và đập vỡ ngọc bội (cọc thứ 50) ở tầng 50.
 - **Cây Cọc Trấn Yểm ở phòng Boss (map 1–49)**: Đinh đồng đen bát giác cao khoảng 2,8 m rạn chu sa đỏ âm ỉ theo nhịp tim rồng, ngang thân khóa vòng đai đồng vàng Đông Sơn khắc chim Lạc và số thứ tự 1–49 cùng 3 xích đồng ghim sàn, phần chân cọc biến đổi theo Ngũ Hành của tầng; dải vân rồng dưới sàn xám tro khi cọc còn cắm. Khi hạ Boss (Đồng Nhân Hộ Cọc giữ các tầng vùng 1; đỉnh tầng 10 theo thiết kế là Xương Cuồng / Mộc Tinh), trong 2,6 giây chờ mở cổng: đai Đông Sơn bừng sáng giật đứt xích, cọc trồi bật lên nứt vỡ tan biến, thắp sáng dải vân rồng màu vàng kim dẫn vào cổng sang tầng sau. Riêng tầng 50 chỉ có bệ hố cọc trống rỗng.
@@ -791,3 +792,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-22 | 5, 11 | Đài trống đồng Kim Quy (HUY duyệt 2026-12-21) đã vào bước chọn vũ khí: một đài lớn giữa sảnh, bỏ hết đĩa nhỏ, món hai bên chìm trong bóng tối, ánh sáng lòng trống theo màu hành, đổi vũ khí thì mặt trống xoay và đàn Chim Lạc bay lên một vòng |
 | 2026-12-22 | 5, 11 | HUY cho trưng Nghịch Lân và Thái Sơ lên Đài Thần Binh trước khi có lối đánh: hiện nhãn "Sắp ra mắt", khóa nút xuất chiến |
 | 2026-12-24 | 4.1, 5, 11 | HUY bỏ màn chọn tướng khung xương múa (quá nặng, hiệu ứng không ưng), trả lại hai tượng xám bản cũ: chạm vào thì hiện màu thật và vung kiếm. Thứ tự chọn đổi thành Ngũ Hành → Đài Thần Binh → Nam / Nữ → Xuất chiến |
+| 2026-12-24 | 1, 8, 10 | HUY đổi tên game từ Vạn Kiếp Mê Thành thành **Lạc Hồng Diễn Ca**, đổi luôn tên và cốt truyện liên quan. "Huyệt Mê Thành" trong truyện đổi thành "Huyệt Mê Trận". Địa chỉ web, kho GitHub, tên thư mục và khóa bản lưu `vkmt_*` giữ nguyên để không mất bản lưu. Ý nghĩa tên mới ở `docs/CotTruyen_50Map.md` mục 1, HUY duyệt lời 2026-12-24 |

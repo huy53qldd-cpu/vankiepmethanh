@@ -2,7 +2,7 @@
 
 > ⚡ **BẢNG DỰNG 3D NHANH (CLICK TÊN FILE HIỆN ẢNH + CHUỘT PHẢI COPY ĐƯỜNG DẪN):** Mở **[danh-sach-3d.html](../danh-sach-3d.html)** (`http://localhost:5173/danh-sach-3d.html`) → Tab **"Vũ Khí & Giáp (15)"** để xem ngay ảnh mẫu nền xám và copy đường dẫn Windows chỉ bằng 1 cú click chuột phải!
 
-Tài liệu này liệt kê đầy đủ **100% danh mục mô hình 3D (`.glb`) cần dựng** cho hệ thống Trang bị 50 Tầng của **Vạn Kiếp Mê Thành**, đồng bộ trực tiếp với `src/data/items/rarities.json` và `src/data/items/bases.json`.
+Tài liệu này liệt kê đầy đủ **100% danh mục mô hình 3D (`.glb`) cần dựng** cho hệ thống Trang bị 50 Tầng của **Lạc Hồng Diễn Ca**, đồng bộ trực tiếp với `src/data/items/rarities.json` và `src/data/items/bases.json`.
 
 ---
 

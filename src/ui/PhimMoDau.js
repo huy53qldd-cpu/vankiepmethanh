@@ -51,7 +51,7 @@ export class PhimMoDau {
     this.t = 0;
     this.chay = false;
     this.amI = 0;
-    document.fonts?.load("700 20px 'Playfair Display'", 'Vạn Kiếp').catch(() => {}); // xin phông trước hàng trăm file của game
+    document.fonts?.load("700 20px 'Playfair Display'", 'Lạc Hồng Diễn Ca').catch(() => {}); // xin phông trước hàng trăm file của game
     this.kho = new Map(); // tên -> Promise ảnh, chỉ giữ vài cảnh quanh cảnh đang chiếu
     this.dung();
     try {
@@ -76,7 +76,7 @@ export class PhimMoDau {
     const el = (this.el = document.createElement('div'));
     el.id = 'phim-mo-dau';
     el.innerHTML = `<canvas class="pm-hinh"></canvas><canvas class="pm-hat"></canvas><div class="pm-mep"></div>
-      <div class="pm-ten"><small>MƯỜI HAI THIÊN THẦN BINH</small><strong>VẠN KIẾP<br>MÊ THÀNH</strong></div>
+      <div class="pm-ten"><small>MƯỜI HAI THIÊN THẦN BINH</small><strong>LẠC HỒNG<br>DIỄN CA</strong></div>
       <div class="pm-loi" aria-live="polite"></div>
       <div class="pm-mo"><span>Chạm để bắt đầu</span><small>Nên bật tiếng và đeo tai nghe</small></div>
       <button type="button" class="pm-bo">Bỏ qua</button>

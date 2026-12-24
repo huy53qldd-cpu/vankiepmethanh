@@ -138,7 +138,7 @@ const SUGGESTED_NAMES = {
 // vòng xoay tự động nạp diện mạo bậc cao tương ứng cảnh giới nhân vật mà không cần sửa luồng UI.
 export const WEAPON_TIER_MODELS = {
   tiers: ['tan_thu', 'hoang', 'huyen', 'dia', 'thien'],
-  note: 'Binh khí Khởi Đầu · Diện mạo Hoàng → Huyền → Địa → Thiên mở dần theo 50 tầng Mê Thành',
+  note: 'Binh khí Khởi Đầu · Diện mạo Hoàng → Huyền → Địa → Thiên mở dần theo 50 tầng Mê Trận',
 };
 
 // Trên đài trưng Thiên Thần Binh (docs/DeXuat_ThienThanBinh.md); vào trận vẫn cầm vũ khí khởi đầu.
@@ -1062,7 +1062,7 @@ export class WeaponCarousel3D {
       <div class="wc-burst-flash"></div>
 
       <header class="wc-header">
-        <div class="wc-brand">VẠN KIẾP MÊ THÀNH · MẬT THẤT TỔ SƯ</div>
+        <div class="wc-brand">LẠC HỒNG DIỄN CA · MẬT THẤT TỔ SƯ</div>
         <div class="wc-hint" id="wc-step-hint"></div>
       </header>
 

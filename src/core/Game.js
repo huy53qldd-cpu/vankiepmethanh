@@ -887,7 +887,7 @@ export class Game {
     }
   }
 
-  // Mọi quái chết trong mê thành đều qua đây (gọi từ Monster.die)
+  // Mọi quái chết trong mê trận đều qua đây (gọi từ Monster.die)
   onMonsterDown(m) {
     if (this.benchmarking) return;
     const wait = m.slot ? respawnTime(m.slot) : 0;

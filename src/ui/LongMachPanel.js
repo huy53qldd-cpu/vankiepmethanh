@@ -2,7 +2,7 @@ import elements from '../data/elements.json';
 import story from '../data/story.json';
 import { renderNpcHeaderHtml } from './npcPortraits.js';
 
-// Giao diện 5: Địa Đồ Sổ Long Mạch & Chọn Huyệt Mê Thành (Thầy Địa Lý & Cô Lái Đò Lam)
+// Giao diện 5: Địa Đồ Sổ Long Mạch & Chọn Huyệt Mê Trận (Thầy Địa Lý & Cô Lái Đò Lam)
 // Phong cách Cuốn Địa Đồ Giấy Dó - Khảm Đồng Đông Sơn:
 // - Cột trái: Bản đồ Huyệt Rồng Việt Nam chữ S tương tác SVG (click trực tiếp từng huyệt long mạch).
 // - Cột phải: Bộ lọc theo Hồi (Hồi 1 Khởi Nguyên · Hồi 2 Sông Nước · Hồi 3 Biển Đảo), Thẻ Tre Ký Ức & Nút Xuất Phát ngay.
@@ -219,7 +219,7 @@ export class LongMachPanel {
     });
 
     if (!filteredMaps.length) {
-      this.cardsEl.innerHTML = `<p class="sm-empty-guide">Chưa thu thập được Thẻ Tre Ký Ức nào. Hãy tìm và phá các Hũ Cổ Kho Báu ẩn trong Mê Thành!</p>`;
+      this.cardsEl.innerHTML = `<p class="sm-empty-guide">Chưa thu thập được Thẻ Tre Ký Ức nào. Hãy tìm và phá các Hũ Cổ Kho Báu ẩn trong Mê Trận!</p>`;
       return;
     }
 

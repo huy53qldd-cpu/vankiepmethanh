@@ -118,7 +118,7 @@
   display: flex;
 }
 .pm-ten small {
-  margin-bottom: 1.2vh;
+  margin-bottom: 0;
   font-size: clamp(13px, 3.4vh, 24px);
   font-weight: 700;
   letter-spacing: 0.36em;
@@ -128,10 +128,12 @@
   animation: pm-chu 0.9s 1.3s ease-out backwards;
 }
 .pm-ten strong {
-  font: 700 clamp(48px, 21vh, 170px) / 1.12 'Playfair Display', serif;
+  /* Chữ hoa hai dấu (Ồ, Ễ) cao hơn khung chữ: nền chỉ tô trong khung nên phải chừa mép trên, không thì mất dấu */
+  padding: 0.24em 0.06em 0;
+  font: 700 clamp(46px, 20vh, 160px) / 1.26 'Playfair Display', serif;
   letter-spacing: 0.04em;
   color: #ffd676;
-  background: linear-gradient(#fff6d8 8%, #ffd676 38%, #c98a2c 50%, #fff3cc 54%, #ffd676 80%, #e0a040);
+  background: linear-gradient(#fff6d8 14%, #ffd676 42%, #c98a2c 53%, #fff3cc 57%, #ffd676 82%, #e0a040);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
