@@ -43,6 +43,8 @@ function addGrain(ctx, W, H, rnd, darkAlpha = 0.14, lightAlpha = 0.09, count = 3
   }
 }
 
+import { nhatMauNen } from '../render/tachMau.js';
+
 function buildCanvasTexture(key, painter, repeat = 1) {
   if (_cache.has(key)) return _cache.get(key);
   const W = 512;
@@ -578,7 +580,7 @@ export function getBiomeTextureSet(biome, baseTex) {
     case 'dong_nguoi_xua':
       return {
         ...baseTex,
-        floor: buildCanvasTexture('m8_laterite_floor', (g, W, H) => {
+        floor: buildCanvasTexture(`m8_laterite_floor_${biome}`, (g, W, H) => {
           const rnd = seededRand(80801);
           g.fillStyle = '#6e3b22';
           g.fillRect(0, 0, W, H);
@@ -598,8 +600,9 @@ export function getBiomeTextureSet(biome, baseTex) {
             g.fill();
           }
           addGrain(g, W, H, rnd, 0.18, 0.08, 4200);
+          nhatMauNen(g, W, H, biome);
         }),
-        wildFloor: buildCanvasTexture('m8_earth_steel_clay', (g, W, H) => {
+        wildFloor: buildCanvasTexture(`m8_earth_steel_clay_${biome}`, (g, W, H) => {
           const rnd = seededRand(80802);
           g.fillStyle = '#5c301b';
           g.fillRect(0, 0, W, H);
@@ -612,6 +615,7 @@ export function getBiomeTextureSet(biome, baseTex) {
             });
           }
           addGrain(g, W, H, rnd, 0.18, 0.08);
+          nhatMauNen(g, W, H, biome);
         }),
         wall: buildCanvasTexture('m8_cutaway_laterite_wall', (g, W, H) => {
           const rnd = seededRand(80803);

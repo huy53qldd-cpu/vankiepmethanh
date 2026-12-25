@@ -107,6 +107,11 @@ export class VfxManager {
     return h;
   }
 
+  // Màu báo đòn của map đang chơi; bỏ trống thì về màu chung trong elements.json
+  setWarningColor(mau) {
+    warnColor.set(mau || elements.warningColor);
+  }
+
   // Những gì một hiệu ứng được biết khi dựng (GDD 11.5)
   makeCtx(opts, timing, scene) {
     // live: hiệu ứng BÁM đọc direction, targetPoint đang thay đổi (hào quang tinh anh), nên không clone

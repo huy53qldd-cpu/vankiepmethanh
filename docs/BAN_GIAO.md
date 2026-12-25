@@ -3,6 +3,9 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-25 (tối), TÁCH MÀU MAP 8, HUY ĐÃ DUYỆT:** nền trầm trung tính, nhân vật viền ngọc trai, quái viền lạnh mảnh, báo đòn ngả đỏ hơn. Mọi số màu ở `src/data/tach_mau.json` (khóa là biome; thêm biome là map khác dùng được), code `src/render/tachMau.js`. So bản cũ: `?xem_coc=map_08&mau_cu=1`. Ảnh `docs/anh-chup/tach_mau_map8.jpg`.
+  - HUY thấy nhân vật như trong suốt: lớp nhìn xuyên trong `src/render/hero.js` vẽ cả chỗ tay chân tự che thân. Đã sửa cho mọi map (kéo độ sâu về camera 0,9 m), hạ viền nhân vật còn 0,5 và đèn theo nhân vật còn 6. Ảnh `docs/anh-chup/nhan_vat_het_trong_suot.jpg`.
+  - Còn lại: viền báo đòn vẫn pha cam vì màu cam viết cứng trong `src/vfx/shaders/canh_bao.js` (phần của Gemini); quái 2.5D chưa có viền; chưa thử iPhone thật.
 - **2026-12-25 (tối), HUY ban hành `docs/QUY_TAC_ANIMATION.md`, cho kiểm tra mọi động tác, rồi đồng ý sửa bốn lỗi máy tính dáng (chân, cẳng tay, khuỷu, vai). ĐÃ SỬA, đã đẩy lên GitHub 2026-12-25, CHỜ HUY XEM:** số đo trước/sau và phần còn lại ở đầu `docs/KIEM_TRA_ANIMATION_2026-12-25.md`.
   - Chân: `getLimbBind` (`src/render/bodyIk.js`). Tay, vai: `src/render/khop_tay.js`, gọi trong `hero.js` sau `arm.update`. Không đụng Kiếm, Đoản kiếm. Chỉ nhìn số góc thì dễ bị lừa: có bản số đẹp mà khuỷu xuyên bụng, luôn soi hình.
   - Đã thử: máy tự chơi Map 9 ba ván (Song đao, Cung, Đàn) đều qua, 0 lần chết, không lỗi trang; đài thần binh và màn chọn Nam/Nữ bình thường. CHƯA thử trên iPhone thật.

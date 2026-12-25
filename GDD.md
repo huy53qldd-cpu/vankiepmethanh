@@ -845,3 +845,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-25 | 11 | HUY duyệt tranh đàn tranh cho cảnh 19 phim mở đầu. Đã ghép, và đổi cây đàn ở vòng mười hai thần binh cho khớp |
 | 2026-12-25 | 5, 11 | HUY ban hành `docs/QUY_TAC_ANIMATION.md` cho mọi động tác nhân vật hình người: giới hạn khớp, chuỗi lực, sức nặng vũ khí, quy trình duyệt từng đòn |
 | 2026-12-25 | 5, 11 | HUY đồng ý sửa bốn lỗi máy tính dáng: cẳng chân vặn ngược, cẳng tay xoay quá mức, khuỷu lật, vai không nâng. Song đao lúc chạy chúc lưỡi xuống thay vì chĩa ra sau. Nhịp đánh và sát thương giữ nguyên |
+| 2026-12-25 | 9.2, 11 | HUY duyệt bộ màu tách theo vai trò cho Map 8: nền trầm trung tính, nhân vật viền ngọc trai, quái viền lạnh mảnh, báo đòn ngả đỏ hơn. Số màu ở `src/data/tach_mau.json`. Map khác giữ màu cũ, làm map nào thì HUY duyệt map đó |

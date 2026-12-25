@@ -340,6 +340,9 @@ function buildRig(root, gltf, scale, isFemale = false, chi = null) {
       '  vNView = normalize(transformedNormal);',
       '  vVDir = normalize(-mvPos.xyz);',
       '  gl_Position = projectionMatrix * mvPos;',
+      // Kéo độ sâu về phía camera 0,9 m: chỉ vật khác che mới hiện viền, tay chân tự che thân thì không (không bị trông trong suốt)
+      '  vec4 gan = projectionMatrix * vec4(mvPos.xyz - normalize(mvPos.xyz) * 0.9, 1.0);',
+      '  gl_Position.z = gan.z / gan.w * gl_Position.w;',
       '}',
     ].join('\n'),
     fragmentShader: [

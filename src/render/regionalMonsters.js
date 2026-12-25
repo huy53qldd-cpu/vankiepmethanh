@@ -4,6 +4,7 @@ import { camera as camCfg } from '../data/render.json';
 import { bronzeBossReady, makeBronzeColossus } from './bronzeBoss.js';
 import { makeHoi3MonsterModel } from './hoi3Monsters.js';
 import { taoLuaThan } from './quaiLua.js';
+import { uVienQuai } from './tachMau.js';
 
 // Bộ Quái Đặc Hữu Vùng 1 & Vùng 2:
 // - Map 1 Cúc Phương: 3D GLB gốc (ho_xam.glb, tinh_linh_cay.glb).
@@ -283,7 +284,7 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
   const modeInt = spec.animMode;
   const maxH = Math.max(0.5, spec.height);
   const selfL = spec.selfLight.toFixed(2);
-  mat.customProgramCacheKey = () => `mob3d_bio_${modeInt}_${maxH}_${selfL}_${spec.sang ? spec.sang.giong ?? 1 : 0}_${spec.rau ? 1 : 0}_${spec.doChan ?? 1}_${spec.sang?.khe ?? 0}_${spec.duoiX ?? 0}_${spec.dauThap ?? 0}`;
+  mat.customProgramCacheKey = () => `mob3d_bio2_${modeInt}_${maxH}_${selfL}_${spec.sang ? spec.sang.giong ?? 1 : 0}_${spec.rau ? 1 : 0}_${spec.doChan ?? 1}_${spec.sang?.khe ?? 0}_${spec.duoiX ?? 0}_${spec.dauThap ?? 0}`;
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uBioPhase = uPhase;
     sh.uniforms.uBioMove = uMoveK;
@@ -294,6 +295,7 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
     sh.uniforms.uSangK = uSangK;
     sh.uniforms.uSangRa = uSangRa;
     sh.uniforms.uDa = uDa;
+    sh.uniforms.uVienQuai = uVienQuai;
     sh.vertexShader =
       `uniform float uBioPhase;\nuniform float uBioMove;\nuniform float uBioWind;\nuniform float uBioStrike;\nuniform vec4 uChan;\n${spec.sang?.khe ? 'varying vec3 vGoc;\n' : ''}` +
       sh.vertexShader.replace(
@@ -487,6 +489,11 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
           totalEmissiveRadiance = mix(totalEmissiveRadiance, uSangRa * uSangK, vet);
           diffuseColor.rgb = mix(diffuseColor.rgb, uSangRa * 0.4, vet);`
           : ''),
+    );
+    // Viền mảnh tách quái khỏi nền (tachMau.js); màu đen = không viền
+    sh.fragmentShader = 'uniform vec3 uVienQuai;\n' + sh.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      'outgoingLight += uVienQuai * pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.6);\n#include <opaque_fragment>',
     );
     if (spec.sang) sh.fragmentShader = `${spec.sang.khe ? 'varying vec3 vGoc;\n' : ''}uniform vec3 uSang;\nuniform vec3 uSangRa;\nuniform float uSangK;\nuniform float uDa;\n` + sh.fragmentShader;
     if (spec.sang) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.8, 0.84, 0.8), uDa);`);

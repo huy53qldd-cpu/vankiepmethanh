@@ -42,6 +42,7 @@ import { ShadowAfterimagePool } from '../vfx/ShadowAfterimage.js';
 import { CritFlashPool } from '../vfx/CritFlashPool.js';
 import { ElementalWakePool } from '../vfx/ElementalWakePool.js';
 import { applyTienCanhToTheme, applyTienCanhDecorPass } from '../render/TienCanhPreset.js';
+import { ganTachMau } from '../render/tachMau.js';
 
 // Theme của map: kết hợp theme gốc + hành (_byElement) + bản sắc riêng của từng thắng cảnh (_byBiome)
 export function themeFor(def) {
@@ -56,7 +57,7 @@ export function themeFor(def) {
   };
   let res = mergeLayer(base, themes._byElement?.[def.element]);
   res = mergeLayer(res, themes._byBiome?.[def.biome]);
-  return applyTienCanhToTheme(res, def);
+  return ganTachMau(applyTienCanhToTheme(res, def), def.biome);
 }
 
 // Ghép mọi phần của một map: mê cung, mây mù, nhân vật, quái, đánh thường, VFX.
@@ -329,6 +330,8 @@ export class Game {
     if (!this.mapDef) throw new Error(`Không có map ${mapId} trong maps.json`);
     this.mapElement = this.mapDef.element;
     this.theme = themeFor(this.mapDef);
+    this.vfx.setWarningColor(this.theme.tachMau?.baoDon);
+    this.syncHeroRim();
     const world = new THREE.Group();
     world.name = mapId;
     this.scene = world;
@@ -484,9 +487,11 @@ export class Game {
     this.saveChar();
   }
 
-  syncHeroRim() {
+  // home: đang ở làng thì dùng viền theo hành như cũ
+  syncHeroRim(home = false) {
     const pal = elements.palettes[this.player?.element] || elements.palettes.kim;
-    this.player?.model?.setRimLight?.(pal.primary, 0.44);
+    const v = home ? null : this.theme?.tachMau?.vienHero; // map có tách màu: viền ngọc trai cố định, không theo hành
+    this.player?.model?.setRimLight?.(v?.mau || pal.primary, v?.manh ?? 0.44);
   }
 
   // Áp dụng đồng bộ Tên + Giới tính + Ngũ hành + Nghề + Vũ khí chính 3D + Pháp bảo phụ 3D từ Đài Thần Binh 3D

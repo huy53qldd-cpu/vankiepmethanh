@@ -1,0 +1,17 @@
+{
+  "_note": "Tách màu theo vai trò (HUY duyệt Map 8, 2026-12-25): nền trầm trung tính, nhân vật sáng nhất có viền ngọc trai, quái viền mảnh lạnh, đòn địch đỏ tươi. Khóa là biome. canh: đè lên bộ màu của map (TienCanhPreset). nen.giuMau: phần độ đậm màu còn giữ lại ở hình mặt đất (1 = như cũ), nen.sang: nhân độ sáng. Xem bản cũ: thêm ?mau_cu=1 vào địa chỉ.",
+  "dia_dao_cu_chi": {
+    "nen": { "giuMau": 0.38, "sang": 0.95 },
+    "vienHero": { "mau": "#d8f4ff", "manh": 0.5 },
+    "vienQuai": { "mau": "#6fa8c4", "manh": 0.36 },
+    "baoDon": "#ff0038",
+    "canh": {
+      "background": "#151a1f",
+      "mist": ["#1a2026", "#3f4a52"],
+      "light": { "color": "#ffd9a8", "heroColor": "#ffeedd", "hero": 6, "pool": "#2a2018" },
+      "bricks": { "floorTint": "#8b939a", "wildTint": "#7f8a88" },
+      "colors": { "sky": "#a3b2c0", "earth": "#34343a", "sunColor": "#f6efe4", "rimColor": "#a9dcf0" },
+      "dread": { "background": "#10141a", "sky": "#7c8a98", "earth": "#262830", "ambient": 1.2, "sunColor": "#f2e6d6", "sun": 1.2, "rimColor": "#a9dcf0", "rim": 1.3 }
+    }
+  }
+}

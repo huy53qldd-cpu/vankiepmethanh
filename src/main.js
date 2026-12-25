@@ -427,6 +427,7 @@ function moveTo(home) {
   rig.setVillageMode?.(home);
   (home ? village.scene : scene).add(...movable);
   applyLights(lights, home ? look.lang : game.theme.colors);
+  game.syncHeroRim(home);
   document.body.classList.toggle('lang', home);
   save.setPlace(home ? 'lang' : 'map');
   tienCanhVfx.syncTheme(game.theme, !home && !document.body.classList.contains('kiep'));
