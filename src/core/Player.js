@@ -38,6 +38,7 @@ export class Player {
     this.velocity = new THREE.Vector3();
     this.safePos = new THREE.Vector3(); // chỗ đứng hợp lệ gần nhất, để thoát khi kẹt trong tường
     this.lockFacingT = 0;
+    this.buocV = new THREE.Vector3();
     this.castLockT = 0;
     this.hurtT = 0;
     this.buffSpeed = 0;
@@ -591,6 +592,10 @@ export class Player {
       groundN: map?.normalAt ? this.groundNormal : null,
       glow: elements.palettes[this.attackElement].secondary,
     });
+    // Nhịp đánh có bước chân thật (rìu): thân đi theo bàn chân
+    if (this.model.layBuoc?.(this.buocV) && !this.dead) {
+      this.buocDon?.(this.buocV.applyQuaternion(this.obj.quaternion).setY(0));
+    }
 
     this.updateFade(dt);
 

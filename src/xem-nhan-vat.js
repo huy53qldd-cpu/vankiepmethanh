@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { loadHero, makeHero } from './render/hero.js';
 import { loadAllMonPhu } from './render/mon_phu.js';
 import { SubWeaponVisual } from './render/SubWeaponVisual.js';
+import { gioNhip } from './skills/nhip.js';
 import comboData from './data/combo.json';
 import mainWeaponsData from './data/skills/main_weapons.json';
 import VFX_TIMING from './data/vfx_timing.json';
@@ -141,11 +142,8 @@ function getWeaponComboTiming(wepEntry) {
   const base = 1 / (WEAPON_SPEED_MAP[realId] || WEAPON_SPEED_MAP[wepEntry.id] || 2.0);
   const beats = steps.map((stp) => {
     const finT = stp.time || (typeof stp.finisher === 'object' ? stp.finisher.time : stp.finisher ? 1.15 : 1) || 1;
-    const windup = base * (finT - 1);
-    const until = base + windup;
-    const contact = Math.min(stp.contact || 0.14, base * 0.48);
-    const release = windup + contact;
-    return { pose: stp.pose, windup, until, release, step: stp, realId };
+    const { dai, windup, release, sweep } = gioNhip({ contact: 0.14, ...stp }, base, finT);
+    return { pose: stp.pose, windup, until: dai, release, sweep, step: stp, realId };
   });
   const tot = beats.reduce((s, b) => s + b.until, 0);
   return { beats, tot, realId };
@@ -200,7 +198,7 @@ function triggerBeatVfx(cur) {
     return;
   }
   const [from, to] = stp.arc || [0, 0];
-  const sweep = Math.min(stp.sweep || 0, cur.until * 0.45);
+  const sweep = cur.sweep;
   const angle = stp.arc ? Math.abs(to - from) : (wepSkill.shape?.angle || 90);
   const range = stp.range || wepSkill.range || 2.8;
   const vfxRadius = stp.bladeRadius || range;
@@ -267,7 +265,7 @@ function triggerBeatVfx(cur) {
     timing.charge = cur.release * 1000;
   }
   if (stp.som) timing.charge = cur.release * 1000;
-  const defer = !!(stp.contact && !stp.som && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3' && vfxId !== 'ds_gi_attack');
+  const defer = !!((stp.contact || stp.trung) && !stp.som && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3' && vfxId !== 'ds_gi_attack');
   const spawnNow = () => {
     hero.root.updateMatrixWorld(true);
     const lean = hero.thrust?.(cur.pose);

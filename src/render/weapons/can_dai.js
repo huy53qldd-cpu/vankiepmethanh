@@ -1,3 +1,4 @@
+import { layMau, dungMau } from '../dong_tac_mau.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import urlGiao from '../../assets/vu-khi/ds_gi.glb?url';
@@ -639,6 +640,14 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
   const than = bo && mocap ? taoThan({ root, bones, bone, mocap, ik: ikThan }) : null;
   const dien = than ? taoDien(VO.truoc?.[id]) : null;
   let kenh = null; // kênh đang diễn
+  const kenhMau = {};
+  // Nhịp chép từ người thật: nối mượt từ dáng đang có vào nhịp và từ nhịp về thế thủ
+  const cuoiPose = mocap ? mocap.makePose() : null;
+  const noiPose = mocap ? mocap.makePose() : null;
+  const dichPose = mocap ? mocap.makePose() : null;
+  let trongMau = false;
+  let boMau = false; // người chơi chạy hoặc lướt lúc đòn đã xong thì thôi diễn nốt
+  let noiMau = 9;
   // Giáo giữ thế vác riêng HUY đã duyệt (2026-12-20); rìu và gậy đứng theo bảng
   const theNghi = than && id !== 'ds_gi' ? taoNghi(() => VO.dung[id]) : null;
   const theVe = than ? taoNghi(() => VO.dung[id]) : null;
@@ -654,6 +663,25 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
   let curAtkW = 0;
 
   function applyBodyMocap(cur, base, s) {
+    if (id !== 'ds_rx' || !mocap) return dungThan(cur, base, s);
+    const truoc = trongMau;
+    trongMau = false;
+    dungThan(cur, base, s);
+    if (truoc !== trongMau) {
+      noiPose.copy(cuoiPose);
+      noiMau = 0;
+    }
+    noiMau += s.dt || 1 / 60;
+    const dai = trongMau ? 0.1 : 0.26;
+    if (noiMau < dai) {
+      dichPose.copy(cur);
+      cur.copy(noiPose);
+      cur.mix(dichPose, smooth(noiMau / dai));
+    }
+    cuoiPose.copy(cur);
+  }
+
+  function dungThan(cur, base, s) {
     if (!mocap) return;
     if (!clavRefReady && idlePose && mocap.clips.mx_spear_stab1) {
       mocap.samplePinned('mx_spear_stab1', 0.04, 0, 0, idlePose);
@@ -688,7 +716,7 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
       lastMove = null;
       if (theNghi && !s.dead) {
         const dt = s.dt || 1 / 60;
-        if (voW < 0.05 && !dangThe) dien.quen();
+        if (kenh?.mau || (voW < 0.05 && !dangThe)) dien.quen();
         kenh = dien.buoc(dt, dien.the(theNghi(s)), 0, dangVo, 9.5);
         dangThe = true;
         dangVo = false;
@@ -702,7 +730,26 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
       return;
     }
 
+    const mau = layMau(id, s.move, isFemale);
+    const phan = s.t / (s.until || 0.5);
+    if (s.move !== lastMove || s.t < lastT) boMau = false;
+    if (s.dashing > 0.3 || (s.run > 0.35 && phan > 0.6)) boMau = true;
+    if (mau && !boMau && s.t <= (s.until || 0.5) + 0.05) { // dư 0,05 giây để khung hình lẻ không rơi về thế thủ giữa hai nhịp
+      // Nhịp chép từ người thật: giữ nguyên thân và chân bản mẫu
+      lastMove = s.move;
+      lastT = s.t;
+      atkPose.copy(base);
+      kenh = dungMau(mau, phan, atkPose, bones, kenhMau);
+      voW = 1;
+      trongMau = true;
+      cur.copy(atkPose);
+      dangVo = false;
+      dangThe = false;
+      return;
+    }
+
     if (than) {
+      if (kenh?.mau) dien.quen();
       const moi = s.move !== lastMove || s.t < lastT;
       lastMove = s.move;
       lastT = s.t;
@@ -710,7 +757,7 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
       const dt = s.dt || 1 / 60;
       const cham = s.release > 0 ? s.release : 0.2;
       const het = s.until || 0.5;
-      const trong = s.t <= het + dt * 0.5;
+      const trong = !mau && s.t <= het + dt * 0.5;
       const quet = VO.quet[id][s.move];
       if (trong && !dangVo && voW < 0.05) dien.quen();
       if (trong) {
@@ -1115,7 +1162,9 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
 
   function turnBlade(dt, edgeSide) {
     axis.set(0, 1, 0).applyQuaternion(rod.quaternion);
-    if (edgeSide === 'trai' || edgeSide === 'phai') {
+    if (edgeSide?.isVector3) {
+      edgeTo.copy(edgeSide).addScaledVector(axis, -axis.dot(edgeSide));
+    } else if (edgeSide === 'trai' || edgeSide === 'phai') {
       edgeTo.crossVectors(Y, axis).multiplyScalar(edgeSide === 'trai' ? 1 : -1);
     } else if (edgeSide === 'vai') {
       edgeTo.set(-0.32, -0.92, 0.2).addScaledVector(axis, -axis.dot(v1.set(-0.32, -0.92, 0.2)));
@@ -1196,7 +1245,7 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
   function update(dt, s) {
     root.updateMatrixWorld(true);
     const vo = than && !s.dead && (s.move || theNghi) && voW > 0.001 ? kenh : null;
-    if (vo) than.datChan(vo, { w: smooth(voW), run: s.run, groundN: s.groundN, dt });
+    if (vo && !vo.mau) than.datChan(vo, { w: smooth(voW) * smooth(clamp01(noiMau / 0.26)), run: s.run, groundN: s.groundN, dt });
     if (s.dead) {
       root.getWorldQuaternion(q1).invert();
       frameNow.copy(q1).multiply(right.hand.getWorldQuaternion(q2)).multiply(right.frame);
@@ -1215,7 +1264,7 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
     const activeEnd = beat
       ? Math.max(release + sweepDur + stickDur + 0.18, s.until || 0) + BACK_BLEND
       : 0;
-    const voDanh = !!(vo && (s.move ? theNghi || s.t <= (s.until || 0.5) : voW > 0.5)); // còn trong nhịp; sau đó thân và vũ khí trôi về thế nghỉ
+    const voDanh = !!(vo && (vo.mau || s.move ? theNghi || s.t <= (s.until || 0.5) : voW > 0.5)); // còn trong nhịp; sau đó thân và vũ khí trôi về thế nghỉ
     const activeBeat = than ? false : !!(beat && s.t < activeEnd);
     const fwdRun = s.backpedal ? 0 : s.run;
     const runClock = (s.idleT || 0) * 10.5;
@@ -1552,8 +1601,14 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
     }
 
     if (voDanh) {
-      than.quanhThan(vo.t, at);
-      than.huong(vo.w, targetDir);
+      if (vo.mau) {
+        at.copy(vo.at);
+        targetDir.copy(vo.huong);
+        rightHint.copy(vo.khuyuP);
+      } else {
+        than.quanhThan(vo.t, at);
+        than.huong(vo.w, targetDir);
+      }
       twoHand = vo.hai > 0.02;
       wantGripFrac = vo.nam;
       desiredSpan = vo.span * (isFemale ? 0.88 : 1);
@@ -1676,7 +1731,7 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
         const tooNear = (leftMinReach - lDist) * nheW;
         // Hai tay phải ở trước mặt ngực (tính theo ngực đang xoay), nếu không cẳng tay trái vùi vào thân
         let lun = 0;
-        if (voDanh && id === 'ds_rx' && pass < 4 && v2.y < lShPos.y + 0.06) {
+        if (voDanh && !vo.mau && id === 'ds_rx' && pass < 4 && v2.y < lShPos.y + 0.06) {
           here(chest, v3);
           lun = (0.29 - v1.subVectors(v2, v3).dot(chestFwdRoot)) * nheW;
           const lunPhai = 0.24 - v1.subVectors(at, v3).dot(chestFwdRoot);
@@ -1719,7 +1774,8 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
 
       // Vector mở khuỷu tay trái luôn hướng ra ngoài sườn trái theo hệ tọa độ Ngực sống (Spine2) -> xóa tận gốc lỗi khuỷu tay chìm vào bụng/ngực!
       leftGripAt.copy(at).addScaledVector(dir, slide * side);
-      if (voDanh) fromChestDir(0.86, -0.3, 0.42, leftHint);
+      if (vo?.mau && voDanh) leftHint.copy(vo.khuyuT);
+      else if (voDanh) fromChestDir(0.86, -0.3, 0.42, leftHint);
       else fromChestDir(0.84, -0.48, 0.28, leftHint);
       const leftThumbSign = id === 'ds_gi' && dir.dot(v1.set(1, 0, 0).applyQuaternion(chestQ)) < -0.25 ? -1 : cfg.thumb ?? -1;
       const tayTrai = than ? traiW : 1;
@@ -1765,6 +1821,13 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
       lastMove = null;
     },
     applyBodyMocap,
+    // Quãng đường nhịp đánh vừa bước (theo hướng người chơi đang nhìn), đọc xong thì xóa
+    layBuoc(out) {
+      if (!kenhMau.buoc) return false;
+      out.copy(kenhMau.buoc).multiplyScalar(root.scale.x);
+      kenhMau.buoc.set(0, 0, 0);
+      return out.lengthSq() > 1e-10;
+    },
     idleMocapWeight: () => Math.max(curIdleW, curAtkW),
     update,
     muzzle: (out) => {

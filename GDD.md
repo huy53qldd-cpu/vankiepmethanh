@@ -245,7 +245,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Nghề | Vũ khí | Cơ chế |
 |---|---|---|
 | Đấu sĩ | Kiếm đồng | Chém 3 nhịp (5.2.1), nhanh, vùng nón nhỏ |
-| Đấu sĩ | Rìu xéo/Côn | Vung vòng cung 300° quanh người, nhịp 3 nhảy đập vỡ đất; dọn bầy, chậm hơn kiếm 10% |
+| Đấu sĩ | Rìu xéo/Côn | Vừa đánh vừa bước tới: quét ngang, bổ chéo từ trên đầu, nhịp 3 nhún nhảy bổ cắm đất; dọn bầy, chậm hơn kiếm 10% |
 | Đấu sĩ | Giáo | Đâm, nhanh, đường thẳng |
 | Xạ tiễn | Cung | 1 mũi tên, nhanh, đường thẳng dài, xuyên tối đa 5 mục tiêu |
 | Xạ tiễn | Nỏ | Loạt 5 mũi tên hình nón, không nổ, sát thương mỗi mũi nhỏ |
@@ -264,7 +264,7 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 | Vũ khí | Nhịp 1 | Nhịp 2 | Nhịp 3 | Hitbox nhịp 3 |
 |---|---|---|---|---|
 | Đoản kiếm, Kiếm đồng | Kiếm từ trên vai trái chém chéo xuống phải, chân trái bổ tấn | Chân phải bước dài, kiếm từ vai phải phạt ngang sang trái | Bật xoay trọn một vòng, kiếm quét kín quanh thân rồi về thế thủ | Đoản kiếm: bằng đúng đường kiếm, nhịp 1, 2 góc 180° tầm 2,2 m, nhịp 3 góc 300° tầm 2,4 m (`combo.json`). Kiếm đồng: đo theo động tác khi làm |
-| Rìu xéo/Côn (Côn chưa làm) | Kéo rìu ra sau hông, bước chân phải, văng lưỡi ngang bụng từ phải sang trái | Rìu vòng sau lưng trái, hạ thấp rồi hất chéo lên vai phải | Thu người, bật lên, ưỡn cong, bổ rìu qua đầu cắm xuống đất | Vòng 300° 2,6 m → tròn 3,2 m; riêng rìu nhịp 3 mạnh gấp 2, lâu hơn 40% |
+| Rìu xéo/Côn (Côn chưa làm) | Bước tới, quét ngang từ phải sang trái | Đưa rìu lên quá đầu, chân trái bước dài, bổ chéo xuống bên phải | Thu rìu, nhún nhảy lên, bổ cắm đất, giữ gần nửa giây rồi rút | Chép từ bản mẫu của HUY (2026-12-25). Số liệu ở `combo.json`; tiến khoảng 3 m sau ba nhịp, dừng trước quái |
 | Giáo | Thu giáo sát hông, chân trái phóng dài, đâm cả người thẳng sau mũi giáo | Rút giáo vòng ra sau, sụp thấp rồi quét 200° sát đất | Mượn đà quét bật khỏi đất, xoay trọn một vòng rồi lao xuống đâm xuyên | Bề ngang 1 → 1,25m |
 | Cung gỗ, Cung | Rút tên sau vai, bước dài, mở ngực kéo căng rồi bắn | Trượt xuống tấn quỳ, cung nghiêng ngang bụng, bắn thấp | Bật xoay một vòng rút tên giữa không trung, đáp tấn rộng, giương hết cỡ rồi buông | Mũi tên to hơn 25%. Riêng cung gỗ: nhịp lâu hơn 60% (số tạm) |
 | Nỏ | Loạt 5 mũi, cả người giật lùi, hạ nỏ kéo dây rồi nâng lên ngắm | Loạt 5 mũi ở tấn thấp, giật lùi, nạp lại | Ôm nỏ xoay trọn một vòng, dậm tấn bắn loạt nặng, bị hất trượt lùi | Góc 40° → 50°, vẫn 5 mũi, mỗi mũi to hơn 25% |
@@ -508,7 +508,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 ### 11.2.4 Hiệu ứng đánh thường đậm nét, động tác Rìu và Song đao (Claude làm lại theo yêu cầu HUY, 2026-12-25)
 - HUY chê: rìu xấu; dáng cầm song đao không có vẻ nam tử; kiếm cũ đẹp, kiếm mới xấu; toàn bộ hiệu ứng nhạt nhòa, không có điểm nhấn.
 - **Kiếm và Đoản kiếm: giữ động tác CŨ** (clip người thật). Không làm lại hai món này nếu HUY không yêu cầu.
-- **Rìu**: ba nhịp dựng theo số đo trích từ động tác người thật, không tự nghĩ dáng. Nhịp 1 bổ chéo từ trên vai, nhịp 2 hất ngược từ thấp lên, nhịp 3 bật nhảy xoay người bổ cắm đất. Thế thủ chân mở rộng, rìu hạ bên hông.
+- **Rìu**: ba nhịp chép thẳng từ bản mẫu của HUY (`src/data/dong_tac/ds_rx.json`, `src/render/dong_tac_mau.js`). Nhịp 1 quét ngang, nhịp 2 bổ chéo từ trên đầu xuống phải, nhịp 3 nhún nhảy bổ cắm đất. Nhân vật tiến theo bàn chân thật, đây là ngoại lệ của luật đứng yên khi đánh. Thế thủ chân mở rộng, rìu hạ bên hông.
 - **Song đao**: thế thủ tấn rộng, đao phải giơ ngang tai, đao trái chĩa trước; đứng nghỉ hai tay buông, mũi đao xuống đất; chạy hai đao kéo xuôi sau hông.
 - **Luật hiệu ứng đánh thường**: mỗi nhịp có đúng MỘT điểm nhấn (nhát chém to bản hoặc khối nổ có lõi trắng), màu đậm đặc của hành, viền tối cho nổi khối; nhịp 3 lớn hơn hẳn hai nhịp đầu; chớp nhanh rồi tắt gọn. Khối chung: `_khoi/dam_net.js` (nhát chém, khối nổ, mũi tên khí, vòng đất), `_khoi/don_chem.js`, `_khoi/don_bay.js`.
 - CẤM ở đánh thường: Chim Lạc, mặt trống, mặt trời Đông Sơn, vân ô tổ ong (nhìn như mai rùa), vòng xám mảnh, chớp trắng xóa cả vùng.
@@ -846,3 +846,4 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-25 | 5, 11 | HUY ban hành `docs/QUY_TAC_ANIMATION.md` cho mọi động tác nhân vật hình người: giới hạn khớp, chuỗi lực, sức nặng vũ khí, quy trình duyệt từng đòn |
 | 2026-12-25 | 5, 11 | HUY đồng ý sửa bốn lỗi máy tính dáng: cẳng chân vặn ngược, cẳng tay xoay quá mức, khuỷu lật, vai không nâng. Song đao lúc chạy chúc lưỡi xuống thay vì chĩa ra sau. Nhịp đánh và sát thương giữ nguyên |
 | 2026-12-25 | 9.2, 11 | HUY duyệt bộ màu tách theo vai trò cho Map 8: nền trầm trung tính, nhân vật viền ngọc trai, quái viền lạnh mảnh, báo đòn ngả đỏ hơn. Số màu ở `src/data/tach_mau.json`. Map khác giữ màu cũ, làm map nào thì HUY duyệt map đó |
+| 2026-12-25 | 5, 5.2.1, 11.2.4 | HUY duyệt ba nhịp Rìu chép từ bản mẫu, cho đưa lên game. Nhân vật bước tới khi đánh. Tốc độ và sát thương cả chuỗi giữ như cũ, chỉ chia lại: nhịp 1 và 2 nhanh hơn, nhịp 3 lâu hơn |

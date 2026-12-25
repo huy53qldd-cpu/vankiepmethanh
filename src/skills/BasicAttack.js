@@ -6,6 +6,7 @@ import VFX_TIMING from '../data/vfx_timing.json';
 import rules from '../data/rules.json';
 import { Projectiles } from './Projectiles.js';
 import { buocToi } from './buoc.js';
+import { gioNhip } from './nhip.js';
 import { SWEEP_EASE } from '../render/weapons/can_dai.js';
 
 const PASSIVES = passivesData.data;
@@ -157,13 +158,12 @@ export class BasicAttack {
     const fin = step.finisher ? { ...FIN, ...step.finisher } : null; // nhịp có số riêng thì đè lên số chung
     const base = this.interval;
     // time, damage của riêng từng nhịp (giáo múa lâu hơn nên mỗi đòn mạnh hơn tương ứng)
-    const windup = base * ((step.time || fin?.time || 1) - 1);
-    this.cooldown = base + windup;
+    const heSo = step.time || fin?.time || 1;
+    this.cooldown = base * heSo;
     const hasCastTime = s.castTime > 0 && !step.ignoreCastWait;
     const castWait = hasCastTime ? Math.min(this.cooldown * 0.72, s.castTime * (base * s.attackSpeed)) : 0;
-    const contact = Math.max(castWait, Math.min(step.contact || 0, base * 0.48)); // tốc đánh cao thì ra đòn sớm theo; Chuỗi cườm tôn trọng castTime 0.5s
+    const { windup, release, sweep } = gioNhip(step, base, heSo, castWait); // Chuỗi cườm tôn trọng castTime 0.5s; rìu: sweep là lúc lưỡi quét hết cung
     const [from, to] = step.arc || [0, 0];
-    const sweep = Math.min(step.sweep || 0, this.cooldown * 0.45); // rìu: lưỡi quét hết cung trong bao lâu
     const angle = step.arc ? Math.abs(to - from) : s.shape.angle * (fin ? fin.hitbox : 1);
 
     const target = this.findTarget(range);
@@ -173,7 +173,8 @@ export class BasicAttack {
     } else {
       player.getFacing(tmpDir);
     }
-    player.model.play(step.pose, windup, this.cooldown, next.pose, windup + contact);
+    player.model.play(step.pose, windup, this.cooldown, next.pose, release);
+    player.buocDon = (di) => this.buocTheo(di);
 
     // dir: giữa vùng quét, có thể lệch sang bên so với hướng nhìn
     const shoot = typeof s.projectileSpeed === 'number'; // 'instant': luồng xuyên ra ngay, không bay
@@ -214,7 +215,7 @@ export class BasicAttack {
       target,
       size: fin ? fin.hitbox : 1,
       coef: s.damageCoef * (step.damage || fin?.damage || 1),
-      wait: windup + contact,
+      wait: release,
       shake: step.shake,
       vfxId: null,
       sweep,
@@ -301,7 +302,7 @@ export class BasicAttack {
         isPierce: (s.shape.type === 'line_pierce' && !step.arc) || !!a.slamImpact,
       });
     };
-    const deferToApex = (shoot && leadFrac <= 0) || (step.contact && !step.som && !hasCastTime && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3' && vfxId !== 'ds_gi_attack');
+    const deferToApex = (shoot && leadFrac <= 0) || ((step.contact || step.trung) && !step.som && !hasCastTime && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3' && vfxId !== 'ds_gi_attack');
     // Quy tắc vàng (HUY 2026-12-17): Vũ khí tầm xa có lead=0 và cận chiến có sweep/contact chỉ phát VFX đúng tại đỉnh vung tay / đường quét lưỡi thật!
     const showVfx = () => {
       if (deferToApex || a.wait <= 0.04) triggerWakeAndBiome();
@@ -627,6 +628,26 @@ export class BasicAttack {
     } else if (hits.length) {
       this.damage(hits.map((h) => h.m), dir.clone(), a.coef, s, true, a.attackToken, false, staggerSec);
     }
+  }
+
+  // Nhịp có bước chân thật (rìu): nhân vật bước theo đúng bàn chân, gặp tường hay quái đứng chắn thì dừng
+  buocTheo(di) {
+    const g = this.game;
+    const p = g.player.pos;
+    for (const m of g.monsters) {
+      if (m.dead || Math.abs((m.pos.y || 0) - (p.y || 0)) > 2.38) continue;
+      const dx = m.pos.x - p.x;
+      const dz = m.pos.z - p.z;
+      const d = Math.hypot(dx, dz) || 1e-3;
+      if (d > m.radius + g.player.radius + comboData.buocCach) continue;
+      const vao = (di.x * dx + di.z * dz) / d;
+      if (vao > 0) {
+        di.x -= (vao * dx) / d;
+        di.z -= (vao * dz) / d;
+      }
+    }
+    const xa = Math.hypot(di.x, di.z);
+    if (xa > 1e-5) buocToi(g, di.multiplyScalar(1 / xa), xa);
   }
 
   // Song đao nhịp 3: xoay hai đao lao tới một đoạn, chém mọi con trên đường, mỗi con tối đa `lan` nhát

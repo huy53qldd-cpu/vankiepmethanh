@@ -2,6 +2,8 @@
   "_borrowNote": "Vũ khí nghề (việc 3.10) chưa có model, động tác và VFX riêng: mượn model và nhịp của vũ khí Tán tu cùng kiểu. Có model thật thì bỏ dòng tương ứng.",
   "borrow": { "ds_kd": "tt_dk", "ds_rx": "tt_dk", "ds_gi": "tt_dk", "xt_cu": "tt_cg", "ps_cc": "tt_nt", "ps_gt": "tt_nt", "ps_gt_t": "tt_nt" },
   "_note": "Đánh thường 3 nhịp (GDD 5.2.1, HUY duyệt 2026-12-07). chainWindow: giây được nối nhịp, tính từ lúc đánh xong nhịp trước. finisher: hệ số nhịp 3 (hitbox, sát thương, thời gian). weapons: chuỗi nhịp từng vũ khí; contact: giây từ lúc vung tới lúc lưỡi kiếm chạm (không làm chậm tốc đánh). arc, range: vùng trúng và vệt chém, đo theo mũi kiếm thật trong động tác (HUY yêu cầu 2026-12-08), thay góc và tầm trong Excel, nên nhịp 3 không nhân finisher.hitbox nữa. arc: góc quét [từ, tới] (độ; 0 trước mặt, dương bên trái, âm bên phải); range: hơn đầu kiếm một chút (m). Đổi kiếm hoặc động tác thì đo lại. Quạt lông (ps_ql) không theo luật này nên không khai báo. Thương / Đại đao (ds_gi, HUY chốt 2026-12-15, hai món chung bộ đánh): đòn 1 đâm thẳng 3,5 m (vùng thẳng rộng width m), đòn 2 quay người chém bán nguyệt 3 m (arc), đòn 3 xoay người lấy đà bổ xuống, đất nứt chạy 5 m về trước (ripple: giây vết nứt chạy hết tầm, quái trúng lần lượt; shake: rung màn hình); mỗi đòn trúng tối đa 5 quái (maxTargets). time, damage của đòn 2, 3: SỐ TẠM. VFX đòn 2, 3 đang mượn của rìu, chờ Gemini làm vết nứt thẳng. Rìu/Bổng (ds_rx, HUY duyệt 2026-12-13): nhịp 1 vung 300°, nhịp 2 vung ngược 300°, nhịp 3 nhảy đập tròn 3,2 m, mạnh gấp 2, lâu hơn 40%; sweep: giây lưỡi rìu quét hết cung, quái trúng lần lượt theo đường quét (tối đa 42% nhịp). ripple: giây chấn động đập đất lan từ chân ra hết tầm.",
+  "_buocNote": "Rìu (HUY duyệt 2026-12-25, chép từ bản mẫu người thật): trung, quet là lúc lưỡi trúng và lúc lưỡi quét, tính theo phần của nhịp. time chia lại theo bản mẫu nhưng tổng ba nhịp vẫn bằng 3,472 như cũ, sát thương giữ nguyên, nên sức đánh cả chuỗi không đổi. Nhân vật bước tới theo bàn chân, dừng khi mép người cách mép quái buocCach mét.",
+  "buocCach": 0.7,
   "chainWindow": 1,
   "finisher": { "hitbox": 1.25, "damage": 1.25, "time": 1.15 },
   "_projectileNote": "Đạn của cung gỗ, mảnh ngọc tàn phiến. turn: bám mục tiêu tối đa bao nhiêu độ mỗi giây; height: độ cao bay (m). SỐ TẠM, chỉnh khi chơi thử.",
@@ -22,9 +24,9 @@
       { "pose": "ngang", "arc": [95, -205], "range": 2.4, "contact": 0.1, "finisher": true, "vfxId": "ds_kd_attack3" }
     ],
     "ds_rx": [
-      { "pose": "cheo_phai", "swing": 1, "arc": [-105, 105], "range": 2.9, "bladeRadius": 2.02, "maxTargets": 8, "contact": 0.17, "sweep": 0.2, "lockAfter": 0.11, "shake": 0.2, "ignoreCastWait": true },
-      { "pose": "cheo_trai", "swing": -1, "arc": [105, -105], "range": 3.0, "bladeRadius": 2.06, "maxTargets": 8, "time": 1.028, "damage": 1.125, "contact": 0.16, "sweep": 0.2, "lockAfter": 0.11, "shake": 0.22, "ignoreCastWait": true },
-      { "pose": "ngang", "range": 4.6, "maxTargets": 10, "contact": 0.12, "ripple": 0.16, "lockAfter": 0.28, "shake": 0.38, "ignoreCastWait": true, "slamImpact": { "offset": 1.85, "craterRadius": 2.75, "fissureRange": 4.6, "fissureWidth": 1.85, "staggerSec": 0.3 }, "finisher": { "damage": 1.844, "time": 1.444 }, "vfxId": "ds_rx_attack3" }
+      { "pose": "cheo_phai", "swing": 1, "arc": [-105, 105], "range": 2.9, "bladeRadius": 2.02, "maxTargets": 8, "time": 0.6406, "trung": 0.56, "quet": 0.26, "lockAfter": 0.08, "shake": 0.2, "ignoreCastWait": true },
+      { "pose": "cheo_trai", "swing": -1, "arc": [105, -105], "range": 3.0, "bladeRadius": 2.06, "maxTargets": 8, "time": 0.6022, "damage": 1.125, "trung": 0.63, "quet": 0.24, "lockAfter": 0.08, "shake": 0.22, "ignoreCastWait": true },
+      { "pose": "ngang", "range": 4.6, "maxTargets": 10, "trung": 0.431, "ripple": 0.16, "lockAfter": 0.28, "shake": 0.38, "ignoreCastWait": true, "slamImpact": { "offset": 1.85, "craterRadius": 2.75, "fissureRange": 4.6, "fissureWidth": 1.85, "staggerSec": 0.3 }, "finisher": { "damage": 1.844, "time": 2.2292 }, "vfxId": "ds_rx_attack3" }
     ],
     "ds_gi": [
       { "pose": "cheo_trai", "range": 3.95, "width": 1.15, "maxTargets": 3, "contact": 0.11, "shake": 0.14 },

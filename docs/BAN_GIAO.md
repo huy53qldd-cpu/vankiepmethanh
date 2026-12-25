@@ -3,6 +3,14 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-25 (đêm), CHỐT CA, HUY CHUYỂN MÁY. Việc đang dở và thứ tự làm tiếp:**
+  1. Map 1–10: tách màu và thêm đặc trưng (mục ngay dưới, mới gửi Gemini tờ Map 2).
+  2. Các vũ khí khác: làm lần lượt từng món theo clip mẫu HUY gửi, đúng `docs/QUY_TAC_ANIMATION.md`.
+  3. `lac-hong-mini/`: bản mini chibi, đọc `KE_HOACH.md`, HUY CHƯA duyệt kế hoạch.
+  - Không nằm trên GitHub, phải chép tay: `clip-mau/` (bản mẫu động tác) và bộ nhớ của Claude. File gốc cũ ở ổ `D:\VanKiepMeThanh-file-goc` máy cũ.
+- **2026-12-25 (đêm), RÌU THEO BẢN MẪU, HUY ĐÃ DUYỆT, ĐÃ BẬT:** dữ liệu `src/data/dong_tac/ds_rx.json` (nam, nữ), code `src/render/dong_tac_mau.js`, `can_dai.js`; giờ đánh chung ở `src/skills/nhip.js` (`trung`, `quet` trong `combo.json`); bước tới ở `BasicAttack.buocTheo`, dừng cách quái `buocCach`. Trả về bản cũ: `MAU.bat = false` và số `ds_rx` cũ trong `combo.json` (commit `6649143`).
+  - Đã đo: chân trụ trượt dưới 0,5 cm, tay không rời cán, cán không xuyên người, không vào tường. Ảnh `docs/anh-chup/riu_ba_nhip_trong_tran.jpg`.
+  - Còn lại: chưa thử iPhone; bị quái chắn thì chân trượt tại chỗ; lướt đúng lúc đang nhảy ở nhịp 3 thì người hạ xuống đột ngột một khung hình; hông, bàn chân, cổ vượt giới hạn khớp vì bản mẫu vốn vậy.
 - **2026-12-25 (đêm), HUY GIAO: tách màu và thêm đặc trưng cho Map 1–10, ĐANG DỞ (hết lượt dùng, CHƯA sửa code game):** HUY nói map thiếu chi tiết, map nào phải có đặc trưng map đó, không lặp lại, Suối Đá Bạc phải có suối.
   - Đã khảo sát: đặc trưng chỉ có ở một chỗ giữa map, phần còn lại là đồi trống; Map 1, 2, 5 dùng chung khúc gỗ mục; Map 2, 5, 6, 9 cùng nền xanh lá; Map 4, 10 tối và trống. Ảnh `docs/anh-chup/map1_5_hien_trang.jpg`, `map6_10_hien_trang.jpg`.
   - Kế hoạch: (1) màu từng map thêm vào `src/data/tach_mau.json`; (2) `src/map/DacTrung.js` mới, gọi từ `BiomeDecor._buildBiome`: suối Map 2 chạy theo đường đi từ xuất phát tới gần boss, lòng suối hơi trũng, lội được, dừng ở vùng cầu; đồ vật rải mép đường kiểu `CoLoaPlants.js` (một ảnh lưới, InstancedMesh); (3) bỏ khúc gỗ dùng chung ở Map 2, 5.

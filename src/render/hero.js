@@ -967,6 +967,10 @@ function buildRig(root, gltf, scale, isFemale = false, chi = null) {
     thrust(name) {
       return arm?.thrust ? arm.thrust(name) : null;
     },
+    // Nhịp đánh có bước chân thật: quãng vừa bước, tính theo hướng nhân vật
+    layBuoc(out) {
+      return arm?.layBuoc ? arm.layBuoc(out) : false;
+    },
     play(name, windup, until, next, release) {
       if (arm) return Object.assign(shot, { move: name, t: 0, windup: windup || 0, next: next || null, release, until });
       const moveSet = isGreatSword ? MOVES_GREAT : MOVES;
@@ -1250,6 +1254,7 @@ export function makeHero(initialGender = 'nam', { gltf = null, chi = null } = {}
     bladeSegment: (b, t, ben) => rig.bladeSegment(b, t, ben),
     thrust: (name) => rig.thrust(name),
     play: (...args) => rig.play(...args),
+    layBuoc: (out) => rig.layBuoc?.(out) || false,
     playSub: (...args) => rig.playSub?.(...args),
     xemClip: (name, t, khoa) => rig.xemClip(name, t, khoa),
     stop: () => rig.stop(),

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { gioNhip } from '../skills/nhip.js';
 import comboData from '../data/combo.json';
 import elementsData from '../data/elements.json';
 import dsRxAttack from '../vfx/effects/ds_rx_attack.js';
@@ -304,10 +305,7 @@ export function runGoldenRuleAudit(heroModel) {
         if (isMeleePolearm && stp) {
           const base = 1 / (WEAPON_SPEEDS[w.id] || 1.92);
           const finT = stp.time || (typeof stp.finisher === 'object' ? stp.finisher.time : stp.finisher ? 1.15 : 1) || 1;
-          const windup = base * (finT - 1);
-          const until = base + windup;
-          const release = windup + (stp.contact || 0.14);
-          const sweepDur = stp.sweep || 0;
+          const { dai: until, windup, release, sweep: sweepDur } = gioNhip({ contact: 0.14, ...stp }, base, finT);
           const dt = 1 / 60;
           heroModel.stop();
           // Đứng yên nửa giây cho về đúng thế mang vũ khí, giống lúc chơi thật
