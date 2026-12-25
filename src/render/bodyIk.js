@@ -58,6 +58,8 @@ export function bodyIk(root, straight = []) {
     // Hướng mỏm khuỷu/đầu gối tự nhiên ở bind pose (ngược chiều gập của cẳng tay/cẳng chân)
     const olecRoot = uLowRoot.clone().addScaledVector(uUpRoot, -uLowRoot.dot(uUpRoot)).multiplyScalar(-1);
     if (olecRoot.lengthSq() < 1e-5) olecRoot.set(0, 0, -1).addScaledVector(uUpRoot, -uUpRoot.z * -1);
+    // Chân ở dáng gốc gần như thẳng nên không suy được hướng gối từ độ gập (từng ra phía sau, cẳng chân vặn ngược): gối luôn ở phía trước
+    if (/UpLeg/.test(up.name)) olecRoot.set(0, 0, 1).addScaledVector(uUpRoot, -uUpRoot.z);
     olecRoot.normalize();
 
     const invUp = qUp.clone().invert();

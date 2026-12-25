@@ -3,6 +3,11 @@
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-25 (tối), HUY ban hành `docs/QUY_TAC_ANIMATION.md`, cho kiểm tra mọi động tác, rồi đồng ý sửa bốn lỗi máy tính dáng (chân, cẳng tay, khuỷu, vai). ĐÃ SỬA, đã đẩy lên GitHub 2026-12-25, CHỜ HUY XEM:** số đo trước/sau và phần còn lại ở đầu `docs/KIEM_TRA_ANIMATION_2026-12-25.md`.
+  - Chân: `getLimbBind` (`src/render/bodyIk.js`). Tay, vai: `src/render/khop_tay.js`, gọi trong `hero.js` sau `arm.update`. Không đụng Kiếm, Đoản kiếm. Chỉ nhìn số góc thì dễ bị lừa: có bản số đẹp mà khuỷu xuyên bụng, luôn soi hình.
+  - Đã thử: máy tự chơi Map 9 ba ván (Song đao, Cung, Đàn) đều qua, 0 lần chết, không lỗi trang; đài thần binh và màn chọn Nam/Nữ bình thường. CHƯA thử trên iPhone thật.
+  - Đo lại bằng `tools/do_quy_tac_animation.js` (chạy trong `xem-nhan-vat.html` của máy chủ dev).
+  - Việc tiếp theo đã đề xuất: dựng lại từng món từ người thật, Rìu trước, HUY duyệt từng đòn; sau đó mới tới sức nặng.
 - **2026-12-25 (chiều muộn), Đàn tranh Nhật Di vào trận, cầm ôm chéo (HUY chọn), đã đẩy lên GitHub 2026-12-25, CHỜ HUY XEM:** ảnh `docs/anh-chup/dang_dan_tranh.jpg`.
   - Model và cỡ: `src/render/dan_nhat_di.js`; đặt tay: `datDan` trong `src/render/weapons/bo_vo.js`; dáng: bảng `DAN`, `dung.ps_nd`, `chay.ps_nd` trong `src/render/bien_dao.js`.
   - Cổ tay cả Nam và Nữ gập tối đa 42,2°. Máy tự chơi Map 9 bốn ván: đều qua, không lỗi trang, hai ván có một lần chết ở trùm (bản lưu thử mới tầng 1).

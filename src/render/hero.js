@@ -1,3 +1,4 @@
+import { taoKhopTay } from './khop_tay.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -420,6 +421,7 @@ function buildRig(root, gltf, scale, isFemale = false, chi = null) {
     lFore: [bone('LeftHand'), bone('Bone_030'), bone('LeftHand')?.quaternion.clone()],
     rFore: [bone('RightHand'), bone('Bone_028'), bone('RightHand')?.quaternion.clone()],
   };
+  const khopTay = taoKhopTay({ root, bone });
   const twRelQ = new THREE.Quaternion();
   function applyLimbTwistBones() {
     for (const [key, [refB, twB, refBindQ]] of Object.entries(twistBind)) {
@@ -929,12 +931,14 @@ function buildRig(root, gltf, scale, isFemale = false, chi = null) {
       arm?.show(false);
       arm = arms[look] || arms[weaponId] || null;
       arm?.show(true);
+      khopTay.quen();
       isGreatSword = !arm && !!greatMesh && (look === 'ds_kd' || weaponId === 'ds_kd');
       sword.visible = !arm;
       shortGroup.visible = !isGreatSword;
       if (greatMesh) greatMesh.visible = isGreatSword;
       st.move = shot.move = null;
     },
+    khopTay,
     get glow() {
       return arm?.glow || null;
     },
@@ -1133,7 +1137,11 @@ function buildRig(root, gltf, scale, isFemale = false, chi = null) {
           shot.move = null;
         }
         arm.update(dt, { ...shot, run: smooth(clamp01(st.run)), backpedal: st.back > 0.5, dashing: st.dash, calm: st.calm, idleT: st.idle, phase: st.phase, dead, glow, groundN });
-        if (!dead) applyLimbTwistBones();
+        if (dead) khopTay.quen();
+        else {
+          khopTay.sua(dt);
+          applyLimbTwistBones();
+        }
         return;
       }
       if (dead) sword.quaternion.copy(held);
@@ -1220,6 +1228,9 @@ export function makeHero(initialGender = 'nam', { gltf = null, chi = null } = {}
     },
     get weapons() {
       return rig.weapons;
+    },
+    get khopTay() {
+      return rig.khopTay;
     },
     get glow() {
       return rig.glow;

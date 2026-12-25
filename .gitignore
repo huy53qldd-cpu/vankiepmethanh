@@ -12,3 +12,6 @@ __pycache__/
 
 # Gói hoạt ảnh bên thứ ba (Human Melee Animations, giấy phép cấm phát tán lại tệp): tự tải về máy, không đưa lên git
 public/_thu_melee/
+
+# Clip mẫu động tác của HUY, không đưa lên repo công khai
+clip-mau/

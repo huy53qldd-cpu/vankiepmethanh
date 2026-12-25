@@ -843,3 +843,5 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-25 | 5, 11 | HUY chốt hình Nhật Di: đàn tranh dài thon, sơn mài đen viền vàng, 16 dây, không đầu phượng, không rồng. Ánh sáng là thiên thanh nhu hòa, thay cho sắc ấm vàng ghi ngày 2026-12-22. Model đã duyệt và lên Đài Thần Binh |
 | 2026-12-25 | 5, 11.2 | HUY chọn cách cầm Nhật Di: ôm chéo. Đã thay đàn tạm bằng đàn tranh thật trong trận, làm lại thế thủ, nghỉ, chạy và ba nhịp gảy; số liệu đánh giữ nguyên |
 | 2026-12-25 | 11 | HUY duyệt tranh đàn tranh cho cảnh 19 phim mở đầu. Đã ghép, và đổi cây đàn ở vòng mười hai thần binh cho khớp |
+| 2026-12-25 | 5, 11 | HUY ban hành `docs/QUY_TAC_ANIMATION.md` cho mọi động tác nhân vật hình người: giới hạn khớp, chuỗi lực, sức nặng vũ khí, quy trình duyệt từng đòn |
+| 2026-12-25 | 5, 11 | HUY đồng ý sửa bốn lỗi máy tính dáng: cẳng chân vặn ngược, cẳng tay xoay quá mức, khuỷu lật, vai không nâng. Song đao lúc chạy chúc lưỡi xuống thay vì chĩa ra sau. Nhịp đánh và sát thương giữ nguyên |
