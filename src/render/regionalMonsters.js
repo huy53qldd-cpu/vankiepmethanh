@@ -35,6 +35,9 @@ const glbUrls = Object.fromEntries(
 //           10 = cóc (nhảy từng nhịp, họng phập phồng, thụp xuống rồi phóng tới)
 //           11 = ong bay (cánh rung nhanh, bụng cong ra trước để chích)
 // chan (kiểu 5): [z khớp vai, z khớp hông, độ cao khớp, z gốc đuôi], mét, đo trên model đã nén.
+// sang.khe: [độ cao thấp nhất, z sau, z trước] vùng đá trên lưng, khe tối giữa các tảng đá phát sáng (thay cho dò màu).
+// duoiX (kiểu 5): đuôi vắt ngang cạnh chân, chỗ có x lớn hơn số này là đuôi, không bước theo chân.
+// dauThap (kiểu 5): [z, độ cao] nơi đầu cúi thấp hơn khớp vai, phần phía trước và phía trên chỗ đó không bước theo chân.
 // nhip: tốc độ nhịp bước (thú nặng nhỏ hơn 1). doChan: độ vung chân (kiểu 5).
 // sang: mau = màu cần dò trong ảnh (chỉ chỗ gần giống mới sáng), toa = màu ánh sáng tỏa ra nếu muốn khác. lua: dải lửa ôm thân, xem quaiLua.js.
 const MONSTER_3D_SPECS = {
@@ -49,6 +52,28 @@ const MONSTER_3D_SPECS = {
   m6_cuong_phong: { glb: 'quai_m6_cuong_phong', animMode: 0, height: 1.98, hoverY: 0, shadowR: 0.94, selfLight: 0.78 },
   m6_ung_yeu: { glb: 'quai_m6_ung_yeu', animMode: 1, height: 1.62, hoverY: 0.62, shadowR: 0.84, selfLight: 0.72 },
   m7_bu_nhin: { glb: 'quai_m7_bu_nhin', animMode: 0, height: 2.05, hoverY: 0, shadowR: 0.86, selfLight: 0.78 },
+  m7_co_trung_su: {
+    glb: 'quai_m7_co_trung_su', animMode: 11, height: 0.78, hoverY: 0.6, shadowR: 0.8, selfLight: 0.75,
+    chan: [0.1, 0.52, -0.07, 0.35],
+    sang: { mau: 0xffc850, toa: 0xffb024, manh: 1.15, giong: 0.986 },
+  },
+  m8_ho_phap_da: {
+    glb: 'quai_m8_ho_phap_da', animMode: 5, height: 1.25, hoverY: 0, shadowR: 1.0, selfLight: 0.65, nhip: 0.85, doChan: 0.7, duoiX: 0.42, dauThap: [0.48, 0.3],
+    chan: [0.18, -0.48, 0.5, -0.8],
+  },
+  m9_yeu_binh: {
+    glb: 'quai_m9_yeu_binh', animMode: 6, height: 0.95, hoverY: 0, shadowR: 1.05, selfLight: 0.8,
+    chan: [0.47, 1.42, 0.35, 0.28],
+  },
+  m9_hac_phap_su: {
+    glb: 'quai_m9_hac_phap_su', animMode: 10, height: 1.15, hoverY: 0, shadowR: 1.1, selfLight: 0.7,
+    chan: [0.45, -0.33, 0.3, 0.36],
+  },
+  m10_thien_loi_si: {
+    glb: 'quai_m10_thien_loi_si', animMode: 5, height: 1.6, hoverY: 0, shadowR: 0.95, selfLight: 0.75,
+    chan: [0.4, -0.23, 0.82, -0.45],
+    sang: { mau: 0xffe878, toa: 0xffc62a, manh: 1.5, khe: [0.86, -0.32, 0.6] },
+  },
   boss_ngu_tinh_tran_hai: {
     glb: 'boss_ngu_tinh_tran_hai', animMode: 7, height: 1.45, hoverY: 0, shadowR: 2.1, selfLight: 0.7,
     chan: [-0.8, 0.95, 0.6, -0.3],
@@ -258,7 +283,7 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
   const modeInt = spec.animMode;
   const maxH = Math.max(0.5, spec.height);
   const selfL = spec.selfLight.toFixed(2);
-  mat.customProgramCacheKey = () => `mob3d_bio_${modeInt}_${maxH}_${selfL}_${spec.sang ? spec.sang.giong ?? 1 : 0}_${spec.rau ? 1 : 0}_${spec.doChan ?? 1}`;
+  mat.customProgramCacheKey = () => `mob3d_bio_${modeInt}_${maxH}_${selfL}_${spec.sang ? spec.sang.giong ?? 1 : 0}_${spec.rau ? 1 : 0}_${spec.doChan ?? 1}_${spec.sang?.khe ?? 0}_${spec.duoiX ?? 0}_${spec.dauThap ?? 0}`;
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uBioPhase = uPhase;
     sh.uniforms.uBioMove = uMoveK;
@@ -270,10 +295,11 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
     sh.uniforms.uSangRa = uSangRa;
     sh.uniforms.uDa = uDa;
     sh.vertexShader =
-      `uniform float uBioPhase;\nuniform float uBioMove;\nuniform float uBioWind;\nuniform float uBioStrike;\nuniform vec4 uChan;\n` +
+      `uniform float uBioPhase;\nuniform float uBioMove;\nuniform float uBioWind;\nuniform float uBioStrike;\nuniform vec4 uChan;\n${spec.sang?.khe ? 'varying vec3 vGoc;\n' : ''}` +
       sh.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+        ${spec.sang?.khe ? 'vGoc = transformed;' : ''}
         float hNorm = clamp(transformed.y / ${maxH.toFixed(2)}, 0.0, 1.0);
         if (${modeInt} == 1) {
           // Dơi Huyết & Ưng Yêu: vỗ đôi cánh 3D mềm mại quanh khớp bả vai + cụp lao bổ khi tung đòn!
@@ -309,7 +335,7 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
           // Thú bốn chân: mỗi chân quay quanh khớp vai hoặc khớp hông, chân đang đưa tới thì nhấc lên
           float truoc = step((uChan.x + uChan.y) * 0.5, transformed.z);
           float phai = step(0.0, transformed.x);
-          float khongDuoi = smoothstep(uChan.w - 0.08, uChan.w, transformed.z);
+          float khongDuoi = smoothstep(uChan.w - 0.08, uChan.w, transformed.z)${spec.duoiX ? ` * (1.0 - smoothstep(${(spec.duoiX - 0.06).toFixed(2)}, ${(spec.duoiX + 0.04).toFixed(2)}, transformed.x))` : ''}${spec.dauThap ? ` * (1.0 - smoothstep(${(spec.dauThap[0] - 0.05).toFixed(2)}, ${(spec.dauThap[0] + 0.07).toFixed(2)}, transformed.z) * smoothstep(${(spec.dauThap[1] - 0.06).toFixed(2)}, ${(spec.dauThap[1] + 0.04).toFixed(2)}, transformed.y))` : ''};
           float duoi = smoothstep(uChan.w, uChan.w - 0.75, transformed.z);
           float w = (1.0 - smoothstep(uChan.z * 0.5, uChan.z * 1.05, transformed.y)) * khongDuoi;
           float phi = smoothstep(0.45, 0.95, uBioMove);
@@ -455,12 +481,14 @@ function build3DGlbMonster(kind, scale = 1, tint = null) {
           ? `
           float dinhSang = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
           float giongMau = dot(normalize(diffuseColor.rgb + 0.001), normalize(uSang + 0.001));
-          float vet = smoothstep(${spec.sang.giong ?? 0.95}, ${spec.sang.giong ? (spec.sang.giong + 1) / 2 : 0.99}, giongMau) * smoothstep(0.16, 0.5, dinhSang);
+          float vet = ${spec.sang.khe
+            ? `(1.0 - smoothstep(0.025, 0.075, dinhSang)) * smoothstep(${spec.sang.khe[0].toFixed(2)}, ${(spec.sang.khe[0] + 0.12).toFixed(2)}, vGoc.y) * smoothstep(${spec.sang.khe[1].toFixed(2)}, ${(spec.sang.khe[1] + 0.1).toFixed(2)}, vGoc.z) * (1.0 - smoothstep(${(spec.sang.khe[2] - 0.08).toFixed(2)}, ${spec.sang.khe[2].toFixed(2)}, vGoc.z))`
+            : `smoothstep(${spec.sang.giong ?? 0.95}, ${spec.sang.giong ? (spec.sang.giong + 1) / 2 : 0.99}, giongMau) * smoothstep(0.16, 0.5, dinhSang)`};
           totalEmissiveRadiance = mix(totalEmissiveRadiance, uSangRa * uSangK, vet);
           diffuseColor.rgb = mix(diffuseColor.rgb, uSangRa * 0.4, vet);`
           : ''),
     );
-    if (spec.sang) sh.fragmentShader = `uniform vec3 uSang;\nuniform vec3 uSangRa;\nuniform float uSangK;\nuniform float uDa;\n` + sh.fragmentShader;
+    if (spec.sang) sh.fragmentShader = `${spec.sang.khe ? 'varying vec3 vGoc;\n' : ''}uniform vec3 uSang;\nuniform vec3 uSangRa;\nuniform float uSangK;\nuniform float uDa;\n` + sh.fragmentShader;
     if (spec.sang) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.8, 0.84, 0.8), uDa);`);
   };
 

@@ -1392,7 +1392,8 @@ DOI_QUAI = {
 THAN_TRAN = {"m23m", "m25b", "m27r", "m29m", "m30r"}  # m25m đã có bản thân trần
 DA_CO_GOC = {"m25m", "m24m", "m26m", "m30m", "m20b", "m28c", "m12c", "m17c", "m21c", "m22r"}  # ảnh gốc 2048 px cất ở nguon-hinh/quai-dan-gian/*.webp
 DA_LAP = {"m25m": "5.000 tris · 340 KB", "m24m": "6.000 tris · 465 KB", "m26m": "5.500 tris · 397 KB", "m30m": "6.000 tris · 427 KB", "m20b": "12.000 tris · 850 KB",
-          "m28c": "6.500 tris · 464 KB", "m12c": "5.000 tris · 342 KB", "m17c": "5.500 tris · 270 KB", "m21c": "6.500 tris · 391 KB", "m22r": "6.000 tris · 428 KB"}
+          "m28c": "6.500 tris · 464 KB", "m12c": "5.000 tris · 342 KB", "m17c": "5.500 tris · 270 KB", "m21c": "6.500 tris · 391 KB", "m22r": "6.000 tris · 428 KB",
+          "m7r": "5.000 tris · 285 KB", "m8m": "6.500 tris · 453 KB", "m9m": "5.000 tris · 242 KB", "m9r": "6.000 tris · 261 KB", "m10m": "7.500 tris · 484 KB"}
 BY_ID = {it["glb"].replace(".glb", ""): it for it in ITEMS}
 with open(os.path.join(ROOT, "docs", "hinh-dich", "quai_dan_gian_loi_ve.json"), encoding="utf-8") as f:
     LOI_VE = {x["id"]: x.get("p_ve_lai") or x["p"] for x in json.load(f)}

@@ -70,6 +70,11 @@ const MON = {
   quai_m17_dam_trach_xa: { mat: 5500, cao: 1.7, xoay: 90, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
   quai_m21_cua_bien_giap: { mat: 6500, cao: 1.45, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
   quai_m22_hai_au_da: { mat: 6000, cao: 1.65, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m7_co_trung_su: { mat: 5000, cao: 0.78, xoay: 90, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m8_ho_phap_da: { mat: 6500, cao: 1.25, xoay: 90, lechX: 0.4, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 60 },
+  quai_m9_yeu_binh: { mat: 5000, cao: 0.95, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m9_hac_phap_su: { mat: 6000, cao: 1.15, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
+  quai_m10_thien_loi_si: { mat: 7500, cao: 1.6, xoay: 90, anh: 512, muc: 'quai-vat', qua_moi_noi: 1, giu_anh: 30 },
   // Thiên Thần Binh ở màn chọn nhân vật (docs/DeXuat_ThienThanBinh.md). bong: giữ ảnh độ bóng kim loại. nghieng: xoay cho vũ khí đứng thẳng, mũi lên trên.
   ttb_dai: { mat: 14000, cao: 1.05, anh: 2048, muc: 'thien-than-binh', bong: 1 },
   ttb_nam: { mat: 20000, cao: 2.05, anh: 2048, muc: 'thien-than-binh', bong: 1 },
@@ -149,7 +154,7 @@ for (let i = 0; i < count; i++) {
 }
 const maxSpan = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
 const scale = opt.dai > 0 ? opt.dai / maxSpan : opt.cao / (max[1] - min[1]);
-const origin = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
+const origin = [(min[0] + max[0]) / 2 - (opt.lechX || 0) / scale, min[1], (min[2] + max[2]) / 2]; // lechX: mét, dời thân về giữa khi đuôi vắt sang một bên
 for (let i = 0; i < P.length; i++) P[i] = (P[i] - origin[i % 3]) * scale;
 
 const attr = new Float32Array(count * 5);

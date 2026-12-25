@@ -755,7 +755,7 @@
     },
     {
       "id": "quai_m7_co_trung_su",
-      "name": "Cổ Trùng Vu Sư",
+      "name": "Đom Đóm Ma",
       "rank": "normal",
       "region": "khoi_nguyen",
       "element": "hoa",
@@ -779,7 +779,7 @@
       "attacks": [
         {
           "id": "m7_buom_lua",
-          "name": "Triệu hồi bướm lửa",
+          "name": "Đốm lửa ma",
           "aimType": "area",
           "shape": {
             "type": "circle",
@@ -800,7 +800,7 @@
     },
     {
       "id": "quai_m8_ho_phap_da",
-      "name": "Địa Giáp Đất Thép",
+      "name": "Tê Tê Đất Thép",
       "rank": "normal",
       "region": "khoi_nguyen",
       "element": "hoa",
@@ -821,7 +821,7 @@
       "attacks": [
         {
           "id": "m8_khien_huc",
-          "name": "Khiên đá húc thẳng",
+          "name": "Húc giáp vảy",
           "aimType": "direction",
           "shape": {
             "type": "line",
@@ -887,7 +887,7 @@
     },
     {
       "id": "quai_m9_yeu_binh",
-      "name": "Thủy Ma Xâm Lăng",
+      "name": "Cá Trê Quỷ",
       "rank": "normal",
       "region": "khoi_nguyen",
       "element": "thuy",
@@ -908,7 +908,7 @@
       "attacks": [
         {
           "id": "m9_mua_kich",
-          "name": "Múa kích hắc ám",
+          "name": "Đớp quật râu",
           "aimType": "direction",
           "shape": {
             "type": "cone",
@@ -922,14 +922,14 @@
           "damageType": "physical",
           "damageCoef": 1.18,
           "warningVfx": "canh_bao_non",
-          "vfxId": "dong_nhan_chem"
+          "vfxId": "ho_xam_vo"
         }
       ],
       "exp": 9
     },
     {
       "id": "quai_m9_hac_phap_su",
-      "name": "Cuồng Thủy Vu Sư",
+      "name": "Ễnh Ương Gọi Lũ",
       "rank": "normal",
       "region": "khoi_nguyen",
       "element": "thuy",
@@ -953,7 +953,7 @@
       "attacks": [
         {
           "id": "m9_set_den",
-          "name": "Vòng tà chú dội sét đen",
+          "name": "Tiếng gọi dội lũ",
           "aimType": "area",
           "shape": {
             "type": "circle",
@@ -974,7 +974,7 @@
     },
     {
       "id": "quai_m10_thien_loi_si",
-      "name": "Thiên Lôi Giáp Sĩ",
+      "name": "Khỉ Đá Gọi Sấm",
       "rank": "normal",
       "region": "khoi_nguyen",
       "element": "kim",
@@ -995,7 +995,7 @@
       "attacks": [
         {
           "id": "m10_chuy_dien",
-          "name": "Chùy lôi điện",
+          "name": "Đập đất gọi sấm",
           "aimType": "area",
           "shape": {
             "type": "circle",
@@ -1311,7 +1311,7 @@
     },
     {
       "id": "tinh_anh_m7_vu_vuong",
-      "name": "Huyết Cổ Đại Vu Sư",
+      "name": "Đom Đóm Chúa",
       "rank": "elite",
       "region": "khoi_nguyen",
       "element": "hoa",
@@ -1333,7 +1333,7 @@
       "attacks": [
         {
           "id": "ta_m7_1",
-          "name": "Vạn điệp hỏa trận",
+          "name": "Vạn đốm lửa ma",
           "aimType": "area",
           "shape": {
             "type": "circle",
@@ -1358,7 +1358,7 @@
     },
     {
       "id": "tinh_anh_m8_ho_phap_vuong",
-      "name": "Đất Thép Hộ Mạch Vương",
+      "name": "Tê Tê Đầu Đàn",
       "rank": "elite",
       "region": "khoi_nguyen",
       "element": "hoa",
@@ -1380,7 +1380,7 @@
       "attacks": [
         {
           "id": "ta_m8_1",
-          "name": "Cổ ngữ xung kích",
+          "name": "Đào đất chấn động",
           "aimType": "direction",
           "shape": {
             "type": "line",
@@ -1404,7 +1404,7 @@
     },
     {
       "id": "tinh_anh_m9_ta_tuong",
-      "name": "Thủy Ma Tiên Phong Tướng",
+      "name": "Cá Trê Chúa",
       "rank": "elite",
       "region": "khoi_nguyen",
       "element": "thuy",
@@ -1426,7 +1426,7 @@
       "attacks": [
         {
           "id": "ta_m9_1",
-          "name": "Hắc nguyệt hoành tảo",
+          "name": "Quẫy đuôi hoành tảo",
           "aimType": "direction",
           "shape": {
             "type": "cone",
@@ -1450,7 +1450,7 @@
     },
     {
       "id": "tinh_anh_m10_thien_loi_tuong",
-      "name": "Thiên Lôi Thần Tướng",
+      "name": "Khỉ Đá Đầu Đàn",
       "rank": "elite",
       "region": "khoi_nguyen",
       "element": "kim",
