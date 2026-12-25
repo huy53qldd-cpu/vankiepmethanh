@@ -44,6 +44,10 @@ function addGrain(ctx, W, H, rnd, darkAlpha = 0.14, lightAlpha = 0.09, count = 3
 }
 
 import { nhatMauNen } from '../render/tachMau.js';
+import { chinhVanDat, khongKhiCua } from '../render/khongKhi.js';
+import { vanDatRieng } from './VanDatRieng.js';
+
+let biomeDangVe = null; // vân đất của map đang vẽ được chỉnh theo khong_khi.json
 
 function buildCanvasTexture(key, painter, repeat = 1) {
   if (_cache.has(key)) return _cache.get(key);
@@ -54,6 +58,7 @@ function buildCanvasTexture(key, painter, repeat = 1) {
   c.height = H;
   const g = c.getContext('2d');
   painter(g, W, H);
+  chinhVanDat(g, W, H, biomeDangVe);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -86,6 +91,7 @@ function drawIrregularPoly(g, rx, ry, sides, rnd, jitter = 0.24) {
 
 export function getBiomeTextureSet(biome, baseTex) {
   if (!biome || biome === 'cuc_phuong') return baseTex;
+  biomeDangVe = biome;
 
   switch (biome) {
     // MAP 2: KHE SUỐI ĐÁ BẠC — Đá cuội bạc ướt lấp lánh & phiến đá suối rêu phong (không gạch đỏ!)
@@ -1725,7 +1731,9 @@ export function getBiomeTextureSet(biome, baseTex) {
         }),
       };
 
-    default:
-      return baseTex;
+    default: {
+      const rieng = khongKhiCua(biome)?.rieng; // map 31–50
+      return rieng ? { ...baseTex, ...vanDatRieng(buildCanvasTexture, biome, rieng) } : baseTex;
+    }
   }
 }

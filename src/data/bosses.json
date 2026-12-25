@@ -726,7 +726,7 @@
               4,
               5
             ],
-          "interval": 0.38,
+            "interval": 0.38,
             "spread": 1.9
           },
           "range": 15,
@@ -1019,6 +1019,2556 @@
         }
       ],
       "exp": 520
+    },
+    {
+      "id": "boss_da_tai_meo",
+      "name": "Hộ Cọc Đồng Văn · Đá Tai Mèo Cự Thú",
+      "rank": "boss",
+      "element": "kim",
+      "model": "boss_da_tai_meo",
+      "scale": 1.3,
+      "radius": 1.35,
+      "stats": {
+        "hp": 600,
+        "atk": 15,
+        "armor": 10,
+        "magicResist": 10,
+        "moveSpeed": 4.1,
+        "aggroRange": 30,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.28,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m31_de_da",
+          "count": 2,
+          "at": 0.85,
+          "distance": 3.8
+        }
+      },
+      "attacks": [
+        {
+          "id": "da_tai_meo_1",
+          "name": "Quét răng đá",
+          "shape": {
+            "type": "cone",
+            "angle": 120
+          },
+          "range": 4.6,
+          "triggerRange": 4.1,
+          "cooldown": 1.6,
+          "warningTime": 0.8,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.0,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "da_tai_meo_2",
+          "name": "Dậm sập trụ đá",
+          "shape": {
+            "type": "circle",
+            "radius": 4.4,
+            "center": "self"
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 4.8,
+          "warningTime": 0.82,
+          "recover": 0.34,
+          "damageType": "physical",
+          "damageCoef": 1.3,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "da_tai_meo_3",
+          "name": "Mưa đá tai mèo",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.5,
+            "drops": [
+              3,
+              5
+            ],
+            "interval": 0.42,
+            "spread": 1.5
+          },
+          "range": 14,
+          "triggerRange": 14,
+          "cooldown": 7.5,
+          "warningTime": 0.82,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.7,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "da_tai_meo_4",
+          "name": "Trụ đá mọc tứ phía",
+          "shape": {
+            "type": "tran",
+            "pattern": "chu_thap",
+            "arms": 4,
+            "steps": 4,
+            "spacing": 2.5,
+            "stepGap": 0.16,
+            "turns": 2,
+            "turnGap": 0.85,
+            "radius": 1.35
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        }
+      ],
+      "exp": 200,
+      "wakeLine": "Cả ngọn núi đá đang đứng dậy! Nhìn khe sáng dưới đất mà tránh trụ đá mọc lên!"
+    },
+    {
+      "id": "boss_ruong_xa",
+      "name": "Hộ Cọc Mù Cang Chải · Thuồng Luồng Nghìn Bậc",
+      "rank": "boss",
+      "element": "thuy",
+      "model": "boss_ruong_xa",
+      "scale": 1.34,
+      "radius": 1.42,
+      "stats": {
+        "hp": 720,
+        "atk": 16,
+        "armor": 14,
+        "magicResist": 16,
+        "moveSpeed": 4.2,
+        "aggroRange": 32,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.27,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m32_oc_guong",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.0
+        }
+      },
+      "attacks": [
+        {
+          "id": "ruong_xa_1",
+          "name": "Quật đuôi bậc nước",
+          "shape": {
+            "type": "cone",
+            "angle": 130
+          },
+          "range": 4.9,
+          "triggerRange": 4.4,
+          "cooldown": 1.6,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.05,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "ruong_xa_2",
+          "name": "Vỡ bờ ruộng",
+          "shape": {
+            "type": "circle",
+            "radius": 4.6,
+            "center": "self"
+          },
+          "range": 4.6,
+          "triggerRange": 4.0,
+          "cooldown": 4.6,
+          "warningTime": 0.85,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.32,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "ruong_xa_3",
+          "name": "Mưa nước đổ",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.6,
+            "drops": [
+              3,
+              5
+            ],
+            "interval": 0.4,
+            "spread": 1.8
+          },
+          "range": 15,
+          "triggerRange": 15,
+          "cooldown": 7.0,
+          "warningTime": 0.84,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.74,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "ruong_xa_4",
+          "name": "Nước đổ từng bậc",
+          "shape": {
+            "type": "tran",
+            "pattern": "song",
+            "width": 5,
+            "steps": 4,
+            "spacing": 2.8,
+            "stepGap": 0.34,
+            "gap": true,
+            "radius": 1.5
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_mua_dong"
+        }
+      ],
+      "exp": 300,
+      "wakeLine": "Nước trong ruộng đang chảy ngược! Tìm chỗ hở giữa các đợt nước đổ!"
+    },
+    {
+      "id": "boss_moc_tinh",
+      "name": "Hộ Cọc Sơn Đoòng · Mộc Tinh Nghìn Năm",
+      "rank": "boss",
+      "element": "moc",
+      "model": "boss_moc_tinh",
+      "scale": 1.3,
+      "radius": 1.35,
+      "stats": {
+        "hp": 600,
+        "atk": 15,
+        "armor": 10,
+        "magicResist": 10,
+        "moveSpeed": 4.1,
+        "aggroRange": 30,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.28,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m33_nhen_hang",
+          "count": 2,
+          "at": 0.85,
+          "distance": 3.8
+        }
+      },
+      "attacks": [
+        {
+          "id": "moc_tinh_1",
+          "name": "Vuốt rễ quét ngang",
+          "shape": {
+            "type": "cone",
+            "angle": 120
+          },
+          "range": 4.6,
+          "triggerRange": 4.1,
+          "cooldown": 1.6,
+          "warningTime": 0.8,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.0,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "moc_tinh_2",
+          "name": "Rễ dội vòm hang",
+          "shape": {
+            "type": "circle",
+            "radius": 4.4,
+            "center": "self"
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 4.8,
+          "warningTime": 0.82,
+          "recover": 0.34,
+          "damageType": "physical",
+          "damageCoef": 1.3,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "moc_tinh_3",
+          "name": "Mưa gai gỗ",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.5,
+            "drops": [
+              3,
+              5
+            ],
+            "interval": 0.42,
+            "spread": 1.5
+          },
+          "range": 14,
+          "triggerRange": 14,
+          "cooldown": 7.5,
+          "warningTime": 0.82,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.7,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "moc_tinh_4",
+          "name": "Rễ cây khép vòng",
+          "shape": {
+            "type": "tran",
+            "pattern": "vay",
+            "count": 8,
+            "open": 2,
+            "ringRadius": 3.3,
+            "stepGap": 0.05,
+            "centerDelay": 0.75,
+            "radius": 1.4
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        }
+      ],
+      "exp": 200,
+      "wakeLine": "Cây cổ thụ ấy có hàm răng! Rễ khép vòng thì chạy ra lối còn hở!"
+    },
+    {
+      "id": "boss_than_cong",
+      "name": "Hộ Cọc Kinh Thành · Thần Công Khôi Lỗi",
+      "rank": "boss",
+      "element": "tho",
+      "model": "boss_than_cong",
+      "scale": 1.44,
+      "radius": 1.48,
+      "stats": {
+        "hp": 760,
+        "atk": 16.5,
+        "armor": 18,
+        "magicResist": 12,
+        "moveSpeed": 4.05,
+        "aggroRange": 32,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.27,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.52,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m34_moi_quy",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.2
+        }
+      },
+      "attacks": [
+        {
+          "id": "than_cong_1",
+          "name": "Húc tường thành",
+          "shape": {
+            "type": "cone",
+            "angle": 135
+          },
+          "range": 5.0,
+          "triggerRange": 4.5,
+          "cooldown": 1.6,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.06,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "than_cong_2",
+          "name": "Dậm sân gạch",
+          "shape": {
+            "type": "circle",
+            "radius": 4.8,
+            "center": "self"
+          },
+          "range": 4.8,
+          "triggerRange": 4.1,
+          "cooldown": 4.5,
+          "warningTime": 0.86,
+          "recover": 0.34,
+          "damageType": "physical",
+          "damageCoef": 1.34,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "than_cong_3",
+          "name": "Pháo dội cầu vồng",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.65,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.38,
+            "spread": 2.0
+          },
+          "range": 15,
+          "triggerRange": 15,
+          "cooldown": 6.9,
+          "warningTime": 0.84,
+          "castTime": 0.48,
+          "recover": 0.22,
+          "damageType": "physical",
+          "damageCoef": 0.76,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "than_cong_4",
+          "name": "Loạt pháo rẽ quạt",
+          "shape": {
+            "type": "tran",
+            "pattern": "quat",
+            "rays": 3,
+            "spread": 26,
+            "steps": 5,
+            "spacing": 2.2,
+            "stepGap": 0.13,
+            "radius": 1.2
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_mua_dong"
+        }
+      ],
+      "exp": 320,
+      "wakeLine": "Tà khí đã nhập vào súng đồng bỏ quên! Họng pháo sáng lên là phải dạt sang bên!"
+    },
+    {
+      "id": "boss_dai_bang",
+      "name": "Hộ Cọc Cầu Vàng · Đại Bàng Tinh",
+      "rank": "boss",
+      "element": "kim",
+      "model": "boss_dai_bang",
+      "scale": 1.48,
+      "radius": 1.55,
+      "stats": {
+        "hp": 850,
+        "atk": 17,
+        "armor": 14,
+        "magicResist": 14,
+        "moveSpeed": 4.3,
+        "aggroRange": 34,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.4
+      },
+      "phase2": {
+        "at": 0.55,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.3,
+        "summon": {
+          "id": "quai_m35_bao_may",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.4
+        }
+      },
+      "attacks": [
+        {
+          "id": "dai_bang_1",
+          "name": "Cánh thép chém gió",
+          "shape": {
+            "type": "cone",
+            "angle": 140
+          },
+          "range": 5.4,
+          "triggerRange": 4.8,
+          "cooldown": 1.55,
+          "warningTime": 0.85,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.08,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "dai_bang_2",
+          "name": "Bổ nhào chấn cầu",
+          "shape": {
+            "type": "circle",
+            "radius": 5.2,
+            "center": "self"
+          },
+          "range": 5.2,
+          "triggerRange": 4.5,
+          "cooldown": 4.4,
+          "warningTime": 0.88,
+          "recover": 0.34,
+          "damageType": "physical",
+          "damageCoef": 1.35,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "dai_bang_3",
+          "name": "Mưa lông thép",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.75,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.38,
+            "spread": 2.1
+          },
+          "range": 16,
+          "triggerRange": 16,
+          "cooldown": 6.8,
+          "warningTime": 0.86,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.78,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "dai_bang_4",
+          "name": "Vòng lượn săn mồi",
+          "shape": {
+            "type": "tran",
+            "pattern": "xoan_oc",
+            "arms": 2,
+            "steps": 9,
+            "from": 2.2,
+            "to": 9.2,
+            "sweep": 300,
+            "stepGap": 0.16,
+            "mirror": true,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 360,
+      "wakeLine": "Đại Bàng Tinh trong chuyện Thạch Sanh! Nó lượn vòng rồi mới bổ, đừng chạy thẳng!"
+    },
+    {
+      "id": "boss_cua_san_ho",
+      "name": "Hải Yêu Hộ Cọc · Cua Khổng Lồ Cõng Đảo",
+      "rank": "boss",
+      "element": "thuy",
+      "model": "boss_cua_san_ho",
+      "scale": 1.56,
+      "radius": 1.62,
+      "stats": {
+        "hp": 940,
+        "atk": 18,
+        "armor": 16,
+        "magicResist": 18,
+        "moveSpeed": 4.35,
+        "aggroRange": 34,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.25,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.4
+      },
+      "phase2": {
+        "at": 0.55,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.3,
+        "summon": {
+          "id": "quai_m36_chinh_gai",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.6
+        }
+      },
+      "attacks": [
+        {
+          "id": "cua_san_ho_1",
+          "name": "Càng san hô quét bãi",
+          "shape": {
+            "type": "cone",
+            "angle": 145
+          },
+          "range": 5.6,
+          "triggerRange": 4.9,
+          "cooldown": 1.55,
+          "warningTime": 0.85,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.1,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "cua_san_ho_2",
+          "name": "Dậm vỡ thềm san hô",
+          "shape": {
+            "type": "circle",
+            "radius": 5.4,
+            "center": "self"
+          },
+          "range": 5.4,
+          "triggerRange": 4.6,
+          "cooldown": 4.3,
+          "warningTime": 0.88,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.36,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "cua_san_ho_3",
+          "name": "Mưa gai san hô",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.8,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.36,
+            "spread": 2.2
+          },
+          "range": 16,
+          "triggerRange": 16,
+          "cooldown": 6.6,
+          "warningTime": 0.85,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.8,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "cua_san_ho_4",
+          "name": "Càng kẹp khép vòng",
+          "shape": {
+            "type": "tran",
+            "pattern": "vay",
+            "count": 8,
+            "open": 2,
+            "ringRadius": 3.3,
+            "stepGap": 0.05,
+            "centerDelay": 0.75,
+            "radius": 1.4
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        }
+      ],
+      "exp": 420,
+      "wakeLine": "Hải yêu của Cao Biền đấy! Vòng càng khép lại thì lướt ra chỗ hở. Giữ lấy biển của ông cha!"
+    },
+    {
+      "id": "boss_voi_gach",
+      "name": "Hộ Cọc Mỹ Sơn · Voi Chiến Gạch Nung",
+      "rank": "boss",
+      "element": "hoa",
+      "model": "boss_voi_gach",
+      "scale": 1.48,
+      "radius": 1.52,
+      "stats": {
+        "hp": 840,
+        "atk": 17.5,
+        "armor": 20,
+        "magicResist": 20,
+        "moveSpeed": 4.25,
+        "aggroRange": 33,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.38
+      },
+      "phase2": {
+        "at": 0.52,
+        "element": "kim",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.28,
+        "summon": {
+          "id": "quai_m37_bo_cap_gach",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.3
+        }
+      },
+      "attacks": [
+        {
+          "id": "voi_gach_1",
+          "name": "Ngà lửa quét ngang",
+          "shape": {
+            "type": "cone",
+            "angle": 140
+          },
+          "range": 5.3,
+          "triggerRange": 4.6,
+          "cooldown": 1.55,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "magic",
+          "damageCoef": 1.08,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "voi_gach_2",
+          "name": "Dậm rung nền tháp",
+          "shape": {
+            "type": "circle",
+            "radius": 5.0,
+            "center": "self"
+          },
+          "range": 5.0,
+          "triggerRange": 4.3,
+          "cooldown": 4.4,
+          "warningTime": 0.86,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.35,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "voi_gach_3",
+          "name": "Mưa gạch hồng",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.72,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.37,
+            "spread": 2.05
+          },
+          "range": 15.5,
+          "triggerRange": 15.5,
+          "cooldown": 6.7,
+          "warningTime": 0.84,
+          "castTime": 0.48,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.78,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "voi_gach_4",
+          "name": "Vòi lửa quét",
+          "shape": {
+            "type": "tran",
+            "pattern": "quet",
+            "steps": 9,
+            "sweep": 200,
+            "reach": 3,
+            "spacing": 2.7,
+            "stepGap": 0.24,
+            "radius": 1.35
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 380,
+      "wakeLine": "Gạch vụn quanh tháp đã kết thành voi! Vòi lửa quét chiều nào thì chạy theo chiều ấy!"
+    },
+    {
+      "id": "boss_sau_cat",
+      "name": "Hộ Cọc Bàu Trắng · Sâu Cát Nuốt Đồi",
+      "rank": "boss",
+      "element": "tho",
+      "model": "boss_sau_cat",
+      "scale": 1.3,
+      "radius": 1.35,
+      "stats": {
+        "hp": 600,
+        "atk": 15,
+        "armor": 10,
+        "magicResist": 10,
+        "moveSpeed": 4.1,
+        "aggroRange": 30,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.28,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m38_dong_cat",
+          "count": 2,
+          "at": 0.85,
+          "distance": 3.8
+        }
+      },
+      "attacks": [
+        {
+          "id": "sau_cat_1",
+          "name": "Quật mình cát",
+          "shape": {
+            "type": "cone",
+            "angle": 120
+          },
+          "range": 4.6,
+          "triggerRange": 4.1,
+          "cooldown": 1.6,
+          "warningTime": 0.8,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.0,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "sau_cat_2",
+          "name": "Lún cát quanh thân",
+          "shape": {
+            "type": "circle",
+            "radius": 4.4,
+            "center": "self"
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 4.8,
+          "warningTime": 0.82,
+          "recover": 0.34,
+          "damageType": "physical",
+          "damageCoef": 1.3,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "sau_cat_3",
+          "name": "Mưa cát nén",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.5,
+            "drops": [
+              3,
+              5
+            ],
+            "interval": 0.42,
+            "spread": 1.5
+          },
+          "range": 14,
+          "triggerRange": 14,
+          "cooldown": 7.5,
+          "warningTime": 0.82,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.7,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "sau_cat_4",
+          "name": "Cát lún vòng tròn",
+          "shape": {
+            "type": "tran",
+            "pattern": "vong",
+            "rings": [
+              [
+                3.4,
+                7
+              ],
+              [
+                6.2,
+                11
+              ]
+            ],
+            "ringGap": 0.65,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        }
+      ],
+      "exp": 200,
+      "wakeLine": "Cát dưới chân đang lún! Nghe tiếng nước mà tránh, đứng giữa hai vòng là an toàn!"
+    },
+    {
+      "id": "boss_vuon_rung",
+      "name": "Hộ Cọc Tây Nguyên · Vượn Chúa Rừng Khộp",
+      "rank": "boss",
+      "element": "moc",
+      "model": "boss_vuon_rung",
+      "scale": 1.3,
+      "radius": 1.35,
+      "stats": {
+        "hp": 600,
+        "atk": 15,
+        "armor": 10,
+        "magicResist": 10,
+        "moveSpeed": 4.1,
+        "aggroRange": 30,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.28,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m39_bo_tot",
+          "count": 2,
+          "at": 0.85,
+          "distance": 3.8
+        }
+      },
+      "attacks": [
+        {
+          "id": "vuon_rung_1",
+          "name": "Tay vỏ cây quét",
+          "shape": {
+            "type": "cone",
+            "angle": 120
+          },
+          "range": 4.6,
+          "triggerRange": 4.1,
+          "cooldown": 1.6,
+          "warningTime": 0.8,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.0,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "vuon_rung_2",
+          "name": "Đấm rung đất đỏ",
+          "shape": {
+            "type": "circle",
+            "radius": 4.4,
+            "center": "self"
+          },
+          "range": 4.4,
+          "triggerRange": 3.8,
+          "cooldown": 4.8,
+          "warningTime": 0.82,
+          "recover": 0.34,
+          "damageType": "physical",
+          "damageCoef": 1.3,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "vuon_rung_3",
+          "name": "Ném mưa đá bazan",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.5,
+            "drops": [
+              3,
+              5
+            ],
+            "interval": 0.42,
+            "spread": 1.5
+          },
+          "range": 14,
+          "triggerRange": 14,
+          "cooldown": 7.5,
+          "warningTime": 0.82,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.7,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "vuon_rung_4",
+          "name": "Đấm đất bốn phương",
+          "shape": {
+            "type": "tran",
+            "pattern": "chu_thap",
+            "arms": 4,
+            "steps": 4,
+            "spacing": 2.5,
+            "stepGap": 0.16,
+            "turns": 2,
+            "turnGap": 0.85,
+            "radius": 1.35
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        }
+      ],
+      "exp": 200,
+      "wakeLine": "Vượn chúa bị cọc làm cho hóa dại! Nghe nhịp chiêng, nó đấm xong lượt đầu thì đổi chỗ ngay!"
+    },
+    {
+      "id": "boss_chu_tuoc",
+      "name": "Đại Boss Trấn Ải Chư Đăng Ya · Chu Tước Nam Phương",
+      "rank": "boss",
+      "element": "hoa",
+      "model": "boss_chu_tuoc",
+      "scale": 1.48,
+      "radius": 1.52,
+      "stats": {
+        "hp": 1080,
+        "atk": 19.2,
+        "armor": 20,
+        "magicResist": 20,
+        "moveSpeed": 4.25,
+        "aggroRange": 33,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.38
+      },
+      "phase2": {
+        "at": 0.52,
+        "element": "kim",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.28,
+        "summon": {
+          "id": "quai_m40_ky_giong_lua",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.3
+        }
+      },
+      "attacks": [
+        {
+          "id": "chu_tuoc_1",
+          "name": "Cánh lửa quét",
+          "shape": {
+            "type": "cone",
+            "angle": 140
+          },
+          "range": 5.3,
+          "triggerRange": 4.6,
+          "cooldown": 1.55,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "magic",
+          "damageCoef": 1.08,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "chu_tuoc_2",
+          "name": "Lửa bung quanh tổ",
+          "shape": {
+            "type": "circle",
+            "radius": 5.0,
+            "center": "self"
+          },
+          "range": 5.0,
+          "triggerRange": 4.3,
+          "cooldown": 4.4,
+          "warningTime": 0.86,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.35,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "chu_tuoc_3",
+          "name": "Mưa lông vũ lửa",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.72,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.37,
+            "spread": 2.05
+          },
+          "range": 15.5,
+          "triggerRange": 15.5,
+          "cooldown": 6.7,
+          "warningTime": 0.84,
+          "castTime": 0.48,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.78,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "chu_tuoc_4",
+          "name": "Lông vũ xòe quạt",
+          "shape": {
+            "type": "tran",
+            "pattern": "quat",
+            "rays": 5,
+            "spread": 22,
+            "steps": 5,
+            "spacing": 2.2,
+            "stepGap": 0.13,
+            "radius": 1.2
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 620,
+      "wakeLine": "Chu Tước đau quá mà hóa dại thôi! Tránh quạt lông vũ, phá cọc là nó tỉnh lại!"
+    },
+    {
+      "id": "boss_ran_bien",
+      "name": "Hải Yêu Hộ Cọc · Rắn Biển Chín Đầu",
+      "rank": "boss",
+      "element": "thuy",
+      "model": "boss_ran_bien",
+      "scale": 1.56,
+      "radius": 1.62,
+      "stats": {
+        "hp": 940,
+        "atk": 18,
+        "armor": 16,
+        "magicResist": 18,
+        "moveSpeed": 4.35,
+        "aggroRange": 34,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.25,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.4
+      },
+      "phase2": {
+        "at": 0.55,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.3,
+        "summon": {
+          "id": "quai_m41_ca_mao_tien",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.6
+        }
+      },
+      "attacks": [
+        {
+          "id": "ran_bien_1",
+          "name": "Chín đầu cùng táp",
+          "shape": {
+            "type": "cone",
+            "angle": 145
+          },
+          "range": 5.6,
+          "triggerRange": 4.9,
+          "cooldown": 1.55,
+          "warningTime": 0.85,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.1,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "ran_bien_2",
+          "name": "Quẫy sóng quanh thân",
+          "shape": {
+            "type": "circle",
+            "radius": 5.4,
+            "center": "self"
+          },
+          "range": 5.4,
+          "triggerRange": 4.6,
+          "cooldown": 4.3,
+          "warningTime": 0.88,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.36,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "ran_bien_3",
+          "name": "Mưa nọc biển",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.8,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.36,
+            "spread": 2.2
+          },
+          "range": 16,
+          "triggerRange": 16,
+          "cooldown": 6.6,
+          "warningTime": 0.85,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.8,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "ran_bien_4",
+          "name": "Sóng dữ dồn bờ",
+          "shape": {
+            "type": "tran",
+            "pattern": "song",
+            "width": 5,
+            "steps": 4,
+            "spacing": 2.8,
+            "stepGap": 0.34,
+            "gap": true,
+            "radius": 1.5
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        }
+      ],
+      "exp": 420,
+      "wakeLine": "Chín cái đầu của hải yêu! Tìm chỗ hở giữa các đợt sóng. Không lùi một tấc biển nào!"
+    },
+    {
+      "id": "boss_sau_nam_cheo",
+      "name": "Hộ Cọc Trà Sư · Sấu Năm Chèo",
+      "rank": "boss",
+      "element": "moc",
+      "model": "boss_sau_nam_cheo",
+      "scale": 1.34,
+      "radius": 1.42,
+      "stats": {
+        "hp": 720,
+        "atk": 16,
+        "armor": 14,
+        "magicResist": 16,
+        "moveSpeed": 4.2,
+        "aggroRange": 32,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.27,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "thuy",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m42_bo_ngua_tram",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.0
+        }
+      },
+      "attacks": [
+        {
+          "id": "sau_nam_cheo_1",
+          "name": "Hàm sấu quét ngang",
+          "shape": {
+            "type": "cone",
+            "angle": 130
+          },
+          "range": 4.9,
+          "triggerRange": 4.4,
+          "cooldown": 1.6,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.05,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "sau_nam_cheo_2",
+          "name": "Năm chân dậm bèo",
+          "shape": {
+            "type": "circle",
+            "radius": 4.6,
+            "center": "self"
+          },
+          "range": 4.6,
+          "triggerRange": 4.0,
+          "cooldown": 4.6,
+          "warningTime": 0.85,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.32,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "sau_nam_cheo_3",
+          "name": "Mưa bùn đỏ",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.6,
+            "drops": [
+              3,
+              5
+            ],
+            "interval": 0.4,
+            "spread": 1.8
+          },
+          "range": 15,
+          "triggerRange": 15,
+          "cooldown": 7.0,
+          "warningTime": 0.84,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.74,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "sau_nam_cheo_4",
+          "name": "Xoáy bèo hai chiều",
+          "shape": {
+            "type": "tran",
+            "pattern": "xoan_oc",
+            "arms": 2,
+            "steps": 9,
+            "from": 2.2,
+            "to": 9.2,
+            "sweep": 300,
+            "stepGap": 0.16,
+            "mirror": true,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_mua_dong"
+        }
+      ],
+      "exp": 300,
+      "wakeLine": "Sấu Năm Chèo trong chuyện kể miền Tây! Nó xoáy nước, con đi ngược chiều xoáy!"
+    },
+    {
+      "id": "boss_than_bun",
+      "name": "Hộ Cọc U Minh · Thú Than Bùn Rực Cháy",
+      "rank": "boss",
+      "element": "hoa",
+      "model": "boss_than_bun",
+      "scale": 1.48,
+      "radius": 1.52,
+      "stats": {
+        "hp": 840,
+        "atk": 17.5,
+        "armor": 20,
+        "magicResist": 20,
+        "moveSpeed": 4.25,
+        "aggroRange": 33,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.38
+      },
+      "phase2": {
+        "at": 0.52,
+        "element": "kim",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.28,
+        "summon": {
+          "id": "quai_m43_soi_than",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.3
+        }
+      },
+      "attacks": [
+        {
+          "id": "than_bun_1",
+          "name": "Vuốt than hồng",
+          "shape": {
+            "type": "cone",
+            "angle": 140
+          },
+          "range": 5.3,
+          "triggerRange": 4.6,
+          "cooldown": 1.55,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "magic",
+          "damageCoef": 1.08,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "than_bun_2",
+          "name": "Lửa ngầm bung",
+          "shape": {
+            "type": "circle",
+            "radius": 5.0,
+            "center": "self"
+          },
+          "range": 5.0,
+          "triggerRange": 4.3,
+          "cooldown": 4.4,
+          "warningTime": 0.86,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.35,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "than_bun_3",
+          "name": "Mưa than rơi",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.72,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.37,
+            "spread": 2.05
+          },
+          "range": 15.5,
+          "triggerRange": 15.5,
+          "cooldown": 6.7,
+          "warningTime": 0.84,
+          "castTime": 0.48,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.78,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "than_bun_4",
+          "name": "Than nổ từng vòng",
+          "shape": {
+            "type": "tran",
+            "pattern": "vong",
+            "rings": [
+              [
+                3.4,
+                7
+              ],
+              [
+                6.2,
+                11
+              ]
+            ],
+            "ringGap": 0.65,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 380,
+      "wakeLine": "Đất than đã thành thú! Vòng nổ lan từ trong ra, bước vào giữa hai vòng!"
+    },
+    {
+      "id": "boss_ca_tra_dau",
+      "name": "Hộ Cọc Cái Răng · Cá Tra Dầu Quỷ",
+      "rank": "boss",
+      "element": "thuy",
+      "model": "boss_ca_tra_dau",
+      "scale": 1.34,
+      "radius": 1.42,
+      "stats": {
+        "hp": 720,
+        "atk": 16,
+        "armor": 14,
+        "magicResist": 16,
+        "moveSpeed": 4.2,
+        "aggroRange": 32,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.27,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m44_chuot_cong",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.0
+        }
+      },
+      "attacks": [
+        {
+          "id": "ca_tra_dau_1",
+          "name": "Râu quất ngang",
+          "shape": {
+            "type": "cone",
+            "angle": 130
+          },
+          "range": 4.9,
+          "triggerRange": 4.4,
+          "cooldown": 1.6,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.05,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "ca_tra_dau_2",
+          "name": "Quẫy lật ghe",
+          "shape": {
+            "type": "circle",
+            "radius": 4.6,
+            "center": "self"
+          },
+          "range": 4.6,
+          "triggerRange": 4.0,
+          "cooldown": 4.6,
+          "warningTime": 0.85,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.32,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "ca_tra_dau_3",
+          "name": "Mưa nước sông Hậu",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.6,
+            "drops": [
+              3,
+              5
+            ],
+            "interval": 0.4,
+            "spread": 1.8
+          },
+          "range": 15,
+          "triggerRange": 15,
+          "cooldown": 7.0,
+          "warningTime": 0.84,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.74,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "ca_tra_dau_4",
+          "name": "Râu quét mặt nước",
+          "shape": {
+            "type": "tran",
+            "pattern": "quet",
+            "steps": 9,
+            "sweep": 200,
+            "reach": 3,
+            "spacing": 2.7,
+            "stepGap": 0.24,
+            "radius": 1.35
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_mua_dong"
+        }
+      ],
+      "exp": 300,
+      "wakeLine": "Cá tra dầu to bằng chiếc ghe! Râu nó quét vòng, chạy cùng chiều mà thoát!"
+    },
+    {
+      "id": "boss_vang_oc_eo",
+      "name": "Hộ Cọc Óc Eo · Thú Vàng Phù Nam",
+      "rank": "boss",
+      "element": "kim",
+      "model": "boss_vang_oc_eo",
+      "scale": 1.44,
+      "radius": 1.48,
+      "stats": {
+        "hp": 760,
+        "atk": 16.5,
+        "armor": 18,
+        "magicResist": 12,
+        "moveSpeed": 4.05,
+        "aggroRange": 32,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.27,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.52,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m45_heo_vang",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.2
+        }
+      },
+      "attacks": [
+        {
+          "id": "vang_oc_eo_1",
+          "name": "Vuốt vàng",
+          "shape": {
+            "type": "cone",
+            "angle": 135
+          },
+          "range": 5.0,
+          "triggerRange": 4.5,
+          "cooldown": 1.6,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.06,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "vang_oc_eo_2",
+          "name": "Dậm bùn đen",
+          "shape": {
+            "type": "circle",
+            "radius": 4.8,
+            "center": "self"
+          },
+          "range": 4.8,
+          "triggerRange": 4.1,
+          "cooldown": 4.5,
+          "warningTime": 0.86,
+          "recover": 0.34,
+          "damageType": "physical",
+          "damageCoef": 1.34,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "vang_oc_eo_3",
+          "name": "Mưa lá vàng",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.65,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.38,
+            "spread": 2.0
+          },
+          "range": 15,
+          "triggerRange": 15,
+          "cooldown": 6.9,
+          "warningTime": 0.84,
+          "castTime": 0.48,
+          "recover": 0.22,
+          "damageType": "physical",
+          "damageCoef": 0.76,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "vang_oc_eo_4",
+          "name": "Ánh vàng bốn hướng",
+          "shape": {
+            "type": "tran",
+            "pattern": "chu_thap",
+            "arms": 4,
+            "steps": 4,
+            "spacing": 2.5,
+            "stepGap": 0.16,
+            "turns": 2,
+            "turnGap": 0.85,
+            "radius": 1.35
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_mua_dong"
+        }
+      ],
+      "exp": 320,
+      "wakeLine": "Thú vàng giữ kho đã bị cọc đầu tiên đánh thức! Ánh vàng quét hai lượt, lượt sau lệch chỗ!"
+    },
+    {
+      "id": "boss_xa_vuong",
+      "name": "Hộ Cọc Thất Sơn · Xà Vương Quấn Núi",
+      "rank": "boss",
+      "element": "tho",
+      "model": "boss_xa_vuong",
+      "scale": 1.62,
+      "radius": 1.68,
+      "stats": {
+        "hp": 1040,
+        "atk": 18.8,
+        "armor": 20,
+        "magicResist": 22,
+        "moveSpeed": 4.4,
+        "aggroRange": 35,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.25,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.42
+      },
+      "phase2": {
+        "at": 0.55,
+        "element": "kim",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.32,
+        "summon": {
+          "id": "quai_m46_gau_nui",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.8
+        }
+      },
+      "attacks": [
+        {
+          "id": "xa_vuong_1",
+          "name": "Quật đuôi đá",
+          "shape": {
+            "type": "cone",
+            "angle": 150
+          },
+          "range": 5.8,
+          "triggerRange": 5.0,
+          "cooldown": 1.52,
+          "warningTime": 0.85,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.12,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "xa_vuong_2",
+          "name": "Siết vòng Thất Sơn",
+          "shape": {
+            "type": "circle",
+            "radius": 5.6,
+            "center": "self"
+          },
+          "range": 5.6,
+          "triggerRange": 4.8,
+          "cooldown": 4.2,
+          "warningTime": 0.88,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.38,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "xa_vuong_3",
+          "name": "Mưa đá núi",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.85,
+            "drops": [
+              5,
+              7
+            ],
+            "interval": 0.35,
+            "spread": 2.3
+          },
+          "range": 16.5,
+          "triggerRange": 16.5,
+          "cooldown": 6.5,
+          "warningTime": 0.85,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.82,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "xa_vuong_4",
+          "name": "Bảy vòng quấn núi",
+          "shape": {
+            "type": "tran",
+            "pattern": "xoan_oc",
+            "arms": 2,
+            "steps": 9,
+            "from": 2.2,
+            "to": 9.2,
+            "sweep": 300,
+            "stepGap": 0.16,
+            "mirror": true,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 620,
+      "wakeLine": "Xà Vương thức rồi! Nó quấn hai vòng ngược chiều nhau, tìm khe giữa mà đi!"
+    },
+    {
+      "id": "boss_ngai_mau",
+      "name": "Hộ Cọc Vườn Ngải · Ngải Mẫu Nghìn Hoa",
+      "rank": "boss",
+      "element": "moc",
+      "model": "boss_ngai_mau",
+      "scale": 1.38,
+      "radius": 1.45,
+      "stats": {
+        "hp": 780,
+        "atk": 16.8,
+        "armor": 18,
+        "magicResist": 18,
+        "moveSpeed": 4.22,
+        "aggroRange": 32,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.35
+      },
+      "phase2": {
+        "at": 0.5,
+        "element": "thuy",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.25,
+        "summon": {
+          "id": "quai_m47_hoa_ngai",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.2
+        }
+      },
+      "attacks": [
+        {
+          "id": "ngai_mau_1",
+          "name": "Dây gai quất",
+          "shape": {
+            "type": "cone",
+            "angle": 135
+          },
+          "range": 5.1,
+          "triggerRange": 4.5,
+          "cooldown": 1.58,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.06,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "ngai_mau_2",
+          "name": "Phấn độc bung",
+          "shape": {
+            "type": "circle",
+            "radius": 4.8,
+            "center": "self"
+          },
+          "range": 4.8,
+          "triggerRange": 4.1,
+          "cooldown": 4.5,
+          "warningTime": 0.85,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.33,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        },
+        {
+          "id": "ngai_mau_3",
+          "name": "Mưa cánh hoa độc",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.65,
+            "drops": [
+              4,
+              5
+            ],
+            "interval": 0.38,
+            "spread": 1.9
+          },
+          "range": 15,
+          "triggerRange": 15,
+          "cooldown": 6.8,
+          "warningTime": 0.84,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.76,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "dong_nhan_mua_dong"
+        },
+        {
+          "id": "ngai_mau_4",
+          "name": "Vòng hoa khép lại",
+          "shape": {
+            "type": "tran",
+            "pattern": "vay",
+            "count": 8,
+            "open": 2,
+            "ringRadius": 3.3,
+            "stepGap": 0.05,
+            "centerDelay": 0.75,
+            "radius": 1.4
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "physical",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "dong_nhan_dam_dat"
+        }
+      ],
+      "exp": 340,
+      "wakeLine": "Tỉnh lại đi con! Đó không phải nhà mình, đó là hoa ngải! Vòng hoa khép thì chạy ra lối hở!"
+    },
+    {
+      "id": "boss_ret_den",
+      "name": "Hộ Cọc Núi Bà Đen · Rết Nghìn Đèn",
+      "rank": "boss",
+      "element": "hoa",
+      "model": "boss_ret_den",
+      "scale": 1.48,
+      "radius": 1.52,
+      "stats": {
+        "hp": 840,
+        "atk": 17.5,
+        "armor": 20,
+        "magicResist": 20,
+        "moveSpeed": 4.25,
+        "aggroRange": 33,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.38
+      },
+      "phase2": {
+        "at": 0.52,
+        "element": "kim",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.28,
+        "summon": {
+          "id": "quai_m48_cop_ba_mong",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.3
+        }
+      },
+      "attacks": [
+        {
+          "id": "ret_den_1",
+          "name": "Nanh rết quét",
+          "shape": {
+            "type": "cone",
+            "angle": 140
+          },
+          "range": 5.3,
+          "triggerRange": 4.6,
+          "cooldown": 1.55,
+          "warningTime": 0.84,
+          "recover": 0.28,
+          "damageType": "magic",
+          "damageCoef": 1.08,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "ret_den_2",
+          "name": "Nghìn chân dậm lửa",
+          "shape": {
+            "type": "circle",
+            "radius": 5.0,
+            "center": "self"
+          },
+          "range": 5.0,
+          "triggerRange": 4.3,
+          "cooldown": 4.4,
+          "warningTime": 0.86,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.35,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "ret_den_3",
+          "name": "Mưa lửa đèn",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.72,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.37,
+            "spread": 2.05
+          },
+          "range": 15.5,
+          "triggerRange": 15.5,
+          "cooldown": 6.7,
+          "warningTime": 0.84,
+          "castTime": 0.48,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.78,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "ret_den_4",
+          "name": "Đường đèn xoắn ốc",
+          "shape": {
+            "type": "tran",
+            "pattern": "xoan_oc",
+            "arms": 2,
+            "steps": 9,
+            "from": 2.2,
+            "to": 9.2,
+            "sweep": 300,
+            "stepGap": 0.16,
+            "mirror": false,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 380,
+      "wakeLine": "Con rết ấy trộm lửa đèn của người đi lễ! Lửa chạy xoắn ốc từ trong ra, đi theo vòng xoắn!"
+    },
+    {
+      "id": "boss_thien_linh_cai",
+      "name": "Chủ Lò Luyện Hồn · Thiên Linh Cái",
+      "rank": "boss",
+      "element": "kim",
+      "model": "boss_thien_linh_cai",
+      "scale": 1.48,
+      "radius": 1.55,
+      "stats": {
+        "hp": 1080,
+        "atk": 19.2,
+        "armor": 14,
+        "magicResist": 14,
+        "moveSpeed": 4.3,
+        "aggroRange": 34,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.26,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.4
+      },
+      "phase2": {
+        "at": 0.55,
+        "element": "hoa",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.3,
+        "summon": {
+          "id": "quai_m49_hu_dong",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.4
+        }
+      },
+      "attacks": [
+        {
+          "id": "thien_linh_cai_1",
+          "name": "Tay xích đồng",
+          "shape": {
+            "type": "cone",
+            "angle": 140
+          },
+          "range": 5.4,
+          "triggerRange": 4.8,
+          "cooldown": 1.55,
+          "warningTime": 0.85,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.08,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "thien_linh_cai_2",
+          "name": "Lò lạnh dội vang",
+          "shape": {
+            "type": "circle",
+            "radius": 5.2,
+            "center": "self"
+          },
+          "range": 5.2,
+          "triggerRange": 4.5,
+          "cooldown": 4.4,
+          "warningTime": 0.88,
+          "recover": 0.34,
+          "damageType": "physical",
+          "damageCoef": 1.35,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "thien_linh_cai_3",
+          "name": "Mưa lửa trắng",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.75,
+            "drops": [
+              4,
+              6
+            ],
+            "interval": 0.38,
+            "spread": 2.1
+          },
+          "range": 16,
+          "triggerRange": 16,
+          "cooldown": 6.8,
+          "warningTime": 0.86,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.78,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "thien_linh_cai_4",
+          "name": "Hồi chuông trấn lò",
+          "shape": {
+            "type": "tran",
+            "pattern": "vong",
+            "rings": [
+              [
+                3.4,
+                7
+              ],
+              [
+                6.2,
+                11
+              ]
+            ],
+            "ringGap": 0.65,
+            "radius": 1.45
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 680,
+      "wakeLine": "Chủ lò ở trong chính cái vạc ấy! Phá nó đi, bao linh hồn đang chờ về nhà!"
+    },
+    {
+      "id": "boss_cao_bien",
+      "name": "Trùm cuối · Tàn hồn Cao Biền",
+      "rank": "boss",
+      "element": "tho",
+      "model": "boss_cao_bien",
+      "scale": 1.81,
+      "radius": 1.68,
+      "stats": {
+        "hp": 1250,
+        "atk": 20.5,
+        "armor": 20,
+        "magicResist": 22,
+        "moveSpeed": 4.4,
+        "aggroRange": 35,
+        "leashRange": 99
+      },
+      "ai": "boss",
+      "attackGap": 0.25,
+      "resetAfter": 3,
+      "wake": {
+        "vfxId": "dong_nhan_thuc_tinh",
+        "lookAt": 0.55,
+        "time": 1.42
+      },
+      "phase2": {
+        "at": 0.55,
+        "element": "kim",
+        "vfxId": "dong_nhan_doi_hanh",
+        "time": 1.32,
+        "summon": {
+          "id": "quai_m50_am_binh_dau",
+          "count": 2,
+          "at": 0.85,
+          "distance": 4.8
+        }
+      },
+      "attacks": [
+        {
+          "id": "cao_bien_1",
+          "name": "Cánh diều chém",
+          "shape": {
+            "type": "cone",
+            "angle": 150
+          },
+          "range": 5.8,
+          "triggerRange": 5.0,
+          "cooldown": 1.52,
+          "warningTime": 0.85,
+          "recover": 0.28,
+          "damageType": "physical",
+          "damageCoef": 1.12,
+          "warningVfx": "canh_bao_non",
+          "vfxId": "dong_nhan_chem"
+        },
+        {
+          "id": "cao_bien_2",
+          "name": "La bàn đảo mạch",
+          "shape": {
+            "type": "circle",
+            "radius": 5.6,
+            "center": "self"
+          },
+          "range": 5.6,
+          "triggerRange": 4.8,
+          "cooldown": 4.2,
+          "warningTime": 0.88,
+          "recover": 0.34,
+          "damageType": "magic",
+          "damageCoef": 1.38,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_mach_rong"
+        },
+        {
+          "id": "cao_bien_3",
+          "name": "Mưa đinh trấn yểm",
+          "phase": 2,
+          "shape": {
+            "type": "rain",
+            "radius": 1.85,
+            "drops": [
+              5,
+              7
+            ],
+            "interval": 0.35,
+            "spread": 2.3
+          },
+          "range": 16.5,
+          "triggerRange": 16.5,
+          "cooldown": 6.5,
+          "warningTime": 0.85,
+          "castTime": 0.5,
+          "recover": 0.22,
+          "damageType": "magic",
+          "damageCoef": 0.82,
+          "warningVfx": "canh_bao_dat_troi",
+          "vfxId": "tan_vien_loi_tru"
+        },
+        {
+          "id": "cao_bien_4",
+          "name": "Trận đồ năm mươi cọc",
+          "shape": {
+            "type": "tran",
+            "pattern": "chu_thap",
+            "arms": 5,
+            "steps": 4,
+            "spacing": 2.5,
+            "stepGap": 0.16,
+            "turns": 2,
+            "turnGap": 0.85,
+            "radius": 1.35
+          },
+          "range": 14,
+          "triggerRange": 9,
+          "cooldown": 11,
+          "warningTime": 0.95,
+          "castTime": 0.7,
+          "recover": 0.3,
+          "damageType": "magic",
+          "damageCoef": 0.85,
+          "warningVfx": "canh_bao_tron",
+          "vfxId": "tan_vien_loi_tru"
+        }
+      ],
+      "exp": 900,
+      "wakeLine": "Cao Biền cưỡi diều giấy đến rồi! Trận của hắn đánh hai lượt lệch nhau. Đi hết đoạn cuối này cùng ta nhé!"
     }
   ]
 }

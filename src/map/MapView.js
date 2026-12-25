@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import { WALL } from './MazeGen.js';
 import { disposeTree } from '../render/disposeTree.js';
 import { FireDecor, placeFire } from './FireDecor.js';
-import { BiomeDecor } from './BiomeDecor.js';
+import { BiomeDecor, getLandmarkSpriteTex } from './BiomeDecor.js';
 import { createTerrainSampler } from './TerrainHeight.js';
 import { datMocXuatPhat } from './MocXuatPhat.js';
+import { khongKhiCua } from '../render/khongKhi.js';
+import { buildCanhRieng, capNhatGio } from './CanhRieng.js';
+import { ThoiTiet } from './ThoiTiet.js';
 
 // Dựng hình 3D cho map theo phong cách của map (themes.json) và cung cấp:
 // va chạm hình tròn với tường, kiểm tra tầm nhìn (tường chắn), đổi tọa độ, cùng Cảnh quan & Cơ chế đặc trưng 10 Map (BiomeDecor).
@@ -43,6 +46,14 @@ export class MapView {
     this.group.add(this.biome.group);
     datMocXuatPhat(this, mapDef);
 
+    // Cảnh vật và thời tiết riêng của map (khong_khi.json)
+    const kk = khongKhiCua(this.biomeId);
+    if (kk) this.group.add(buildCanhRieng(this, kk, getLandmarkSpriteTex, this.biome.solidObstacles));
+    if (kk?.thoiTiet) {
+      this.thoiTiet = new ThoiTiet(kk.thoiTiet);
+      this.group.add(this.thoiTiet.group);
+    }
+
     // Mặt trống đồng ở phòng xuất phát làm mốc
     this.addDrumMark(maze.startRoom.center, 3.2, '#d9a441');
   }
@@ -50,6 +61,9 @@ export class MapView {
   update(dt, game) {
     this.decor.update(dt, game);
     this.biome.update(dt, game);
+    this.t = (this.t || 0) + dt;
+    capNhatGio(this.t);
+    this.thoiTiet?.update(dt, game.player.pos);
   }
 
   addDrumMark([x, z], radius, color) {

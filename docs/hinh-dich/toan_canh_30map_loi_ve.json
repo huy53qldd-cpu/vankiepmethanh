@@ -1,0 +1,134 @@
+{
+ "_note": "Đơn vẽ toàn cảnh 30 map (HUY 2026-12-25: vibe một map không được lặp lại, nhìn toàn cảnh). Mỗi tờ 6 món, 3 cột x 2 hàng. Thay cho dac_trung_10map_loi_ve.json.",
+ "chung": "Generate one image: a sheet of 6 separate scenery props for a stylised 3D mobile action RPG set in legendary ancient Vietnam. Hand-painted semi-realistic game art, bold chunky shapes that read clearly from far away, rich saturated colour. Every prop is seen from the front and slightly above, whole and upright, standing on nothing, arranged in a clean grid of 3 columns and 2 rows, evenly spaced, not touching each other or the image border. The three props in the top row are TALL and fill their cells from top to bottom. Plain flat solid grey background #808080, no gradient, soft even light, no cast shadow, no ground slab, no frame lines. No text, no letters, no numbers, no living people, no gore, no Chinese or Japanese motifs. ",
+ "to": {
+  "01": {
+   "chat": "primeval rainforest, deep emerald and bark brown",
+   "mon": "(1) a colossal rainforest tree with wing-like buttress roots and thick hanging vines, trunk and lower canopy; (2) a very tall slim jungle tree with bird-nest ferns on the trunk and a dense round crown; (3) a tall tree fern with a hairy dark trunk; (4) a huge clump of glossy elephant-ear leaves; (5) a low tangle of mossy roots and ferns; (6) a low patch of forest ferns with small white butterflies"
+  },
+  "02": {
+   "chat": "cold mountain stream, silver, white and pale aqua",
+   "mon": "(1) a tall stack of pale silver river boulders with a thin white waterfall pouring down the front; (2) a tall leaning silver-white cliff slab with water stains and small ferns; (3) a tall clump of thin pale green bamboo bending over; (4) a round pile of smooth white and silver river boulders, wet shine; (5) a low two-step rock cascade with foaming white water; (6) a low bed of pebbles with short water reeds"
+  },
+  "03": {
+   "chat": "burning river battlefield at sunset, black silhouettes and ember orange",
+   "mon": "(1) a dense cluster of five very tall sharpened ironwood stakes with iron tips slanting out of black mud; (2) a tall broken ship mast with torn burning-edge brown sail and ropes; (3) a tall broken ship bow stuck upright, planks charred; (4) a row of short sharpened stakes with barnacles; (5) a low broken wooden hull rib section in mud; (6) a low heap of driftwood, broken oars and round shields with faint embers"
+  },
+  "04": {
+   "chat": "prehistoric limestone cave, warm firelight on dark stone",
+   "mon": "(1) a huge limestone column joining floor and ceiling with flowing ribs; (2) a cluster of very tall pointed stalagmites, pale cream at the tips; (3) a tall flowstone curtain like frozen drapery; (4) a rock slab painted with red ochre deer, hunters and suns; (5) a low stone hearth ring with glowing embers; (6) a low cluster of small stalagmites and spiral shells"
+  },
+  "05": {
+   "chat": "flooded karst river at blue-green twilight",
+   "mon": "(1) a steep narrow limestone karst peak covered with dark bushes, like a small mountain tower; (2) a second karst peak, wider, with a dark cave arch at the water line; (3) a tall stone lantern pillar wrapped with lotus carving and warm light; (4) a tall group of lotus stems with pink flowers and big round leaves; (5) a low wide patch of floating lotus leaves with two pink flowers; (6) a small woven bamboo boat with one lit oil lantern"
+  },
+  "06": {
+   "chat": "windy mountain pass above a sea of white clouds",
+   "mon": "(1) a wind-bent mountain pine leaning strongly to the right; (2) a tall ruined grey stone watchtower with battlements; (3) a tall jagged granite crag with dry yellow grass on top; (4) an old bronze cannon on a wooden carriage; (5) a low broken fortress wall piece; (6) a low clump of silver-yellow windblown grass"
+  },
+  "07": {
+   "chat": "golden rice harvest valley, honey yellow",
+   "mon": "(1) a very tall golden haystack around a pole; (2) a tall bamboo pole tree with long hanging colourful Thai brocade cloth strips; (3) a tall areca palm with a slim trunk; (4) a dense tall clump of ripe golden rice; (5) a low wide row of ripe golden rice; (6) a low bamboo rack hung with golden corn cobs and a big clay wine jar"
+  },
+  "08": {
+   "chat": "underground clay tunnels, neutral grey-brown earth and dim oil lamps",
+   "mon": "(1) a tall timber mine support frame holding up a mass of grey-brown clay; (2) a tall thick tangle of pale hanging tree roots coming out of a clay lump; (3) a tall rough clay pillar with carved steps and an oil lamp niche; (4) a tall termite mound; (5) a low clay stove with red embers; (6) a low pile of woven baskets full of earth with short hoes"
+  },
+  "09": {
+   "chat": "sacred mountain temple in crimson flower season",
+   "mon": "(1) a big bare-branched red silk-cotton tree (hoa gao) covered with crimson flowers; (2) a tall ancient stone stele on a turtle base with cloud carving; (3) a very tall square stone temple lantern tower with warm light; (4) a stone statue of the legendary elephant with nine tusks; (5) a low stone balustrade with a carved dragon handrail; (6) a low drift of fallen crimson flowers on mossy stone"
+  },
+  "10": {
+   "chat": "storm summit, dark slate and violet lightning",
+   "mon": "(1) a giant curved fossil dragon horn of dark slate with violet glowing cracks; (2) a dead black tree split by lightning with glowing blue-violet cracks; (3) a tall cluster of razor-sharp slate spikes; (4) a tall bronze lightning rod with sun-star rings; (5) a low broken thick bronze chain on an anchor block; (6) a low cracked plate of giant dragon scales in stone"
+  },
+  "11": {
+   "chat": "wide river confluence at misty peach dawn",
+   "mon": "(1) a very tall clump of white-plumed river reeds; (2) a tall bamboo fishing lift-net frame with a big square net; (3) a tall bare white tree with several white storks resting on it; (4) a leaning wooden mooring post cluster with ropes; (5) a low sandbank tuft of pale reeds; (6) a low overturned wooden ferry boat"
+  },
+  "12": {
+   "chat": "desert of river silt, buried village, ochre sandstorm",
+   "mon": "(1) a tall half-buried Vietnamese village gate of old brick, sand piled at its base; (2) a tall dead tree bleached by the sun, half buried in sand; (3) a tall broken communal house pillar pair with a crossbeam sticking out of sand; (4) a curved tiled roof corner with a carved ridge sticking out of a dune; (5) a low sand drift with broken clay jars; (6) a low dry thorn bush in sand"
+  },
+  "13": {
+   "chat": "white silk under moonlight, silver and pale lilac",
+   "mon": "(1) a tall mulberry tree completely wrapped in white silk threads and hanging cocoons; (2) a tall bamboo frame with long white silk banners hanging down; (3) a giant white silkworm cocoon standing upright, glowing softly from inside; (4) a round cluster of white cocoons; (5) a low mat of white silk webbing with tiny cocoons; (6) a low silver mulberry bush with pale leaves"
+  },
+  "14": {
+   "chat": "ancient earthen citadel, grass gold and laterite red",
+   "mon": "(1) a tall wooden watch platform with a thatched roof; (2) a very tall dense bamboo clump; (3) a tall laterite pillar with a bronze drum on top; (4) a big wooden crossbow stand; (5) a low laterite block wall piece with grass; (6) a low basket pile full of bronze arrowheads"
+  },
+  "15": {
+   "chat": "pottery kiln village, brick red, white and cobalt ceramics, smoke",
+   "mon": "(1) a tall brick kiln chimney with a glowing fire mouth and soot; (2) a very tall stack of white and cobalt-blue ceramic jars and vases; (3) a tall wall made of round clay saggars stacked up; (4) a tall drying rack of shelves full of pots; (5) a low row of big glazed jars; (6) a low heap of broken blue-white ceramic shards and firewood"
+  },
+  "16": {
+   "chat": "broken dyke in heavy grey rain, brown flood water",
+   "mon": "(1) a tall uprooted tree tilted over with exposed muddy roots; (2) a tall leaning half-collapsed thatched house on broken stilts; (3) a tall row of bamboo dyke piles tied with rope, broken; (4) a flooded wooden village fence with debris; (5) a low wall of straw bags and earth sacks; (6) a low floating raft of banana trunks and broken baskets"
+  },
+  "17": {
+   "chat": "ghostly swamp, sick green fog and yellow lights",
+   "mon": "(1) a twisted drowned swamp tree with hanging moss beards; (2) a very tall clump of dark cattail reeds; (3) a tall giant pitcher plant with glowing yellow-green inside; (4) a tall crooked spirit-lamp mushroom group glowing pale green; (5) a low patch of dark lily pads and duckweed; (6) a low rotten log with small glowing mushrooms"
+  },
+  "18": {
+   "chat": "night lantern market, red, gold and navy",
+   "mon": "(1) a very tall bamboo pole tree hung with many round red and yellow silk lanterns; (2) a tall two-storey wooden shop house front with tiled roof and warm lit windows; (3) a tall market stall with a striped cloth canopy and hanging lanterns; (4) a star-shaped lantern stand with five-point star lanterns; (5) a low market counter with fruit baskets and porcelain; (6) a low row of small glowing paper lanterns on the ground"
+  },
+  "19": {
+   "chat": "ancient war camp on the river at red-gold sunrise",
+   "mon": "(1) a very tall war banner pole with a long triangular red flag with yellow fringe, no symbols; (2) a tall wooden watchtower with spears; (3) a tall white and red general tent; (4) a big red war drum on a wooden stand; (5) a low spiked wooden palisade; (6) a low weapon rack with spears and round shields"
+  },
+  "20": {
+   "chat": "monster sea mouth, black reef and bleached giant fish bones",
+   "mon": "(1) a gigantic curved fish rib bone cage section rising up, bleached white; (2) a tall black wave-carved reef spire with sea foam at the base; (3) a giant fish spine and tail fin bone standing upright; (4) a huge fish jaw bone with big teeth; (5) a low black reef with white foam and barnacles; (6) a low heap of bleached fish bones and torn nets"
+  },
+  "21": {
+   "chat": "mangrove estuary, warm olive green at noon",
+   "mon": "(1) a tall mangrove tree on high arching stilt roots; (2) a second mangrove, wide and low crown, very dense arched stilt roots; (3) a tall nipa palm clump with huge feather leaves; (4) a tall stilt fishing hut with a thatched roof; (5) a low patch of mangrove breathing roots spikes in mud; (6) a low nest of small arched roots with green shoots and a crab trap basket"
+  },
+  "22": {
+   "chat": "bright emerald bay, white limestone islands",
+   "mon": "(1) a tall white-grey limestone island tower with bright green bushes on top; (2) a leaning limestone arch with a hole, green bushes; (3) a slim tall limestone needle with one pine on top; (4) a brown fan-shaped sail junk boat, small; (5) a low white limestone rock cluster with ferns; (6) a low white sand patch with starfish and shells"
+  },
+  "23": {
+   "chat": "fog graveyard of old wooden ships, desaturated blue-grey",
+   "mon": "(1) a giant rotten ship hull standing on its stern, ribs open; (2) a tall crooked ship mast with crow nest and ragged grey sails; (3) a tall broken ship stern with carved wood and a pale teal ghost lantern; (4) a huge rusty iron anchor with chains; (5) a low half-sunk hull with bare ribs; (6) a low heap of barrels, crates and rope covered with barnacles"
+  },
+  "24": {
+   "chat": "bright tropical coral reef under water, pink, orange and violet",
+   "mon": "(1) a giant branching red-pink sea fan coral; (2) a tall orange pillar coral cluster; (3) a tall violet tube sponge group; (4) a huge round brain coral in yellow-green; (5) a low garden of table corals and sea anemones; (6) a low cluster of pink soft corals with a blue starfish"
+  },
+  "25": {
+   "chat": "black basalt lighthouse island at night, cold blue fire",
+   "mon": "(1) a very tall cluster of hexagonal black basalt columns; (2) a tall stone beacon tower ruin with a cold blue flame on top; (3) a tall iron post with a blue fire cage lantern and chain; (4) a stepped group of short hexagonal basalt columns; (5) a low hexagonal basalt pavement piece with blue glowing cracks; (6) a low black rock with white sea foam and mussels"
+  },
+  "26": {
+   "chat": "petrified island, everything turned to pale grey stone",
+   "mon": "(1) a tall petrified tree entirely of pale grey stone with stone leaves; (2) a tall weathered stone statue of a waiting mother holding a child, solemn; (3) a tall petrified fishing boat standing on its end, all stone; (4) a petrified stone fisherman house, small; (5) a low group of small round petrified stones and stone baskets; (6) a low patch of petrified grass and shells, pale grey"
+  },
+  "27": {
+   "chat": "deep kelp forest, dark jade green with light",
+   "mon": "(1) a very tall ribbon kelp plant, many long wavy olive-green blades rising straight up; (2) a very tall thin kelp with round air bladders glowing pale gold; (3) a tall giant sea lettuce, bright green ruffled leaves; (4) a tall sunken mossy stone pillar wrapped with seaweed; (5) a low bed of short waving sea grass; (6) a low giant clam with jade glow in seaweed"
+  },
+  "28": {
+   "chat": "undersea volcano, black basalt and molten orange lava",
+   "mon": "(1) a tall black smoker chimney rock with glowing orange cracks and smoke; (2) a tall jagged obsidian spike cluster with lava glow at the base; (3) a tall frozen lava wave of black rock with bright lava dripping; (4) a small lava vent cone erupting bright orange; (5) a low cracked black lava crust plate with glowing seams; (6) a low pile of obsidian shards"
+  },
+  "29": {
+   "chat": "eye of the storm, wet steel-blue stone and gold bronze",
+   "mon": "(1) a very tall ancient stone obelisk with bronze sun-star bands, wet; (2) a towering frozen sea wave of dark blue water with white crest, curling; (3) a tall broken giant stone ring standing upright, half circle; (4) a bronze storm drum on a stone base with small golden sparks; (5) a low cracked stone platform piece with water puddles; (6) a low swirl of sea foam around small rocks"
+  },
+  "30": {
+   "chat": "abyssal dragon palace, ultramarine, pearl and gold",
+   "mon": "(1) a very tall round palace column carved with a coiled dragon, gold on dark blue stone; (2) a tall glowing deep-sea crystal cluster in cyan and ultramarine; (3) a tall stand of gold coral branches holding glowing pearls; (4) a huge open giant clam with a big glowing pearl; (5) a low broken palace stair with gold inlay; (6) a low scatter of glowing pearls and small cyan jellyfish-like flowers"
+  },
+  "L1": {
+   "chat": "grand landmarks, each one a unique monument",
+   "mon": "(1) an enormous ancient mangrove king tree with a cathedral of arched stilt roots; (2) an enormous limestone dragon-shaped island, bays green, dragon head looking up; (3) an enormous ancient warship wreck, bow raised, ragged sails; (4) an enormous open giant clam throne with a glowing pearl among pink corals; (5) an enormous old stone lighthouse with a cold blue flame lamp room; (6) an enormous solemn stone mountain shaped like a waiting mother holding a child"
+  },
+  "L2": {
+   "chat": "grand landmarks, each one a unique monument",
+   "mon": "(1) an enormous spiral tower of living kelp with golden light inside; (2) an enormous undersea volcano crater mouth erupting orange lava; (3) an enormous bronze and stone storm pillar with a sun-star disc and golden lightning; (4) an enormous glowing dragon pearl held up by a golden coral claw altar; (5) an enormous silver waterfall cliff with a pool, white mist; (6) an enormous limestone cave column with prehistoric red ochre suns and a fire ring at its foot"
+  }
+ }
+}

@@ -83,7 +83,10 @@ export class Boss extends Monster {
     if (this.model.setPhaseLook) {
       this.model.setPhaseLook(a.key, b.key, k);
       const nhuom = NHUOM.has(b.key) ? k : 0;
-      for (let i = 0; i < this.flashMats.length; i++) {
+      // Boss tranh map 31–50 tự lo màu theo nửa trận, chỉ nhớ lại để chớp trắng khi trúng đòn
+      const tuLo = this.model.tuNhuom;
+      if (tuLo) this.flashMats.forEach((m, i) => this.baseEmissive[i].copy(m.emissive));
+      for (let i = 0; !tuLo && i < this.flashMats.length; i++) {
         this.flashMats[i].color.lerpColors(TRANG, b.color, nhuom * 0.55);
         this.baseEmissive[i].lerpColors(DEN, b.emissive, nhuom * 0.6);
         this.flashMats[i].emissive.copy(this.baseEmissive[i]);

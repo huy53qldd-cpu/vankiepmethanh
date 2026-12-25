@@ -1,4 +1,4 @@
-# Cốt truyện xuyên suốt 50 map: CỨU RỒNG (HUY duyệt 2026-12-13, nâng cấp 2026-12-16)
+# Cốt truyện xuyên suốt 50 map: CỨU RỒNG (HUY duyệt 2026-12-13, nâng cấp 2026-12-16, đổi địa danh map 31–50 ngày 2026-12-25)
 
 Trạng thái: **ĐÃ DUYỆT** (T1 A, T2 A, T3 A; bổ sung cơ chế "Trận đè lên trận", Huyệt Mê Trận và thiết kế Cọc Trấn Yểm 2026-12-16). Giữ khung 5 hồi, boss cuối vùng và quy tắc văn hóa của GDD mục 2.5 và 10.
 
@@ -18,15 +18,15 @@ Long mạch vì vậy không còn là vệt sáng trang trí. Nó là **nhân v�
 | Khởi Nguyên | 1–10 | **Đầu**, núi Tản Viên | Rồng mở một mắt, giếng Làng Thát Đoài có nước mát trở lại |
 | Sông Nước | 11–20 | **Mạch máu**, sông Hồng | Máu chảy lại, nước sông đỏ phù sa trở về |
 | Biển Đảo | 21–30 | **Vảy và ngọc**, vịnh Hạ Long | Rồng lấy lại ngọc, thở ra mây |
-| Hỏa Diệm | 31–40 | **Xương sống**, dãy Trường Sơn | Rồng cựa mình, đất rung |
-| Huyền Bí | 41–50 | **Đuôi**, chín cửa sông Cửu Long | Rồng bay lên |
+| Hỏa Diệm | 31–40 | **Xương sống**, Hà Giang tới Tây Nguyên, ra tới Hoàng Sa | Rồng cựa mình, đất rung |
+| Huyền Bí | 41–50 | **Đuôi**, Trường Sa và đất phương Nam | Rồng bay lên |
 
 ## 2. Bí mật lớn ("Trận đè lên trận"), hé dần qua 5 hồi
 
 1. **Hồi 1 – Báo thù tông môn, cứu mạch nước quê nhà.** Đêm tông môn cháy rực trên núi, sư phụ truyền viên ngọc bội chưởng môn (ẩn tàn hồn của người) rồi đẩy nhân vật chạy về quê nhà **Làng Thát Đoài**. Về tới làng thì giếng cổ cạn trơ đáy, cây đa héo rũ vì cọc số 1 ở bìa rừng Cúc Phương đang bóp nghẹt mạch nguồn nuôi làng. Dấu triện trên cọc và trên lò đúc Ba Vì (map 8) lại có cả ấn của tông môn khiến sư phụ ngập ngừng giấu một nửa sự thật.
 2. **Hồi 2 – Bạn đồng hành trên dòng sông chết.** Gặp **Lam** — cô lái đò sông Hồng có khả năng áp tai xuống ván thuyền **"nghe tiếng mạch nước"** — và gặp lại **sư huynh Khải**, người tưởng đã bỏ mạng trong đêm diệt môn (chính là người để lại mảnh thư nặc danh cảnh báo ở map 2). Từ sau map 11, Lam về bến nước Làng Thát Đoài giữ cuốn **Sổ Long Mạch**.
 3. **Hồi 3 – Sự thật "Trận đè lên trận".** Ngàn năm trước Cao Biền đóng 50 cọc đồng đen để hút long mạch cầu bất tử, tự trói hồn mình vào thân rồng. Tổ sư tông môn không thể nhổ thẳng (rút cọc đột ngột rồng sẽ đứt mạch chết ngay), đành khắc đè **đai đồng chim Lạc Đông Sơn** lên 49 cây cọc để biến chính trận đồ của Cao Biền thành chiếc lồng giam ngược hồn hắn vào giấc ngủ của rồng, đồng thời rút cọc tâm thứ 50 rèn thành **ngọc bội chưởng môn**. Dư đảng tà phái đốt tông môn là để cướp ngọc bội phá lồng. Mỗi cọc nhổ lên theo thứ tự từ đầu tới đuôi giúp rồng hồi sức mà không đứt mạch, nhưng **Cao Biền cũng tỉnh theo từng phần** (giải thích lý do quái càng về sau càng hung dữ, và từ cuối vùng 2 đến vùng 4 đôi lúc nghe giọng Cao Biền lịch thiệp cảm ơn người chơi từ khe nứt phong ấn).
-4. **Hồi 4 – Nhát dao sau lưng và khoảng lặng mất thầy.** Khải chính là người đã mở cổng tông môn đêm cháy, vì Cao Biền giam hồn mẹ và em gái anh trong vạc đồng ở map 49 (*Lò luyện hồn*), ép anh lấy ngọc bội (cọc thứ 50) về đổi mạng người thân. Ở map 37 (*Cổng trời Hải Vân*), Khải giật ngọc bội rồi đóng sập cửa quan, đốt cổng Làng Thát Đoài để chặn đường đuổi theo. Suốt map 38–40 lần đầu tiên không còn tiếng sư phụ bên tai, chỉ còn giọng Lam lo âu dẫn đường theo tiếng mạch ngầm.
+4. **Hồi 4 – Nhát dao sau lưng và khoảng lặng mất thầy.** Khải chính là người đã mở cổng tông môn đêm cháy, vì Cao Biền giam hồn mẹ và em gái anh trong vạc đồng ở map 49 (*Lò luyện hồn*), ép anh lấy ngọc bội (cọc thứ 50) về đổi mạng người thân. Ở map 35 (*Cầu Vàng*), Khải giật ngọc bội, mình rơi xuống biển mây rồi trôi dạt ra Hoàng Sa, được lính Hải đội Hoàng Sa cứu. Suốt map 36–40 lần đầu tiên không còn tiếng sư phụ bên tai, chỉ còn giọng Lam lo âu dẫn đường theo tiếng mạch ngầm.
 5. **Hồi 5 – Chuộc lỗi và cây cọc cuối cùng.** Tới map 42 (*Rừng tràm U Minh*), tận mắt thấy những kẻ tin lời hứa của Cao Biền đều bị luyện thành cương thi giữ mộ, Khải sụp đổ và tỉnh ngộ: anh âm thầm vạch đường sống qua đất cháy (map 43), buông kiếm ở Thất Sơn (map 46) rồi tử chiến giữ cổng cho sư đệ/sư muội đi tiếp ở Núi Bà Đen (map 48). Ở map 49, chính tay người chơi phá vạc giải thoát hồn mẹ và em gái cho Khải. Bước vào map 50 (*Huyệt Rồng*), giữa tâm trận chỉ có bệ đá rỗng không — vì **cọc thứ 50 chính là viên ngọc bội nứt** người chơi đeo trước ngực từ map 1. Hạ Cao Biền xong, muốn giải phóng toàn bộ long mạch cho rồng bay lên phải tự tay đập vỡ ngọc bội, từ biệt sư phụ mãi mãi.
 
 Câu hỏi "ngọc bội này là gì" và "vì sao lò đúc cọc có ấn tông môn" được gài ngay từ Hồi 1, nên cú lật ở Hồi 3 và cái kết ở Hồi 5 ăn khớp tuyệt đối.
@@ -41,7 +41,7 @@ Câu hỏi "ngọc bội này là gì" và "vì sao lò đúc cọc có ấn tô
    - **Diễn hoạt 3 nhịp khi hạ Boss**: Boss đứng án ngữ phía trước cọc như hộ pháp giữ cọc → Boss vừa gục, trong 2,6 giây chờ mở cổng, đai Đông Sơn bừng sáng làm đứt tung 3 xích đồng, thân cọc trồi bật khỏi mặt đất rồi nứt vỡ tan thành tro bụi ánh kim → đúng miệng hố cọc hóa thành vòng xoáy cổng sang tầng sau và dải vân rồng dưới sàn sáng rực.
 3. **Nhịp tim rồng**: Map đầu gần như chỉ thấy qua nhịp chớp yếu ớt trên khe cọc, càng về cuối càng rõ.
 4. **Lời thì thầm từ ngọc bội sư phụ & Thẻ tre ký ức**:
-   - Đầu map và lúc cọc vỡ: băng chữ mỏng 1–2 câu từ **Tàn hồn sư phụ** (riêng map 38–40 khi mất ngọc là lời của **Lam**; cuối vùng lớn xen tiếng vọng của **Cao Biền**), tự ẩn sau vài giây, không khóa tay điều khiển.
+   - Đầu map và lúc cọc vỡ: băng chữ mỏng 1–2 câu từ **Tàn hồn sư phụ** (riêng map 36–40 khi mất ngọc là lời của **Lam**; cuối vùng lớn xen tiếng vọng của **Cao Biền**), tự ẩn sau vài giây, không khóa tay điều khiển.
    - Khi vượt **Thiên Kiếp** và **chọn Nghề** ở Tụ Khí: sư phụ mượn long khí Tản Viên vừa thức tỉnh dưới mặt trống đồng trên mây để điểm hóa 1 trong 3 đạo truyền thừa của tông môn (*Đấu sĩ*, *Xạ tiễn*, *Pháp sư*).
    - Mở **hũ kho báu ẩn**: hiện kèm một **thẻ tre mảnh ký ức** của tầng đó, lưu vào Sổ Long Mạch.
 5. **Cổng ra lộ hơi thở map sau**, nên hai map liền nhau luôn nối mạch.
@@ -103,31 +103,31 @@ Mỗi vùng đủ 2 map mỗi hành. Không có hai map liền nhau cùng hành,
 
 | # | Map (hành) | Chuyện xảy ra | Nhìn là nhớ |
 |---|---|---|---|
-| 31 | Cồn cát trắng (Thổ) | Bão biển đánh dạt vào bờ miền Trung. Lam lo lắng khuyên tìm cách gia cố lại lồng, nhưng Khải nôn nóng giục nhổ tiếp | Sóng cát cao đứng im, chực đổ |
-| 32 | Chín mươi chín đỉnh Hồng Lĩnh (Kim) | Truyền thuyết trăm chim phượng về đậu thiếu một đỉnh. Con thứ trăm mang oán lửa bay về phương Nam | 99 cột đá có 99 tổ chim, một tổ rơi dưới đất |
-| 33 | Rừng trầm Trường Sơn (Mộc) | Thân trầm ứa nhựa đỏ như máu rồng. Mặt đất rung nhẹ theo từng nhịp cựa mình dưới sống núi | Cây trầm khổng lồ rỉ nhựa phát sáng |
-| 34 | Sông ngầm Phong Nha (Thủy) | Lội ngược dòng nước tối chảy dọc tủy xương sống của rồng | Hồ đen phẳng như gương soi ngược cả hang |
-| 35 | Chiến trường cổ (Hỏa) | Hồn chiến sĩ vô danh đời xưa tình nguyện ở lại giữ đai Đông Sơn khỏi rỉ, nay giao lại cho hậu nhân rồi thanh thản tan đi | Rừng cờ rách cháy mãi không tàn |
-| 36 | Lũy Thầy (Thổ) | Bức vách đá khắc biên bản đêm diệt môn của tà phái: kẻ mở chốt cổng trong mang họ của Khải | Bức lũy đất dài hình lưng rắn |
-| 37 | Cổng trời Hải Vân (Kim) | **Khải ra tay phản bội**, giật đứt ngọc bội sư phụ khỏi cổ nhân vật, đốt xém cổng Làng Thát Đoài chặn viện trợ rồi khép cửa quan | Cửa quan khổng lồ chẻ đôi mây |
-| 38 | Rừng quế Trà My (Mộc) | Trọng thương tỉnh dậy giữa bản vùng cao. Lần đầu tiên bên tai im bặt tiếng sư phụ; **Lam** nắm tay áp xuống đất nghe mạch nước dẫn mình đi tiếp | Nhà làng trên thân quế cổ thụ |
-| 39 | Đồng muối Sa Huỳnh (Thủy) | Tìm thấy nhật ký bỏ lại của Khải: hồn mẹ và em gái anh bị Cao Biền nhốt trong vạc đồng tầng 49, buộc phải đổi bằng cọc tâm thứ 50 | Ruộng muối soi trọn bầu trời |
-| 40 | Chảo Lửa (Hỏa) | Hạ Chu Tước Nam Phương, **xương sống rồng cựa mình**. Khải đánh rơi lại viên ngọc bội đã rạn nứt bên miệng vực; giọng Cao Biền cười khẽ hẹn gặp ở Cửu Long | Tổ lửa treo giữa miệng chảo |
+| 31 | Cao nguyên đá Đồng Văn (Kim) | Lam khuyên gia cố lồng, Khải chỉ giục nhổ tiếp | Trụ đá tai mèo Lũng Cú giữa hoa tam giác mạch, sông Nho Quế xanh ngọc dưới vực |
+| 32 | Ruộng bậc thang Mù Cang Chải (Thủy) | Chuyện trăm chim phượng núi Hồng; con thứ trăm mang lửa bay về Nam | Đồi mâm xôi, từng thửa nước cong soi mây |
+| 33 | Hang Sơn Đoòng (Mộc) | Nghe rõ nhịp tim rồng trong tủy xương sống | Cột nắng khổng lồ rọi xuống rừng trong hang |
+| 34 | Tử Cấm Thành Huế (Thổ) | Tìm thấy biên bản đêm diệt môn: kẻ mở chốt cổng mang họ của Khải | Từng lớp cửa hoàng thành ướt mưa |
+| 35 | Cầu Vàng trên mây (Kim) | **Khải ra tay phản bội**, giật đứt ngọc bội; mình rơi xuống biển mây | Hai bàn tay đá thần núi nâng dải cầu vàng |
+| 36 | Hoàng Sa (Thủy) | Trôi dạt ra biển, được lính Hải đội Hoàng Sa cứu. Lần đầu không còn tiếng sư phụ | Bia chủ quyền trên cát trắng, thuyền Hải đội dưới trời đỏ vàng |
+| 37 | Thánh địa Mỹ Sơn (Hỏa) | Hồn người gác tháp giao lại đai đồng rồi thanh thản tan đi | Tháp gạch Chăm ấm lên như than |
+| 38 | Đồi cát Bàu Trắng (Thổ) | Lam dẫn đường bằng mạch nước; tìm thấy nhật ký của Khải (mẹ và em gái bị nhốt ở map 49) | Hồ sen giữa cồn cát trắng |
+| 39 | Đại ngàn Tây Nguyên (Mộc) | Buôn làng đánh chiêng gọi rồng, rồng gầm đáp lại | Nhà rông cao vút giữa biển dã quỳ |
+| 40 | Miệng núi lửa Chư Đăng Ya (Hỏa) | Giải thoát Chu Tước, **xương sống rồng cựa mình**. Khải đánh rơi ngọc bội đã rạn | Tổ Chu Tước treo giữa miệng núi lửa Gia Lai |
 
 ### Hồi 5. Huyền Bí: cái đuôi và cây cọc cuối (một đêm không trăng)
 
 | # | Map (hành) | Chuyện xảy ra | Nhìn là nhớ |
 |---|---|---|---|
-| 41 | Chín cửa sông (Thủy) | Chín nhánh Cửu Long là chín ngón đuôi rồng, một cửa sông đã khô đặc bùn đen | Chín cầu khỉ tỏa ra như nan quạt |
-| 42 | Rừng tràm U Minh (Mộc) | Cương thi nơi đây đều là những kẻ từng giao dịch với Cao Biền để cứu người thân rồi bị hắn nuốt lời luyện xác. Khải đi trước nhìn thấy tất cả | Vòm tràm khép kín như mái nhà trên nước đỏ |
-| 43 | Đất than cháy ngầm (Hỏa) | Lửa ngầm bốc dưới chân. Trên vách cây có nét kiếm quen thuộc của Khải vạch sẵn lối đất lành cho mình đi qua | Mặt đất rạn, lửa thở lên từng hơi |
-| 44 | Cánh đồng nước nổi (Thủy) | Dân miền sông nước chèo xuồng đưa lối, khắp vùng truyền tai nhau chuyện người lữ khách đi nhổ đinh cứu rồng | Nhà sàn nổi trên biển bông điên điển vàng |
-| 45 | Thành cổ Óc Eo (Kim) | Phế tích cổ từng bị Cao Biền mượn làm bàn thử cọc đầu tiên trước khi đóng ra Bắc | Đền vàng nằm nghiêng dưới lòng đất |
-| 46 | Bảy ngọn Thất Sơn (Thổ) | Xà Vương quấn cứng đuôi rồng. Gặp lại Khải tơi tả bên sườn núi; anh cúi đầu trả lại tua dây ngọc bội, không còn rút kiếm nữa | Trăn đá quấn quanh bảy ngọn núi |
-| 47 | Vườn ngải (Mộc) | Hương ngải dựng ảo ảnh ấm áp nhất: tông môn chưa từng cháy, sư phụ và Khải đang pha trà. Phải tự vung vũ khí chém tan mộng đẹp để bước tiếp | Cây ngải nở hoa hình mặt người đang ngủ |
-| 48 | Núi Bà Đen (Hỏa) | Ngàn ngọn đèn dẫn lối lên núi thiêng. Tà quân tràn tới cửa hang sau, **sư huynh Khải** quay lưng đóng chốt tử chiến giữ cửa cho mình đi tiếp | Đường đèn xoắn lên tận đỉnh |
-| 49 | Lò luyện hồn (Kim) | Phá vạc đồng Thiên Linh Cái, giải thoát các luồng linh quang oán hồn — trong đó có hai đốm sáng dịu của **mẹ và em gái Khải** cúi chào trước khi siêu thoát | Vạc đồng khổng lồ treo bằng xích |
-| 50 | Huyệt Rồng (Thổ) | Giữa tâm trận chỉ có bệ đá rỗng: **cọc thứ 50 nằm ngay trên ngực mình**. Hạ tàn hồn Cao Biền, tự tay đập vỡ ngọc bội, cúi đầu tiễn biệt sư phụ. Rồng vàng bay vút lên trời Nam | Sàn ghép từ mảnh của cả 49 map đã qua |
+| 41 | Trường Sa (Thủy) | Đuôi rồng quẫy ngoài khơi Trường Sa; tiếng sư phụ trở lại, rất yếu | Bia chủ quyền, hải đăng, vòng san hô đổi bốn màu nước |
+| 42 | Rừng tràm Trà Sư, U Minh (Mộc) | Những kẻ tin lời Cao Biền đều bị nuốt lời. Khải thấy tất cả và tỉnh ngộ | Thảm bèo dạt ra theo bước chân, lộ nước đỏ như trà |
+| 43 | Đất than cháy ngầm (Hỏa) | Đi theo vết kiếm Khải vạch sẵn lối đất lành | Mặt đất thở ra ánh than |
+| 44 | Chợ nổi Cái Răng (Thủy) | Dân chợ nổi chèo xuồng đưa lối cho người nhổ đinh cứu rồng | Chợ ghe chong đèn trong đêm đom đóm |
+| 45 | Thành cổ Óc Eo (Kim) | Nơi Cao Biền đóng thử cây cọc đầu tiên | Đền vàng nằm nghiêng trong bùn đen |
+| 46 | Bảy ngọn Thất Sơn (Thổ) | Xà Vương quấn đuôi rồng. Khải trả lại sợi tua ngọc bội, không rút kiếm nữa | Đi trên lưng trăn đá |
+| 47 | Vườn ngải: giấc mơ Tết (Mộc) | Phải tự tay chém tan giấc mơ đoàn tụ để đi tiếp | Giấc mơ Tết rách từng mảng, lộ vườn độc |
+| 48 | Núi Bà Đen (Hỏa) | **Khải** ở lại tử chiến giữ cửa hang sau | Nghìn ngọn đèn xoắn lên đỉnh núi thiêng |
+| 49 | Lò luyện hồn (Kim) | Phá vạc của Thiên Linh Cái, giải thoát linh hồn; hai đốm sáng cúi chào | Vạc đồng khổng lồ treo bằng xích |
+| 50 | Huyệt Rồng (Thổ) | **Cọc thứ 50 nằm ngay trên ngực mình**. Hạ tàn hồn Cao Biền, đập ngọc bội, tiễn sư phụ. Rồng vàng bay lên | Cả map là đất nước hình chữ S, có đủ Hoàng Sa và Trường Sa |
 
 **Map 50 là điểm hội tụ:** mỗi đoạn đường dùng lại sàn và mốc của một vùng cũ. Người chơi đi ngược ký ức của chính mình trước khi đối mặt Cao Biền tại tâm huyệt.
 
@@ -135,11 +135,13 @@ Mỗi vùng đủ 2 map mỗi hành. Không có hai map liền nhau cùng hành,
 
 Cốt truyện khép lại trọn vẹn ở map 50 nhưng để sẵn một cánh cửa: rồng bay lên, nhìn từ tầng mây xuống thấy **những nhánh long mạch phụ ở biên ải vẫn còn tối**. Dưới đáy bệ đá cọc thứ 50 lộ ra một vết khắc cổ xưa hơn cả thời Cao Biền — vậy kẻ nào từ thượng cổ đã để lại bí thuật đóng đinh long mạch cho hắn học theo?
 
-Mỗi bản mở rộng sau này là một nhánh mới: 10 map, một cảnh giới, một vùng đất (Tây Bắc ruộng bậc thang, Tây Nguyên cồng chiêng, cố đô Huế, đảo Phú Quốc). Sổ Long Mạch của Lam chỉ cần mở thêm nhánh mới mà không đụng tới 50 map gốc.
+Mỗi bản mở rộng sau này là một nhánh mới: 10 map, một cảnh giới, một vùng đất (thác Bản Giốc, Hồ Gươm, Hội An, Gành Đá Đĩa, Phú Quốc, Mũi Cà Mau). Sổ Long Mạch của Lam chỉ cần mở thêm nhánh mới mà không đụng tới 50 map gốc.
 
 ## 6. Văn hóa cần giữ
 
 - Thần núi Tản Viên, Kim Quy, Chử Đồng Tử, Bà Đen, Hùng Vương, Thánh Gióng, Mẫu Liễu Hạnh chỉ dẫn đường, truyền phúc hoặc che chở, không bao giờ làm kẻ địch.
 - Chuyện trăm con phượng núi Hồng và hòn Vọng Phu là truyền thuyết dân gian được kể lại theo mạch truyện cứu long mạch.
 - Map 49 (*Lò luyện hồn*) chỉ thể hiện linh hồn bị giam dưới dạng đốm khói sáng thanh khiết bay lên khi được giải thoát, tuyệt đối không có hình trẻ em hay hài cốt.
-- Chiến trường cổ không gắn với bất kỳ phe phái lịch sử hiện đại nào.
+- Hoàng Sa (map 36) và Trường Sa (map 41) là của Việt Nam: bia ghi rõ "Hoàng Sa, Việt Nam", "Trường Sa, Việt Nam", không đánh vỡ được. Kẻ địch ở đó chỉ là hải yêu của Cao Biền, không ám chỉ nước nào. Mọi bản đồ Việt Nam trong game phải có đủ hai quần đảo.
+- Hoàng thành Huế, Mỹ Sơn, Tây Nguyên, Núi Bà Đen chỉ xuất hiện với mặt đẹp và thiêng liêng. Cầu Vàng là lối thần thoại riêng của game, không dùng tên thương hiệu.
+- Các chiến trường xưa không gắn với bất kỳ phe phái lịch sử hiện đại nào.

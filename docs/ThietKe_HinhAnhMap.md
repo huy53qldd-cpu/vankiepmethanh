@@ -74,7 +74,7 @@ Cao trào xen kẽ: map thoáng (1, 3, 6, 9, 10) xen với map bí bức (2, 4, 
 
 ## 5. Cả 50 map
 
-Cốt truyện, tên, hành và mốc riêng của đủ 50 map nằm ở `docs/CotTruyen_50Map.md` (bản sau của mục 2, nếu khác nhau thì theo file đó). Luật 4 thứ riêng ở mục 3 áp dụng cho cả 50 map; sàn, tường, vật chuyển động của map 11–50 soạn chi tiết khi làm tới từng vùng.
+Cốt truyện, tên, hành và mốc riêng của đủ 50 map nằm ở `docs/CotTruyen_50Map.md` (bản sau của mục 2, nếu khác nhau thì theo file đó). Luật 4 thứ riêng ở mục 3 áp dụng cho cả 50 map; sàn, tường, vật chuyển động của map 11–50 soạn chi tiết khi làm tới từng vùng. Từ 2026-12-25, không khí của cả 50 map (màu trời, sương, vân đất, mặt nước, bố cục, cảnh vật) ghi trong `tools/khong_khi.py`; không map nào được trùng không khí toàn cảnh với map khác.
 
 ## 6. Làm thế nào để vẫn chạy mượt trên iPhone
 

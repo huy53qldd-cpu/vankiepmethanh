@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import rules from '../data/rules.json';
 import { NearVfx } from '../vfx/NearVfx.js';
 import { makeStake } from '../render/stake.js';
+import { data as BOSSES } from '../data/bosses.json';
+import { nguoiNoi } from './loiDan.js';
 
 // Phòng boss: đặt Cây Cọc Trấn Yểm ở tâm trận trống đồng, Boss đứng án ngữ phía trước cọc;
 // sau khi hạ boss, trong 2.6 giây cọc đứt xích trồi lên nổ vỡ, thắp sáng dải vân rồng rồi mở cổng sang map sau.
@@ -120,7 +122,8 @@ export class BossRoom {
       this.dreadAwakeSpoken = true;
       const bossId = this.game.mapDef?.boss;
       const line =
-        bossId === 'boss_giao_long_ha_long'
+        BOSSES.find((b) => b.id === bossId)?.wakeLine ||
+        (bossId === 'boss_giao_long_ha_long'
           ? 'Cẩn thận! Hai tầng xiềng xích dưới đáy Vực Hạ Long đã rạn nứt — Giao Long Hộ Châu vừa trỗi dậy giữ viên Ngọc Rồng!'
           : bossId === 'boss_hai_dang_ho_an'
             ? 'Cẩn thận! Thanh Liên Linh Hỏa trên đỉnh Hải Đăng đã kích hoạt Cự Tượng Hộ Ấn — lướt né luồng kích lửa xanh của nó!'
@@ -134,8 +137,8 @@ export class BossRoom {
                     ? 'Cẩn thận! Tà trận đã chiếm xác Hộ Thành Thần Cơ Cự Tượng Cổ Loa — coi chừng cự kích và mưa tên đồng Liên Châu!'
                     : bossId === 'boss_dinh_tan_vien'
                       ? 'Cẩn thận! Chấp niệm hộ ấn ngàn năm trên Đỉnh Đầu Rồng đã bùng phát — coi chừng Pháp Luân Lôi Điện của Cự Thần!'
-                      : 'Cẩn thận! Huyết khí vạn năm dưới cọc đồng đã nhập vào Đồng Nhân — đừng đứng trực diện dưới lưỡi đại kiếm của nó!';
-      this.game.ui?.whisper?.('Tàn hồn Sư phụ (Ngọc bội)', line, 'jade', 5.5);
+                      : 'Cẩn thận! Huyết khí vạn năm dưới cọc đồng đã nhập vào Đồng Nhân — đừng đứng trực diện dưới lưỡi đại kiếm của nó!');
+      this.game.ui?.whisper?.(nguoiNoi(this.game.mapDef?.id, 'boss'), line, 'jade', 5.5);
     }
   }
 

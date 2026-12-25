@@ -134,7 +134,7 @@ HUY cho chuyển sang giai đoạn 3 ngày 2026-12-12; các việc 🔄 của gi
 ## Giai đoạn 4 – Đủ 3 nghề x 5 hành, map 11–50
 - **2026-12-18 → 2026-12-19 (Đã hoàn tất trên máy & push `main` tới hết Map 30):**
   - ✅ **Hồi 1: Khởi Nguyên (`Map 1 → Map 10` · Dẫn Linh · Đồ Tân Thủ)**, **Hồi 2: Sông Nước (`Map 11 → Map 20` · Tụ Khí · Đồ Hoàng Giai)** và **Hồi 3: Biển Đảo (`Map 21 → Map 30` · Ngưng Thần · Đồ Huyền Giai)** đã hoàn thiện đồng bộ địa hình `TerrainHeight`, vật liệu không lặp, đèn bản địa `InstancedMesh`, 30 Đại Kỳ Quan + cơ chế tương tác môi trường riêng, 60 quái đặc hữu + Đại Boss vùng (`Map 10`, `Map 20`, `Map 30 Giao Long Hộ Châu`), Sổ Long Mạch 30 huyệt chữ S và bảng tham chiếu `danh-sach-3d.html` (`170` hạng mục).
-  - ⬜ Việc tiếp theo ở Giai đoạn 4: Mở tiếp **Hồi 4: Cao Nguyên & Rừng Thiêng (`Map 31 → Map 40` · Hóa Đạo · Đồ Địa Giai)** và **Hồi 5: Kinh Kỳ & Cửu Trùng (`Map 41 → Map 50` · Chân Tiên · Đồ Thiên Giai)**.
+  - ⬜ Việc tiếp theo ở Giai đoạn 4: **Hồi 4: Hỏa Diệm (`Map 31 → Map 40` · Hóa Đạo · Đồ Địa Giai)** và **Hồi 5: Huyền Bí (`Map 41 → Map 50` · Chân Tiên · Đồ Thiên Giai)**: 2026-12-25 đã dựng đủ cảnh 20 map theo bảng HUY duyệt (danh thắng Việt Nam từ Bắc vào Nam, có Hoàng Sa và Trường Sa), chơi được từ đầu tới cuối, chờ HUY xem. 2026-12-26 thêm 40 quái, 20 Tinh Anh, 20 boss riêng và 16 hình vật phẩm. Còn thiếu: đồ Địa Giai và Thiên Giai, cân bằng độ khó, thử trên iPhone.
 
 **Bản phát hành đầu tiên:** ⛔ chưa chốt (đề xuất: sau giai đoạn 3).
 

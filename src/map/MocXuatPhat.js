@@ -1,5 +1,6 @@
 import { camera } from '../data/render.json';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
+import { khongKhiCua } from '../render/khongKhi.js';
 import { hasRoomModel, placeRoomModel } from './RoomModels.js';
 
 // Mốc cảnh ở chỗ xuất phát: vào tầng là thấy ngay một công trình cổ phía trước, không phải bãi đất trống.
@@ -26,7 +27,10 @@ const THU_TU = ['goc', 'thanDao', 'trong', 'cong', 'goc', 'thanDao', 'trong', 'c
 
 export function datMocXuatPhat(map, mapDef) {
   if (!mapDef || mapDef.biome === 'thanh_co_loa') return; // Cổ Loa đã có cổng thành riêng
-  const bo = BO_CUC[THU_TU[(mapDef.index - 1) % THU_TU.length]];
+  // Chỉ vài map hợp cảnh mới dựng mốc đá; map khác đã có cảnh vật riêng ngay chỗ xuất phát
+  const kk = khongKhiCua(mapDef.biome);
+  const bo = BO_CUC[kk ? kk.moc : THU_TU[(mapDef.index - 1) % THU_TU.length]];
+  if (!bo) return;
   const [cx, cz] = map.maze.startRoom.center;
   const goc = (camera.yaw * Math.PI) / 180;
   const len = [-Math.sin(goc), -Math.cos(goc)];

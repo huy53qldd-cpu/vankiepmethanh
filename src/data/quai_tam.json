@@ -1,0 +1,403 @@
+{
+ "_note": "Cỡ tấm 2.5D của quái map 31-50 (mét), do tools/cat_quai.py ghi. faceSign: -1 là tranh nhìn sang trái.",
+ "m31_de_da": {
+  "w": 1.94,
+  "h": 1.85,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.89,
+  "style": "beast"
+ },
+ "m31_qua_da": {
+  "w": 1.89,
+  "h": 1.74,
+  "faceSign": -1,
+  "hoverY": 0.5,
+  "shadowR": 0.87,
+  "style": "flyer"
+ },
+ "m32_oc_guong": {
+  "w": 2.21,
+  "h": 1.9,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 1.01,
+  "style": "heavy"
+ },
+ "m32_co_ma": {
+  "w": 1.72,
+  "h": 1.92,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.79,
+  "style": "caster"
+ },
+ "m33_nhen_hang": {
+  "w": 1.99,
+  "h": 1.81,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.92,
+  "style": "beast"
+ },
+ "m33_nam_quy": {
+  "w": 1.85,
+  "h": 1.78,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.85,
+  "style": "caster"
+ },
+ "m34_moi_quy": {
+  "w": 2.29,
+  "h": 1.83,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 1.05,
+  "style": "heavy"
+ },
+ "m34_tac_ke_su": {
+  "w": 2.05,
+  "h": 1.61,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.94,
+  "style": "caster"
+ },
+ "m35_bao_may": {
+  "w": 2.13,
+  "h": 1.69,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.98,
+  "style": "beast"
+ },
+ "m35_ve_dong": {
+  "w": 1.9,
+  "h": 1.74,
+  "faceSign": -1,
+  "hoverY": 0.5,
+  "shadowR": 0.87,
+  "style": "flyer"
+ },
+ "m37_bo_cap_gach": {
+  "w": 1.89,
+  "h": 1.9,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.87,
+  "style": "beast"
+ },
+ "m37_cong_lua": {
+  "w": 1.76,
+  "h": 1.88,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.81,
+  "style": "caster"
+ },
+ "m38_dong_cat": {
+  "w": 1.95,
+  "h": 1.85,
+  "faceSign": 1,
+  "hoverY": 0,
+  "shadowR": 0.9,
+  "style": "serpent"
+ },
+ "m38_kien_su_tu": {
+  "w": 2.07,
+  "h": 1.6,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.95,
+  "style": "caster"
+ },
+ "m39_bo_tot": {
+  "w": 2.24,
+  "h": 1.87,
+  "faceSign": 1,
+  "hoverY": 0,
+  "shadowR": 1.03,
+  "style": "heavy"
+ },
+ "m39_hong_hoang": {
+  "w": 1.86,
+  "h": 1.78,
+  "faceSign": -1,
+  "hoverY": 0.5,
+  "shadowR": 0.85,
+  "style": "flyer"
+ },
+ "m45_heo_vang": {
+  "w": 2.19,
+  "h": 1.91,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 1.01,
+  "style": "heavy"
+ },
+ "m45_ga_vang": {
+  "w": 1.72,
+  "h": 1.91,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.79,
+  "style": "caster"
+ },
+ "m46_gau_nui": {
+  "w": 2.0,
+  "h": 2.09,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.92,
+  "style": "heavy"
+ },
+ "m46_than_lan_bay": {
+  "w": 1.83,
+  "h": 1.8,
+  "faceSign": -1,
+  "hoverY": 0.55,
+  "shadowR": 0.84,
+  "style": "flyer"
+ },
+ "m47_hoa_ngai": {
+  "w": 2.02,
+  "h": 2.08,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.93,
+  "style": "heavy"
+ },
+ "m47_ho_tinh": {
+  "w": 1.73,
+  "h": 1.9,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.8,
+  "style": "caster"
+ },
+ "m48_cop_ba_mong": {
+  "w": 2.19,
+  "h": 1.64,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 1.01,
+  "style": "beast"
+ },
+ "m48_ngai_den": {
+  "w": 1.91,
+  "h": 1.73,
+  "faceSign": -1,
+  "hoverY": 0.5,
+  "shadowR": 0.88,
+  "style": "flyer"
+ },
+ "m50_am_binh_dau": {
+  "w": 2.14,
+  "h": 1.96,
+  "faceSign": 1,
+  "hoverY": 0,
+  "shadowR": 0.99,
+  "style": "heavy"
+ },
+ "m50_dieu_giay": {
+  "w": 1.95,
+  "h": 1.69,
+  "faceSign": -1,
+  "hoverY": 0.55,
+  "shadowR": 0.9,
+  "style": "flyer"
+ },
+ "boss_chu_tuoc": {
+  "tiLe": 0.924,
+  "faceSign": -1
+ },
+ "boss_xa_vuong": {
+  "tiLe": 0.93,
+  "faceSign": -1
+ },
+ "boss_thien_linh_cai": {
+  "tiLe": 1.003,
+  "faceSign": -1
+ },
+ "boss_cao_bien": {
+  "tiLe": 1.322,
+  "faceSign": -1
+ },
+ "m44_chuot_cong": {
+  "w": 2.13,
+  "h": 1.69,
+  "faceSign": 1,
+  "hoverY": 0,
+  "shadowR": 0.98,
+  "style": "beast"
+ },
+ "m44_thoi_loi": {
+  "w": 1.82,
+  "h": 1.81,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.84,
+  "style": "caster"
+ },
+ "m49_hu_dong": {
+  "w": 2.04,
+  "h": 2.06,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.94,
+  "style": "heavy"
+ },
+ "m49_chuong_doi": {
+  "w": 1.98,
+  "h": 1.67,
+  "faceSign": -1,
+  "hoverY": 0.55,
+  "shadowR": 0.91,
+  "style": "flyer"
+ },
+ "boss_da_tai_meo": {
+  "tiLe": 0.952,
+  "faceSign": -1
+ },
+ "boss_ruong_xa": {
+  "tiLe": 0.905,
+  "faceSign": -1
+ },
+ "boss_moc_tinh": {
+  "tiLe": 0.918,
+  "faceSign": -1
+ },
+ "boss_than_cong": {
+  "tiLe": 1.023,
+  "faceSign": -1
+ },
+ "boss_dai_bang": {
+  "tiLe": 0.99,
+  "faceSign": -1
+ },
+ "boss_cua_san_ho": {
+  "tiLe": 0.957,
+  "faceSign": -1
+ },
+ "boss_voi_gach": {
+  "tiLe": 1.029,
+  "faceSign": -1
+ },
+ "boss_sau_cat": {
+  "tiLe": 0.861,
+  "faceSign": -1
+ },
+ "boss_vuon_rung": {
+  "tiLe": 0.954,
+  "faceSign": -1
+ },
+ "boss_ran_bien": {
+  "tiLe": 0.904,
+  "faceSign": -1
+ },
+ "boss_sau_nam_cheo": {
+  "tiLe": 1.634,
+  "faceSign": 1
+ },
+ "boss_than_bun": {
+  "tiLe": 1.158,
+  "faceSign": -1
+ },
+ "boss_ca_tra_dau": {
+  "tiLe": 1.116,
+  "faceSign": 1
+ },
+ "boss_vang_oc_eo": {
+  "tiLe": 1.02,
+  "faceSign": -1
+ },
+ "boss_ngai_mau": {
+  "tiLe": 0.991,
+  "faceSign": -1
+ },
+ "boss_ret_den": {
+  "tiLe": 0.927,
+  "faceSign": -1
+ },
+ "m36_chinh_gai": {
+  "w": 1.7,
+  "h": 2.11,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.78,
+  "style": "serpent"
+ },
+ "m36_cau_gai": {
+  "w": 1.8,
+  "h": 1.84,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.83,
+  "style": "caster"
+ },
+ "m40_te_giac_lua": {
+  "w": 2.18,
+  "h": 1.93,
+  "faceSign": 1,
+  "hoverY": 0,
+  "shadowR": 1.0,
+  "style": "heavy"
+ },
+ "m40_ky_giong_lua": {
+  "w": 2.05,
+  "h": 1.61,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.94,
+  "style": "serpent"
+ },
+ "m41_ca_mao_tien": {
+  "w": 1.84,
+  "h": 1.95,
+  "faceSign": 1,
+  "hoverY": 0,
+  "shadowR": 0.85,
+  "style": "beast"
+ },
+ "m41_muc_nang": {
+  "w": 1.82,
+  "h": 1.81,
+  "faceSign": -1,
+  "hoverY": 0.3,
+  "shadowR": 0.84,
+  "style": "flyer"
+ },
+ "m42_bo_ngua_tram": {
+  "w": 1.9,
+  "h": 1.9,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.87,
+  "style": "beast"
+ },
+ "m42_co_ran": {
+  "w": 1.83,
+  "h": 1.8,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.84,
+  "style": "caster"
+ },
+ "m43_soi_than": {
+  "w": 2.12,
+  "h": 1.7,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.97,
+  "style": "beast"
+ },
+ "m43_bo_hung_than": {
+  "w": 1.9,
+  "h": 1.74,
+  "faceSign": -1,
+  "hoverY": 0,
+  "shadowR": 0.87,
+  "style": "caster"
+ }
+}

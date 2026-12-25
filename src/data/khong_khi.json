@@ -1,0 +1,8875 @@
+{
+ "_note": "KHÔNG KHÍ RIÊNG TỪNG MAP, sinh từ tools/khong_khi.py (sửa ở đó rồi chạy lại). Khóa là biome. HUY 2026-12-25: vibe của một map không được lặp lại, nhìn toàn cảnh. Xem bản cũ: thêm ?canh_cu=1.",
+ "cuc_phuong": {
+  "ten": "Rừng già nguyên sinh, cột nắng xanh",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0
+  },
+  "canh": {
+   "background": "#2f6b4a",
+   "mist": [
+    "#2c6446",
+    "#6fae7c"
+   ],
+   "fog": [
+    16,
+    58
+   ],
+   "bricks": {
+    "floorTint": "#a8b183",
+    "wildTint": "#6f9a50",
+    "wallTint": "#a39a7c",
+    "topTint": "#4e8f45",
+    "moss": "#4fae4a"
+   },
+   "colors": {
+    "sky": "#b6e6a8",
+    "earth": "#28452a",
+    "ambient": 1.5,
+    "sunColor": "#fff2a8",
+    "sun": 2.0,
+    "rimColor": "#b8ff9a",
+    "rim": 0.9
+   },
+   "posts": {
+    "gap": 24
+   }
+  },
+  "hat": "#eaff8c",
+  "suong": [
+   "#5f9a68",
+   0.22,
+   "#1d3a2a",
+   0.5
+  ],
+  "tia": "#e8ff9c",
+  "thoiTiet": {
+   "loai": "la",
+   "mau": [
+    "#9fd04e",
+    "#d8b040"
+   ],
+   "so": 70
+  },
+  "moc": "goc",
+  "to": "canh_01",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     11,
+     15
+    ],
+    "mat": 0.5,
+    "gian": 9
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.4,
+    "gian": 6
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.3,
+    "gian": 6
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     13,
+     17
+    ],
+    "mat": 0.8,
+    "gian": 9
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.16,
+    "gian": 5
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.08,
+    "gian": 9
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.1,
+     1.7
+    ],
+    "mat": 0.05,
+    "gian": 4
+   }
+  ]
+ },
+ "suoi_da_bac": {
+  "ten": "Suối bạc, đá cuội trắng, trời trong lạnh",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.1,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#cfeaf4",
+   "mist": [
+    "#c4e2ee",
+    "#f6fdff"
+   ],
+   "fog": [
+    26,
+    70
+   ],
+   "bricks": {
+    "floorTint": "#dfe9ec",
+    "wildTint": "#c4d8d6",
+    "wallTint": "#cfdde0",
+    "topTint": "#b4cfc8",
+    "moss": "#a8d6c0"
+   },
+   "colors": {
+    "sky": "#eaf8ff",
+    "earth": "#7fa4ac",
+    "ambient": 1.7,
+    "sunColor": "#ffffff",
+    "sun": 1.7,
+    "rimColor": "#a8f0ff",
+    "rim": 1.0
+   },
+   "posts": {
+    "gap": 30
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#3f9fb8",
+   "#8fdce4",
+   "#ffffff"
+  ],
+  "suong": [
+   "#e6f7fc",
+   0.16,
+   "#5c98a8",
+   0.3
+  ],
+  "tia": "#f4feff",
+  "boCuc": {
+   "kieu": "hem",
+   "phong": 0.95,
+   "duong": 3.0,
+   "uon": 5
+  },
+  "diaHinh": {
+   "go": 0.35,
+   "goDau": 0.2
+  },
+  "to": "canh_02",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.22,
+    "gian": 13
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.3,
+    "gian": 9
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     5,
+     7.5
+    ],
+    "mat": 0.5,
+    "gian": 5
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.8
+    ],
+    "mat": 0.2,
+    "gian": 5
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     1.7,
+     2.6
+    ],
+    "mat": 0.5,
+    "gian": 8,
+    "r": 0.9
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     2.2,
+     3.4
+    ],
+    "mat": 0.12,
+    "gian": 8
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1,
+     1.6
+    ],
+    "mat": 0.05,
+    "gian": 5
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.7,
+    "gian": 9
+   }
+  ]
+ },
+ "bach_dang": {
+  "ten": "Hoàng hôn cháy đỏ trên rừng cọc lim",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 0.1,
+   "sang": 0.5
+  },
+  "canh": {
+   "background": "#f0702c",
+   "mist": [
+    "#a83e1e",
+    "#ff9a44"
+   ],
+   "fog": [
+    20,
+    62
+   ],
+   "bricks": {
+    "floorTint": "#6a5046",
+    "wildTint": "#543c34",
+    "wallTint": "#4c342c",
+    "topTint": "#3c2a26",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#e8a07c",
+    "earth": "#3a1c18",
+    "ambient": 1.6,
+    "sunColor": "#ff9450",
+    "sun": 2.9,
+    "rimColor": "#ffc46a",
+    "rim": 1.6
+   },
+   "posts": {
+    "gap": 22
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffb45c",
+  "nuoc": [
+   "#7a2416",
+   "#e8642c",
+   "#ffd890"
+  ],
+  "suong": [
+   "#ff8a44",
+   0.14,
+   "#5a1a10",
+   0.4
+  ],
+  "tia": "#ffa050",
+  "thoiTiet": {
+   "loai": "than",
+   "mau": [
+    "#ff8a2c",
+    "#ffd070"
+   ],
+   "so": 90
+  },
+  "boCuc": {
+   "kieu": "dong",
+   "phong": 1.35,
+   "duong": 6,
+   "uon": 3
+  },
+  "diaHinh": {
+   "go": 0.12,
+   "goDau": 0,
+   "song": [
+    0.35,
+    26,
+    20
+   ]
+  },
+  "to": "canh_03",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     5,
+     8
+    ],
+    "mat": 0.34,
+    "gian": 4.5
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     5,
+     8
+    ],
+    "mat": 0.4,
+    "gian": 5
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     9,
+     12
+    ],
+    "mat": 0.1,
+    "gian": 18
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.14,
+    "gian": 18
+   },
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     4,
+     5.5
+    ],
+    "mat": 1.4,
+    "gian": 6,
+    "r": 0.8
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.16,
+    "gian": 5
+   },
+   {
+    "o": 4,
+    "cho": "trong",
+    "co": [
+     2,
+     3
+    ],
+    "mat": 0.5,
+    "gian": 12,
+    "r": 1
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.2,
+     1.8
+    ],
+    "mat": 0.03,
+    "gian": 7
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     7,
+     11
+    ],
+    "mat": 0.9,
+    "gian": 6
+   }
+  ]
+ },
+ "hang_con_moong": {
+  "ten": "Hang tối thẳm, măng đá ngà, bếp lửa hổ phách",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 0.04,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#0c0a10",
+   "mist": [
+    "#0d0b12",
+    "#241c22"
+   ],
+   "fog": [
+    15,
+    40
+   ],
+   "bricks": {
+    "floorTint": "#cfc8ba",
+    "wildTint": "#aca496",
+    "wallTint": "#8c8478",
+    "topTint": "#4c464a",
+    "moss": null,
+    "bankScale": 1.7
+   },
+   "colors": {
+    "sky": "#8c88a4",
+    "earth": "#40383c",
+    "ambient": 1.25,
+    "sunColor": "#fff0dc",
+    "sun": 1.15,
+    "rimColor": "#ffc88c",
+    "rim": 1.4
+   },
+   "posts": {
+    "gap": 9.5
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "light": {
+    "color": "#ffb060",
+    "power": 22,
+    "hero": 13,
+    "pool": "#a4501a"
+   }
+  },
+  "hat": "#ffb45c",
+  "suong": [
+   "#1a1418",
+   0.0,
+   "#000000",
+   0.6
+  ],
+  "boCuc": {
+   "kieu": "vanh",
+   "phong": 0.9,
+   "duong": 2.6,
+   "uon": 2
+  },
+  "diaHinh": {
+   "go": 0.6,
+   "goDau": 0.2
+  },
+  "to": "canh_04",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.34,
+    "gian": 8
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     5,
+     8
+    ],
+    "mat": 0.5,
+    "gian": 5
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.24,
+    "gian": 9
+   },
+   {
+    "o": 1,
+    "cho": "trong",
+    "co": [
+     2.6,
+     4
+    ],
+    "mat": 0.8,
+    "gian": 7,
+    "r": 0.8
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     2,
+     2.8
+    ],
+    "mat": 0.05,
+    "gian": 16
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1,
+     1.8
+    ],
+    "mat": 0.24,
+    "gian": 4
+   },
+   {
+    "o": 4,
+    "cho": "trong",
+    "co": [
+     1.6,
+     2
+    ],
+    "mat": 0.3,
+    "gian": 14,
+    "r": 0.8
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     10,
+     14
+    ],
+    "mat": 0.8,
+    "gian": 8
+   }
+  ]
+ },
+ "trang_an": {
+  "ten": "Đêm trăng ngọc lam, tháp núi giữa đầm sen",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 0.15,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#17505c",
+   "mist": [
+    "#154650",
+    "#4fa8a4"
+   ],
+   "fog": [
+    20,
+    60
+   ],
+   "bricks": {
+    "floorTint": "#4f8c8c",
+    "wildTint": "#3f7a74",
+    "wallTint": "#456f74",
+    "topTint": "#2c5c5a",
+    "moss": "#3fa088"
+   },
+   "colors": {
+    "sky": "#7fe0dc",
+    "earth": "#123038",
+    "ambient": 1.6,
+    "sunColor": "#b8f4ff",
+    "sun": 1.6,
+    "rimColor": "#7cfff0",
+    "rim": 1.5
+   },
+   "posts": {
+    "gap": 15
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#b8fff0",
+  "nuoc": [
+   "#0a4a58",
+   "#2aa8a4",
+   "#c8fff0"
+  ],
+  "suong": [
+   "#7ce8dc",
+   0.2,
+   "#0a3038",
+   0.4
+  ],
+  "boCuc": {
+   "kieu": "dao",
+   "phong": 0.88,
+   "duong": 2.3,
+   "uon": 1.2
+  },
+  "diaHinh": {
+   "go": 0.15,
+   "goDau": 0
+  },
+  "to": "canh_05",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     11,
+     16
+    ],
+    "mat": 0.14,
+    "gian": 14
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.12,
+    "gian": 15
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.6,
+     3.4
+    ],
+    "mat": 0.05,
+    "gian": 14
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     2,
+     3
+    ],
+    "mat": 0.26,
+    "gian": 4
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     1.8,
+     3
+    ],
+    "mat": 0.3,
+    "gian": 4
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     1.8,
+     2.4
+    ],
+    "mat": 0.05,
+    "gian": 18
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     14,
+     20
+    ],
+    "mat": 0.9,
+    "gian": 11
+   }
+  ]
+ },
+ "deo_hai_van": {
+  "ten": "Đèo gió trên biển mây trắng, cỏ khô vàng",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.05,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#b4dcf8",
+   "mist": [
+    "#d4e6f4",
+    "#ffffff"
+   ],
+   "fog": [
+    22,
+    60
+   ],
+   "bricks": {
+    "floorTint": "#c0ccd6",
+    "wildTint": "#acb8c0",
+    "wallTint": "#a4b0bc",
+    "topTint": "#c8bc94",
+    "moss": "#d0c8a4"
+   },
+   "colors": {
+    "sky": "#e8f4ff",
+    "earth": "#7c8c9c",
+    "ambient": 1.7,
+    "sunColor": "#fffaf0",
+    "sun": 1.8,
+    "rimColor": "#ffffff",
+    "rim": 1.0
+   },
+   "posts": {
+    "gap": 26
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#8fb8d8",
+   "#e0f0fa",
+   "#ffffff"
+  ],
+  "suong": [
+   "#ffffff",
+   0.12,
+   "#dcecf8",
+   0.75
+  ],
+  "thoiTiet": {
+   "loai": "gio",
+   "mau": [
+    "#ffffff",
+    "#f4e4a8"
+   ],
+   "so": 90
+  },
+  "boCuc": {
+   "phong": 0.92,
+   "duong": 3.4,
+   "uon": 5.5
+  },
+  "diaHinh": {
+   "go": 0.4,
+   "goDau": 0.5
+  },
+  "to": "canh_06",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.2,
+    "gian": 9
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     7,
+     9
+    ],
+    "mat": 0.06,
+    "gian": 28
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.3,
+    "gian": 9
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     7,
+     11
+    ],
+    "mat": 0.07,
+    "gian": 15
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2,
+     2.4
+    ],
+    "mat": 0.25,
+    "gian": 20,
+    "r": 1
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     2,
+     2.8
+    ],
+    "mat": 0.08,
+    "gian": 11
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.2,
+     1.9
+    ],
+    "mat": 0.4,
+    "gian": 2.6
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1,
+     1.6
+    ],
+    "mat": 0.09,
+    "gian": 3
+   },
+   {
+    "o": 2,
+    "cho": "xa",
+    "co": [
+     9,
+     14
+    ],
+    "mat": 0.6,
+    "gian": 11
+   }
+  ]
+ },
+ "mai_chau": {
+  "ten": "Mùa gặt mật ong, đồng lúa chín bát ngát",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.15,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#a8dcec",
+   "mist": [
+    "#b8dcc8",
+    "#fff4c8"
+   ],
+   "fog": [
+    30,
+    82
+   ],
+   "bricks": {
+    "floorTint": "#b4b85c",
+    "wildTint": "#d0b448",
+    "wallTint": "#a08c5c",
+    "topTint": "#dcb840",
+    "moss": "#b0c040"
+   },
+   "colors": {
+    "sky": "#e8f8ff",
+    "earth": "#8c8438",
+    "ambient": 1.6,
+    "sunColor": "#ffecb0",
+    "sun": 1.9,
+    "rimColor": "#fff0a0",
+    "rim": 1.1
+   },
+   "posts": {
+    "gap": 30
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#fff0a0",
+  "nuoc": [
+   "#4c8c94",
+   "#a8d4c4",
+   "#ffffff"
+  ],
+  "suong": [
+   "#ffe8a8",
+   0.14,
+   "#a87830",
+   0.3
+  ],
+  "tia": "#ffe08c",
+  "thoiTiet": {
+   "loai": "bui",
+   "mau": [
+    "#ffe890",
+    "#fff8d0"
+   ],
+   "so": 80
+  },
+  "boCuc": {
+   "kieu": "dong",
+   "guong": 1,
+   "phong": 1.25,
+   "duong": 5,
+   "uon": 2
+  },
+  "diaHinh": {
+   "go": 0.5,
+   "goDau": 0,
+   "song": [
+    0.7,
+    34,
+    65
+   ]
+  },
+  "to": "canh_07",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     3.4,
+     5
+    ],
+    "mat": 0.9,
+    "gian": 10,
+    "r": 1.3
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     4,
+     6
+    ],
+    "mat": 0.1,
+    "gian": 12
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.1,
+    "gian": 16
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.16,
+    "gian": 9
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.2
+    ],
+    "mat": 0.7,
+    "gian": 1.8
+   },
+   {
+    "o": 3,
+    "cho": "bo",
+    "co": [
+     1.8,
+     2.6
+    ],
+    "mat": 0.9,
+    "gian": 1.8
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.5,
+    "gian": 2.2
+   },
+   {
+    "o": 5,
+    "cho": "trong",
+    "co": [
+     2,
+     2.4
+    ],
+    "mat": 0.25,
+    "gian": 18,
+    "r": 0.9
+   },
+   {
+    "o": 4,
+    "cho": "xa",
+    "co": [
+     2.4,
+     3.4
+    ],
+    "mat": 0.9,
+    "gian": 3.4
+   }
+  ]
+ },
+ "dia_dao_cu_chi": {
+  "ten": "Địa đạo đất sét, đèn dầu (HUY đã duyệt màu)",
+  "tang": "dark_fantasy",
+  "canh": {},
+  "hat": "#ffd9a8",
+  "to": "canh_08",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     2.4,
+     2.9
+    ],
+    "mat": 0.4,
+    "gian": 11,
+    "r": 0.7
+   },
+   {
+    "o": 4,
+    "cho": "trong",
+    "co": [
+     1.3,
+     1.7
+    ],
+    "mat": 0.2,
+    "gian": 18,
+    "r": 0.7
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1,
+     1.4
+    ],
+    "mat": 0.07,
+    "gian": 9
+   }
+  ]
+ },
+ "chan_nui_tan_vien": {
+  "ten": "Đền đá mùa hoa gạo đỏ, trời tím hoa cà",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.1,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#c8a4d8",
+   "mist": [
+    "#a888c4",
+    "#f0d0e4"
+   ],
+   "fog": [
+    26,
+    72
+   ],
+   "bricks": {
+    "floorTint": "#d8ccd8",
+    "wildTint": "#bcacc0",
+    "wallTint": "#c0b4c4",
+    "topTint": "#9c5c70",
+    "moss": "#c07c94"
+   },
+   "colors": {
+    "sky": "#ecd0f4",
+    "earth": "#7c5c74",
+    "ambient": 1.5,
+    "sunColor": "#ffd8cc",
+    "sun": 1.7,
+    "rimColor": "#ffb0c8",
+    "rim": 1.2
+   },
+   "posts": {
+    "gap": 14
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ff6c7c",
+  "nuoc": [
+   "#5c4c84",
+   "#a894d0",
+   "#fff0fc"
+  ],
+  "suong": [
+   "#f0d4ec",
+   0.16,
+   "#6c5488",
+   0.4
+  ],
+  "tia": "#ffd8e8",
+  "thoiTiet": {
+   "loai": "canh_hoa",
+   "mau": [
+    "#e0203c",
+    "#ff6470"
+   ],
+   "so": 110
+  },
+  "boCuc": {
+   "kieu": "dai_lo",
+   "phong": 1,
+   "duong": 4.2,
+   "uon": 0
+  },
+  "diaHinh": {
+   "go": 0.25,
+   "goDau": 0
+  },
+  "moc": "thanDao",
+  "to": "canh_09",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.42,
+    "gian": 8
+   },
+   {
+    "o": 1,
+    "cho": "mep",
+    "co": [
+     2.6,
+     3.4
+    ],
+    "mat": 0.07,
+    "gian": 12
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.8,
+     3.6
+    ],
+    "mat": 0.09,
+    "gian": 9
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2.8,
+     3.4
+    ],
+    "mat": 0.2,
+    "gian": 22,
+    "r": 1.2
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.4
+    ],
+    "mat": 0.2,
+    "gian": 5
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.4,
+     2.2
+    ],
+    "mat": 0.09,
+    "gian": 4
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     10,
+     15
+    ],
+    "mat": 0.8,
+    "gian": 9
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.06,
+    "gian": 14
+   }
+  ]
+ },
+ "dinh_tan_vien": {
+  "ten": "Đỉnh giông tím, gai đá đen, chớp giật",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 0.1,
+   "sang": 0.5
+  },
+  "canh": {
+   "background": "#241a40",
+   "mist": [
+    "#1c1434",
+    "#5a4490"
+   ],
+   "fog": [
+    20,
+    56
+   ],
+   "bricks": {
+    "floorTint": "#5c5674",
+    "wildTint": "#4c4666",
+    "wallTint": "#46425c",
+    "topTint": "#383450",
+    "moss": "#7c4cc8"
+   },
+   "colors": {
+    "sky": "#8c7cd0",
+    "earth": "#1c1430",
+    "ambient": 1.5,
+    "sunColor": "#b49cff",
+    "sun": 1.7,
+    "rimColor": "#c49cff",
+    "rim": 2.0
+   },
+   "posts": {
+    "gap": 16
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#c08cff",
+  "nuoc": [
+   "#1c1438",
+   "#4c3c84",
+   "#b89cff"
+  ],
+  "suong": [
+   "#6c54b0",
+   0.16,
+   "#241a44",
+   0.8
+  ],
+  "thoiTiet": {
+   "loai": "mua",
+   "mau": [
+    "#a89cf0",
+    "#d8ccff"
+   ],
+   "so": 260,
+   "chop": "#b89cff"
+  },
+  "boCuc": {
+   "kieu": "ran",
+   "phong": 0.82,
+   "duong": 2.7,
+   "uon": 3
+  },
+  "diaHinh": {
+   "go": 0.9,
+   "goDau": 0.5
+  },
+  "to": "canh_10",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     9,
+     14
+    ],
+    "mat": 0.1,
+    "gian": 15
+   },
+   {
+    "o": 1,
+    "cho": "mep",
+    "co": [
+     4,
+     6
+    ],
+    "mat": 0.07,
+    "gian": 13
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     5,
+     9
+    ],
+    "mat": 0.3,
+    "gian": 6
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     3.4,
+     4.2
+    ],
+    "mat": 0.25,
+    "gian": 20,
+    "r": 0.7
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.4
+    ],
+    "mat": 0.08,
+    "gian": 10
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.4,
+     2
+    ],
+    "mat": 0.03,
+    "gian": 8
+   },
+   {
+    "o": 2,
+    "cho": "xa",
+    "co": [
+     9,
+     15
+    ],
+    "mat": 0.8,
+    "gian": 9
+   }
+  ]
+ },
+ "bach_hac": {
+  "ten": "Bình minh hồng đào trên ngã ba sông, cò trắng",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.1,
+   "sang": 0.58
+  },
+  "canh": {
+   "background": "#ffd0bc",
+   "mist": [
+    "#f8bca8",
+    "#fff0e4"
+   ],
+   "fog": [
+    22,
+    66
+   ],
+   "bricks": {
+    "floorTint": "#f0d8c0",
+    "wildTint": "#e8c8b0",
+    "wallTint": "#dcc0ac",
+    "topTint": "#d8c4a0",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#ffe8dc",
+    "earth": "#b08878",
+    "ambient": 1.5,
+    "sunColor": "#ffd0b0",
+    "sun": 1.6,
+    "rimColor": "#ffd8c8",
+    "rim": 1.0
+   },
+   "posts": {
+    "gap": 28
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#a8685c",
+   "#e8b09c",
+   "#fff4ec"
+  ],
+  "suong": [
+   "#fff0e8",
+   0.3,
+   "#c89890",
+   0.3
+  ],
+  "tia": "#ffe0c8",
+  "thoiTiet": {
+   "loai": "bong",
+   "mau": [
+    "#ffffff",
+    "#ffe8dc"
+   ],
+   "so": 60
+  },
+  "boCuc": {
+   "guong": 1,
+   "phong": 1.15,
+   "duong": 4,
+   "uon": 3.5,
+   "songRong": 12
+  },
+  "diaHinh": {
+   "go": 0.15,
+   "goDau": 0,
+   "song": [
+    0.3,
+    30,
+    110
+   ]
+  },
+  "to": "canh_11",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     2.6,
+     3.8
+    ],
+    "mat": 0.6,
+    "gian": 2.6
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     2.4,
+     3.6
+    ],
+    "mat": 0.2,
+    "gian": 3
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.06,
+    "gian": 20
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.12,
+    "gian": 14
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     3,
+     4.4
+    ],
+    "mat": 0.06,
+    "gian": 12
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.3,
+     2
+    ],
+    "mat": 0.3,
+    "gian": 3
+   },
+   {
+    "o": 5,
+    "cho": "trong",
+    "co": [
+     2.4,
+     3
+    ],
+    "mat": 0.25,
+    "gian": 18,
+    "r": 1.2
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     3.4,
+     5
+    ],
+    "mat": 0.9,
+    "gian": 3.6
+   }
+  ],
+  "kieuNuoc": 5
+ },
+ "bai_boi_chon_lang": {
+  "ten": "Sa mạc phù sa, bão cát hoàng thổ chôn làng",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.12,
+   "sang": 0.58
+  },
+  "canh": {
+   "background": "#e8a858",
+   "mist": [
+    "#cc8438",
+    "#f8d090"
+   ],
+   "fog": [
+    13,
+    44
+   ],
+   "bricks": {
+    "floorTint": "#dcae70",
+    "wildTint": "#d09c5c",
+    "wallTint": "#c88844",
+    "topTint": "#dc9c48",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#ffd898",
+    "earth": "#a05c20",
+    "ambient": 1.6,
+    "sunColor": "#ffd490",
+    "sun": 1.9,
+    "rimColor": "#ffe0a0",
+    "rim": 1.0
+   },
+   "posts": {
+    "gap": 34
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffe0a0",
+  "nuoc": [
+   "#c07c34",
+   "#e8b060",
+   "#fff0c0"
+  ],
+  "suong": [
+   "#f0b868",
+   0.3,
+   "#a8682c",
+   0.4
+  ],
+  "thoiTiet": {
+   "loai": "cat",
+   "mau": [
+    "#ffd890",
+    "#e8a850"
+   ],
+   "so": 240
+  },
+  "boCuc": {
+   "kieu": "dong",
+   "phong": 1.55,
+   "duong": 8,
+   "uon": 2
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0,
+   "song": [
+    1.35,
+    21,
+    35
+   ]
+  },
+  "to": "canh_12",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     4.4,
+     5.6
+    ],
+    "mat": 0.3,
+    "gian": 26,
+    "r": 1.6
+   },
+   {
+    "o": 1,
+    "cho": "trong",
+    "co": [
+     4,
+     6
+    ],
+    "mat": 0.4,
+    "gian": 15,
+    "r": 0.6
+   },
+   {
+    "o": 2,
+    "cho": "trong",
+    "co": [
+     3.4,
+     4.6
+    ],
+    "mat": 0.4,
+    "gian": 16,
+    "r": 1
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2.6,
+     3.6
+    ],
+    "mat": 0.5,
+    "gian": 14,
+    "r": 1.4
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.4,
+     2.2
+    ],
+    "mat": 0.02,
+    "gian": 8
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1,
+     1.6
+    ],
+    "mat": 0.025,
+    "gian": 6
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.12,
+    "gian": 12
+   },
+   {
+    "o": 3,
+    "cho": "bo",
+    "co": [
+     3.6,
+     5
+    ],
+    "mat": 0.12,
+    "gian": 12
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.3,
+    "gian": 18
+   }
+  ],
+  "kieuNuoc": 2
+ },
+ "bai_dau_to_trang": {
+  "ten": "Đêm trăng tơ trắng như tuyết",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 0.05,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#54588c",
+   "mist": [
+    "#4c5084",
+    "#c8ccf0"
+   ],
+   "fog": [
+    20,
+    58
+   ],
+   "bricks": {
+    "floorTint": "#d4d4ee",
+    "wildTint": "#c4c4e4",
+    "wallTint": "#b8b8d8",
+    "topTint": "#e4e4f8",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#dcdcff",
+    "earth": "#5c5c94",
+    "ambient": 1.5,
+    "sunColor": "#e8ecff",
+    "sun": 1.5,
+    "rimColor": "#ffffff",
+    "rim": 1.6
+   },
+   "posts": {
+    "gap": 20
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#3c4480",
+   "#8c94d0",
+   "#ffffff"
+  ],
+  "suong": [
+   "#e8e8ff",
+   0.24,
+   "#3c4070",
+   0.4
+  ],
+  "thoiTiet": {
+   "loai": "to_bay",
+   "mau": [
+    "#ffffff",
+    "#dce0ff"
+   ],
+   "so": 170
+  },
+  "boCuc": {
+   "kieu": "vanh",
+   "guong": 1,
+   "phong": 1,
+   "duong": 3.4,
+   "uon": 3
+  },
+  "diaHinh": {
+   "go": 0.35,
+   "goDau": 0,
+   "song": [
+    0.35,
+    24,
+    140
+   ]
+  },
+  "to": "canh_13",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.36,
+    "gian": 7
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.2,
+    "gian": 11
+   },
+   {
+    "o": 2,
+    "cho": "trong",
+    "co": [
+     2.6,
+     3.4
+    ],
+    "mat": 0.3,
+    "gian": 14,
+    "r": 1
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     3,
+     5
+    ],
+    "mat": 0.06,
+    "gian": 11
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.16,
+    "gian": 6
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.05,
+    "gian": 5
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.4,
+     2.2
+    ],
+    "mat": 0.4,
+    "gian": 2.8
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.9,
+    "gian": 7
+   }
+  ],
+  "kieuNuoc": 1
+ },
+ "thanh_co_loa": {
+  "ten": "Cổ Loa trưa trời xanh (HUY đã duyệt)",
+  "tang": "bright",
+  "canh": {},
+  "hat": "#ffe082",
+  "to": "canh_14",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     4,
+     5
+    ],
+    "mat": 0.16,
+    "gian": 34,
+    "r": 1.2
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.6,
+     3.2
+    ],
+    "mat": 0.02,
+    "gian": 24
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     2,
+     2.6
+    ],
+    "mat": 0.02,
+    "gian": 22
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.1,
+     1.5
+    ],
+    "mat": 0.02,
+    "gian": 14
+   }
+  ]
+ },
+ "gom_bat_trang": {
+  "ten": "Làng lò gốm gạch đỏ, khói và tàn lửa",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.12,
+   "sang": 0.54
+  },
+  "canh": {
+   "background": "#dcd4d0",
+   "mist": [
+    "#b8a8a0",
+    "#f8f0ea"
+   ],
+   "fog": [
+    18,
+    54
+   ],
+   "bricks": {
+    "floorTint": "#d09080",
+    "wildTint": "#c07c6c",
+    "wallTint": "#b46048",
+    "topTint": "#d8c4b8",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#fff4ec",
+    "earth": "#8c5444",
+    "ambient": 1.6,
+    "sunColor": "#fff0dc",
+    "sun": 1.7,
+    "rimColor": "#ffc890",
+    "rim": 1.6
+   },
+   "posts": {
+    "gap": 11
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ff9a4c",
+  "nuoc": [
+   "#1c3c90",
+   "#5080d8",
+   "#ffffff"
+  ],
+  "suong": [
+   "#fff4ec",
+   0.2,
+   "#8c6c64",
+   0.35
+  ],
+  "thoiTiet": {
+   "loai": "khoi",
+   "mau": [
+    "#ffffff",
+    "#c8b8b0"
+   ],
+   "so": 34,
+   "phu": {
+    "loai": "than",
+    "mau": [
+     "#ff7a2c",
+     "#ffc860"
+    ],
+    "so": 70
+   }
+  },
+  "boCuc": {
+   "kieu": "luoi",
+   "phong": 0.95,
+   "duong": 3,
+   "uon": 0,
+   "vuong": 1
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_15",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.3,
+    "gian": 9
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     3.4,
+     5
+    ],
+    "mat": 0.4,
+    "gian": 5
+   },
+   {
+    "o": 1,
+    "cho": "trong",
+    "co": [
+     2.6,
+     3.4
+    ],
+    "mat": 0.5,
+    "gian": 9,
+    "r": 0.9
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.6,
+     3.4
+    ],
+    "mat": 0.26,
+    "gian": 5
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     2.4,
+     3
+    ],
+    "mat": 0.16,
+    "gian": 8
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.3,
+     1.8
+    ],
+    "mat": 0.26,
+    "gian": 4
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.1,
+     1.6
+    ],
+    "mat": 0.03,
+    "gian": 6
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.6,
+    "gian": 12
+   }
+  ],
+  "kieuNuoc": 1
+ },
+ "de_vo": {
+  "ten": "Mưa xám trút, lũ nâu ngập, trời mất màu",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 0.05,
+   "sang": 0.52
+  },
+  "canh": {
+   "background": "#6c767c",
+   "mist": [
+    "#5c666c",
+    "#a0aaae"
+   ],
+   "fog": [
+    14,
+    44
+   ],
+   "bricks": {
+    "floorTint": "#8c8478",
+    "wildTint": "#7c7466",
+    "wallTint": "#746c60",
+    "topTint": "#646456",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#b8c4cc",
+    "earth": "#4c443c",
+    "ambient": 1.75,
+    "sunColor": "#c8d0d4",
+    "sun": 1.2,
+    "rimColor": "#d0e0e8",
+    "rim": 1.2
+   },
+   "posts": {
+    "gap": 20
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#c8d4d8",
+  "nuoc": [
+   "#5c4630",
+   "#94785a",
+   "#dcd4c4"
+  ],
+  "suong": [
+   "#a8b4b8",
+   0.3,
+   "#4c443c",
+   0.4
+  ],
+  "thoiTiet": {
+   "loai": "mua",
+   "mau": [
+    "#c8d4dc",
+    "#ffffff"
+   ],
+   "so": 420
+  },
+  "boCuc": {
+   "kieu": "dai_lo",
+   "guong": 1,
+   "phong": 0.9,
+   "duong": 4.6,
+   "uon": 1.2,
+   "songRong": 11
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_16",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     4.5,
+     7
+    ],
+    "mat": 0.08,
+    "gian": 14
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     5,
+     6.5
+    ],
+    "mat": 0.1,
+    "gian": 15
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     5,
+     6.5
+    ],
+    "mat": 0.06,
+    "gian": 18
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.4,
+     3.2
+    ],
+    "mat": 0.26,
+    "gian": 5
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     3,
+     4
+    ],
+    "mat": 0.12,
+    "gian": 7
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     2.4,
+     3.4
+    ],
+    "mat": 0.08,
+    "gian": 9
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.3,
+     1.9
+    ],
+    "mat": 0.3,
+    "gian": 3.6
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     2,
+     2.8
+    ],
+    "mat": 0.07,
+    "gian": 9
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.5,
+    "gian": 10
+   }
+  ],
+  "kieuNuoc": 0
+ },
+ "dam_da_trach": {
+  "ten": "Đầm ma sương xanh vàng, lau đen, ma trơi",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 0.15,
+   "sang": 0.5
+  },
+  "canh": {
+   "background": "#5c6c24",
+   "mist": [
+    "#485818",
+    "#a8b850"
+   ],
+   "fog": [
+    10,
+    34
+   ],
+   "bricks": {
+    "floorTint": "#7c8440",
+    "wildTint": "#687430",
+    "wallTint": "#5c6438",
+    "topTint": "#505c28",
+    "moss": "#a0b030"
+   },
+   "colors": {
+    "sky": "#c8d86c",
+    "earth": "#2c3410",
+    "ambient": 1.6,
+    "sunColor": "#e0e878",
+    "sun": 1.3,
+    "rimColor": "#e8ff70",
+    "rim": 1.5
+   },
+   "posts": {
+    "gap": 26
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#e8ff50",
+  "nuoc": [
+   "#28340c",
+   "#6c7c24",
+   "#e0f070"
+  ],
+  "suong": [
+   "#b8cc58",
+   0.42,
+   "#38440c",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "dom_dom",
+   "mau": [
+    "#f0ff60",
+    "#90ff70"
+   ],
+   "so": 90
+  },
+  "boCuc": {
+   "kieu": "dao",
+   "phong": 1,
+   "duong": 2.3,
+   "uon": 6
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_17",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.16,
+    "gian": 9
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.24,
+    "gian": 9
+   },
+   {
+    "o": 1,
+    "cho": "mep",
+    "co": [
+     2.2,
+     3.2
+    ],
+    "mat": 0.7,
+    "gian": 2
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     2.4,
+     3.6
+    ],
+    "mat": 0.3,
+    "gian": 2.6
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     3,
+     4.4
+    ],
+    "mat": 0.2,
+    "gian": 7
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.1,
+    "gian": 7
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     1.8,
+     3
+    ],
+    "mat": 0.3,
+    "gian": 3.6
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.08,
+    "gian": 8
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.8,
+    "gian": 8
+   }
+  ],
+  "kieuNuoc": 1
+ },
+ "cho_dem_pho_hien": {
+  "ten": "Đêm hội phố cảng, rừng đèn lồng đỏ vàng",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 0.1,
+   "sang": 0.5
+  },
+  "canh": {
+   "background": "#101638",
+   "mist": [
+    "#0c1230",
+    "#3c3870"
+   ],
+   "fog": [
+    22,
+    62
+   ],
+   "bricks": {
+    "floorTint": "#806058",
+    "wildTint": "#6c5050",
+    "wallTint": "#6c4c4c",
+    "topTint": "#443848",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#7c84d0",
+    "earth": "#40182c",
+    "ambient": 1.35,
+    "sunColor": "#ffb870",
+    "sun": 1.7,
+    "rimColor": "#ffb45c",
+    "rim": 1.8
+   },
+   "posts": {
+    "gap": 7.5
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "light": {
+    "color": "#ff9040",
+    "power": 24,
+    "hero": 9,
+    "pool": "#b8481c"
+   }
+  },
+  "hat": "#ffb040",
+  "nuoc": [
+   "#0c1440",
+   "#34489c",
+   "#ffc070"
+  ],
+  "suong": [
+   "#4c3c80",
+   0.06,
+   "#10143c",
+   0.4
+  ],
+  "thoiTiet": {
+   "loai": "den_troi",
+   "mau": [
+    "#ff9a30",
+    "#ffd060"
+   ],
+   "so": 40
+  },
+  "boCuc": {
+   "kieu": "luoi",
+   "guong": 1,
+   "phong": 1,
+   "duong": 4.4,
+   "uon": 0,
+   "vuong": 1
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_18",
+  "canhVat": [
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.6,
+    "gian": 6.5,
+    "sang": 1.5
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.4,
+    "gian": 7,
+    "sang": 1.9
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.1,
+    "gian": 9,
+    "sang": 1.9
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.8,
+     3.6
+    ],
+    "mat": 0.2,
+    "gian": 6,
+    "sang": 1.6
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     2.4,
+     3
+    ],
+    "mat": 0.12,
+    "gian": 8,
+    "sang": 1.9
+   },
+   {
+    "o": 4,
+    "cho": "trong",
+    "co": [
+     1.6,
+     2
+    ],
+    "mat": 0.4,
+    "gian": 11,
+    "r": 0.9,
+    "sang": 1.5
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     0.9,
+     1.3
+    ],
+    "mat": 0.3,
+    "gian": 3.4,
+    "sang": 2
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.9,
+    "gian": 8,
+    "sang": 1.4
+   }
+  ],
+  "kieuNuoc": 1
+ },
+ "luc_dau_giang": {
+  "ten": "Quân doanh rực cờ đỏ, bình minh vàng son",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.12,
+   "sang": 0.54
+  },
+  "canh": {
+   "background": "#ffc45c",
+   "mist": [
+    "#e89c4c",
+    "#ffecb0"
+   ],
+   "fog": [
+    28,
+    78
+   ],
+   "bricks": {
+    "floorTint": "#9c8474",
+    "wildTint": "#8c7460",
+    "wallTint": "#8c6c58",
+    "topTint": "#8c7c50",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#ffd8b0",
+    "earth": "#7c4c34",
+    "ambient": 1.5,
+    "sunColor": "#ffc88c",
+    "sun": 2.2,
+    "rimColor": "#ffe0a0",
+    "rim": 1.4
+   },
+   "posts": {
+    "gap": 15
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffd070",
+  "nuoc": [
+   "#a03828",
+   "#f0944c",
+   "#fff0c0"
+  ],
+  "suong": [
+   "#ffd0a0",
+   0.12,
+   "#7c4030",
+   0.35
+  ],
+  "tia": "#ffc888",
+  "boCuc": {
+   "kieu": "vanh",
+   "phong": 1.15,
+   "duong": 4.2,
+   "uon": 0,
+   "giua": 1.2
+  },
+  "diaHinh": {
+   "go": 0.12,
+   "goDau": 0
+  },
+  "moc": "trong",
+  "to": "canh_19",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "mep",
+    "co": [
+     4.4,
+     6
+    ],
+    "mat": 0.24,
+    "gian": 5
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.2,
+    "gian": 7
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.1,
+    "gian": 16
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     4,
+     5.4
+    ],
+    "mat": 0.4,
+    "gian": 6
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2.2,
+     2.8
+    ],
+    "mat": 0.25,
+    "gian": 18,
+    "r": 1
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.5,
+     2
+    ],
+    "mat": 0.4,
+    "gian": 2.8
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2
+    ],
+    "mat": 0.08,
+    "gian": 9
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.05,
+    "gian": 12
+   },
+   {
+    "o": 2,
+    "cho": "xa",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.8,
+    "gian": 7
+   }
+  ]
+ },
+ "cua_bien_ngu_tinh": {
+  "ten": "Cửa biển quái ngư, xương cá trắng, biển rêu bão",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 0.08,
+   "sang": 0.42
+  },
+  "canh": {
+   "background": "#7c9484",
+   "mist": [
+    "#5c7468",
+    "#b8ccbc"
+   ],
+   "fog": [
+    20,
+    58
+   ],
+   "bricks": {
+    "floorTint": "#6c7c74",
+    "wildTint": "#5c6c64",
+    "wallTint": "#464e4c",
+    "topTint": "#3c4844",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#b8d0c0",
+    "earth": "#2c3834",
+    "ambient": 1.6,
+    "sunColor": "#d8e4c8",
+    "sun": 1.7,
+    "rimColor": "#d8f0dc",
+    "rim": 1.3
+   },
+   "posts": {
+    "gap": 18
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#e8fff0",
+  "nuoc": [
+   "#1c3c34",
+   "#4c7c68",
+   "#f4fff4"
+  ],
+  "suong": [
+   "#b8ccbc",
+   0.16,
+   "#1c342c",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "bot_song",
+   "mau": [
+    "#ffffff",
+    "#d0e8dc"
+   ],
+   "so": 160
+  },
+  "boCuc": {
+   "kieu": "hem",
+   "guong": 1,
+   "phong": 0.92,
+   "duong": 3.2,
+   "uon": 3
+  },
+  "diaHinh": {
+   "go": 0.3,
+   "goDau": 0,
+   "song": [
+    0.4,
+    14,
+    80
+   ]
+  },
+  "to": "canh_20",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.16,
+    "gian": 12
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     6,
+     10
+    ],
+    "mat": 0.26,
+    "gian": 7
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.1,
+    "gian": 13
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     4,
+     5.4
+    ],
+    "mat": 0.04,
+    "gian": 18
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2.8,
+     3.6
+    ],
+    "mat": 0.25,
+    "gian": 20,
+    "r": 1.4
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     2.2,
+     3.4
+    ],
+    "mat": 0.3,
+    "gian": 4.4
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.4,
+     2
+    ],
+    "mat": 0.03,
+    "gian": 7
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.7,
+    "gian": 9
+   }
+  ]
+ },
+ "rung_duoc_cua_song": {
+  "ten": "Rừng đước rễ nơm, trưa oi ô-liu, bùn nâu",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.18,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#c4dc94",
+   "mist": [
+    "#98b464",
+    "#ecf4bc"
+   ],
+   "fog": [
+    18,
+    52
+   ],
+   "bricks": {
+    "floorTint": "#b09874",
+    "wildTint": "#9c8c60",
+    "wallTint": "#84704c",
+    "topTint": "#7c8444",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#e0e4a0",
+    "earth": "#4c4420",
+    "ambient": 1.8,
+    "sunColor": "#fff0a0",
+    "sun": 2.1,
+    "rimColor": "#e8f090",
+    "rim": 1.0
+   },
+   "posts": {
+    "gap": 26
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#e8f080",
+  "nuoc": [
+   "#4c6830",
+   "#a0b464",
+   "#f8ffd8"
+  ],
+  "suong": [
+   "#d0d490",
+   0.2,
+   "#38380c",
+   0.35
+  ],
+  "tia": "#f0f0a0",
+  "thoiTiet": {
+   "loai": "la",
+   "mau": [
+    "#b8b840",
+    "#d8c860"
+   ],
+   "so": 40
+  },
+  "boCuc": {
+   "phong": 0.82,
+   "duong": 2.7,
+   "uon": 6.5
+  },
+  "diaHinh": {
+   "go": 0.12,
+   "goDau": 0
+  },
+  "to": "canh_21",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.5,
+    "gian": 5.4
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     5,
+     8
+    ],
+    "mat": 0.4,
+    "gian": 5.4
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.5,
+    "gian": 6
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.4,
+    "gian": 6
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     3.6,
+     5
+    ],
+    "mat": 0.3,
+    "gian": 5
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     5,
+     6
+    ],
+    "mat": 0.05,
+    "gian": 22
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.2,
+     1.8
+    ],
+    "mat": 0.4,
+    "gian": 2.8
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     1.2,
+     2
+    ],
+    "mat": 0.2,
+    "gian": 4
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.4,
+     2
+    ],
+    "mat": 0.1,
+    "gian": 7
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.9,
+    "gian": 6
+   }
+  ],
+  "kieuNuoc": 1
+ },
+ "nui_da_voi_ha_long": {
+  "ten": "Vịnh ngọc lam chói nắng, đảo đá trắng",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.08,
+   "sang": 0.68
+  },
+  "canh": {
+   "background": "#7cdcf0",
+   "mist": [
+    "#8ce4f4",
+    "#f4ffff"
+   ],
+   "fog": [
+    38,
+    105
+   ],
+   "bricks": {
+    "floorTint": "#fff0d0",
+    "wildTint": "#f0e4c4",
+    "wallTint": "#e8e8e4",
+    "topTint": "#d8e4d0",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#f0ffff",
+    "earth": "#6cb8b0",
+    "ambient": 1.5,
+    "sunColor": "#fffae8",
+    "sun": 1.8,
+    "rimColor": "#c0ffff",
+    "rim": 1.0
+   },
+   "posts": {
+    "gap": 40
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#0c9cb4",
+   "#54e8dc",
+   "#ffffff"
+  ],
+  "suong": [
+   "#ffffff",
+   0.05,
+   "#2c9ca8",
+   0.25
+  ],
+  "tia": "#ffffff",
+  "boCuc": {
+   "kieu": "dao",
+   "guong": 1,
+   "phong": 1.05,
+   "duong": 2.3,
+   "uon": 1
+  },
+  "diaHinh": {
+   "go": 0.15,
+   "goDau": 0
+  },
+  "to": "canh_22",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     11,
+     17
+    ],
+    "mat": 0.12,
+    "gian": 15
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.08,
+    "gian": 18
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.1,
+    "gian": 13
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     4,
+     5.4
+    ],
+    "mat": 0.05,
+    "gian": 20
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.18,
+    "gian": 6
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     2.4,
+     3.6
+    ],
+    "mat": 0.1,
+    "gian": 8
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.2,
+     1.8
+    ],
+    "mat": 0.04,
+    "gian": 6
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     15,
+     22
+    ],
+    "mat": 0.7,
+    "gian": 14
+   }
+  ]
+ },
+ "nghia_dia_thuyen_co": {
+  "ten": "Nghĩa địa thuyền chìm trong sương trắng đục",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 0.04,
+   "sang": 0.5
+  },
+  "canh": {
+   "background": "#a4b4bc",
+   "mist": [
+    "#94a4ac",
+    "#d0dce0"
+   ],
+   "fog": [
+    9,
+    30
+   ],
+   "bricks": {
+    "floorTint": "#8c98a0",
+    "wildTint": "#7c8890",
+    "wallTint": "#6c7880",
+    "topTint": "#5c6870",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#c8d8e0",
+    "earth": "#4c5860",
+    "ambient": 1.8,
+    "sunColor": "#dce8f0",
+    "sun": 1.1,
+    "rimColor": "#a0fff0",
+    "rim": 1.4
+   },
+   "posts": {
+    "gap": 17
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "light": {
+    "color": "#a8e0e0",
+    "heroColor": "#c8f4f0",
+    "pool": "#1c5c58"
+   }
+  },
+  "hat": "#8cfff0",
+  "nuoc": [
+   "#54646c",
+   "#90a4ac",
+   "#e8f4f8"
+  ],
+  "suong": [
+   "#dce8ec",
+   0.5,
+   "#6c7c84",
+   0.6
+  ],
+  "thoiTiet": {
+   "loai": "suong",
+   "mau": [
+    "#e4f0f4",
+    "#b8c8d0"
+   ],
+   "so": 40
+  },
+  "boCuc": {
+   "kieu": "ran",
+   "guong": 1,
+   "phong": 0.85,
+   "duong": 2.7,
+   "uon": 6
+  },
+  "diaHinh": {
+   "go": 0.15,
+   "goDau": 0
+  },
+  "to": "canh_23",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     9,
+     14
+    ],
+    "mat": 0.12,
+    "gian": 15
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.16,
+    "gian": 11
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.1,
+    "gian": 15
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     7,
+     9
+    ],
+    "mat": 0.1,
+    "gian": 16
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     3,
+     3.8
+    ],
+    "mat": 0.25,
+    "gian": 20,
+    "r": 1
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     3.6,
+     5.4
+    ],
+    "mat": 0.14,
+    "gian": 9
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     2.8,
+     3.6
+    ],
+    "mat": 0.06,
+    "gian": 14
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.5,
+     2.1
+    ],
+    "mat": 0.14,
+    "gian": 6
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     10,
+     14
+    ],
+    "mat": 0.7,
+    "gian": 11
+   }
+  ],
+  "kieuNuoc": 1
+ },
+ "rung_san_ho": {
+  "ten": "Rạn san hô rực rỡ, nước lam sáng, bọt khí",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.1,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#24a4d8",
+   "mist": [
+    "#1c90c8",
+    "#7ce0f8"
+   ],
+   "fog": [
+    18,
+    56
+   ],
+   "bricks": {
+    "floorTint": "#ffc4ac",
+    "wildTint": "#f8a8a8",
+    "wallTint": "#d880a0",
+    "topTint": "#e87c94",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#d8f4ff",
+    "earth": "#d87c94",
+    "ambient": 1.6,
+    "sunColor": "#fff0ec",
+    "sun": 1.7,
+    "rimColor": "#ff9cc0",
+    "rim": 1.6
+   },
+   "posts": {
+    "gap": 20
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#0c70b0",
+   "#34c4ec",
+   "#e0ffff"
+  ],
+  "suong": [
+   "#7ce4ff",
+   0.16,
+   "#0c5c94",
+   0.4
+  ],
+  "tia": "#d0ffff",
+  "thoiTiet": {
+   "loai": "bong_bong",
+   "mau": [
+    "#e0ffff",
+    "#a0f0ff"
+   ],
+   "so": 130
+  },
+  "boCuc": {
+   "guong": 1,
+   "phong": 1.22,
+   "duong": 4.6,
+   "uon": 3.5
+  },
+  "diaHinh": {
+   "go": 0.45,
+   "goDau": 0,
+   "song": [
+    0.5,
+    20,
+    50
+   ]
+  },
+  "to": "canh_24",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     4.5,
+     7
+    ],
+    "mat": 0.5,
+    "gian": 5
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     5,
+     8
+    ],
+    "mat": 0.1,
+    "gian": 8
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     3.6,
+     6
+    ],
+    "mat": 0.5,
+    "gian": 5
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.2,
+     3.4
+    ],
+    "mat": 0.24,
+    "gian": 4.5
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     3,
+     5
+    ],
+    "mat": 0.12,
+    "gian": 6
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.5,
+    "gian": 10,
+    "r": 1.1
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.6
+    ],
+    "mat": 0.16,
+    "gian": 6
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.6
+    ],
+    "mat": 0.4,
+    "gian": 3.4
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.1,
+     1.8
+    ],
+    "mat": 0.06,
+    "gian": 4
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     7,
+     11
+    ],
+    "mat": 0.9,
+    "gian": 6
+   }
+  ]
+ },
+ "dao_hai_dang": {
+  "ten": "Đảo bazan đen dưới trời sao, lửa xanh lạnh",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 0.05,
+   "sang": 0.42
+  },
+  "canh": {
+   "background": "#060c24",
+   "mist": [
+    "#060c22",
+    "#1c3c68"
+   ],
+   "fog": [
+    24,
+    68
+   ],
+   "bricks": {
+    "floorTint": "#4c545c",
+    "wildTint": "#404850",
+    "wallTint": "#383e48",
+    "topTint": "#2c323c",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#6c84a8",
+    "earth": "#141c28",
+    "ambient": 1.4,
+    "sunColor": "#c0d8f0",
+    "sun": 1.5,
+    "rimColor": "#50d8ff",
+    "rim": 2.2
+   },
+   "posts": {
+    "gap": 14
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "light": {
+    "color": "#3cc8ff",
+    "heroColor": "#c0e8ff",
+    "pool": "#0c5ca0"
+   }
+  },
+  "hat": "#e8f8ff",
+  "nuoc": [
+   "#04102c",
+   "#143c74",
+   "#a8f0ff"
+  ],
+  "suong": [
+   "#2c5c90",
+   0.06,
+   "#040c20",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "sao",
+   "mau": [
+    "#ffffff",
+    "#80e0ff"
+   ],
+   "so": 120
+  },
+  "boCuc": {
+   "kieu": "dai_lo",
+   "phong": 0.88,
+   "duong": 2.9,
+   "uon": 2.5
+  },
+  "diaHinh": {
+   "go": 0.5,
+   "goDau": 0
+  },
+  "to": "canh_25",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     6,
+     11
+    ],
+    "mat": 0.24,
+    "gian": 8
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     5,
+     9
+    ],
+    "mat": 0.4,
+    "gian": 6
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.06,
+    "gian": 24,
+    "sang": 1.6
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.6,
+     3.2
+    ],
+    "mat": 0.1,
+    "gian": 9,
+    "sang": 1.8
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.3,
+    "gian": 4.4
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.04,
+    "gian": 7,
+    "sang": 1.6
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     2,
+     3.2
+    ],
+    "mat": 0.24,
+    "gian": 5
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     9,
+     14
+    ],
+    "mat": 0.7,
+    "gian": 9
+   }
+  ]
+ },
+ "dao_hoa_da": {
+  "ten": "Đảo hóa đá, cả thế giới một màu tro ngà",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.0,
+   "sang": 0.64
+  },
+  "canh": {
+   "background": "#c4bcac",
+   "mist": [
+    "#aca494",
+    "#e4dccc"
+   ],
+   "fog": [
+    22,
+    60
+   ],
+   "bricks": {
+    "floorTint": "#c8c0b0",
+    "wildTint": "#b8b0a0",
+    "wallTint": "#b0a898",
+    "topTint": "#a8a090",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#e4dccc",
+    "earth": "#7c7466",
+    "ambient": 1.85,
+    "sunColor": "#f4e8d0",
+    "sun": 1.7,
+    "rimColor": "#fff4dc",
+    "rim": 0.8
+   },
+   "posts": {
+    "gap": 26
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#fff4e0",
+  "nuoc": [
+   "#7c786c",
+   "#b4ac9c",
+   "#f4ecdc"
+  ],
+  "suong": [
+   "#dcd4c4",
+   0.24,
+   "#6c665c",
+   0.4
+  ],
+  "thoiTiet": {
+   "loai": "tro",
+   "mau": [
+    "#f0e8d8",
+    "#a8a090"
+   ],
+   "so": 130
+  },
+  "boCuc": {
+   "kieu": "ran",
+   "phong": 1,
+   "duong": 3.2,
+   "uon": 3
+  },
+  "diaHinh": {
+   "go": 0.7,
+   "goDau": 0
+  },
+  "to": "canh_26",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.5,
+    "gian": 7
+   },
+   {
+    "o": 1,
+    "cho": "trong",
+    "co": [
+     3,
+     3.8
+    ],
+    "mat": 0.25,
+    "gian": 20,
+    "r": 0.9
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     4.4,
+     6
+    ],
+    "mat": 0.08,
+    "gian": 16
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.1,
+    "gian": 13
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.08,
+    "gian": 16
+   },
+   {
+    "o": 3,
+    "cho": "bo",
+    "co": [
+     3.8,
+     5
+    ],
+    "mat": 0.2,
+    "gian": 9
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.3,
+     1.9
+    ],
+    "mat": 0.2,
+    "gian": 5
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.1,
+     1.6
+    ],
+    "mat": 0.07,
+    "gian": 4
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.8,
+    "gian": 8
+   }
+  ],
+  "kieuNuoc": 3
+ },
+ "vuon_rong_sau": {
+  "ten": "Rừng tảo bẹ cao vút, ngọc lục sẫm, giếng nắng",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 0.15,
+   "sang": 0.5
+  },
+  "canh": {
+   "background": "#0c5c48",
+   "mist": [
+    "#0a4c3c",
+    "#3cac80"
+   ],
+   "fog": [
+    14,
+    44
+   ],
+   "bricks": {
+    "floorTint": "#4c8c74",
+    "wildTint": "#3c7c60",
+    "wallTint": "#34685c",
+    "topTint": "#2c6450",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#7ce8b0",
+    "earth": "#0c3024",
+    "ambient": 1.6,
+    "sunColor": "#e0ffb0",
+    "sun": 1.9,
+    "rimColor": "#b0ffc0",
+    "rim": 1.5
+   },
+   "posts": {
+    "gap": 24
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffe890",
+  "nuoc": [
+   "#063c30",
+   "#1c8c68",
+   "#c0ffd8"
+  ],
+  "suong": [
+   "#50c898",
+   0.2,
+   "#042c20",
+   0.45
+  ],
+  "tia": "#c8ffb8",
+  "thoiTiet": {
+   "loai": "bong_bong",
+   "mau": [
+    "#c0ffd8",
+    "#ffe890"
+   ],
+   "so": 60
+  },
+  "boCuc": {
+   "phong": 1.05,
+   "duong": 3.8,
+   "uon": 6
+  },
+  "diaHinh": {
+   "go": 0.5,
+   "goDau": 0,
+   "song": [
+    0.6,
+    28,
+    10
+   ]
+  },
+  "to": "canh_27",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     8,
+     13
+    ],
+    "mat": 0.8,
+    "gian": 3.6,
+    "lac": 1
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.5,
+    "gian": 4.6,
+    "lac": 1,
+    "sang": 1.2
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     8,
+     13
+    ],
+    "mat": 0.4,
+    "gian": 4.6,
+    "lac": 1
+   },
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.6,
+    "gian": 9,
+    "r": 0.4,
+    "lac": 1
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.3,
+    "gian": 4,
+    "lac": 1
+   },
+   {
+    "o": 3,
+    "cho": "bo",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.08,
+    "gian": 16
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.2,
+     1.8
+    ],
+    "mat": 0.6,
+    "gian": 2.2,
+    "lac": 1
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1,
+     1.5
+    ],
+    "mat": 0.07,
+    "gian": 3,
+    "lac": 1
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.2
+    ],
+    "mat": 0.06,
+    "gian": 11
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     11,
+     16
+    ],
+    "mat": 0.9,
+    "gian": 5,
+    "lac": 1
+   }
+  ]
+ },
+ "nui_lua_ngam": {
+  "ten": "Đá đen nứt, sông dung nham đỏ chói",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 0,
+   "sang": 0.4
+  },
+  "canh": {
+   "background": "#380c08",
+   "mist": [
+    "#2c0806",
+    "#8c2c10"
+   ],
+   "fog": [
+    16,
+    48
+   ],
+   "bricks": {
+    "floorTint": "#54565c",
+    "wildTint": "#484a50",
+    "wallTint": "#3c3c42",
+    "topTint": "#2c2c32",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#8c8c98",
+    "earth": "#28201e",
+    "ambient": 1.35,
+    "sunColor": "#ffe4d4",
+    "sun": 1.4,
+    "rimColor": "#ff7a20",
+    "rim": 2.2
+   },
+   "posts": {
+    "gap": 18
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "light": {
+    "color": "#ff6a20",
+    "pool": "#c03408"
+   }
+  },
+  "hat": "#ffa030",
+  "nuoc": [
+   "#c02c04",
+   "#ff7c10",
+   "#fff080"
+  ],
+  "suong": [
+   "#3c1c14",
+   0.08,
+   "#501004",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "than",
+   "mau": [
+    "#ff6a10",
+    "#ffd040"
+   ],
+   "so": 170,
+   "phu": {
+    "loai": "tro",
+    "mau": [
+     "#5c4c4c",
+     "#2c2020"
+    ],
+    "so": 60
+   }
+  },
+  "boCuc": {
+   "kieu": "hem",
+   "phong": 1,
+   "duong": 3.2,
+   "uon": 2,
+   "songRong": 8
+  },
+  "diaHinh": {
+   "go": 0.5,
+   "goDau": 0
+  },
+  "to": "canh_28",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     10
+    ],
+    "mat": 0.3,
+    "gian": 8,
+    "sang": 1.5
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.08,
+    "gian": 12,
+    "sang": 1.5
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     4,
+     7
+    ],
+    "mat": 0.5,
+    "gian": 5,
+    "sang": 1.3
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     4,
+     6
+    ],
+    "mat": 0.24,
+    "gian": 8,
+    "sang": 1.5
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2.2,
+     3
+    ],
+    "mat": 0.3,
+    "gian": 16,
+    "r": 1.1,
+    "sang": 1.7
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.05,
+    "gian": 6,
+    "sang": 1.7
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.2,
+     2
+    ],
+    "mat": 0.3,
+    "gian": 3.6
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.8,
+    "gian": 8,
+    "sang": 1.2
+   }
+  ],
+  "kieuNuoc": 4
+ },
+ "mat_bao_bien_dong": {
+  "ten": "Mắt bão: khoảng lặng sáng bạc, sóng dựng quanh",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 0.05,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#dce8f0",
+   "mist": [
+    "#6c84a0",
+    "#f0f8ff"
+   ],
+   "fog": [
+    24,
+    56
+   ],
+   "bricks": {
+    "floorTint": "#90a8bc",
+    "wildTint": "#7c94ac",
+    "wallTint": "#7088a0",
+    "topTint": "#5c7490",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#e0f0ff",
+    "earth": "#3c5470",
+    "ambient": 1.8,
+    "sunColor": "#ffffff",
+    "sun": 2.4,
+    "rimColor": "#ffe8a0",
+    "rim": 1.5
+   },
+   "posts": {
+    "gap": 17
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null
+  },
+  "hat": "#ffe080",
+  "nuoc": [
+   "#1c4068",
+   "#4c84b0",
+   "#ffffff"
+  ],
+  "suong": [
+   "#e8f4ff",
+   0.1,
+   "#1c3854",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "xoay",
+   "mau": [
+    "#ffffff",
+    "#b0d0e8"
+   ],
+   "so": 200,
+   "chop": "#e8f4ff"
+  },
+  "boCuc": {
+   "kieu": "vanh",
+   "phong": 1.12,
+   "duong": 3.8,
+   "uon": 0,
+   "giua": 1.45
+  },
+  "diaHinh": {
+   "go": 0.2,
+   "goDau": 0
+  },
+  "to": "canh_29",
+  "canhVat": [
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     7,
+     12
+    ],
+    "mat": 0.3,
+    "gian": 7
+   },
+   {
+    "o": 0,
+    "cho": "mep",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.07,
+    "gian": 13
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.06,
+    "gian": 16
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.08,
+    "gian": 16
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2.2,
+     2.8
+    ],
+    "mat": 0.25,
+    "gian": 20,
+    "r": 1
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.8,
+     2.6
+    ],
+    "mat": 0.03,
+    "gian": 8
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.4,
+     2.2
+    ],
+    "mat": 0.2,
+    "gian": 4.4
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     12,
+     18
+    ],
+    "mat": 0.95,
+    "gian": 8
+   }
+  ]
+ },
+ "vuc_ha_long": {
+  "ten": "Long cung đáy vực, xanh thẳm dát vàng",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 0.1,
+   "sang": 0.54
+  },
+  "canh": {
+   "background": "#081458",
+   "mist": [
+    "#081250",
+    "#2c54c0"
+   ],
+   "fog": [
+    22,
+    62
+   ],
+   "bricks": {
+    "floorTint": "#98a4dc",
+    "wildTint": "#7080cc",
+    "wallTint": "#344c94",
+    "topTint": "#d0a040",
+    "moss": null
+   },
+   "colors": {
+    "sky": "#6c98ff",
+    "earth": "#1c1c60",
+    "ambient": 1.5,
+    "sunColor": "#fff0d0",
+    "sun": 1.8,
+    "rimColor": "#ffd060",
+    "rim": 2.2
+   },
+   "posts": {
+    "gap": 12
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "light": {
+    "color": "#ffd890",
+    "heroColor": "#ffe8b8",
+    "pool": "#6c5cc0"
+   }
+  },
+  "hat": "#ffe080",
+  "nuoc": [
+   "#040c48",
+   "#1c4cc0",
+   "#ffe8a0"
+  ],
+  "suong": [
+   "#3c6ce0",
+   0.1,
+   "#040a38",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "dom_dom",
+   "mau": [
+    "#ffe080",
+    "#70f0ff"
+   ],
+   "so": 130
+  },
+  "boCuc": {
+   "kieu": "dai_lo",
+   "phong": 1.12,
+   "duong": 5,
+   "uon": 0
+  },
+  "diaHinh": {
+   "go": 0.1,
+   "goDau": 0
+  },
+  "to": "canh_30",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "mep",
+    "co": [
+     6,
+     7.5
+    ],
+    "mat": 0.2,
+    "gian": 8,
+    "sang": 1.3
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.08,
+    "gian": 13,
+    "sang": 1.2
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     5,
+     9
+    ],
+    "mat": 0.24,
+    "gian": 7,
+    "sang": 1.8
+   },
+   {
+    "o": 1,
+    "cho": "mep",
+    "co": [
+     2.6,
+     3.8
+    ],
+    "mat": 0.1,
+    "gian": 8,
+    "sang": 1.8
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.8,
+     4
+    ],
+    "mat": 0.16,
+    "gian": 7,
+    "sang": 1.8
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2.4,
+     3
+    ],
+    "mat": 0.25,
+    "gian": 18,
+    "r": 1.1,
+    "sang": 1.7
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     2,
+     2.8
+    ],
+    "mat": 0.08,
+    "gian": 11,
+    "sang": 1.3
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1,
+     1.5
+    ],
+    "mat": 0.07,
+    "gian": 4,
+    "sang": 2
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     8,
+     13
+    ],
+    "mat": 0.8,
+    "gian": 9,
+    "sang": 1.6
+   }
+  ]
+ },
+ "dong_van": {
+  "ten": "Cao nguyên đá tai mèo, tam giác mạch hồng tím",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#cdbfe0",
+   "mist": [
+    "#a99ccc",
+    "#f4e6f6"
+   ],
+   "fog": [
+    22,
+    64
+   ],
+   "bricks": {
+    "floorTint": "#7c7c8a",
+    "wildTint": "#6a6a7a",
+    "wallTint": "#54545f",
+    "topTint": "#6c6c78",
+    "moss": "#e08cc0",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#efe4ff",
+    "earth": "#54485c",
+    "ambient": 1.6,
+    "sunColor": "#fff0e0",
+    "sun": 1.9,
+    "rimColor": "#ffb0e0",
+    "rim": 1.3
+   },
+   "posts": {
+    "gap": 28
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffd0ee",
+  "nuoc": [
+   "#0a7c74",
+   "#30c0a4",
+   "#d8fff0"
+  ],
+  "suong": [
+   "#d8c8ec",
+   0.1,
+   "#2c9484",
+   0.3
+  ],
+  "tia": "#fff0f8",
+  "thoiTiet": {
+   "loai": "canh_hoa",
+   "mau": [
+    "#ffa8d8",
+    "#e88cc8"
+   ],
+   "so": 60
+  },
+  "boCuc": {
+   "kieu": "hem",
+   "guong": 1,
+   "phong": 0.95,
+   "duong": 3.2,
+   "uon": 4
+  },
+  "diaHinh": {
+   "go": 0.55,
+   "goDau": 0.3
+  },
+  "to": "canh_31",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     5,
+     9
+    ],
+    "mat": 0.5,
+    "gian": 5
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     7,
+     11
+    ],
+    "mat": 0.22,
+    "gian": 9
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     6,
+     7
+    ],
+    "mat": 0.05,
+    "gian": 26
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.5,
+    "gian": 2.6
+   },
+   {
+    "o": 3,
+    "cho": "co",
+    "co": [
+     1.1,
+     1.8
+    ],
+    "mat": 0.12,
+    "gian": 2.6
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.5,
+     2.1
+    ],
+    "mat": 0.14,
+    "gian": 5
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1,
+     1.4
+    ],
+    "mat": 0.012,
+    "gian": 12
+   },
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     2.4,
+     3.4
+    ],
+    "mat": 0.5,
+    "gian": 9,
+    "r": 1
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     10,
+     15
+    ],
+    "mat": 0.8,
+    "gian": 8
+   }
+  ],
+  "kieuNuoc": 1,
+  "rieng": {
+   "van": "da_manh",
+   "vuc": [
+    "xa",
+    5
+   ],
+   "leo": 1.9,
+   "kyQuan": [
+    "lm_m31_lung_cu",
+    11,
+    11,
+    2.6
+   ],
+   "den": "cairn_torch",
+   "danh": [
+    "#50505c",
+    "#ffa0d8",
+    "Trụ đá Đồng Văn: đá tai mèo dựng lên đâm quanh",
+    1.6
+   ],
+   "hoi": [
+    "toc",
+    "Gió cao nguyên lộng quanh Lũng Cú: đi nhanh hơn"
+   ]
+  }
+ },
+ "mu_cang_chai": {
+  "ten": "Mùa nước đổ: ruộng bậc thang soi mây hồng lam",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#f2c4d6",
+   "mist": [
+    "#e4b0cc",
+    "#fff0f0"
+   ],
+   "fog": [
+    26,
+    72
+   ],
+   "bricks": {
+    "floorTint": "#a47a54",
+    "wildTint": "#93b85c",
+    "wallTint": "#7c5a3c",
+    "topTint": "#8ccc58",
+    "moss": "#a8dc60",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#ffe0ee",
+    "earth": "#7c6c54",
+    "ambient": 1.6,
+    "sunColor": "#ffe4c4",
+    "sun": 1.9,
+    "rimColor": "#a8d4ff",
+    "rim": 1.2
+   },
+   "posts": {
+    "gap": 26
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#6ca4e4",
+   "#ffbcd4",
+   "#ffffff"
+  ],
+  "suong": [
+   "#ffd8e8",
+   0.12,
+   "#c8b0e0",
+   0.15
+  ],
+  "tia": "#fff0e0",
+  "boCuc": {
+   "kieu": "vanh",
+   "phong": 1.02,
+   "duong": 3.4,
+   "uon": 4
+  },
+  "diaHinh": {
+   "go": 0.5,
+   "goDau": 0
+  },
+  "to": "canh_32",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     12,
+     17
+    ],
+    "mat": 0.8,
+    "gian": 10
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     7,
+     9
+    ],
+    "mat": 0.1,
+    "gian": 15
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.1,
+    "gian": 12
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     5.5,
+     7
+    ],
+    "mat": 0.05,
+    "gian": 24
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     2.6,
+     3.4
+    ],
+    "mat": 0.03,
+    "gian": 16
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.6
+    ],
+    "mat": 0.5,
+    "gian": 3
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     0.9,
+     1.4
+    ],
+    "mat": 0.7,
+    "gian": 1.7
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     1,
+     1.6
+    ],
+    "mat": 0.5,
+    "gian": 2.4
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     0.8,
+     1.2
+    ],
+    "mat": 0.05,
+    "gian": 4
+   }
+  ],
+  "kieuNuoc": 1,
+  "rieng": {
+   "van": "luong",
+   "vuc": [
+    "bac",
+    11
+   ],
+   "leo": 1.3,
+   "kyQuan": [
+    "lm_m32_mam_xoi",
+    13,
+    13,
+    3.4
+   ],
+   "chim": 0.55,
+   "den": "village_lantern",
+   "danh": [
+    "#8c6440",
+    "#a8e8ff",
+    "Cối nước quay: nước ruộng tràn xuống cuốn yêu binh",
+    1.2
+   ],
+   "hoi": [
+    "hoi",
+    "Nước đầu nguồn mát lành: hồi máu dần"
+   ]
+  }
+ },
+ "son_doong": {
+  "ten": "Khu rừng trong lòng hang, cột nắng khổng lồ",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#07121a",
+   "mist": [
+    "#0a1c24",
+    "#24444c"
+   ],
+   "fog": [
+    16,
+    50
+   ],
+   "bricks": {
+    "floorTint": "#46565c",
+    "wildTint": "#4c7c3c",
+    "wallTint": "#28343c",
+    "topTint": "#3c6430",
+    "moss": "#60c038",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#7cb4b0",
+    "earth": "#101c1c",
+    "ambient": 1.25,
+    "sunColor": "#ffeeb0",
+    "sun": 2.0,
+    "rimColor": "#b8f060",
+    "rim": 1.7
+   },
+   "posts": {
+    "gap": 18
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#f8ffb0",
+  "nuoc": [
+   "#04161c",
+   "#0c4c54",
+   "#b8f0d0"
+  ],
+  "suong": [
+   "#3c747c",
+   0.16,
+   "#041014",
+   0.5
+  ],
+  "tia": "#ffeeaa",
+  "thoiTiet": {
+   "loai": "bui",
+   "mau": [
+    "#ffeeb0",
+    "#c8f090"
+   ],
+   "so": 90
+  },
+  "boCuc": {
+   "guong": 1,
+   "phong": 1.16,
+   "duong": 4.2,
+   "uon": 4.5
+  },
+  "diaHinh": {
+   "go": 0.7,
+   "goDau": 0
+  },
+  "to": "canh_33",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     7,
+     11
+    ],
+    "mat": 0.16,
+    "gian": 11
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.07,
+    "gian": 14
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.4,
+    "gian": 6
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     4,
+     6
+    ],
+    "mat": 0.1,
+    "gian": 9
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     4,
+     6
+    ],
+    "mat": 0.1,
+    "gian": 11
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.5
+    ],
+    "mat": 0.5,
+    "gian": 2.8,
+    "sang": 1.2
+   },
+   {
+    "o": 3,
+    "cho": "co",
+    "co": [
+     1,
+     1.6
+    ],
+    "mat": 0.05,
+    "gian": 4
+   },
+   {
+    "o": 4,
+    "cho": "trong",
+    "co": [
+     1.8,
+     2.6
+    ],
+    "mat": 0.35,
+    "gian": 12,
+    "r": 1
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.2
+    ],
+    "mat": 0.12,
+    "gian": 7,
+    "sang": 1.3
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     12,
+     16
+    ],
+    "mat": 0.7,
+    "gian": 10
+   }
+  ],
+  "kieuNuoc": 1,
+  "rieng": {
+   "van": "reu",
+   "vuc": [
+    "dam",
+    0.37
+   ],
+   "leo": 1.1,
+   "kyQuan": [
+    "lm_m33_nhu_rung",
+    13,
+    13,
+    3
+   ],
+   "den": "cave_brazier",
+   "tiaLon": 1,
+   "danh": [
+    "#38484c",
+    "#c8ff70",
+    "Nhũ đá Sơn Đoòng ngân vang: măng đá rung chuyển",
+    1.8
+   ],
+   "hoi": [
+    "hoi",
+    "Giếng trời Sơn Đoòng: nắng ấm hồi máu"
+   ]
+  }
+ },
+ "hoang_thanh_hue": {
+  "ten": "Hoàng thành mưa bụi: ngói vàng, cột son, sân gạch ướt",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#8a80aa",
+   "mist": [
+    "#6c6490",
+    "#c0b4d4"
+   ],
+   "fog": [
+    22,
+    62
+   ],
+   "bricks": {
+    "floorTint": "#a99a94",
+    "wildTint": "#9c8c88",
+    "wallTint": "#d09a34",
+    "topTint": "#e8b43c",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#cabfe8",
+    "earth": "#4c3c50",
+    "ambient": 1.6,
+    "sunColor": "#ffe0b8",
+    "sun": 1.6,
+    "rimColor": "#ffc850",
+    "rim": 1.6
+   },
+   "posts": {
+    "gap": 13
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffe8b0",
+  "nuoc": [
+   "#34405c",
+   "#6c7c9c",
+   "#e8e0ff"
+  ],
+  "suong": [
+   "#b0a4d0",
+   0.1,
+   "#4c4870",
+   0.3
+  ],
+  "thoiTiet": {
+   "loai": "mua",
+   "mau": [
+    "#d8d0f0",
+    "#b8b0dc"
+   ],
+   "so": 110
+  },
+  "boCuc": {
+   "kieu": "cung",
+   "phong": 1.04,
+   "duong": 4,
+   "uon": 0,
+   "vuong": 1
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_34",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "mep",
+    "co": [
+     6,
+     6.6
+    ],
+    "mat": 0.34,
+    "gian": 5
+   },
+   {
+    "o": 1,
+    "cho": "mep",
+    "co": [
+     6,
+     7
+    ],
+    "mat": 0.06,
+    "gian": 16
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.22,
+    "gian": 9
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2.2,
+     2.6
+    ],
+    "mat": 0.5,
+    "gian": 9,
+    "r": 1.2
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.9,
+     2.3
+    ],
+    "mat": 0.4,
+    "gian": 3.4
+   },
+   {
+    "o": 5,
+    "cho": "trong",
+    "co": [
+     1.4,
+     1.8
+    ],
+    "mat": 0.4,
+    "gian": 8,
+    "r": 0.7
+   },
+   {
+    "o": 2,
+    "cho": "xa",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.7,
+    "gian": 9
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     9,
+     12
+    ],
+    "mat": 0.3,
+    "gian": 14
+   }
+  ],
+  "kieuNuoc": 1,
+  "rieng": {
+   "van": "gach_san",
+   "vuc": [
+    "ho",
+    0
+   ],
+   "leo": 0.8,
+   "kyQuan": [
+    "lm_m34_ngo_mon",
+    15,
+    15,
+    4.4
+   ],
+   "den": "temple_censer",
+   "kin": 1,
+   "danh": [
+    "#5c4c3c",
+    "#ffc850",
+    "Đỉnh đồng triều Nguyễn ngân rền: chấn động cả sân chầu",
+    1.8
+   ],
+   "hoi": [
+    "cong",
+    "Trước điện rồng: khí thế dâng cao, tăng công"
+   ]
+  }
+ },
+ "cau_vang": {
+  "ten": "Dải cầu vàng trên biển mây, bàn tay đá thần núi",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#8cc4f4",
+   "mist": [
+    "#b8dcf8",
+    "#ffffff"
+   ],
+   "fog": [
+    30,
+    84
+   ],
+   "bricks": {
+    "floorTint": "#f2c044",
+    "wildTint": "#e4ac34",
+    "wallTint": "#d09c30",
+    "topTint": "#f4cc5c",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#f0f8ff",
+    "earth": "#a88c54",
+    "ambient": 1.7,
+    "sunColor": "#fff4d0",
+    "sun": 2.1,
+    "rimColor": "#ffe070",
+    "rim": 1.4
+   },
+   "posts": {
+    "gap": 16
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#a4ccf0",
+   "#e8f4ff",
+   "#ffffff"
+  ],
+  "suong": [
+   "#ffffff",
+   0.1,
+   "#e4f0fc",
+   0.8
+  ],
+  "tia": "#fff8dc",
+  "thoiTiet": {
+   "loai": "suong",
+   "mau": [
+    "#ffffff",
+    "#e8f4ff"
+   ],
+   "so": 16
+  },
+  "boCuc": {
+   "kieu": "ran",
+   "phong": 0.84,
+   "duong": 2.5,
+   "uon": 6
+  },
+  "diaHinh": {
+   "go": 0.3,
+   "goDau": 0
+  },
+  "to": "canh_35",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.035,
+    "gian": 17
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     4.6,
+     5.4
+    ],
+    "mat": 0.1,
+    "gian": 9,
+    "d": [
+     1,
+     1
+    ]
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.07,
+    "gian": 12,
+    "d": [
+     4,
+     9
+    ]
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     1.7,
+     2.3
+    ],
+    "mat": 0.8,
+    "gian": 6,
+    "r": 0.8
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     3.4,
+     6
+    ],
+    "mat": 0.3,
+    "gian": 5
+   },
+   {
+    "o": 5,
+    "cho": "xa",
+    "co": [
+     7,
+     12
+    ],
+    "mat": 0.8,
+    "gian": 8
+   },
+   {
+    "o": 3,
+    "cho": "co",
+    "co": [
+     0.9,
+     1.2
+    ],
+    "mat": 0.012,
+    "gian": 8
+   }
+  ],
+  "kieuNuoc": 3,
+  "rieng": {
+   "van": "van_go",
+   "vuc": "het",
+   "leo": 2.2,
+   "mucNuoc": -1.1,
+   "kyQuan": [
+    "lm_m35_cau_vang",
+    15,
+    15,
+    3.6
+   ],
+   "chim": 0.3,
+   "den": "temple_censer",
+   "lanCan": 1,
+   "phu": [
+    [
+     "lm_ban_tay",
+     13,
+     13,
+     -14,
+     9
+    ],
+    [
+     "lm_ban_tay",
+     15,
+     15,
+     16,
+     12
+    ]
+   ],
+   "danh": [
+    "#8c8474",
+    "#ffe070",
+    "Bàn tay đá thần núi khép lại: đánh bật yêu binh",
+    2
+   ],
+   "hoi": [
+    "toc",
+    "Đi giữa mây trời: bước chân nhẹ bẫng"
+   ]
+  }
+ },
+ "hoang_sa": {
+  "ten": "HOÀNG SA: bình minh đỏ vàng trên cát san hô trắng",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#e2472c",
+   "mist": [
+    "#c0341f",
+    "#ffb450"
+   ],
+   "fog": [
+    26,
+    74
+   ],
+   "bricks": {
+    "floorTint": "#fffaf0",
+    "wildTint": "#fff4e6",
+    "wallTint": "#f4dcc8",
+    "topTint": "#fff0dc",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#ffe0d8",
+    "earth": "#74587c",
+    "ambient": 1.6,
+    "sunColor": "#ffdca4",
+    "sun": 2.2,
+    "rimColor": "#ff9464",
+    "rim": 1.3
+   },
+   "posts": {
+    "gap": 22
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffd880",
+  "nuoc": [
+   "#1058a0",
+   "#3c94c4",
+   "#ffd48c"
+  ],
+  "suong": [
+   "#ff9c5c",
+   0.1,
+   "#3c2050",
+   0.3
+  ],
+  "tia": "#ffd070",
+  "thoiTiet": {
+   "loai": "bot_song",
+   "mau": [
+    "#ffe0a0",
+    "#ffffff"
+   ],
+   "so": 70
+  },
+  "boCuc": {
+   "kieu": "dao",
+   "phong": 1.02,
+   "duong": 3.4,
+   "uon": 2.5
+  },
+  "diaHinh": {
+   "go": 0.2,
+   "goDau": 0,
+   "song": [
+    0.3,
+    16,
+    40
+   ]
+  },
+  "to": "canh_36",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.035,
+    "gian": 17,
+    "d": [
+     3,
+     9
+    ]
+   },
+   {
+    "o": 1,
+    "cho": "trong",
+    "co": [
+     5,
+     6.5
+    ],
+    "mat": 0.5,
+    "gian": 8,
+    "r": 0.6
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     5.5,
+     7
+    ],
+    "mat": 0.04,
+    "gian": 18,
+    "d": [
+     1,
+     2
+    ]
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.2,
+    "gian": 5,
+    "d": [
+     1,
+     3
+    ]
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.4,
+     2.2
+    ],
+    "mat": 0.05,
+    "gian": 5
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.4,
+     1.9
+    ],
+    "mat": 0.012,
+    "gian": 12
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     9,
+     12
+    ],
+    "mat": 0.22,
+    "gian": 14
+   }
+  ],
+  "rieng": {
+   "van": "cat",
+   "vuc": "het",
+   "leo": 0.5,
+   "kyQuan": [
+    "lm_m36_bia_hoang_sa",
+    7.6,
+    7.6,
+    1.9
+   ],
+   "chu": {
+    "rong": 2.08,
+    "lech": 4.6,
+    "ngang": -0.17,
+    "xien": -0.05
+   },
+   "den": "bach_dang_lantern",
+   "bia": 1,
+   "phu": [
+    [
+     "lm_thuyen_hoang_sa",
+     12,
+     12,
+     -15,
+     8
+    ],
+    [
+     "lm_thuyen_hoang_sa",
+     10,
+     10,
+     15,
+     13
+    ]
+   ],
+   "danh": [
+    "#6c3c2c",
+    "#ffc850",
+    "Trống lệnh Hải đội Hoàng Sa: sóng dậy đánh dạt yêu binh",
+    1.6
+   ],
+   "hoi": [
+    "cong",
+    "Đứng bên bia chủ quyền Hoàng Sa: hào khí ngút trời, tăng công"
+   ]
+  }
+ },
+ "my_son": {
+  "ten": "Tháp gạch Chăm chạng vạng, gạch ấm lên như than",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.56
+  },
+  "canh": {
+   "background": "#583060",
+   "mist": [
+    "#4c2850",
+    "#c06c60"
+   ],
+   "fog": [
+    20,
+    58
+   ],
+   "bricks": {
+    "floorTint": "#c48c84",
+    "wildTint": "#a47c78",
+    "wallTint": "#b06c5c",
+    "topTint": "#548454",
+    "moss": "#6ca058",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#b8a4f0",
+    "earth": "#543c5c",
+    "ambient": 2.0,
+    "sunColor": "#ffb488",
+    "sun": 1.9,
+    "rimColor": "#ff7034",
+    "rim": 2.2
+   },
+   "posts": {
+    "gap": 15
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffb070",
+  "suong": [
+   "#a070b0",
+   0.12,
+   "#2c1840",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "dom_dom",
+   "mau": [
+    "#ffb050",
+    "#ff8040"
+   ],
+   "so": 80
+  },
+  "boCuc": {
+   "kieu": "luoi",
+   "guong": 1,
+   "phong": 0.96,
+   "duong": 3,
+   "uon": 2
+  },
+  "diaHinh": {
+   "go": 0.5,
+   "goDau": 0
+  },
+  "to": "canh_37",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.2,
+    "gian": 10,
+    "sang": 1.25
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     4.5,
+     6.5
+    ],
+    "mat": 0.3,
+    "gian": 6,
+    "sang": 1.2
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     3.4,
+     4.2
+    ],
+    "mat": 0.07,
+    "gian": 12,
+    "sang": 1.1
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     2,
+     2.5
+    ],
+    "mat": 0.4,
+    "gian": 10,
+    "r": 0.9
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.5,
+     2.2
+    ],
+    "mat": 0.4,
+    "gian": 3.4,
+    "sang": 1.15
+   },
+   {
+    "o": 5,
+    "cho": "trong",
+    "co": [
+     1.5,
+     1.9
+    ],
+    "mat": 0.3,
+    "gian": 11,
+    "r": 1
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.7,
+    "gian": 9,
+    "sang": 1.2
+   }
+  ],
+  "rieng": {
+   "van": "gach_nho",
+   "vuc": "khong",
+   "leo": 1.2,
+   "kyQuan": [
+    "lm_m37_thap_cham",
+    14,
+    14,
+    3.2
+   ],
+   "den": "temple_censer",
+   "danh": [
+    "#a04c30",
+    "#ff9c4c",
+    "Phù điêu Apsara bừng sáng: vũ điệu lửa thiêng",
+    1.6
+   ],
+   "hoi": [
+    "chi",
+    "Trong lòng tháp Chăm: tâm sáng, dễ chí mạng"
+   ]
+  }
+ },
+ "bau_trang": {
+  "ten": "Đồi cát trắng lóa, bóng xanh lam, hồ sen giữa sa mạc",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.68
+  },
+  "canh": {
+   "background": "#3f93e6",
+   "mist": [
+    "#8cc4f4",
+    "#fff4dc"
+   ],
+   "fog": [
+    34,
+    92
+   ],
+   "bricks": {
+    "floorTint": "#fff6e4",
+    "wildTint": "#fff0d8",
+    "wallTint": "#f4e4c8",
+    "topTint": "#fffaf0",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#cfe6ff",
+    "earth": "#3c64c0",
+    "ambient": 1.2,
+    "sunColor": "#fff4d8",
+    "sun": 2.6,
+    "rimColor": "#ffffff",
+    "rim": 0.6
+   },
+   "posts": {
+    "gap": 34
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#1254a8",
+   "#3ca4e4",
+   "#e0f8ff"
+  ],
+  "suong": [
+   "#ffffff",
+   0.04,
+   "#6cb0e8",
+   0.2
+  ],
+  "thoiTiet": {
+   "loai": "cat",
+   "mau": [
+    "#ffffff",
+    "#fff0d0"
+   ],
+   "so": 45
+  },
+  "boCuc": {
+   "kieu": "dong",
+   "guong": 1,
+   "phong": 1.28,
+   "duong": 6,
+   "uon": 4
+  },
+  "diaHinh": {
+   "go": 0.9,
+   "goDau": 0,
+   "song": [
+    1.7,
+    30,
+    25
+   ]
+  },
+  "to": "canh_38",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.14,
+    "gian": 11,
+    "sang": 0.8
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.09,
+    "gian": 13
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     4,
+     7
+    ],
+    "mat": 0.1,
+    "gian": 13
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     2.4,
+     3.4
+    ],
+    "mat": 0.5,
+    "gian": 3.2
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.16,
+    "gian": 6,
+    "sang": 0.8
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1,
+     1.6
+    ],
+    "mat": 0.035,
+    "gian": 6
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     9,
+     14
+    ],
+    "mat": 0.7,
+    "gian": 11,
+    "sang": 0.8
+   }
+  ],
+  "kieuNuoc": 1,
+  "rieng": {
+   "van": "cat",
+   "vuc": [
+    "ho",
+    1
+   ],
+   "leo": 1.6,
+   "kyQuan": [
+    "lm_m38_song_cat",
+    13,
+    13,
+    3
+   ],
+   "chim": 0.35,
+   "den": "cairn_torch",
+   "diu": 1,
+   "danh": [
+    "#d8c8a8",
+    "#7cc8ff",
+    "Cột đá gió: bão cát trắng nổi lên cuốn yêu binh",
+    1.4
+   ],
+   "hoi": [
+    "hoi",
+    "Bóng mát hồ sen Bàu Trắng: hồi máu dần"
+   ]
+  }
+ },
+ "tay_nguyen": {
+  "ten": "Đất đỏ bazan, dã quỳ vàng rực, nhà rông, cồng chiêng",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#8ed2f0",
+   "mist": [
+    "#e8b87c",
+    "#fff0c4"
+   ],
+   "fog": [
+    28,
+    78
+   ],
+   "bricks": {
+    "floorTint": "#b85434",
+    "wildTint": "#c4602c",
+    "wallTint": "#94402a",
+    "topTint": "#b8882c",
+    "moss": "#f0b81c",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#e4f4ff",
+    "earth": "#8c4028",
+    "ambient": 1.5,
+    "sunColor": "#ffe8a4",
+    "sun": 2.1,
+    "rimColor": "#ffd838",
+    "rim": 1.3
+   },
+   "posts": {
+    "gap": 26
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffe060",
+  "suong": [
+   "#ffd898",
+   0.08,
+   "#8c4828",
+   0.3
+  ],
+  "tia": "#fff0b0",
+  "thoiTiet": {
+   "loai": "canh_hoa",
+   "mau": [
+    "#ffd020",
+    "#ffb000"
+   ],
+   "so": 80
+  },
+  "boCuc": {
+   "kieu": "dai_lo",
+   "guong": 1,
+   "phong": 1.14,
+   "duong": 4.6,
+   "uon": 3
+  },
+  "diaHinh": {
+   "go": 1,
+   "goDau": 0,
+   "song": [
+    0.6,
+    38,
+    60
+   ]
+  },
+  "to": "canh_39",
+  "canhVat": [
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.8,
+    "gian": 2,
+    "sang": 1.45
+   },
+   {
+    "o": 3,
+    "cho": "bo",
+    "co": [
+     2,
+     3
+    ],
+    "mat": 0.85,
+    "gian": 2.2,
+    "sang": 1.45
+   },
+   {
+    "o": 3,
+    "cho": "co",
+    "co": [
+     1,
+     1.6
+    ],
+    "mat": 0.09,
+    "gian": 3,
+    "sang": 1.45
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.14,
+    "gian": 13
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     7,
+     9
+    ],
+    "mat": 0.06,
+    "gian": 17
+   },
+   {
+    "o": 1,
+    "cho": "mep",
+    "co": [
+     2.6,
+     3.4
+    ],
+    "mat": 0.07,
+    "gian": 9
+   },
+   {
+    "o": 4,
+    "cho": "trong",
+    "co": [
+     2.4,
+     2.9
+    ],
+    "mat": 0.3,
+    "gian": 14,
+    "r": 1.3
+   },
+   {
+    "o": 5,
+    "cho": "trong",
+    "co": [
+     1.4,
+     1.8
+    ],
+    "mat": 0.4,
+    "gian": 9,
+    "r": 0.8
+   },
+   {
+    "o": 3,
+    "cho": "xa",
+    "co": [
+     3.4,
+     5
+    ],
+    "mat": 0.9,
+    "gian": 3.6,
+    "sang": 1.45
+   },
+   {
+    "o": 2,
+    "cho": "xa",
+    "co": [
+     11,
+     15
+    ],
+    "mat": 0.3,
+    "gian": 13
+   }
+  ],
+  "rieng": {
+   "van": "dat_hoa",
+   "vuc": "khong",
+   "leo": 1.5,
+   "kyQuan": [
+    "lm_m39_nha_rong",
+    15,
+    15,
+    3.8
+   ],
+   "den": "village_lantern",
+   "danh": [
+    "#8c5c2c",
+    "#ffd040",
+    "Tiếng cồng chiêng Tây Nguyên: mặt đất rung lên",
+    2.2
+   ],
+   "hoi": [
+    "cong",
+    "Lửa hội trước nhà rông: máu nóng dâng lên, tăng công"
+   ]
+  }
+ },
+ "chu_dang_ya": {
+  "ten": "Miệng núi lửa thức giấc: đá đỏ son, lửa vàng trắng",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#ffa63c",
+   "mist": [
+    "#f07c20",
+    "#ffe08c"
+   ],
+   "fog": [
+    20,
+    60
+   ],
+   "bricks": {
+    "floorTint": "#c8482c",
+    "wildTint": "#b43c24",
+    "wallTint": "#982c1c",
+    "topTint": "#d8582c",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#ffd49c",
+    "earth": "#a82c10",
+    "ambient": 1.6,
+    "sunColor": "#fff0b0",
+    "sun": 2.3,
+    "rimColor": "#fff080",
+    "rim": 2.2
+   },
+   "posts": {
+    "gap": 18
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   },
+   "light": {
+    "color": "#ffc850",
+    "pool": "#ff9020"
+   }
+  },
+  "hat": "#fff4a0",
+  "nuoc": [
+   "#b03014",
+   "#ffb428",
+   "#fffce0"
+  ],
+  "suong": [
+   "#ffc060",
+   0.1,
+   "#ff8020",
+   0.4
+  ],
+  "thoiTiet": {
+   "loai": "than",
+   "mau": [
+    "#fff0a0",
+    "#ffb830"
+   ],
+   "so": 130
+  },
+  "boCuc": {
+   "kieu": "xoan",
+   "phong": 0.9,
+   "duong": 3.4,
+   "uon": 1.5
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_40",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     10
+    ],
+    "mat": 0.3,
+    "gian": 7,
+    "sang": 1.4
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     5,
+     8
+    ],
+    "mat": 0.1,
+    "gian": 9,
+    "sang": 1.8
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.1,
+    "gian": 14,
+    "sang": 1.2
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.8,
+     3
+    ],
+    "mat": 0.3,
+    "gian": 4.4,
+    "sang": 1.3
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.4,
+     2
+    ],
+    "mat": 0.03,
+    "gian": 8,
+    "sang": 1.7
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.5,
+     2.2
+    ],
+    "mat": 0.12,
+    "gian": 7,
+    "sang": 1.6
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     9,
+     14
+    ],
+    "mat": 0.8,
+    "gian": 8,
+    "sang": 1.3
+   }
+  ],
+  "kieuNuoc": 8,
+  "rieng": {
+   "van": "nut",
+   "vanMau": "#ffd860",
+   "vuc": [
+    "dam",
+    0.5
+   ],
+   "leo": -1,
+   "doc": "chao",
+   "kyQuan": [
+    "lm_m40_to_chu_tuoc",
+    14,
+    14,
+    3
+   ],
+   "den": "dragon_brazier",
+   "phun": [
+    "hoa",
+    "#fff0a0",
+    "Lửa Chu Tước phun lên từ lòng chảo: Lướt qua vòng cảnh báo!"
+   ],
+   "danh": [
+    "#982c1c",
+    "#ffe070",
+    "Lông Chu Tước bùng cháy: lửa vàng quét quanh",
+    1.2
+   ],
+   "hoi": [
+    "cong",
+    "Hơi nóng tổ Chu Tước: binh khí đỏ rực, tăng công"
+   ]
+  }
+ },
+ "truong_sa": {
+  "ten": "TRƯỜNG SA: vòng san hô giữa trưa, kem, ngọc, lam, chàm",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.64
+  },
+  "canh": {
+   "background": "#3fa8f0",
+   "mist": [
+    "#5cc4f4",
+    "#e8fcff"
+   ],
+   "fog": [
+    34,
+    96
+   ],
+   "bricks": {
+    "floorTint": "#fff6dc",
+    "wildTint": "#fff0cc",
+    "wallTint": "#f0e0b8",
+    "topTint": "#8cc860",
+    "moss": "#a8d078",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#e8fbff",
+    "earth": "#5ca8b0",
+    "ambient": 1.6,
+    "sunColor": "#fffce8",
+    "sun": 2.4,
+    "rimColor": "#a8ffff",
+    "rim": 1.0
+   },
+   "posts": {
+    "gap": 34
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#0a2c84",
+   "#28d4d0",
+   "#fff8dc"
+  ],
+  "suong": [
+   "#ffffff",
+   0.03,
+   "#1c8cd0",
+   0.1
+  ],
+  "thoiTiet": {
+   "loai": "gio",
+   "mau": [
+    "#ffffff",
+    "#c8f8ff"
+   ],
+   "so": 40
+  },
+  "boCuc": {
+   "kieu": "vong",
+   "guong": 1,
+   "phong": 0.98,
+   "duong": 3,
+   "uon": 2
+  },
+  "diaHinh": {
+   "go": 0.15,
+   "goDau": 0
+  },
+  "to": "canh_41",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     5,
+     6.5
+    ],
+    "mat": 1.1,
+    "gian": 6,
+    "r": 0.7
+   },
+   {
+    "o": 1,
+    "cho": "trong",
+    "co": [
+     4.6,
+     6
+    ],
+    "mat": 0.8,
+    "gian": 6.5,
+    "r": 0.7
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     7,
+     8
+    ],
+    "mat": 0.008,
+    "gian": 40,
+    "d": [
+     1,
+     3
+    ]
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     1.8,
+     3
+    ],
+    "mat": 0.3,
+    "gian": 4.4,
+    "d": [
+     1,
+     4
+    ]
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.6,
+     2.3
+    ],
+    "mat": 0.03,
+    "gian": 8,
+    "sang": 0.68
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     2.6,
+     4
+    ],
+    "mat": 0.1,
+    "gian": 9,
+    "d": [
+     3,
+     9
+    ]
+   }
+  ],
+  "kieuNuoc": 6,
+  "rieng": {
+   "van": "cat",
+   "vuc": "het",
+   "leo": 0.4,
+   "kyQuan": [
+    "lm_m41_bia_truong_sa",
+    7.6,
+    7.6,
+    1.9
+   ],
+   "chu": {
+    "rong": 1.68,
+    "lech": 4.04,
+    "ngang": 0.26
+   },
+   "den": "shipwreck_lantern",
+   "bia": 1,
+   "diu": 1,
+   "phu": [
+    [
+     "lm_hai_dang_truong_sa",
+     14,
+     14,
+     13,
+     11
+    ]
+   ],
+   "danh": [
+    "#d8c8a0",
+    "#5cf0f0",
+    "Mỏ neo Trường Sa: sóng xanh dựng lên quét sạch yêu binh",
+    1.6
+   ],
+   "hoi": [
+    "cong",
+    "Đứng bên bia chủ quyền Trường Sa: hào khí ngút trời, tăng công"
+   ]
+  }
+ },
+ "tra_su": {
+  "ten": "Rừng tràm: thảm bèo xanh nõn, thân trắng, nước đỏ như trà",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#5c8440",
+   "mist": [
+    "#3c6430",
+    "#b8dc78"
+   ],
+   "fog": [
+    14,
+    42
+   ],
+   "bricks": {
+    "floorTint": "#98b048",
+    "wildTint": "#a8c84c",
+    "wallTint": "#6c7430",
+    "topTint": "#b8e04c",
+    "moss": "#ccf468",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#e0f8b8",
+    "earth": "#4c5420",
+    "ambient": 1.6,
+    "sunColor": "#fbffc8",
+    "sun": 2.1,
+    "rimColor": "#d8ff70",
+    "rim": 1.2
+   },
+   "posts": {
+    "gap": 24
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#f0ffb0",
+  "nuoc": [
+   "#8c2c10",
+   "#94d42c",
+   "#d0f45c"
+  ],
+  "suong": [
+   "#b8e080",
+   0.12,
+   "#5c8c2c",
+   0.15
+  ],
+  "tia": "#f0ffa8",
+  "thoiTiet": {
+   "loai": "la",
+   "mau": [
+    "#c8e060",
+    "#e8e890"
+   ],
+   "so": 40
+  },
+  "boCuc": {
+   "kieu": "ran",
+   "guong": 1,
+   "phong": 0.9,
+   "duong": 2.6,
+   "uon": 6.5
+  },
+  "diaHinh": {
+   "go": 0.12,
+   "goDau": 0
+  },
+  "to": "canh_42",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     9,
+     12
+    ],
+    "mat": 0.62,
+    "gian": 4.6
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.2,
+    "gian": 8
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     7,
+     9
+    ],
+    "mat": 0.05,
+    "gian": 17
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.2,
+    "gian": 5,
+    "d": [
+     1,
+     3
+    ]
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     2,
+     3
+    ],
+    "mat": 0.1,
+    "gian": 7
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     2.2,
+     2.8
+    ],
+    "mat": 0.03,
+    "gian": 18,
+    "d": [
+     1,
+     3
+    ]
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     11,
+     14
+    ],
+    "mat": 0.95,
+    "gian": 5
+   }
+  ],
+  "kieuNuoc": 7,
+  "rieng": {
+   "van": "reu",
+   "vuc": "het",
+   "leo": 0.35,
+   "mucNuoc": -0.24,
+   "kyQuan": [
+    "lm_m42_vua_tram",
+    14,
+    14,
+    3.4
+   ],
+   "den": "lotus_pedestal",
+   "danh": [
+    "#5c4830",
+    "#c0ff50",
+    "Gốc tràm cổ thụ rung mình: rễ trồi lên trói chân yêu binh",
+    2.4
+   ],
+   "hoi": [
+    "hoi",
+    "Hương tràm U Minh dịu mát: hồi máu dần"
+   ]
+  }
+ },
+ "than_u_minh": {
+  "ten": "Tro trắng phủ than hồng, đất thở ra lửa",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.6
+  },
+  "canh": {
+   "background": "#746c6c",
+   "mist": [
+    "#5c5456",
+    "#c8bcb8"
+   ],
+   "fog": [
+    18,
+    52
+   ],
+   "bricks": {
+    "floorTint": "#f4f0ec",
+    "wildTint": "#e4dcd6",
+    "wallTint": "#a89c98",
+    "topTint": "#f4f0ec",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#eceef4",
+    "earth": "#5c4c4c",
+    "ambient": 1.5,
+    "sunColor": "#fffaf4",
+    "sun": 1.7,
+    "rimColor": "#ff4c18",
+    "rim": 1.5
+   },
+   "posts": {
+    "gap": 22
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ff9c60",
+  "nuoc": [
+   "#cfc4be",
+   "#ff4a10",
+   "#ffd880"
+  ],
+  "suong": [
+   "#b8b0b0",
+   0.14,
+   "#c03c10",
+   0.3
+  ],
+  "thoiTiet": {
+   "loai": "tro",
+   "mau": [
+    "#ffffff",
+    "#c8bcb8"
+   ],
+   "so": 120,
+   "phu": {
+    "loai": "than",
+    "mau": [
+     "#ff5a18",
+     "#ffb040"
+    ],
+    "so": 60
+   }
+  },
+  "boCuc": {
+   "kieu": "dong",
+   "phong": 1.12,
+   "duong": 3.6,
+   "uon": 5
+  },
+  "diaHinh": {
+   "go": 0.4,
+   "goDau": 0
+  },
+  "to": "canh_43",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.3,
+    "gian": 6.5,
+    "sang": 1.5
+   },
+   {
+    "o": 0,
+    "cho": "trong",
+    "co": [
+     5,
+     6.5
+    ],
+    "mat": 0.4,
+    "gian": 11,
+    "r": 0.7,
+    "sang": 1.5
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     3.4,
+     5
+    ],
+    "mat": 0.24,
+    "gian": 6,
+    "sang": 1.5
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     2.6,
+     3.6
+    ],
+    "mat": 0.14,
+    "gian": 7,
+    "sang": 1.4
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.3,
+    "gian": 4,
+    "sang": 1.3
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.3,
+     1.9
+    ],
+    "mat": 0.035,
+    "gian": 6,
+    "sang": 1.6
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1,
+     1.5
+    ],
+    "mat": 0.02,
+    "gian": 8
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.8,
+    "gian": 7,
+    "sang": 1.3
+   }
+  ],
+  "kieuNuoc": 8,
+  "rieng": {
+   "van": "nut",
+   "vanMau": "#ff5418",
+   "vuc": [
+    "dam",
+    0.47
+   ],
+   "leo": 0.6,
+   "kyQuan": [
+    "lm_m43_cay_than",
+    13,
+    13,
+    2.8
+   ],
+   "den": "dragon_brazier",
+   "tho": 1,
+   "moodB": {
+    "background": "#7c5c54",
+    "sky": "#f4e6e0",
+    "earth": "#a85838",
+    "ambient": 1.5,
+    "sun": 1.6,
+    "rimColor": "#ff7830",
+    "rim": 2.6
+   },
+   "phun": [
+    "hoa",
+    "#ff6a28",
+    "Lửa ngầm bốc lên dưới chân: Lướt qua vòng cảnh báo!"
+   ],
+   "danh": [
+    "#3c3432",
+    "#ff6c28",
+    "Gốc than hồng vỡ tung: lửa ngầm trào ra",
+    1.2
+   ],
+   "hoi": [
+    "toc",
+    "Vết kiếm của Khải trên thân cây: lối này đất lành"
+   ]
+  }
+ },
+ "cho_noi": {
+  "ten": "Đêm chợ nổi: ghe trái cây, điên điển vàng, đom đóm",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#101a4c",
+   "mist": [
+    "#0c1440",
+    "#30509c"
+   ],
+   "fog": [
+    22,
+    64
+   ],
+   "bricks": {
+    "floorTint": "#a4744a",
+    "wildTint": "#8c6440",
+    "wallTint": "#5c4028",
+    "topTint": "#7c5a38",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#6c84d0",
+    "earth": "#241c34",
+    "ambient": 1.35,
+    "sunColor": "#ffd08c",
+    "sun": 1.5,
+    "rimColor": "#ffb84c",
+    "rim": 2.0
+   },
+   "posts": {
+    "gap": 10
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   },
+   "light": {
+    "color": "#ffb860",
+    "pool": "#a86420"
+   }
+  },
+  "hat": "#fff080",
+  "nuoc": [
+   "#0a1448",
+   "#2440a0",
+   "#ffd070"
+  ],
+  "suong": [
+   "#4c6cc0",
+   0.08,
+   "#0c1444",
+   0.4
+  ],
+  "thoiTiet": {
+   "loai": "dom_dom",
+   "mau": [
+    "#fff070",
+    "#c8ff60"
+   ],
+   "so": 150
+  },
+  "boCuc": {
+   "kieu": "luoi",
+   "phong": 0.9,
+   "duong": 2.4,
+   "uon": 0,
+   "vuong": 1
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_44",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.1,
+    "gian": 10,
+    "d": [
+     2,
+     6
+    ],
+    "sang": 1.4
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     6.5,
+     8
+    ],
+    "mat": 0.05,
+    "gian": 15,
+    "d": [
+     2,
+     9
+    ],
+    "sang": 1.6
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     3,
+     4.4
+    ],
+    "mat": 0.4,
+    "gian": 4.4,
+    "d": [
+     2,
+     9
+    ],
+    "sang": 1.7
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     2.4,
+     3
+    ],
+    "mat": 0.16,
+    "gian": 7,
+    "d": [
+     1,
+     4
+    ],
+    "sang": 1.6
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     1.6,
+     2.6
+    ],
+    "mat": 0.3,
+    "gian": 4,
+    "sang": 1.3
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     2,
+     2.6
+    ],
+    "mat": 0.05,
+    "gian": 9,
+    "d": [
+     1,
+     1
+    ],
+    "sang": 1.6
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     7,
+     9
+    ],
+    "mat": 0.3,
+    "gian": 13,
+    "sang": 1.6
+   },
+   {
+    "o": 2,
+    "cho": "xa",
+    "co": [
+     4,
+     6
+    ],
+    "mat": 0.8,
+    "gian": 5,
+    "sang": 1.6
+   }
+  ],
+  "rieng": {
+   "van": "van_go",
+   "vuc": "het",
+   "leo": 0.25,
+   "mucNuoc": -0.34,
+   "chim": 0.75,
+   "kyQuan": [
+    "lm_m44_ghe_lon",
+    14,
+    14,
+    3.6
+   ],
+   "den": "village_lantern",
+   "cocBe": 1,
+   "danh": [
+    "#6c4828",
+    "#ffd860",
+    "Cây bẹo đổ xuống: trái cây lăn, yêu binh trượt ngã",
+    2
+   ],
+   "hoi": [
+    "hoi",
+    "Bà con chợ nổi mời trái cây: hồi máu dần"
+   ]
+  }
+ },
+ "oc_eo": {
+  "ten": "Thành cổ chìm trong bùn đen, vàng ròng lấp lánh",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.6
+  },
+  "canh": {
+   "background": "#1c130a",
+   "mist": [
+    "#1a120a",
+    "#5c4420"
+   ],
+   "fog": [
+    18,
+    54
+   ],
+   "bricks": {
+    "floorTint": "#4c423a",
+    "wildTint": "#3c342e",
+    "wallTint": "#8c5c34",
+    "topTint": "#2c2620",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#e8cc94",
+    "earth": "#4c3414",
+    "ambient": 2.1,
+    "sunColor": "#ffe09c",
+    "sun": 2.7,
+    "rimColor": "#ffc428",
+    "rim": 2.8
+   },
+   "posts": {
+    "gap": 13
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   },
+   "light": {
+    "color": "#ffc850",
+    "pool": "#a87018"
+   }
+  },
+  "hat": "#ffdc60",
+  "suong": [
+   "#7c6030",
+   0.1,
+   "#140c04",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "bui",
+   "mau": [
+    "#ffd850",
+    "#ffb020"
+   ],
+   "so": 80
+  },
+  "boCuc": {
+   "kieu": "dai_lo",
+   "phong": 0.98,
+   "duong": 3.4,
+   "uon": 0,
+   "vuong": 1
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_45",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "mep",
+    "co": [
+     4.6,
+     6
+    ],
+    "mat": 0.12,
+    "gian": 9,
+    "sang": 1.35
+   },
+   {
+    "o": 1,
+    "cho": "mep",
+    "co": [
+     4,
+     5
+    ],
+    "mat": 0.06,
+    "gian": 15,
+    "sang": 1.2
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     4,
+     5.4
+    ],
+    "mat": 0.4,
+    "gian": 5,
+    "sang": 1.15
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     1.5,
+     2.1
+    ],
+    "mat": 0.6,
+    "gian": 8,
+    "r": 0.8,
+    "sang": 1.5
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.3,
+     1.9
+    ],
+    "mat": 0.16,
+    "gian": 6,
+    "sang": 1.5
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.2
+    ],
+    "mat": 0.3,
+    "gian": 4.4
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1,
+     1.5
+    ],
+    "mat": 0.02,
+    "gian": 9,
+    "sang": 1.3
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.6,
+    "gian": 9,
+    "sang": 1.3
+   }
+  ],
+  "rieng": {
+   "van": "bun_vang",
+   "vuc": "khong",
+   "leo": -0.6,
+   "nghieng": 1.6,
+   "kyQuan": [
+    "lm_m45_den_vang",
+    14,
+    14,
+    3.4
+   ],
+   "den": "fortress_brazier",
+   "kin": 1,
+   "danh": [
+    "#8c6038",
+    "#ffcc30",
+    "Tượng thần Óc Eo thức giấc: hào quang vàng chấn động",
+    2
+   ],
+   "hoi": [
+    "chi",
+    "Vàng ròng Phù Nam soi sáng: dễ chí mạng"
+   ]
+  }
+ },
+ "that_son": {
+  "ten": "Bảy núi trong ráng đồng, đường đi là lưng trăn đá",
+  "tang": "twilight",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#8a5c38",
+   "mist": [
+    "#6c442c",
+    "#e4b070"
+   ],
+   "fog": [
+    20,
+    60
+   ],
+   "bricks": {
+    "floorTint": "#c49a50",
+    "wildTint": "#8c7440",
+    "wallTint": "#6c5030",
+    "topTint": "#a88c44",
+    "moss": "#b89c3c",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#e8c08c",
+    "earth": "#3c2818",
+    "ambient": 1.4,
+    "sunColor": "#ffc878",
+    "sun": 2.0,
+    "rimColor": "#ffe08c",
+    "rim": 1.4
+   },
+   "posts": {
+    "gap": 20
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffe0a0",
+  "nuoc": [
+   "#2c3420",
+   "#6c7c40",
+   "#e8e0a0"
+  ],
+  "suong": [
+   "#d8a468",
+   0.12,
+   "#4c3820",
+   0.3
+  ],
+  "thoiTiet": {
+   "loai": "la",
+   "mau": [
+    "#d8a840",
+    "#a87830"
+   ],
+   "so": 40
+  },
+  "boCuc": {
+   "kieu": "ran",
+   "phong": 1.02,
+   "duong": 5,
+   "uon": 7
+  },
+  "diaHinh": {
+   "go": 1.1,
+   "goDau": 0
+  },
+  "to": "canh_46",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     9,
+     13
+    ],
+    "mat": 0.3,
+    "gian": 8
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     9,
+     12
+    ],
+    "mat": 0.1,
+    "gian": 11
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     5,
+     8
+    ],
+    "mat": 0.2,
+    "gian": 9
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.16,
+    "gian": 11
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.3,
+    "gian": 4.4
+   },
+   {
+    "o": 4,
+    "cho": "trong",
+    "co": [
+     1.5,
+     2
+    ],
+    "mat": 0.4,
+    "gian": 9,
+    "r": 0.8
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.1,
+     1.7
+    ],
+    "mat": 0.4,
+    "gian": 3
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     0.9,
+     1.3
+    ],
+    "mat": 0.03,
+    "gian": 6
+   },
+   {
+    "o": 2,
+    "cho": "xa",
+    "co": [
+     10,
+     15
+    ],
+    "mat": 0.6,
+    "gian": 11
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     11,
+     15
+    ],
+    "mat": 0.5,
+    "gian": 9
+   }
+  ],
+  "kieuNuoc": 1,
+  "rieng": {
+   "van": "vay",
+   "vuc": [
+    "dam",
+    0.3
+   ],
+   "leo": 1.7,
+   "chim": 0.35,
+   "kyQuan": [
+    "lm_m46_nui_tran",
+    15,
+    15,
+    4
+   ],
+   "den": "cairn_torch",
+   "danh": [
+    "#6c5030",
+    "#ffd860",
+    "Vảy trăn đá dựng lên: lưng trăn uốn mình hất yêu binh",
+    2.2
+   ],
+   "hoi": [
+    "toc",
+    "Lưng trăn trườn dưới chân: thân pháp nhanh như gió"
+   ]
+  }
+ },
+ "vuon_ngai": {
+  "ten": "Giấc mơ Tết: mai vàng, đào hồng, nắng ấm; dưới lớp mộng là vườn độc",
+  "tang": "bright",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.57
+  },
+  "canh": {
+   "background": "#ffe4cc",
+   "mist": [
+    "#ffd0c0",
+    "#fffae8"
+   ],
+   "fog": [
+    26,
+    74
+   ],
+   "bricks": {
+    "floorTint": "#f8dcc0",
+    "wildTint": "#fcd8c8",
+    "wallTint": "#ecc8a0",
+    "topTint": "#b8d878",
+    "moss": "#ffd4c0",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#fff0e0",
+    "earth": "#b8845c",
+    "ambient": 1.4,
+    "sunColor": "#ffe0a8",
+    "sun": 1.8,
+    "rimColor": "#ffd0dc",
+    "rim": 0.8
+   },
+   "posts": {
+    "gap": 22
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffe8a0",
+  "suong": [
+   "#ffe0e0",
+   0.06,
+   "#d8a890",
+   0.1
+  ],
+  "tia": "#fff4d8",
+  "thoiTiet": {
+   "loai": "canh_hoa",
+   "mau": [
+    "#ffb0cc",
+    "#ffd84c"
+   ],
+   "so": 110
+  },
+  "boCuc": {
+   "kieu": "cung",
+   "guong": 1,
+   "phong": 1.08,
+   "duong": 4,
+   "uon": 1.5
+  },
+  "diaHinh": {
+   "go": 0.3,
+   "goDau": 0
+  },
+  "to": "canh_47",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.4,
+    "gian": 6
+   },
+   {
+    "o": 1,
+    "cho": "bo",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.4,
+    "gian": 6
+   },
+   {
+    "o": 2,
+    "cho": "mep",
+    "co": [
+     7,
+     8
+    ],
+    "mat": 0.04,
+    "gian": 20
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     1.7,
+     2
+    ],
+    "mat": 0.35,
+    "gian": 12,
+    "r": 1
+   },
+   {
+    "o": 4,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.2
+    ],
+    "mat": 0.4,
+    "gian": 3.6
+   },
+   {
+    "o": 5,
+    "cho": "trong",
+    "co": [
+     1.4,
+     1.8
+    ],
+    "mat": 0.3,
+    "gian": 12,
+    "r": 0.8
+   },
+   {
+    "o": 0,
+    "cho": "xa",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.8,
+    "gian": 7
+   },
+   {
+    "o": 1,
+    "cho": "xa",
+    "co": [
+     8,
+     11
+    ],
+    "mat": 0.7,
+    "gian": 8
+   },
+   {
+    "o": 0,
+    "cho": "bo",
+    "co": [
+     6,
+     9
+    ],
+    "mat": 0.5,
+    "gian": 5,
+    "to": "canh_17",
+    "an": 1,
+    "sang": 1.3
+   },
+   {
+    "o": 2,
+    "cho": "bo",
+    "co": [
+     4,
+     6
+    ],
+    "mat": 0.4,
+    "gian": 5,
+    "to": "canh_17",
+    "an": 1,
+    "sang": 1.6
+   },
+   {
+    "o": 3,
+    "cho": "mep",
+    "co": [
+     3,
+     4.4
+    ],
+    "mat": 0.3,
+    "gian": 4.4,
+    "to": "canh_17",
+    "an": 1,
+    "sang": 1.8
+   },
+   {
+    "o": 5,
+    "cho": "mep",
+    "co": [
+     1.6,
+     2.4
+    ],
+    "mat": 0.4,
+    "gian": 3.6,
+    "to": "canh_17",
+    "an": 1,
+    "sang": 1.6
+   }
+  ],
+  "rieng": {
+   "van": "tham_hoa",
+   "vuc": "khong",
+   "leo": 0.5,
+   "kyQuan": [
+    "lm_m47_nha_que",
+    14,
+    14,
+    4
+   ],
+   "den": "village_lantern",
+   "doi": "an",
+   "kyQuanB": [
+    "lm_m47_hoa_ngai",
+    14,
+    14
+   ],
+   "moodB": {
+    "background": "#2a1040",
+    "sky": "#a070d0",
+    "earth": "#1c2410",
+    "ambient": 1.2,
+    "sunColor": "#c890ff",
+    "sun": 1.3,
+    "rimColor": "#80ff60",
+    "rim": 2.0
+   },
+   "danh": [
+    "#c8545c",
+    "#ffd850",
+    "Tràng pháo Tết nổ giòn: yêu binh choáng váng",
+    2.2
+   ],
+   "hoi": [
+    "hoi",
+    "Chén trà của sư phụ còn ấm: hồi máu dần"
+   ]
+  }
+ },
+ "ba_den": {
+  "ten": "Núi thiêng đêm: đá hoa cương đen, nghìn ngọn đèn xoắn lên đỉnh",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.55
+  },
+  "canh": {
+   "background": "#0b0f2a",
+   "mist": [
+    "#0a0e28",
+    "#28305c"
+   ],
+   "fog": [
+    26,
+    78
+   ],
+   "bricks": {
+    "floorTint": "#50505c",
+    "wildTint": "#44444f",
+    "wallTint": "#30303a",
+    "topTint": "#3c3c48",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#5c68a0",
+    "earth": "#14121c",
+    "ambient": 1.25,
+    "sunColor": "#ffd090",
+    "sun": 1.35,
+    "rimColor": "#ffb43c",
+    "rim": 2.3
+   },
+   "posts": {
+    "gap": 9
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   },
+   "light": {
+    "color": "#ffb850",
+    "pool": "#b87820"
+   }
+  },
+  "hat": "#ffd880",
+  "nuoc": [
+   "#10183c",
+   "#1c2858",
+   "#4c5890"
+  ],
+  "suong": [
+   "#5c5c84",
+   0.1,
+   "#0c1030",
+   0.6
+  ],
+  "thoiTiet": {
+   "loai": "den_troi",
+   "mau": [
+    "#ffc050",
+    "#ffe090"
+   ],
+   "so": 46
+  },
+  "boCuc": {
+   "kieu": "xoan",
+   "guong": 1,
+   "phong": 0.88,
+   "duong": 3.2,
+   "uon": 1
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_48",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     4.6,
+     7
+    ],
+    "mat": 0.3,
+    "gian": 5.5,
+    "d": [
+     1,
+     4
+    ],
+    "sang": 1.6
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     4,
+     5
+    ],
+    "mat": 0.1,
+    "gian": 8,
+    "d": [
+     1,
+     2
+    ],
+    "sang": 1.8
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.1,
+    "gian": 10,
+    "d": [
+     2,
+     6
+    ],
+    "sang": 1.5
+   },
+   {
+    "o": 3,
+    "cho": "nuoc",
+    "co": [
+     2.4,
+     3
+    ],
+    "mat": 0.08,
+    "gian": 11,
+    "d": [
+     1,
+     2
+    ],
+    "sang": 1.6
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     1.3,
+     1.9
+    ],
+    "mat": 0.8,
+    "gian": 2,
+    "d": [
+     1,
+     1
+    ],
+    "sang": 2
+   },
+   {
+    "o": 5,
+    "cho": "trong",
+    "co": [
+     1.4,
+     1.7
+    ],
+    "mat": 0.4,
+    "gian": 11,
+    "r": 0.7,
+    "sang": 1.4
+   }
+  ],
+  "kieuNuoc": 3,
+  "rieng": {
+   "van": "da_lon",
+   "vuc": "het",
+   "leo": 5.2,
+   "doc": "nui",
+   "mucNuoc": -0.9,
+   "kyQuan": [
+    "lm_m48_ba_den",
+    15,
+    15,
+    3.6
+   ],
+   "den": "temple_censer",
+   "denDuong": 1,
+   "danh": [
+    "#38383f",
+    "#ffc048",
+    "Lư đồng tỏa hương: ánh đèn thiêng trấn yêu binh",
+    2.2
+   ],
+   "hoi": [
+    "hoi",
+    "Đèn trời núi Bà che chở: hồi máu dần"
+   ]
+  }
+ },
+ "lo_luyen_hon": {
+  "ten": "Lò đồng lạnh lơ lửng trên vực, bùa đỏ, đốm hồn trắng",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.6
+  },
+  "canh": {
+   "background": "#060b0c",
+   "mist": [
+    "#060c0c",
+    "#1c3430"
+   ],
+   "fog": [
+    22,
+    68
+   ],
+   "bricks": {
+    "floorTint": "#547468",
+    "wildTint": "#44645a",
+    "wallTint": "#2c4038",
+    "topTint": "#34504a",
+    "moss": null,
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#8cb8ac",
+    "earth": "#1c2c2c",
+    "ambient": 1.55,
+    "sunColor": "#e8fff8",
+    "sun": 1.8,
+    "rimColor": "#ff3c34",
+    "rim": 2.2
+   },
+   "posts": {
+    "gap": 14
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   },
+   "light": {
+    "color": "#e0fff4",
+    "pool": "#3c7c6c"
+   }
+  },
+  "hat": "#ffffff",
+  "nuoc": [
+   "#040809",
+   "#0c1c1c",
+   "#5c1414"
+  ],
+  "suong": [
+   "#5c8c80",
+   0.08,
+   "#1c0808",
+   0.6
+  ],
+  "thoiTiet": {
+   "loai": "sao",
+   "mau": [
+    "#ffffff",
+    "#d0fff0"
+   ],
+   "so": 130
+  },
+  "boCuc": {
+   "kieu": "tam",
+   "phong": 1.04,
+   "duong": 2.3,
+   "uon": 0,
+   "tron": 1
+  },
+  "diaHinh": {
+   "go": 0,
+   "goDau": 0
+  },
+  "to": "canh_49",
+  "canhVat": [
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.12,
+    "gian": 10,
+    "d": [
+     1,
+     6
+    ],
+    "sang": 1.3
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.08,
+    "gian": 13,
+    "d": [
+     3,
+     9
+    ],
+    "sang": 1.4
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     8,
+     12
+    ],
+    "mat": 0.1,
+    "gian": 9,
+    "d": [
+     2,
+     9
+    ],
+    "sang": 1.1
+   },
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     1.9,
+     2.5
+    ],
+    "mat": 0.6,
+    "gian": 8,
+    "r": 1,
+    "sang": 1.6
+   },
+   {
+    "o": 4,
+    "cho": "co",
+    "co": [
+     1.8,
+     2.4
+    ],
+    "mat": 0.015,
+    "gian": 10
+   },
+   {
+    "o": 5,
+    "cho": "nuoc",
+    "co": [
+     1.8,
+     2.8
+    ],
+    "mat": 0.2,
+    "gian": 6,
+    "sang": 1.5
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.4,
+     1.8
+    ],
+    "mat": 0.012,
+    "gian": 9,
+    "sang": 1.5
+   }
+  ],
+  "kieuNuoc": 3,
+  "rieng": {
+   "van": "dong_tron",
+   "vuc": "het",
+   "leo": 1,
+   "mucNuoc": -1.6,
+   "kyQuan": [
+    "lm_m49_vac_dong",
+    15,
+    15,
+    3.6
+   ],
+   "den": "storm_rod_brazier",
+   "cocBe": 2,
+   "hon": 1,
+   "danh": [
+    "#34504a",
+    "#ffffff",
+    "Hũ đồng vỡ: linh hồn được thả ra, sáng lòa cả lò",
+    2.4
+   ],
+   "hoi": [
+    "cong",
+    "Những đốm hồn vừa thoát trao sức mạnh: tăng công"
+   ]
+  }
+ },
+ "huyet_rong": {
+  "ten": "Đất nước hình chữ S giữa trời đêm, tan dần thành bình minh",
+  "tang": "dark_fantasy",
+  "nen": {
+   "giuMau": 1,
+   "sang": 0.62
+  },
+  "canh": {
+   "background": "#141238",
+   "mist": [
+    "#100e30",
+    "#3c3878"
+   ],
+   "fog": [
+    30,
+    88
+   ],
+   "bricks": {
+    "floorTint": "#bcb0d8",
+    "wildTint": "#a4acc8",
+    "wallTint": "#746c94",
+    "topTint": "#a094c0",
+    "moss": "#d8c080",
+    "bankProfile": "estuary",
+    "bump": 0,
+    "edge": 42,
+    "patch": 0.4
+   },
+   "colors": {
+    "sky": "#8c8cd0",
+    "earth": "#2c1c30",
+    "ambient": 1.35,
+    "sunColor": "#ffe0a0",
+    "sun": 1.6,
+    "rimColor": "#ffc83c",
+    "rim": 2.4
+   },
+   "posts": {
+    "gap": 20
+   },
+   "jungle": {
+    "mode": "none"
+   },
+   "roots": null,
+   "drums": {
+    "disabled": true
+   }
+  },
+  "hat": "#ffe080",
+  "nuoc": [
+   "#1c1c54",
+   "#443c8c",
+   "#7c6cc0"
+  ],
+  "suong": [
+   "#6c64a8",
+   0.08,
+   "#141040",
+   0.5
+  ],
+  "thoiTiet": {
+   "loai": "sao",
+   "mau": [
+    "#ffe080",
+    "#ffffff"
+   ],
+   "so": 110
+  },
+  "boCuc": {
+   "kieu": "chuS",
+   "phong": 0.84,
+   "duong": 3,
+   "uon": 1.5
+  },
+  "diaHinh": {
+   "go": 0.3,
+   "goDau": 0
+  },
+  "to": "canh_50",
+  "canhVat": [
+   {
+    "o": 3,
+    "cho": "trong",
+    "co": [
+     1.9,
+     2.6
+    ],
+    "mat": 0.5,
+    "gian": 9,
+    "r": 0.9,
+    "sang": 1.15
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.06,
+    "gian": 14,
+    "d": [
+     1,
+     4
+    ],
+    "sang": 1.3
+   },
+   {
+    "o": 5,
+    "cho": "co",
+    "co": [
+     1.4,
+     2
+    ],
+    "mat": 0.015,
+    "gian": 9,
+    "sang": 1.1
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     7,
+     11
+    ],
+    "mat": 0.04,
+    "gian": 20,
+    "d": [
+     5,
+     9
+    ],
+    "sang": 1.2
+   },
+   {
+    "o": 1,
+    "cho": "nuoc",
+    "co": [
+     7,
+     10
+    ],
+    "mat": 0.025,
+    "gian": 24,
+    "d": [
+     5,
+     9
+    ],
+    "sang": 1.2
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     5,
+     7
+    ],
+    "mat": 0.4,
+    "gian": 5,
+    "d": [
+     1,
+     3
+    ],
+    "to": "canh_31",
+    "vung": [
+     0,
+     0.27
+    ]
+   },
+   {
+    "o": 3,
+    "cho": "co",
+    "co": [
+     1.2,
+     1.7
+    ],
+    "mat": 0.09,
+    "gian": 3,
+    "to": "canh_31",
+    "vung": [
+     0,
+     0.27
+    ]
+   },
+   {
+    "o": 4,
+    "cho": "nuoc",
+    "co": [
+     2,
+     3
+    ],
+    "mat": 0.5,
+    "gian": 3.4,
+    "d": [
+     1,
+     2
+    ],
+    "to": "canh_32",
+    "vung": [
+     0.2,
+     0.38
+    ]
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     6,
+     6.6
+    ],
+    "mat": 0.3,
+    "gian": 5,
+    "d": [
+     1,
+     1
+    ],
+    "to": "canh_34",
+    "vung": [
+     0.38,
+     0.5
+    ]
+   },
+   {
+    "o": 3,
+    "cho": "co",
+    "co": [
+     1.2,
+     1.8
+    ],
+    "mat": 0.09,
+    "gian": 3,
+    "to": "canh_39",
+    "vung": [
+     0.5,
+     0.68
+    ]
+   },
+   {
+    "o": 0,
+    "cho": "nuoc",
+    "co": [
+     6,
+     8
+    ],
+    "mat": 0.24,
+    "gian": 7,
+    "d": [
+     1,
+     4
+    ],
+    "to": "canh_44",
+    "vung": [
+     0.68,
+     1
+    ],
+    "sang": 1.4
+   },
+   {
+    "o": 2,
+    "cho": "nuoc",
+    "co": [
+     3,
+     4
+    ],
+    "mat": 0.5,
+    "gian": 4,
+    "d": [
+     1,
+     3
+    ],
+    "to": "canh_44",
+    "vung": [
+     0.68,
+     1
+    ],
+    "sang": 1.4
+   }
+  ],
+  "kieuNuoc": 3,
+  "rieng": {
+   "van": "manh_vo",
+   "vuc": "het",
+   "leo": 1,
+   "mucNuoc": -0.9,
+   "kyQuan": [
+    "lm_m50_rong_vang",
+    16,
+    16,
+    2.8
+   ],
+   "den": "dragon_brazier",
+   "doi": "rang",
+   "bia": 1,
+   "denDuong": 0.2,
+   "moodB": {
+    "background": "#ffb878",
+    "sky": "#ffe4d0",
+    "earth": "#a86c50",
+    "ambient": 1.6,
+    "sunColor": "#ffe8a8",
+    "sun": 2.4,
+    "rimColor": "#fff0a0",
+    "rim": 1.5
+   },
+   "danh": [
+    "#5c5474",
+    "#ffd850",
+    "Trụ long mạch bừng sáng: rồng vàng gầm lên",
+    2.4
+   ],
+   "hoi": [
+    "cong",
+    "Rồng Việt kề bên: tăng công"
+   ]
+  }
+ }
+}

@@ -77,6 +77,34 @@
       "coins": 960
     }
   },
+  "long_vu_chu_tuoc": {
+    "name": "Lông vũ Chu Tước",
+    "region": "hoa_diem",
+    "kind": "material",
+    "drop": {
+      "elite": 0.3,
+      "boss": 1
+    }
+  },
+  "dot_pha_dan_hoa_dao": {
+    "name": "Đột phá đan Hóa Đạo",
+    "realm": "hoa_dao",
+    "kind": "breakthrough",
+    "note": "Luyện từ 5 chiếc lông vũ Chu Tước còn ấm lửa núi Gia Lai, hộ mệnh vượt Thiên Kiếp bước lên Chân Tiên.",
+    "recipe": {
+      "long_vu_chu_tuoc": 5,
+      "coins": 1800
+    }
+  },
+  "linh_chi_that_son": {
+    "name": "Linh chi Thất Sơn",
+    "region": "huyen_bi",
+    "kind": "material",
+    "drop": {
+      "elite": 0.3,
+      "boss": 1
+    }
+  },
   "nuoc_gieng_ngoc": {
     "name": "Nước giếng Ngọc",
     "region": "song_nuoc",

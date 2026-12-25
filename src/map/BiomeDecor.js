@@ -7,8 +7,10 @@ import { hasRoomModel, placeRoomModel } from './RoomModels.js';
 import { camera as camCfg } from '../data/render.json';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
 import { splitInstances } from '../render/splitInstances.js';
+import { khongKhiCua } from '../render/khongKhi.js';
 import { initHoi2State, buildHoi2Biome, onHoi2PlayerAttack, updateHoi2Biome } from './BiomeDecorHoi2.js';
 import { initHoi3State, buildHoi3Biome, onHoi3PlayerAttack, updateHoi3Biome } from './BiomeDecorHoi3.js';
+import { initHoi45State, buildHoi45Biome, updateHoi45Biome } from './BiomeDecorHoi45.js';
 
 const landmarkUrls = Object.fromEntries(
   Object.entries(import.meta.glob('../assets/canh-2d/*.webp', { query: '?url', import: 'default', eager: true })).map(
@@ -36,8 +38,28 @@ const BIOME_LANDMARK_IDS = {
   cua_bien_ngu_tinh: ['lm_m20_cong_ham_ngu_tinh'],
 };
 
+// Kỳ quan Gemini vẽ thay các khối thô ghép từ hình hộp, hình nón (HUY 2026-12-25)
+export const KY_QUAN_MOI = {
+  rung_duoc_cua_song: 'lm_m21_co_duoc',
+  nui_da_voi_ha_long: 'lm_m22_dao_rong',
+  nghia_dia_thuyen_co: 'lm_m23_xac_thuyen',
+  rung_san_ho: 'lm_m24_trai_ngoc',
+  dao_hai_dang: 'lm_m25_hai_dang',
+  dao_hoa_da: 'lm_m26_vong_phu',
+  vuon_rong_sau: 'lm_m27_thap_tao',
+  nui_lua_ngam: 'lm_m28_mieng_nui_lua',
+  suoi_da_bac: 'lm_m02_thac_bac',
+  hang_con_moong: 'lm_m04_cot_da',
+  mat_bao_bien_dong: 'lm_m29_tru_bao',
+  vuc_ha_long: 'lm_m30_dan_ngoc',
+};
+
 export function getLandmarkIdsForBiome(biome) {
-  return BIOME_LANDMARK_IDS[biome] || [];
+  const kk = khongKhiCua(biome);
+  const R = kk?.rieng; // map 31–50: kỳ quan, món phụ, tờ tranh mượn của vùng khác
+  const bia = biome === 'huyet_rong' ? ['hoang_sa', 'truong_sa'].map((b) => khongKhiCua(b).rieng.kyQuan[0]) : [];
+  const them = R ? [R.kyQuan[0], R.kyQuanB?.[0], ...(R.phu || []).map((v) => v[0]), ...kk.canhVat.map((c) => c.to), ...bia] : [];
+  return [...new Set([...(BIOME_LANDMARK_IDS[biome] || []), ...(kk ? [kk.to, KY_QUAN_MOI[biome], ...them].filter(Boolean) : [])])];
 }
 
 export async function loadBiomeLandmarkSprites(onlyIds = null) {
@@ -668,6 +690,7 @@ export class BiomeDecor {
 
     initHoi2State(this);
     initHoi3State(this);
+    initHoi45State(this);
     this._buildBiome();
     this._batchStaticMeshes();
   }
@@ -903,6 +926,7 @@ export class BiomeDecor {
   _buildBiome() {
     if (buildHoi2Biome(this)) return;
     if (buildHoi3Biome(this)) return;
+    if (buildHoi45Biome(this)) return;
     switch (this.biome) {
       case 'cuc_phuong':
         this._buildMap01CucPhuong();
@@ -1149,6 +1173,8 @@ export class BiomeDecor {
     abyssY = -0.38,
   } = {}) {
     const { maze } = this.map;
+    const kk = khongKhiCua(this.biome);
+    if (kk?.suong) [groundHex, groundDensity, abyssHex, abyssDensity] = kk.suong;
     if (groundDensity > 0.01) {
       this.groundMistMat = new THREE.ShaderMaterial({
         vertexShader: MIST_VERT,
@@ -1558,7 +1584,8 @@ export class BiomeDecor {
     const splashPool = makeRingMesh(1.15, 2.15, 0x9ceeff, 0.34);
     splashPool.position.set(0, 0.12, 1.45);
     wfGrp.add(splashGlow, splashPool);
-    this.group.add(wfGrp);
+    if (this._addNanoLandmark25D(KY_QUAN_MOI.suoi_da_bac, wfX, wfZ, 13, 13, { y: -0.7, shadowDisc: false })) this.waterfallMat = null;
+    else this.group.add(wfGrp);
 
     // 3. Cầu Gỗ Rêu Phong & Dây Thừng Võng Catenary uốn cong theo đúng vòm cầu 3D (+1.02m) của TerrainHeight!
     const bridgeYaw = Math.atan2(bz.dirX, bz.dirZ);
@@ -1658,7 +1685,7 @@ export class BiomeDecor {
       this.springs.push({ x: sp.x, z: sp.z, radius: 2.35, ring: runeRing });
     }
 
-    this._scatterGlbProps({ allowLogs: true, allowButtress: true, logColor: '#aebbc0', buttressColor: '#9fb0b6' });
+    this._scatterGlbProps({ allowLogs: false, allowButtress: true, logColor: '#aebbc0', buttressColor: '#9fb0b6' });
     this._buildAtmosphericMist({
       groundHex: '#1b3d4a',
       groundDensity: 0.34,
@@ -2008,7 +2035,7 @@ export class BiomeDecor {
       pillarGrp.add(mite);
     }
     this.solidObstacles.push({ x: lc.x, z: lc.z, r: 6.15 });
-    this.group.add(pillarGrp);
+    if (!this._addNanoLandmark25D(KY_QUAN_MOI.hang_con_moong, lc.x, lc.z, 12, 12, { y: centerBaseY - 0.1 })) this.group.add(pillarGrp);
 
     // Vũng nước đọng phản chiếu & Cụm Ốc Suối Hóa Thạch Tiền Sử Con Moong bám đúng mặt dốc thềm đá
     for (let i = 0; i < 6; i++) {
@@ -2380,7 +2407,7 @@ export class BiomeDecor {
       }
     });
 
-    this._scatterGlbProps({ allowLogs: true, allowButtress: true, logColor: '#7c8f88', buttressColor: '#768a84' });
+    this._scatterGlbProps({ allowLogs: false, allowButtress: true, logColor: '#7c8f88', buttressColor: '#768a84' });
     this._buildAtmosphericMist({
       groundHex: '#122c30',
       groundDensity: 0.38,
@@ -3779,6 +3806,7 @@ export class BiomeDecor {
     p.biomeAtkMul = 1;
     updateHoi2Biome(this, dt, game);
     updateHoi3Biome(this, dt, game);
+    updateHoi45Biome(this, dt, game);
 
     for (const ob of this.solidObstacles) {
       const dx = p.pos.x - ob.x;

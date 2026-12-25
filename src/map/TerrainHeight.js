@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { khongKhiCua } from '../render/khongKhi.js';
 
 // Lưới Độ Cao Địa Hình 3D Liên Tục (C1-Differentiable Heightfield) & Pháp Tuyến Mặt Dốc cho 10 Map Vùng 1:
 // - Mọi nhân vật, quái, Boss, bóng đổ, cọc trấn yểm, đèn bản địa, sương mù và quỹ đạo chiêu thức đều bám chuẩn heightAt(x, z) & normalAt(x, z).
@@ -60,8 +61,12 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
   const fg = maze.fortressGate || null;
 
   // Trục tiến chéo Đông Nam -> Tây Bắc (0 tại Start Đông Nam, 1 tại Boss Tây Bắc)
-  const progDenom = Math.max(20, (startC[0] - bossC[0]) + (startC[1] - bossC[1]));
-  const progressNW = (x, z) => clamp01(((startC[0] - x) + (startC[1] - z)) / progDenom);
+  // Chiếu lên trục xuất phát -> Boss nên map lật gương (Tây Nam -> Đông Bắc) cũng đúng.
+  const [trucX, trucZ] = [startC[0] - bossC[0], startC[1] - bossC[1]];
+  const progDenom = Math.max(400, trucX * trucX + trucZ * trucZ);
+  const progressNW = (x, z) => clamp01(((startC[0] - x) * trucX + (startC[1] - z) * trucZ) / progDenom);
+  const kk = khongKhiCua(biome);
+  const DH = kk?.diaHinh || {};
 
   // Hệ số làm phẳng nhẹ mặt sàn đấu trường Boss (để vòng cảnh báo & chân Boss 5.5m tiếp đất khít 100%)
   const bossFlatMask = (x, z) => {
@@ -71,11 +76,26 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
 
   // Hệ thống Gò Cao Đá Cổ & Thung Lũng Trũng 3 Tầng Rõ Mắt (tạo độ chênh 3m -> 6m qua các dốc bậc đá ngắn 10m-13m,
   // tự động trả về 0 ở mặt cầu/thuyền, chân Đại Kỳ Quan trung tâm và Đấu trường Boss để 0% lệch mô hình!)
-  const hillNE = [sizeX * 0.8, sizeZ * 0.34];
-  const hillN = [sizeX * 0.52, sizeZ * 0.26];
-  const valleySW = [sizeX * 0.26, sizeZ * 0.8];
-  const valleyS = [sizeX * 0.52, sizeZ * 0.86];
-  const bluffNW = [sizeX * 0.39, sizeZ * 0.48];
+  let hillNE = [sizeX * 0.8, sizeZ * 0.34];
+  let hillN = [sizeX * 0.52, sizeZ * 0.26];
+  let valleySW = [sizeX * 0.26, sizeZ * 0.8];
+  let valleyS = [sizeX * 0.52, sizeZ * 0.86];
+  let bluffNW = [sizeX * 0.39, sizeZ * 0.48];
+  // Map có bố cục riêng thì gò và thung lũng đi theo phòng
+  if (maze.isMythic && kk?.boCuc) [valleySW, hillNE, hillN, , valleyS, bluffNW] = maze.rooms.slice(3).map((r) => r.center);
+  const { go = 1, goDau = 1, song = null } = DH;
+  // Sóng đất riêng từng map (đụn cát, luống đồng, gợn bãi): [cao, dài, góc hướng sóng]
+  const songDat = !song
+    ? () => 0
+    : (() => {
+        const a = (song[2] * Math.PI) / 180;
+        const [ca, sa] = [Math.cos(a), Math.sin(a)];
+        return (x, z) => {
+          const u = x * ca + z * sa + (valueNoise(x, z, 26) - 0.5) * song[1] * 0.9;
+          const k = 0.5 + 0.5 * Math.sin((u / song[1]) * Math.PI * 2);
+          return song[0] * k * (0.45 + 0.55 * valueNoise(x + 57, z + 13, 34));
+        };
+      })();
 
   function tacticalRelief(x, z, bMask, allowNegative = true) {
     if (biome === 'dia_dao_cu_chi' || biome === 'dong_nguoi_xua') return 0;
@@ -98,7 +118,7 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
     if (safe <= 0.001) return 0;
 
     // Gò Cao Đông Bắc (+3.65m), Đài Cao Phía Bắc (+3.05m), Gò Đá Tây Bắc (+2.15m), Tiền Đồn Xuất Phát (+2.65m)
-    const pStart = (1 - smoothstep(6.0, 18.5, Math.hypot(x - startC[0], z - startC[1]))) * 2.65;
+    const pStart = (1 - smoothstep(6.0, 18.5, Math.hypot(x - startC[0], z - startC[1]))) * 2.65 * goDau;
     const pNE = (1 - smoothstep(9.5, 22.5, Math.hypot(x - hillNE[0], z - hillNE[1]))) * 3.65;
     const pN = (1 - smoothstep(9.5, 22.0, Math.hypot(x - hillN[0], z - hillN[1]))) * 3.05;
     const pNW = (1 - smoothstep(8.0, 18.5, Math.hypot(x - bluffNW[0], z - bluffNW[1]))) * 2.15;
@@ -109,7 +129,7 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
     const vS = (1 - smoothstep(9.0, 20.0, Math.hypot(x - valleyS[0], z - valleyS[1]))) * (allowNegative ? -1.55 : -0.12);
 
     // Sườn dốc trơn liền mạch (HUY chốt 2026-12-20: không chia bậc kiểu ruộng bậc thang)
-    return (pStart + pNE + pN + pNW + vSW + vS) * safe;
+    return (pStart + (pNE + pN + pNW + vSW + vS) * go + songDat(x, z)) * safe;
   }
 
   function rawHeight(x, z) {
@@ -540,8 +560,21 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
         return THREE.MathUtils.lerp(h, 2.32 + und * 0.04, bMask);
       }
 
-      default:
-        return und * 0.35;
+      default: {
+        const R = kk?.rieng; // map 31–50
+        if (!R) return und * 0.35;
+        const cao = (a, b) => {
+          const u = progressNW(a, b);
+          const xaTam = Math.hypot(a - midC[0], b - midC[1]) / (sizeX * 0.4);
+          let h = 0.28;
+          if (R.doc === 'nui') h += R.leo * (1 - smoothstep(0.1, 1.08, xaTam)); // xoắn ốc leo lên đỉnh
+          else if (R.doc === 'chao') h += 3.4 * smoothstep(0.12, 1.05, xaTam); // xoắn ốc xuống lòng chảo
+          else h += R.leo * smoothstep(0.08, 0.9, u) - Math.min(0, R.leo);
+          if (R.nghieng) h += R.nghieng * (0.5 + (a - b) / (sizeX + sizeZ)); // cả nền nghiêng về một bên
+          return h;
+        };
+        return THREE.MathUtils.lerp(cao(x, z) + und * (R.kin || R.vuc === 'het' ? 0.1 : 0.26), cao(bossC[0], bossC[1]), bMask);
+      }
     }
   }
 
@@ -576,7 +609,7 @@ export function createTerrainSampler(maze, biome = 'cuc_phuong') {
     const base = rawHeight(x, z);
     if (biome === 'cuc_phuong' || biome === 'dia_dao_cu_chi' || biome === 'dong_nguoi_xua') return base;
     const bMask = bossFlatMask(x, z);
-    return base + tacticalRelief(x, z, bMask, !WATER_FLOOR_BIOMES.has(biome));
+    return base + tacticalRelief(x, z, bMask, !WATER_FLOOR_BIOMES.has(biome) && !kk?.rieng);
   }
 
   function normalAt(x, z, out = new THREE.Vector3()) {

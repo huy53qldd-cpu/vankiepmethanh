@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WALL_KIND_ABYSS } from './MazeGen.js';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
+import { KY_QUAN_MOI } from './BiomeDecor.js';
 
 // ============================================================================
 // HỒI 3: BIỂN ĐẢO (MAP 21 -> MAP 30 · VỊNH RỒNG HẠ LONG · NGƯNG THẦN / HUYỀN GIAI)
@@ -84,7 +85,7 @@ export const HOI3_BIOMES = new Set([
   'vuc_ha_long',
 ]);
 
-function makeRingFloor(innerR, outerR, hex, opacity = 0.46, d = null, cx = 0, cz = 0) {
+export function makeRingFloor(innerR, outerR, hex, opacity = 0.46, d = null, cx = 0, cz = 0) {
   const geo = new THREE.RingGeometry(innerR, outerR, 40, 2);
   geo.rotateX(-Math.PI * 0.5);
   if (d) {
@@ -120,7 +121,8 @@ export function initHoi3State(d) {
   d.hoi3HazardTimer = 3.2;
 }
 
-function addHoi3SeaSheet(d, waterY, deepHex, shallowHex, foamHex, speed = 0.38, mode = 'sea') {
+// xaBo > 0: cộng thêm khoảng cách tới bờ vào độ sâu, để nước đổi màu dần khi ra khơi
+export function addHoi3SeaSheet(d, waterY, deepHex, shallowHex, foamHex, speed = 0.38, mode = 'sea', xaBo = 0) {
   const cx = d.map.sizeX * 0.5;
   const cz = d.map.sizeZ * 0.5;
   const span = Math.max(d.map.sizeX, d.map.sizeZ) + 38;
@@ -167,6 +169,18 @@ function addHoi3SeaSheet(d, waterY, deepHex, shallowHex, foamHex, speed = 0.38, 
     field = next;
   }
 
+  if (xaBo) {
+    const xa = Float32Array.from({ length: gw * gh }, (_, i) => (isAbyssTile((i % gw) - 2, Math.floor(i / gw) - 2) ? 10 : 0));
+    for (const dau of [1, -1])
+      for (let k = 0; k < xa.length; k++) {
+        const i = dau > 0 ? k : xa.length - 1 - k;
+        const [x, z] = [i % gw, Math.floor(i / gw)];
+        for (const [dx, dz, w] of [[-dau, 0, 1], [0, -dau, 1], [-dau, -dau, 1.41], [dau, -dau, 1.41]])
+          if (x + dx >= 0 && x + dx < gw && z + dz >= 0 && z + dz < gh) xa[i] = Math.min(xa[i], xa[(z + dz) * gw + x + dx] + w);
+      }
+    field = field.map((v, i) => v + Math.max(0, xa[i] - 1) * xaBo);
+  }
+
   const sampleSmooth = (wx, wz) => {
     const fx = Math.max(0, Math.min(gw - 1.001, wx / ts + 1.5));
     const fz = Math.max(0, Math.min(gh - 1.001, wz / ts + 1.5));
@@ -185,7 +199,7 @@ function addHoi3SeaSheet(d, waterY, deepHex, shallowHex, foamHex, speed = 0.38, 
     const wx = cx + pos.getX(i);
     const wz = cz + pos.getZ(i);
     const wVal = sampleSmooth(wx, wz);
-    depths[i] = wVal * 0.86 + 0.1 - (1 - wVal) * 0.12;
+    depths[i] = wVal * 0.86 + 0.1 - Math.max(0, 1 - wVal) * 0.12;
   }
   geo.setAttribute('aDepth', new THREE.BufferAttribute(depths, 1));
 
@@ -252,7 +266,25 @@ function buildCoastalBridge3D(d, bz, deckHex = 0x563c26, postHex = 0x8c683e) {
   }
 }
 
-function getLandmarkSpot(d, sideExtra = 4.6) {
+// Kỳ quan tranh vẽ thay khối thô; giữ lại những phần động nằm trong "giu" (luồng đèn hải đăng). Thiếu tranh thì dùng khối cũ.
+function datKyQuan(d, khoi, w, h, giu = []) {
+  const { x, y, z } = khoi.position;
+  const co = d._addNanoLandmark25D(KY_QUAN_MOI[d.biome], x, z, w, h, { y, emissive: '#ffffff', emissiveIntensity: 0.1 });
+  if (!co) {
+    d.group.add(khoi);
+    return false;
+  }
+  co.material.emissiveMap = co.material.map;
+  if (giu.length) {
+    const g = new THREE.Group();
+    g.position.copy(khoi.position);
+    g.add(...giu);
+    d.group.add(g);
+  }
+  return true;
+}
+
+export function getLandmarkSpot(d, sideExtra = 4.6) {
   const { maze } = d.map;
   const bz = maze.bridgeZone;
   const mx = maze.landmarkCenter ? maze.landmarkCenter.x : d.map.sizeX * 0.52;
@@ -275,7 +307,7 @@ function getLandmarkSpot(d, sideExtra = 4.6) {
   return { lx, lz, ringX: mx + 1.4, ringZ: mz + 1.4 };
 }
 
-function spawnStrikeTargets(d, count, opts) {
+export function spawnStrikeTargets(d, count, opts) {
   const spots = d._sampleFloorSpots(count, 2.3, 19.0, true);
   const stoneMat = patchWallOcclusion(new THREE.MeshLambertMaterial({ color: opts.baseHex }));
   const coreMat = new THREE.MeshStandardMaterial({
@@ -370,7 +402,7 @@ export function buildHoi3Biome(d) {
         d._markDynamic(pod);
         treeGrp.add(pod);
       }
-      d.group.add(treeGrp);
+      datKyQuan(d, treeGrp, 11, 11);
 
       // Bè tre neo cạnh bờ kênh cửa biển
       const raftMat = patchWallOcclusion(new THREE.MeshLambertMaterial({ color: 0x9c7c46 }));
@@ -426,7 +458,7 @@ export function buildHoi3Biome(d) {
         crest.rotation.z = -0.35;
         spireGrp.add(crest);
       }
-      d.group.add(spireGrp);
+      datKyQuan(d, spireGrp, 11.5, 11.5);
       d.solidObstacles.push({ x: lx, z: lz, r: 2.85 });
 
       spawnStrikeTargets(d, 4, {
@@ -465,7 +497,7 @@ export function buildHoi3Biome(d) {
       brokenMast.position.set(0, 5.8, 1.8);
       brokenMast.rotation.x = 0.85;
       shipGrp.add(keel, prow, brokenMast);
-      d.group.add(shipGrp);
+      datKyQuan(d, shipGrp, 12, 12);
 
       spawnStrikeTargets(d, 4, {
         shape: 'anchor',
@@ -516,7 +548,7 @@ export function buildHoi3Biome(d) {
         branch.rotation.z = (k % 2 === 0 ? 1 : -1) * 0.28;
         clamGrp.add(branch);
       }
-      d.group.add(clamGrp);
+      datKyQuan(d, clamGrp, 9, 9);
       d.solidObstacles.push({ x: lx, z: lz, r: 3.1 });
 
       // 4 Khe Đá Sủi Bong Bóng Hơi Thở Rồng Ấm Áp (Hồi HP + MP + Tăng tốc)
@@ -609,7 +641,7 @@ export function buildHoi3Biome(d) {
       d._markDynamic(beamPivot);
       lhGrp.add(beamPivot);
       d.hoi3Spinners.push({ obj: beamPivot, speedY: 0.55 }, { obj: flameCore, speedY: -1.8 });
-      d.group.add(lhGrp);
+      if (datKyQuan(d, lhGrp, 11, 11, [beamPivot])) beamPivot.position.y = 8.6;
       d.solidObstacles.push({ x: lx, z: lz, r: 2.55 });
 
       // Vòng sáng dưới chân Hải Đăng tăng Bạo kích + Đài Kính Đồng Hội Quang
@@ -690,7 +722,7 @@ export function buildHoi3Biome(d) {
       sacredHalo.position.set(0, 4.32, -0.22);
       d._markDynamic(sacredHalo);
       vpGrp.add(altarStep1, altarTrim, rockBase, robeLower, torsoStone, headStone, hairBun, childStone, sacredHalo);
-      d.group.add(vpGrp);
+      datKyQuan(d, vpGrp, 11, 11);
       d.solidObstacles.push({ x: lx, z: lz, r: 3.05 });
 
       const protectRing = makeRingFloor(4.3, 5.5, 0xffd670, 0.56, d, lx, lz);
@@ -747,7 +779,10 @@ export function buildHoi3Biome(d) {
         side: THREE.DoubleSide,
       });
 
-      for (let i = 0; i < 14; i++) {
+      const goc = new THREE.Group();
+      goc.position.set(lx, gy - 0.1, lz);
+      const tranhTao = datKyQuan(d, goc, 11.5, 11.5);
+      for (let i = 0; i < (tranhTao ? 0 : 14); i++) {
         const a = (i / 14) * Math.PI * 2;
         const dist = 1.6 + (i % 3) * 1.35;
         const kx = lx + Math.cos(a) * dist;
@@ -774,7 +809,7 @@ export function buildHoi3Biome(d) {
       mainSunShaft.position.set(lx, gy + 6.8, lz);
       mainSunShaft.rotation.z = -0.16;
       d._markDynamic(mainSunShaft);
-      d.group.add(mainSunShaft);
+      if (!tranhTao) d.group.add(mainSunShaft);
 
       // 4 Giếng Nắng Xuyên Hải hồi sức & tăng Bạo kích
       const gladeSpots = [{ x: lx, z: lz }, ...d._sampleFloorSpots(3, 2.5, 20.0, true)];
@@ -834,7 +869,7 @@ export function buildHoi3Biome(d) {
         fang.rotation.z = -Math.cos(a) * 0.25;
         calderaGrp.add(fang);
       }
-      d.group.add(calderaGrp);
+      datKyQuan(d, calderaGrp, 11, 11);
 
       // Bia Cọc Đồng Khắc Hai Tầng Chữ đặt chếch bên trái cầu nham thạch (không chắn tia camera -> 0% dithering!)
       const stX = ringX - 2.4;
@@ -902,7 +937,7 @@ export function buildHoi3Biome(d) {
       d._markDynamic(floorSeal);
       stormPillar.add(coreBolt, auraBolt, chainOrbit, floorSeal);
       d.hoi3Spinners.push({ obj: chainOrbit, speedY: 0.95 });
-      d.group.add(stormPillar);
+      datKyQuan(d, stormPillar, 10.5, 10.5, [chainOrbit, floorSeal]);
       d.solidObstacles.push({ x: lx, z: lz, r: 2.35 });
 
       spawnStrikeTargets(d, 4, {
@@ -982,13 +1017,15 @@ export function buildHoi3Biome(d) {
         { obj: innerCaoBienRing, speedY: -0.78 },
         { obj: pearlHeart, speedY: 1.2 },
       );
-      d.group.add(moonPearlGrp);
+      moonPearlGrp.position.y = gy;
+      const tranhNgoc = datKyQuan(d, moonPearlGrp, 9.5, 9.5);
+      if (!tranhNgoc) moonPearlGrp.position.y = gy + 2.48;
 
       // Bệ Đá Long Đài dưới bóng Viên Long Châu
       const altarMat = patchWallOcclusion(new THREE.MeshLambertMaterial({ color: 0x2e4e64 }));
       const altar = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 3.55, 0.65, 10), altarMat);
       altar.position.set(lx, gy + 0.26, lz);
-      d.group.add(altar);
+      if (!tranhNgoc) d.group.add(altar);
       d.solidObstacles.push({ x: lx, z: lz, r: 3.3 });
 
       const pearlFieldRing = makeRingFloor(4.4, 5.8, 0x74f8ff, 0.58, d, lx, lz);
@@ -1036,6 +1073,67 @@ export function onHoi3PlayerAttack(d, playerPos, reach) {
   }
 }
 
+export function nhipDich(d, dt) {
+  for (const tg of d.hoi3Targets) {
+    if (tg.cd > 0) tg.cd -= dt;
+    tg.core.rotation.y = d.time * (tg.cd > 0 ? 0.8 : 2.6);
+    tg.ring.material.opacity = tg.cd > 0 ? 0.14 : 0.46 + 0.16 * Math.sin(d.time * 3.8);
+  }
+}
+
+const PHUN = {
+  nui_lua_ngam: { el: 'hoa', mau: 0xff5a1e, toast: 'Mạch phun dung nham núi lửa ngầm — Lướt Tàn Ảnh qua vòng cảnh báo!' },
+  mat_bao_bien_dong: { el: 'kim', mau: 0x74dcff, toast: 'Sét giáng tâm Mắt Bão — Lướt Tàn Ảnh để né sát đòn!' },
+  vuc_ha_long: { el: 'thuy', mau: 0x52f2ff, toast: 'Xoáy áp lực Long Uyên — Lướt Tàn Ảnh để né cột thủy lôi!' },
+};
+
+// Cột phun có vòng cảnh báo mọc quanh người chơi, 4,4 giây một lần
+export function nhipPhun(d, dt, game, { el, mau, toast }) {
+  const p = game.player;
+  if (p.dead) return;
+  d.hoi3HazardTimer -= dt;
+  if (d.hoi3HazardTimer <= 0) {
+    d.hoi3HazardTimer = 4.4;
+    const hx = p.pos.x + d.rng.range(-4.5, 4.5);
+    const hz = p.pos.z + d.rng.range(-4.5, 4.5);
+    if (d._isFloorClear(hx, hz, 1.9)) {
+      const hy = d._groundY(hx, hz);
+      const warn = makeRingFloor(0.45, 2.35, mau, 0.78);
+      warn.position.set(hx, hy + 0.048, hz);
+      d.group.add(warn);
+      d.hoi3Hazards.push({ x: hx, y: hy, z: hz, warn, t: 1.25 });
+    }
+  }
+
+  for (let i = d.hoi3Hazards.length - 1; i >= 0; i--) {
+    const h = d.hoi3Hazards[i];
+    h.t -= dt;
+    const u = Math.max(0, 1 - h.t / 1.25);
+    h.warn.scale.setScalar(0.55 + u * 0.45);
+    if (h.t <= 0) {
+      const boltPos = new THREE.Vector3(h.x, h.y, h.z);
+      if (el === 'kim') {
+        game.vfx.play('loi_kiep_giang', { element: 'kim', origin: boltPos, targetPoint: boltPos, radius: 2.2 });
+      } else {
+        game.vfx.play('len_tang', { element: el, origin: boltPos, radius: 2.3, live: false });
+      }
+      game.elementalWake?.flashFloorPool(h.x, h.z, el, 4.2, 0.82, 0.58, h.y);
+      for (const m of game.monsters) {
+        if (!m.dead && Math.hypot(m.pos.x - h.x, m.pos.z - h.z) <= 2.5) {
+          m.takeHit(Math.max(22, p.atk * 1.15), true, el);
+        }
+      }
+      if (!p.dead && p.dashActiveT <= 0 && Math.hypot(p.pos.x - h.x, p.pos.z - h.z) <= 2.3) {
+        game.hurtPlayer(16, 0.42);
+        d._toastOnce(toast);
+      }
+      d.group.remove(h.warn);
+      h.warn.geometry.dispose();
+      h.warn.material.dispose();
+      d.hoi3Hazards.splice(i, 1);
+    }
+  }
+}
 export function updateHoi3Biome(d, dt, game) {
   if (!HOI3_BIOMES.has(d.biome)) return;
   const p = game.player;
@@ -1053,11 +1151,7 @@ export function updateHoi3Biome(d, dt, game) {
     kp.obj.rotation.x = Math.cos(d.time * 1.1 + kp.phase) * 0.065;
   }
 
-  for (const tg of d.hoi3Targets) {
-    if (tg.cd > 0) tg.cd -= dt;
-    tg.core.rotation.y = d.time * (tg.cd > 0 ? 0.8 : 2.6);
-    tg.ring.material.opacity = tg.cd > 0 ? 0.14 : 0.46 + 0.16 * Math.sin(d.time * 3.8);
-  }
+  nhipDich(d, dt);
 
   let shelteredFromPetrify = false;
   for (const zn of d.hoi3Zones) {
@@ -1105,56 +1199,6 @@ export function updateHoi3Biome(d, dt, game) {
   }
 
   // Mạch Phun Dung Nham Đáy Biển (Map 28) / Lôi Vũ Mắt Bão (Map 29) / Xoáy Thủy Lôi Vực Hạ Long (Map 30)
-  if ((d.biome === 'nui_lua_ngam' || d.biome === 'mat_bao_bien_dong' || d.biome === 'vuc_ha_long') && !p.dead) {
-    d.hoi3HazardTimer -= dt;
-    if (d.hoi3HazardTimer <= 0) {
-      d.hoi3HazardTimer = 4.4;
-      const hx = p.pos.x + d.rng.range(-4.5, 4.5);
-      const hz = p.pos.z + d.rng.range(-4.5, 4.5);
-      if (d._isFloorClear(hx, hz, 1.9)) {
-        const hy = d._groundY(hx, hz);
-        const col = d.biome === 'nui_lua_ngam' ? 0xff5a1e : d.biome === 'mat_bao_bien_dong' ? 0x74dcff : 0x52f2ff;
-        const warn = makeRingFloor(0.45, 2.35, col, 0.78);
-        warn.position.set(hx, hy + 0.048, hz);
-        d.group.add(warn);
-        d.hoi3Hazards.push({ x: hx, y: hy, z: hz, warn, t: 1.25 });
-      }
-    }
-
-    for (let i = d.hoi3Hazards.length - 1; i >= 0; i--) {
-      const h = d.hoi3Hazards[i];
-      h.t -= dt;
-      const u = Math.max(0, 1 - h.t / 1.25);
-      h.warn.scale.setScalar(0.55 + u * 0.45);
-      if (h.t <= 0) {
-        const el = d.biome === 'nui_lua_ngam' ? 'hoa' : d.biome === 'mat_bao_bien_dong' ? 'kim' : 'thuy';
-        const boltPos = new THREE.Vector3(h.x, h.y, h.z);
-        if (el === 'kim') {
-          game.vfx.play('loi_kiep_giang', { element: 'kim', origin: boltPos, targetPoint: boltPos, radius: 2.2 });
-        } else {
-          game.vfx.play('len_tang', { element: el, origin: boltPos, radius: 2.3, live: false });
-        }
-        game.elementalWake?.flashFloorPool(h.x, h.z, el, 4.2, 0.82, 0.58, h.y);
-        for (const m of game.monsters) {
-          if (!m.dead && Math.hypot(m.pos.x - h.x, m.pos.z - h.z) <= 2.5) {
-            m.takeHit(Math.max(22, p.atk * 1.15), true, el);
-          }
-        }
-        if (!p.dead && p.dashActiveT <= 0 && Math.hypot(p.pos.x - h.x, p.pos.z - h.z) <= 2.3) {
-          game.hurtPlayer(16, 0.42);
-          d._toastOnce(
-            d.biome === 'nui_lua_ngam'
-              ? 'Mạch phun dung nham núi lửa ngầm — Lướt Tàn Ảnh qua vòng cảnh báo!'
-              : d.biome === 'mat_bao_bien_dong'
-                ? 'Sét giáng tâm Mắt Bão — Lướt Tàn Ảnh để né sát đòn!'
-                : 'Xoáy áp lực Long Uyên — Lướt Tàn Ảnh để né cột thủy lôi!',
-          );
-        }
-        d.group.remove(h.warn);
-        h.warn.geometry.dispose();
-        h.warn.material.dispose();
-        d.hoi3Hazards.splice(i, 1);
-      }
-    }
-  }
+  const phun = PHUN[d.biome];
+  if (phun) nhipPhun(d, dt, game, phun);
 }

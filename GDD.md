@@ -39,6 +39,7 @@
 - 50 map mê cung, mỗi map khoảng 10 phút với người chơi đúng cấp.
 - Map sinh tự động theo seed cố định (cùng map thì luôn cùng bố cục). Phòng boss thiết kế tay. Map 1 kích thước 110x110 m (lưới 9x9 nút, hành lang rộng 10 m, ⚠ tầm nhìn mở mây mù 12 m), có 90–110 quái thường chia theo bầy 8–12 con (⚠ khoảng 25% quái đánh xa mỗi bầy, các bầy cách nhau ít nhất 15 m), trong map có 2–3 bầy có Thủ lĩnh; bẫy dạng cụm ⚠ 5 cột chắn ngang hành lang.
 - Bối cảnh mỗi map = VÙNG (theo cảnh giới, xem 2.5) + HÀNH của map. Vùng quyết định địa hình, quái, đan dược; hành quyết định bảng màu, chướng ngại, loại cột bẫy và hành của quái.
+- **Không khí toàn cảnh (HUY chốt 2026-12-25): đồ vật dùng lại được, nhưng không khí của một map thì KHÔNG được lặp lại ở map khác.** Xét bằng toàn cảnh chứ không xét từng món: ánh sáng, màu trời, thời tiết, mặt đất, thế đất, bố cục đường đi, dáng vật nổi bật. Công thức từng map nằm ở `src/data/khong_khi.json` (sinh từ `tools/khong_khi.py`). Sửa hoặc thêm map thì phải chụp cạnh 30 map kia để so.
 - Mỗi vùng 10 map, chia đủ 5 hành (2 map mỗi hành). Thứ tự hành trong vùng do seed quyết định, map 10 của vùng luôn là boss cuối vùng.
 - Boss thường của map lấy từ nhóm boss theo hành: Kim – Đồng Nhân (tượng chiến binh đồng thức tỉnh, ĐÃ DUYỆT, dùng cho bản thử; chiêu: Chém kiếm đồng, Dậm đất; giai đoạn 2 đổi sang hành Hỏa – đồng nung đỏ, thêm Mưa đồng chảy và gọi 2 Hổ xám); ⚠ ĐỀ XUẤT các hành còn lại: Mộc – Tinh linh cổ thụ; Thủy – Thuồng luồng chúa; Hỏa – Hỏa Tinh; Thổ – Hồ Tinh (cáo chín đuôi). Mỗi lần xuất hiện ở vùng sau thì mạnh hơn và có biến thể ngoại hình.
 - Mỗi map có: mây mù che bản đồ, minimap, la bàn thầy địa lý chỉ hướng boss, bẫy (xem 2.4), 1 câu đố trận pháp (xem 2.7), 1 kho báu ẩn (hũ vàng chôn / kho báu trong hang) (chắc chắn có đồ hiếm HOẶC mảnh đồ bộ HOẶC sách skill).
@@ -82,8 +83,8 @@
 | Dẫn Linh | 1–10 | Khởi Nguyên | Rừng Cúc Phương, núi Tản Viên | Tinh linh cây, hổ xám, rắn hổ mang chúa, khỉ đá | Hổ thành tinh | Mộc Tinh (Xương Cuồng) |
 | Tụ Khí | 11–20 | Sông Nước | Đầm Dạ Trạch, sông Hồng | Thủy quái, thuồng luồng con, ma da, cá sấu hoa cà | Thuồng luồng | Ngư Tinh |
 | Ngưng Thần | 21–30 | Biển Đảo | Vịnh Hạ Long, đảo Bạch Long Vĩ | Hải yêu, tôm hùm tinh, chim biển khổng lồ, sứa linh | Hải yêu chúa | Giao Long nghìn năm |
-| Hóa Đạo | 31–40 | Hỏa Diệm | Chảo lửa miền Trung, núi Hồng Lĩnh, chiến trường cổ | Hỏa điểu, bò cạp lửa, oan hồn chiến trường, cương thi | Bò cạp lửa chúa | Chu Tước Nam Phương |
-| Chân Tiên | 41–50 | Huyền Bí | Rừng U Minh, Thất Sơn, núi Bà Đen | Ngải tinh, trăn khổng lồ, cương thi rừng tràm, bùa ngải sống | Xà Vương Thất Sơn | Map 49: Thiên Linh Cái; map 50: Cao Biền (boss cuối game) |
+| Hóa Đạo | 31–40 | Hỏa Diệm | Đồng Văn, Mù Cang Chải, Sơn Đoòng, hoàng thành Huế, Cầu Vàng, **Hoàng Sa**, Mỹ Sơn, Bàu Trắng, Tây Nguyên, núi lửa Chư Đăng Ya | Hỏa điểu, bò cạp lửa, oan hồn chiến trường, cương thi | Bò cạp lửa chúa | Chu Tước Nam Phương |
+| Chân Tiên | 41–50 | Huyền Bí | **Trường Sa**, Trà Sư và U Minh, chợ nổi Cái Răng, Óc Eo, Thất Sơn, núi Bà Đen | Ngải tinh, trăn khổng lồ, cương thi rừng tràm, bùa ngải sống | Xà Vương Thất Sơn | Map 49: Thiên Linh Cái; map 50: Cao Biền (boss cuối game) |
 
 - Bản thử (giai đoạn 1) dùng: quái thường Hổ xám (cận chiến, lao vồ; vồ trúng thì dừng trước người rồi cào, cào bằng 80% cú vồ, báo trước 0,8 giây) và Tinh linh cây (đứng xa, gọi rễ cây có vòng cảnh báo); tinh anh Hổ thành tinh (chiêu: Vồ to gấp 1,5 lần Hổ xám, Gầm sóng âm hình nón 90° tầm 5m). Danh sách quái, tinh anh còn lại của bảng trên là ⚠ ĐỀ XUẤT.
 - Thiên kiếp (đột phá cảnh giới) diễn ra trên đỉnh núi cao lấy cảm hứng Fansipan / Cổng Trời Quản Bạ. Lôi Công (thần sấm) hiện bóng giữa tầng mây và giáng lôi kiếp, KHÔNG phải boss để đánh.
@@ -391,7 +392,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Tiền tệ: Tiền đồng (xu lỗ vuông), Linh ngọc.
 - Trấn khởi đầu là LÀNG THÁT ĐOÀI (Nam Định), quê nhà của nhân vật chính: cổng làng, cây đa, giếng nước, sân đình. Hình ảnh và lời thoại làng đổi dần theo tiến độ cứu long mạch (đầu Hồi 1 giếng làng cạn khô vì cọc số 1 chặn mạch nguồn; hết tầng 10 giếng đầy nước mát trở lại; hết vùng 2 Lam về bến nước giữ Sổ Long Mạch; Hồi 4 cổng làng bị đốt xém; Hồi 5 dựng lại cổng).
 - NPC:
-  - Tàn hồn sư phụ (trong ngọc bội đeo trước ngực): dẫn truyện ngắn đầu/cuối map, điểm hóa truyền thừa khi vượt Thiên Kiếp và chọn Nghề (riêng map 38–40 khi ngọc bội bị cướp thì Lam dẫn đường thay).
+  - Tàn hồn sư phụ (trong ngọc bội đeo trước ngực): dẫn truyện ngắn đầu/cuối map, điểm hóa truyền thừa khi vượt Thiên Kiếp và chọn Nghề (riêng map 36–40 khi ngọc bội bị cướp thì Lam dẫn đường thay).
   - Thợ rèn (người làng rèn Đa Sỹ): rèn, tôi luyện, khảm, phủ sơn mài.
   - Ông lang: đan dược, Đột phá đan (cảm hứng "Nam dược trị Nam nhân").
   - Bà hàng chợ phiên: đổi hàng theo phiên (theo ngày).
@@ -847,3 +848,7 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-25 | 5, 11 | HUY đồng ý sửa bốn lỗi máy tính dáng: cẳng chân vặn ngược, cẳng tay xoay quá mức, khuỷu lật, vai không nâng. Song đao lúc chạy chúc lưỡi xuống thay vì chĩa ra sau. Nhịp đánh và sát thương giữ nguyên |
 | 2026-12-25 | 9.2, 11 | HUY duyệt bộ màu tách theo vai trò cho Map 8: nền trầm trung tính, nhân vật viền ngọc trai, quái viền lạnh mảnh, báo đòn ngả đỏ hơn. Số màu ở `src/data/tach_mau.json`. Map khác giữ màu cũ, làm map nào thì HUY duyệt map đó |
 | 2026-12-25 | 5, 5.2.1, 11.2.4 | HUY duyệt ba nhịp Rìu chép từ bản mẫu, cho đưa lên game. Nhân vật bước tới khi đánh. Tốc độ và sát thương cả chuỗi giữ như cũ, chỉ chia lại: nhịp 1 và 2 nhanh hơn, nhịp 3 lâu hơn |
+| 2026-12-25 | 2.1, 10, 11 | HUY yêu cầu làm lại tất cả map 1–30: tài nguyên dùng lại được nhưng không khí toàn cảnh của mỗi map không được lặp. Đã làm lại ánh sáng, trời, thời tiết, mặt đất, mặt nước, bố cục và cảnh vật; tranh cảnh do Gemini vẽ. Chờ HUY xem |
+| 2026-12-25 | 2.5, 10 | HUY duyệt bảng 20 map 31–50 đi từ Bắc vào Nam bằng danh thắng Việt Nam, bắt buộc có Hoàng Sa và Trường Sa, có Cầu Vàng và Tử Cấm Thành Huế; bỏ map trùng Hải Vân; cho làm một lèo. Khải phản bội ở map 35 thay vì 37. Đã dựng đủ 20 map (bố cục, ánh sáng, mặt nước, cảnh vật, cơ chế, cốt truyện, độ khó). Quái và boss lúc đó mượn của map cũ (đã có bản riêng ngày 2026-12-26) |
+| 2026-12-25 | 5, 11 | HUY chọn phong cách "Mực và Vàng" (thân mực đen, tóc và mắt trắng, xăm vàng Đông Sơn) làm hướng đồ họa xuyên suốt cho cả game chính và game mini. Luật, bảng màu, lời đặt Gemini ở `docs/PHONG_CACH_HINH.md`. Nhân vật 3D của game chính CHƯA đổi, chờ HUY quyết cách và lúc làm. Đã thử hình xăm bản đồ Việt Nam, HUY chọn giữ hoa văn Đông Sơn |
+| 2026-12-26 | 2.1, 2.2, 7, 10 | Map 31–50 có đủ 40 quái, 20 Tinh Anh và 20 boss riêng theo từng vùng (tranh Gemini). Chỉ số giữ nguyên của quái, boss từng đứng tạm nên độ khó không đổi. Thêm 16 hình vật phẩm thay biểu tượng cảm xúc. Chờ HUY xem |

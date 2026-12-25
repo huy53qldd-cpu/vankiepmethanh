@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { khongKhiCua } from './khongKhi.js';
+import { doiMatNuoc } from './nuocRieng.js';
 
 // Hệ thống Cân Bằng Nhịp Ánh Sáng 3 Tầng Phong Cách Genshin Impact cho toàn bộ 30 Map:
 // 1. 'bright' (12 map — Tiên Cảnh Ban Ngày / Bình Minh / Hoàng Hôn Rực Rỡ): Trầm Ngọc Cốc, Liyue, Quần Đảo Táo Vàng.
@@ -469,7 +471,7 @@ function dampOrientalHex(hex, satScale = 0.8, lumaScale = 0.95) {
 export function applyTienCanhToTheme(res, def) {
   if (!_enabled || !res) return res;
   const preset = BIOME_PRESETS[def?.biome] || buildFallbackPreset(def);
-  const tier = preset.tier || 'bright';
+  const tier = khongKhiCua(def?.biome)?.tang || preset.tier || 'bright';
   const isBright = tier === 'bright';
   const isTwilight = tier === 'twilight';
 
@@ -550,7 +552,7 @@ export function applyTienCanhToTheme(res, def) {
 }
 
 // Hậu xử lý vật liệu cảnh vật theo từng tầng ánh sáng (chống lóa đá vôi ban ngày, giữ chiều sâu ở map hơi dark)
-export function applyTienCanhDecorPass(mapGroup, theme) {
+export function applyTienCanhDecorPass(mapGroup, theme, giua) {
   if (!_enabled || !mapGroup || !theme?.moodTier) return;
   const tier = theme.moodTier;
   const preset = theme.tienCanhPreset || {};
@@ -562,6 +564,7 @@ export function applyTienCanhDecorPass(mapGroup, theme) {
     for (const m of mats) {
       if (!m) continue;
       if (m.isShaderMaterial && m.uniforms && preset.waterDeep) {
+        if (preset.kieuNuoc !== undefined && doiMatNuoc(m, preset, preset.kieuNuoc, giua ? [giua.x, giua.z] : [0, 0])) continue;
         if (m.uniforms.uDeep?.value?.isColor) m.uniforms.uDeep.value.set(preset.waterDeep);
         if (m.uniforms.uShallow?.value?.isColor) m.uniforms.uShallow.value.set(preset.waterShallow);
         if (m.uniforms.uFoam?.value?.isColor) m.uniforms.uFoam.value.set(preset.waterFoam);

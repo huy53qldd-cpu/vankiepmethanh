@@ -5,6 +5,8 @@ import { bronzeBossReady, makeBronzeColossus } from './bronzeBoss.js';
 import { makeHoi3MonsterModel } from './hoi3Monsters.js';
 import { taoLuaThan } from './quaiLua.js';
 import { uVienQuai } from './tachMau.js';
+import QUAI_TAM from '../data/quai_tam.json';
+import { data as BOSS_DS } from '../data/bosses.json';
 
 // Bộ Quái Đặc Hữu Vùng 1 & Vùng 2:
 // - Map 1 Cúc Phương: 3D GLB gốc (ho_xam.glb, tinh_linh_cay.glb).
@@ -696,6 +698,34 @@ const MONSTER_25D_SPECS = {
   m20_hai_yeu_cua_song: { w: 2.04, h: 2.22, faceSign: -1, hoverY: 0.14, shadowR: 0.88, style: 'caster' },
 };
 
+// Quái map 31–50: cỡ tấm do tools/cat_quai.py đo từ tranh
+for (const [id, s] of Object.entries(QUAI_TAM)) if (s.style) MONSTER_25D_SPECS[id] = s;
+
+// Boss tranh map 31–50: màu vòng trận dưới chân theo hành [vòng chính, vòng phụ, ánh hắt lên thân]
+const MAU_BOSS = {
+  kim: [0xe8c060, 0xf4f0e0, 0x241e12],
+  moc: [0x5cc84a, 0xd8f07a, 0x14240e],
+  thuy: [0x26c6ff, 0x9af0ff, 0x0c2434],
+  hoa: [0xff6a24, 0xffd060, 0x30140a],
+  tho: [0xd89a48, 0xffe0a0, 0x261a0c],
+};
+const HANH_BOSS = Object.fromEntries(BOSS_DS.map((b) => [b.model, b.element]));
+// Tranh map 31–50 vẽ đậm, đèn trong game làm tối thêm: nhân sáng để giữ đúng màu tranh
+const SANG_TRANH = new THREE.Color(1.45, 1.42, 1.38);
+// Chỗ vẽ sáng trong tranh (mắt, khe lửa, đèn) tự phát sáng, phần tối còn lại hắt nhẹ để không chìm vào map đêm
+function tuSang(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      float sangTranh = max(sampledDiffuseColor.r, max(sampledDiffuseColor.g, sampledDiffuseColor.b));
+      totalEmissiveRadiance += sampledDiffuseColor.rgb * (0.2 + 0.75 * smoothstep(0.35, 0.9, sangTranh));`,
+    );
+  };
+  mat.customProgramCacheKey = () => 'tranh31';
+}
+const laBossTranh = (kind) => !!QUAI_TAM[kind]?.tiLe;
+
 const CAM_YAW_RAD = THREE.MathUtils.degToRad(camCfg.yaw || 45);
 
 function buildNanoBanana25DMonster(kind, scale = 1) {
@@ -730,12 +760,13 @@ function buildNanoBanana25DMonster(kind, scale = 1) {
   const tex = getMonsterTexture(kind);
   const spriteMat = new THREE.MeshLambertMaterial({
     map: tex,
-    color: 0xffffff,
+    color: kind in QUAI_TAM ? SANG_TRANH : 0xffffff,
     emissive: 0x181410,
     emissiveIntensity: 0.42,
     alphaTest: 0.32,
     side: THREE.DoubleSide,
   });
+  if (kind in QUAI_TAM) tuSang(spriteMat);
 
   const motionRig = new THREE.Group();
   motionRig.position.y = spec.hoverY;
@@ -893,9 +924,13 @@ function buildStormColossusBoss(scale = 1.5, fallbackBossFn) {
 // Kết hợp mô hình PBR 2.5D cỡ lớn (~4.6m-5.2m) với vòng trận pháp 3D xoay dưới chân, mắt thần 3D rực lửa và chuyển động dậm/chém lực nặng!
 function buildHoi2BossModel(kind, scale = 1.45) {
   const isLeviathan = kind === 'boss_ngu_tinh_tran_hai';
-  const w = isLeviathan ? 3.45 : 3.25;
-  const h = isLeviathan ? 3.55 : 3.35;
-  const faceSign = -1;
+  const rieng = laBossTranh(kind) ? QUAI_TAM[kind] : null;
+  const mau = rieng && (MAU_BOSS[HANH_BOSS[kind]] || MAU_BOSS.kim);
+  const w = rieng ? Math.sqrt(12.5 * rieng.tiLe) : isLeviathan ? 3.45 : 3.25;
+  const h = rieng ? w / rieng.tiLe : isLeviathan ? 3.55 : 3.35;
+  const faceSign = rieng?.faceSign ?? -1;
+  const sang = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
+  const emThan = mau ? new THREE.Color(mau[2]) : new THREE.Color(isLeviathan ? 0x0c2c3e : 0x2c200c);
 
   const root = new THREE.Group();
   root.scale.setScalar(scale);
@@ -923,14 +958,14 @@ function buildHoi2BossModel(kind, scale = 1.45) {
   const ringGroup = new THREE.Group();
   ringGroup.position.y = 0.09;
   root.add(ringGroup);
-  const ringMatPrimary = matStd(isLeviathan ? 0x26c6ff : 0xe6b44c, {
-    emissive: isLeviathan ? 0x0a5a8a : 0x7c4a0a,
+  const ringMatPrimary = matStd(mau ? mau[0] : isLeviathan ? 0x26c6ff : 0xe6b44c, {
+    emissive: mau ? sang(mau[0], 0.35) : isLeviathan ? 0x0a5a8a : 0x7c4a0a,
     emissiveIntensity: 1.15,
     metalness: 0.62,
     roughness: 0.3,
   });
-  const ringMatAccent = matStd(isLeviathan ? 0xff4d28 : 0x7ce8ff, {
-    emissive: isLeviathan ? 0x8a1806 : 0x1a789e,
+  const ringMatAccent = matStd(mau ? mau[1] : isLeviathan ? 0xff4d28 : 0x7ce8ff, {
+    emissive: mau ? sang(mau[1], 0.35) : isLeviathan ? 0x8a1806 : 0x1a789e,
     emissiveIntensity: 1.25,
     metalness: 0.48,
     roughness: 0.28,
@@ -956,11 +991,12 @@ function buildHoi2BossModel(kind, scale = 1.45) {
   const spriteMat = new THREE.MeshLambertMaterial({
     map: tex,
     color: new THREE.Color(1.02, 1.04, 1.0),
-    emissive: new THREE.Color(isLeviathan ? 0x163648 : 0x2a2012),
+    emissive: mau ? emThan.clone() : new THREE.Color(isLeviathan ? 0x163648 : 0x2a2012),
     emissiveIntensity: 0.62,
     alphaTest: 0.32,
     side: THREE.DoubleSide,
   });
+  if (rieng) tuSang(spriteMat);
 
   const motionRig = new THREE.Group();
   billboardPivot.add(motionRig);
@@ -972,7 +1008,8 @@ function buildHoi2BossModel(kind, scale = 1.45) {
   const eyes = new THREE.Group();
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd92614 });
   const eyeGeo = g('h2boss_eye', () => new THREE.OctahedronGeometry(0.055, 0));
-  for (const sx of [-0.14, 0.06]) {
+  // Tranh boss map 31–50 đã vẽ sẵn mắt phát sáng, không gắn thêm
+  for (const sx of rieng ? [] : [-0.14, 0.06]) {
     const em = new THREE.Mesh(eyeGeo, eyeMat);
     em.position.set(sx, h * 0.78, 0.16);
     eyes.add(em);
@@ -981,21 +1018,28 @@ function buildHoi2BossModel(kind, scale = 1.45) {
 
   let spinT = 0;
   let flipCur = faceSign;
+  const nhanSang = rieng ? 1.38 : 1;
 
   function setPhaseLook(modeA, modeB = modeA, k = 1) {
+    // Boss tranh: nửa đầu đúng màu tranh, nửa sau ánh thêm màu của hành mới
+    const hanhMoi = (m) => rieng && m !== HANH_BOSS[kind] && MAU_BOSS[m];
     const colOf = (m) =>
       m === 'stone'
         ? new THREE.Color(0.68, 0.7, 0.68)
-        : m === 'hoa'
+        : rieng
+          ? new THREE.Color(1.04, 1.03, 1.0).lerp(new THREE.Color(hanhMoi(m) ? hanhMoi(m)[1] : 0xffffff), hanhMoi(m) ? 0.4 : 0)
+          : m === 'hoa'
           ? new THREE.Color(1.22, 0.88, 0.76)
           : new THREE.Color(1.06, 1.04, 1.0);
     const emOf = (m) =>
       m === 'stone'
         ? new THREE.Color(0x08090a)
-        : m === 'hoa'
+        : rieng
+          ? new THREE.Color(hanhMoi(m) ? hanhMoi(m)[2] : 0x0e0d0c)
+          : m === 'hoa'
           ? new THREE.Color(0x4a1608)
-          : new THREE.Color(isLeviathan ? 0x0c2c3e : 0x2c200c);
-    spriteMat.color.lerpColors(colOf(modeA), colOf(modeB), k);
+          : emThan;
+    spriteMat.color.lerpColors(colOf(modeA), colOf(modeB), k).multiplyScalar(nhanSang);
     spriteMat.emissive.lerpColors(emOf(modeA), emOf(modeB), k);
   }
 
@@ -1029,6 +1073,7 @@ function buildHoi2BossModel(kind, scale = 1.45) {
     animate,
     setPhaseLook,
     eyes,
+    tuNhuom: !!rieng,
     flashMats: [spriteMat, ringMatPrimary, ringMatAccent],
     height: h * scale * 0.92,
   };
@@ -1039,7 +1084,7 @@ export function makeRegionalMonsterModel(kind, scale = 1, color = null, fallback
     return buildStormColossusBoss(scale, fallbacks.makeBronzeMan);
   }
   if (kind.startsWith('boss_') && kind in MONSTER_3D_SPECS) return build3DGlbBoss(kind, scale);
-  if (kind === 'boss_co_loa_cu_tuong' || kind === 'boss_ngu_tinh_tran_hai') {
+  if (kind === 'boss_co_loa_cu_tuong' || kind === 'boss_ngu_tinh_tran_hai' || laBossTranh(kind)) {
     return buildHoi2BossModel(kind, scale);
   }
   if (kind in MONSTER_3D_SPECS) {

@@ -13,6 +13,7 @@ import { loadGeomancer } from './render/geomancer.js';
 import { loadBronzeBoss } from './render/bronzeBoss.js';
 import { loadRegionalMonsterSprites } from './render/regionalMonsters.js';
 import { loadBiomeLandmarkSprites, getLandmarkIdsForBiome } from './map/BiomeDecor.js';
+import { mauNenMap } from './map/BiomeDecorHoi45.js';
 import { loadBricks } from './map/FireDecor.js';
 import { loadCoLoaModels } from './map/RoomModels.js';
 import { CameraRig } from './render/CameraRig.js';
@@ -48,6 +49,7 @@ import pills from './data/items/pills.json';
 import kiepCfg from './data/tribulation.json';
 import classes from './data/classes.json';
 import story from './data/story.json';
+import { nguoiNoi } from './core/loiDan.js';
 import { SUBS } from './skills/SubSkill.js';
 import { loadAllMonPhu } from './render/mon_phu.js';
 import { runGoldenRuleAudit } from './render/weaponAudit.js';
@@ -209,7 +211,7 @@ const game = new Game({
   onFinish: (seconds) => showFinish(seconds),
   onStakeBroken: (def) => {
     const sm = story.maps[def.id];
-    if (sm?.afterStake) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.afterStake, 'jade', 6.4);
+    if (sm?.afterStake) hud.whisper(nguoiNoi(def.id, 'after'), sm.afterStake, 'jade', 6.4);
   },
   onTreasureLore: (def) => {
     save.addLore(def.id);
@@ -256,9 +258,11 @@ const _bgDread = new THREE.Color();
 const _cTmp1 = new THREE.Color();
 const _cTmp2 = new THREE.Color();
 let curDreadK = 0;
+let curDoiK = 0;
 
 function applyTheme() {
   curDreadK = 0;
+  curDoiK = 0;
   scene.background = new THREE.Color(game.theme.background);
   scene.fog = new THREE.Fog(game.theme.background, ...game.theme.fog);
   tienCanhVfx.syncTheme(game.theme, !inHomeView && !document.body.classList.contains('kiep'));
@@ -277,10 +281,12 @@ function updateDreadAtmosphere(dt) {
       want = Math.min(1, u * u * (3 - 2 * u) * 1.25);
     }
   }
-  if (Math.abs(want - curDreadK) < 0.002) return;
+  const nen = mauNenMap(game.theme, game.map?.biome); // map 43, 47, 50 đổi ánh sáng dần
+  if (Math.abs(want - curDreadK) < 0.002 && Math.abs(nen.k - curDoiK) < 0.002) return;
   curDreadK += (want - curDreadK) * Math.min(1, dt * 2.2);
-  const baseC = game.theme.colors;
-  _bgBase.set(game.theme.background);
+  curDoiK = nen.k;
+  const baseC = nen.mau;
+  _bgBase.set(nen.nen);
   _bgDread.set(dr.background);
   scene.background.lerpColors(_bgBase, _bgDread, curDreadK);
   if (scene.fog) scene.fog.color.copy(scene.background);
@@ -589,7 +595,7 @@ async function enterMap(id, bypassUnlock = false) {
     hud.toast('💡 Hạ 3 Tinh Anh thu đủ Ấn Triện mở phòng Boss trước khi đồng hồ Cuồng Nộ về 0!', 4.4);
   }
   const sm = story.maps[game.mapDef.id];
-  if (sm?.enter) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.enter, 'jade', 6.0);
+  if (sm?.enter) hud.whisper(nguoiNoi(game.mapDef.id), sm.enter, 'jade', 6.0);
 }
 
 // Bảng thông báo có 1 nút (qua map, kết quả đo FPS) — kích hoạt ở pointerup chống chạm nhầm
@@ -1029,7 +1035,8 @@ const kiepMenu = new Menu(
 );
 hud.onRealm = () => {
   if (!canBreak(game.realm, game.player.inventory)) {
-    if (game.realm.need === null) hud.toast('Cần Đột phá đan (khai lò luyện ở Ông Lang) để Độ Thiên Kiếp');
+    if (game.realm.isPeak) hud.toast('Đã tới cảnh giới cao nhất: Chân Tiên viên mãn');
+    else if (game.realm.need === null) hud.toast('Cần Đột phá đan (khai lò luyện ở Ông Lang) để Độ Thiên Kiếp');
     return;
   }
   if (!village.active) return hud.toast('Về Làng Thát Đoài rồi mới lên đỉnh núi Độ Thiên Kiếp');
@@ -1099,7 +1106,7 @@ const carousel = new WeaponCarousel3D({
       hud.toast('💡 Hạ 3 Tinh Anh thu đủ Ấn Triện mở phòng Boss trước khi đồng hồ Cuồng Nộ về 0!', 4.4);
     }
     const sm = story.maps[game.mapDef.id];
-    if (sm?.enter) hud.whisper('Tàn hồn Sư phụ (Ngọc bội)', sm.enter, 'jade', 6.0);
+    if (sm?.enter) hud.whisper(nguoiNoi(game.mapDef.id), sm.enter, 'jade', 6.0);
   },
 });
 

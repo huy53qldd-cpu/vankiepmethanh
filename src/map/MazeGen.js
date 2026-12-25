@@ -1,5 +1,6 @@
 import { makeRng } from '../core/rng.js';
 import { generateCoLoaMaze } from './CoLoaLayout.js';
+import { khongKhiCua } from '../render/khongKhi.js';
 
 // Sinh mê cung theo seed (GDD 2.1).
 // Cách làm: lưới nút (nodes) nối nhau bằng thuật toán "đào ngược" (recursive backtracker)
@@ -426,14 +427,129 @@ function generatePrimevalRuinMaze(seed, L) {
 // - Thiết kế đồng bộ với trục nhìn chéo 45° của Camera (Đông Nam -> Trung Tâm Kỳ Quan -> Tây Bắc Tử Địa Huyệt Boss 45m-48m).
 // - Mỗi biome có cấu trúc địa hình vách chắn (wallKind), khe vực/sông ngầm/biển mây (WALL_KIND_ABYSS), cầu/thuyền/cửa quan (bridgeZone)
 //   và hệ số hoang dã nền đất đá (floorWild) riêng biệt, kiểm chứng thông suốt 100% bằng BFS.
+// Vị trí các bãi (phần trăm bề rộng map) và đường nối của từng kiểu bố cục (khong_khi.json, boCuc.kieu).
+// Boss luôn ở phía Bắc với cổng mở về phía Nam; guong: 1 lật trái phải cả map.
+const KIEU_BO_CUC = {
+  // Hẻm: hai nhánh dài men hai bên, khe chính đi xuyên qua giữa
+  hem: {
+    vt: { start: [0.84, 0.85], se: [0.85, 0.6], ne: [0.8, 0.3], n: [0.56, 0.2], mid: [0.54, 0.52], nw: [0.32, 0.6], sw: [0.14, 0.76], s: [0.52, 0.86] },
+    noi: ['start-se', 'se-ne', 'ne-n', 'n-pre', 'start-s', 's-sw', 'sw-nw', 'nw-pre', 's-mid', 'mid-n', 'se-mid'],
+  },
+  // Rắn: con đường uốn chữ S băng ngang map
+  ran: {
+    vt: { start: [0.82, 0.86], s: [0.52, 0.86], sw: [0.18, 0.84], nw: [0.24, 0.6], mid: [0.55, 0.6], se: [0.85, 0.6], ne: [0.84, 0.32], n: [0.55, 0.3] },
+    noi: ['start-s', 's-sw', 'sw-nw', 'nw-mid', 'mid-se', 'se-ne', 'ne-n', 'n-pre', 'start-se'],
+  },
+  // Vành: các bãi nằm trên một vòng tròn lớn quanh kỳ quan
+  vanh: {
+    vt: { start: [0.8, 0.8], se: [0.86, 0.5], ne: [0.76, 0.22], n: [0.5, 0.15], mid: [0.52, 0.52], nw: [0.17, 0.56], sw: [0.24, 0.8], s: [0.52, 0.87] },
+    noi: ['start-se', 'se-ne', 'ne-n', 'start-s', 's-sw', 'sw-nw', 'nw-pre', 'n-pre', 'se-mid', 's-mid', 'mid-n', 'mid-pre'],
+  },
+  // Đại lộ: một trục thẳng tắp từ cổng vào tới Boss, sân phụ hai bên
+  dai_lo: {
+    vt: { start: [0.86, 0.86], se: [0.7, 0.7], mid: [0.52, 0.52], nw: [0.36, 0.42], ne: [0.8, 0.4], n: [0.6, 0.22], s: [0.42, 0.8], sw: [0.18, 0.66] },
+    noi: ['start-se', 'se-mid', 'mid-nw', 'nw-pre', 'se-ne', 'ne-n', 'n-nw', 'se-s', 's-sw', 'sw-pre'],
+  },
+  // Lưới phố: đường vuông góc, sân chữ nhật
+  luoi: {
+    vt: { start: [0.82, 0.86], s: [0.52, 0.86], sw: [0.2, 0.86], se: [0.82, 0.55], mid: [0.52, 0.55], nw: [0.22, 0.6], ne: [0.82, 0.22], n: [0.52, 0.22] },
+    noi: ['start-s', 's-sw', 'start-se', 's-mid', 'sw-nw', 'se-mid', 'mid-nw', 'se-ne', 'ne-n', 'mid-n', 'nw-pre'],
+  },
+  // Đồng trống: các bãi rất rộng, đường to, gần như một mặt bằng
+  dong: {
+    vt: { start: [0.8, 0.8], se: [0.8, 0.56], ne: [0.78, 0.28], n: [0.54, 0.22], mid: [0.52, 0.52], nw: [0.28, 0.58], sw: [0.24, 0.8], s: [0.52, 0.8] },
+    noi: ['start-se', 'se-ne', 'ne-n', 'start-s', 's-sw', 'sw-nw', 'se-mid', 's-mid', 'mid-n', 'mid-nw', 'nw-pre', 'n-pre', 'start-mid'],
+  },
+  // Quần đảo: đảo tròn rời nhau nối bằng dải đất hẹp, thêm đảo nhỏ
+  dao: {
+    vt: { start: [0.86, 0.82], se: [0.72, 0.6], ne: [0.87, 0.3], n: [0.6, 0.18], mid: [0.5, 0.48], nw: [0.26, 0.64], sw: [0.16, 0.86], s: [0.52, 0.86] },
+    noi: ['start-se', 'se-ne', 'ne-n', 'start-s', 's-sw', 's-nw', 'sw-nw', 'se-mid', 'mid-nw', 'mid-n', 'n-pre', 'nw-pre'],
+    dao: 7,
+  },
+  // Cung điện: trục chính thẳng, hai cánh đối xứng
+  cung: {
+    vt: { start: [0.86, 0.86], se: [0.69, 0.69], mid: [0.52, 0.52], nw: [0.36, 0.4], ne: [0.84, 0.5], n: [0.64, 0.24], s: [0.5, 0.84], sw: [0.2, 0.68] },
+    noi: ['start-se', 'se-mid', 'mid-nw', 'nw-pre', 'se-ne', 'se-s', 'ne-n', 's-sw', 'n-mid', 'sw-mid', 'sw-nw', 'n-nw'],
+  },
+  // Xoắn ốc: một con đường cuốn dần vào tâm
+  xoan: {
+    cong: [0.56, 0.56],
+    vt: { start: [0.843, 0.843], s: [0.53, 0.885], sw: [0.283, 0.72], nw: [0.288, 0.433], n: [0.583, 0.291], ne: [0.776, 0.435], se: [0.725, 0.655], mid: [0.56, 0.56] },
+    noi: ['start-s', 's-sw', 'sw-nw', 'nw-n', 'n-ne', 'ne-se', 'se-mid', 'nw-pre'],
+  },
+  // Vòng san hô: các đảo nằm trên vành tròn quanh đầm nước
+  vong: {
+    cong: [0.55, 0.55],
+    vt: { start: [0.8, 0.8], se: [0.885, 0.52], ne: [0.762, 0.285], n: [0.51, 0.2], nw: [0.215, 0.48], sw: [0.25, 0.73], s: [0.51, 0.885], mid: [0.55, 0.55] },
+    noi: ['start-se', 'se-ne', 'ne-n', 'start-s', 's-sw', 'sw-nw', 'nw-pre', 'n-pre', 's-mid', 'ne-mid'],
+    dao: 6,
+  },
+  // Các đĩa tròn quanh một tâm, nối bằng cầu hẹp
+  tam: {
+    vt: { start: [0.85, 0.85], se: [0.87, 0.57], ne: [0.8, 0.26], n: [0.53, 0.19], mid: [0.54, 0.54], nw: [0.24, 0.52], sw: [0.23, 0.82], s: [0.55, 0.87] },
+    noi: ['start-mid', 'se-mid', 'ne-mid', 'n-mid', 'nw-mid', 'sw-mid', 's-mid', 'nw-pre', 'start-se', 'ne-n', 'sw-s'],
+  },
+  // Đất nước hình chữ S, đi từ Bắc vào Nam; tính bằng kinh độ, vĩ độ rồi xoay nửa vòng cho phương Bắc nằm trên
+  chuS: {
+    diaLy: { start: [21.2, 105.3], n: [21.9, 103.4], s: [21.9, 106.3], se: [18.9, 105.2], mid: [13.7, 108.3], nw: [11.7, 108.3], ne: [16.4, 111.9], sw: [10.4, 112.2], boss: [10.5, 105.9] },
+    noi: ['start-se', 'start-n', 'start-s', 'se-mid', 'mid-nw', 'mid-pre', 'mid-ne', 'nw-sw', 'nw-pre'],
+  },
+};
+
+// Đường bờ Việt Nam rút gọn [vĩ độ, kinh độ]
+const BO_VIET_NAM = [[22.4, 102.2], [22.8, 103.3], [23.3, 105.3], [22.9, 106.6], [21.9, 107], [21.5, 108], [20.9, 107.2], [20.2, 106.6], [19.6, 105.9], [18.8, 105.75], [18.1, 106.4], [17.5, 106.65], [16.6, 107.45], [16.1, 108.4], [15.2, 108.95], [13.9, 109.3], [12.8, 109.45], [11.9, 109.2], [11.2, 108.7], [10.6, 108], [10.35, 107.1], [9.9, 106.7], [9.2, 106], [8.55, 104.8], [9.4, 104.8], [10.2, 104.6], [10.5, 104.45], [10.9, 105.2], [11.1, 105.9], [11.9, 106.2], [12.2, 107.4], [13.5, 107.5], [14.7, 107.5], [15.4, 107.2], [16.4, 106.6], [17.2, 105.9], [17.8, 105.6], [18.5, 105.1], [19.4, 104.2], [20.2, 104.6], [20.8, 103.2], [21.7, 102.9]];
+// Vĩ độ, kinh độ -> ô (đã xoay: Bắc ở góc trên màn hình)
+function oDiaLy([vi, kinh]) {
+  const d = 42 + (23.4 - vi) * 8.4;
+  const e = (kinh - 105.8) * 8.4 - 0.22 * (d - 50);
+  return [(d + e) * Math.SQRT1_2, (d - e) * Math.SQRT1_2];
+}
+// Xoay cả map nửa vòng
+function xoayNuaVong(m) {
+  const { W, H, tileSize: ts } = m;
+  const [X, Z] = [W * ts, H * ts];
+  const p = ([x, z]) => [X - x, Z - z];
+  const q = (o) => (o.cx !== undefined ? { ...o, cx: X - o.cx, cz: Z - o.cz } : { ...o, x: X - o.x, z: Z - o.z });
+  for (const k of ['tiles', 'wallKind', 'floorWild']) m[k].reverse();
+  for (const r of m.rooms) {
+    const [a, b, c, d] = r.tileRect;
+    r.tileRect = [W - 1 - c, H - 1 - d, W - 1 - a, H - 1 - b];
+    r.center = p(r.center);
+  }
+  for (const n of m.corridorNodes) Object.assign(n, { i: W - 1 - n.i, j: H - 1 - n.j, center: p(n.center) });
+  m.dragonWaypoints = m.dragonWaypoints.map(p);
+  Object.assign(m.bossGate, { tiles: m.bossGate.tiles.map((k) => W * H - 1 - k), center: p(m.bossGate.center), dir: m.bossGate.dir.map((v) => -v) });
+  for (const k of ['bossCrater', 'landmarkCenter', 'landmarkDrum', 'ruinedArch']) if (m[k]) m[k] = q(m[k]);
+  const truc = m.spineXAt;
+  m.spineXAt = (z) => X - truc(Z - z);
+  return m;
+}
+
 function generateMythicBiomeMaze(seed, L) {
   const rng = makeRng(seed);
   const biome = L.biome || 'suoi_da_bac';
+  const BC = khongKhiCua(biome)?.boCuc || {};
+  const RIENG = khongKhiCua(biome)?.rieng || null; // map 31–50
+  let kieu = KIEU_BO_CUC[BC.kieu] || null;
+  let oBoss = null;
+  if (kieu?.diaLy) {
+    const [w, h] = [L.mazeW, L.mazeH];
+    const o = (p) => oDiaLy(p).map((v, i) => (i ? h : w) - 1 - v);
+    oBoss = o(kieu.diaLy.boss).map(Math.round);
+    kieu = { ...kieu, vt: Object.fromEntries(Object.entries(kieu.diaLy).map(([k, p]) => [k, o(p).map((v, i) => v / (i ? h : w))])) };
+  }
+  const guong = !!BC.guong;
+  const sg = guong ? -1 : 1;
+  const kPhong = BC.phong || 1;
   const ts = L.tileSize || 2;
   const W = L.mazeW || 108;
   const H = L.mazeH || 108;
   const tiles = new Uint8Array(W * H);
   const wallKind = new Uint8Array(W * H).fill(WALL_KIND_JUNGLE);
+  // Vị trí theo phần trăm: lấy của kiểu bố cục, không có thì dùng mặc định; lật gương nếu cần
+  const px = (ten, fx) => Math.round(W * (guong ? 1 - (kieu?.vt[ten][0] ?? fx) : kieu?.vt[ten][0] ?? fx));
+  const pz = (ten, fz) => Math.round(H * (kieu?.vt[ten][1] ?? fz));
+  const latX = (tx) => (guong ? W - 1 - tx : tx); // đưa về hệ chưa lật để xét biển, sông
   const defaultWild =
     biome === 'chan_nui_tan_vien' ? 115 : biome === 'deo_hai_van' ? 135 : biome === 'dia_dao_cu_chi' ? 195 : 185;
   const floorWild = new Uint8Array(W * H).fill(defaultWild);
@@ -487,7 +603,7 @@ function generateMythicBiomeMaze(seed, L) {
         const tx = Math.round(cx + dx);
         const tz = Math.round(cz + dz);
         if (!inBounds(tx, tz, 3)) continue;
-        const n = isCutaway ? (fbm2(tx * 1.6, tz * 1.6) - 0.5) * 0.42 : (fbm2(tx * 1.35, tz * 1.35) - 0.5) * 0.82;
+        const n = BC.tron ? 0 : isCutaway ? (fbm2(tx * 1.6, tz * 1.6) - 0.5) * 0.42 : (fbm2(tx * 1.35, tz * 1.35) - 0.5) * 0.82;
         if (Math.hypot(dx, dz) <= radTiles + n) {
           const k = idx(tx, tz);
           tiles[k] = FLOOR;
@@ -541,7 +657,7 @@ function generateMythicBiomeMaze(seed, L) {
           const tx = Math.round(cx + dx);
           const tz = Math.round(cz + dz);
           if (!inBounds(tx, tz, 3)) continue;
-          const jitter = (fbm2(tx * 1.15 + 23, tz * 1.15 + 13) - 0.5) * (isCutaway ? 0.14 : 0.24);
+          const jitter = BC.tron ? 0 : (fbm2(tx * 1.15 + 23, tz * 1.15 + 13) - 0.5) * (isCutaway ? 0.14 : 0.24);
           if (Math.hypot(dx / rx, dz / rz) <= 1.0 + jitter) {
             const k = idx(tx, tz);
             tiles[k] = FLOOR;
@@ -563,8 +679,8 @@ function generateMythicBiomeMaze(seed, L) {
     return r;
   };
 
-  const sBaseX = Math.round(W * 0.815);
-  const sBaseZ = Math.round(H * 0.815);
+  const sBaseX = px('start', 0.815);
+  const sBaseZ = pz('start', 0.815);
   const startRoom = registerRoom(
     sBaseX,
     sBaseZ,
@@ -576,45 +692,75 @@ function generateMythicBiomeMaze(seed, L) {
   );
 
   // TỬ ĐỊA HUYỆT TRẤN YỂM / ĐỈNH ĐẦU RỒNG (Tây Bắc — đấu trường lộ thiên 45m-48m)
-  const bossCx = isSummit ? 25 : 24;
-  const bossCz = isSummit ? 24 : 22;
+  const bossCx = oBoss ? oBoss[0] : guong ? W - (isSummit ? 25 : 24) : isSummit ? 25 : 24;
+  const bossCz = oBoss ? oBoss[1] : isSummit ? 24 : 22;
   const bossRad = isSummit ? 12.0 : 11.2;
   const bossRoom = registerRoom(bossCx, bossCz, Math.floor(bossRad), Math.floor(bossRad), 'boss', true, isSummit ? 150 : 192);
   carveDisc(bossCx, bossCz, bossRad, isSummit ? 145 : 188);
 
   // Quảng trường Kỳ Quan Trung Tâm & các Bãi Săn Mở (nới thoáng tầm nhìn đồng/rừng cho các bãi quái)
-  const midCx = Math.round(W * 0.52);
-  const midCz = Math.round(H * 0.52);
+  const midCx = px('mid', 0.52);
+  const midCz = pz('mid', 0.52);
+  const midR = (isCaveRing ? 11.5 : isCutaway ? 6.8 : 10.6) * (BC.giua || (isCaveRing ? 1 : Math.min(1.25, kPhong)));
   const landmarkRoom = registerRoom(
     midCx,
     midCz,
-    isCaveRing ? 11.5 : isCutaway ? 6.8 : 10.6,
-    isCaveRing ? 11.5 : isCutaway ? 6.8 : 10.6,
+    midR,
+    midR,
     'normal',
     !isFloodClash,
     isFloodClash ? 75 : isCoastal ? 95 : 165,
   );
 
   // 3 Bãi Săn Lớn / Thánh địa Tinh Anh ở 3 cánh (Đông Bắc gò cao / Tây Nam thung lũng / Bắc đài cao) + 3 trảng rộng trung gian
-  const eliteSW = registerRoom(Math.round(W * 0.25), Math.round(H * 0.8), isCutaway ? 6.0 : 9.4, isCutaway ? 6.0 : 9.4, 'normal', true, 225);
+  const tron = !BC.vuong; // lưới phố: sân chữ nhật
+  const eliteSW = registerRoom(px('sw', 0.25), pz('sw', 0.8), (isCutaway ? 6.0 : 9.4) * kPhong, (isCutaway ? 6.0 : 9.4) * kPhong, 'normal', tron, 225);
   const eliteNE = registerRoom(
-    isCoastal || isFloodClash ? Math.round(W * 0.74) : Math.round(W * 0.82),
-    Math.round(H * 0.34),
-    isCutaway ? 5.8 : 9.2,
-    isCutaway ? 5.8 : 9.2,
+    px('ne', isCoastal || isFloodClash ? 0.74 : 0.82),
+    pz('ne', 0.34),
+    (isCutaway ? 5.8 : 9.2) * kPhong,
+    (isCutaway ? 5.8 : 9.2) * kPhong,
     'normal',
-    !isFloodClash,
+    !isFloodClash && tron,
     isFloodClash ? 92 : 168,
   );
-  const eliteN = registerRoom(Math.round(W * 0.52), Math.round(H * 0.26), isCutaway ? 6.0 : 9.4, isCutaway ? 5.8 : 8.8, 'normal', true, 210);
+  const eliteN = registerRoom(px('n', 0.52), pz('n', 0.26), (isCutaway ? 6.0 : 9.4) * kPhong, (isCutaway ? 5.8 : 8.8) * kPhong, 'normal', tron, 210);
 
-  const crossSE = registerRoom(Math.round(W * 0.74), Math.round(H * 0.72), isCutaway ? 5.4 : 7.4, isCutaway ? 5.4 : 7.4, 'normal', true, isFloodClash ? 88 : 172);
-  const crossS = registerRoom(Math.round(W * 0.52), Math.round(H * 0.86), isCutaway ? 6.0 : 8.4, isCutaway ? 5.8 : 7.8, 'normal', true, 228);
-  const crossNW = registerRoom(Math.round(W * 0.39), Math.round(H * 0.48), isCutaway ? 6.0 : 8.0, isCutaway ? 6.0 : 8.0, 'normal', true, 195);
+  const crossSE = registerRoom(px('se', 0.74), pz('se', 0.72), (isCutaway ? 5.4 : 7.4) * kPhong, (isCutaway ? 5.4 : 7.4) * kPhong, 'normal', tron, isFloodClash ? 88 : 172);
+  const crossS = registerRoom(px('s', 0.52), pz('s', 0.86), (isCutaway ? 6.0 : 8.4) * kPhong, (isCutaway ? 5.8 : 7.8) * kPhong, 'normal', tron, 228);
+  const crossNW = registerRoom(px('nw', 0.39), pz('nw', 0.48), (isCutaway ? 6.0 : 8.0) * kPhong, (isCutaway ? 6.0 : 8.0) * kPhong, 'normal', tron, 195);
 
   const rawSamples = [];
-  const pathW = isCutaway ? 2.15 : isCoastal || isFloodClash ? 3.35 : 3.25;
-  const wob = isCutaway ? 1.45 : isFloodClash ? 1.5 : 2.8;
+  // Đường cong quanh một tâm (xoắn ốc, vành san hô)
+  const carveCung = ([ax, az], [bx, bz], nua) => {
+    const [tx, tz] = [px('mid', 0.5), pz('mid', 0.5)];
+    const [a0, r0, r1] = [Math.atan2(az - tz, ax - tx), Math.hypot(ax - tx, az - tz), Math.hypot(bx - tx, bz - tz)];
+    let da = Math.atan2(bz - tz, bx - tx) - a0;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    const n = Math.ceil(Math.abs(da) * Math.max(r0, r1) * 1.4);
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      const [a, r] = [a0 + da * u, r0 + (r1 - r0) * u];
+      carveDisc(tx + Math.cos(a) * r, tz + Math.sin(a) * r, nua, defaultWild);
+      if (i > 2 && i < n - 2 && i % 8 === 0) rawSamples.push([Math.round(tx + Math.cos(a) * r), Math.round(tz + Math.sin(a) * r)]);
+    }
+  };
+  if (kieu?.diaLy) {
+    // Đất liền: mọi ô nằm trong đường bờ
+    const bo = BO_VIET_NAM.map((p) => oDiaLy(p));
+    for (let z = 3; z < H - 3; z++)
+      for (let x = 3; x < W - 3; x++) {
+        let trong = false;
+        for (let i = 0, j = bo.length - 1; i < bo.length; j = i++) {
+          const [[xi, zi], [xj, zj]] = [bo[i], bo[j]];
+          if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) trong = !trong;
+        }
+        if (trong) tiles[idx(W - 1 - x, H - 1 - z)] = FLOOR;
+      }
+  }
+  const pathW = BC.duong || (isCutaway ? 2.15 : isCoastal || isFloodClash ? 3.35 : 3.25);
+  const wob = BC.uon ?? (isCutaway ? 1.45 : isFloodClash ? 1.5 : 2.8);
 
   // Mạng đường mòn đa nhánh + vòng lặp chiến thuật từ Đông Nam -> Trung Tâm -> 3 Tinh Anh -> Tiền sảnh Huyệt Boss
   const cOf = (r) => [Math.round(r.center[0] / ts), Math.round(r.center[1] / ts)];
@@ -627,6 +773,31 @@ function generateMythicBiomeMaze(seed, L) {
   const [nx, nz] = cOf(eliteN);
   const [nwx, nwz] = cOf(crossNW);
 
+  const preBossZ = bossCz + Math.round(bossRad) + 11;
+  if (kieu) {
+    const diem = { start: [sx, sz], se: [sex, sez], s: [csx, csz], mid: [mx, mz], sw: [swx, swz], ne: [nex, nez], n: [nx, nz], nw: [nwx, nwz], pre: [bossCx, preBossZ + 1] };
+    for (const cap of kieu.noi) {
+      const [a, b] = cap.split('-').map((t) => diem[t]);
+      if (kieu.cong && !/pre|mid/.test(cap)) {
+        carveCung(a, b, pathW);
+        continue;
+      }
+      const cau = kieu.diaLy && /ne|sw/.test(cap) ? 0.62 : 1; // cầu ánh sáng ra Hoàng Sa, Trường Sa hẹp hơn đất liền
+      carveWindingPath(a[0], a[1], b[0], b[1], pathW * cau, wob * rng.range(0.7, 1.1), defaultWild, defaultWild, rawSamples);
+    }
+    // Đảo nhỏ rải thêm, nối vào bãi gần nhất
+    for (let i = 0, lan = 0; i < (kieu.dao || 0) && lan < 80; lan++) {
+      const dx = rng.int(12, W - 13);
+      const dz = rng.int(12, H - 13);
+      if (Math.hypot(dx - bossCx, dz - bossCz) < bossRad + 13 || tiles[idx(dx, dz)] === FLOOR) continue;
+      const gan = Object.values(diem).sort((a, b) => Math.hypot(a[0] - dx, a[1] - dz) - Math.hypot(b[0] - dx, b[1] - dz))[0];
+      const xaGan = Math.hypot(gan[0] - dx, gan[1] - dz);
+      if (gan === diem.pre || xaGan < 14 || xaGan > 27) continue;
+      carveDisc(dx, dz, rng.range(3.6, 5.4), defaultWild);
+      carveWindingPath(gan[0], gan[1], dx, dz, 2.2, wob * 0.5, defaultWild, defaultWild, rawSamples);
+      i++;
+    }
+  } else {
   carveWindingPath(sx, sz - 4, sex, sez, pathW, wob * 0.7, defaultWild, defaultWild, rawSamples);
   carveWindingPath(sex, sez, mx + 4, mz + 4, pathW, wob * 0.8, defaultWild, defaultWild, rawSamples);
   carveWindingPath(sx - 4, sz, csx, csz, pathW, wob * 1.1, defaultWild, 230, rawSamples);
@@ -639,6 +810,7 @@ function generateMythicBiomeMaze(seed, L) {
   carveWindingPath(mx, mz - 6, nx, nz, pathW, wob * 0.95, defaultWild, 210, rawSamples);
   carveWindingPath(nex - 4, nez, nx + 4, nz, pathW, wob * 0.95, 165, 210, rawSamples);
   carveWindingPath(nwx, nwz - 3, nx - 3, nz + 3, pathW * 0.92, wob * 0.8, 200, 212, rawSamples);
+  }
 
   // 4 Mật thất / Ngõ cụt bí ẩn cho Trống Đồng Câu Đố & Hũ Kho Báu Thẻ Tre
   const secretAlcoves = [
@@ -651,6 +823,15 @@ function generateMythicBiomeMaze(seed, L) {
     },
     { from: [sex, sez], to: isCoastal || isFloodClash ? [sex - 10, Math.min(H - 10, sez + 13)] : [W - 10, Math.round(H * 0.62)], wild: 185 },
   ];
+  if (kieu || guong) {
+    // Bố cục riêng: ngõ cụt đi từ bãi ra phía rìa map
+    [[csx, csz], [swx, swz], [nex, nez], [sex, sez]].forEach(([ax, az], i) => {
+      const huong = Math.atan2(az - H / 2, ax - W / 2) + (i % 2 ? 0.55 : -0.55);
+      const xaR = 9 * kPhong + 9;
+      const den = [Math.round(ax + Math.cos(huong) * xaR), Math.round(az + Math.sin(huong) * xaR)];
+      secretAlcoves[i].to = [Math.max(10, Math.min(W - 11, den[0])), Math.max(10, Math.min(H - 11, den[1]))];
+    });
+  }
   for (const al of secretAlcoves) {
     carveWindingPath(al.from[0], al.from[1], al.to[0], al.to[1], isCutaway ? 1.95 : 2.2, 1.6, al.wild, al.wild, rawSamples);
     carveDisc(al.to[0], al.to[1], 3.6, al.wild);
@@ -658,10 +839,11 @@ function generateMythicBiomeMaze(seed, L) {
   }
 
   // Tiền sảnh & Cầu Đá Tử Khí dẫn vào Huyệt Boss
-  const preBossZ = bossCz + Math.round(bossRad) + 11;
   carveDisc(bossCx, preBossZ, 5.4, 178);
-  carveWindingPath(nwx, nwz, bossCx, preBossZ + 1, pathW, 1.8, 195, 178, rawSamples);
-  carveWindingPath(nx - 4, nz, bossCx + 3, preBossZ - 1, pathW * 0.95, 2.2, 210, 178, rawSamples);
+  if (!kieu) {
+    carveWindingPath(nwx, nwz, bossCx, preBossZ + 1, pathW, 1.8, 195, 178, rawSamples);
+    carveWindingPath(nx - 4 * sg, nz, bossCx + 3 * sg, preBossZ - 1, pathW * 0.95, 2.2, 210, 178, rawSamples);
+  }
 
   const gateTz = bossCz + Math.round(bossRad) + 1; // 1 hàng kết giới chuẩn
   carveRect(bossCx - 2, gateTz + 1, bossCx + 1, preBossZ, 125);
@@ -679,8 +861,8 @@ function generateMythicBiomeMaze(seed, L) {
         const tz = midCz + dz;
         if (!inBounds(tx, tz, 4)) continue;
         // Trục sông chảy theo phương Đông Bắc <-> Tây Nam (vuông góc với hướng tiến Đông Nam -> Tây Bắc)
-        const alongRiver = (dx - dz) * Math.SQRT1_2;
-        const acrossRiver = (dx + dz) * Math.SQRT1_2;
+        const alongRiver = (sg * dx - dz) * Math.SQRT1_2;
+        const acrossRiver = (sg * dx + dz) * Math.SQRT1_2;
         const riverHalfW = biome === 'trang_an' ? 3.8 : 3.2;
         const bridgeHalfW = biome === 'trang_an' ? 2.4 : 2.2;
         if (Math.abs(acrossRiver) <= riverHalfW && Math.abs(alongRiver) <= 13.5) {
@@ -698,9 +880,9 @@ function generateMythicBiomeMaze(seed, L) {
     bridgeZone = {
       cx: (midCx + 0.5) * ts,
       cz: (midCz + 0.5) * ts,
-      dirX: -Math.SQRT1_2,
+      dirX: -sg * Math.SQRT1_2,
       dirZ: -Math.SQRT1_2,
-      riverDirX: Math.SQRT1_2,
+      riverDirX: sg * Math.SQRT1_2,
       riverDirZ: -Math.SQRT1_2,
       span: (biome === 'trang_an' ? 8.4 : 7.2) * ts,
       width: (biome === 'trang_an' ? 4.8 : 4.4) * ts,
@@ -870,6 +1052,29 @@ function generateMythicBiomeMaze(seed, L) {
     landmarkRoom.center = [(midCx + 5.5) * ts, (midCz + 5.5) * ts];
   }
 
+  // Map 31–50: chỗ nào là vực, nước hay mây do rieng.vuc quyết định
+  const laVuc = (() => {
+    if (!RIENG) return null;
+    const [loai, v] = Array.isArray(RIENG.vuc) ? RIENG.vuc : [RIENG.vuc];
+    if (loai === 'het') return () => true;
+    const vien = (x, z, n) => x < n || z < n || x > W - 1 - n || z > H - 1 - n;
+    if (loai === 'ho') return v ? (x, z) => Math.hypot(x - midCx, z - midCz) < 19 : (x, z) => vien(x, z, 12); // hồ quanh kỳ quan, hoặc hào ngoài thành
+    if (loai === 'bac') return (x, z) => Math.sin(((Math.hypot(x - midCx, z - midCz) + (fbm2(x * 0.6, z * 0.6) - 0.5) * 9) / v) * Math.PI * 2) > -0.15; // từng bậc ruộng
+    if (loai === 'dam') return (x, z) => fbm2(x * 0.75, z * 0.75) < v;
+    if (loai === 'xa') {
+      const d = new Uint8Array(W * H).fill(99);
+      let q = [];
+      tiles.forEach((t, k) => t === FLOOR && ((d[k] = 0), q.push(k)));
+      for (let i = 1; i <= v; i++) {
+        const n = [];
+        for (const k of q) for (const t of [k - 1, k + 1, k - W, k + W]) if (d[t] === 99) (d[t] = i), n.push(t);
+        q = n;
+      }
+      return (x, z) => d[idx(x, z)] > v; // xa đường đi thì sụt xuống vực
+    }
+    return () => false;
+  })();
+
   // Phân loại chất liệu vách chắn (wallKind) theo bản sắc từng thắng cảnh huyền sử:
   for (let tz = 0; tz < H; tz++) {
     for (let tx = 0; tx < W; tx++) {
@@ -884,6 +1089,10 @@ function generateMythicBiomeMaze(seed, L) {
         continue;
       }
 
+      if (laVuc) {
+        wallKind[k] = laVuc(tx, tz) ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
+        continue;
+      }
       const n1 = fbm2(tx * 0.75, tz * 0.75);
       const n2 = fbm2(tx * 1.8 + 37, tz * 1.8 + 15);
 
@@ -926,18 +1135,18 @@ function generateMythicBiomeMaze(seed, L) {
         wallKind[k] = nearVillage && n1 > 0.48 ? WALL_KIND_LOW : WALL_KIND_JUNGLE;
       } else if (isArchipelago) {
         // Hồi 3 Biển Đảo (Map 21 -> 28): Quần đảo vịnh biển, rạn san hô, hải đăng & núi lửa ngầm (0% tường gạch đỏ!)
-        const rdx = tx - midCx;
+        const rdx = sg * (tx - midCx);
         const rdz = tz - midCz;
         const acrossSea = (rdx + rdz) * Math.SQRT1_2;
         const alongSea = (rdx - rdz) * Math.SQRT1_2;
         const seaWave = Math.sin(alongSea * 0.15) * 2.5;
         if (biome === 'dao_hai_dang' || biome === 'dao_hoa_da') {
           // Mũi Đảo Hải Đăng & Vách Đảo Hòn Vọng Phu: toàn bộ sườn Đông Bắc và rìa đảo mở thẳng ra mặt biển Đông sóng vỗ
-          const openCoast = tx - tz > 8 || tx < 13 || tz < 13 || tx > W - 14 || tz > H - 14;
+          const openCoast = latX(tx) - tz > 8 || tx < 13 || tz < 13 || tx > W - 14 || tz > H - 14;
           wallKind[k] = openCoast || dBoss <= bossRad + 7.8 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
         } else if (isWaterCross) {
           // Cửa biển Rừng Đước / Lạch ghềnh Nghĩa Địa Thuyền / Khe Dung Nham Núi Lửa Ngầm
-          const inChannel = Math.abs(acrossSea + seaWave) <= 7.4 || tx < 12 || tz < 12 || tx > W - 13 || tz > H - 13;
+          const inChannel = Math.abs(acrossSea + seaWave) <= (BC.songRong || 7.4) || tx < 12 || tz < 12 || tx > W - 13 || tz > H - 13;
           wallKind[k] = inChannel || dBoss <= bossRad + 7.8 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
         } else {
           // Vịnh núi đá vôi Hạ Long / Rừng San Hô / Vườn Rong Biển Sâu: các đảo đá vảy rồng & gò san hô nổi giữa mặt biển/lòng vịnh
@@ -953,17 +1162,17 @@ function generateMythicBiomeMaze(seed, L) {
       } else if (isOpenRiverland) {
         // Hồi 2 Sông Nước (Map 11 -> 19): Tạo lòng sông / kênh / hào nước liền dải mềm mại (KHÔNG tạo ô vũng lẻ tẻ răng cưa!),
         // hai bên bờ là triền cát / gò đất tự nhiên liền mạch (WALL_KIND_JUNGLE) nối khít C0 xuống mặt nước!
-        const rdx = tx - midCx;
+        const rdx = sg * (tx - midCx);
         const rdz = tz - midCz;
         const acrossRiver = (rdx + rdz) * Math.SQRT1_2;
         const alongRiver = (rdx - rdz) * Math.SQRT1_2;
         const meander = Math.sin(alongRiver * 0.14) * 2.4;
         if (biome === 'thanh_co_loa' || biome === 'gom_bat_trang') {
           // Hào nước thành Cổ Loa & bến sông Hồng Bát Tràng ôm dọc mạn Đông Bắc và vòng quanh Huyệt Boss
-          wallKind[k] = tx - tz > 10 || dBoss <= bossRad + 7.5 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
+          wallKind[k] = latX(tx) - tz > 10 || dBoss <= bossRad + 7.5 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
         } else if (isWaterCross) {
           // Sông Tam Giang Bạch Hạc / Cửa Đê Vỡ / Kênh Phố Hiến / Lục Đầu Giang: dải sông rộng 26m-30m uốn lượn xuyên qua cầu
-          const inMainRiver = Math.abs(acrossRiver + meander) <= 7.2;
+          const inMainRiver = Math.abs(acrossRiver + meander) <= (BC.songRong || 7.2);
           const inConfluenceBranch = biome === 'bach_hac' && alongRiver > 6 && Math.abs(acrossRiver - 8.5) <= 5.5;
           wallKind[k] = inMainRiver || inConfluenceBranch || dBoss <= bossRad + 7.5 ? WALL_KIND_ABYSS : WALL_KIND_JUNGLE;
         } else {
@@ -1074,7 +1283,7 @@ function generateMythicBiomeMaze(seed, L) {
     viewZ = landmarkRoom.center[1] + 3.6;
   }
 
-  return {
+  const map = {
     seed,
     biome,
     W,
@@ -1102,6 +1311,7 @@ function generateMythicBiomeMaze(seed, L) {
     spineXAt,
     rng,
   };
+  return kieu?.diaLy ? xoayNuaVong(map) : map;
 }
 
 export function generateMaze(seed, L) {

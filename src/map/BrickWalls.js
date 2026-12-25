@@ -31,6 +31,7 @@ export function buildBricks({
   moss = null,
   edge = 0,
   bankProfile = 'forest',
+  bankScale = 0,
   daylight = false,
   moodTier = null,
 }) {
@@ -298,7 +299,7 @@ export function buildBricks({
   });
 
   // Đỉnh của vách đá vôi / bờ đồi tự nhiên (WALL_KIND_JUNGLE)
-  const heightScale = bankProfile === 'cave' ? 1.9 : bankProfile === 'summit' ? 1.6 : bankProfile === 'estuary' ? 0.72 : 1.05;
+  const heightScale = bankScale ? bankScale : bankProfile === 'cave' ? 1.9 : bankProfile === 'summit' ? 1.6 : bankProfile === 'estuary' ? 0.72 : 1.05;
   const touchesNonJungle = (x, z) => {
     for (const ox of [-0.42, 0.42]) {
       for (const oz of [-0.42, 0.42]) {
@@ -381,6 +382,7 @@ export function buildBricks({
               for (const oz of [-0.42, 0.42]) {
                 const ntx = Math.floor((x + ox) / ts);
                 const ntz = Math.floor((z + oz) / ts);
+                if (ntx < 0 || ntz < 0 || ntx >= W || ntz >= H) continue; // rìa map cũng là vực, không dựng gờ
                 if (!map.isWallTile(ntx, ntz) || wallKindOf(ntx, ntz) !== WALL_KIND_ABYSS) return true;
               }
             }

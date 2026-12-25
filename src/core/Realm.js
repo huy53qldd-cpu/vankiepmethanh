@@ -25,6 +25,11 @@ export class Realm {
     return `${this.def.name} tầng ${this.tier}`;
   }
 
+  // Đã tới tầng cuối của cảnh giới cuối, không còn gì để đột phá
+  get isPeak() {
+    return this.realm === REALMS.length - 1 && this.tier === MAX_TIER;
+  }
+
   // EXP cần để lên tầng sau; null khi đã tầng 10 (chờ đột phá)
   get need() {
     return this.tier < MAX_TIER ? this.def.tierExp[this.tier - 1] : null;

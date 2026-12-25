@@ -43,6 +43,7 @@ import { CritFlashPool } from '../vfx/CritFlashPool.js';
 import { ElementalWakePool } from '../vfx/ElementalWakePool.js';
 import { applyTienCanhToTheme, applyTienCanhDecorPass } from '../render/TienCanhPreset.js';
 import { ganTachMau } from '../render/tachMau.js';
+import { ganKhongKhi, khongKhiCua } from '../render/khongKhi.js';
 
 // Theme của map: kết hợp theme gốc + hành (_byElement) + bản sắc riêng của từng thắng cảnh (_byBiome)
 export function themeFor(def) {
@@ -57,7 +58,7 @@ export function themeFor(def) {
   };
   let res = mergeLayer(base, themes._byElement?.[def.element]);
   res = mergeLayer(res, themes._byBiome?.[def.biome]);
-  return ganTachMau(applyTienCanhToTheme(res, def), def.biome);
+  return ganTachMau(ganKhongKhi(applyTienCanhToTheme(res, def), def.biome), def.biome);
 }
 
 // Ghép mọi phần của một map: mê cung, mây mù, nhân vật, quái, đánh thường, VFX.
@@ -155,6 +156,26 @@ const UNIQUE_TITLES_BY_BIOME = {
   cho_dem_pho_hien: 'Phố Hiến Dạ Minh Vương',
   luc_dau_giang: 'Bình Than Thiết Giáp Vương',
   cua_bien_ngu_tinh: 'Trấn Hải Ngư Tinh Vương',
+  dong_van: 'Mã Pì Lèng Dê Đá Vương',
+  mu_cang_chai: 'Nghìn Bậc Ốc Gương Vương',
+  son_doong: 'Địa Uyên Nhện Rêu Chúa',
+  hoang_thanh_hue: 'Mưa Đêm Mối Quỷ Vương',
+  cau_vang: 'Vân Hải Báo Mây Vương',
+  hoang_sa: 'Sóng Dữ Hải Yêu Vương',
+  my_son: 'Tháp Gạch Hỏa Cạp Vương',
+  bau_trang: 'Bạch Sa Dông Vương',
+  tay_nguyen: 'Đại Ngàn Bò Tót Vương',
+  chu_dang_ya: 'Hỏa Sơn Tê Giác Vương',
+  truong_sa: 'Rạn Sâu Hải Yêu Vương',
+  tra_su: 'Trà Sư Bọ Ngựa Vương',
+  than_u_minh: 'U Minh Sói Than Vương',
+  cho_noi: 'Bến Đêm Thử Tinh Vương',
+  oc_eo: 'Phù Nam Heo Vàng Vương',
+  that_son: 'Bảy Núi Gấu Đá Vương',
+  vuon_ngai: 'Mộng Cảnh Ngải Vương',
+  ba_den: 'Dạ Hành Ba Móng Vương',
+  lo_luyen_hon: 'Trấn Lò Hũ Đồng Vương',
+  huyet_rong: 'Nghìn Năm Âm Binh Vương',
 };
 
 function uniqueBossOf(id, mapDef) {
@@ -342,7 +363,7 @@ export class Game {
     yield 0.12;
     this.map = new MapView(world, this.maze, L, this.theme, this.mapDef);
     yield 0.5;
-    applyTienCanhDecorPass(this.map.group, this.theme);
+    applyTienCanhDecorPass(this.map.group, this.theme, this.maze.landmarkCenter);
     this.fog = new Fog(world, this.map, L, this.theme.mist, this.theme.cloudAlpha ?? 1);
     this.nav = new Nav(this.map);
     yield 0.58;
@@ -368,6 +389,7 @@ export class Game {
       L.wallTiles,
       ...(L.rooms || []),
       L.loopChance,
+      ...Object.values(khongKhiCua(this.mapDef.biome)?.boCuc || {}),
     ].join('x');
     this.applyProgress(saved?.layout === this.layoutKey ? saved : {});
     yield 0.64;

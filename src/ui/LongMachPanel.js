@@ -5,13 +5,26 @@ import { renderNpcHeaderHtml } from './npcPortraits.js';
 // Giao diện 5: Địa Đồ Sổ Long Mạch & Chọn Huyệt Mê Trận (Thầy Địa Lý & Cô Lái Đò Lam)
 // Phong cách Cuốn Địa Đồ Giấy Dó - Khảm Đồng Đông Sơn:
 // - Cột trái: Bản đồ Huyệt Rồng Việt Nam chữ S tương tác SVG (click trực tiếp từng huyệt long mạch).
-// - Cột phải: Bộ lọc theo Hồi (Hồi 1 Khởi Nguyên · Hồi 2 Sông Nước · Hồi 3 Biển Đảo), Thẻ Tre Ký Ức & Nút Xuất Phát ngay.
+// - Cột phải: Bộ lọc theo Hồi (5 hồi), Thẻ Tre Ký Ức & Nút Xuất Phát ngay.
 
 const ACT_INFO = [
   { act: 1, min: 1, max: 10, short: 'Hồi 1 · Khởi Nguyên', title: 'HỒI 1 · KHỞI NGUYÊN — RỪNG NÚI TẢN VIÊN (Tầng 1–10 · Dẫn Linh · Đồ Tân Thủ)', color: '#e6b44c' },
   { act: 2, min: 11, max: 20, short: 'Hồi 2 · Sông Nước', title: 'HỒI 2 · SÔNG NƯỚC — MẠCH MÁU SÔNG HỒNG (Tầng 11–20 · Tụ Khí · Hoàng Giai)', color: '#3fd4ff' },
   { act: 3, min: 21, max: 30, short: 'Hồi 3 · Biển Đảo', title: 'HỒI 3 · BIỂN ĐẢO — VỊNH RỒNG HẠ LONG (Tầng 21–30 · Ngưng Thần · Huyền Giai)', color: '#5be8b2' },
+  { act: 4, min: 31, max: 40, short: 'Hồi 4 · Hỏa Diệm', title: 'HỒI 4 · HỎA DIỆM — XƯƠNG SỐNG RỒNG, HÀ GIANG TỚI TÂY NGUYÊN (Tầng 31–40 · Hóa Đạo · Địa Giai)', color: '#ff8a4c' },
+  { act: 5, min: 41, max: 50, short: 'Hồi 5 · Huyền Bí', title: 'HỒI 5 · HUYỀN BÍ — ĐUÔI RỒNG, TRƯỜNG SA TỚI ĐẤT PHƯƠNG NAM (Tầng 41–50 · Chân Tiên · Thiên Giai)', color: '#c79bff' },
 ];
+
+// Hai quần đảo của Việt Nam trên địa đồ: chấm đảo và tên, luôn hiện
+const QUAN_DAO = {
+  hoang_sa: { ten: ['Hoàng Sa', '(Việt Nam)'], dao: [[-9, -4], [-3, -8], [4, -5], [9, 1], [-5, 3], [2, 5]] },
+  truong_sa: { ten: ['Trường Sa', '(Việt Nam)'], dao: [[-10, -7], [-4, -11], [3, -6], [9, -10], [-7, 0], [0, 2], [8, 0], [-3, 7], [5, 8]] },
+};
+const quanDao = ({ ten, dao }, x, y) => `
+  <g class="slm-quan-dao" transform="translate(${x} ${y})">
+    ${dao.map(([a, b]) => `<ellipse cx="${a * 1.7}" cy="${b * 1.5}" rx="3.2" ry="2.1" />`).join('')}
+    ${ten.map((t, i) => `<text x="0" y="${30 + i * 22}" text-anchor="middle">${t}</text>`).join('')}
+  </g>`;
 
 function actOfIndex(idx) {
   return Math.max(1, Math.ceil(idx / 10));
@@ -146,7 +159,7 @@ export class LongMachPanel {
 
   _renderDragonVeinSvg() {
     const total = this.maps.length;
-    const svgH = total > 22 ? 495 : 320;
+    const svgH = total > 30 ? 500 : total > 22 ? 495 : 320;
     // Bố trí đường cong chữ S Long Mạch mượt đều từ Núi Tản Viên -> Châu Thổ Sông Hồng -> Quần đảo Vịnh Hạ Long
     const pts = this.maps.map((m, i) => {
       const t = total > 1 ? i / (total - 1) : 0;
@@ -162,7 +175,8 @@ export class LongMachPanel {
     const clearedPts = pts.filter((p) => p.cleared);
     const activeD = clearedPts.length > 1 ? clearedPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') : '';
 
-    const to = innerHeight <= 480 ? 1.35 : 1; // điện thoại: chấm và số to hơn
+    const day = total > 30; // 50 chấm sát nhau: chỉ ghi số đầu và cuối mỗi Hồi
+    const to = !day && innerHeight <= 480 ? 1.35 : 1; // điện thoại: chấm và số to hơn
     const nodesSvg = pts
       .map((p) => {
         const isBoss = p.m.index % 10 === 0;
@@ -170,20 +184,22 @@ export class LongMachPanel {
         const cls = p.cleared ? 'cleared' : p.open ? 'open' : 'locked';
         const sel = p.m.id === this.focusMapId ? ' focused' : '';
         const labelLeft = p.x > 120;
+        const ghiSo = !day || isBoss || p.m.index === 1;
         return `
           <g class="slm-svg-node ${cls}${sel}" data-node-map="${p.m.id}">
             <circle cx="${p.x}" cy="${p.y}" r="${r + 2.6}" class="ring" />
             <circle cx="${p.x}" cy="${p.y}" r="${r}" class="core" />
-            <text x="${p.x + (labelLeft ? -11.5 : 11.5) * to}" y="${p.y + 3.2}" text-anchor="${labelLeft ? 'end' : 'start'}">${p.m.index}</text>
+            ${ghiSo ? `<text x="${p.x + (labelLeft ? -11.5 : 11.5) * to}" y="${p.y + (day ? 7 : 3.2)}" text-anchor="${labelLeft ? 'end' : 'start'}">${p.m.index}</text>` : ''}
           </g>`;
       })
       .join('');
 
     return `
-      <svg viewBox="0 0 240 ${svgH}" class="slm-dragon-svg" role="img" aria-label="Địa đồ Long Mạch">
+      <svg viewBox="0 0 240 ${svgH}" class="slm-dragon-svg${day ? ' slm-day' : ''}" role="img" aria-label="Địa đồ Long Mạch">
         <path d="${pathD}" class="vein-base" fill="none" />
         ${activeD ? `<path d="${activeD}" class="vein-lit" fill="none" />` : ''}
         ${nodesSvg}
+        ${total > 30 ? quanDao(QUAN_DAO.hoang_sa, 184, svgH * 0.42) + quanDao(QUAN_DAO.truong_sa, 184, svgH * 0.62) : ''}
       </svg>
     `;
   }
@@ -239,7 +255,7 @@ export class LongMachPanel {
         const canEnter = this.allowAll || this.isUnlocked(def);
         const hasLore = this.save.data.lore.includes(def.id);
         const pal = elements.palettes[def.element] || elements.palettes.kim;
-        const giaiLabel = def.index <= 10 ? 'Đồ Tân Thủ' : def.index <= 20 ? 'Hoàng Giai' : 'Huyền Giai';
+        const giaiLabel = def.index <= 10 ? 'Đồ Tân Thủ' : def.index <= 20 ? 'Hoàng Giai' : def.index <= 30 ? 'Huyền Giai' : def.index <= 40 ? 'Địa Giai' : 'Thiên Giai';
         const isFocused = def.id === this.focusMapId;
 
         return `

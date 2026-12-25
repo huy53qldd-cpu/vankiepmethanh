@@ -1,4 +1,5 @@
 import pills from '../data/items/pills.json';
+import { hinhVatPham } from './hinhVatPham.js';
 import { LEVEL, MAX_ACTIVE } from '../core/QuestLog.js';
 import { QUALITIES, giaiOf } from '../items/items.js';
 import { purseHtml } from './itemView.js';
@@ -109,7 +110,7 @@ export class QuestPanel {
     const exp = Math.round(this.game.realm.expUnits(r.exp, map.index));
     const chips = [`<b class="qp-exp">+${exp} tu vi</b>`, `<b><i class="ic tien"></i>${r.coin}</b>`];
     for (const ql of r.items) chips.push(`<b class="qp-do">1 món ${QUALITIES[ql].name} · ${giaiOf(map.index).shortName}</b>`);
-    for (const [id, n] of r.pills) chips.push(`<b class="qp-dan">${PILL_ICON[pills[id].kind] || ''} ${pills[id].name} ×${n}</b>`);
+    for (const [id, n] of r.pills) chips.push(`<b class="qp-dan">${hinhVatPham(id, PILL_ICON[pills[id].kind] || '')} ${pills[id].name} ×${n}</b>`);
     return `<div class="qp-reward">${chips.join('')}</div>`;
   }
 

@@ -1,4 +1,5 @@
 import pills from '../data/items/pills.json';
+import { hinhVatPham } from './hinhVatPham.js';
 import { purseHtml } from './itemView.js';
 import { renderNpcHeaderHtml } from './npcPortraits.js';
 
@@ -182,7 +183,7 @@ export class HerbalistPanel {
       entries.push({
         id: 'mat_ong_rung',
         kind: 'potion',
-        icon: '🍯',
+        icon: hinhVatPham('mat_ong_rung', '🍯'),
         tag: `Nam Dược Trợ Chiến${phim('Q')}`,
         name: p.name,
         delta: `▲ +${Math.round((p.buff?.attackSpeed || 0.25) * 100)}% Tốc đánh trong ${p.buff?.seconds || 10}s`,
@@ -203,7 +204,7 @@ export class HerbalistPanel {
       entries.push({
         id: 'nuoc_gieng_ngoc',
         kind: 'potion',
-        icon: '💧',
+        icon: hinhVatPham('nuoc_gieng_ngoc', '💧'),
         tag: `Linh Tuyền Hồi Khí${phim('R')}`,
         name: p.name,
         delta: `▲ Hồi tức thì ${Math.round((p.restore || 0.35) * 100)}% MP & +${totalOver}% MP duy trì`,
@@ -225,25 +226,27 @@ export class HerbalistPanel {
         if (rk === 'coins') {
           const ok = inv.coins >= need;
           if (!ok) allEnough = false;
-          return `<span class="hl-ing ${ok ? 'ok' : 'lack'}">${ok ? '✓' : '✗'} ${need} Tiền đồng</span>`;
+          return `<span class="hl-ing ${ok ? 'ok' : 'lack'}">${hinhVatPham('tien_dong')}${ok ? '✓' : '✗'} ${need} Tiền đồng</span>`;
         }
         const cur = inv.count(rk);
         const ok = cur >= need;
         if (!ok) allEnough = false;
         const rName = pills[rk]?.name || rk;
-        return `<span class="hl-ing ${ok ? 'ok' : 'lack'}">${ok ? '✓' : '✗'} ${rName} (${cur}/${need})</span>`;
+        return `<span class="hl-ing ${ok ? 'ok' : 'lack'}">${hinhVatPham(rk)}${ok ? '✓' : '✗'} ${rName} (${cur}/${need})</span>`;
       });
 
       const realmHint = k.includes('dan_linh')
         ? 'Hồi 1 (Tầng 1–10) · Đột phá Dẫn Linh ➜ Tụ Khí'
         : k.includes('tu_khi')
           ? 'Hồi 2 (Tầng 11–20) · Đột phá Tụ Khí ➜ Ngưng Thần'
-          : 'Hồi 3 (Tầng 21–30) · Đột phá Ngưng Thần ➜ Hóa Đạo';
+          : k.includes('ngung_than')
+            ? 'Hồi 3 (Tầng 21–30) · Đột phá Ngưng Thần ➜ Hóa Đạo'
+            : 'Hồi 4 (Tầng 31–40) · Đột phá Hóa Đạo ➜ Chân Tiên';
 
       entries.push({
         id: k,
         kind: 'alchemy',
-        icon: '🔮',
+        icon: hinhVatPham(k, '🔮'),
         tag: realmHint,
         name: p.name,
         delta: '▲ Linh Đan Hộ Mệnh Vượt Cửu Trọng Thiên Kiếp',
@@ -274,7 +277,7 @@ export class HerbalistPanel {
       return !k.startsWith('_') && v && typeof v === 'object' && !Array.isArray(v) && v.kind === 'material' && typeof v.name === 'string';
     });
     this.pouchEl.innerHTML = herbKeys
-      .map((hk) => `<span class="sm-herb-chip">🌱 ${pills[hk].name}: <b>${inv.count(hk)}</b></span>`)
+      .map((hk) => `<span class="sm-herb-chip">${hinhVatPham(hk, '🌱')} ${pills[hk].name}: <b>${inv.count(hk)}</b></span>`)
       .join('');
 
     const list = this._buildCatalog();

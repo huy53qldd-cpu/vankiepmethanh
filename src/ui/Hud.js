@@ -254,10 +254,10 @@ export class Hud {
     const need = r.need;
     this.tuviEl.classList.toggle('ready', ready);
     this.tuviEl.querySelector('.text').innerHTML = need
-      ? `${r.name} · ${pct}% <small>${Math.floor(r.exp)}/${need}</small>`
+      ? `${r.name} · ${pct}% <small class="so-tho">${Math.floor(r.exp)}/${need}</small>`
       : ready
-        ? `${r.name} · <b>Chạm để đột phá</b>`
-        : `${r.name} · <small>chờ đột phá</small>`;
+        ? `<span>${r.name}</span> <b>Chạm để đột phá</b>`
+        : `${r.name} · <small>${r.isPeak ? 'viên mãn' : 'chờ đột phá'}</small>`;
   }
 
   // Thanh MP (việc 3.9): ẩn khi chưa có MP (Tán tu)

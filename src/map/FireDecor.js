@@ -7,6 +7,7 @@ import { buildBricks } from './BrickWalls.js';
 import { buildJungle } from './Jungle.js';
 import { glowPools } from './MazeDecor.js';
 import { getBiomeTextureSet } from './BiomeTextures.js';
+import { khongKhiCua } from '../render/khongKhi.js';
 import { hasRoomModel, loadRoomModels, loadRoots, makeRoots, placeRoomModel } from './RoomModels.js';
 import { patchWallOcclusion } from '../render/occlusionFade.js';
 import { splitInstances } from '../render/splitInstances.js';
@@ -360,7 +361,7 @@ function chooseFixtureKind(biome) {
     case 'vuc_ha_long':
       return 'pearl_clam_lamp';
     default:
-      return 'tru_bieu';
+      return khongKhiCua(biome)?.rieng?.den || 'tru_bieu';
   }
 }
 
@@ -407,7 +408,8 @@ export function placeFire(map, theme) {
             biome === 'vuon_rong_sau' ||
             biome === 'nui_lua_ngam' ||
             biome === 'mat_bao_bien_dong' ||
-            biome === 'vuc_ha_long';
+            biome === 'vuc_ha_long' ||
+            !!khongKhiCua(biome)?.rieng;
           if (inCrater || !allowRimPosts) continue;
         }
         const seen = dx > 0 || dz > 0;

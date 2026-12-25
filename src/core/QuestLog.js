@@ -40,6 +40,13 @@ export class QuestLog {
     s.done ||= {};
     s.nextId ||= 1;
     const ok = (q) => q && LEVEL[q.level] && q.reward && isUnlocked(this.mapOf(q)) && (!q.mon || MON[q.mon]);
+    // Tầng đổi loài quái (map 31–50 có quái riêng): việc cũ nhắm loài không còn ở đó thì chuyển sang loài cùng kiểu đánh
+    const doiLoai = (q) => {
+      const pool = q?.mon && this.mapOf(q)?.monsters.pool.filter((id) => MON[id]);
+      if (pool?.length && !pool.includes(q.mon)) q.mon = pool.find((id) => MON[id].ai === MON[q.mon]?.ai) || pool[0];
+    };
+    s.active.forEach(doiLoai);
+    Object.values(s.offers).forEach(doiLoai);
     s.active = s.active.filter(ok);
     for (const l of LEVELS) if (!ok(s.offers[l.id])) delete s.offers[l.id];
     this.state = s;

@@ -1,0 +1,103 @@
+{
+ "_note": "Đơn vẽ toàn cảnh map 31–50 (HUY duyệt ý tưởng 2026-12-25). Mỗi tờ 6 món, 3 cột x 2 hàng. L3..L6 là kỳ quan. Mặt bia Hoàng Sa, Trường Sa để trống, chữ khắc bằng code.",
+ "chung": "Generate one image: a sheet of 6 separate scenery props for a stylised 3D mobile action RPG set in legendary ancient Vietnam. Hand-painted semi-realistic game art, bold chunky shapes that read clearly from far away, rich saturated colour. Every prop is seen from the front and slightly above, whole and upright, standing on nothing, arranged in a clean grid of 3 columns and 2 rows, evenly spaced, not touching each other or the image border. The three props in the top row are TALL and fill their cells from top to bottom. Plain flat solid grey background #808080, no gradient, soft even light, no cast shadow, no ground slab, no frame lines. No text, no letters, no numbers, no living people, no gore, no Chinese or Japanese motifs. ",
+ "to": {
+  "31": {
+   "chat": "Dong Van karst plateau in the far north of Vietnam: sharp charcoal-black and blue-grey stone blades with pink-purple buckwheat flowers",
+   "mon": "(1) a very tall cluster of razor-sharp vertical blades of dark grey limestone, like stone knives, with tiny pink flowers at the foot; (2) a tall leaning jagged karst pinnacle, blue-black, with a small crooked wild peach tree in pink bloom growing from its side; (3) a tall traditional rammed-earth and yin-yang tile highland house corner with a stacked dry-stone wall, dark wood posts and strings of yellow maize hanging under the eaves; (4) a wide mound of pink and purple buckwheat flowers growing between small black rocks; (5) a low stretch of dry-stone fence made of stacked grey rocks; (6) a low woven bamboo back-basket full of buckwheat flowers beside two sharp little rocks"
+  },
+  "32": {
+   "chat": "terraced rice fields of northwest Vietnam in the flooding season: mirror-bright water, wet brown earth edges, fresh young green, pink-blue sky colours",
+   "mon": "(1) a tall steep hillside slice made of eight curving stacked rice terraces, each step a mirror of pink and blue sky; (2) a tall slender highland palm tree with a round crown; (3) a tall wooden highland stilt house with a dark thatched roof and an indigo cloth drying on the rail; (4) a small wooden water mill wheel with a bamboo water pipe, water splashing; (5) a low curved rice-terrace step with mirror water and a neat row of young rice seedlings; (6) a low clump of bright green rice seedlings standing in a little mirror puddle"
+  },
+  "33": {
+   "chat": "a giant jungle growing inside a colossal cave: deep blue-black rock, lit vivid green leaves, pale gold light",
+   "mon": "(1) a colossal round-topped cave stalagmite tower covered with bright green moss and ferns, like a green-robed giant; (2) a very tall thin cave jungle tree reaching upward to the light with a small bright crown; (3) a tall stack of wide disc-shaped cave terraces, dark blue stone with green algae rims; (4) a cluster of big cave begonia and fern leaves, vivid green, edges lit gold; (5) a low group of round white cave pearls in a shallow blue-black rock basin; (6) a low fallen mossy log with small glowing pale mushrooms"
+  },
+  "34": {
+   "chat": "the imperial city of Hue, central Vietnam, Nguyen dynasty: golden-yellow glazed tiles, vermilion lacquer columns, grey wet brick, soft violet drizzle light",
+   "mon": "(1) a tall vermilion lacquered wooden column with gilded Vietnamese dragon-and-cloud carving on a grey stone base, a piece of golden tiled eave on top; (2) a tall gate pier of old ochre plaster inlaid with colourful broken porcelain mosaic, small golden tiled roof on top; (3) a tall old frangipani tree with crooked bare branches and white-yellow flowers; (4) one of the great bronze dynastic urns of Hue: a huge round dark bronze urn with three legs and two handles, relief of mountains and rivers; (5) a low section of old lichen-stained ochre palace wall with golden tiles along the top; (6) a low round blue-and-white porcelain pot with a small trimmed bonsai and fallen yellow petals"
+  },
+  "35": {
+   "chat": "a golden sky bridge above white clouds in the mountains of Da Nang, legendary style: bright gold, weathered grey-green stone, white mist",
+   "mon": "(1) a gigantic weathered ancient stone hand rising straight up from a rocky wrist, fingers open and curved as if lifting something, cracked grey stone with green moss, solemn; (2) a tall slim golden railing pylon with a curved lotus-bud top and a flowing golden silk ribbon; (3) a tall misty mountain pine with flat layers of branches and white cloud wrapped at the foot; (4) a dense bed of violet and pink lobelia and chrysanthemum flowers; (5) a low curved piece of shining golden bridge railing; (6) a low puff of thick white cloud with soft blue shadow"
+  },
+  "36": {
+   "chat": "Hoang Sa islands of Vietnam at red-gold sunrise: white coral sand, deep red and gold light, dark indigo sea wood",
+   "mon": "(1) a tall traditional wooden sailing boat of the old Vietnamese Hoang Sa fleet with a big warm red-brown square sail, seen from the front side; (2) a tall windswept coconut-like island tree with silver-green leaves on a sandy root mound; (3) a tall wooden watch post of tied poles with a long plain red banner with gold border, no symbol on it; (4) a mound of white coral rocks with a few red and gold shells; (5) a low white coral sand hump with trailing green beach vine and purple flowers; (6) a low group of round sea turtles resting on white sand"
+  },
+  "37": {
+   "chat": "My Son Cham brick towers in the jungle at dusk: glowing terracotta red brick, dark green vines, ember orange light inside the cracks",
+   "mon": "(1) a tall ruined Cham brick tower with stepped tiers and pointed arches, terracotta red, vines on one side, warm ember glow inside the doorway; (2) a tall broken Cham brick wall fragment with a carved sandstone pilaster and warm glowing cracks; (3) a tall sandstone relief slab of a graceful fully dressed Cham apsara dancer in long skirt and high crown; (4) a sandstone guardian lion statue of Champa, seated, chubby and proud; (5) a low heap of fallen red bricks with creeping green vines and embers between; (6) a low round carved sandstone altar base with lotus petals"
+  },
+  "38": {
+   "chat": "white desert dunes of south-central Vietnam at blazing noon: dazzling cream-white sand, sharp cobalt-blue shadow, a few pink lotus",
+   "mon": "(1) a tall curling white sand dune crest shaped like a breaking wave, cobalt-blue shadow on one side; (2) a tall thin casuarina tree bent by the wind with feathery green needles; (3) a tall wind-carved pillar of pale cream and orange sandstone with thin layers; (4) a group of tall pink lotus flowers with big blue-green leaves; (5) a low rippled white sand mound with blue shadow; (6) a low tuft of silver-green desert grass with a small purple flower"
+  },
+  "39": {
+   "chat": "Central Highlands of Vietnam: brick-red basalt earth, blazing yellow wild sunflowers, dark carved wood",
+   "mon": "(1) a tall ceremonial Central Highlands new-year pole: bamboo pole with carved, painted red-black-white geometric bands and hanging tassels; (2) a tall carved wooden tomb-house style guardian statue of a seated thinking person, rough dark wood; (3) a very tall kapok tree with a straight pale spiny trunk and wide flat branches with red flowers; (4) a huge bush of blazing yellow wild sunflowers with dark green leaves; (5) a low row of five round bronze gongs hanging from a wooden beam; (6) a low group of tall brown ceramic rice-wine jars with bamboo straws"
+  },
+  "40": {
+   "chat": "the crater of an awakened volcano: glossy red-ochre rock, brilliant gold-white fire, NOT black",
+   "mon": "(1) a tall twisted spire of glossy red-ochre volcanic glass with gold-white fire running up its edges; (2) a tall column of roaring gold-white flame shaped like phoenix tail feathers; (3) a tall arch of red-orange volcanic rock with golden drips; (4) a cluster of large hexagonal red basalt columns, tops glowing gold; (5) a low crusted puddle of white-gold molten rock with a red rim; (6) a low heap of giant glowing phoenix feathers, red, orange and gold"
+  },
+  "41": {
+   "chat": "Truong Sa islands of Vietnam at brilliant noon: cream sand, turquoise, deep navy, sun-white stone, fresh green",
+   "mon": "(1) a tall thick storm-proof island tree (heliotrope tree) with silver-green dense round crown and twisted trunk; (2) a tall sea-almond tree (Barringtonia) with broad shiny leaves, hanging square green fruits and pink-white fluffy flowers; (3) a tall whitewashed round stone lighthouse of old style with a warm lamp on top; (4) a big branching colony of golden and turquoise coral half out of the water; (5) a low cream sand bank with a few white seabirds standing; (6) a low ring of turquoise shallow water with coral heads"
+  },
+  "42": {
+   "chat": "melaleuca flooded forest of Tra Su and U Minh: white papery trunks, neon-green duckweed, tea-red water, dim green light",
+   "mon": "(1) a dense group of five very tall straight white papery melaleuca trunks with dark roots at the foot, narrow canopy on top; (2) one very tall leaning white melaleuca trunk with peeling bark, hanging vines and a stork nest; (3) a tall dead white tree with three white storks perched on it; (4) a tangle of dark red-brown roots rising out of duckweed; (5) a low floating carpet of bright neon-green duckweed with a gap of tea-red water; (6) a low narrow wooden sampan covered with duckweed"
+  },
+  "43": {
+   "chat": "burning peat land: white ash ground, charcoal trunks, glowing red embers beneath the crust",
+   "mon": "(1) a tall burnt charcoal-black tree with glowing red cracks inside the trunk and bare branches; (2) a tall broken charred stump with smoke-free red-hot hollow core; (3) a tall slab of cracked peat earth pushed up, white ash on top, glowing red-orange layers inside; (4) a wide mound of white ash with a glowing red crack across it; (5) a low patch of red-hot embers under a broken white crust; (6) a low charred root with small white ash flakes and one fresh green sprout"
+  },
+  "44": {
+   "chat": "floating market of the Mekong delta at night: indigo water, yellow sesbania flowers, warm oil lamps, colourful fruit",
+   "mon": "(1) a tall wooden trading boat bow with painted eyes and a tall bamboo advertising pole hung with pineapples, pumpkins and bananas; (2) a tall floating house on wooden barrels with leaf roof and two warm oil lamps; (3) a tall bush of sesbania with drooping clusters of bright yellow flowers; (4) a small sampan heaped with mangoes, dragon fruit, coconuts and pineapples with one lit lantern; (5) a low raft of purple water hyacinth flowers with round green leaves; (6) a low floating wooden plank jetty piece with a glowing oil lamp"
+  },
+  "45": {
+   "chat": "the lost ancient city of Oc Eo dug out of black mud: gleaming pure gold, old brown brick, black wet earth",
+   "mon": "(1) a tall leaning ancient golden temple pillar with lotus carving, half sunk in black mud; (2) a tall carved sandstone four-armed standing deity statue of ancient Oc Eo style, calm, with gold inlay, mud at the feet; (3) a tall excavation wall slice showing black mud layers, brown bricks and gold pieces sticking out; (4) a heap of gold plates, rings and coins half buried in black mud; (5) a low broken wall of old brown bricks in black mud; (6) a low group of ancient clay pots with gold beads spilling out"
+  },
+  "46": {
+   "chat": "the Seven Mountains of An Giang: giant python-skin pattern stone in brown, black and yellow, palmyra palms",
+   "mon": "(1) a very tall palmyra palm tree with a straight dark trunk and a round fan-leaf crown with fruits; (2) a tall arching coil of a colossal stone python body rising out of the ground, scales patterned brown, black and yellow; (3) a tall rounded granite boulder stack with small bushes and a tiny old brick shrine on top; (4) a wide stone snake-scale ridge, big overlapping scales patterned brown and gold; (5) a low nest of large speckled stone eggs among dry palm leaves; (6) a low clump of dry golden grass with a shed translucent snake skin"
+  },
+  "47": {
+   "chat": "a warm dream of Vietnamese lunar new year: yellow apricot blossom, pink peach blossom, red paper, soft gold light",
+   "mon": "(1) a tall yellow ochna apricot blossom tree (hoa mai) in full bloom, golden yellow petals; (2) a tall pink peach blossom tree (hoa dao) in full bloom with small red lucky envelopes hanging; (3) a tall new year bamboo pole (cay neu) with a leafy top, small clay bells and plain red ribbons; (4) a wooden low table with a clay tea set, a plate of five fruits and green square sticky-rice cakes tied with bamboo string; (5) a low row of potted kumquat trees with bright orange fruits; (6) a low pile of green square banh chung cakes beside a small red wood fire under a pot"
+  },
+  "48": {
+   "chat": "sacred Black Lady Mountain at night: black granite, thousands of small golden oil lamps, thin incense smoke, solemn",
+   "mon": "(1) a tall pile of huge smooth black granite boulders with dozens of small golden oil lamps on every ledge; (2) a tall mossy black stone lamp pillar with many tiers of small oil lamps; (3) a tall old mountain tree with dark leaves and hanging golden lamps; (4) a small stone shrine niche in a black rock with incense and warm golden light, no statue; (5) a low curved row of small clay oil lamps burning on black stone steps; (6) a low bronze incense bowl with burning incense sticks"
+  },
+  "49": {
+   "chat": "a cold dark bronze soul-smelting foundry: black-green bronze, cinnabar red paper charms, pure white soul lights",
+   "mon": "(1) a tall black-green bronze pillar wrapped with heavy chains, blank cinnabar-red paper charm strips hanging; (2) a tall bronze furnace chimney with vents glowing cold white; (3) a tall group of three hanging heavy bronze chains with hooks; (4) a big bronze jar with a sealed lid and blank red paper strips, soft pure white light leaking out; (5) a low round bronze floor grate with white light below; (6) a low cluster of small pure white floating soul lights like soft candle flames without any face"
+  },
+  "50": {
+   "chat": "the Dragon Lair where all the land of Vietnam comes together: floating islands of earth, golden dragon veins, night turning to dawn",
+   "mon": "(1) a tall floating chunk of green karst mountain with a waterfall and glowing golden veins in the rock beneath; (2) a tall floating chunk of red-earth land with a stilt house and palm tree, golden veins beneath; (3) a tall broken stone pillar engraved with sun-star rays and geometric Dong Son bands filled with glowing gold; (4) a coil of golden dragon scales breaking out of the ground, warm gold light; (5) a low cracked stone tile with a river of glowing gold inside the crack; (6) a low cluster of golden lotus buds made of light"
+  },
+  "L3": {
+   "chat": "each landmark keeps its own colours as described, monumental, highly detailed, a memorable silhouette",
+   "mon": "(1) an octagonal grey stone mountain watchtower with Dong Son bronze drum reliefs around the base and a long plain red banner on top, standing on sharp black karst blades; (2) a perfectly round hill made of a dozen rings of rice terraces like stacked mirrors reflecting pink and blue sky, a tiny thatched hut at the summit; (3) a gigantic cave stalagmite tower in the shape of a green mossy robe with jungle trees growing on top and pale gold light falling on it; (4) the Ngo Mon gate of the Hue imperial city of Vietnam: ochre-grey stone base with arched doorways, vermilion wooden pavilion with golden-yellow tiled roofs on top; (5) a slender curved shining golden footbridge carried by two gigantic weathered mossy stone hands rising from white clouds; (6) a massive upright rectangular sovereignty stone stele of pale granite with a completely blank smooth front face framed by carved waves, on a two-step white coral stone base"
+  },
+  "L4": {
+   "chat": "each landmark keeps its own colours as described, monumental, highly detailed, a memorable silhouette",
+   "mon": "(1) a grand complete Cham brick temple tower of My Son, terracotta red, many tiers, glowing warm ember light from door and cracks; (2) a giant white sand dune shaped like a breaking wave frozen above a round blue pond full of pink lotus; (3) a Central Highlands communal rong house with an enormous steep axe-blade shaped thatched roof on wooden stilts, woven geometric patterns; (4) a gigantic phoenix nest of burning golden branches held by three curved red rock claws, brilliant gold-white fire; (5) a massive upright rectangular sovereignty stone stele of white coral stone with a completely blank smooth front face framed by carved sea waves, storm-proof green tree branches on both sides, on a white base; (6) an enormous ancient white melaleuca tree whose roots form a tall arch over tea-red water and neon-green duckweed, stork nests in the crown"
+  },
+  "L5": {
+   "chat": "each landmark keeps its own colours as described, monumental, highly detailed, a memorable silhouette",
+   "mon": "(1) a colossal burnt charcoal tree trunk with a glowing red heart breathing inside a big hollow, white ash around its roots; (2) a very large wooden Mekong trading boat heaped high with pineapples, mangoes, pumpkins and dragon fruit, painted eyes on the bow, tall bamboo pole hung with goods, warm lanterns; (3) an ancient golden temple tilted to one side, half sunk in black mud, brown brick base, gold gleaming; (4) a rocky green mountain peak wrapped by a colossal stone python with brown, black and yellow scales, its calm head resting on top; (5) a traditional three-bay northern Vietnamese wooden house with dark tiled roof, new year peach and apricot blossom trees on both sides, warm light inside, tea table on the porch; (6) a giant magic plant with one huge pale violet flower whose petals softly form a calm sleeping face, dark green leaves"
+  },
+  "L6": {
+   "chat": "each landmark keeps its own colours as described, monumental, highly detailed, a memorable silhouette",
+   "mon": "(1) a steep black granite mountain with a spiral path of thousands of golden oil lamps winding up to a small pagoda roof at the summit; (2) a colossal round black-green bronze cauldron hanging from four heavy chains, blank red paper charms, pure white light inside; (3) a magnificent golden Vietnamese Ly dynasty dragon with a smooth serpent body of many even curves and a flame crest, rising straight up into the air from a round stone altar; (4) a traditional wooden sailing boat of the old Vietnamese Hoang Sa fleet with a large plain red-brown sail and a plain red pennant, sailing toward the viewer; (5) a tall whitewashed stone lighthouse on a coral rock with green storm-proof trees around it; (6) a single gigantic weathered ancient stone hand rising from white clouds, palm facing the viewer with fingers curved forward, grey stone with green moss"
+  },
+  "L7": "Theme: each landmark keeps its own colours as described, monumental, highly detailed, a memorable silhouette; every prop fits fully inside its cell with grey space on all sides. Props: (1) an ancient Funan temple of Oc Eo in the old Indianised style of southern Vietnam, about 1500 years old: a single square brown-brick sanctuary tower with a stepped pyramid roof covered in gold plates and small horseshoe arches, a golden finial, tilted to one side and half sunk in black mud, absolutely no curved tiled roofs and no pagoda eaves; (2) one freestanding giant cream-white sand dune shaped like a breaking wave, cobalt-blue shadow, a small round blue pond with pink lotus at its foot, rounded sandy edges, fully inside its cell; (3) a tall sandstone relief slab of a Cham apsara dancer in a long-sleeved high-necked full-length robe and tall crown, calm and graceful; (4) an old Vietnamese ghe bau sailing boat: broad low wooden hull with painted eyes on the bow and one tall tan-red woven lug sail with bamboo battens, no European rigging; (5) an enormous ancient white melaleuca tree whose roots form a tall arch over tea-red water and neon-green duckweed, stork nests in the crown; (6) a tall bamboo and wood sea beacon with a burning fire basket on top standing on coral rocks."
+ }
+}

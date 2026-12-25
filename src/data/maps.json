@@ -2026,36 +2026,67 @@
         "biome": "rung_duoc_cua_song",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.1,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 21
       },
       "monsters": {
-        "pool": ["quai_m21_cua_bien_giap", "quai_m21_moc_duoc_yeu"],
-        "count": [84, 98],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m21_cua_bien_giap",
+          "quai_m21_moc_duoc_yeu"
+        ],
+        "count": [
+          84,
+          98
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.35,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m21_hai_giai_vuong"],
+        "pool": [
+          "tinh_anh_m21_hai_giai_vuong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_yeu_ho_coc",
       "traps": {
-        "types": ["cot_gai"],
-        "count": [3, 5],
+        "types": [
+          "cot_gai"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_moc",
         "columns": 5,
         "spacing": 2.2,
@@ -2069,7 +2100,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_22",
-      "difficulty": { "hp": 3.65, "atk": 6.1 }
+      "difficulty": {
+        "hp": 3.65,
+        "atk": 6.1
+      }
     },
     {
       "id": "map_22",
@@ -2092,36 +2126,67 @@
         "biome": "nui_da_voi_ha_long",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.4,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 21
       },
       "monsters": {
-        "pool": ["quai_m22_thach_lan_giap", "quai_m22_hai_au_da"],
-        "count": [84, 98],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m22_thach_lan_giap",
+          "quai_m22_hai_au_da"
+        ],
+        "count": [
+          84,
+          98
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.35,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m22_thach_lan_vuong"],
+        "pool": [
+          "tinh_anh_m22_thach_lan_vuong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_yeu_ho_coc",
       "traps": {
-        "types": ["cot_da"],
-        "count": [3, 5],
+        "types": [
+          "cot_da"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_tho",
         "columns": 5,
         "spacing": 2.2,
@@ -2135,7 +2200,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_23",
-      "difficulty": { "hp": 3.839, "atk": 6.511 }
+      "difficulty": {
+        "hp": 3.839,
+        "atk": 6.511
+      }
     },
     {
       "id": "map_23",
@@ -2158,36 +2226,67 @@
         "biome": "nghia_dia_thuyen_co",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.2,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 21
       },
       "monsters": {
-        "pool": ["quai_m23_thiet_mao_linh", "quai_m23_phao_dong_co"],
-        "count": [84, 98],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m23_thiet_mao_linh",
+          "quai_m23_phao_dong_co"
+        ],
+        "count": [
+          84,
+          98
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.35,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m23_soai_giap_co"],
+        "pool": [
+          "tinh_anh_m23_soai_giap_co"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_yeu_ho_coc",
       "traps": {
-        "types": ["cot_loi_dien"],
-        "count": [3, 5],
+        "types": [
+          "cot_loi_dien"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_kim",
         "columns": 5,
         "spacing": 2.2,
@@ -2201,7 +2300,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_24",
-      "difficulty": { "hp": 4.028, "atk": 6.922 }
+      "difficulty": {
+        "hp": 4.028,
+        "atk": 6.922
+      }
     },
     {
       "id": "map_24",
@@ -2224,36 +2326,67 @@
         "biome": "rung_san_ho",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.2,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 21
       },
       "monsters": {
-        "pool": ["quai_m24_san_ho_giap", "quai_m24_sua_linh_quang"],
-        "count": [84, 98],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m24_san_ho_giap",
+          "quai_m24_sua_linh_quang"
+        ],
+        "count": [
+          84,
+          98
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.36,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m24_san_ho_vuong"],
+        "pool": [
+          "tinh_anh_m24_san_ho_vuong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_yeu_ho_coc",
       "traps": {
-        "types": ["cot_nuoc"],
-        "count": [3, 5],
+        "types": [
+          "cot_nuoc"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_thuy",
         "columns": 5,
         "spacing": 2.2,
@@ -2267,7 +2400,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_25",
-      "difficulty": { "hp": 4.217, "atk": 7.333 }
+      "difficulty": {
+        "hp": 4.217,
+        "atk": 7.333
+      }
     },
     {
       "id": "map_25",
@@ -2290,36 +2426,67 @@
         "biome": "dao_hai_dang",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.3,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 21
       },
       "monsters": {
-        "pool": ["quai_m25_thanh_hoa_ve", "quai_m25_linh_hoa_dang"],
-        "count": [86, 100],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m25_thanh_hoa_ve",
+          "quai_m25_linh_hoa_dang"
+        ],
+        "count": [
+          86,
+          100
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.36,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m25_thanh_hoa_tuong"],
+        "pool": [
+          "tinh_anh_m25_thanh_hoa_tuong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_dang_ho_an",
       "traps": {
-        "types": ["cot_lua"],
-        "count": [3, 5],
+        "types": [
+          "cot_lua"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_hoa",
         "columns": 5,
         "spacing": 2.2,
@@ -2333,7 +2500,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_26",
-      "difficulty": { "hp": 4.406, "atk": 7.744 }
+      "difficulty": {
+        "hp": 4.406,
+        "atk": 7.744
+      }
     },
     {
       "id": "map_26",
@@ -2356,36 +2526,67 @@
         "biome": "dao_hoa_da",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.3,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 21
       },
       "monsters": {
-        "pool": ["quai_m26_thach_hoa_binh", "quai_m26_am_thach_phu"],
-        "count": [86, 100],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m26_thach_hoa_binh",
+          "quai_m26_am_thach_phu"
+        ],
+        "count": [
+          86,
+          100
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.36,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m26_thach_ta_vuong"],
+        "pool": [
+          "tinh_anh_m26_thach_ta_vuong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_yeu_ho_coc",
       "traps": {
-        "types": ["cot_da"],
-        "count": [3, 5],
+        "types": [
+          "cot_da"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_tho",
         "columns": 5,
         "spacing": 2.2,
@@ -2399,7 +2600,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_27",
-      "difficulty": { "hp": 4.594, "atk": 8.156 }
+      "difficulty": {
+        "hp": 4.594,
+        "atk": 8.156
+      }
     },
     {
       "id": "map_27",
@@ -2422,36 +2626,67 @@
         "biome": "vuon_rong_sau",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.2,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 21
       },
       "monsters": {
-        "pool": ["quai_m27_hai_xa_rong", "quai_m27_linh_tao_nu"],
-        "count": [86, 100],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m27_hai_xa_rong",
+          "quai_m27_linh_tao_nu"
+        ],
+        "count": [
+          86,
+          100
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.36,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m27_hai_xa_vuong"],
+        "pool": [
+          "tinh_anh_m27_hai_xa_vuong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_yeu_ho_coc",
       "traps": {
-        "types": ["cot_gai"],
-        "count": [3, 5],
+        "types": [
+          "cot_gai"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_moc",
         "columns": 5,
         "spacing": 2.2,
@@ -2465,7 +2700,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_28",
-      "difficulty": { "hp": 4.783, "atk": 8.567 }
+      "difficulty": {
+        "hp": 4.783,
+        "atk": 8.567
+      }
     },
     {
       "id": "map_28",
@@ -2488,36 +2726,67 @@
         "biome": "nui_lua_ngam",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.3,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 21
       },
       "monsters": {
-        "pool": ["quai_m28_nham_giap_giai", "quai_m28_hoa_hai_linh"],
-        "count": [88, 102],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m28_nham_giap_giai",
+          "quai_m28_hoa_hai_linh"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.36,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m28_nham_hai_vuong"],
+        "pool": [
+          "tinh_anh_m28_nham_hai_vuong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_yeu_ho_coc",
       "traps": {
-        "types": ["cot_lua"],
-        "count": [3, 5],
+        "types": [
+          "cot_lua"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_hoa",
         "columns": 5,
         "spacing": 2.2,
@@ -2531,7 +2800,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_29",
-      "difficulty": { "hp": 4.972, "atk": 8.978 }
+      "difficulty": {
+        "hp": 4.972,
+        "atk": 8.978
+      }
     },
     {
       "id": "map_29",
@@ -2554,36 +2826,67 @@
         "biome": "mat_bao_bien_dong",
         "mazeW": 106,
         "mazeH": 106,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.3,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 22
       },
       "monsters": {
-        "pool": ["quai_m29_loi_hai_giap", "quai_m29_loi_dieu_bao"],
-        "count": [88, 102],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m29_loi_hai_giap",
+          "quai_m29_loi_dieu_bao"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.36,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m29_loi_bao_tuong"],
+        "pool": [
+          "tinh_anh_m29_loi_bao_tuong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_hai_dang_ho_an",
       "traps": {
-        "types": ["cot_loi_dien"],
-        "count": [3, 5],
+        "types": [
+          "cot_loi_dien"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_kim",
         "columns": 5,
         "spacing": 2.2,
@@ -2597,7 +2900,10 @@
       },
       "puzzle": "xoay_vong_trong_dong",
       "nextMap": "map_30",
-      "difficulty": { "hp": 5.161, "atk": 9.389 }
+      "difficulty": {
+        "hp": 5.161,
+        "atk": 9.389
+      }
     },
     {
       "id": "map_30",
@@ -2620,36 +2926,67 @@
         "biome": "vuc_ha_long",
         "mazeW": 108,
         "mazeH": 108,
-        "nodes": [9, 9],
+        "nodes": [
+          9,
+          9
+        ],
         "corridorTiles": 6,
         "wallTiles": 2,
         "tileSize": 2,
         "wallHeight": 2.3,
-        "rooms": [6, 7],
-        "roomNodes": [2, 2],
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
         "loopChance": 0.2,
         "fog": true,
         "revealRadius": 22
       },
       "monsters": {
-        "pool": ["quai_m30_long_ve_vuc", "quai_m30_huyen_thuy_su"],
-        "count": [88, 102],
-        "packSize": [6, 10],
+        "pool": [
+          "quai_m30_long_ve_vuc",
+          "quai_m30_huyen_thuy_su"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
         "ranged": 0.36,
         "packGap": 17,
-        "leaders": [3, 4],
-        "attackers": { "melee": 3, "ranged": 2 }
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
       },
       "elites": {
         "count": 3,
-        "pool": ["tinh_anh_m30_giao_ve_truong"],
+        "pool": [
+          "tinh_anh_m30_giao_ve_truong"
+        ],
         "sealsToOpenBoss": 3,
         "gateOpenRange": 7
       },
       "boss": "boss_giao_long_ha_long",
       "traps": {
-        "types": ["cot_bang"],
-        "count": [3, 5],
+        "types": [
+          "cot_bang"
+        ],
+        "count": [
+          3,
+          5
+        ],
         "vfxId": "bay_cot_thuy",
         "columns": 5,
         "spacing": 2.2,
@@ -2662,8 +2999,2013 @@
         "activeRange": 14
       },
       "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_31",
+      "difficulty": {
+        "hp": 5.35,
+        "atk": 9.8
+      }
+    },
+    {
+      "id": "map_31",
+      "index": 31,
+      "name": "Cao nguyên đá Đồng Văn",
+      "biome": "dong_van",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "kim",
+      "theme": "phe_tich",
+      "seed": 30031,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "dong_van",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m31_de_da",
+          "quai_m31_qua_da"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m31_de_da"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_da_tai_meo",
+      "traps": {
+        "types": [
+          "cot_loi_dien"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_kim",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 110,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_32",
+      "difficulty": {
+        "hp": 5.95,
+        "atk": 10.8
+      }
+    },
+    {
+      "id": "map_32",
+      "index": 32,
+      "name": "Ruộng bậc thang Mù Cang Chải",
+      "biome": "mu_cang_chai",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "thuy",
+      "theme": "phe_tich",
+      "seed": 30032,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "mu_cang_chai",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m32_oc_guong",
+          "quai_m32_co_ma"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m32_oc_guong"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_ruong_xa",
+      "traps": {
+        "types": [
+          "cot_nuoc"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_thuy",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 114,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_33",
+      "difficulty": {
+        "hp": 6.172,
+        "atk": 11.433
+      }
+    },
+    {
+      "id": "map_33",
+      "index": 33,
+      "name": "Hang Sơn Đoòng",
+      "biome": "son_doong",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "moc",
+      "theme": "phe_tich",
+      "seed": 30033,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "son_doong",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m33_nhen_hang",
+          "quai_m33_nam_quy"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m33_nhen_hang"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_moc_tinh",
+      "traps": {
+        "types": [
+          "cot_gai"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_moc",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 118,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_34",
+      "difficulty": {
+        "hp": 6.394,
+        "atk": 12.067
+      }
+    },
+    {
+      "id": "map_34",
+      "index": 34,
+      "name": "Tử Cấm Thành Huế",
+      "biome": "hoang_thanh_hue",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "tho",
+      "theme": "phe_tich",
+      "seed": 30034,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "hoang_thanh_hue",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m34_moi_quy",
+          "quai_m34_tac_ke_su"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m34_moi_quy"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_than_cong",
+      "traps": {
+        "types": [
+          "cot_da"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_tho",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 122,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_35",
+      "difficulty": {
+        "hp": 6.617,
+        "atk": 12.7
+      }
+    },
+    {
+      "id": "map_35",
+      "index": 35,
+      "name": "Cầu Vàng trên mây",
+      "biome": "cau_vang",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "kim",
+      "theme": "phe_tich",
+      "seed": 30035,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "cau_vang",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m35_bao_may",
+          "quai_m35_ve_dong"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m35_bao_may"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_dai_bang",
+      "traps": {
+        "types": [
+          "cot_loi_dien"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_kim",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 126,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_36",
+      "difficulty": {
+        "hp": 6.839,
+        "atk": 13.333
+      }
+    },
+    {
+      "id": "map_36",
+      "index": 36,
+      "name": "Hoàng Sa",
+      "biome": "hoang_sa",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "thuy",
+      "theme": "phe_tich",
+      "seed": 30036,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "hoang_sa",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m36_chinh_gai",
+          "quai_m36_cau_gai"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m36_chinh_gai"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_cua_san_ho",
+      "traps": {
+        "types": [
+          "cot_nuoc"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_thuy",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 130,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_37",
+      "difficulty": {
+        "hp": 7.061,
+        "atk": 13.967
+      }
+    },
+    {
+      "id": "map_37",
+      "index": 37,
+      "name": "Thánh địa Mỹ Sơn",
+      "biome": "my_son",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "hoa",
+      "theme": "phe_tich",
+      "seed": 30037,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "my_son",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m37_bo_cap_gach",
+          "quai_m37_cong_lua"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m37_bo_cap_gach"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_voi_gach",
+      "traps": {
+        "types": [
+          "cot_lua"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_hoa",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 134,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_38",
+      "difficulty": {
+        "hp": 7.283,
+        "atk": 14.6
+      }
+    },
+    {
+      "id": "map_38",
+      "index": 38,
+      "name": "Đồi cát Bàu Trắng",
+      "biome": "bau_trang",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "tho",
+      "theme": "phe_tich",
+      "seed": 30038,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "bau_trang",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m38_dong_cat",
+          "quai_m38_kien_su_tu"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m38_dong_cat"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_sau_cat",
+      "traps": {
+        "types": [
+          "cot_da"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_tho",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 138,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_39",
+      "difficulty": {
+        "hp": 7.506,
+        "atk": 15.233
+      }
+    },
+    {
+      "id": "map_39",
+      "index": 39,
+      "name": "Đại ngàn Tây Nguyên",
+      "biome": "tay_nguyen",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "moc",
+      "theme": "phe_tich",
+      "seed": 30039,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "tay_nguyen",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m39_bo_tot",
+          "quai_m39_hong_hoang"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m39_bo_tot"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_vuon_rung",
+      "traps": {
+        "types": [
+          "cot_gai"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_moc",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 142,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_40",
+      "difficulty": {
+        "hp": 7.728,
+        "atk": 15.867
+      }
+    },
+    {
+      "id": "map_40",
+      "index": 40,
+      "name": "Miệng núi lửa Chư Đăng Ya",
+      "biome": "chu_dang_ya",
+      "region": "hoa_diem",
+      "realm": "hoa_dao",
+      "element": "hoa",
+      "theme": "phe_tich",
+      "seed": 30040,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "chu_dang_ya",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m40_te_giac_lua",
+          "quai_m40_ky_giong_lua"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m40_te_giac_lua"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_chu_tuoc",
+      "traps": {
+        "types": [
+          "cot_lua"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_hoa",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 146,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_41",
+      "difficulty": {
+        "hp": 7.95,
+        "atk": 16.5
+      }
+    },
+    {
+      "id": "map_41",
+      "index": 41,
+      "name": "Trường Sa",
+      "biome": "truong_sa",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "thuy",
+      "theme": "phe_tich",
+      "seed": 30041,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "truong_sa",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m41_ca_mao_tien",
+          "quai_m41_muc_nang"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m41_ca_mao_tien"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_ran_bien",
+      "traps": {
+        "types": [
+          "cot_nuoc"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_thuy",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 150,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_42",
+      "difficulty": {
+        "hp": 8.65,
+        "atk": 18.0
+      }
+    },
+    {
+      "id": "map_42",
+      "index": 42,
+      "name": "Rừng tràm Trà Sư, U Minh",
+      "biome": "tra_su",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "moc",
+      "theme": "phe_tich",
+      "seed": 30042,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "tra_su",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m42_bo_ngua_tram",
+          "quai_m42_co_ran"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m42_bo_ngua_tram"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_sau_nam_cheo",
+      "traps": {
+        "types": [
+          "cot_gai"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_moc",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 154,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_43",
+      "difficulty": {
+        "hp": 8.956,
+        "atk": 19.056
+      }
+    },
+    {
+      "id": "map_43",
+      "index": 43,
+      "name": "Đất than cháy ngầm",
+      "biome": "than_u_minh",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "hoa",
+      "theme": "phe_tich",
+      "seed": 30043,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "than_u_minh",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m43_soi_than",
+          "quai_m43_bo_hung_than"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m43_soi_than"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_than_bun",
+      "traps": {
+        "types": [
+          "cot_lua"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_hoa",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 158,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_44",
+      "difficulty": {
+        "hp": 9.261,
+        "atk": 20.111
+      }
+    },
+    {
+      "id": "map_44",
+      "index": 44,
+      "name": "Chợ nổi Cái Răng",
+      "biome": "cho_noi",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "thuy",
+      "theme": "phe_tich",
+      "seed": 30044,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "cho_noi",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m44_chuot_cong",
+          "quai_m44_thoi_loi"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m44_chuot_cong"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_ca_tra_dau",
+      "traps": {
+        "types": [
+          "cot_nuoc"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_thuy",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 162,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_45",
+      "difficulty": {
+        "hp": 9.567,
+        "atk": 21.167
+      }
+    },
+    {
+      "id": "map_45",
+      "index": 45,
+      "name": "Thành cổ Óc Eo",
+      "biome": "oc_eo",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "kim",
+      "theme": "phe_tich",
+      "seed": 30045,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "oc_eo",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m45_heo_vang",
+          "quai_m45_ga_vang"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m45_heo_vang"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_vang_oc_eo",
+      "traps": {
+        "types": [
+          "cot_loi_dien"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_kim",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 166,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_46",
+      "difficulty": {
+        "hp": 9.872,
+        "atk": 22.222
+      }
+    },
+    {
+      "id": "map_46",
+      "index": 46,
+      "name": "Bảy ngọn Thất Sơn",
+      "biome": "that_son",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "tho",
+      "theme": "phe_tich",
+      "seed": 30046,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "that_son",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m46_gau_nui",
+          "quai_m46_than_lan_bay"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m46_gau_nui"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_xa_vuong",
+      "traps": {
+        "types": [
+          "cot_da"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_tho",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 170,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_47",
+      "difficulty": {
+        "hp": 10.178,
+        "atk": 23.278
+      }
+    },
+    {
+      "id": "map_47",
+      "index": 47,
+      "name": "Vườn ngải: giấc mơ Tết",
+      "biome": "vuon_ngai",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "moc",
+      "theme": "phe_tich",
+      "seed": 30047,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "vuon_ngai",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m47_hoa_ngai",
+          "quai_m47_ho_tinh"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m47_hoa_ngai"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_ngai_mau",
+      "traps": {
+        "types": [
+          "cot_gai"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_moc",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 174,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_48",
+      "difficulty": {
+        "hp": 10.483,
+        "atk": 24.333
+      }
+    },
+    {
+      "id": "map_48",
+      "index": 48,
+      "name": "Núi Bà Đen",
+      "biome": "ba_den",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "hoa",
+      "theme": "phe_tich",
+      "seed": 30048,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "ba_den",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m48_cop_ba_mong",
+          "quai_m48_ngai_den"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m48_cop_ba_mong"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_ret_den",
+      "traps": {
+        "types": [
+          "cot_lua"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_hoa",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 178,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_49",
+      "difficulty": {
+        "hp": 10.789,
+        "atk": 25.389
+      }
+    },
+    {
+      "id": "map_49",
+      "index": 49,
+      "name": "Lò luyện hồn",
+      "biome": "lo_luyen_hon",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "kim",
+      "theme": "phe_tich",
+      "seed": 30049,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "lo_luyen_hon",
+        "mazeW": 106,
+        "mazeH": 106,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m49_hu_dong",
+          "quai_m49_chuong_doi"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m49_hu_dong"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_thien_linh_cai",
+      "traps": {
+        "types": [
+          "cot_loi_dien"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_kim",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 182,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
+      "nextMap": "map_50",
+      "difficulty": {
+        "hp": 11.094,
+        "atk": 26.444
+      }
+    },
+    {
+      "id": "map_50",
+      "index": 50,
+      "name": "Huyệt Rồng",
+      "biome": "huyet_rong",
+      "region": "huyen_bi",
+      "realm": "chan_tien",
+      "element": "tho",
+      "theme": "phe_tich",
+      "seed": 30050,
+      "bossEnrage": {
+        "after": 900,
+        "damageMul": 1.3,
+        "defenseMul": 1.3,
+        "moveSpeedMul": 1.3
+      },
+      "layout": {
+        "generator": "mythic_biome_maze",
+        "biome": "huyet_rong",
+        "mazeW": 132,
+        "mazeH": 132,
+        "nodes": [
+          9,
+          9
+        ],
+        "corridorTiles": 6,
+        "wallTiles": 2,
+        "tileSize": 2,
+        "wallHeight": 2.3,
+        "rooms": [
+          6,
+          7
+        ],
+        "roomNodes": [
+          2,
+          2
+        ],
+        "loopChance": 0.2,
+        "fog": true,
+        "revealRadius": 22
+      },
+      "monsters": {
+        "pool": [
+          "quai_m50_am_binh_dau",
+          "quai_m50_dieu_giay",
+          "quai_m46_gau_nui",
+          "quai_m49_chuong_doi"
+        ],
+        "count": [
+          88,
+          102
+        ],
+        "packSize": [
+          6,
+          10
+        ],
+        "ranged": 0.36,
+        "packGap": 17,
+        "leaders": [
+          3,
+          4
+        ],
+        "attackers": {
+          "melee": 3,
+          "ranged": 2
+        }
+      },
+      "elites": {
+        "count": 3,
+        "pool": [
+          "tinh_anh_m50_am_binh_dau"
+        ],
+        "sealsToOpenBoss": 3,
+        "gateOpenRange": 7
+      },
+      "boss": "boss_cao_bien",
+      "traps": {
+        "types": [
+          "cot_da"
+        ],
+        "count": [
+          3,
+          5
+        ],
+        "vfxId": "bay_cot_tho",
+        "columns": 5,
+        "spacing": 2.2,
+        "stagger": 0.8,
+        "radius": 1,
+        "warningTime": 1.0,
+        "upTime": 0.5,
+        "rest": 0.9,
+        "damage": 186,
+        "activeRange": 14
+      },
+      "puzzle": "xoay_vong_trong_dong",
       "nextMap": null,
-      "difficulty": { "hp": 5.35, "atk": 9.8 }
+      "difficulty": {
+        "hp": 11.4,
+        "atk": 27.5
+      }
     }
   ]
 }

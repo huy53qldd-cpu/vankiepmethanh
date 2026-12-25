@@ -1,6 +1,7 @@
 import Q from '../data/quality.json';
 import { Bloom } from './Bloom.js';
 import { datPhanCay } from '../map/Jungle.js';
+import { datPhanCanh } from '../map/CanhRieng.js';
 
 // Mức đồ họa Thấp / Trung / Cao và chế độ Tự chọn (GDD 12.3).
 
@@ -51,6 +52,7 @@ export class Quality {
     this.bloom.setConfig(c.bloom);
     this.vfx.quality = level;
     datPhanCay(c.foliage ?? 1);
+    datPhanCanh(c.foliage ?? 1);
     this.resize();
     this.restartMeasure();
   }
