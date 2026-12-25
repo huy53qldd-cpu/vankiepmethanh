@@ -16,6 +16,25 @@ export class Status {
     this.rootCount = 0;
     this.ccCount = 0;
     this.ccSlowT = 0;
+    this.ccSlow = rules.root.bossSlow;
+    this.yeuT = 0; // Tù và: đang nhận thêm sát thương
+    this.yeu = 0;
+  }
+
+  // Phần sát thương nhận thêm
+  get nhanThem() {
+    return this.yeuT > 0 ? this.yeu : 0;
+  }
+
+  lamYeu(phan, giay) {
+    this.yeu = this.yeuT > 0 ? Math.max(this.yeu, phan) : phan;
+    this.yeuT = Math.max(this.yeuT, giay);
+  }
+
+  // Làm chậm từ skill vũ khí phụ (Phi tiễn lên trùm)
+  lamCham(phan, giay) {
+    this.ccSlow = phan;
+    this.ccSlowT = giay;
   }
 
   get armorMul() {
@@ -28,7 +47,7 @@ export class Status {
 
   get moveMul() {
     if (this.rooted) return 0;
-    const slow = Math.max(this.on.thuy ? EFFECTS.thuy.value[0] : 0, this.on.tho?.slow || 0, this.ccSlowT > 0 ? rules.root.bossSlow : 0);
+    const slow = Math.max(this.on.thuy ? EFFECTS.thuy.value[0] : 0, this.on.tho?.slow || 0, this.ccSlowT > 0 ? this.ccSlow : 0);
     return 1 - slow;
   }
 
@@ -61,6 +80,7 @@ export class Status {
     if (this.mob.dead || this.mob.immune || duration <= 0) return 0;
     if (this.mob.boss) {
       const d = duration * rules.slow.strongDuration;
+      this.ccSlow = rules.root.bossSlow;
       this.ccSlowT = Math.max(this.ccSlowT, d);
       return d;
     }
@@ -153,9 +173,11 @@ export class Status {
     this.rootCount = 0;
     this.ccCount = 0;
     this.ccSlowT = 0;
+    this.yeuT = 0;
   }
 
   update(dt) {
+    if (this.yeuT > 0) this.yeuT -= dt;
     if (this.ccSlowT > 0) this.ccSlowT = Math.max(0, this.ccSlowT - dt);
     for (const k in this.immune) this.immune[k] -= dt;
     for (const k of Object.keys(this.on)) {

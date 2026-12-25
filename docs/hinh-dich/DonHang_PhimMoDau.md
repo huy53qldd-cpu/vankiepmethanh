@@ -32,6 +32,14 @@ Create an image: 16:9 wide cinematic cover painting for the opening film of a mo
 
 Bài học: đơn dài trên 1400 chữ cái hay bị lỗi "having a hard time", nhất là khi sửa tranh cũ. Viết khoảng 1000 chữ cái, mỗi lần sửa một hai chỗ, hoặc mở cuộc mới.
 
+## H9 vẽ lại: đàn tranh Nhật Di (2026-12-25), HUY DUYỆT, đã ghép vào phim
+
+HUY đã chốt mẫu đàn tranh `nhat_di_CHOT.jpg`, nên cảnh 19 phải thay tranh đàn nguyệt cũ. Gửi kèm hai hình: mẫu đàn đã chốt và tranh H9 cũ.
+
+```
+Create an image: 16:9 painterly epic fantasy key art, rich brushwork, glowing halo light. Image 1 is the exact design of the divine zither. Image 2 is the scene and mood to keep. Repaint the scene of image 2 but remove its round lute completely and put the zither of image 1 there instead. The zither floats in the centre of the frame, lying almost level, tilted slightly, seen a little from above so all strings are visible, about half of the frame wide: long slender body, black lacquer with gold trim, pale wood top, sixteen strings on small bridges, a row of Lac birds cut through the side with soft sky-blue light shining out. Soft sky-blue ripples of sound flow from the strings to both sides. Behind it a faint halo of ancient bronze drum rings in the dawn sky. Below: ashes and broken old swords stuck in the ground, and around them fresh green grass and small white flowers begin to grow. Warm hopeful sunrise, tender and bright. No people, no phoenix head, no dragon, no text.
+```
+
 ## 12 tranh còn lại
 
 ### H1 Hồng hoang

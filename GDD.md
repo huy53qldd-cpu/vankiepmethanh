@@ -145,9 +145,9 @@
 - Đánh thường của cung gỗ / đoản kiếm / mảnh ngọc tàn phiến dùng lại cơ chế Cung / Kiếm đồng / Gậy thần, yếu hơn khoảng 20% (số liệu ở mục 5.4).
 
 ### 4.3 Chọn nghề (khi lên Tụ Khí)
-- Đấu sĩ: cận chiến, máu nhiều, sát thương trung bình. Vũ khí chính: Kiếm đồng, Rìu xéo/Côn, Giáo. Vũ khí phụ: Dao găm, Khiên đồng, Tù và.
-- Xạ tiễn: đánh xa. Vũ khí chính: Cung, Nỏ, Phi châm. Vũ khí phụ: Phi tiễn, Lôi châu, Áo tơi lá.
-- Pháp sư: phép. Vũ khí chính: Chuỗi cườm, Quạt lông, Gậy thần. Vũ khí phụ: Quả bầu, Bùa, Hình nhân thế mạng.
+- Đấu sĩ: cận chiến, máu nhiều, sát thương trung bình. Vũ khí chính: Kiếm đồng, Rìu xéo/Côn, Giáo, Song đao. Vũ khí phụ: Dao găm, Khiên đồng, Tù và.
+- Xạ tiễn: đánh xa. Vũ khí chính: Cung, Nỏ, Phi châm, Phi luân. Vũ khí phụ: Phi tiễn, Lôi châu, Áo tơi lá.
+- Pháp sư: phép. Vũ khí chính: Chuỗi cườm, Quạt lông, Gậy thần, Đàn. Vũ khí phụ: Quả bầu, Bùa, Hình nhân thế mạng.
 - Tên vũ khí đã Việt hóa (tên cũ ghi ở mục 14). Vũ khí hiếm và Ultimate: xem 4.5.
 
 ### 4.4 Bộ skill và mốc mở
@@ -186,12 +186,15 @@
 | Đấu sĩ | Kiếm đồng | Gươm Thuận Thiên | Kim Quy | Rùa vàng hiện dưới chân, vạn kiếm khí chém quanh thân |
 | Đấu sĩ | Rìu xéo/Côn | Gậy sắt Phù Đổng | Thánh Gióng | Ngựa sắt phun lửa lao thẳng phía trước, để lại vệt lửa |
 | Đấu sĩ | Giáo | Giáo Tản Viên | Sơn Tinh | Núi đá trồi quanh thân thành vòng, hất tung và choáng quái |
+| Đấu sĩ | Song đao (thần binh Nghịch Lân) | Đánh nhanh, đánh nhiều, mỗi nhát nhẹ. Nhịp 3 xoay hai đao lao tới 3,4 m, chém mọi kẻ địch trên đường, mỗi con tối đa 2 nhát; gặp tường thì dừng |
 | Xạ tiễn | Cung | Cung Lạc Long | Lạc Long Quân | Rồng nước bay theo đường thẳng xuyên mọi mục tiêu |
 | Xạ tiễn | Nỏ | Nỏ thần Liên Châu | An Dương Vương | Mưa vạn tiễn trùm một vùng lớn |
 | Xạ tiễn | Phi châm | ⚠ chưa đặt tên | Bụt | "Khắc nhập": cây tre trăm đốt trói chuỗi quái thành một hàng |
+| Xạ tiễn | Phi luân (thần binh Thái Sơ) | Bay vào 1 mục tiêu rồi nảy tối đa 4 lần giữa các mục tiêu trong 6 m; mỗi lần trúng lại cùng một con thì sát thương lên con đó giảm 20%. Ba nhịp giống nhau. Mạnh đánh đám, yếu đánh đơn |
 | Pháp sư | Chuỗi cườm | Chuỗi Liễu Hạnh | Mẫu Liễu Hạnh | Vùng thanh tẩy: hồi máu bản thân, sát thương quái trong vùng |
 | Pháp sư | Quạt lông | ⚠ chưa đặt tên | Thần Đồng Cổ (thần trống đồng) | Mặt trống đồng hiện lên, phát sóng âm diện rộng |
 | Pháp sư | Gậy thần | Gậy và nón thần Chử Đồng Tử | Chử Đồng Tử | Cắm gậy úp nón tạo thành trì kết giới, quái bên trong chịu sát thương liên tục |
+| Pháp sư | Đàn (thần binh Nhật Di) | Gảy ra năm dây sáng xuyên thẳng 8 m; nhịp 3 vận lâu hơn rồi nổ vùng tròn 3 m quanh mục tiêu |
 
 ### 4.6 MP (năng lượng dùng skill)
 - Số liệu đã duyệt làm số khởi điểm; chỉnh lại khi chơi thử.
@@ -260,38 +263,43 @@ Nguồn chi tiết: docs/BangSkill.xlsx (bản mới nhất). Bảng skill cũ t
 
 | Vũ khí | Nhịp 1 | Nhịp 2 | Nhịp 3 | Hitbox nhịp 3 |
 |---|---|---|---|---|
-| Đoản kiếm, Kiếm đồng | Chém chéo trái trên xuống phải dưới | Chém chéo phải trên xuống trái dưới | Xoay cả người chém ngang | Đoản kiếm: bằng đúng đường kiếm, nhịp 1, 2 góc 180° tầm 2,2 m, nhịp 3 góc 300° tầm 2,4 m (`combo.json`). Kiếm đồng: đo theo động tác khi làm |
+| Đoản kiếm, Kiếm đồng | Kiếm từ trên vai trái chém chéo xuống phải, chân trái bổ tấn | Chân phải bước dài, kiếm từ vai phải phạt ngang sang trái | Bật xoay trọn một vòng, kiếm quét kín quanh thân rồi về thế thủ | Đoản kiếm: bằng đúng đường kiếm, nhịp 1, 2 góc 180° tầm 2,2 m, nhịp 3 góc 300° tầm 2,4 m (`combo.json`). Kiếm đồng: đo theo động tác khi làm |
 | Rìu xéo/Côn (Côn chưa làm) | Kéo rìu ra sau hông, bước chân phải, văng lưỡi ngang bụng từ phải sang trái | Rìu vòng sau lưng trái, hạ thấp rồi hất chéo lên vai phải | Thu người, bật lên, ưỡn cong, bổ rìu qua đầu cắm xuống đất | Vòng 300° 2,6 m → tròn 3,2 m; riêng rìu nhịp 3 mạnh gấp 2, lâu hơn 40% |
-| Giáo | Đâm thẳng, bước dài | Quét ngang 200° bằng cả cây giáo | Bật xoay người rồi đâm bằng sức cả thân, Chim Lạc bay theo mũi | Bề ngang 1 → 1,25m |
-| Cung gỗ, Cung | Bắn nhanh, cung nghiêng phải | Bắn nhanh, cung nghiêng trái | Hạ gối, kéo căng hết cỡ, ghì giữ rồi bắn mũi tên lớn đuôi sáng dài | Mũi tên to hơn 25%. Riêng cung gỗ: nhịp lâu hơn 60% (số tạm) |
-| Nỏ | Loạt 5 mũi, ngang hông phải | Loạt 5 mũi, ngang hông trái | Tì nỏ vào vai, chùn chân, giật lùi cả người | Góc 40° → 50°, vẫn 5 mũi, mỗi mũi to hơn 25% |
-| Phi châm | Tay phải phóng 3 châm | Tay trái phóng 3 châm | Xoay một vòng, hai tay phóng 3 châm lớn | Châm to hơn 25% |
-| Chuỗi cườm | Tay phải đẩy luồng năng lượng | Tay trái đẩy luồng năng lượng | Chuỗi xoay quanh người, hai tay đẩy luồng lớn | Bề ngang 0,8 → 1m |
-| Mảnh ngọc tàn phiến và mọi vũ khí ngọc sau này | Tay trái giữ ngọc, tay phải tung chưởng từ hông | Tay phải tung chưởng từ trên vai | Vận lâu hơn, linh khí ra cả hai tay, hai tay cùng đẩy | Quả cầu sáng hơn, to hơn 25%, đuôi dài hơn |
-| Gậy thần | Vung gậy trái sang phải | Vung gậy phải sang trái | Giơ gậy quá đầu, dồn người bổ tới | Đạn to hơn 25% |
-| Gậy thần hành Thổ | Chống gậy bên phải, gai đá trồi | Chống gậy bên trái, gai đá trồi | Hai tay nện gậy xuống đất, gai đá lớn | Gai to hơn 25% (chỉ để nhìn, đòn luôn trúng 1 quái) |
+| Giáo | Thu giáo sát hông, chân trái phóng dài, đâm cả người thẳng sau mũi giáo | Rút giáo vòng ra sau, sụp thấp rồi quét 200° sát đất | Mượn đà quét bật khỏi đất, xoay trọn một vòng rồi lao xuống đâm xuyên | Bề ngang 1 → 1,25m |
+| Cung gỗ, Cung | Rút tên sau vai, bước dài, mở ngực kéo căng rồi bắn | Trượt xuống tấn quỳ, cung nghiêng ngang bụng, bắn thấp | Bật xoay một vòng rút tên giữa không trung, đáp tấn rộng, giương hết cỡ rồi buông | Mũi tên to hơn 25%. Riêng cung gỗ: nhịp lâu hơn 60% (số tạm) |
+| Nỏ | Loạt 5 mũi, cả người giật lùi, hạ nỏ kéo dây rồi nâng lên ngắm | Loạt 5 mũi ở tấn thấp, giật lùi, nạp lại | Ôm nỏ xoay trọn một vòng, dậm tấn bắn loạt nặng, bị hất trượt lùi | Góc 40° → 50°, vẫn 5 mũi, mỗi mũi to hơn 25% |
+| Phi châm | Kim giấu bên vai trái, bước tới phất ngang mu bàn tay | Tay cao qua đầu quất xuống, tay trái thu về hông | Bật xoay, hai tay tung như hoa nở, đáp xuống một chân khuỵu | Châm to hơn 25% |
+| Chuỗi cườm | Ôm cầu, ngồi về chân sau, bước tới đẩy một chưởng | Cuộn người sang trái, bước chân phải, phất tay áo mở cánh | Vớt khí từ đất, nâng chuỗi hạt qua đầu, thu về ngực rồi dậm bước đẩy song chưởng | Bề ngang 0,8 → 1m |
+| Mảnh ngọc tàn phiến và mọi vũ khí ngọc sau này | Tay phải đẩy chưởng, ngọc bay theo lòng bàn tay | Thân cuộn sang bên kia, đẩy chưởng lần hai | Xoay người nâng ngọc qua đầu, hai tay cùng đẩy | Quả cầu sáng hơn, to hơn 25%, đuôi dài hơn |
+| Gậy thần | Trượng từ sau hông phải vút lên trời gọi sao, bổ chéo sang trái đúng lúc sao rơi | Đổi chân, trượng từ sau hông trái vút lên, bổ chéo sang phải | Bật xoay một vòng vung trượng quanh thân, giơ trượng giữa không trung rồi giáng xuống | Đạn to hơn 25% |
+| Gậy thần hành Thổ | Động tác như trên, gai đá trồi | Động tác như trên, gai đá trồi | Động tác như trên, gai đá lớn | Gai to hơn 25% (chỉ để nhìn, đòn luôn trúng 1 quái) |
+| Song đao | Xoay lưng lấy đà, đao trái chém chéo từ cao xuống, đao phải văng ngược làm đối trọng | Soi gương nhịp 1, đao phải chém | Bật xoay hai vòng, thân ngả như con quay, lao tới trước rồi xoạc rộng vung hai đao | Vòng 1,9 m quanh người suốt quãng lao 3,4 m |
+| Phi luân | Xoay trọn một vòng lấy đà rồi văng bánh xe ngang vai | Như nhịp 1 | Như nhịp 1 | Không đổi |
+| Đàn | Ngả người lấy đà, bước dài gảy xuống | Xoay trọn vòng, gảy hất lên | Bật xoay người, đáp xuống gảy mạnh | Vùng tròn 3 m |
+
+Quạt lông không theo luật 3 nhịp về sát thương, nhưng động tác vẫn luân phiên ba dáng: phất từ trái sang phải; quạt vòng qua đầu hắt từ phải sang trái; xoay trọn một vòng trên mũi chân.
 
 **Vũ khí phụ (có hồi chiêu, mở ở Tụ Khí)**
 | Nghề | Vũ khí | Cơ chế | Hồi chiêu |
 |---|---|---|---|
-| Đấu sĩ | Dao găm | Áp sát địch gần nhất, 2 đòn, cả 2 đòn mang hiệu ứng hành | 4s |
-| Đấu sĩ | Khiên đồng | Hộ thuẫn quanh thân, tăng mạnh thủ 5s; quái đánh trúng bị phản hiệu ứng hành | 10s |
-| Đấu sĩ | Tù và | Thổi tù và, hút quái con trong bán kính lớn về phía bản thân; không áp dụng tinh anh, boss; bản thân +20% thủ trong 3s | 10s |
-| Xạ tiễn | Phi tiễn | Trói 1 địch 3s, quái con xung quanh bị hút dồn về mục tiêu; boss, tinh anh không bị hút | 8s |
-| Xạ tiễn | Lôi châu | Nảy 2 lần rồi nổ vùng tròn, chạm địch thì nổ sớm | 6s |
-| Xạ tiễn | Áo tơi lá | Tàng hình 3s: quái mất mục tiêu, +30% tốc chạy; tấn công thì lộ diện, đòn đầu +50% sát thương; boss chỉ mất mục tiêu 1.5s. Kích hoạt thì tự dừng đánh thường cho tới khi người chơi chạm lại nút đánh | 15s |
-| Pháp sư | Quả bầu | Mở quả bầu, hút quái con về phía bản thân; tới nơi quái bị choáng 1s và chịu sát thương nhẹ (30% công); không áp dụng tinh anh, boss | 10s |
-| Pháp sư | Bùa | Dịch chuyển tức thời theo hướng joystick, sát thương nhỏ tại điểm đến. Game không có nút Lướt nên đây là kỹ năng dịch chuyển tức thời duy nhất. Không đi qua được bẫy | 5s |
-| Pháp sư | Hình nhân thế mạng | Hãm tĩnh thuật: đặt hình nhân rơm (bẫy) tại điểm chỉ định; bẫy VÔ HÌNH với mọi kẻ địch (không né, không nhắm vào), mọi kẻ địch (cả tinh anh, boss) bước vào thì nổ, sát thương lớn diện rộng; tồn tại 15s, tối đa 2 bẫy. Kẻ địch bay (phi hành) KHÔNG vượt qua được, vẫn kích nổ. Kẻ địch lướt: đường lướt chỉ cắt ngang qua bẫy thì không nổ; điểm dừng của cú lướt nằm trong bẫy thì dừng lại và kích nổ | 8s |
+| Đấu sĩ | Dao găm | Lao tới địch gần nhất trong 6 m, đâm 2 nhát (mỗi nhát 1,0 lần công; địch dưới 30% máu thì 1,5). Hạ được thì hồi chiêu còn 1s | 5s |
+| Đấu sĩ | Khiên đồng | Giảm thẳng 40% sát thương nhận vào trong 4s, hết giờ khiên nổ 2,5 m: 1,0 lần công cộng một nửa phần đã đỡ (tối đa 3,0), đẩy lùi; trùm không bị đẩy | 12s |
+| Đấu sĩ | Tù và | Kéo quái trong 14 m về sát mình, quái nhận thêm 25% sát thương trong 4s; tinh anh, trùm không bị kéo, nhận thêm 15% | 11s |
+| Xạ tiễn | Phi tiễn | Lưới xa 10 m, hút mọi quái trong 10 m quanh mục tiêu vào giữa, 1,0 lần công, trói 2,5s; tinh anh không bị hút, trói giảm dần; trùm chậm 30% trong 3s | 9s |
+| Xạ tiễn | Lôi châu | Ném 8 m, chạm địch thì nổ sớm, vùng 3 m, 2,6 lần công, hất văng 3,5 m (tinh anh nửa đường, trùm không) | 6s |
+| Xạ tiễn | Áo tơi lá | Tàng hình 3s (cả trùm mất dấu), +30% tốc chạy, trả lại ngay 1 điểm lướt; đòn đầu khi hiện ra gấp đôi sát thương, nhân thẳng, không tính vào trần %. Tự dừng đánh thường cho tới khi chạm lại nút đánh | 14s |
+| Pháp sư | Quả bầu | Hút quái trong 13 m về trước mặt, choáng 1s, 0,8 lần công; trong 1s xóa mọi vòng đòn từ xa của địch sắp giáng xuống trong vùng. Tinh anh, trùm không bị hút, choáng, vẫn trúng đòn | 10s |
+| Pháp sư | Bùa | Phóng bùa 8 m theo joystick (không giữ thì về quái gần nhất), chặn trước tường. Bấm lại trong 4s thì đổi chỗ, hai đầu cùng nổ 2,5 m, 0,9 lần công; không bấm thì bùa tự nổ | 7s |
+| Pháp sư | Hình nhân thế mạng | Bẫy vô hình dưới chân, tối đa 2, sống 15s, địch bước vào (kể cả tinh anh, trùm, quái bay) thì nổ 3 m, 2,8 lần công; quái đang lao vồ cắt ngang thì không nổ | 8s |
 
 - Quả bầu triệu hồi linh thú theo hành (vong linh, đại thụ, băng hậu, hỏa phụng, tòa thành) tạm GÁC LẠI vì tốn tài nguyên; có thể dùng sau (ví dụ làm Tuyệt chiêu hoặc Ultimate) hoặc bỏ hẳn.
 
 ### 5.3 Phân loại kiểu ngắm (dùng cho mục 9 – Điều khiển)
 Mỗi skill trong JSON phải có trường `aimType` thuộc 1 trong 4 loại:
 - `self` – quanh thân, không cần ngắm (ví dụ Khiên đồng, Quả bầu, Tù và, Áo tơi lá).
-- `direction` – theo hướng / đường thẳng / hình nón (ví dụ Giáo, Nỏ, Chuỗi cườm).
+- `direction` – theo hướng / đường thẳng / hình nón (ví dụ Giáo, Nỏ, Chuỗi cườm, Bùa).
 - `area` – đặt vùng tại một điểm (ví dụ Lôi châu, Hình nhân thế mạng).
-- `dash` – lao tới / dịch chuyển (ví dụ Dao găm, Bùa).
+- `dash` – lao tới / dịch chuyển (ví dụ Dao găm).
 
 ### 5.4 Số liệu ban đầu
 - Toàn bộ số liệu (tốc đánh, tầm, hệ số sát thương, hồi chiêu, thông số hiệu ứng hành) nằm trong docs/BangSkill.xlsx (các sheet Vũ khí chính, Vũ khí phụ, Hiệu ứng hành, Tuyệt chiêu, Nội tại, Ultimate, Thanh nộ). Ô vàng = chủ dự án còn phải điền.
@@ -418,7 +426,7 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Cách tự nhắm theo loại skill:
   - Đánh thường, skill đường thẳng / hình nón (`direction`): bắn về phía mục tiêu.
   - Skill vùng (`area`, ví dụ Lôi châu, Ultimate vùng): đặt vào vị trí mục tiêu. Riêng Hình nhân thế mạng (bẫy): đặt ngay dưới chân nhân vật.
-  - Dao găm (`dash`): lao vào mục tiêu. Bùa (`dash`): theo hướng joystick đang giữ; không giữ joystick thì theo hướng nhân vật đang quay.
+  - Dao găm (`dash`): lao vào mục tiêu. Bùa (`direction`): phóng theo hướng joystick đang giữ, không giữ thì về phía quái gần nhất; bấm lại để đổi chỗ.
   - Skill quanh thân (`self`): không cần ngắm.
 - Đánh thường: giữ nút để đánh liên tục.
 - Quái đang bị tự nhắm làm mục tiêu có vòng tròn trắng ngà dưới chân.
@@ -431,10 +439,10 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 - Ngắm thủ công là TÙY CHỌN trong Cài đặt, mặc định TẮT. Khi bật: giữ và kéo nút skill để chọn hướng / vị trí, thả tay để tung, kéo về giữa nút để hủy.
 - Hệ quả cần lưu ý khi thiết kế boss: phòng boss nên có quái con để tạo áp lực dọn đường; vũ khí đơn mục tiêu (Phi châm) sẽ bắn vào quái con trước khi tới được boss.
 
-### 9.3 Nút Lướt ⚠
-- ⚠ CHỜ HUY CHỐT: bản thiết kế cũ ghi game KHÔNG có nút Lướt, nhưng bản đang chạy có nút LƯỚT 2 lượt ở góc phải. Tạm giữ nút.
-- Bản thiết kế cũ: né đòn bằng cách di chuyển; riêng Pháp sư cầm Bùa có dịch chuyển tức thời, Đấu sĩ cầm Dao găm có áp sát, Xạ tiễn cầm Áo tơi lá có tàng hình để thoát.
-- Vì không có lướt, vòng cảnh báo chiêu của quái và boss hiện ít nhất 0.8s trước khi đánh, vùng cảnh báo đủ nhỏ để chạy bộ thoát được.
+### 9.3 Nút Lướt (HUY chốt 2026-12-24)
+- Game CÓ nút Lướt: tích tối đa 2 lượt, mỗi lượt hồi 4,5 giây, hồi lần lượt. Số ở `src/data/player.json` mục `dash`.
+- Vũ khí phụ vì vậy không còn phải gánh việc né đòn: thiết kế lại toàn bộ ở `docs/ThietKe_VuKhiPhu.md`, HUY duyệt 2026-12-24, đã làm vào game.
+- Vòng cảnh báo chiêu của quái và boss vẫn hiện ít nhất 0.8s trước khi đánh, vùng cảnh báo đủ nhỏ để chạy bộ thoát được.
 
 ---
 
@@ -478,10 +486,34 @@ Nguyên tắc: chỉ số tăng TUYẾN TÍNH và chậm, sức mạnh đến t�
 
 ### 11.2.1 Rìu xéo, Giáo, Chuỗi hạt cườm (Claude làm, 2026-12-22)
 - Hoạt ảnh không dùng clip mà dựng theo bảng tư thế trong `src/render/vo_thuat.js`: hông đi trước, chân bước thật, tay luôn bám cán. Đã đo: hai tay lệch cán không quá 2 cm trong mọi khung hình.
-- Rìu: vệt chém theo đúng lưỡi rìu; nhịp 3 nổ mặt trời Đông Sơn, nứt đất, tinh thể mọc dọc đường nứt.
-- Giáo: mũi khí xoáy ba dải; nhịp 3 có Chim Lạc đục xuyên bay theo mũi giáo.
-- Chuỗi hạt cườm: khí tụ thành mặt trống đồng, chuỗi hạt mã não xoắn quanh luồng sáng 10 m rồi đứt dây văng ra; nhịp 3 có mặt trống lớn dưới chân, hai chuỗi hạt xoắn đôi.
+- Rìu: xem 11.2.4 (bản mặt trời Đông Sơn ở nhịp 3 đã bỏ).
+- Giáo: mũi khí xoáy ba dải; nhịp 3 xoay trên không rồi đâm xuống (chim đã bỏ, mục 11.2.2).
+- Chuỗi hạt cườm: khí tụ thành xoáy sáng trước lòng bàn tay, chuỗi hạt mã não xoắn quanh luồng sáng 10 m rồi đứt dây văng ra; nhịp 3 có xoáy lớn dưới chân, hai chuỗi hạt xoắn đôi (mặt trống đồng đã bỏ, theo luật 11.2.2).
 - Đủ 5 hành, đủ 3 mức đồ họa. Ảnh: `docs/anh-chup/vfx_riu_giao.jpg`, `docs/anh-chup/vfx_chuoi_cuom.jpg`.
+
+### 11.2.2 Song đao, Phi luân, Đàn (Claude làm theo yêu cầu HUY, 2026-12-24)
+- Dáng đứng, chạy, đánh ở `src/render/bien_dao.js` và `src/render/weapons/bo_vo.js` (xem 11.2.3); tay bám vũ khí tính bằng `src/render/tay_nam.js`. Đàn làm theo clip HUY gửi.
+- **Đánh thường không đưa Chim Lạc, mặt trống vào (HUY, 2026-12-24).** Hiệu ứng hiện tại theo mục 11.2.4.
+- Song đao: hai nhát trăng khuyết nghiêng ngược nhau, nhịp 3 vành đao xoáy theo đường lao. Phi luân: bánh xe lưỡi trăng bay vòng cung, chạm con nào cắt một nhát quanh con đó (đường tính trúng đòn vẫn thẳng như cũ). Đàn: dây sáng và ba lưỡi trăng thiên thanh phóng ra, nhịp 3 vòng sóng lớn trên đám quái. Giáo: mũi thương khí, một vòng quét rộng, nhịp 3 xoay trên không rồi đâm xuống.
+- Quái trúng đòn chỉ ửng nhẹ 0,16 giây, không đổi thành khối màu đặc.
+- Đàn trong trận dùng model đàn tranh thật (`src/render/dan_nhat_di.js`), thu còn 1,07 m. HUY chọn cách cầm ngày 2026-12-25: ôm chéo trước người, tay trái nắm mép dưới, đầu đàn chếch qua vai trái, tay phải gảy. Nhịp 1 gảy rồi văng tay ra ngoài, nhịp 2 xoay một vòng rồi gảy hất lên, nhịp 3 nhảy xoay rồi vuốt dọc dây từ đầu đàn xuống đuôi đàn. Ảnh: `docs/anh-chup/dang_dan_tranh.jpg`.
+
+### 11.2.3 Động tác 15 vũ khí và hiệu ứng Gậy thần (Claude làm lại theo yêu cầu HUY, 2026-12-25)
+- **Động tác mọi vũ khí** (đứng thủ, đứng nghỉ, chạy, ba nhịp đánh) nằm chung một bảng `src/render/bien_dao.js` (riêng ba nhịp đánh của Kiếm và Đoản kiếm dùng clip người thật như bản cũ, xem 11.2.4), máy tính ở `src/render/vo_thuat.js`. Muốn chỉnh dáng nào thì sửa bảng, không sửa máy tính.
+- Nguyên tắc: hông đi trước, vai theo sau, vũ khí đi cuối; chân bước thật và bàn chân đứng yên lúc chạm đất; nhịp nào cũng kết thúc giữa một động tác đang chảy để nhịp sau nối vào; nhịp 3 có bật nhảy hoặc xoay trọn vòng.
+- Đã đo cả Nam lẫn Nữ, đủ 15 món: cổ tay gập không quá 45°, tay không rời vũ khí, không có quãng đứng đơ giữa hai nhịp. Thời điểm trúng đòn, tốc độ đánh, sát thương KHÔNG đổi.
+- **Gậy thần**: khối chung `src/vfx/effects/_khoi/thien_phat.js`. Mũi thương ánh sáng từ trời cắm xéo xuống, chạm đất nổ khối lớn, nứt đất, mọc vành tinh thể; Thổ là chùm gai đá trồi lên dưới chân quái. Nhịp 3 có ba mũi. Không chim, không mặt trống.
+- Ảnh: `docs/anh-chup/dong_tac_can_canh.jpg`, `docs/anh-chup/danh_thuong_15_mon.jpg`.
+
+### 11.2.4 Hiệu ứng đánh thường đậm nét, động tác Rìu và Song đao (Claude làm lại theo yêu cầu HUY, 2026-12-25)
+- HUY chê: rìu xấu; dáng cầm song đao không có vẻ nam tử; kiếm cũ đẹp, kiếm mới xấu; toàn bộ hiệu ứng nhạt nhòa, không có điểm nhấn.
+- **Kiếm và Đoản kiếm: giữ động tác CŨ** (clip người thật). Không làm lại hai món này nếu HUY không yêu cầu.
+- **Rìu**: ba nhịp dựng theo số đo trích từ động tác người thật, không tự nghĩ dáng. Nhịp 1 bổ chéo từ trên vai, nhịp 2 hất ngược từ thấp lên, nhịp 3 bật nhảy xoay người bổ cắm đất. Thế thủ chân mở rộng, rìu hạ bên hông.
+- **Song đao**: thế thủ tấn rộng, đao phải giơ ngang tai, đao trái chĩa trước; đứng nghỉ hai tay buông, mũi đao xuống đất; chạy hai đao kéo xuôi sau hông.
+- **Luật hiệu ứng đánh thường**: mỗi nhịp có đúng MỘT điểm nhấn (nhát chém to bản hoặc khối nổ có lõi trắng), màu đậm đặc của hành, viền tối cho nổi khối; nhịp 3 lớn hơn hẳn hai nhịp đầu; chớp nhanh rồi tắt gọn. Khối chung: `_khoi/dam_net.js` (nhát chém, khối nổ, mũi tên khí, vòng đất), `_khoi/don_chem.js`, `_khoi/don_bay.js`.
+- CẤM ở đánh thường: Chim Lạc, mặt trống, mặt trời Đông Sơn, vân ô tổ ong (nhìn như mai rùa), vòng xám mảnh, chớp trắng xóa cả vùng.
+- Chất khối nổ theo hành: Kim nét cọ sắc, Mộc nét cọ có lá, Thủy tia nước toé, Hỏa ngọn lửa, Thổ mảng đá vát.
+- Đủ 5 hành, đủ 3 mức đồ họa. Thời điểm trúng đòn, tốc độ đánh, sát thương KHÔNG đổi. Ảnh: `docs/anh-chup/danh_thuong_15_mon.jpg`, `docs/anh-chup/dang_riu_song_dao.jpg`.
 
 ### 11.3 Asset 3D và animation
 - Giai đoạn 1: nhân vật, quái dùng model low-poly miễn phí bản quyền CC0 (ví dụ Quaternius, Kenney) hoặc tự dựng bằng khối hình học. Map dựng từ khối module (tường, sàn, cột) có texture đơn giản. Asset miễn phí phần lớn mang phong cách châu Á chung chung: phải tự làm texture hoa văn Việt và chỉnh trang phục cho đúng mục 10.1.
@@ -799,3 +831,15 @@ Map 1–10 đầy đủ + thiên kiếp lên Tụ Khí + chọn nghề + đủ �
 | 2026-12-24 | 1, 8 | HUY: chữ tên game chỉ có bốn chữ thật đẹp, không kèm rồng, tiên hay thần binh. Duyệt mẫu trắng ngọc ngả vàng (`ten_d_ngoc_vang.webp`) |
 | 2026-12-24 | 5, 11 | HUY: mức "ít nhất 75% khung" chỉ dành cho vũ khí lớn. Món nhỏ ngoài đời thì trên đài cũng phải nhỏ: chuỗi hạt khoảng nửa màn, mảnh ngọc khoảng một phần ba, đoản kiếm và châm ngắn hơn hẳn đại kiếm. Bỏ vòng sáng trơn bao quanh mảnh ngọc. |
 | 2026-12-24 | 5, 11 | HUY: Táng Tinh Châm trên đài chỉ bày 3 cây, một cây lớn nhất đang phi tới gần, hai cây theo sau sắp phi tới, để không nhầm với quạt. |
+| 2026-12-24 | 9.3 | HUY: giữ nút Lướt, tích tối đa 2 lượt, mỗi lượt hồi 4,5 giây (trước 2,4) |
+| 2026-12-24 | 5.2 | HUY: vũ khí phụ trước đây thiết kế khi chưa có Lướt nên phải làm lại toàn bộ. Bảng mới ở `docs/ThietKe_VuKhiPhu.md`, chờ duyệt mới sửa game |
+| 2026-12-24 | 5.2, 5.4 | HUY yêu cầu cân lại sát thương mọi vũ khí chính. Số mới ở `src/data/skills/main_weapons.json`, `src/data/combo.json`; Excel CHƯA cập nhật theo, không chạy `tools/excel_sang_json.py` |
+| 2026-12-24 | 4.3, 5.2 | HUY thêm 3 vũ khí chính: Song đao (Nghịch Lân), Phi luân (Thái Sơ), Đàn (Nhật Di); mở chơi được ở Đài Thần Binh |
+| 2026-12-24 | 5.2, 9.3 | HUY duyệt bảng 9 vũ khí phụ mới. Tầm gom quái phải xa thì mới có ý nghĩa: Phi tiễn 10 m, Quả bầu 13 m, Tù và 14 m. Game không có đạn bay thật nên "nuốt đạn" của Quả bầu là xóa vòng cảnh báo đòn từ xa |
+| 2026-12-24 | 11.2.2 | HUY chê hiệu ứng và động tác đánh thường của Song đao, Phi luân, Đàn, Giáo; yêu cầu làm lại hết, đánh thường không đưa chim cò vào. Đã làm lại cả bốn món |
+| 2026-12-24 | 11.2.2 | HUY: bỏ chim ở đánh thường của các vũ khí còn lại. Đã bỏ ở Kiếm nhịp 3 và Gậy thần nhịp 3 |
+| 2026-12-25 | 5.2.1, 11.2.3 | HUY yêu cầu làm lại toàn bộ hiệu ứng Gậy thần và toàn bộ động tác của mọi vũ khí. Đã làm lại 15 món cho cả Nam và Nữ; số liệu đánh giữ nguyên. Chờ HUY xem |
+| 2026-12-25 | 5.2.1, 11.2.4 | HUY: rìu rất xấu phải làm lại; dáng cầm song đao không có vẻ nam tử; kiếm cũ đẹp, kiếm mới cực xấu; toàn bộ hiệu ứng nhạt nhòa, không có điểm nhấn. Đã trả lại kiếm cũ, làm lại động tác rìu và dáng song đao, làm lại hiệu ứng đánh thường cả 15 món. Chờ HUY xem |
+| 2026-12-25 | 5, 11 | HUY chốt hình Nhật Di: đàn tranh dài thon, sơn mài đen viền vàng, 16 dây, không đầu phượng, không rồng. Ánh sáng là thiên thanh nhu hòa, thay cho sắc ấm vàng ghi ngày 2026-12-22. Model đã duyệt và lên Đài Thần Binh |
+| 2026-12-25 | 5, 11.2 | HUY chọn cách cầm Nhật Di: ôm chéo. Đã thay đàn tạm bằng đàn tranh thật trong trận, làm lại thế thủ, nghỉ, chạy và ba nhịp gảy; số liệu đánh giữ nguyên |
+| 2026-12-25 | 11 | HUY duyệt tranh đàn tranh cho cảnh 19 phim mở đầu. Đã ghép, và đổi cây đàn ở vòng mười hai thần binh cho khớp |

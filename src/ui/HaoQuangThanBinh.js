@@ -10,6 +10,7 @@ import urlHqTangTinhCham from '../assets/thien-than-binh/hq_tang_tinh_cham.webp?
 import urlHqThaiSo from '../assets/thien-than-binh/hq_thai_so.webp?url';
 import urlHqThienPhat from '../assets/thien-than-binh/hq_thien_phat_truong.webp?url';
 import urlHqVoVi from '../assets/thien-than-binh/hq_luan_hoi_chau.webp?url';
+import urlHqNhatDi from '../assets/thien-than-binh/hq_nhat_di.webp?url';
 import urlHqTinhHa from '../assets/thien-than-binh/hq_thien_ha_phien.webp?url';
 import urlTrongQuang from '../assets/thien-than-binh/trong_quang.webp?url';
 import urlKhienRua from '../assets/thien-than-binh/khien_rua.webp?url';
@@ -184,6 +185,19 @@ export const HAO_QUANG = {
     hat: { so: 24, mau: 0xcfe2ff, tu: 0.25, toi: 0.8, xoay: 0.9, len: 0, co: 0.01 },
     toi: 0.88,
   },
+  ps_nd: {
+    hq: urlHqNhatDi,
+    so: soLieu.nhat_di,
+    mau: 0x9fd4ec,
+    vien: 0.65,
+    set: 0x86cdf0, // thiên thanh nhu hòa, không vàng (HUY 2026-12-24)
+    toa: 0.8,
+    sam: [0.84, 0.74, 0.66],
+    sauLung: -0.5, // đàn nằm chéo vào trong, quầng và cảnh phải lùi sau đuôi đàn
+    nen: { loai: 'thienThanh', tam: [0, 0.04, -0.95], r: 1.2 },
+    hat: { so: 26, mau: 0xc4e8fa, tu: 0.1, toi: 0.85, xoay: 0.4, len: 0.25, co: 0.006 },
+    toi: 0.86,
+  },
 };
 
 export const PHAN_CHIEU = 0.95;
@@ -271,6 +285,7 @@ export class HaoQuang {
     this.mats = [];
     model.traverse((o) => {
       if (o.isMesh && o.material?.metalnessMap) this._chatLieu(o.material, cao, env);
+      else if (o.isMesh && o.material?.userData.mauGoc !== undefined) this._phanRieng(o.material, env);
     });
     const tex = taiAnh(cfg.hq);
     this.anh.push(tex);
@@ -652,6 +667,24 @@ export class HaoQuang {
     m.customProgramCacheKey = () => 'hao-quang';
     m.needsUpdate = true;
     this.mats.push(m);
+  }
+
+  // Phần không có ảnh của Nhật Di: nhạn là vàng trơn; dây và ánh trong lỗ chim là ánh sáng, sáng dịu chạy dọc thân đàn
+  _phanRieng(m, env) {
+    m.userData.haoQuang = true;
+    m.envMap = env;
+    m.metalness = m.userData.phatSang ? 0 : 0.35;
+    m.roughness = m.userData.phatSang ? 1 : 0.5;
+    this.mats.push(m);
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, this.u, { uSang: { value: new THREE.Color(m.userData.mauGoc) } });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCho;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCho = position;');
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vCho; uniform float uTime, uMo; uniform vec3 uSang;')
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += uSang * (0.15 + uMo * ' + (m.userData.phatSang ? '(0.95 + 0.85 * pow(0.5 + 0.5 * sin(vCho.x * 6.0 - uTime * 1.7), 3.0))' : '0.1') + ');');
+    };
+    m.customProgramCacheKey = () => `hao-quang-day${m.userData.phatSang}`;
+    m.needsUpdate = true;
   }
 
   // k: 0 là đứng bên lề, 1 là đứng giữa đài

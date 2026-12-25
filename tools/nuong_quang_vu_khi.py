@@ -39,10 +39,22 @@ def doc(p):
         a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]
         d = {5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a['componentType']]; k = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]
         return np.frombuffer(B, d, a['count'] * k, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, k)
+    # Khối phụ không có ảnh (nhạn, dây, tấm sáng của Nhật Di): mỗi khối một màu, chép thêm thành vệt ở đáy ảnh
     q = g['meshes'][0]['primitives'][0]; t = g['textures'][g['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]
     v = g['bufferViews'][g['images'][t.get('source', t.get('extensions', {}).get('EXT_texture_webp', {}).get('source'))]['bufferView']]
     im = Image.open(io.BytesIO(B[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])).convert('RGB')
-    return acc(q['attributes']['POSITION']).astype(float), acc(q['attributes']['TEXCOORD_0']).astype(float), acc(q['indices']).reshape(-1, 3).astype(int), np.asarray(im) / 255.
+    P, UV, F, T = [acc(q['attributes']['POSITION']).astype(float)], [acc(q['attributes']['TEXCOORD_0']).astype(float)], [acc(q['indices']).reshape(-1, 3).astype(int)], np.asarray(im) / 255.
+    phu = g['meshes'][1:]
+    if phu:
+        H = T.shape[0]; T = np.concatenate([T, np.zeros((8 * len(phu), *T.shape[1:]))])
+    for i, m in enumerate(phu):
+        k = m['primitives'][0]; vl = g['materials'][k['material']]
+        mau = np.array(vl['emissiveFactor'] if any(vl.get('emissiveFactor', [0])) else vl['pbrMetallicRoughness'].get('baseColorFactor', [1, 1, 1])[:3])
+        T[H + 8 * i:H + 8 * i + 8] = np.clip(mau, 0, 1) ** (1 / 2.2) * (m['name'] != 'day')  # dây san sát, tỏa quầng thì che mất mặt gỗ
+        p = acc(k['attributes']['POSITION']).astype(float)
+        F.append(acc(k['indices']).reshape(-1, 3).astype(int) + sum(map(len, P))); P.append(p)
+        UV.append(np.tile([.5, (H + 8 * i + 4) / H], (len(p), 1)))
+    return np.concatenate(P), np.concatenate(UV), np.concatenate(F), T
 
 
 if __name__ == '__main__':
@@ -66,7 +78,7 @@ if __name__ == '__main__':
     h = hi[1] - lo[1] + 2 * LE; w = hi[0] - lo[0] + 2 * LE
     s = CAO / h; W = int(round(w * s / 2) * 2)
     X = np.stack([(P[:, 0] - c[0]) * s + W / 2, CAO / 2 - (P[:, 1] - c[1]) * s, P[:, 2]], 1)
-    Z = np.full((CAO, W), -1e9); M = np.zeros((CAO, W, 3)); H = T.shape[0]
+    Z = np.full((CAO, W), -1e9); M = np.zeros((CAO, W, 3)); H = T.shape[1]
     for f in F:
         a, b, d = X[f]
         x0, x1, y0, y1 = int(min(a[0], b[0], d[0])), int(max(a[0], b[0], d[0])) + 1, int(min(a[1], b[1], d[1])), int(max(a[1], b[1], d[1])) + 1
@@ -77,7 +89,7 @@ if __name__ == '__main__':
         z = u * a[2] + v * b[2] + q * d[2]; uv = u[..., None] * UV[f[0]] + v[..., None] * UV[f[1]] + q[..., None] * UV[f[2]]
         k = (u >= -1e-6) & (v >= -1e-6) & (q >= -1e-6) & (z > Z[y0:y1 + 1, x0:x1 + 1])
         Z[y0:y1 + 1, x0:x1 + 1][k] = z[k]
-        M[y0:y1 + 1, x0:x1 + 1][k] = T[np.clip((uv[..., 1] * H).astype(int), 0, H - 1), np.clip((uv[..., 0] * H).astype(int), 0, H - 1)][k]
+        M[y0:y1 + 1, x0:x1 + 1][k] = T[np.clip((uv[..., 1] * H).astype(int), 0, len(T) - 1), np.clip((uv[..., 0] * H).astype(int), 0, H - 1)][k]
     dang = (Z > -1e8).astype(np.float32)
     y = (1 - (np.arange(CAO) - LE * s) / (CAO - 2 * LE * s))[:, None]
     sang = (SANG.get(ten, sang_theo(mon['phat']))(M, y) * dang).astype(np.float32)

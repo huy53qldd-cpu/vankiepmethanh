@@ -4,12 +4,13 @@ import url from '../../assets/vu-khi/ngoc_tho.glb?url';
 import urlChuoiCuom from '../../assets/vu-khi/ps_cc.glb?url';
 import renderCfg from '../../data/render.json';
 import { bodyIk } from '../bodyIk.js';
-import { CHAU, doc, mocGiay, taoThan } from '../vo_thuat.js';
+import { VO } from '../bien_dao.js';
+import { taoDien, taoNghi, taoThan } from '../vo_thuat.js';
 
-// Mảnh ngọc tàn phiến (tt_nt) và Chuỗi cườm linh châu (ps_cc) chạy trên nền Mocap Pháp sư thật từ Adobe Mixamo:
-// - Bỏ hoàn toàn IK chân giả (plant): toàn bộ bộ pháp, xoay hông, vung tay lấy từ Standing 1H Magic Attack 01/02 và Standing 2H Magic Attack 01.
-// - Khi không thi triển: tay trái nhẹ nhàng nâng đỡ linh bảo lơ lửng trên lòng bàn tay, hòa mượt vào nhịp thở Alert và bước chạy Running.
-// - Khi vừa chạy vừa đánh (Chuỗi cườm ps_cc): chân giữ 100% bước chạy Running, thân trên thi triển chưởng pháp mocap mượt mà.
+// Mảnh ngọc tàn phiến (tt_nt) và Chuỗi cườm linh châu (ps_cc):
+// - Đứng, chạy, đánh đều theo bộ biên đạo riêng trong bien_dao.js, chân bước thật (vo_thuat.js).
+// - Lúc không ra chiêu: tay trái ngửa đỡ linh bảo lơ lửng trên lòng bàn tay.
+// - Lúc vừa chạy vừa đánh: chân giữ nguyên bước chạy, chỉ thân trên ra chiêu.
 
 const FACE = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.75, THREE.MathUtils.degToRad(renderCfg.camera.yaw), 0, 'YXZ'));
 const GLOW = 0.52;
@@ -18,14 +19,10 @@ const MODELS = {
   ps_cc: { url: urlChuoiCuom, mesh: null, radius: 0.15, scale: 0.42, tiltX: 0.75 },
 };
 
-const MOCAP_BEATS = {
-  nhip_1: { clip: 'mx_mage_1h1', ready: 0.1, from: 0.3, to: 0.78, end: 1.38, pin: 0.54, step: 0.18, duo: false },
-  nhip_2: { clip: 'mx_mage_1h2', ready: 0.08, from: 0.34, to: 0.78, end: 1.34, pin: 0.56, step: 0.18, duo: false },
-  nhip_3: { clip: 'mx_mage_2h_beam', ready: 0.16, from: 0.42, to: 1.06, end: 1.58, pin: 0.85, step: 0.16, duo: true },
-};
+// duo: nhịp 3 phóng bằng cả hai tay
+const NHIP = { nhip_1: { duo: false }, nhip_2: { duo: false }, nhip_3: { duo: true } };
 
 const FLOW = [0.04, 0.55];
-const HOLD_AFTER = 0.14;
 const BACK_BLEND = 0.24;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
@@ -58,20 +55,6 @@ function makeFocusItem(id) {
   });
   const m = new THREE.Mesh(geo, mat);
   m.castShadow = true;
-  if (id === 'ps_cc') {
-    const halo = new THREE.Mesh(
-      new THREE.RingGeometry(cfg.radius * 0.82, cfg.radius * 1.06, 28),
-      new THREE.MeshBasicMaterial({
-        color: 0xffe298,
-        transparent: true,
-        opacity: 0.48,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    m.add(halo);
-  }
   return m;
 }
 
@@ -87,12 +70,12 @@ function make(id, { root, bones, bone, isFemale = false, mocap }) {
   const basis = new THREE.Matrix4();
   const ik = bodyIk(root);
   const { reach: reachLimb } = ik;
-  // Chuỗi hạt cườm múa theo bộ biên đạo riêng (vo_thuat.js), chân bước thật; mảnh ngọc tàn vẫn dùng clip quay sẵn
-  const than = id === 'ps_cc' && mocap ? taoThan({ root, bones, bone, mocap, ik }) : null;
-  const kenh = {};
-  let voVao = 0.12;
-  const taoTay = (s, d) => ({ ...s, d, cu: new THREE.Vector3(), nay: new THREE.Vector3(), cuQ: new THREE.Quaternion(), nayQ: new THREE.Quaternion() });
-  let haiTay = null;
+  const than = mocap ? taoThan({ root, bones, bone, mocap, ik }) : null;
+  const dien = than ? taoDien(VO.truoc?.[id]) : null;
+  const theNghi = than ? taoNghi(() => VO.dung[id]) : null;
+  let kenh = null;
+  let dangVo = false;
+  let voW = 0;
 
   const frame = (fingers, palm, out) => {
     const f = a.copy(fingers).normalize();
@@ -147,84 +130,55 @@ function make(id, { root, bones, bone, isFemale = false, mocap }) {
     setWorld(s.hand, s.hand.getWorldQuaternion(q).premultiply(q2));
   }
 
-  // Pha trộn Mocap Pháp sư cho toàn thân
-  const atkPose = mocap ? mocap.makePose() : null;
-  const snapPose = mocap ? mocap.makePose() : null;
   let lastMove = null;
   let lastT = 999;
   let curAtkW = 0;
 
+  // Nữ: tấn cao hơn, lưng thẳng hơn, cằm nâng nhẹ
+  function nuTinh(k) {
+    if (!isFemale) return k;
+    k.h[1] *= 0.82;
+    k.sx *= 0.6;
+    k.lx -= 3;
+    k.l[0] *= 0.86;
+    k.r[0] *= 0.86;
+    return k;
+  }
+
   function applyBodyMocap(cur, base, s) {
-    if (!mocap) return;
-    const beat = s.move ? MOCAP_BEATS[s.move] : null;
-    if (!beat || !mocap.clips[beat.clip]) {
+    if (!than) return;
+    if (!NHIP[s.move]) {
       curAtkW = 0;
       lastMove = null;
-      than?.thoi();
+      if (!s.dead) {
+        const dt = s.dt || 1 / 60;
+        if (voW < 0.02) dien.quen();
+        kenh = nuTinh(dien.buoc(dt, dien.the(theNghi(s)), 0, dangVo, 9));
+        dangVo = false;
+        voW = clamp01(voW + Math.max(-dt / 0.13, Math.min(dt / 0.16, 1 - s.run - voW)));
+        curAtkW = than.dien(cur, base, kenh, { w: smooth(voW), run: s.run });
+        return;
+      }
+      voW = 0;
+      dangVo = false;
+      than.thoi();
       return;
     }
 
-    if (than) {
-      const moi = s.move !== lastMove || s.t < lastT;
-      lastMove = s.move;
-      lastT = s.t;
-      doc(CHAU[s.move], mocGiay(s, 0.2), s.t, kenh);
-      if (isFemale) {
-        // Nữ: tấn cao hơn, lưng thẳng hơn, cằm nâng nhẹ
-        kenh.h[1] *= 0.82;
-        kenh.sx *= 0.6;
-        kenh.lx -= 3;
-        kenh.l[0] *= 0.86;
-        kenh.r[0] *= 0.86;
-      }
-      if (moi) {
-        haiTay ||= [taoTay(right, 'r'), taoTay(left, 'l')];
-        for (const h of haiTay) {
-          h.cu.copy(h.nay);
-          h.cuQ.copy(h.nayQ);
-        }
-      }
-      voVao = Math.min(0.14, (s.release || 0.23) * 0.5);
-      const w = 1 - smooth(clamp01((s.t - (s.until || 0.5)) / BACK_BLEND));
-      curAtkW = than.ap(cur, base, kenh, { moi, t: s.t, vao: voVao, w, run: s.run });
-      return;
-    }
-
-    if (s.move !== lastMove || s.t < lastT) {
-      snapPose.copy(cur);
-    }
+    const moi = s.move !== lastMove || s.t < lastT;
     lastMove = s.move;
     lastT = s.t;
-
-    const release = s.release > 0 ? s.release : 0.23;
-    const windup = Math.min(release * 0.38, 0.08);
-    const strikeDur = Math.max(0.08, release - windup);
-    const restEnd = Math.max(release + HOLD_AFTER, s.until || release + 0.22);
-
-    let clipT;
-    if (s.t < windup) {
-      clipT = beat.ready + (beat.from - beat.ready) * smooth(clamp01(s.t / windup));
-    } else if (s.t < release) {
-      const u = clamp01((s.t - windup) / strikeDur);
-      clipT = beat.from + (beat.to - beat.from) * (1 - (1 - u) ** (isFemale ? 1.85 : 1.65));
-    } else {
-      const u = smooth(clamp01((s.t - release) / Math.max(0.14, restEnd - release)));
-      clipT = beat.to + (beat.end - beat.to) * u;
-    }
-
-    mocap.samplePinned(beat.clip, clipT, beat.pin, beat.step, atkPose);
-    mocap.keepLegs(atkPose, base, s.run, false);
-
-    if (s.t < windup) {
-      const k = smooth(clamp01(s.t / windup));
-      cur.copy(snapPose);
-      cur.mix(atkPose, k);
-      curAtkW = k;
-    } else {
-      const w = 1 - smooth(clamp01((s.t - restEnd) / BACK_BLEND));
-      cur.mix(atkPose, w);
-      curAtkW = w;
-    }
+    const dt = s.dt || 1 / 60;
+    const cham = s.release > 0 ? s.release : 0.23;
+    const het = s.until || 0.5;
+    const trong = s.t <= het + dt * 0.5;
+    if (trong && !dangVo && voW < 0.05) dien.quen();
+    if (trong) kenh = dien.buoc(dt, dien.don(VO.don[id][s.move], cham, VO.quet[id][s.move], het), s.t, moi || !dangVo, Math.max(18, Math.min(40, 4.6 / cham)));
+    else kenh = dien.buoc(dt, dien.the(theNghi(s)), 0, dangVo, 9);
+    dangVo = trong;
+    nuTinh(kenh);
+    voW = clamp01(voW + (trong ? dt / 0.09 : -dt / BACK_BLEND));
+    curAtkW = than.dien(cur, base, kenh, { w: smooth(voW), run: s.run });
   }
 
   const hands = [right, left];
@@ -298,10 +252,10 @@ function make(id, { root, bones, bone, isFemale = false, mocap }) {
     update(dt, s) {
       root.updateMatrixWorld(true);
       root.getWorldQuaternion(rootQ);
-      const vo = than && !s.dead && s.move && curAtkW > 0.001 ? kenh : null;
-      if (vo) than.chanDat(vo, { t: s.t, vao: voVao, w: curAtkW, run: s.run, groundN: s.groundN });
+      const vo = than && !s.dead && curAtkW > 0.001 ? kenh : null;
+      if (vo) than.datChan(vo, { w: curAtkW, run: s.run, groundN: s.groundN, dt });
 
-      const beat = s.dead ? null : MOCAP_BEATS[s.move];
+      const beat = s.dead ? null : NHIP[s.move];
       const release = s.release > 0 ? s.release : 0.23;
       let charge = 0;
       glow.cast = null;
@@ -339,29 +293,18 @@ function make(id, { root, bones, bone, isFemale = false, mocap }) {
         }
 
         if (vo) {
-          const u = smooth(clamp01(s.t / voVao));
-          for (const h of haiTay) {
-            than.quanhThan(vo[h.d === 'r' ? 't' : 'tl'], goal);
-            if (s.t < voVao) goal.lerpVectors(h.cu, goal, u);
-            pole.set(h.d === 'r' ? -0.62 : 0.62, -0.62, -0.42).applyAxisAngle(v.set(0, 1, 0), THREE.MathUtils.degToRad(vo.hy + vo.sy)).normalize();
+          for (const [h, d] of [[right, 'r'], [left, 'l']]) {
+            than.quanhThan(vo[d === 'r' ? 't' : 'tl'], goal);
+            pole.set(d === 'r' ? -0.62 : 0.62, -0.62, -0.42).applyAxisAngle(v.set(0, 1, 0), THREE.MathUtils.degToRad(vo.hy + vo.sy)).normalize();
             reachLimb(h.chain, goal, pole, curAtkW);
-            const [fy, fp, py, pp] = vo[h.d === 'r' ? 'br' : 'bl'];
+            const [fy, fp, py, pp] = vo[d === 'r' ? 'br' : 'bl'];
             frame(than.huong([fy, fp], fingerGoal), than.huong([py, pp], palmGoal), palmUpQ);
-            if (s.t < voVao) palmUpQ.slerpQuaternions(q2.copy(h.cuQ), palmUpQ.clone(), u);
-            h.nayQ.copy(palmUpQ);
             setWorld(h.hand, h.hand.getWorldQuaternion(q).slerp(palmUpQ.premultiply(rootQ).multiply(h.grip), curAtkW));
           }
         }
 
         clampFocusWrist(right, 0.72);
         clampFocusWrist(left, 0.72);
-        if (than) {
-          haiTay ||= [taoTay(right, 'r'), taoTay(left, 'l')];
-          for (const h of haiTay) {
-            ik.here(h.hand, h.nay);
-            if (!vo) h.nayQ.copy(q2.copy(rootQ).invert()).multiply(h.hand.getWorldQuaternion(q)).multiply(q2.copy(h.grip).invert());
-          }
-        }
       }
 
       // Tính vị trí linh bảo lơ lửng trên lòng bàn tay trái hoặc tụ giữa song chưởng trước ngực ở Nhịp 3

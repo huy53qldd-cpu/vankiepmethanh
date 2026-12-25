@@ -85,6 +85,8 @@ const MON = {
   ttb_luan_hoi_chau: { mat: 13000, dai: 1.2, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
   ttb_nghich_lan: { mat: 6000, cao: 1.15, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
   ttb_thai_so: { mat: 9000, cao: 1, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
+  ttb_nhat_di: { mat: 9000, dai: 1.3, anh: 1024, muc: 'thien-than-binh', bong: 1, qua_moi_noi: 1, giu_anh: 30 },
+  ttb_nhan_dan: { mat: 220, cao: 0.034, anh: 256, muc: 'thien-than-binh', qua_moi_noi: 1 }, // con nhạn của Nhật Di, chỉ dùng cho tools/ghep_dan_tranh.py
 };
 const { values, positionals } = parseArgs({
   allowPositionals: true,

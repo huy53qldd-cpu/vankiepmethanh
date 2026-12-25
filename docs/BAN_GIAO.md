@@ -1,8 +1,35 @@
-# Bàn giao tiến độ (cập nhật 2026-12-21)
+# Bàn giao tiến độ (cập nhật 2026-12-25)
 
 File này để chuyển sang máy khác, đổi tài khoản Pro (`huy53qldd@gmail.com` và `vutrannhatdi@gmail.com`), hoặc mở phiên AI mới. AI đọc file này cùng với `GDD.md`, `PLAN.md` và chạy `git status` trước khi làm việc. Khi HUY báo "chốt ca" (sắp hết lưu lượng tài khoản), cập nhật file này rồi commit và push thẳng lên nhánh `main`.
 
 ## 1. Đang ở đâu
+- **2026-12-25 (chiều muộn), Đàn tranh Nhật Di vào trận, cầm ôm chéo (HUY chọn), đã đẩy lên GitHub 2026-12-25, CHỜ HUY XEM:** ảnh `docs/anh-chup/dang_dan_tranh.jpg`.
+  - Model và cỡ: `src/render/dan_nhat_di.js`; đặt tay: `datDan` trong `src/render/weapons/bo_vo.js`; dáng: bảng `DAN`, `dung.ps_nd`, `chay.ps_nd` trong `src/render/bien_dao.js`.
+  - Cổ tay cả Nam và Nữ gập tối đa 42,2°. Máy tự chơi Map 9 bốn ván: đều qua, không lỗi trang, hai ván có một lần chết ở trùm (bản lưu thử mới tầng 1).
+  - Phim mở đầu: HUY DUYỆT tranh đàn tranh cho cảnh 19 (nguồn `nguon-hinh/phim-mo-dau/h9_dan_tranh.webp`), đã ghép. Vòng mười hai thần binh (cảnh 5, 17, 21) cũng đổi sang đàn tranh, cắt từ cùng tranh (`DAN` trong `tools/tao_phim_mo_dau.py`). Ảnh `docs/anh-chup/phim_dan_tranh.jpg`.
+- **2026-12-25 (chiều), làm lại hiệu ứng đánh thường cả 15 món, động tác Rìu, dáng Song đao; trả lại Kiếm cũ (HUY yêu cầu), đã đẩy lên GitHub 2026-12-25, CHỜ HUY XEM:** ảnh `docs/anh-chup/danh_thuong_15_mon.jpg`, `dang_riu_song_dao.jpg`. Luật mới ở GDD 11.2.4.
+  - Kiếm, Đoản kiếm chạy lại clip người thật bản cũ. ĐỪNG thay: HUY nói thẳng bản cũ đẹp, bản mới "cực xấu".
+  - Rìu (bảng `RIU` trong `src/render/bien_dao.js`) dựng từ số đo trích ở ba clip chém rìu người thật. Tự nghĩ dáng từng khung thì ra co ro, tay ôm ngực: món nào còn bị chê thì làm theo cách trích này hoặc xin clip mẫu.
+  - Khối hiệu ứng: `src/vfx/effects/_khoi/dam_net.js` (`taoChem` nhát trăng khuyết, `taoNo` khối nổ, `taoTen` mũi khí, `taoVongDat`), `don_chem.js` (món cận chiến khai bảng số), `don_bay.js` (món bắn). Đã bỏ khỏi đánh thường: mặt trống ở Chuỗi cườm, mặt trời Đông Sơn ở Rìu nhịp 3, vân tổ ong ở khối nổ Thổ và Thủy.
+  - Soi clip gốc: `window.__nv.soiClip` ở `xem-nhan-vat.html`.
+  - Đã thử: máy tự chơi Map 9 đủ 12 vũ khí của ba nghề, món nào cũng qua, không lỗi trang. Đấu sĩ và Xạ tiễn 0 lần chết. Pháp sư (bản lưu thử mới tầng 1, 491 máu) có ván chết ở trùm "Đồng Nhân Hộ Cọc": Chuỗi cườm 4 trên 10 ván, Gậy thần 1 trên 1 ván. Đối chiếu bản trước khi làm lại: Chuỗi cườm cũng chết ở 1 trên 7 ván, thời gian hạ trùm ngang nhau (41 tới 54 giây), mã sát thương không đổi. Mẫu ít, chờ HUY chơi thử.
+  - Đo Nam lẫn Nữ: cổ tay Rìu, Song đao gập không quá 42,2°. 31 hiệu ứng, 5 hành, 3 mức đồ họa vẽ không lỗi. CHƯA thử trên iPhone thật.
+- **2026-12-25, làm lại động tác cả 15 vũ khí và hiệu ứng Gậy thần (HUY yêu cầu), đã đẩy lên GitHub 2026-12-25, CHỜ HUY XEM:** ảnh `docs/anh-chup/dong_tac_can_canh.jpg` (dáng), `danh_thuong_15_mon.jpg` (trong trận).
+  - Mọi dáng nằm ở bảng `src/render/bien_dao.js` (ba nhịp, thế thủ, thế nghỉ, thế chạy), trừ ba nhịp của Kiếm và Đoản kiếm. Máy tính dáng: `src/render/vo_thuat.js`. Kiếm, Đoản kiếm, Song đao, Phi luân, Đàn, Quạt, Phi châm, Cung, Cung gỗ, Nỏ cầm qua `src/render/weapons/bo_vo.js` (thay `ba_mon_moi.js`); Rìu, Giáo, Gậy thần ở `can_dai.js`; Chuỗi cườm, Mảnh ngọc ở `ngoc_tho.js`. `cung_go.js`, `vu_khi_nghe_moi.js` chỉ còn dựng hình vũ khí.
+  - Hai nhịp cạnh nhau phải dùng CHUNG một thế nối (`noi12`, `noi23`, `sangTrai`, `sangPhai`...), đặt ở giữa cú quét. Đặt ở điểm dừng thì vũ khí bị giật.
+  - Gậy thần: khối `src/vfx/effects/_khoi/thien_phat.js`, bốn file `ps_gt*_attack*.js` chỉ còn gọi khối này; đã xóa `ps_gt_shaders.js`.
+  - Xem nhanh từng dáng: `xem-nhan-vat.html?vk=ps_gt&kieu=danh&t=0..1.6/16&cot=8&nu`.
+  - Đã thử: máy tự chơi Map 9 đủ 12 vũ khí của ba nghề, đều qua, 0 lần chết, không lỗi trang; ba món Tán tu quay thử trong trận, không lỗi trang. Đo cả Nam lẫn Nữ: cổ tay gập không quá 45°. CHƯA thử trên iPhone thật.
+  - Mẹo đo: đừng mở thêm trình duyệt ẩn khác lúc máy tự chơi, Quạt từng bị đo nhầm là nặng gấp 5 lần vì lý do này.
+  - Dáng cầm Đàn đã làm lại theo đàn tranh thật, xem mục trên cùng.
+- **2026-12-24, cân lại sát thương, Lướt 4,5 giây, ba vũ khí mới (HUY yêu cầu), đã đẩy lên GitHub 2026-12-25:**
+  - Số đo mỗi giây (nhân với công; đánh đơn / đám 5 con): Kiếm 1,16/3,56 · Rìu 0,88/4,52 · Giáo 0,94/3,66 · Song đao 1,00/3,10 · Cung 0,78/2,44 · Nỏ 0,75/2,50 · Phi châm 0,95/1,02 · Phi luân 0,58/2,88 · Chuỗi cườm 0,67/3,57 · Quạt 0,77/3,10 · Gậy thần 0,98 (Thổ 0,87) · Đàn 0,72/3,38.
+  - Ba món mới: máy tự chơi Map 1 mỗi món một lần, đều qua, không chết, không lỗi trang. Cú lao của Song đao đo được 3,40 m, gặp tường thì dừng. Chưa thử map cao, chưa thử trên iPhone.
+  - Làm lại đánh thường Song đao, Phi luân, Đàn, Giáo (hiệu ứng + động tác): khối nét chung `_khoi/nguyet.js`, nhịp 2 của Giáo có hiệu ứng riêng `ds_gi_attack2`, phi luân vẽ bay vòng cung còn tính trúng vẫn bay thẳng (`Projectiles.luon`). Máy tự chơi Map 9 cả bốn món: qua hết, 0 lần chết, không lỗi trang. Chưa thử trên iPhone. HUY duyệt bỏ chim ở các món còn lại: Kiếm nhịp 3 thay ấn trống đồng bằng vũng mực (`ds_kd_attack3.js`), cổng thiên thạch Gậy thần nhịp 3 bỏ chim (sau đó hiệu ứng Gậy thần được làm lại hẳn, xem mục 2026-12-25). Quạt không có chim, chỉ có lông vũ rời. Mặt trống của Chuỗi cườm giữ nguyên (không có chim).
+  - Thiên kiếp với Lướt 4,5 giây (bản lưu tầng 10, 487 máu): né 90% đòn thì qua; né 75% thì trượt cả 2 lần, với Lướt 2,4 giây thì qua 1 lần. Mẫu ít, chờ HUY chơi thử.
+  - Chín vũ khí phụ làm lại theo `docs/ThietKe_VuKhiPhu.md` (HUY duyệt), đã thử từng món; máy chơi qua Map 9 kể cả trùm bằng Tù và, Phi tiễn, Quả bầu. Khiên đồng nổ chưa có hiệu ứng riêng. Excel chưa cập nhật theo số mới, KHÔNG chạy `tools/excel_sang_json.py`.
+  - Song đao, Phi luân, Đàn vào trận dùng luôn model thần binh vì chưa có món khởi đầu.
+  - Nhật Di mới (đàn tranh, `nhat_di_CHOT.jpg`): HUY duyệt model 2026-12-25, ĐÃ LÊN ĐÀI với hào quang thiên thanh (`ps_nd` trong `THIEN_THAN_BINH`, `HAO_QUANG`; nền `thienThanh`; `hq_nhat_di.webp`). Ảnh `docs/anh-chup/dai_nhat_di.jpg`, `dai_nhat_di_dien_thoai.jpg`. CÒN LẠI: thay đàn tạm trong trận (`src/render/dan_nhat_di.js`), đàn không có cần nên phải làm lại dáng cầm, đo tay theo Quy tắc vàng; thay cảnh Nhật Di (H9) trong phim. Cách dựng ở cuối `docs/hinh-dich/DonHang_ThienThanBinh.md`
 - **2026-12-24, Táng Tinh Châm còn 3 cây đang phi tới (HUY: xòe 9 cây dễ nhầm với quạt):** ảnh `docs/anh-chup/dai_phi_cham_3_cay.jpg`. Không làm lại GLB: file vốn là một cây, `xepPhi` nhân ra theo mục `phi` trong `src/data/hao_quang.json` (`tam` chỗ đứng, `huong` hướng mũi, `ti` cỡ). Quầng, sao, vệt bay (`vet`) gắn vào từng cây trong `src/ui/HaoQuangThanBinh.js`. Kiểu xòe nan quạt cũ (`xoe`) đã bỏ.
 - **2026-12-24, sửa cỡ thần binh trên đài (HUY: mảnh ngọc, chuỗi cườm to như vậy là "cực kỳ vô lý"):** ảnh `docs/anh-chup/dai_co_hop_ly.jpg`. Bảng `CO_TREN_MAN` trong `src/ui/WeaponCarousel3D.js`: vũ khí lớn từ 0,77 tới 0,9 màn; đoản kiếm, châm 0,62; chuỗi hạt 0,52; mảnh ngọc 0,36. Bỏ hẳn vòng sáng quanh món (`haloRing`). ĐỪNG ép mọi món đầy khung như nhau.
 - **2026-12-24, chữ tên game ở cảnh cuối phim mở đầu (HUY duyệt mẫu chữ):** ảnh `docs/anh-chup/phim_hien_ten_game.jpg`.

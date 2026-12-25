@@ -108,6 +108,9 @@ const WEAPONS = [
   { id: 'tt_cg', look: 'xt_cu', label: 'Cung đỏ' },
   { id: 'xt_no', look: 'xt_no', label: 'Nỏ Liên Châu' },
   { id: 'xt_pc', look: 'xt_pc', label: 'Phi châm' },
+  { id: 'ds_sd', look: 'ds_sd', label: 'Song đao' },
+  { id: 'xt_pl', look: 'xt_pl', label: 'Phi luân' },
+  { id: 'ps_nd', look: 'ps_nd', label: 'Đàn' },
 ];
 
 function view(c, x, y, w, h) {
@@ -154,12 +157,14 @@ const muzzleVec = new THREE.Vector3();
 const tipEndVec = new THREE.Vector3();
 let pendingPreviewVfx = null;
 let liveTipState = null;
+let dangGay = null; // đàn: mặt đàn, hiệu ứng bám theo
 const previewShots = [];
 
 function clearPreviewVfx() {
   pendingPreviewVfx = null;
   liveTipState = null;
   previewShots.length = 0;
+  saoRoi.length = 0;
   while (vfx.active.length) vfx.stop(vfx.active[0]);
   wake.clear?.();
 }
@@ -168,10 +173,32 @@ function triggerBeatVfx(cur) {
   if (!showVfxEnabled) return;
   const realId = cur.realId;
   const wepSkill = WEAPON_MAP[realId] || WEAPON_MAP[WEAPONS[curWepIdx].id];
-  if (!wepSkill || wepSkill.shape?.type === 'meteor' || wepSkill.shape?.type === 'ground_instant') return;
+  if (!wepSkill) return;
   const stp = cur.step || {};
-  const vfxId = stp.vfxId || wepSkill.vfxId;
+  let vfxId = stp.vfxId || wepSkill.vfxId;
   if (!vfxId) return;
+  // Gậy thần: sao rơi chéo từ trời (hành Thổ thì gai đất), đánh vào chỗ cách 4.5 mét
+  if (wepSkill.shape?.type === 'meteor') {
+    const tho = ELEMENTS[curElemIdx].id === 'tho';
+    if (tho) vfxId = vfxId.replace('ps_gt', 'ps_gt_t');
+    const end = new THREE.Vector3(0, 0, 4.5);
+    const huong = new THREE.Vector3(0, -1, 1).normalize();
+    const sky = end.clone().addScaledVector(huong, -5 / -huong.y);
+    dangGay = hero.muzzle(new THREE.Vector3());
+    const inst = vfx.play(vfxId, {
+      element: ELEMENTS[curElemIdx].id,
+      weaponId: realId,
+      origin: tho ? end : sky,
+      direction: tho ? new THREE.Vector3(0, 0, 1) : huong,
+      targetPoint: end,
+      tip: dangGay,
+      live: true,
+      essential: true,
+      timing: { ...VFX_TIMING[vfxId], charge: cur.release * 1000, burst: 300 },
+    });
+    if (!tho) saoRoi.push({ t: -cur.release, sky, tu: sky.clone(), end, inst });
+    return;
+  }
   const [from, to] = stp.arc || [0, 0];
   const sweep = Math.min(stp.sweep || 0, cur.until * 0.45);
   const angle = stp.arc ? Math.abs(to - from) : (wepSkill.shape?.angle || 90);
@@ -184,7 +211,7 @@ function triggerBeatVfx(cur) {
       hero.root.updateMatrixWorld(true);
       const startOrigin = hero.muzzle ? hero.muzzle(new THREE.Vector3()) : new THREE.Vector3(0, 1.1, 0.4);
       const projSpeed = wepSkill.projectileSpeed * (stp.speedMul || 1);
-      const isBoomerang = wepSkill.shape?.type === 'boomerang';
+      const isBoomerang = wepSkill.shape?.type === 'boomerang' || !!wepSkill.nay;
       const n = wepSkill.hitsPerAttack || 1;
       const stagger = typeof stp.stagger === 'number' ? stp.stagger : 0.65;
       const spreadDeg = stp.spreadDeg || 0;
@@ -239,13 +266,15 @@ function triggerBeatVfx(cur) {
   } else if (vfxId === 'ds_rx_attack3' || vfxId === 'ds_gi_attack3' || vfxId === 'ds_gi_attack') {
     timing.charge = cur.release * 1000;
   }
-  const defer = !!(stp.contact && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3' && vfxId !== 'ds_gi_attack');
+  if (stp.som) timing.charge = cur.release * 1000;
+  const defer = !!(stp.contact && !stp.som && vfxId !== 'ds_rx_attack3' && vfxId !== 'ds_gi_attack3' && vfxId !== 'ds_gi_attack');
   const spawnNow = () => {
     hero.root.updateMatrixWorld(true);
     const lean = hero.thrust?.(cur.pose);
     let origin = dummyPlayer.pos;
     let aim = dir;
-    let targetPoint = undefined;
+    let targetPoint = stp.vung ? new THREE.Vector3(0, 0, 4.5) : undefined;
+    if (stp.som) dangGay = hero.muzzle(new THREE.Vector3());
     if (typeof lean === 'number' && hero.muzzle) {
       hero.muzzle(muzzleVec);
       origin = muzzleVec;
@@ -261,20 +290,22 @@ function triggerBeatVfx(cur) {
       origin,
       direction: aim,
       ...(targetPoint && { targetPoint }),
+      ...(stp.som && { tip: dangGay }),
       ...(hero.bladeSegment && {
-        sampleBlade: (outIn, outOut) => hero.bladeSegment(outIn, outOut),
+        sampleBlade: (outIn, outOut, ben) => hero.bladeSegment(outIn, outOut, ben),
         getOrigin: (outP) => outP.set(0, 0, 0),
         getGroundY: () => 0,
       }),
       angle,
       range: vfxRadius,
+      reach: range,
       radius: vfxRadius,
       live: !!targetPoint,
       essential: true,
       swing: stp.swing || Math.sign(to - from) || 1,
       timing,
     });
-    if (targetPoint && inst) {
+    if (targetPoint && inst && !stp.vung) {
       liveTipState = { inst, aim: aim.clone(), range };
     }
     wake.beginSwing({
@@ -300,13 +331,15 @@ function triggerBeatVfx(cur) {
 
 let clock = 0;
 let beat = -1;
+const saoRoi = [];
 let attack = true;
 let run = 0;
+let khoangNghi = 0.9; // giây nghỉ giữa hai chuỗi
 function advance(dt) {
   clock += dt;
   if (attack) {
     const { beats, tot } = getWeaponComboTiming(WEAPONS[curWepIdx]);
-    let t = clock % (tot + 0.9);
+    let t = clock % (tot + khoangNghi);
     let b = 0;
     while (b < beats.length && t >= beats[b].until) t -= beats[b++].until;
     if (b !== beat && b < beats.length) {
@@ -354,6 +387,15 @@ function advance(dt) {
       }
     }
   }
+  if (dangGay && hero.muzzle) hero.muzzle(dangGay);
+  for (let i = saoRoi.length - 1; i >= 0; i--) {
+    const s = saoRoi[i];
+    s.t += dt;
+    s.sky.lerpVectors(s.tu, s.end, Math.min(1, Math.max(0, s.t / 0.3)));
+    if (s.t < 0.3) continue;
+    saoRoi.splice(i, 1);
+    vfx.release(s.inst);
+  }
   if (liveTipState) {
     if (!vfx.isAlive(liveTipState.inst)) liveTipState = null;
     else if (hero.muzzle) {
@@ -371,6 +413,27 @@ function restart() {
   hero.st.move = null;
   clearPreviewVfx();
 }
+// Đường mũi vũ khí vừa đi qua, để soi vòng vung có tròn không
+const diem = [];
+const vetGeo = new THREE.BufferGeometry();
+const vetLine = new THREE.Line(vetGeo, new THREE.LineBasicMaterial({ vertexColors: true }));
+vetLine.frustumCulled = false;
+vetLine.visible = false;
+scene.add(vetLine);
+function ghiVet(t) {
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  if (!hero.bladeSegment?.(a, b)) hero.muzzle(b);
+  if (t < diem.at(-1)?.t) diem.length = 0;
+  diem.push({ t, b });
+}
+function veVet(dai, t) {
+  const ds = dai ? diem.filter((d) => d.t > t - dai) : [];
+  vetLine.visible = ds.length > 1;
+  if (ds.length < 2) return;
+  vetGeo.setAttribute('position', new THREE.Float32BufferAttribute(ds.flatMap((d) => [d.b.x, d.b.y, d.b.z]), 3));
+  vetGeo.setAttribute('color', new THREE.Float32BufferAttribute(ds.flatMap((d) => { const k = 1 - (t - d.t) / dai; return [k, 0.4 + 0.6 * k, 1 - 0.5 * k]; }), 3));
+}
 // Ảnh nhiều khung của cả chuỗi: times là giây tính từ lúc bấm đánh
 function sheet(times, cols, opt = {}) {
   live = false;
@@ -381,10 +444,12 @@ function sheet(times, cols, opt = {}) {
   let now = 0;
   times.forEach((t, i) => {
     while (now < t - 1e-6) {
-      const dt = Math.min(1 / 120, t - now);
+      const dt = Math.min(1 / 60, t - now);
       advance(dt);
       now += dt;
+      ghiVet(now);
     }
+    veVet(opt.vet, now);
     view(opt, (i % cols) * w, H - h * (Math.floor(i / cols) + 1), w, h);
   });
 }
@@ -484,13 +549,105 @@ window.__nv = {
   TOTAL,
 };
 
+// ?bang=nhip&vk=ds_sd&kieu=danh|dung|nghi|chay&t=0.1,0.2&cot=4&yaw=0.5&xa=5&he=kim[&nu][&vet=0.3][&khoang=0]: xem nhiều khung liên tiếp của một món
+function soiNhip(params) {
+  const so = (k, md) => parseFloat(params.get(k) ?? md);
+  live = false;
+  bar.style.display = 'none';
+  if (params.has('nu') !== (hero.gender === 'nu')) hero.setGender(params.has('nu') ? 'nu' : 'nam');
+  if (params.has('he')) curElemIdx = ELEMENTS.findIndex((e) => e.id === params.get('he'));
+  showVfxEnabled = params.get('vfx') !== '0';
+  khoangNghi = so('khoang', 0.9);
+  curWepIdx = WEAPONS.findIndex((w) => (w.look || w.id) === params.get('vk'));
+  hero.setWeapon(WEAPONS[curWepIdx].id, WEAPONS[curWepIdx].look);
+  const kieu = params.get('kieu') || 'danh';
+  attack = kieu === 'danh';
+  run = kieu === 'chay' ? 1 : 0;
+  calmMode = kieu === 'nghi';
+  Object.assign(hero.st, { run, calm: calmMode ? 1 : 0, phase: 0, idle: 0 });
+  // t=a..b/n: n khung đều nhau từ a tới b
+  const m = /^([\d.]+)\.\.([\d.]+)\/(\d+)$/.exec(params.get('t'));
+  const ts = m ? Array.from({ length: +m[3] }, (_, i) => +m[1] + ((m[2] - m[1]) * i) / (m[3] - 1)) : params.get('t').split(',').map(Number);
+  sheet(ts, so('cot', 4), { yaw: so('yaw', 0.5), pitch: so('pitch', 0.15), dist: so('xa', 5), at: so('cao', 1), lookZ: so('z', 0), vet: so('vet', 0) });
+}
+window.__nv.soiNhip = (cau) => soiNhip(new URLSearchParams(cau));
+// Soi một clip động tác gốc ngay trên trang đang mở, không phải tải lại
+function soiClip(params) {
+  // ?bang=clip&ten=Attack&tu=0&den=2.8&o=16&cot=8: soi một clip động tác gốc
+  const so = (k, md) => parseFloat(params.get(k) ?? md);
+  const n = so('o', 16);
+  const cot = so('cot', 8);
+  const hang = Math.ceil(n / cot);
+  live = false;
+  bar.style.display = 'none';
+  hero.setWeapon('tt_nt', params.get('vk') || 'ps_cc');
+  for (let i = 0; i < n; i++) {
+    hero.xemClip(params.get('ten'), so('tu', 0) + ((so('den', 2) - so('tu', 0)) * i) / Math.max(1, n - 1), params.has('khoa'));
+    view({ yaw: so('yaw', 0.75), pitch: so('pitch', 0.25), dist: so('xa', 6), at: 1 }, ((i % cot) * W) / cot, H - ((Math.floor(i / cot) + 1) * H) / hang, W / cot, H / hang);
+  }
+}
+window.__nv.soiClip = (cau) => soiClip(new URLSearchParams(cau));
+// Đo một chuỗi đánh liền 2 lượt: giây đứng đơ dài nhất, tốc độ tay nhảy bất thường, cổ tay gập, chân trượt trên đất
+window.__nv.doNhip = (vk, nu = false) => {
+  soiNhip(new URLSearchParams(`vk=${vk}&t=0.01&vfx=0&khoang=0${nu ? '&nu' : ''}`));
+  const goc = hero.root;
+  const x = (n) => { let r = null; goc.traverseVisible((o) => { if (!r && o.isBone && o.name.endsWith(n)) r = o; }); return r; };
+  const xuong = ['RightHand', 'LeftHand', 'Hips', 'LeftToeBase', 'RightToeBase'].map(x);
+  const [taP, taT] = [['RightForeArm', 'RightHand', 'RightHandMiddle1'], ['LeftForeArm', 'LeftHand', 'LeftHandMiddle1']].map((d) => d.map(x));
+  const v = () => new THREE.Vector3();
+  const vt = (o) => o.getWorldPosition(v());
+  const gap = ([a, b, c]) => vt(b).sub(vt(a)).angleTo(vt(c).sub(vt(b))) * 57.3;
+  restart();
+  const tong = getWeaponComboTiming(WEAPONS[curWepIdx]).tot * 2;
+  const dt = 1 / 60;
+  let cu = null;
+  let cuV = null;
+  const nhay = [];
+  const kq = { do: 0, doLuc: 0, giat: 0, coP: 0, coPLuc: 0, coT: 0, coTLuc: 0, truot: 0 };
+  let dung = 0;
+  let datNhat = [9, 9];
+  for (let t = dt; t < tong; t += dt) {
+    advance(dt);
+    scene.updateMatrixWorld(true);
+    const nay = xuong.map(vt);
+    datNhat = datNhat.map((y, i) => Math.min(y, nay[3 + i].y));
+    if (cu) {
+      const V = nay.map((p_, i) => p_.clone().sub(cu[i]).divideScalar(dt));
+      const m = Math.max(V[0].length(), V[1].length(), V[2].length() * 2);
+      dung = m < 0.45 ? dung + dt : 0;
+      if (dung > kq.do) { kq.do = dung; kq.doLuc = t; }
+      if (cuV) for (const i of [0, 1, 2]) { const g = V[i].distanceTo(cuV[i]); if (g > 20) nhay.push(`${'PTH'[i]}${t.toFixed(2)}:${g.toFixed(0)}`); kq.giat = Math.max(kq.giat, g); }
+      for (const i of [3, 4]) if (nay[i].y < datNhat[i - 3] + 0.012 && cu[i].y < datNhat[i - 3] + 0.012) kq.truot += Math.hypot(nay[i].x - cu[i].x, nay[i].z - cu[i].z);
+      cuV = V;
+    }
+    const [p1, p2] = [gap(taP), gap(taT)];
+    if (p1 > kq.coP) { kq.coP = p1; kq.coPLuc = t; }
+    if (p2 > kq.coT) { kq.coT = p2; kq.coTLuc = t; }
+    cu = nay;
+  }
+  return vk + (nu ? ' nữ ' : ' nam ') + tong.toFixed(2) + 's | ' + Object.entries(kq).map(([k, g]) => `${k} ${(+g).toFixed(2)}`).join('  ') + '\n     nhảy: ' + nhay.join(' ');
+};
+if (import.meta.env.DEV) {
+  // Sửa bảng biên đạo xong là xem được ngay, không phải tải lại trang
+  window.__nv.napBang = async () => {
+    const [cu, moi] = await Promise.all([import('./render/bien_dao.js'), import(/* @vite-ignore */ `/src/render/bien_dao.js?v=${Date.now()}`)]);
+    for (const k of Object.keys(moi.VO)) cu.VO[k] = moi.VO[k];
+  };
+}
+
 // Chế độ chụp bảng kiểm thử nhiều góc qua URL (?nu&bang=dung | chem | chay)
 const params = new URLSearchParams(location.search);
 const bang = params.get('bang');
 if (bang) {
   live = false;
   bar.style.display = 'none';
-  if (bang === 'do-kiem') {
+  if (bang === 'nhip') {
+    soiNhip(params);
+    window.__nvXong = true;
+  } else if (bang === 'clip') {
+    soiClip(params);
+    window.__nvXong = true;
+  } else if (bang === 'do-kiem') {
     const { measure } = await import('../tools/do_kiem.js');
     const kq = measure(hero, true);
     const box = document.createElement('pre');

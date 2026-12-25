@@ -33,6 +33,8 @@
   },
   "feel": {
     "hitStopMs": 52,
+    "finisherHitStopMs": 78,
+    "finisherShake": 0.3,
     "critHitStopMs": 42,
     "critFovPunch": 1.35,
     "critPunchSec": 0.095,

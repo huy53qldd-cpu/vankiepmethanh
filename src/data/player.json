@@ -17,7 +17,7 @@
   "pickupRadius": 1.4,
   "dash": {
     "maxCharges": 2,
-    "cooldown": 2.4,
+    "cooldown": 4.5,
     "duration": 0.22,
     "distance": 5.4,
     "invulnSec": 0.28,

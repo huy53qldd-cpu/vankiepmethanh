@@ -57,6 +57,8 @@ export function computeDamage(attacker, coef, damageType, target, rng = Math.ran
   // Các nguồn % khuếch đại sát thương cộng tuyến tính vào 1 rổ duy nhất (trần +85% từ rules.json)
   let dmg = baseRaw * (1 + Math.min(COMBAT_RULES.bonusPctMax, Math.max(COMBAT_RULES.bonusPctMin, attacker.bonusPct || 0)));
   dmg *= elementMultiplier(attacker.element, target.element);
+  // Đánh lén (Áo tơi lá) và mục tiêu đang bị Tù và làm yếu: nhân thẳng, không tính vào trần % ở trên
+  dmg *= (attacker.mul || 1) * (1 + (target.nhanThem || 0));
 
   let crit = false;
   const critCap = Math.min(COMBAT_RULES.critChanceCap, Math.max(0, attacker.critChance || 0));

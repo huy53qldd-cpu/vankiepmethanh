@@ -124,6 +124,7 @@ export class VfxManager {
       timing,
       angle: opts.angle ?? 60,
       range: opts.range ?? 2,
+      reach: opts.reach ?? 0, // tầm trúng đòn thật của đòn cận chiến (0 = không có)
       swing: opts.swing ?? 1,
       host: opts.host || null,
       tip: opts.tip || null, // đầu vũ khí (Vector3 sống, game cập nhật mỗi khung), ví dụ đầu Gậy thần lúc cast

@@ -351,6 +351,19 @@ export class Boss extends Monster {
     }
   }
 
+  // Quả bầu nuốt các giọt đã nhắm chỗ rơi trong vùng
+  nuotMua(x, z, r) {
+    const nuot = [];
+    for (let i = this.rain.length - 1; i >= 0; i--) {
+      const d = this.rain[i];
+      if (!d.center || Math.hypot(d.center.x - x, d.center.z - z) > r) continue;
+      if (d.warn) this.game.vfx.release(d.warn);
+      nuot.push(d.center);
+      this.rain.splice(i, 1);
+    }
+    return nuot;
+  }
+
   clearRain() {
     for (const d of this.rain) if (d.warn) this.game.vfx.release(d.warn);
     this.rain = [];

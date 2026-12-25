@@ -118,3 +118,45 @@ Clip gốc ở Downloads máy HUY, không đưa vào repo.
 
 Ảnh xem `thien_than_binh_dot3.jpg` · lời vẽ `thien_than_binh_loi_ve_dot2.json` (khóa `nghich_lan`, `thai_so`).
 Nghịch Lân, Thái Sơ đã có GLB. Đã trưng trên đài với nhãn "Sắp ra mắt" (ảnh `docs/anh-chup/dai_nghich_lan_thai_so.jpg`). Phi luân dựng vành trơn rồi đục Chim Lạc bằng `tools/duc_chim_phi_luan.py ttb_thai_so.glb mat_trong_sang.webp .216 .3 -8`. Đao: `dung_dung_vu_khi.py … 1.15 .06 .25`.
+
+## Nhật Di vẽ lại (HUY 2026-12-24: chưa ưng bản H9), CHỜ HUY CHỌN
+
+Ảnh ghép: `nhat_di_3_huong.jpg`. Hình gốc 1344x756 trên Gemini (tài khoản đang đăng nhập trong trình duyệt của ứng dụng):
+- Hướng 1, mặt trời mọc: https://gemini.google.com/app/5cb6fdbb06d4d873
+- Hướng 2, Chim Lạc ôm mặt trời: https://gemini.google.com/app/dfebb424d24d453e
+- Hướng 3, rồng Lý giữ ánh sáng cuối: https://gemini.google.com/app/da61c8795fe4bf60
+
+Chín mẫu vẽ thêm (HUY: "làm liên tục các mẫu", hỏi thêm đàn tam thập lục), ảnh ghép `nhat_di_9_mau.jpg`:
+
+- Mẫu 4, Chim Lạc cất cánh (đàn nguyệt): https://gemini.google.com/app/e13bf4c804b0be3d
+- Mẫu 5, Lông mặt trời (đàn nguyệt): https://gemini.google.com/app/c7650c48bcbd1c19
+- Mẫu 6, Bình minh trong trống (đàn nguyệt): https://gemini.google.com/app/8cf52b0e7a1fcd1e
+- Mẫu 7, Thuyền chở mặt trời (đàn nguyệt): https://gemini.google.com/app/dead33b64a92c65a
+- Mẫu 8, Cánh tiên Âu Cơ (đàn nguyệt): https://gemini.google.com/app/09bb1b9defbdff36
+- Mẫu 9, Trộn mẫu 5 và 6 (đàn nguyệt): https://gemini.google.com/app/37e0eeb65802fea4
+- Mẫu 10, ĐÀN TAM THẬP LỤC (tam thập lục): https://gemini.google.com/app/e50d7459db31bdab
+- Mẫu 11, ĐÀN BẦU (đàn bầu): https://gemini.google.com/app/347850925153d5ed
+- Mẫu 12, ĐÀN TRANH (đàn tranh): https://gemini.google.com/app/758e0701b1f99bc5
+
+### Nhật Di dáng đàn tranh (HUY gửi ảnh đàn tranh/đàn thập lục: "làm đàn dài thon kiểu như này này"), CHỜ HUY CHỌN
+
+Dáng dài thon, mặt gỗ hơi cong, 16 dây, hàng nhạn chéo. KHÔNG làm tam thập lục hình thang (HUY chê dáng). Ảnh ghép `nhat_di_dan_tranh.jpg`:
+
+- A, Gỗ sáng, giống ảnh mẫu nhất: https://gemini.google.com/app/ce6917cf6707f13a
+- B, Đầu và đuôi Chim Lạc: https://gemini.google.com/app/88e356d668ed8e10
+- C, Viền lông vũ vàng: https://gemini.google.com/app/ae868768e872efa9
+- D, Sơn mài đen, nắng xuyên Chim Lạc: https://gemini.google.com/app/a8b67cde92eb8744
+- E, Rồng Lý ôm thân đàn: https://gemini.google.com/app/ede465da2947107c
+- F, Chim Lạc bay về mặt trời: https://gemini.google.com/app/ab0f58509e15f84f
+
+HUY chọn thân mẫu D, KHÔNG lấy đầu chim ("mẫu D được, nhưng tôi không thích đầu phượng"). Ba kiểu đầu đàn D1 trơn, D2 sóng mây, D3 mặt trời: `nhat_di_D_dau_dan.jpg`, CHỜ HUY CHỌN. Cả ba nằm trong https://gemini.google.com/app/a8b67cde92eb8744 (ảnh thứ 2, 3, 4)
+
+HUY chốt dáng D1 (đầu trơn), ánh sáng "không phải màu vàng, mà là một màu thiên thanh nhu hòa". Hai bản viền vàng / viền bạc ngọc: `nhat_di_D1_thien_thanh.jpg`, CHỜ HUY CHỌN (cùng trang Gemini trên, hai ảnh cuối).
+
+HUY chọn bản 1 (viền vàng, gỗ vàng; màu lấy theo `nhat_di_D1_thien_thanh.jpg` bản 1), khói sáng quanh đàn thành rồng uốn lượn "mờ mờ ảo ảo, như có như không". Hai mức: `nhat_di_rong_suong.jpg` (cùng trang Gemini, hai ảnh cuối), CHỜ HUY DUYỆT. Dựng 3D: chỉ dựng cây đàn; rồng là hiệu ứng, không nằm trong model.
+
+HUY: "rồng vẫn quá rõ" (chê cả mức 1 và 2). Mức 3 (không đầu rồng, chỉ dải sương) và mức 4 (gần tan hết): `nhat_di_rong_suong_2.jpg` (hai ảnh cuối trang Gemini), CHỜ HUY CHỌN.
+
+**HUY CHỐT (2026-12-24): "thôi vẫn là lấy cái hình này lúc chưa có rồng"** = `nhat_di_CHOT.jpg`. Đàn tranh đầu trơn, sơn mài đen, viền vàng, gỗ vàng, ánh thiên thanh dịu, khói sáng tự nhiên, KHÔNG rồng. Các mức rồng sương đều bỏ.
+
+**Dựng 3D xong (2026-12-24), HUY duyệt và cho lên đài 2026-12-25** (sau đó nhạn cao thêm 6 mm, vàng đậm hơn): `src/assets/thien-than-binh/ttb_nhat_di.glb` (dài 1,30 m, 1,08 MB, khoảng 19.600 mặt), ảnh `docs/anh-chup/nhat_di_3d.jpg`. Lần dựng đầu Tencent làm loạn hàng nhạn nên bỏ; dựng riêng thân đàn trơn (`tencent-3d/ttb_nhat_di.jpg`) và một con nhạn (`tencent-3d/ttb_nhan_dan.jpg`), rồi ghép: `nen_do_vat.mjs` (`ttb_nhat_di`, `ttb_nhan_dan`), `duc_chim_dan.py` (đục 16 Chim Lạc mỗi bên, nét chim lấy từ `mat_trong_sang.webp`), `ghep_dan_tranh.py` (16 nhạn, 16 dây; ngựa ở z = -0,515 và 0,565). Khối trong file: `ttb_nhat_di`, `sang`, `nhan`, `day`.

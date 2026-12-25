@@ -149,6 +149,7 @@ export class Monster {
       magicResist: this.stats.magicResist,
       element: this.element,
       armorMul: this.status.armorMul,
+      nhanThem: this.status.nhanThem,
     };
   }
 
@@ -173,7 +174,7 @@ export class Monster {
     } else if (!indirect) this.applyReflect(a, amount);
     const before = Math.max(0, this.hp);
     this.hp -= amount;
-    this.flashT = 0.28;
+    this.flashT = 0.16;
     const HIT_TINTS = {
       kim: ['#e8a820', '#ffe484'],
       moc: ['#0ad868', '#68ffb0'],
@@ -384,10 +385,10 @@ export class Monster {
     }
     if (this.flashT <= 0) return;
     this.flashT -= dt;
-    const k = Math.max(0, this.flashT / 0.28);
+    const k = Math.max(0, this.flashT / 0.16) * 0.15; // chỉ ửng lên, để còn thấy nét chém và hình con quái
     this.flashMats.forEach((m, i) => {
       m.emissive.copy(this.baseEmissive[i]).lerp(this.flashColor, k);
-      if (this.baseColor[i]) m.color.copy(this.baseColor[i]).lerp(this.flashAlbedo, k * 0.85);
+      if (this.baseColor[i]) m.color.copy(this.baseColor[i]).lerp(this.flashAlbedo, k);
     });
   }
 
@@ -430,9 +431,14 @@ export class Monster {
     if (this.pull) {
       const q = this.pull;
       const left = Math.hypot(q.x - this.pos.x, q.z - this.pos.z);
-      if (left > q.stop && (q.t -= dt) > 0) {
-        if (this.state === 'windup') this.cancelAttack();
-        this.moveTowards(q.x, q.z, q.speed, dt);
+      if (left > q.stop && q.t > 0) {
+        q.t -= dt;
+        if (this.state === 'windup' || this.state === 'habit') this.cancelAttack();
+        // Dời thẳng theo giây, không qua vận tốc: kéo xa 14 m vẫn tới nơi đúng giờ dù quái đang bị làm chậm
+        const di = Math.min(left - q.stop, q.speed * dt);
+        this.pos.x += ((q.x - this.pos.x) / left) * di;
+        this.pos.z += ((q.z - this.pos.z) / left) * di;
+        this.velocity.set(0, 0, 0);
         this.settle();
         if (g.map?.heightAt) this.pos.y = g.map.heightAt(this.pos.x, this.pos.z);
         this.obj.position.copy(this.pos);

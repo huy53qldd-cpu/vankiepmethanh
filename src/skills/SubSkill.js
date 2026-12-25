@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { buocToi } from './buoc.js';
 import subWeapons from '../data/skills/sub_weapons.json';
 import passivesData from '../data/passives.json';
 import { computeDamage } from '../combat/damage.js';
-import { makeThunderBombMesh } from '../render/SubWeaponVisual.js';
+import { makeThunderBombMesh, makeTalismanMesh } from '../render/SubWeaponVisual.js';
 
-// Skill vũ khí phụ (GDD 4.4, 5.2, 6; việc 3.11). Số liệu: src/data/skills/sub_weapons.json (từ docs/BangSkill.xlsx).
+// Skill vũ khí phụ (GDD 4.4, 5.2, 6; việc 3.11). Số liệu: src/data/skills/sub_weapons.json (bảng HUY duyệt 2026-12-24, docs/ThietKe_VuKhiPhu.md).
 // Skill vũ khí phụ mang hành nhân vật (GDD 6); tốn MP theo cảnh giới, có hồi chiêu.
 
 export const SUBS = Object.fromEntries((subWeapons.data || subWeapons).map((s) => [s.id, s]));
@@ -19,6 +20,13 @@ export class SubSkill {
     this.traps = []; // Hình nhân thế mạng đang đặt
     this.effects = []; // việc chạy theo thời gian: { t, fn() }
     this.orbs = []; // Lôi châu đang bay: chạm địch nổ sớm
+    this.bua = null; // Bùa đã phóng, chờ bấm lại để đổi chỗ: { at, from, t, bay, vfx, mesh, skill }
+    this.nuotT = 0; // Quả bầu đang nuốt đòn từ xa
+  }
+
+  // Giây còn được bấm lần 2 (Bùa)
+  get bamLai() {
+    return this.bua ? Math.max(0, this.bua.t) : 0;
   }
 
   get skill() {
@@ -64,6 +72,20 @@ export class SubSkill {
     }
     this.orbs = [];
     this.effects = [];
+    this.boBua();
+    this.nuotT = 0;
+  }
+
+  boBua() {
+    const b = this.bua;
+    if (!b) return;
+    this.bua = null;
+    if (b.vfx) this.game.vfx.release(b.vfx);
+    if (b.mesh) {
+      b.mesh.geometry.dispose();
+      b.mesh.material.dispose();
+      b.mesh.removeFromParent();
+    }
   }
 
   // Quái trong bán kính r không bị tường chắn & cùng tầng độ cao (mặc định bỏ boss)
@@ -109,7 +131,7 @@ export class SubSkill {
       if (m.dead || m.immune) continue;
       const farPct = trait?.farBonus && Math.hypot(m.pos.x - player.pos.x, m.pos.z - player.pos.z) - m.radius > trait.farRange ? trait.farBonus : 0;
       const slowPct = hanKhi && m.status.moveMul < 1 ? hanKhi : 0;
-      const { amount, crit } = computeDamage({ ...me, bonusPct: ambushPct + farPct + slowPct }, coef, s.damageType || 'physical', m.combat);
+      const { amount, crit } = computeDamage({ ...me, bonusPct: farPct + slowPct, mul: 1 + ambushPct }, typeof coef === 'function' ? coef(m) : coef, s.damageType || 'physical', m.combat);
       const actual = m.takeHit(amount, false, skillEl, hitDir) || 0;
       dealt += actual;
       landedHits++;
@@ -157,6 +179,69 @@ export class SubSkill {
     });
   }
 
+  // Hất quái văng khỏi tâm: trùm đứng yên, tinh anh văng nửa đường, gặp tường thì dừng trước tường
+  hatRa(list, x, z, xa) {
+    const { map } = this.game;
+    for (const m of list) {
+      if (m.boss || m.dead) continue;
+      let dx = m.pos.x - x;
+      let dz = m.pos.z - z;
+      const d = Math.hypot(dx, dz);
+      if (d < 0.05) this.game.player.getFacing(tmp);
+      dx = d < 0.05 ? tmp.x : dx / d;
+      dz = d < 0.05 ? tmp.z : dz / d;
+      const want = xa * (m.elite ? 0.5 : 1);
+      const len = Math.max(0, Math.min(want, map.castRay(m.pos.x, m.pos.z, dx, dz, want + m.radius) - m.radius));
+      if (len < 0.2) continue;
+      m.pull = { x: m.pos.x + dx * len, z: m.pos.z + dz * len, stop: 0.05, t: 0.3, speed: len / 0.22, stun: 0, done: null };
+    }
+  }
+
+  // Quả bầu: xóa các đòn từ xa của địch sắp giáng xuống trong vùng
+  nuotDon(x, z, r) {
+    const g = this.game;
+    const tam = g.strikes.nuot(x, z, r);
+    for (const m of g.monsters) if (m.nuotMua && !m.dead) tam.push(...m.nuotMua(x, z, r));
+    for (const at of tam) g.vfx.play('tia_trung_don', { element: g.player.element, origin: at.clone().setY((at.y || 0) + 0.6), direction: tmp.set(x - at.x, 0, z - at.z).normalize().clone(), kind: 'magic' });
+  }
+
+  // Khiên đồng hết giờ: nổ ra, trả lại một nửa phần đã đỡ
+  noKhien(k) {
+    const g = this.game;
+    const p = g.player;
+    const s = k.skill;
+    if (p.dead) return;
+    const list = this.near(p.pos.x, p.pos.z, s.radius || 2.5, true);
+    const coef = Math.min(s.maxCoef || 3, s.damageCoef + (k.daDo * (s.absorbReturn || 0.5)) / Math.max(1, p.atk));
+    this.hurt(list, coef, s);
+    this.hatRa(list, p.pos.x, p.pos.z, s.knockback || 3);
+    g.vfx.shake(0.22);
+  }
+
+  // Bùa bấm lần 2 (doi = true) thì đổi chỗ, nổ cả hai đầu; hết giờ thì chỉ lá bùa nổ
+  noBua(doi) {
+    const g = this.game;
+    const p = g.player;
+    const { at, skill: s } = this.bua;
+    this.boBua();
+    if (p.dead) return;
+    const r = s.radius || 2.5;
+    const cu = p.pos.clone();
+    if (doi) {
+      g.attack.cancel();
+      p.pos.copy(at);
+      g.map.resolveCircle(p.pos, p.radius);
+      if (g.map.heightAt) p.pos.y = g.map.heightAt(p.pos.x, p.pos.z);
+      g.traps?.checkPoint(p.pos.x, p.pos.z);
+    }
+    for (const c of doi ? [cu, at] : [at]) {
+      this.hurt(this.near(c.x, c.z, r, true), s.damageCoef, s);
+      g.vfx.play(s.vfxId, { element: p.element, origin: c.clone(), radius: r, range: r, kind: 'hien_ra', targetPoint: cu, essential: true });
+    }
+    g.vfx.shake(0.16);
+    if (doi) g.subVisual?.triggerCast(s.id);
+  }
+
   // Kéo quái về điểm (x, z), tới nơi thì choáng stun giây (qua luật khống chế cứng GDD 5.1)
   pullAll(list, x, z, { time = 0.6, stun = 0, stop = 1.2 } = {}) {
     for (const m of list) {
@@ -178,6 +263,11 @@ export class SubSkill {
   use(moveDir) {
     const g = this.game;
     const s = this.skill;
+    if (this.bua && !g.player.dead) {
+      if (this.bua.bay > 0) return false; // bùa còn đang bay
+      this.noBua(true);
+      return true;
+    }
     if (!this.ready) {
       if (s && this.cd <= 0 && !g.player.dead && g.player.mp < this.cost) {
         g.ui.mpShort?.();
@@ -190,44 +280,70 @@ export class SubSkill {
     const at = p.pos.clone();
     switch (s.id) {
       case 'ds_dg': {
-        // Dao găm: lao tới quái gần nhất, chém 2 đòn nhanh (mỗi đòn s.damageCoef = 1.2, tổng 2.4)
+        // Dao găm: lao tới quái gần nhất, đâm 2 nhát; mục tiêu sắp chết thì đâm mạnh hơn, hạ được thì hồi chiêu còn killCooldown
         if (!target) return this.fail('Không có quái trong tầm');
         this.dash(tmp.set(target.pos.x - at.x, 0, target.pos.z - at.z), Math.max(0, Math.hypot(target.pos.x - at.x, target.pos.z - at.z) - target.radius - 0.4));
         g.elementalWake?.beginSwing({ player: p, dir: tmp.clone().normalize(), element: p.element, range: 2.3, angleDeg: 135, swing: 1, duration: 0.28, isFinisher: true, isRanged: false });
         const hits = s.hits || 2;
-        for (let i = 0; i < hits; i++) this.later(0.1 + i * 0.16, () => this.hurt([target], s.damageCoef, s));
+        const nhat = (m) => (m.hp < m.maxHp * s.executeBelow ? s.executeCoef : s.damageCoef);
+        for (let i = 0; i < hits; i++) {
+          this.later(0.1 + i * 0.16, () => {
+            if (target.dead) return;
+            this.hurt([target], nhat, s);
+            if (target.dead) this.cd = Math.min(this.cd, s.killCooldown);
+          });
+        }
         this.fx(target.pos, 1.2, { direction: tmp.clone().normalize(), targetPoint: at }); // targetPoint: chỗ đứng trước khi lao
         break;
       }
       case 'ds_kh': {
-        // Khiên đồng: tăng thủ trong duration giây, quái đánh trúng bị phản hiệu ứng hành (Game.damagePlayer)
+        // Khiên đồng: giảm thẳng sát thương nhận (Game.hurtPlayer), hết giờ thì nổ (noKhien)
         this.clearGuard();
         const vfx = this.fx(at, 1.2, { origin: p.pos, live: true, host: p.obj, timing: { charge: 100, burst: s.duration * 1000, fade: 200 } });
-        p.guard = { t: s.duration, armor: s.buffValue ?? 0.6, reflect: true, vfx };
+        p.guard = { t: s.duration, giam: s.buffValue ?? 0.4, daDo: 0, vfx, skill: s };
         break;
       }
-      case 'ds_tv':
+      case 'ds_tv': {
+        // Tù và: kéo quái về sát mình rồi làm yếu; tinh anh, trùm không bị kéo nhưng vẫn yếu đi một phần
+        const r = s.radius;
+        const list = this.near(at.x, at.z, r, true);
+        this.pullAll(list, at.x, at.z, { time: s.pullTime });
+        for (const m of list) m.status.lamYeu(m.boss || m.elite ? s.bossValue : s.buffValue, s.duration);
+        this.fx(at, r);
+        break;
+      }
       case 'ps_qb': {
-        // Tù và, Quả bầu: chỉ hút quái thường/thủ lĩnh (không hút tinh anh, boss); Quả bầu tới nơi choáng 1s và trúng đòn nhẹ
-        const r = s.radius || 7;
-        const list = this.near(at.x, at.z, r).filter((m) => !m.elite);
-        const stun = s.id === 'ps_qb' ? s.duration || 1 : 0;
-        if (s.id === 'ds_tv' && s.buffValue) {
-          this.clearGuard();
-          p.guard = { t: s.duration, armor: s.buffValue };
-        }
-        this.pullAll(list, at.x, at.z, { time: s.id === 'ps_qb' ? 0.5 : Math.min(s.duration || 1, 1.2), stun });
-        if (s.damageCoef) this.later(0.52, () => this.hurt(list, s.damageCoef, s));
-        this.fx(at, r, s.id === 'ps_qb' ? { origin: p.pos, live: true } : {});
+        // Quả bầu: hút quái về trước mặt, tới nơi choáng và trúng đòn; xóa đòn từ xa của địch trong vùng
+        const r = s.radius;
+        const list = this.near(at.x, at.z, r, true);
+        const f = p.getFacing(new THREE.Vector3());
+        const xa = Math.max(0, Math.min(1.6, g.map.castRay(at.x, at.z, f.x, f.z, 2.2) - 0.6));
+        this.pullAll(list, at.x + f.x * xa, at.z + f.z * xa, { time: s.pullTime, stun: s.duration });
+        this.later(s.pullTime + 0.04, () => {
+          this.hurt(list, s.damageCoef, s);
+          for (const m of list) if (!m.boss && !m.elite) m.status.applyHardCC(s.duration); // con ở gần tới trước cũng choáng đủ cùng lúc với cả bầy
+        });
+        this.nuotT = s.swallowSec;
+        this.fx(at, r, { origin: p.pos, live: true });
         break;
       }
       case 'xt_pt': {
-        // Phi tiễn: trói 1 địch (theo luật giảm dần trên Tinh anh, chậm 50% trên Boss), quái thường quanh nó bị hút dồn về
+        // Phi tiễn: lưới trúng quái gần nhất, hút mọi quái quanh đó vào giữa rồi trói; trùm chỉ bị chậm
         if (!target) return this.fail('Không có quái trong tầm');
+        const tam = target.pos.clone();
+        const khac = this.near(tam.x, tam.z, s.radius, true).filter((m) => m !== target);
         this.hurt([target], s.damageCoef, s);
-        const lockSec = target.status.applyHardCC(s.duration || 2) || 0.5;
-        this.pullAll(this.near(target.pos.x, target.pos.z, s.radius || 5).filter((m) => m !== target), target.pos.x, target.pos.z, { time: 0.6, stop: 1.4 });
-        this.fx(target.pos, s.radius || 5, { origin: target.pos, targetPoint: p.model.muzzle(new THREE.Vector3()) || at, live: true, timing: { charge: 80, burst: lockSec * 1000, fade: 300 } });
+        if (target.boss) target.status.lamCham(s.buffValue, s.bossDuration);
+        else target.status.applyHardCC(s.duration + s.pullTime);
+        this.pullAll(khac, tam.x, tam.z, { time: s.pullTime, stun: s.duration, stop: target.radius + 0.7 });
+        this.later(s.pullTime + 0.04, () => {
+          this.hurt(khac, s.damageCoef, s);
+          for (const m of khac) {
+            if (m.boss) m.status.lamCham(s.buffValue, s.bossDuration);
+            else if (m.elite) m.status.applyHardCC(s.duration);
+          }
+        });
+        this.fx(target.pos, s.radius, { origin: target.pos, targetPoint: p.model.muzzle(new THREE.Vector3()) || at, live: true, timing: { charge: 80, burst: (s.duration + s.pullTime) * 1000, fade: 300 } });
         break;
       }
       case 'xt_lc': {
@@ -250,24 +366,31 @@ export class SubSkill {
         break;
       }
       case 'xt_at': {
-        // Áo tơi lá: tàng hình 3s (Boss mất mục tiêu 1.5s), ngắt đòn đánh hiện tại, đòn đầu lộ diện +50% sát thương
+        // Áo tơi lá: tàng hình, ngắt đòn đánh hiện tại, trả lại 1 điểm lướt, đòn đầu lộ diện gấp đôi sát thương
         g.attack.cancel();
         g.ui.autoAttackOff?.();
         p.hidden = s.duration || 3;
-        p.bossHiddenT = 1.5;
+        p.bossHiddenT = s.duration || 3;
         p.hiddenSpeed = s.buffValue ?? 0.3;
-        p.ambush = 0.5;
+        p.ambush = s.ambush ?? 1;
+        p.addDashCharge(s.dashRefund ?? 1);
         if (p.hiddenVfx) g.vfx.release(p.hiddenVfx);
         p.hiddenVfx = this.fx(at, 1, { origin: p.pos, live: true, host: p.obj, timing: { charge: 100, burst: (s.duration || 3) * 1000, fade: 260 } });
         break;
       }
       case 'ps_bu': {
-        // Bùa: dịch chuyển theo hướng joystick (không giữ thì theo hướng đang quay), sát thương nhỏ ở điểm đến
-        const dir = moveDir && moveDir.lengthSq() > 0.01 ? moveDir.clone() : p.getFacing(new THREE.Vector3());
-        this.dash(dir, s.range || 5);
-        this.fx(at, 1, { kind: 'roi_di', targetPoint: p.pos.clone() });
-        this.hurt(this.near(p.pos.x, p.pos.z, s.radius || 2, true), s.damageCoef, s);
-        this.fx(p.pos, s.radius || 2, { kind: 'hien_ra', targetPoint: at });
+        // Bùa: phóng ra xa (theo joystick, không giữ thì về quái gần nhất), chặn trước tường; bấm lại để đổi chỗ (noBua)
+        const dir = moveDir && moveDir.lengthSq() > 0.01 ? moveDir.clone().setY(0).normalize() : target ? new THREE.Vector3(target.pos.x - at.x, 0, target.pos.z - at.z).normalize() : p.getFacing(new THREE.Vector3());
+        const xa = Math.max(0, g.map.castRay(at.x, at.z, dir.x, dir.z, s.range + p.radius) - p.radius - 0.1);
+        if (xa < 1.5) return this.fail('Vướng tường, không phóng bùa được');
+        const den = new THREE.Vector3(at.x + dir.x * xa, 0, at.z + dir.z * xa);
+        if (g.map.heightAt) den.y = g.map.heightAt(den.x, den.z);
+        const mesh = makeTalismanMesh(p.element);
+        if (mesh) {
+          mesh.position.set(at.x, (at.y || 0) + 1.1, at.z);
+          g.scene.add(mesh);
+        }
+        this.bua = { at: den, from: at, t: s.duration, bay: 0.2, vfx: null, mesh, skill: s };
         break;
       }
       case 'ps_mt': {
@@ -295,24 +418,10 @@ export class SubSkill {
   // Lướt tới, chạm tường thì dừng trước tường, đi qua cột bẫy đang trồi vẫn dính bẫy (GDD 5.2, 7.1, 9.2)
   dash(dir, dist) {
     const g = this.game;
-    const p = g.player.pos;
-    const pr = g.player.radius;
     dir.setY(0);
     if (dir.lengthSq() < 1e-6) return;
     dir.normalize();
-    const stepLen = 0.2;
-    for (let d = 0; d < dist; d += stepLen) {
-      const s = Math.min(stepLen, dist - d);
-      const x = p.x + dir.x * s;
-      const z = p.z + dir.z * s;
-      if (g.map.isWallAt(x, z) || g.map.isWallAt(x + dir.x * pr, z + dir.z * pr)) break;
-      p.x = x;
-      p.z = z;
-      g.map.resolveCircle(p, pr);
-      if (g.map.heightAt) p.y = g.map.heightAt(p.x, p.z);
-      g.traps?.checkPoint(p.x, p.z);
-      if (g.player.dead) break;
-    }
+    buocToi(g, dir, dist);
     g.player.faceInstant?.(dir, 0.2);
   }
 
@@ -360,10 +469,35 @@ export class SubSkill {
         o.to.set(o.pos.x, g.map?.heightAt ? g.map.heightAt(o.pos.x, o.pos.z) : 0, o.pos.z);
         if (o.vfx && o.vfx.phase === 'charge') g.vfx.callPhase(o.vfx, 'burst');
       }
-      this.hurt(this.near(o.to.x, o.to.z, o.r, true), o.skill.damageCoef, o.skill);
+      const trung = this.near(o.to.x, o.to.z, o.r, true);
+      this.hurt(trung, o.skill.damageCoef, o.skill);
+      this.hatRa(trung, o.to.x, o.to.z, o.skill.knockback || 0);
       g.vfx.shake(0.2);
     }
-    if (p.guard && (p.guard.t -= dt) <= 0) this.clearGuard();
+    if (p.guard && (p.guard.t -= dt) <= 0) {
+      const k = p.guard;
+      this.clearGuard();
+      if (k.giam) this.noKhien(k);
+    }
+    if (this.nuotT > 0) {
+      this.nuotT -= dt;
+      this.nuotDon(p.pos.x, p.pos.z, SUBS.ps_qb.radius);
+    }
+    if (this.bua) {
+      const b = this.bua;
+      if (b.bay > 0) {
+        b.bay = Math.max(0, b.bay - dt);
+        const k = 1 - b.bay / 0.2;
+        if (b.mesh) {
+          b.mesh.position.set(b.from.x + (b.at.x - b.from.x) * k, (b.from.y + (b.at.y - b.from.y) * k || 0) + 1.1, b.from.z + (b.at.z - b.from.z) * k);
+          b.mesh.rotation.y += dt * 24;
+        }
+        if (b.bay === 0) {
+          if (b.mesh) b.mesh.visible = false; // từ đây hiệu ứng lá bùa cháy dần thay chỗ, cháy hết là hết giờ đổi
+          b.vfx = this.game.vfx.play(b.skill.vfxId, { element: p.element, origin: b.at.clone(), radius: 1, range: 1, kind: 'roi_di', essential: true, timing: { charge: 80, burst: b.t * 1000, fade: 200 } });
+        }
+      } else if ((b.t -= dt) <= 0) this.noBua(false);
+    }
     if (p.hidden && (p.hidden -= dt) <= 0) p.hidden = 0;
     const s = SUBS.ps_mt;
     for (let i = this.traps.length - 1; i >= 0; i--) {

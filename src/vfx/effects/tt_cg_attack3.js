@@ -1,28 +1,10 @@
-// src/vfx/effects/tt_cg_attack3.js
-// Hieu ung mui ten cung go nhip 3 (keo cang giu lau, duoi sang dai hon)
-
-import ttCgAttack from './tt_cg_attack.js';
-
-const OPTS_ATTACK3 = {
-  chargeFallback: 500,
-  maxTrailMult: 50.0,
-  trailWidthMult: 1.7,
-  trailOpacity: 0.84,
-  trailFadeRatio: 0.85,
-  trailSmoothFade: true,
-  chargeEaseIn: true,
-  chargeHaloMax: 0.76,
-  chargeHaloScaleMin: 1.15,
-  chargeHaloScaleSpan: 1.2,
-  chargeTipBoost: 1.35,
-  burstHaloOpacity: 0.62
-};
+import { donBay } from './_khoi/don_bay.js';
+import { TEN } from './_khoi/dam_net.js';
 
 export default {
   id: 'tt_cg_attack3',
-  budget: ttCgAttack.budget,
-
+  budget: { low: 8, mid: 20, high: 32 },
   create(ctx) {
-    return ttCgAttack.create(ctx, OPTS_ATTACK3);
-  }
+    return donBay(ctx, { ten: { dai: 3.3, rong: 0.46, kieu: TEN.mui }, no: 1.1, tu: 70, so: this.budget, mat: 1.8, rung: 0.08 });
+  },
 };

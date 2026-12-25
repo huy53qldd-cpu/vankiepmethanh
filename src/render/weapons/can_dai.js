@@ -5,7 +5,8 @@ import urlGay from '../../assets/vu-khi/ps_gt.glb?url';
 import urlKich from '../../assets/thien-than-binh/ttb_do_than_kich.glb?url';
 import urlRiu from '../../assets/vu-khi/ds_rx.glb?url';
 import { bodyIk } from '../bodyIk.js';
-import { GIAO, RIU, doc, mocGiay, taoThan } from '../vo_thuat.js';
+import { VO } from '../bien_dao.js';
+import { canhLuc, taoDien, taoNghi, taoThan } from '../vo_thuat.js';
 
 // Vũ khí cán dài (Trường thương ds_gi, Rìu xéo ds_rx, Gậy thần ps_gt) chạy trên nền Mocap người thật từ Adobe Mixamo:
 // - Toàn bộ khung xương thân mình, hông, chân, bước tấn, xoay người, bật nhảy lấy 100% từ clip mocap studio (không dùng IK chân giả).
@@ -324,7 +325,7 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
   const ikThan = bodyIk(root);
   const { here, turn, reach } = ikThan;
   // Rìu và giáo đánh theo bộ biên đạo riêng (vo_thuat.js); quet: giây lưỡi đi hết đường, hoặc giây găm lại sau khi trúng
-  const bo = id === 'ds_rx' ? { ma: RIU, quet: { cheo_phai: 0.2, cheo_trai: 0.2, ngang: 0.24 } } : id === 'ds_gi' ? { ma: GIAO, quet: { cheo_trai: 0.09, cheo_phai: 0.21, ngang: 0.16 } } : null;
+  const bo = VO.don[id];
   const chest = bone('Spine2');
   const clavs = ['RightShoulder', 'LeftShoulder'].map(bone);
   root.updateMatrixWorld(true);
@@ -636,9 +637,15 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
   const jumpLegPose = mocap ? mocap.makePose() : null;
   const slamPose = mocap ? mocap.makePose() : null;
   const than = bo && mocap ? taoThan({ root, bones, bone, mocap, ik: ikThan }) : null;
-  const kenh = {};
+  const dien = than ? taoDien(VO.truoc?.[id]) : null;
+  let kenh = null; // kênh đang diễn
+  // Giáo giữ thế vác riêng HUY đã duyệt (2026-12-20); rìu và gậy đứng theo bảng
+  const theNghi = than && id !== 'ds_gi' ? taoNghi(() => VO.dung[id]) : null;
+  const theVe = than ? taoNghi(() => VO.dung[id]) : null;
+  let dangThe = false;
+  let dangVo = false;
   let voW = 0; // phần thân đang theo biên đạo
-  let voVao = 0.08;
+  const voVao = 0.07;
   let voT = 0;
   let clavRefReady = false;
   let lastMove = null;
@@ -654,7 +661,7 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
     }
 
     // 1. Thế đứng chữ A rộng (Wide A-Frame Martial Stance) & Chạy cắp vũ khí 1 tay theo chuẩn Clip Rìu Mẫu 1 (00:00) & Clip Giáo Mẫu 2 (00:02, 00:28)!
-    if ((id === 'ds_gi' || id === 'ds_rx') && !s.move) {
+    if ((id === 'ds_gi' || (id === 'ds_rx' && !theNghi)) && !s.move) {
       const standK = 1 - smooth(clamp01(s.run));
       curIdleW = standK * 0.85;
       if (standK > 0.01) {
@@ -679,7 +686,18 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
     if (!beat || !mocap.clips[beat.clip]) {
       curAtkW = 0;
       lastMove = null;
+      if (theNghi && !s.dead) {
+        const dt = s.dt || 1 / 60;
+        if (voW < 0.05 && !dangThe) dien.quen();
+        kenh = dien.buoc(dt, dien.the(theNghi(s)), 0, dangVo, 9.5);
+        dangThe = true;
+        dangVo = false;
+        voW = clamp01(voW + Math.max(-dt / 0.13, Math.min(dt / 0.16, 1 - s.run - voW)));
+        than.dien(cur, base, kenh, { w: smooth(voW), run: s.run });
+        return;
+      }
       voW = 0;
+      dangVo = false;
       than?.thoi();
       return;
     }
@@ -688,11 +706,22 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
       const moi = s.move !== lastMove || s.t < lastT;
       lastMove = s.move;
       lastT = s.t;
-      doc(bo.ma[s.move], mocGiay(s, bo.quet[s.move]), s.t, kenh);
-      voVao = Math.min(0.085, (s.release || 0.2) * 0.62);
       voT = s.t;
-      const w = 1 - smooth(clamp01((s.t - (s.until || 0.5)) / BACK_BLEND));
-      curAtkW = voW = than.ap(cur, base, kenh, { moi, t: s.t, vao: voVao, w, run: s.run });
+      const dt = s.dt || 1 / 60;
+      const cham = s.release > 0 ? s.release : 0.2;
+      const het = s.until || 0.5;
+      const trong = s.t <= het + dt * 0.5;
+      const quet = VO.quet[id][s.move];
+      if (trong && !dangVo && voW < 0.05) dien.quen();
+      if (trong) {
+        const bang = VO.don[id][s.move];
+        kenh = dien.buoc(dt, dien.don(bang, cham, quet, het), s.t, moi || !dangVo, Math.max(20, Math.min(48, 4.6 / cham)));
+        kenh.canh = canhLuc(bang, { ...s, release: cham, until: het }, quet);
+      } else kenh = dien.buoc(dt, dien.the((theNghi || theVe)(s)), 0, dangVo, 9.5);
+      dangThe = false;
+      dangVo = trong;
+      voW = clamp01(voW + (trong ? dt / voVao : -dt / BACK_BLEND));
+      curAtkW = than.dien(cur, base, kenh, { w: smooth(voW), run: s.run });
       return;
     }
 
@@ -1166,8 +1195,8 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
 
   function update(dt, s) {
     root.updateMatrixWorld(true);
-    const vo = than && !s.dead && s.move && voW > 0.001 ? kenh : null;
-    if (vo) than.chanDat(vo, { t: voT, vao: voVao, w: voW, run: s.run, groundN: s.groundN });
+    const vo = than && !s.dead && (s.move || theNghi) && voW > 0.001 ? kenh : null;
+    if (vo) than.datChan(vo, { w: smooth(voW), run: s.run, groundN: s.groundN, dt });
     if (s.dead) {
       root.getWorldQuaternion(q1).invert();
       frameNow.copy(q1).multiply(right.hand.getWorldQuaternion(q2)).multiply(right.frame);
@@ -1186,7 +1215,7 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
     const activeEnd = beat
       ? Math.max(release + sweepDur + stickDur + 0.18, s.until || 0) + BACK_BLEND
       : 0;
-    const voDanh = !!(vo && s.t <= (s.until || 0.5)); // còn trong nhịp; sau đó thân và vũ khí trôi về thế nghỉ
+    const voDanh = !!(vo && (s.move ? theNghi || s.t <= (s.until || 0.5) : voW > 0.5)); // còn trong nhịp; sau đó thân và vũ khí trôi về thế nghỉ
     const activeBeat = than ? false : !!(beat && s.t < activeEnd);
     const fwdRun = s.backpedal ? 0 : s.run;
     const runClock = (s.idleT || 0) * 10.5;
@@ -1532,8 +1561,8 @@ function make(ten, { root, bones = [], bone, isFemale = false, mocap }) {
       blade.rotation.y = 0;
     }
     if (than) {
-      const nay = voDanh ? s.move : 'nghi';
-      if (nay !== cheDo || (voDanh && voT < dt * 1.5)) {
+      const nay = voDanh ? 'danh' : 'nghi'; // giữa các nhịp kênh đã liền mạch, chỉ nối lúc vào đòn và lúc về thế nghỉ
+      if (nay !== cheDo) {
         atCu.copy(atNay);
         dirCu.copy(dirNay);
         noiDai = cheDo === '' ? 0 : voDanh ? voVao : 0.22;

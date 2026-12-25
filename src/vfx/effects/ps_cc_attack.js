@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { BAY, HAT, ngauNhien, taoChau, taoDat, taoHat, taoMui, taoTrong, taoVanh, taoXoan } from './_khoi/net_muc.js';
+import { BAY, HAT, ngauNhien, taoChau, taoDat, taoHat, taoMui, taoXoan, taoXoayKhi } from './_khoi/net_muc.js';
+import { NO, taoNo } from './_khoi/dam_net.js';
 
-// Chuỗi hạt cườm: linh khí tụ thành mặt trống đồng trước lòng bàn tay, chuỗi hạt mã não xâu trên sợi sáng phóng xoắn xuyên 10 m,
-// hết đà thì dây đứt, hạt văng ra. Nhịp 3: mặt trống lớn dưới chân, luồng sáng to, hai chuỗi hạt xoắn đôi quanh luồng.
+// Chuỗi hạt cườm: linh khí tụ thành xoáy sáng trước lòng bàn tay, chuỗi hạt mã não xâu trên sợi sáng phóng xoắn xuyên 10 m,
+// hết đà thì dây đứt, hạt văng ra. Nhịp 3: xoáy lớn dưới chân, luồng sáng to, hai chuỗi hạt xoắn đôi quanh luồng.
 const v = new THREE.Vector3();
 const p = new THREE.Vector3();
 const LEN = new THREE.Vector3(0, 1, 0);
@@ -14,13 +15,13 @@ export function buildChuoiCuomEffect(ctx, ket, so) {
   const L = ctx.range || 10;
   const huong = new THREE.Vector3(0, 0, 1);
   const [a, b, tam] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  const xa = ket ? 1.12 : 0.98; // mặt trống đứng trước lòng bàn tay
+  const xa = ket ? 1.12 : 0.98; // xoáy đứng trước lòng bàn tay
   const cao = ket ? 1.22 : 1.28;
   const chau = taoChau(ctx, ket ? { so: it ? 20 : 30, dai: 2, r: 0.58 * co, buoc: 1.15, quay: 10, gian: 0.3, co: 0.125 * co } : { so: it ? 18 : 26, dai: 1, r: 0.3 * co, buoc: 1.55, quay: 9, gian: 0.29, co: 0.115 * co });
   const day = taoXoan(ctx, { dai: ket ? 2 : 1, r: (ket ? 0.58 : 0.3) * co, vong: ((ket ? 1.15 : 1.55) * L) / 6.283, quay: ket ? 10 : 9, rong: 0.13, thon: 0, doan: 90 });
-  const luong = taoMui(ctx, { rong: (ket ? 0.5 : 0.17) * co, kieu: 1 });
-  const trong = taoTrong(ctx);
-  const nen = ket ? taoTrong(ctx) : null;
+  const luong = taoMui(ctx, { rong: (ket ? 0.78 : 0.34) * co, kieu: 1 });
+  const xoay = taoXoayKhi(ctx);
+  const nen = ket ? taoXoayKhi(ctx) : null;
   const hat = taoHat(ctx, so);
   let vanh = null;
   let vet = null;
@@ -46,10 +47,9 @@ export function buildChuoiCuomEffect(ctx, ket, so) {
       if (phase !== 'burst' || no >= 0) return;
       no = now;
       chot();
-      const dat = (t, r, luc, doi) => ({ p: a.clone().lerp(b, t), n: huong, r: r * co, luc: no + luc, doi });
-      vanh = taoVanh(ctx, ket ? [dat(0.02, 1.5, 0, 0.42), dat(0.22, 1.1, 0.03, 0.4), dat(0.5, 1.25, 0.06, 0.42), dat(0.97, 1.6, 0.11, 0.45)] : [dat(0.02, 0.8, 0, 0.3), dat(0.97, 0.85, 0.1, 0.34)]);
-      hat.phun(now, tam, v.set(0, 0, 0), { kieu: HAT.sao, co: ket ? 3.6 : 1.7, doi: 0.2 });
-      hat.phun(now + 0.1, b, v, { kieu: HAT.sao, co: ket ? 3.2 : 1.8, doi: 0.22 });
+      vanh = taoNo(ctx, 2, { thu: 12 });
+      vanh.no(now, tam, { co: (ket ? 1.9 : 1.15) * co, doi: 0.26, kieu: NO.phep, huong });
+      vanh.no(now + 0.1, b, { co: (ket ? 1.7 : 1) * co, doi: 0.26, kieu: NO.xuyen, huong });
       const bay = BAY[ctx.element] || BAY.kim;
       for (let i = 0; i < so * 0.55; i++) {
         const t = Math.random();
@@ -70,13 +70,13 @@ export function buildChuoiCuomEffect(ctx, ket, so) {
         chot();
         const k = Math.min(1, now / cho);
         const hien = THREE.MathUtils.smoothstep(k, 0.3, 0.95);
-        trong.nhip(now, { tam, mat: huong, co: (ket ? 0.95 : 0.5) * co * (0.35 + 0.65 * hien), quay: now * 3 + k * k * 4, mo: hien * 0.9 });
+        xoay.nhip(now, { tam, mat: huong, co: (ket ? 0.95 : 0.5) * co * (0.35 + 0.65 * hien), quay: now * 3 + k * k * 4, mo: hien * 0.9 });
         if (nen) {
           p.copy(ctx.origin);
           p.y = (ctx.getGroundY ? ctx.getGroundY(p.x, p.z) : p.y) + 0.07;
           nen.nhip(now, { tam: p, mat: LEN, co: 2.1 * co * (0.3 + 0.7 * THREE.MathUtils.smoothstep(k, 0, 0.6)), quay: now * 1.2, mo: THREE.MathUtils.smoothstep(k, 0, 0.35) * 0.85 });
         }
-        // Hạt sáng bay vòng quanh rồi chui vào mặt trống
+        // Hạt sáng bay vòng quanh rồi chui vào xoáy
         gom += dt * so * (ket ? 0.75 : 0.8);
         while (gom > 1) {
           gom -= 1;
@@ -102,7 +102,7 @@ export function buildChuoiCuomEffect(ctx, ket, so) {
         chau.nhip(now, L * dau + Math.max(0, t - 0.11) * 5, Math.max(0, (t - (ket ? 0.3 : 0.22)) / 0.4));
         day.nhip(now, Math.min(1.4, dau * 1.05 + t * 0.6), tan);
         luong.nhip(now, dau, Math.max(0, (t - (ket ? 0.2 : 0.1)) / (ket ? 0.32 : 0.2)));
-        trong.nhip(now, { tam, mat: huong, co: (ket ? 0.95 : 0.5) * co * (1 + 0.35 * Math.min(1, t / 0.12)), quay: now * 3 + 4 + t * 6, tan: Math.max(0, (t - 0.12) / 0.34) });
+        xoay.nhip(now, { tam, mat: huong, co: (ket ? 0.95 : 0.5) * co * (1 + 0.35 * Math.min(1, t / 0.12)), quay: now * 3 + 4 + t * 6, tan: Math.max(0, (t - 0.12) / 0.34) });
         if (nen) {
           p.copy(ctx.origin);
           p.y = (ctx.getGroundY ? ctx.getGroundY(p.x, p.z) : p.y) + 0.07;
@@ -123,7 +123,7 @@ export function buildChuoiCuomEffect(ctx, ket, so) {
     },
     isDone: () => xong,
     dispose() {
-      [chau, day, luong, trong, nen, hat, vanh, vet].forEach((k) => k?.dispose());
+      [chau, day, luong, xoay, nen, hat, vanh, vet].forEach((k) => k?.dispose());
     },
   };
 }

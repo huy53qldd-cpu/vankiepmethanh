@@ -1149,7 +1149,7 @@ if (!skipStartupCarousel) {
     if (!save.data.char?.element) game.setElement('hoa');
     const reqW = urlParams.get('weapon');
     if (reqW) {
-      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
+      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien', ds_sd: 'dau_si', xt_pl: 'xa_tien', ps_nd: 'phap_su' };
       const subMap = { phap_su: 'ps_qb', dau_si: 'ds_dg', xa_tien: 'xt_pt' };
       const jId = jobMap[reqW];
       if (jId) game.applyArsenalLoadout({ gender: save.data.char?.gender || 'nam', element: 'hoa', jobId: jId, weaponId: reqW, subId: subMap[jId] });
@@ -1391,7 +1391,7 @@ if (import.meta.env.DEV) {
     (async () => {
       picker.close();
       const reqW = urlParams.get('weapon') || 'ps_ql';
-      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
+      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien', ds_sd: 'dau_si', xt_pl: 'xa_tien', ps_nd: 'phap_su' };
       const subMap = { phap_su: 'ps_qb', dau_si: 'ds_dg', xa_tien: 'xt_pt' };
       const jId = jobMap[reqW] || 'phap_su';
       for (const m of MAPS) save.clearMap(m.id);
@@ -1399,7 +1399,7 @@ if (import.meta.env.DEV) {
       applyTheme();
       game.applyArsenalLoadout({ gender: 'nam', element: 'hoa', jobId: jId, weaponId: reqW, subId: subMap[jId] });
       // Trang bị trọn bộ Thiên Giai +15 (Lưu Ly Thất Sắc 7 màu) để kiểm thử Hào quang 5 Giai + Thực chiến Đại Boss Tản Viên
-      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
+      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', ds_sd: 'song_dao', xt_pl: 'phi_luan', ps_nd: 'dan_nguyet', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
       const thienSpecs = [
         { level: 50, baseId: wBaseMap[reqW] || 'quat_long', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
         { level: 50, baseId: jId === 'phap_su' ? 'phu_qua_bau' : 'phu_dao_gam', rarity: 'thien', quality: 'thuong', mapElement: 'hoa' },
@@ -1458,7 +1458,7 @@ if (import.meta.env.DEV) {
     (async () => {
       picker.close();
       const reqW = urlParams.get('weapon') || 'ds_gi';
-      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
+      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien', ds_sd: 'dau_si', xt_pl: 'xa_tien', ps_nd: 'phap_su' };
       const subMap = { phap_su: 'ps_qb', dau_si: 'ds_dg', xa_tien: 'xt_pt' };
       const jId = jobMap[reqW] || 'dau_si';
       for (const m of MAPS) save.clearMap(m.id);
@@ -1466,7 +1466,7 @@ if (import.meta.env.DEV) {
       applyTheme();
       game.applyArsenalLoadout({ gender: 'nam', element: 'kim', jobId: jId, weaponId: reqW, subId: subMap[jId] });
       // Trang bị trọn bộ Hoàng Giai Thượng Phẩm cấp 20 (+6) chuẩn Hồi 2 Tụ Khí để đấu Đại Boss Cự Quái Ngư Tinh Map 20!
-      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
+      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', ds_sd: 'song_dao', xt_pl: 'phi_luan', ps_nd: 'dan_nguyet', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
       const hoangSpecs = [
         { level: 20, baseId: wBaseMap[reqW] || 'thuong_dong', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
         { level: 20, baseId: jId === 'phap_su' ? 'phu_qua_bau' : 'phu_dao_gam', rarity: 'hoang', quality: 'thuong', mapElement: 'kim' },
@@ -1511,14 +1511,14 @@ if (import.meta.env.DEV) {
     (async () => {
       picker.close();
       const reqW = urlParams.get('weapon') || 'ds_gi';
-      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien' };
+      const jobMap = { ps_ql: 'phap_su', ps_gt: 'phap_su', ps_cc: 'phap_su', ds_rx: 'dau_si', ds_gi: 'dau_si', ds_kd: 'dau_si', xt_cu: 'xa_tien', xt_no: 'xa_tien', xt_pc: 'xa_tien', ds_sd: 'dau_si', xt_pl: 'xa_tien', ps_nd: 'phap_su' };
       const subMap = { phap_su: 'ps_qb', dau_si: 'ds_kh', xa_tien: 'xt_pt' };
       const jId = jobMap[reqW] || 'dau_si';
       for (const m of MAPS) save.clearMap(m.id);
       moveTo(false);
       applyTheme();
       game.applyArsenalLoadout({ name: 'Trần Minh Khôi', gender: 'nam', element: 'thuy', jobId: jId, weaponId: reqW, subId: subMap[jId] });
-      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
+      const wBaseMap = { ps_ql: 'quat_long', ds_rx: 'riu_xeo', ds_gi: 'thuong_dong', ds_kd: 'kiem_dong', xt_cu: 'cung_sung', xt_no: 'no_lien', xt_pc: 'phi_cham', ps_gt: 'gay_than', ps_cc: 'chuoi_cuom', ds_sd: 'song_dao', xt_pl: 'phi_luan', ps_nd: 'dan_nguyet', tt_dk: 'doan_kiem', tt_cg: 'cung_go', tt_nt: 'ngoc_thach' };
       const huyenSpecs = [
         { level: 30, baseId: wBaseMap[reqW] || 'thuong_dong', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },
         { level: 30, baseId: jId === 'phap_su' ? 'phu_qua_bau' : 'phu_khien_dong', rarity: 'huyen', quality: 'thuong', mapElement: 'thuy' },

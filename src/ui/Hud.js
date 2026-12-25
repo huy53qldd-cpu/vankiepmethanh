@@ -280,14 +280,19 @@ export class Hud {
     this.mpEl.classList.add('thieu');
   }
 
-  // s: skill vũ khí phụ (null thì ẩn); cost MP; wait giây hồi; ok đủ MP
-  setSkill(s, cost, wait, ok) {
-    const key = s ? `${s.id}|${cost}|${Math.ceil(Math.max(wait, 0))}|${ok}` : '';
+  // s: skill vũ khí phụ (null thì ẩn); cost MP; wait giây hồi; ok đủ MP; bamLai: giây còn được bấm lần 2 (Bùa)
+  setSkill(s, cost, wait, ok, bamLai = 0) {
+    const key = s ? `${s.id}|${cost}|${Math.ceil(Math.max(wait, 0))}|${ok}|${Math.ceil(bamLai)}` : '';
     if (key === this.lastSkill) return;
     this.lastSkill = key;
     this.skillBtn.hidden = !s;
     if (!s) return;
-    this.skillBtn.classList.toggle('wait', wait > 0 || !ok);
+    this.skillBtn.classList.toggle('wait', !bamLai && (wait > 0 || !ok));
+    this.skillBtn.classList.toggle('bam-lai', bamLai > 0);
+    if (bamLai > 0) {
+      this.skillBtn.innerHTML = `Đổi chỗ<small>${Math.ceil(bamLai)}s</small>`;
+      return;
+    }
     this.skillBtn.innerHTML = `${s.name}<small>${wait > 0 ? `${Math.ceil(wait)}s` : `${cost} MP`}</small>`;
   }
 
@@ -340,7 +345,7 @@ export class Hud {
     this.pillBtn.innerHTML = `Mật ong <b>×${n}</b>${wait > 0 ? `<small>${Math.ceil(wait)}s</small>` : ''}`;
   }
 
-  // Cập nhật nút Lướt Tàn Ảnh: 2 tầng tích lũy + vòng quét conic + số giây hồi (2.4s -> 0.1s)
+  // Cập nhật nút Lướt Tàn Ảnh: 2 tầng tích lũy + vòng quét conic + số giây hồi (4.5s -> 0.1s)
   setDash(charges, maxCharges, cdWait, cdTotal) {
     if (!this.dashBtn) return;
     const wait10 = charges < maxCharges ? Math.ceil(Math.max(0, cdWait) * 10) : 0;

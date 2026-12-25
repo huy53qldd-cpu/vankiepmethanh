@@ -99,22 +99,17 @@ def cat_nen(ten):
     return np.dstack([im.astype(np.float32) / 255, a])
 
 
+# Viền đàn tranh trong h9_dan_tranh.webp, tính theo tranh 1344x756
+DAN = [(254, 441), (345, 416), (347, 407), (365, 402), (392, 406), (497, 381), (506, 351), (516, 371), (533, 347), (543, 366), (562, 341), (573, 362), (590, 341), (598, 358),
+       (617, 339), (625, 352), (720, 331), (875, 302), (877, 281), (917, 277), (985, 275), (1065, 255), (1092, 262), (1116, 292), (1107, 321), (470, 565), (450, 569), (440, 580),
+       (415, 588), (409, 600), (381, 608), (362, 592), (355, 577), (270, 518), (256, 507)]
+
+
 def cat_nhat_di():
-    im = np.array(Image.open(NG + 'h9_nhat_di.webp').convert('RGB').resize((1344, 756), Image.LANCZOS))
-    c = im[40:680, 520:828].copy()
-    h, w = c.shape[:2]
-    m = np.full((h, w), cv2.GC_BGD, np.uint8)
-    cv2.ellipse(m, (152, 505), (136, 138), 0, 0, 360, cv2.GC_PR_FGD, -1)
-    cv2.ellipse(m, (152, 505), (122, 126), 0, 0, 360, cv2.GC_FGD, -1)
-    cv2.rectangle(m, (130, 5), (174, 400), cv2.GC_PR_FGD, -1)
-    cv2.rectangle(m, (145, 90), (159, 400), cv2.GC_FGD, -1)
-    cv2.rectangle(m, (105, 60), (200, 110), cv2.GC_PR_FGD, -1)
-    cv2.rectangle(m, (80, 330), (225, 400), cv2.GC_PR_FGD, -1)
-    cv2.setRNGSeed(1)
-    cv2.grabCut(c[:, :, ::-1].copy(), m, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
-    a = np.isin(m, (1, 3)).astype(np.uint8)
-    k, l, st, _ = cv2.connectedComponentsWithStats(a)
-    return np.dstack([c.astype(np.float32) / 255, mo(l == 1 + np.argmax(st[1:, 4]), 1)])
+    im = np.array(Image.open(NG + 'h9_dan_tranh.webp').convert('RGB').resize((1344, 756), Image.LANCZOS))
+    m = np.zeros(im.shape[:2], np.uint8)
+    cv2.fillPoly(m, [np.int32(DAN)], 1, cv2.LINE_AA)
+    return np.dstack([im.astype(np.float32) / 255, mo(m, 0.8)])
 
 
 def xoay(rgba, do):
@@ -133,7 +128,7 @@ def xoay(rgba, do):
 
 # tên, độ xoay cho đứng thẳng, chỗ đứng x, y (chân), cao; xếp từ xa tới gần. so = thứ tự lời dẫn gọi tên
 VONG = [
-    ('nhat_di', 0, 0.500, 0.455, 0.335, 10),
+    ('nhat_di', 73, 0.500, 0.455, 0.335, 10),
     ('tang_tinh_cham', 45, 0.392, 0.470, 0.280, 7),
     ('thien_phat_truong', 45, 0.608, 0.470, 0.310, 8),
     ('tan_vien_phu', 45, 0.280, 0.515, 0.320, 4),
@@ -179,7 +174,7 @@ def vong_thuong(nen):
         ven = np.clip(mo(P[..., 3], 2.2) - 0.0, 0, 1)[..., None] * (1 - a) + (a - cv2.erode(P[..., 3], np.ones((5, 5)))[..., None]) * a
         ven = np.clip(ven, 0, 1)
         mau_ven = np.float32([1.0, 0.82, 0.5])
-        mau_q = np.float32([1.0, 0.8, 0.42]) if nd else np.float32([0.95, 0.72, 0.38])
+        mau_q = np.float32([0.62, 0.86, 1.0]) if nd else np.float32([0.95, 0.72, 0.38])
         toi = P[..., :3].mean(2, keepdims=True) * np.float32([0.10, 0.10, 0.12]) + 0.012
         bong = bong * (1 - a) + toi * a + ven * mau_ven * 0.75
         s = sang_ + quang * mau_q * (0.75 if nd else 0.42) + chan * mau_q * 0.35
@@ -274,10 +269,13 @@ def h8():
 
 
 def h9():
-    im = doc('h9_nhat_di')
+    im = doc('h9_dan_tranh')
     ghi('h9', im)
-    dan = np.maximum(bau(0.5, 0.72, 0.1, 0.19), bau(0.5, 0.3, 0.05, 0.3))
-    ban_do('h9', dan * 0.75 + duoi(0.85, 1) * 0.5, (1 - np.clip(dan, 0, 1)) * tren(0.6, 0.8) * 0.35, bau(0.5, 0.715, 0.06, 0.1) * 0.8)
+    m = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(m, [np.int32([(x * W / 1344, y * H / 756) for x, y in DAN])], 1)
+    dan = mo(m, 3)
+    xanh = mo(((im[..., 2] > 0.8) & (im[..., 2] > im[..., 0] - 0.02)).astype(np.float32), 5)  # dải âm và ánh thiên thanh
+    ban_do('h9', dan * 0.75 + duoi(0.85, 1) * 0.5, (1 - np.clip(cv2.dilate(dan, np.ones((25, 25))), 0, 1)) * tren(0.68, 0.8) * (0.35 + 0.4 * xanh), xanh * dan * 0.8 + bau(0.233, 0.66, 0.03, 0.05) * 0.5)
 
 
 def h10():

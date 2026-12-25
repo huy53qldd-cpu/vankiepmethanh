@@ -105,4 +105,22 @@ export const NEN = {
     o += mix(vec3(0.9, 0.86, 1.0), vec3(0.18, 0.4, 1.0), smoothstep(0.05, 0.6, l)) * nhanh * pow(may * 1.6, 2.0) * mep * 0.95;
     o += vec3(1.0, 0.9, 0.75) * exp(-l * 7.0) * 0.7 + vec3(0.32, 0.16, 0.7) * may * mep * 0.3;
     o += vec3(0.9, 0.95, 1.0) * saoNho(p * 19.0, t) * mep * (0.4 + nhanh);`,
+  // Nhật Di: trời quang sau đêm dài. Mây tan, luồng sáng thiên thanh dịu, vài sợi khói sáng uốn lững lờ (không thành hình rồng)
+  thienThanh: /* glsl */ `
+    float mep = smoothstep(1.0, 0.1, r);
+    toi = mep * 0.8;
+    float may = fbm(p * 2.2 + vec2(t * 0.04, -t * 0.03) + fbm(p * 3.0 + 4.0) * 1.2);
+    o += vec3(0.12, 0.3, 0.44) * pow(may * 1.5, 3.0) * mep * 0.7;
+    float tia = pow(nhieu(huong * 4.5 + t * 0.05), 3.0) + 0.5 * pow(nhieu(huong * 10.0 - t * 0.07), 4.0);
+    o += vec3(0.46, 0.68, 0.8) * tia * mep * smoothstep(0.0, 0.35, r) * 0.85;
+    // Sợi khói: ba dải uốn mềm vắt ngang, mỗi dải đậm nhạt từng khúc rồi tan
+    for (int i = 0; i < 3; i++) {
+      float k = float(i), x = p.x * 0.94 + p.y * 0.34, y = p.y * 0.94 - p.x * 0.34;
+      y += 0.16 * sin(x * 4.2 + k * 2.1 + t * 0.35) + 0.07 * sin(x * 9.0 - k * 1.7 - t * 0.5) + (k - 1.0) * 0.2;
+      float day = 0.02 + 0.05 * nhieu(vec2(x * 2.5 + k * 5.0, t * 0.15));
+      float khuc = smoothstep(0.38, 0.8, nhieu(vec2(x * 2.2 - t * 0.16, k * 7.0 + 2.0)));
+      o += vec3(0.72, 0.88, 0.96) * (exp(-abs(y) / day) * 0.5 + exp(-abs(y) / (day * 0.16)) * 0.24) * khuc * mep * smoothstep(1.0, 0.6, abs(x));
+    }
+    o += vec3(0.42, 0.66, 0.8) * exp(-r * 2.6) * 0.5;
+    o *= 1.3 / (1.0 + 0.5 * o.b); // chỗ sáng chồng nhau không bị chói trắng`,
 };

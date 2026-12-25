@@ -22,6 +22,7 @@ import urlTangTinhCham from '../assets/thien-than-binh/ttb_tang_tinh_cham.glb?ur
 import urlVoVi from '../assets/thien-than-binh/ttb_luan_hoi_chau.glb?url';
 import urlNghichLan from '../assets/thien-than-binh/ttb_nghich_lan.glb?url';
 import urlThaiSo from '../assets/thien-than-binh/ttb_thai_so.glb?url';
+import urlNhatDi from '../assets/thien-than-binh/ttb_nhat_di.glb?url';
 import { loadProfWeapons, buildFeatherFanModel, buildCrossbowModel, buildSilverNeedlesModel } from '../render/weapons/vu_khi_nghe_moi.js';
 import elementsData from '../data/elements.json';
 import rules from '../data/rules.json';
@@ -154,6 +155,7 @@ const THIEN_THAN_BINH = {
   ps_cc: { url: urlVoVi, title: 'Vô Vi', so: soLieuHao.luan_hoi_chau, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Không hề động. Chỉ là quanh nó, vạn vật tự tan biến.' },
   ds_sd: { url: urlNghichLan, title: 'Nghịch Lân', so: soLieuHao.nghich_lan, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Rèn từ hai chiếc vảy ngược nơi cổ Lạc Long Quân. Ai chạm vào, rồng nổi giận.' },
   xt_pl: { url: urlThaiSo, title: 'Thái Sơ', so: soLieuHao.thai_so, giuHuong: true, nghieng: 0, quay: 0, tagline: 'Tịch Diệt là kết thúc, Thái Sơ là khởi đầu.' },
+  ps_nd: { url: urlNhatDi, title: 'Nhật Di', so: soLieuHao.nhat_di, giuHuong: true, nghieng: 0.2, quay: 0, tagline: 'Món thần binh duy nhất không sinh ra để giết.' },
 };
 
 export const CAROUSEL_WEAPONS = [
@@ -218,15 +220,19 @@ export const CAROUSEL_WEAPONS = [
     iconSvg: '<path d="M12 2L15.5 8L13 7.2V22H11V7.2L8.5 8Z"/>',
   },
   {
-    // Chưa có lối đánh trong game: chỉ trưng trên đài, khóa nút xuất chiến. Làm xong lối đánh thì bỏ sapRaMat và thêm số liệu.
     id: 'ds_sd',
     title: 'Song Đao',
     shortName: 'Song Đao',
     jobId: 'dau_si',
     jobLabel: 'Đấu Sĩ',
-    sapRaMat: true,
+    subId: 'ds_dg',
+    subLabel: 'Dao găm đồng',
     tiltZ: 0,
     yawBias: 0.12,
+    sigMove: 'xoay',
+    sigCast: 0.4,
+    sigDur: 1.34,
+    scopeText: 'Hai tay chém liền, nhịp 3 xoay lao tới 3,4m',
     iconSvg: '<path transform="rotate(42 12 12)" d="M12 3L14.2 7.5L13.5 16H16V17.8H13V21.5H11V17.8H8V16H10.5L9.8 7.5Z"/><path transform="rotate(-42 12 12)" d="M12 3L14.2 7.5L13.5 16H16V17.8H13V21.5H11V17.8H8V16H10.5L9.8 7.5Z"/>',
   },
   {
@@ -290,15 +296,19 @@ export const CAROUSEL_WEAPONS = [
     iconSvg: '<path d="M12 2L13.5 16L12 21L10.5 16ZM7 4L9.5 16L8.2 20L6.5 16ZM17 4L17.5 16L15.8 20L14.5 16Z"/>',
   },
   {
-    // Chưa có lối đánh trong game: chỉ trưng trên đài, khóa nút xuất chiến. Làm xong lối đánh thì bỏ sapRaMat và thêm số liệu.
     id: 'xt_pl',
     title: 'Phi Luân',
     shortName: 'Phi Luân',
     jobId: 'xa_tien',
     jobLabel: 'Xạ Tiễn',
-    sapRaMat: true,
+    subId: 'xt_at',
+    subLabel: 'Áo tơi lá ẩn thân',
     tiltZ: 0,
     yawBias: 0.12,
+    sigMove: 'nem',
+    sigCast: 0.3,
+    sigDur: 1.24,
+    scopeText: 'Ném trúng rồi nảy thêm 4 lần',
     iconSvg: '<path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16ZM12 7.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 1 1 0-9Z" fill-rule="evenodd"/><circle cx="12" cy="12" r="2"/>',
   },
   {
@@ -308,7 +318,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'phap_su',
     jobLabel: 'Pháp Sư',
     subId: 'ps_bu',
-    subLabel: 'Bùa giấy dó tốc biến',
+    subLabel: 'Bùa giấy dó đổi chỗ',
     url: urlGay,
     tierUrls: { tan_thu: urlGay },
     targetSpan: 1.42,
@@ -328,7 +338,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'phap_su',
     jobLabel: 'Pháp Sư',
     subId: 'ps_bu',
-    subLabel: 'Bùa giấy dó tốc biến',
+    subLabel: 'Bùa giấy dó đổi chỗ',
     url: urlChuoiCuom,
     tierUrls: { tan_thu: urlChuoiCuom },
     targetSpan: 0.88,
@@ -348,7 +358,7 @@ export const CAROUSEL_WEAPONS = [
     jobId: 'phap_su',
     jobLabel: 'Pháp Sư',
     subId: 'ps_bu',
-    subLabel: 'Bùa giấy dó tốc biến',
+    subLabel: 'Bùa giấy dó đổi chỗ',
     url: urlQuatLong,
     tierUrls: { tan_thu: urlQuatLong },
     targetSpan: 1.04,
@@ -360,6 +370,25 @@ export const CAROUSEL_WEAPONS = [
     tagline: 'Quạt lông chim Hạc & Trĩ cán đồng Đông Sơn, phất quạt phóng phong luân xoay khứ hồi.',
     scopeText: 'Quạt xoay boomerang 9m',
     iconSvg: '<path d="M12 19L4 9C8 5 16 5 20 9ZM11 18H13V22H11Z"/>',
+  },
+  {
+    // Trên đài và trong trận cùng một model, trong trận cầm theo render/dan_nhat_di.js
+    id: 'ps_nd',
+    title: 'Nhật Di',
+    shortName: 'Đàn',
+    jobId: 'phap_su',
+    jobLabel: 'Pháp Sư',
+    subId: 'ps_bu',
+    subLabel: 'Bùa giấy dó đổi chỗ',
+    url: null,
+    tiltZ: -0.42,
+    yawBias: 0.12,
+    sigMove: 'gay_3',
+    sigCast: 0.62,
+    sigDur: 1.4,
+    tagline: 'Món thần binh duy nhất không sinh ra để giết.',
+    scopeText: 'Năm dây xuyên 8m, nhịp 3 nổ vùng 3m',
+    iconSvg: '<path d="M17.4 2.2L21.8 6.6L6.6 21.8L2.2 17.4ZM16.6 5.4L7.4 14.6L8.1 15.3L17.3 6.1ZM18.3 7.1L9.1 16.3L9.8 17L19 7.8Z" fill-rule="evenodd"/>',
   },
   {
     id: 'tt_dk',
@@ -434,7 +463,7 @@ const MAY_DAI = [0.56, 2.75, 5.85];
 // Vũ khí lớn từ 0.75 trở lên; món nhỏ ngoài đời thì nhỏ theo. GIUA_KHUNG: tâm món ở đâu theo chiều cao.
 const CO_TREN_MAN = {
   ds_gi: 0.9, ps_gt: 0.88, // kích to nhất, trượng thứ nhì (bày chéo nên còn dài hơn món đứng)
-  ds_kd: 0.86, xt_cu: 0.84, ds_rx: 0.82, xt_no: 0.86, tt_cg: 0.8, ds_sd: 0.8, ps_ql: 0.78, xt_pl: 0.77,
+  ds_kd: 0.86, xt_cu: 0.84, ds_rx: 0.82, xt_no: 0.86, tt_cg: 0.8, ds_sd: 0.8, ps_ql: 0.78, xt_pl: 0.77, ps_nd: 0.8,
   tt_dk: 0.62, xt_pc: 0.62, // đoản kiếm, chùm ba cây châm: ngắn hơn hẳn đại kiếm
   ps_cc: 0.52, // chuỗi hạt cầm tay
   tt_nt: 0.36, // mảnh ngọc nằm gọn trong lòng bàn tay
@@ -565,6 +594,12 @@ function normalizeGlbForDisplay(scene, targetSpan = 1.36, addBowstring = false, 
       metalness: 0.38,
       side: THREE.DoubleSide,
     });
+    // Phần không có ảnh (nhạn, dây, tấm sáng của Nhật Di): giữ màu của file, HaoQuang lo phần còn lại
+    if (giuThep && baseMat && !baseMat.map) {
+      const phatSang = baseMat.emissive.getHex() > 0;
+      mat.userData.mauGoc = (phatSang ? baseMat.emissive : baseMat.color).getHex();
+      mat.userData.phatSang = phatSang;
+    }
     const m = new THREE.Mesh(item.geo, mat);
     m.castShadow = true;
     holder.add(m);
@@ -2526,7 +2561,8 @@ export class WeaponCarousel3D {
           for (const mat of n.mats) {
             mat.opacity = 0.8 + focus * 0.2;
             if (mat.userData.haoQuang) {
-              mat.color.setScalar(0.2 + focus * 0.86);
+              if (mat.userData.mauGoc === undefined) mat.color.setScalar(0.2 + focus * 0.86);
+              else mat.color.setHex(mat.userData.phatSang ? 0 : mat.userData.mauGoc).multiplyScalar(0.2 + focus * 0.86);
               mat.envMapIntensity = PHAN_CHIEU * (0.2 + focus * 0.8);
               mat.emissive.setScalar(0);
               continue;

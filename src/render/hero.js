@@ -915,7 +915,7 @@ function buildRig(root, gltf, scale, isFemale = false, chi = null) {
     applyGearLook,
     setRimLight,
     slots,
-    weapons: ['tt_dk', ...Object.keys(arms)],
+    weapons: [...new Set(['tt_dk', ...Object.keys(arms)])],
     get weaponId() {
       return weaponId;
     },
@@ -944,10 +944,11 @@ function buildRig(root, gltf, scale, isFemale = false, chi = null) {
       return sword.getWorldPosition(out);
     },
     // Đoạn gốc lưỡi → mũi lưỡi trong tọa độ thế giới để uốn dải Vệt kiếm khí 3D Ngũ Hành
-    bladeSegment(outBase, outTip) {
+    // ben: 0 tay phải, 1 tay trái (chỉ song đao có hai lưỡi)
+    bladeSegment(outBase, outTip, ben = 0) {
       root.updateMatrixWorld(true);
       if (arm) {
-        if (arm.bladeSegment) return arm.bladeSegment(outBase, outTip);
+        if (arm.bladeSegment) return arm.bladeSegment(outBase, outTip, ben);
         return false;
       }
       const span = isGreatSword ? BLADE_GREAT : BLADE;
@@ -964,6 +965,15 @@ function buildRig(root, gltf, scale, isFemale = false, chi = null) {
       const moveSet = isGreatSword ? MOVES_GREAT : MOVES;
       Object.assign(st, { move: moveSet[name] || MOVES[name], next: moveSet[next] || MOVES[next] || null, t: 0, windup: Math.max(READY, windup), until });
       snap.copy(cur);
+    },
+    // Trang duyệt: đặt đúng dáng ở giây t của một clip gốc (không cầm vũ khí). khoa: giữ hông tại chỗ cho dễ soi
+    xemClip(name, t, khoa = false) {
+      if (!clips[name]) return Object.fromEntries(Object.entries(clips).map(([k, c]) => [k, c.duration]));
+      sample(name, t, cur);
+      bones.forEach((b, i) => b.quaternion.copy(cur.q[i]));
+      hips.position.copy(cur.p);
+      if (khoa) hips.position.setX(hipY.x).setZ(hipY.z);
+      return null;
     },
     playSub(clipName, { from = 0, to = 0.6, dur = 0.44, upperOnly = false, step = 0.14 } = {}) {
       if (!clips[clipName]) return;
@@ -1223,10 +1233,11 @@ export function makeHero(initialGender = 'nam', { gltf = null, chi = null } = {}
     },
     setWeapon: (id, look) => rig.setWeapon(id, look),
     muzzle: (out) => rig.muzzle(out),
-    bladeSegment: (b, t) => rig.bladeSegment(b, t),
+    bladeSegment: (b, t, ben) => rig.bladeSegment(b, t, ben),
     thrust: (name) => rig.thrust(name),
     play: (...args) => rig.play(...args),
     playSub: (...args) => rig.playSub?.(...args),
+    xemClip: (name, t, khoa) => rig.xemClip(name, t, khoa),
     stop: () => rig.stop(),
     update: (dt, opts) => rig.update(dt, opts),
   };

@@ -51,6 +51,19 @@ export class DonCho {
     }
   }
 
+  // Quả bầu: nuốt mọi đòn sắp giáng xuống trong vùng, kể cả vòng còn chờ tới lượt hiện. Trả về các tâm đã nuốt
+  nuot(x, z, r) {
+    const nuot = [];
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const d = this.list[i];
+      if (Math.hypot(d.x - x, d.z - z) > r) continue;
+      if (d.warn) this.game.vfx.release(d.warn);
+      if (d.center) nuot.push(d.center);
+      this.list.splice(i, 1);
+    }
+    return nuot;
+  }
+
   // Bỏ hết, hoặc chỉ bỏ đòn của một con
   clear(owner = null) {
     for (let i = this.list.length - 1; i >= 0; i--) {

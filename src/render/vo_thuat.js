@@ -12,6 +12,9 @@ import * as THREE from 'three';
 //   t: [góc quanh thân, tầm, cao hơn hông] tay phải   tl: như t, tay trái (chỉ dùng cho tay không)
 //   w: [góc quanh thân, góc ngẩng] hướng mũi vũ khí; ngẩng quá 90 là ngả ra sau lưng   nam: chỗ nắm trên cán   hai: tay trái nắm cán 0..1
 //   br, bl: bàn tay phải, trái [ngón tay chỉ: góc, ngẩng, lòng bàn tay hướng: góc, ngẩng]   ng, nt, nx: chuỗi hạt ở đâu, to mấy lần, quay mặt về trước 0..1
+//   wl: như w, vũ khí tay trái (song đao). dn: tâm thùng đàn [góc, tầm, cao]   dh, dm: cần đàn, mặt đàn chỉ hướng nào [góc, ngẩng]
+//   gay: đầu ngón tay phải trên mặt đàn [dọc cần, ngang dây (dương là phía dưới), nhấc khỏi dây]
+//   can: cung, nỏ nghiêng quanh trục bắn   keo: dây kéo 0..1   moc: tay kia bám dây hoặc bám báng 0..1
 //   canh: hướng lưỡi rìu. Góc quanh thân: 0 trước mặt, dương bên trái, âm bên phải.
 // Kênh nào không ghi ở một khung thì chạy mượt qua khung đó.
 const RAD = Math.PI / 180;
@@ -20,77 +23,224 @@ const MAC_DINH = {
   l: [0.12, 0.1, 12, 0, 0], r: [-0.13, -0.1, -28, 0, 0],
   t: [-30, 0.36, 0.2], tl: [30, 0.36, 0.2], w: [0, 20], nam: 0.24, hai: 1, span: 0.3,
   br: [0, 50, 0, -20], bl: [0, 50, 0, -20], ng: [0, 0.5, 0.36], nt: 1, nx: 0,
+  wl: [0, 20], dn: [0, 0.3, 0.2], dh: [80, 40], dm: [0, 10], gay: [0, 0, 0],
+  can: 0, keo: 0, moc: 0,
 };
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
 
-export function bienDao(khung) {
+// Mọi kênh trải thành một dãy số để nối nhịp cho nhanh. goc: kênh góc, luôn đi đường ngắn nhất khi sang nhịp mới
+const LA_GOC = { hy: [0], sy: [0], ly: [0], fy: [0], t: [0], tl: [0], w: [0], wl: [0], dn: [0], dh: [0], dm: [0], br: [0, 2], bl: [0, 2], l: [2], r: [2], ng: [0] };
+const PHANG = Object.entries(MAC_DINH).flatMap(([k, md]) => [md].flat().map((_, i) => ({ k, i, mang: Array.isArray(md), goc: !!LA_GOC[k]?.includes(i) })));
+const N = PHANG.length;
+
+// thu: đoạn thu chiêu (mốc 2 tới 3) ngắn nhất bao nhiêu giây; hết nhịp mà chưa thu xong thì nhịp sau nối thẳng từ chỗ đang dở
+export function bienDao(khung, thu = 0.07) {
   const kenh = {};
   for (const [k, md] of Object.entries(MAC_DINH)) {
     const nut = khung.filter((f) => f[k] !== undefined).map((f) => ({ p: f.p, v: [f[k]].flat() }));
     if (!nut.length) nut.push({ p: 0, v: [md].flat() });
     kenh[k] = nut;
   }
-  return { kenh, canh: khung.filter((f) => f.canh !== undefined) };
-}
-
-// Đường cong đơn điệu qua các nút (Fritsch - Carlson): mượt, không văng quá nút
-function noi(nut, giay, t, i, out) {
-  const n = nut.length;
-  const T = (k) => giay(nut[k].p);
-  if (n === 1 || t <= T(0)) return nut[0].v[i];
-  if (t >= T(n - 1)) return nut[n - 1].v[i];
-  let k = 0;
-  while (k < n - 2 && t >= T(k + 1)) k++;
-  const doc = (a) => {
-    const h = T(a + 1) - T(a);
-    return h < 1e-5 ? 0 : (nut[a + 1].v[i] - nut[a].v[i]) / h;
-  };
-  const tiep = (a) => {
-    if (a === 0) return doc(0) * 0.6;
-    if (a === n - 1) return 0;
-    const d0 = doc(a - 1);
-    const d1 = doc(a);
-    if (d0 * d1 <= 0) return 0;
-    const h0 = T(a) - T(a - 1);
-    const h1 = T(a + 1) - T(a);
-    const w1 = 2 * h1 + h0;
-    const w2 = h1 + 2 * h0;
-    return (w1 + w2) / (w1 / d0 + w2 / d1);
-  };
-  const h = T(k + 1) - T(k);
-  if (h < 1e-5) return nut[k + 1].v[i];
-  const u = (t - T(k)) / h;
-  const u2 = u * u;
-  const u3 = u2 * u;
-  return (2 * u3 - 3 * u2 + 1) * nut[k].v[i] + (u3 - 2 * u2 + u) * h * tiep(k) + (3 * u2 - 2 * u3) * nut[k + 1].v[i] + (u3 - u2) * h * tiep(k + 1);
+  return { thu, canh: khung.filter((f) => f.canh !== undefined), phang: PHANG.map(({ k, i }) => ({ p: kenh[k].map((n) => n.p), v: kenh[k].map((n) => n.v[i]) })) };
 }
 
 // Đổi mốc nhịp p ra giây theo tốc đánh hiện tại
-export function mocGiay(s, quet) {
+export function mocGiay(s, quet, thu = 0.07) {
   const cham = s.release > 0 ? s.release : 0.2;
   const het = cham + quet;
-  const nghi = Math.max(het + 0.16, s.until || het + 0.3);
+  const nghi = Math.max(het + thu, s.until || het + 0.3);
   return (p) => (p <= 1 ? p * cham : p <= 2 ? cham + (p - 1) * quet : het + (p - 2) * (nghi - het));
 }
 
-export function doc(bd, giay, t, out) {
-  for (const k in bd.kenh) {
-    const nut = bd.kenh[k];
-    const n = nut[0].v.length;
-    if (n === 1) out[k] = noi(nut, giay, t, 0);
+// Trộn hai bộ kênh, góc luôn đi đường ngắn nhất (đòn xoay nhiều vòng vẫn về đúng thế nghỉ mà không quay ngược lại)
+const tronMot = (a, b, u, goc) => a + (goc ? ((((b - a) % 360) + 540) % 360) - 180 : b - a) * u;
+function tronKenh(a, b, u, out) {
+  for (const k in MAC_DINH) {
+    const goc = LA_GOC[k];
+    if (typeof a[k] === 'number') out[k] = tronMot(a[k], b[k], u, !!goc);
     else {
       out[k] ||= [];
-      for (let i = 0; i < n; i++) out[k][i] = noi(nut, giay, t, i);
+      for (let i = 0; i < a[k].length; i++) out[k][i] = tronMot(a[k][i], b[k][i], u, !!goc?.includes(i));
     }
   }
-  out.canh = null;
-  for (const f of bd.canh) if (t >= giay(f.p) - 1e-6) out.canh = f.canh;
   return out;
 }
 
-const X = new THREE.Vector3(1, 0, 0);
-const Y = new THREE.Vector3(0, 1, 0);
+// ---------------------------------------------------------------- NGƯỜI DIỄN: nối mọi nhịp thành một dòng chảy
+// Hông và chân đi trước, lưng theo sau, vũ khí tới đúng giờ, tay rảnh tới muộn. Số giây kênh đi trước vũ khí:
+export const DAN_TRUOC = { h: 0.03, hy: 0.036, hx: 0.026, hz: 0.026, sy: 0.018, sx: 0.016, sz: 0.016, ly: 0.05, lx: 0.03, fy: 0.036, l: 0.05, r: 0.05 };
+
+// Đường cong đơn điệu qua các nút (Fritsch - Carlson): mượt, không văng quá nút.
+// Tính sẵn giây và độ dốc của từng nút cho một nhịp, chỉ làm lại khi tốc đánh đổi
+function soan(bd, cham, quet, het) {
+  const ma = `${cham.toFixed(4)}|${quet.toFixed(4)}|${het.toFixed(4)}`;
+  if (bd.ma === ma) return bd.nut;
+  const giay = mocGiay({ release: cham, until: het }, quet, bd.thu);
+  bd.ma = ma;
+  bd.nut = bd.phang.map(({ p, v }) => {
+    const n = p.length;
+    const T = p.map(giay);
+    const doc = [];
+    for (let k = 0; k < n - 1; k++) doc.push((v[k + 1] - v[k]) / Math.max(1e-4, T[k + 1] - T[k]));
+    const M = v.map((_, k) => {
+      if (n === 1) return 0;
+      if (k === 0) return doc[0] * 0.7;
+      if (k === n - 1) return doc[n - 2] * 0.7;
+      const d0 = doc[k - 1];
+      const d1 = doc[k];
+      if (d0 * d1 <= 0) return 0;
+      const h0 = T[k] - T[k - 1];
+      const h1 = T[k + 1] - T[k];
+      const w1 = 2 * h1 + h0;
+      const w2 = h1 + 2 * h0;
+      return (w1 + w2) / (w1 / d0 + w2 / d1);
+    });
+    return { T, V: v, M };
+  });
+  return bd.nut;
+}
+function docNut({ T, V, M }, t) {
+  const n = T.length;
+  if (n === 1 || t <= T[0]) return V[0];
+  if (t >= T[n - 1]) return V[n - 1];
+  let k = 0;
+  while (k < n - 2 && t >= T[k + 1]) k++;
+  const h = T[k + 1] - T[k];
+  if (h < 1e-5) return V[k + 1];
+  const u = (t - T[k]) / h;
+  const u2 = u * u;
+  const u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * V[k] + (u3 - 2 * u2 + u) * h * M[k] + (3 * u2 - 2 * u3) * V[k + 1] + (u3 - u2) * h * M[k + 1];
+}
+const quan = (d) => ((((d % 360) + 540) % 360) - 180);
+// Cặp [góc, ngẩng]: (a, e) và (a + 180, 180 - e) là cùng một hướng
+const CAP_HUONG = PHANG.flatMap(({ k, i }, c) => ((['w', 'wl', 'dh', 'dm'].includes(k) && i === 0) || (['br', 'bl'].includes(k) && i % 2 === 0) ? [c] : []));
+
+// Hướng lưỡi rìu ở giây t (chỉ đổi ở những khung có ghi canh)
+export function canhLuc(bd, s, quet) {
+  const giay = mocGiay(s, quet, bd.thu);
+  let c = null;
+  for (const f of bd.canh) if (s.t >= giay(f.p) - 1e-6) c = f.canh;
+  return c;
+}
+
+// Bộ kênh đầy đủ từ một khung, chỗ nào không ghi thì lấy mặc định
+export function mauThe(f) {
+  const out = {};
+  for (const [k, md] of Object.entries(MAC_DINH)) {
+    const v = f[k] ?? md;
+    out[k] = Array.isArray(v) ? [...v] : v;
+  }
+  return out;
+}
+
+// Thế đứng sống: trộn thế thủ với thế nghỉ theo độ bình yên, thở, dồn trọng tâm qua lại, vũ khí nhấp nhô chậm hơn thân
+export function taoNghi(layBang) {
+  let cu = null;
+  let thu;
+  let nghi;
+  const k = mauThe({});
+  return (s) => {
+    const bang = layBang();
+    if (cu !== bang) {
+      cu = bang;
+      thu = mauThe(bang.thu);
+      nghi = mauThe(bang.nghi || bang.thu);
+    }
+    tronKenh(thu, nghi, smooth(clamp01(s.calm || 0)), k);
+    const t = s.idleT || 0;
+    const tho = Math.sin(t * 1.9);
+    const lac = Math.sin(t * 0.95);
+    k.h[0] += lac * 0.012;
+    k.h[1] += tho * 0.01;
+    k.hy += lac * 2.2;
+    k.sy -= lac * 1.6;
+    k.sx += tho * 1.4;
+    k.t[2] += Math.sin(t * 1.9 - 0.6) * 0.014;
+    k.tl[2] += Math.sin(t * 1.9 - 0.9) * 0.014;
+    k.w[1] += Math.sin(t * 1.9 - 1.1) * 2.6;
+    k.wl[1] += Math.sin(t * 1.9 - 0.4) * 2.6;
+    k.ng[2] += Math.sin(t * 1.9 - 1.2) * 0.02;
+    return k;
+  };
+}
+
+export function taoDien(truoc = DAN_TRUOC) {
+  const dan = PHANG.map(({ k }) => truoc[k] || 0);
+  const [x, v, o, ov, y, y0, y1] = [0, 0, 0, 0, 0, 0, 0].map(() => new Float64Array(N));
+  const hien = {};
+  for (const [k, md] of Object.entries(MAC_DINH)) hien[k] = Array.isArray(md) ? [...md] : md;
+  let co = false;
+  let tau = 9;
+  let om = 30;
+  return {
+    hien,
+    // Nguồn là một nhịp đánh: trả hàm (giây, dãy số)
+    don: (bd, cham, quet, het) => {
+      const nut = soan(bd, cham, quet, het);
+      return (t, out) => {
+        for (let c = 0; c < N; c++) out[c] = docNut(nut[c], t + dan[c]);
+      };
+    },
+    // Nguồn là một thế đứng yên (bộ kênh có sẵn)
+    the: (k) => (t, out) => {
+      for (let c = 0; c < N; c++) out[c] = PHANG[c].mang ? k[PHANG[c].k][PHANG[c].i] : k[PHANG[c].k];
+    },
+    quen() {
+      co = false;
+    },
+    // moi: vừa đổi nguồn. Chỗ lệch và tốc độ cũ được giữ lại rồi tắt dần, nên không bao giờ khựng hay giật. nhanh: tắt nhanh cỡ nào
+    buoc(dt, nguon, t, moi, nhanh = 30) {
+      if (!co) {
+        nguon(t, x);
+        v.fill(0);
+        o.fill(0);
+        ov.fill(0);
+        tau = 9;
+        co = true;
+      } else {
+        if (moi) {
+          const t0 = Math.max(0, t - dt);
+          nguon(t0, y0);
+          nguon(t0 + 0.012, y1);
+          for (const c of CAP_HUONG) {
+            const lech = Math.abs(quan(x[c] - y0[c])) + Math.abs(x[c + 1] - y0[c + 1]);
+            if (Math.abs(quan(x[c] + 180 - y0[c])) + Math.abs(180 - x[c + 1] - y0[c + 1]) < lech - 1) {
+              x[c] += 180;
+              x[c + 1] = 180 - x[c + 1];
+              v[c + 1] = -v[c + 1];
+            }
+          }
+          for (let c = 0; c < N; c++) {
+            const g = PHANG[c].goc;
+            o[c] = g ? quan(x[c] - y0[c]) : x[c] - y0[c];
+            x[c] = y0[c] + o[c];
+            const tran = g || Math.abs(y0[c]) > 5 ? 1400 : 7;
+            ov[c] = Math.max(-tran, Math.min(tran, v[c] - (y1[c] - y0[c]) / 0.012)) * 0.8;
+          }
+          tau = 0;
+          om = nhanh;
+        }
+        tau += dt;
+        nguon(t, y);
+        const e_ = Math.exp(-om * tau);
+        for (let c = 0; c < N; c++) {
+          const moiX = y[c] + (o[c] + (ov[c] + om * o[c]) * tau) * e_;
+          if (dt > 0.003) v[c] = (moiX - x[c]) / dt;
+          x[c] = moiX;
+        }
+      }
+      for (let c = 0; c < N; c++) {
+        const { k, i, mang } = PHANG[c];
+        if (mang) hien[k][i] = x[c];
+        else hien[k] = x[c];
+      }
+      return hien;
+    },
+  };
+}
+
 const e = new THREE.Euler(0, 0, 0, 'YXZ');
 
 // Gọi lúc dựng nhân vật, thân đang ở dáng gốc
@@ -108,15 +258,17 @@ export function taoThan({ root, bones, bone, mocap, ik }) {
   const dau = xuong('Head');
   const chan = [['Left', 1], ['Right', -1]].map(([n, dau_]) => {
     const f = xuong(`${n}Foot`);
-    return { ten: n === 'Left' ? 'l' : 'r', dau: dau_, day: ['UpLeg', 'Leg', 'Foot'].map((x) => bone(n + x)), ...f, cao: ik.here(f.b, new THREE.Vector3()).y, nay: new THREE.Vector3(), cu: new THREE.Vector3(), quay: new THREE.Quaternion(), cuQ: new THREE.Quaternion() };
+    return { ten: n === 'Left' ? 'l' : 'r', dau: dau_, day: ['UpLeg', 'Leg', 'Foot'].map((x) => bone(n + x)), ...f, cao: ik.here(f.b, new THREE.Vector3()).y, nay: new THREE.Vector3() };
   });
   const [q, q1, q2, R, Rn, Rd] = [0, 0, 0, 0, 0, 0].map(() => new THREE.Quaternion());
   const [goal, pole, n, v] = [0, 0, 0, 0].map(() => new THREE.Vector3());
   const muon = new THREE.Vector3();
-  const day = mocap.makePose(); // dáng đang hiện ở khung trước, để nhịp sau nối thẳng vào
-  const chup = mocap.makePose();
   const dang = mocap.makePose();
-  let dangChay = false;
+  let coChan = false;
+  for (const c of chan) {
+    const [a, b, d] = c.day.map((o) => ik.here(o, new THREE.Vector3()));
+    Object.assign(c, { dai: a.distanceTo(b) + b.distanceTo(d), tuNhac: 0, g: 0, huong: 0, dat: 0 });
+  }
 
   const datXuong = (o, quay, out) => out.q[o.i].copy(o.Pi).multiply(quay).multiply(o.P).multiply(o.goc);
 
@@ -144,69 +296,72 @@ export function taoThan({ root, bones, bone, mocap, ik }) {
   }
 
   return {
-    // Trả về phần thân đang theo biên đạo (0..1). moi: vừa vào nhịp mới
-    ap(cur, base, k, { moi, t, vao, w, run }) {
-      if (moi) {
-        if (dangChay) chup.copy(day);
-        else chup.copy(cur);
-        for (const c of chan) {
-          if (dangChay) {
-            c.cu.copy(c.nay);
-            c.cuQ.copy(c.quay);
-          } else c.cu.set(NaN, 0, 0);
-        }
-      }
+    thoi() {
+      coChan = false;
+    },
+    // Kênh của người diễn đã liền mạch nên chỉ trộn theo w. Trả về phần thân đang theo biên đạo (0..1)
+    dien(cur, base, k, { w, run }) {
       than(k, base, dang);
       if (run > 0.01) mocap.keepLegs(dang, base, run, false);
-      if (t < vao) {
-        const u = smooth(clamp01(t / vao));
-        cur.copy(chup);
-        cur.mix(dang, u);
-      } else cur.mix(dang, w);
-      day.copy(cur);
+      cur.mix(dang, w);
       muon.copy(cur.p);
-      dangChay = true;
-      return t < vao ? 1 : w;
+      return w;
     },
-    thoi() {
-      dangChay = false;
-    },
-    // Sau khi xương đã đặt xong: trả hông về đúng độ thấp mình muốn, rồi kéo hai chân xuống đất
-    chanDat(k, { t, vao, w, run, groundN }) {
+    // Hai chân bám đất: bước xa thì tự nhấc, chân sau với không tới thì tự kiễng gót, vẫn không tới thì hông tự hạ
+    datChan(k, { w, run, groundN, dt = 1 / 60 }) {
       hong.b.position.copy(muon);
       root.updateMatrixWorld(true);
       const W = w * (1 - run);
-      if (W < 0.01) return;
+      if (W < 0.01) {
+        coChan = false;
+        return;
+      }
       if (groundN) n.copy(groundN).applyQuaternion(root.getWorldQuaternion(q).invert());
       else n.set(0, 1, 0);
       const c0 = Math.cos(k.fy * RAD);
       const s0 = Math.sin(k.fy * RAD);
+      let ha = 0;
       for (const c of chan) {
         const [x, z, yaw, nhac, got] = k[c.ten];
-        const g = clamp01(got) * 0.95;
-        goal.set(x * c0 + z * s0, 0, -x * s0 + z * c0);
-        goal.y = c.cao + nhac + Math.sin(g) * 0.15 - (n.x * goal.x + n.z * goal.z) / Math.max(0.5, n.y);
-        const huong = (yaw + k.fy) * RAD;
-        q1.setFromEuler(e.set(g, huong, 0)).multiply(c.G);
-        if (t < vao) {
-          if (Number.isNaN(c.cu.x)) {
-            ik.here(c.b, c.cu);
-            c.cuQ.copy(root.getWorldQuaternion(q).invert()).multiply(c.b.getWorldQuaternion(q2));
-          }
-          const u = smooth(clamp01(t / vao));
-          goal.lerpVectors(c.cu, goal, u);
-          goal.y += Math.sin(u * Math.PI) * Math.min(0.09, Math.hypot(c.cu.x - goal.x, c.cu.z - goal.z) * 0.4);
-          q1.copy(c.cuQ).slerp(v.lengthSq() >= 0 ? q2.setFromEuler(e.set(g, huong, 0)).multiply(c.G) : q1, u);
+        const gx = x * c0 + z * s0;
+        const gz = -x * s0 + z * c0;
+        const toc = coChan && dt > 0.003 ? Math.min(9, Math.hypot(gx - c.nay.x, gz - c.nay.z) / dt) : 0;
+        c.tuNhac += (Math.max(0, Math.min(0.15, toc * 0.042 - 0.02)) - c.tuNhac) * (1 - Math.exp(-dt * 30));
+        const len_ = Math.max(nhac, c.tuNhac);
+        c.huong = (yaw + k.fy) * RAD;
+        c.g = clamp01(got) * 0.95;
+        c.nay.set(gx, 0, gz);
+        c.dat = c.cao + len_ - (n.x * gx + n.z * gz) / Math.max(0.5, n.y);
+        ik.here(c.day[0], v);
+        const voi = (y_) => Math.hypot(gx - v.x, y_ - v.y, gz - v.z) - c.dai * 0.985;
+        let du = voi(c.dat + Math.sin(c.g) * 0.15);
+        const sau = (gx - v.x) * Math.sin(c.huong) + (gz - v.z) * Math.cos(c.huong) < 0.02;
+        for (let i = 0; i < 6 && du > 0 && sau && c.g < 0.95; i++) {
+          c.g = Math.min(0.95, c.g + 0.16);
+          du = voi(c.dat + Math.sin(c.g) * 0.15);
         }
-        c.nay.copy(goal);
-        c.quay.copy(q1);
-        pole.set(Math.sin(huong) * 0.9 + c.dau * 0.16, 0.12, Math.cos(huong) * 0.9 + 0.12).normalize();
+        if (len_ < 0.06) ha = Math.max(ha, du);
+      }
+      coChan = true;
+      if (ha > 0) {
+        muon.y -= Math.min(0.2, ha * 1.15) * W;
+        hong.b.position.copy(muon);
+        root.updateMatrixWorld(true);
+      }
+      for (const c of chan) {
+        goal.set(c.nay.x, c.dat + Math.sin(c.g) * 0.15, c.nay.z);
+        q1.setFromEuler(e.set(c.g, c.huong, 0)).multiply(c.G);
+        pole.set(Math.sin(c.huong) * 0.9 + c.dau * 0.16, 0.12, Math.cos(c.huong) * 0.9 + 0.12).normalize();
         ik.reach(c.day, goal, pole, W, 0.998);
         q.copy(root.getWorldQuaternion(q)).multiply(q1);
         c.b.getWorldQuaternion(q2).slerp(q, W);
         c.b.quaternion.copy(c.b.parent.getWorldQuaternion(q).invert().multiply(q2));
         c.b.updateMatrixWorld(true);
       }
+    },
+    // Không theo biên đạo (đang chạy): lấy chỗ hông thật để tính điểm quanh thân
+    hongTai(v) {
+      muon.copy(v);
     },
     // Điểm quanh thân theo (góc, tầm, cao hơn hông) ra tọa độ nhân vật
     quanhThan([goc, tam, cao], out) {
@@ -218,114 +373,5 @@ export function taoThan({ root, bones, bone, mocap, ik }) {
       const b = ngang * RAD;
       return out.set(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b));
     },
-    dai: X,
-    len: Y,
   };
 }
-
-// ---------------------------------------------------------------- RÌU XÉO: nặng, thấp, lấy hông quật rìu; tay phải gần lưỡi, tay trái giữ đuôi cán
-export const RIU = {
-  // Nhịp 1 "Khai Sơn": kéo rìu ra sau hông phải, chân phải bước tới, hông văng rìu ngang bụng từ phải sang trái
-  cheo_phai: bienDao([
-    { p: 0, h: [-0.02, -0.06, 0], hy: -22, hx: 3, sy: -14, sx: 6, l: [0.14, 0.2, 8, 0, 0], r: [-0.18, -0.2, -45, 0, 0], t: [-52, 0.36, 0.24], w: [-112, 34], nam: 0.50, canh: 'trai' },
-    { p: 0.55, h: [-0.12, -0.17, -0.15], hy: -64, hx: 7, hz: -5, sy: -40, sx: 10, l: [0.16, 0.34, -6, 0, 0.15], r: [-0.26, -0.3, -72, 0, 0], t: [-92, 0.4, 0.12], w: [-174, 6], nam: 0.44 },
-    { p: 1, h: [-0.05, -0.23, -0.04], hy: -42, hx: 9, hz: -3, sy: -44, sx: 12, l: [0.16, 0.36, 14, 0, 0], r: [-0.26, -0.24, -50, 0.02, 0.5], t: [-84, 0.46, 0.04], w: [-136, -7] },
-    { p: 1.45, h: [0.02, -0.27, 0.2], hy: 22, hx: 10, sy: 2, sx: 13, l: [0.18, 0.36, 40, 0, 0.1], r: [-0.18, 0.26, -14, 0.1, 0.35], t: [-16, 0.52, 0.02], w: [-14, -5], nam: 0.40 },
-    { p: 2, h: [0.07, -0.25, 0.36], hy: 56, hx: 8, hz: 5, sy: 20, sx: 12, l: [0.2, 0.34, 66, 0, 0.55], r: [-0.12, 0.68, 6, 0, 0], t: [58, 0.57, 0.12], w: [128, 6] },
-    { p: 2.3, h: [0.1, -0.23, 0.36], hy: 64, hx: 7, hz: 6, sy: 24, sx: 10, l: [0.2, 0.34, 72, 0, 0.6], r: [-0.12, 0.68, 10, 0, 0], t: [74, 0.49, 0.18], w: [160, 12], nam: 0.42 },
-    { p: 3, h: [0.06, -0.16, 0.32], hy: 56, hx: 6, sy: 22, sx: 8, l: [0.2, 0.34, 64, 0, 0.4], r: [-0.12, 0.68, 8, 0, 0], t: [66, 0.47, 0.12], w: [146, 0], nam: 0.44 },
-  ]),
-  // Nhịp 2 "Hồi Phong": rìu đang vòng sau lưng trái, hạ thấp sát đất rồi hất chéo lên vai phải, chân trái bước tới
-  cheo_trai: bienDao([
-    { p: 0, h: [0.06, -0.18, 0.32], hy: 58, hx: 7, sy: 22, sx: 10, l: [0.2, 0.3, 64, 0, 0.4], r: [-0.12, 0.66, 8, 0, 0], t: [68, 0.47, 0.08], w: [148, -4], nam: 0.44, canh: 'phai' },
-    { p: 0.55, h: [0.12, -0.32, 0.3], hy: 72, hx: 12, hz: 7, sy: 28, sx: 18, l: [0.24, 0.24, 78, 0, 0.45], r: [-0.12, 0.66, 22, 0, 0], t: [82, 0.46, 0], w: [164, -16] },
-    { p: 1, h: [0.08, -0.34, 0.32], hy: 52, hx: 13, hz: 5, sy: 26, sx: 18, l: [0.24, 0.3, 50, 0.03, 0.7], r: [-0.13, 0.66, 4, 0, 0], t: [58, 0.5, -0.05], w: [128, -20], nam: 0.42 },
-    { p: 1.45, h: [0, -0.2, 0.5], hy: -8, hx: 4, sy: -4, sx: 6, l: [0.2, 0.74, 12, 0.12, 0.3], r: [-0.16, 0.62, -24, 0, 0], t: [8, 0.59, 0.08], w: [6, 4], nam: 0.39 },
-    { p: 2, h: [-0.07, -0.06, 0.62], hy: -60, hx: -4, hz: -6, sy: -36, sx: -8, l: [0.16, 1.0, -8, 0, 0], r: [-0.2, 0.58, -58, 0, 0.45], t: [-52, 0.45, 0.44], w: [-104, 38] },
-    { p: 2.3, h: [-0.08, -0.04, 0.6], hy: -72, hx: -5, hz: -6, sy: -44, sx: -10, l: [0.16, 1.0, -10, 0, 0], r: [-0.2, 0.58, -64, 0, 0.5], t: [-62, 0.36, 0.54], w: [-138, 58], nam: 0.44 },
-    { p: 3, h: [-0.03, -0.1, 0.42], hy: -46, hx: 0, sy: -26, sx: 0, l: [0.15, 0.8, 2, 0, 0], r: [-0.18, 0.3, -42, 0, 0.2], t: [-46, 0.28, 0.58], w: [-164, 66] },
-  ]),
-  // Nhịp 3 "Trảm Long Mạch": thu người thật thấp, bật lên, ưỡn cong như cung, bổ rìu qua đầu cắm xuống đất
-  ngang: bienDao([
-    { p: 0, h: [-0.02, -0.12, 0.34], hy: -38, hx: 2, sy: -20, sx: 4, l: [0.15, 0.7, 2, 0, 0], r: [-0.18, 0.16, -40, 0, 0.2], t: [-34, 0.24, 0.56], w: [20, 118], nam: 0.44, canh: 'xuoi' },
-    { p: 0.26, h: [0, -0.4, 0.2], hy: -22, hx: 22, sy: -14, sx: 26, l: [0.17, 0.42, 10, 0, 0], r: [-0.2, 0.0, -30, 0, 0.3], t: [-34, 0.2, 0.42], w: [6, 196], lx: 4 },
-    { p: 0.5, h: [0, 0.26, 0.34], hy: -8, hx: -8, sy: -4, sx: -20, l: [0.14, 0.3, 6, 0.3, 0.9], r: [-0.16, -0.1, -16, 0.26, 1], t: [-10, 0.16, 0.86], w: [0, 172], lx: 10 },
-    { p: 0.74, h: [0, 0.56, 0.5], hy: 0, hx: -12, sy: 0, sx: -34, l: [0.16, 0.24, 4, 0.72, 0.9], r: [-0.18, -0.2, -12, 0.74, 1], t: [0, 0.14, 0.94], w: [0, 158], lx: 22, nam: 0.40 },
-    { p: 0.9, h: [0, 0.3, 0.68], hy: 2, hx: 16, sy: 0, sx: 16, l: [0.2, 0.96, 6, 0.34, 0], r: [-0.2, 0.2, -18, 0.42, 0.9], t: [0, 0.5, 0.58], w: [0, 66], lx: 24 },
-    { p: 1, h: [0.02, -0.44, 0.74], hy: 4, hx: 30, sy: 4, sx: 36, l: [0.24, 1.2, 8, 0, 0], r: [-0.22, 0.3, -24, 0, 0.85], t: [2, 0.62, -0.08], w: [2, -27], lx: 20, nam: 0.32 },
-    { p: 1.35, h: [0.02, -0.49, 0.76], hx: 33, sx: 40, l: [0.24, 1.2, 8, 0, 0], r: [-0.22, 0.3, -24, 0, 0.85], t: [2, 0.62, -0.12], w: [2, -29] },
-    { p: 2, h: [0.02, -0.46, 0.74], hy: 4, hx: 31, sy: 4, sx: 37, l: [0.24, 1.2, 8, 0, 0], r: [-0.22, 0.3, -24, 0, 0.8], t: [2, 0.61, -0.09], w: [2, -27], lx: 14 },
-    { p: 2.45, h: [0, -0.3, 0.52], hy: -10, hx: 12, sy: -8, sx: 14, l: [0.2, 0.96, 8, 0.05, 0.2], r: [-0.2, 0.2, -30, 0, 0.5], t: [-14, 0.46, 0.18], w: [-8, 30], nam: 0.44 },
-    { p: 3, h: [0, -0.1, 0.16], hy: -20, hx: 4, sy: -12, sx: 5, l: [0.14, 0.36, 8, 0, 0], r: [-0.18, -0.1, -40, 0, 0], t: [-46, 0.34, 0.3], w: [-70, 60], nam: 0.50, lx: 0 },
-  ]),
-};
-
-// ---------------------------------------------------------------- TRƯỜNG GIÁO: dài, nhanh, thân nghiêng, mũi đi trước
-export const GIAO = {
-  // Nhịp 1 "Độc Long Xuất Động": thu giáo sát hông, chân trái phóng dài, cả người lao thành một đường thẳng sau mũi giáo
-  cheo_trai: bienDao([
-    { p: 0, h: [0, -0.1, -0.02], hy: -52, sy: -12, sx: 5, l: [0.08, 0.3, 4, 0, 0], r: [-0.12, -0.26, -74, 0, 0], t: [-78, 0.34, 0.14], w: [4, 4], nam: 0.24, span: 0.34 },
-    { p: 0.5, h: [-0.03, -0.18, -0.18], hy: -70, hx: 2, sy: -20, sx: 4, l: [0.08, 0.4, 0, 0.09, 0.1], r: [-0.12, -0.32, -84, 0, 0], t: [-112, 0.34, 0.12], w: [2, 1], span: 0.38 },
-    { p: 1, h: [0, -0.34, 0.5], hy: -34, hx: 9, sy: -4, sx: 13, l: [0.08, 1.06, 2, 0, 0], r: [-0.12, -0.34, -70, 0, 0.25], t: [-14, 0.5, 0.2], w: [0, 0], nam: 0.16, span: 0.28, lx: 2 },
-    { p: 1.5, h: [0, -0.37, 0.56], hy: -26, hx: 11, sy: 4, sx: 14, l: [0.08, 1.06, 2, 0, 0], r: [-0.12, -0.32, -64, 0, 0.5], t: [-8, 0.54, 0.2], w: [0, -1], nam: 0.14 },
-    { p: 2, h: [0, -0.35, 0.52], hy: -32, hx: 9, sy: 0, sx: 12, l: [0.08, 1.04, 2, 0, 0], r: [-0.12, -0.32, -68, 0, 0.35], t: [-16, 0.48, 0.18], w: [0, 0], nam: 0.16 },
-    { p: 3, h: [0.02, -0.16, 0.22], hy: 14, hx: 4, sy: 18, sx: 6, l: [0.12, 0.62, 20, 0, 0], r: [-0.16, -0.14, -40, 0, 0], t: [30, 0.34, 0.2], w: [70, 8], nam: 0.2, span: 0.28 },
-  ]),
-  // Nhịp 2 "Hoành Tảo Thiên Quân": rút giáo vòng ra sau trái, sụp thấp rồi quét sát đất qua phải, chân phải lùi theo hông
-  cheo_phai: bienDao([
-    { p: 0, h: [0.02, -0.14, 0.18], hy: 20, hx: 4, sy: 20, sx: 6, l: [0.12, 0.56, 22, 0, 0], r: [-0.16, -0.12, -38, 0, 0], t: [36, 0.34, 0.24], w: [84, 10], nam: 0.22, span: 0.3 },
-    { p: 0.6, h: [0.08, -0.2, 0.08], hy: 58, hx: 5, hz: 4, sy: 36, sx: 8, l: [0.2, 0.42, 60, 0, 0], r: [-0.12, 0.02, 10, 0, 0.6], t: [74, 0.36, 0.22], w: [148, 14], nam: 0.2 },
-    { p: 1, h: [0.06, -0.32, 0.1], hy: 48, hx: 8, sy: 34, sx: 12, l: [0.22, 0.44, 46, 0, 0], r: [-0.14, 0.08, 8, 0.03, 0.6], t: [66, 0.44, 0.1], w: [130, 2], nam: 0.16, span: 0.26 },
-    { p: 1.45, h: [0, -0.42, 0.14], hy: -14, hx: 11, sy: -4, sx: 16, l: [0.2, 0.52, 4, 0, 0], r: [-0.26, -0.06, -40, 0.06, 0.4], t: [0, 0.54, 0.04], w: [2, -7], nam: 0.12 },
-    { p: 2, h: [-0.04, -0.34, 0.1], hy: -76, hx: 8, hz: -4, sy: -34, sx: 12, l: [0.16, 0.56, -36, 0, 0.3], r: [-0.34, -0.34, -96, 0, 0], t: [-66, 0.44, 0.1], w: [-128, -2] },
-    { p: 2.35, h: [-0.06, -0.3, 0.08], hy: -88, hx: 6, hz: -5, sy: -44, sx: 10, l: [0.16, 0.56, -44, 0, 0.35], r: [-0.34, -0.34, -104, 0, 0], t: [-80, 0.4, 0.16], w: [-164, 4], nam: 0.16 },
-    { p: 3, h: [-0.03, -0.18, 0.06], hy: -70, hx: 4, sy: -34, sx: 7, l: [0.14, 0.44, -28, 0, 0], r: [-0.26, -0.24, -84, 0, 0], t: [-84, 0.36, 0.2], w: [-160, 14], nam: 0.2, span: 0.3 },
-  ]),
-  // Nhịp 3 "Phi Long Tại Thiên": mượn đà quét, xoay trọn một vòng bật khỏi đất, giáo vẽ vòng tròn quanh thân rồi lao xuống đâm xuyên
-  ngang: bienDao([
-    { p: 0, h: [-0.03, -0.18, 0.06], hy: -72, hx: 4, sy: -34, sx: 7, l: [0.14, 0.4, -28, 0, 0], r: [-0.24, -0.22, -84, 0, 0], fy: 0, t: [-86, 0.36, 0.2], w: [-160, 14], nam: 0.2, span: 0.28, ly: 0 },
-    { p: 0.22, h: [0, -0.32, 0.08], hy: -120, hx: 8, sy: -40, sx: 14, fy: -50, l: [0.16, 0.24, -30, 0, 0.5], r: [-0.2, -0.16, -60, 0, 0.6], t: [-140, 0.4, 0.14], w: [-232, 6], ly: -60 },
-    { p: 0.46, h: [0, 0.24, 0.22], hy: -250, hx: -4, hz: 10, sy: -24, sx: -4, fy: -230, l: [0.12, 0.16, 0, 0.36, 1], r: [-0.14, -0.2, 0, 0.5, 1], t: [-262, 0.44, 0.3], w: [-330, 12], ly: -240, nam: 0.16 },
-    { p: 0.72, h: [0, 0.46, 0.4], hy: -412, hx: -8, sy: -26, sx: -14, fy: -360, l: [0.1, 0.42, 0, 0.8, 0.4], r: [-0.14, -0.3, -20, 0.78, 1], t: [-462, 0.34, 0.42], w: [-366, -4], ly: -360, lx: 22, nam: 0.22, span: 0.34 },
-    { p: 0.88, h: [0, 0.2, 0.66], hy: -400, hx: 14, sy: -10, sx: 12, l: [0.1, 1.04, 2, 0.4, 0], r: [-0.14, -0.1, -40, 0.44, 1], t: [-398, 0.44, 0.34], w: [-360, -14], lx: 16 },
-    { p: 1, h: [0, -0.36, 0.86], hy: -386, hx: 20, sy: 4, sx: 20, l: [0.1, 1.4, 2, 0, 0], r: [-0.14, 0.02, -60, 0, 0.6], t: [-368, 0.56, 0.2], w: [-360, -8], nam: 0.14, span: 0.28, lx: 10 },
-    { p: 1.5, h: [0, -0.41, 0.9], hy: -382, hx: 22, sy: 8, sx: 21, l: [0.1, 1.4, 2, 0, 0], r: [-0.14, 0.02, -58, 0, 0.7], t: [-366, 0.57, 0.18], w: [-360, -8] },
-    { p: 2, h: [0, -0.38, 0.86], hy: -386, hx: 19, sy: 4, sx: 18, l: [0.1, 1.38, 2, 0, 0], r: [-0.14, 0.02, -60, 0, 0.6], t: [-372, 0.52, 0.18], w: [-360, -6], nam: 0.16 },
-    { p: 2.5, h: [0, -0.2, 0.4], hy: -404, hx: 6, sy: -8, sx: 8, l: [0.1, 0.8, 4, 0.05, 0.2], r: [-0.14, -0.14, -66, 0, 0.2], t: [-418, 0.38, 0.16], w: [-358, 4], nam: 0.2 },
-    { p: 3, h: [0, -0.1, 0.02], hy: -410, hx: 2, sy: -12, sx: 5, fy: -360, l: [0.1, 0.32, 6, 0, 0], r: [-0.14, -0.24, -70, 0, 0], t: [-436, 0.34, 0.14], w: [-356, 6], nam: 0.24, span: 0.32, ly: -360, lx: 0 },
-  ]),
-};
-
-// ---------------------------------------------------------------- CHUỖI HẠT CƯỜM: mềm, tròn, hông đi trước tay; đứng thẳng lưng, bước chân thật
-const ON_CAU = { br: [60, 5, 0, 88], bl: [-60, 5, 0, -88] }; // hai tay ôm quả cầu khí: tay phải ngửa dưới, tay trái úp trên
-export const CHAU = {
-  // Nhịp 1 "Vân Thủ Thôi Sơn": ôm cầu, ngồi về chân sau, rồi bước chân trái đẩy một chưởng
-  nhip_1: bienDao([
-    { p: 0, h: [-0.01, -0.05, 0.02], hy: -8, sy: -4, l: [0.11, 0.14, 8, 0, 0], r: [-0.12, -0.08, -34, 0, 0], t: [-12, 0.34, 0.12], tl: [16, 0.36, 0.38], ...ON_CAU, ng: [2, 0.38, 0.27], nt: 1, nx: 0 },
-    { p: 0.5, h: [-0.07, -0.13, -0.1], hy: -42, hx: 1, sy: -20, sx: 3, l: [0.08, 0.2, 2, 0.02, 0.55], r: [-0.13, -0.14, -58, 0, 0], t: [-78, 0.36, 0.14], br: [-10, 5, 0, 85], tl: [6, 0.42, 0.44], bl: [-45, 40, 10, -10], ng: [-24, 0.42, 0.34], nt: 1.15, nx: 0.2 },
-    { p: 0.76, h: [-0.03, -0.1, 0.06], hy: -30, sy: -22, l: [0.12, 0.46, 2, 0.1, 0], r: [-0.14, -0.16, -56, 0, 0.1], t: [-54, 0.34, 0.28] },
-    { p: 1, h: [0.03, -0.2, 0.27], hy: 12, hx: 3, sy: 18, sx: 5, l: [0.13, 0.64, 6, 0, 0], r: [-0.16, -0.2, -50, 0, 0.35], t: [-3, 0.57, 0.42], br: [4, 62, 0, -14], tl: [66, 0.36, 0.02], bl: [20, -5, 0, -88], ng: [0, 0.92, 0.44], nt: 1.75, nx: 1 },
-    { p: 2, h: [0.03, -0.21, 0.31], hy: 15, sy: 21, sx: 6, l: [0.13, 0.64, 6, 0, 0], r: [-0.16, -0.2, -48, 0, 0.45], t: [-1, 0.59, 0.42], br: [4, 62, 0, -14], tl: [72, 0.36, 0.0], ng: [0, 0.96, 0.44], nt: 1.6, nx: 1 },
-    { p: 3, h: [0.02, -0.11, 0.2], hy: 16, hx: 1, sy: 10, sx: 2, l: [0.13, 0.58, 10, 0, 0], r: [-0.15, -0.12, -40, 0, 0.15], t: [14, 0.42, 0.26], br: [50, 15, 20, -60], tl: [40, 0.38, 0.26], bl: [-50, 10, 0, 80], ng: [20, 0.5, 0.34], nt: 1.1, nx: 0.2 },
-  ]),
-  // Nhịp 2 "Loan Phượng Triển Dực": cuộn người sang trái, bước chân phải, phất tay áo mở cánh
-  nhip_2: bienDao([
-    { p: 0, h: [0.02, -0.11, 0.2], hy: 18, sy: 12, sx: 2, l: [0.13, 0.56, 12, 0, 0], r: [-0.15, -0.1, -38, 0, 0.2], t: [18, 0.42, 0.24], br: [55, 10, 20, -60], tl: [38, 0.38, 0.28], bl: [-50, 10, 0, 80], ng: [22, 0.48, 0.32], nt: 1.1, nx: 0.2 },
-    { p: 0.5, h: [0.08, -0.15, 0.24], hy: 50, hx: 2, hz: 3, sy: 28, sx: 4, l: [0.15, 0.52, 44, 0, 0], r: [-0.03, 0.34, 8, 0.05, 0.6], t: [70, 0.36, 0.12], br: [96, -10, 0, -80], tl: [26, 0.36, 0.46], bl: [-60, 45, 180, -10], ng: [44, 0.46, 0.3], nt: 1.15, nx: 0.3 },
-    { p: 0.76, h: [0.04, -0.09, 0.36], hy: 26, sy: 26, l: [0.15, 0.5, 40, 0, 0.2], r: [-0.1, 0.72, 0, 0.12, 0], t: [44, 0.46, 0.26], br: [50, 10, 0, -50] },
-    { p: 1, h: [-0.03, -0.21, 0.52], hy: -18, hx: 2, sy: -20, sx: 3, l: [0.17, 0.32, 50, 0, 0.4], r: [-0.13, 0.94, -6, 0, 0], t: [-5, 0.58, 0.46], br: [-14, 50, 0, -12], tl: [104, 0.44, 0.16], bl: [112, -12, 0, -88], ng: [-2, 0.94, 0.44], nt: 1.75, nx: 1 },
-    { p: 2, h: [-0.03, -0.22, 0.55], hy: -23, sy: -24, sx: 3, l: [0.17, 0.32, 52, 0, 0.5], r: [-0.13, 0.94, -6, 0, 0], t: [-10, 0.59, 0.48], br: [-18, 48, 0, -12], tl: [112, 0.46, 0.2], ng: [-2, 0.98, 0.44], nt: 1.6, nx: 1 },
-    { p: 3, h: [0, -0.08, 0.24], hy: -8, hx: 0, sy: -6, sx: 0, l: [0.15, 0.24, 20, 0, 0], r: [-0.14, 0.4, -20, 0, 0], t: [-26, 0.42, 0.16], br: [10, 0, 0, 80], tl: [34, 0.42, 0.16], bl: [-10, 0, 0, 80], ng: [0, 0.48, 0.3], nt: 1.1, nx: 0.2 },
-  ]),
-  // Nhịp 3 "Bách Châu Quy Tông": vớt khí từ đất, đứng một chân nâng chuỗi hạt qua đầu, thu về ngực rồi dậm bước đẩy song chưởng
-  nhip_3: bienDao([
-    { p: 0, h: [0, -0.08, 0.2], hy: -6, sy: -4, l: [0.15, 0.22, 20, 0, 0], r: [-0.14, 0.34, -20, 0, 0], t: [-30, 0.42, 0.14], br: [10, 0, 0, 80], tl: [34, 0.42, 0.14], bl: [-10, 0, 0, 80], ng: [0, 0.48, 0.28], nt: 1.1, nx: 0, lx: 0 },
-    { p: 0.24, h: [0, -0.29, 0.1], hy: 0, hx: 6, sy: 0, sx: 16, l: [0.24, 0.16, 28, 0, 0], r: [-0.24, 0.06, -34, 0, 0], t: [-46, 0.48, -0.1], br: [-50, -15, 0, 80], tl: [46, 0.48, -0.1], bl: [50, -15, 0, 80], ng: [0, 0.46, 0.02], nt: 1.3, lx: 12 },
-    { p: 0.52, h: [-0.05, 0.04, 0.06], hx: -4, sx: -16, l: [0.1, 0.3, 4, 0.46, 0.7], r: [-0.08, 0.04, -24, 0, 0.12], t: [-34, 0.24, 0.98], br: [-10, 78, 60, 10], tl: [34, 0.24, 0.98], bl: [10, 78, -60, 10], ng: [0, 0.06, 1.34], nt: 2.3, nx: 0, lx: -20 },
-    { p: 0.68, h: [-0.05, 0.05, 0.05], hx: -5, sx: -18, l: [0.1, 0.32, 4, 0.48, 0.6], r: [-0.08, 0.04, -24, 0, 0.2], t: [-30, 0.22, 1.0], tl: [30, 0.22, 1.0], ng: [0, 0.05, 1.38], nt: 2.6 },
-    { p: 0.86, h: [-0.02, -0.12, 0.02], hx: 2, sx: 2, l: [0.13, 0.54, 4, 0.2, 0], r: [-0.13, -0.02, -46, 0, 0], t: [-42, 0.26, 0.34], br: [0, 66, 0, -10], tl: [42, 0.26, 0.34], bl: [0, 66, 0, -10], ng: [0, 0.46, 0.4], nt: 1.6, nx: 0.7, lx: 0 },
-    { p: 1, h: [0, -0.31, 0.46], hy: 4, hx: 5, sy: 0, sx: 10, l: [0.16, 0.94, 4, 0, 0], r: [-0.18, -0.2, -54, 0, 0.4], t: [-13, 0.6, 0.4], br: [6, 62, 0, -14], tl: [13, 0.6, 0.4], bl: [-6, 62, 0, -14], ng: [0, 1.0, 0.42], nt: 2.7, nx: 1 },
-    { p: 2, h: [0, -0.33, 0.5], hx: 6, sx: 11, l: [0.16, 0.94, 4, 0, 0], r: [-0.18, -0.2, -52, 0, 0.5], t: [-12, 0.61, 0.4], tl: [12, 0.61, 0.4], ng: [0, 1.04, 0.42], nt: 2.4, nx: 1 },
-    { p: 3, h: [0, -0.07, 0.08], hy: -4, hx: 0, sy: -2, sx: 0, l: [0.12, 0.34, 8, 0, 0], r: [-0.13, -0.08, -34, 0, 0], t: [-14, 0.36, 0.14], tl: [16, 0.36, 0.36], ...ON_CAU, ng: [2, 0.4, 0.27], nt: 1, nx: 0 },
-  ]),
-};

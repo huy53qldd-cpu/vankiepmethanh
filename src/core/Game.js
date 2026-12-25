@@ -723,7 +723,7 @@ export class Game {
     this.ui.setHpPill(this.player.inventory.count('hoi_nguyen_dan'), this.hpWait || 0);
     if (this.mpotWait > 0) this.mpotWait -= dt;
     const sk = this.subSkill;
-    this.ui.setSkill(sk.skill, sk.cost, sk.cd, this.player.mp >= sk.cost);
+    this.ui.setSkill(sk.skill, sk.cost, sk.cd, this.player.mp >= sk.cost, sk.bamLai);
     this.ui.setMpot(this.player.inventory.count('nuoc_gieng_ngoc'), this.mpotWait || 0, this.player.maxMp > 0);
     if (this.pillWait > 0) this.pillWait -= dt;
     if (this.pillOn > 0 && (this.pillOn -= dt) <= 0) {
@@ -1053,16 +1053,19 @@ export class Game {
       atk.damageType,
       _defCombatScratch, // bị đánh thì tính theo mệnh nhân vật (Zero-GC)
     );
-    // Khiên đồng: quái đánh trúng bị phản hiệu ứng hành (skill vũ khí phụ mang hành nhân vật, GDD 6) và khiên lóe sóng đồng
-    if (this.player.guard?.reflect && !monster.dead) {
-      monster.status.apply(this.player.element, pc);
-      if (this.player.guard.vfx) this.vfx.retrigger(this.player.guard.vfx);
-    }
     this.hurtPlayer(amount, this.feel.hurtShake);
   }
 
   hurtPlayer(amount, shake) {
     if (this.player.dead || this.benchmarking || this.player.invulnerable) return;
+    // Khiên đồng: giảm thẳng sát thương nhận vào, nhớ phần đã đỡ để lúc khiên nổ trả lại (SubSkill.noKhien)
+    const khien = this.player.guard;
+    if (khien?.giam) {
+      const do_ = amount * khien.giam;
+      khien.daDo += do_;
+      amount -= do_;
+      if (khien.vfx) this.vfx.retrigger(khien.vfx);
+    }
     // Pháp sư "Linh lực hộ thể" (GDD 4.4): MP đỡ một phần sát thương, tắt khi MP dưới 25%
     const t = this.player.job?.trait;
     if (t?.shield && this.player.mp >= this.player.maxMp * t.offBelow) {

@@ -166,6 +166,16 @@
       "mainStat": { "hp": 15, "atk": 5.4, "attackSpeed": 0.025 }
     },
     {
+      "id": "song_dao",
+      "slot": "vu_khi_chinh",
+      "class": "dau_si",
+      "icon": "vu_khi_chinh",
+      "name": "Song Đao",
+      "weaponSkill": "ds_sd",
+      "tierNames": ["Song Đao Sắt Mẻ", "Song Đao Đồng Đông Sơn", "Hàn Thiết Song Đao", "Long Lân Song Đao", "Nghịch Lân"],
+      "mainStat": { "hp": 14, "atk": 5.4, "attackSpeed": 0.03 }
+    },
+    {
       "id": "cung_do",
       "slot": "vu_khi_chinh",
       "class": "xa_tien",
@@ -196,6 +206,16 @@
       "mainStat": { "hp": 11, "atk": 5.4, "attackSpeed": 0.03 }
     },
     {
+      "id": "phi_luan",
+      "slot": "vu_khi_chinh",
+      "class": "xa_tien",
+      "icon": "vk_cung_no",
+      "name": "Phi Luân",
+      "weaponSkill": "xt_pl",
+      "tierNames": ["Vành Sắt Mài Cạnh", "Phi Luân Đồng Răng Cưa", "Ngân Nguyệt Phi Luân", "Nhật Nguyệt Song Hoàn", "Thái Sơ"],
+      "mainStat": { "hp": 12, "atk": 5.5, "attackSpeed": 0.02 }
+    },
+    {
       "id": "chuoi_cuom",
       "slot": "vu_khi_chinh",
       "class": "phap_su",
@@ -224,6 +244,16 @@
       "weaponSkill": "ps_gt",
       "tierNames": ["Gậy Gỗ Rừng Già", "Trượng Đồng Khắc Phù", "Hàn Thiết Linh Trượng", "Bích Ngọc Long Đầu Trượng", "Vạn Pháp Thiên Tôn Quyền Trượng"],
       "mainStat": { "hp": 13, "atk": 5.7, "attackSpeed": 0.02 }
+    },
+    {
+      "id": "dan_nguyet",
+      "slot": "vu_khi_chinh",
+      "class": "phap_su",
+      "icon": "vk_quat_phap",
+      "name": "Đàn",
+      "weaponSkill": "ps_nd",
+      "tierNames": ["Đàn Gỗ Mít", "Đàn Nguyệt Khảm Trai", "Ngân Huyền Cầm", "Thiên Âm Bảo Cầm", "Nhật Di"],
+      "mainStat": { "hp": 13, "atk": 5.5, "attackSpeed": 0.02 }
     },
 
     {

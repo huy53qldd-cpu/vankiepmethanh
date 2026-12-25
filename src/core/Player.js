@@ -10,7 +10,7 @@ const PASSIVES = passivesData.data;
 // Nhân vật người chơi Hướng A (góc nhìn sau lưng 15.1m):
 // - Chạy tiến / lách ngang khẩn cấp dồn trọng tâm về trước.
 // - Nhấn nút Lùi (S / kéo Joystick xuống): tuyệt đối KHÔNG quay mặt về phía khán giả/camera, chỉ lùi chiến thuật giữ mũi vũ khí gườm phía trước.
-// - Kỹ năng Lướt Tàn Ảnh (Shadow Dash): 2 tầng tích lũy, hồi 2.4s/tầng từ player.json, hủy đòn đang vung, để lại dư ảnh 3D + thưởng hồi 1.0s & Bullet-Time khi né sát đòn.
+// - Kỹ năng Lướt Tàn Ảnh (Shadow Dash): 2 tầng tích lũy, hồi 4.5s/tầng từ player.json, hủy đòn đang vung, để lại dư ảnh 3D + thưởng hồi 1.0s & Bullet-Time khi né sát đòn.
 
 const tmpFwd = new THREE.Vector3();
 const tmpRight = new THREE.Vector3();
@@ -59,7 +59,7 @@ export class Player {
     this.groundNormal = new THREE.Vector3(0, 1, 0);
 
     // Trạng thái Lướt Tàn Ảnh (đọc toàn bộ thông số từ player.json)
-    const dCfg = cfg.dash || { maxCharges: 2, cooldown: 2.4, duration: 0.22, distance: 5.4, invulnSec: 0.28, perfectRange: 4.4, perfectRefundSec: 1.0, bulletTimeScale: 0.28, bulletTimeSec: 0.55, afterimages: 4 };
+    const dCfg = cfg.dash || { maxCharges: 2, cooldown: 4.5, duration: 0.22, distance: 5.4, invulnSec: 0.28, perfectRange: 4.4, perfectRefundSec: 1.0, bulletTimeScale: 0.28, bulletTimeSec: 0.55, afterimages: 4 };
     this.dashCfg = dCfg;
     this.dashCharges = dCfg.maxCharges;
     this.dashCdT = 0;
@@ -206,7 +206,7 @@ export class Player {
 
   get armor() {
     const a = this.cfg.armor + (this.gear?.armor || 0) + (this.realm?.stat('armor') || 0);
-    let addPct = this.guard ? this.guard.armor : 0;
+    let addPct = 0;
     if (this.element === 'tho' && PASSIVES.tho) {
       addPct += this.stillT >= PASSIVES.tho.standSec ? PASSIVES.tho.standArmorPct : PASSIVES.tho.baseArmorPct;
     }
@@ -226,8 +226,7 @@ export class Player {
 
   get magicResist() {
     const mr = (this.cfg.magicResist ?? 10) + (this.gear?.magicResist || 0) + (this.realm?.stat('magicResist') || 0);
-    const addPct = this.guard ? (this.guard.armor || 0) * 0.5 : 0;
-    return mr * (1 + addPct);
+    return mr;
   }
 
   // Bậc Phẩm Giai cao nhất của Vũ khí và Trang bị đang mặc (0 = Tân Thủ .. 4 = Thiên Giai) & Cấp Luyện Khí (+0..+15) cho VFX hào quang
@@ -344,7 +343,13 @@ export class Player {
     }
   }
 
-  // Kích hoạt Lướt Tàn Ảnh (2 tầng, hồi 2.4s/tầng)
+  // Trả lại ngay n điểm lướt (Áo tơi lá)
+  addDashCharge(n = 1) {
+    this.dashCharges = Math.min(this.dashCfg.maxCharges, this.dashCharges + n);
+    if (this.dashCharges >= this.dashCfg.maxCharges) this.dashCdT = 0;
+  }
+
+  // Kích hoạt Lướt Tàn Ảnh (2 tầng, hồi 4.5s/tầng)
   triggerDash(input, camera, game = null) {
     const dCfg = this.dashCfg;
     if (this.dead || this.dashActiveT > 0 || this.dashCharges <= 0) return false;

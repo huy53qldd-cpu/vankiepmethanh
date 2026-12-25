@@ -107,11 +107,22 @@ const DAU_FRAG = /* glsl */ `
   vec4 nh(vec2 p) { return texture2D(uNh, p); }
 `;
 
-export function mauHe(ctx) {
-  const p = ctx.palette;
-  const s = (c) => c.clone().convertLinearToSRGB();
-  return [s(p.dark), s(p.secondary), s(p.primary), s(p.glow)];
+// Bảng màu đậm của đòn đánh thường (HUY 2026-12-25: hiệu ứng cũ nhạt nhòa): mực tối, màu sâu, màu chính, lõi nóng
+const DAM = {
+  kim: ['#2b1500', '#d07400', '#ffc21a', '#fff6c4'],
+  moc: ['#00260f', '#008a3c', '#23ec74', '#e2ffc0'],
+  thuy: ['#000f3a', '#0a3ff0', '#1fb6ff', '#e0fbff'],
+  hoa: ['#2c0300', '#d41a00', '#ff6410', '#ffe884'],
+  tho: ['#1d0c02', '#96400c', '#ec8a22', '#ffe2a0'],
+};
+const mauDaCo = {};
+export function mauDam(he) {
+  return (mauDaCo[he] ||= (DAM[he] || DAM.kim).map((h) => {
+    const n = parseInt(h.slice(1), 16);
+    return new THREE.Color().setRGB((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+  }));
 }
+export const mauHe = (ctx) => mauDam(ctx.element);
 
 export function chat(ctx, vs, fs, u = {}, o = {}) {
   const [c0, c1, c2, c3] = ctx.mau || (ctx.mau = mauHe(ctx));
@@ -160,174 +171,8 @@ function dat(ctx, geo, mat, thu = 5) {
   };
 }
 
-// ---------------------------------------------------------------- 1. Vệt lưỡi: dải lụa bám đúng đường lưỡi thật đi qua
-const VET_VERT = /* glsl */ `
-  attribute vec3 aNgoai;
-  attribute vec4 aPh; // x: 0 mép trong, 1 mép ngoài; y: lúc sinh; z: quãng đường; w: độ mở đầu nét
-  uniform float uSong, uNang, uHep;
-  varying vec4 vP;
-  void main() {
-    float t = max(0.0, (uT - aPh.y) / uSong);
-    vec3 trong = mix(position, aNgoai, clamp(1.0 - aPh.w + uHep * smoothstep(0.0, 1.0, t), 0.0, 0.94));
-    vec3 p = mix(trong, aNgoai, aPh.x);
-    p.y += uNang * t * t * (1.25 - aPh.x);
-    vP = vec4(aPh.x, t, aPh.z, aPh.w);
-    gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
-  }
-`;
-const VET_FRAG = /* glsl */ `
-  varying vec4 vP;
-  uniform float uLoi;
-  void main() {
-    float v = vP.x, t = vP.y, s = vP.z, e = 1.0 - v;
-    if (t > 1.35) discard;
-    vec4 may = nh(vec2(s * 0.12 - uT * 0.3, v * 0.42 + uHat));
-    vec4 but = nh(vec2(s * 0.035 + uHat, v * 0.62 + uHat));
-    vec4 gan = nh(vec2(s * 0.17 - uT * 0.55, v * 0.4 - uT * 0.35 + uHat));
-    float n = mix(but.a, may.r, 0.4);
-    float k = 1.04 - e * 0.98 - t * 0.5;
-    float loi = exp(-pow((e - 0.055) / 0.045, 2.0)) * uLoi;
-    float them = 0.0;
-    if (uHe < 0.5) {
-      n = but.a;
-      them = pow(nh(vec2(s * 0.02, v * 1.7 + uHat)).a, 5.0) * 1.1 * (1.0 - t);
-      k -= 0.1;
-      loi += 0.6 * exp(-pow((e - 0.2) / 0.018, 2.0));
-    } else if (uHe < 1.5) {
-      float st = abs(sin(v * 9.0 + sin(s * 1.9 + uHat * 6.0) * 1.2 + may.r * 3.2));
-      them = pow(1.0 - st, 5.0) * 0.95 * (1.0 - t * 0.6);
-      n = mix(n, st, 0.3);
-    } else if (uHe < 2.5) {
-      float ca = 1.0 - smoothstep(0.03, 0.2, nh(vec2(s * 0.13 - uT * 0.2, v * 0.33 + uHat)).g);
-      them = ca * 0.6;
-      n = mix(may.r, but.a, 0.45) + ca * 0.12;
-      loi += smoothstep(0.62, 0.8, gan.b) * smoothstep(0.3, 0.0, e) * 0.7;
-    } else if (uHe < 3.5) {
-      n = mix(gan.b, may.r, 0.35);
-      k += (gan.b - 0.42) * 0.75;
-      e += (may.r - 0.5) * 0.12;
-    } else {
-      float vo = smoothstep(0.04, 0.24, nh(vec2(s * 0.14, v * 0.3 + uHat)).g);
-      n = mix(vo * 0.9, but.a, 0.45);
-      k = k * 0.86 + (vo - 0.5) * 0.22;
-    }
-    float cat = t * 1.15 + e * 0.42 - 0.34;
-    float a = smoothstep(cat, cat + 0.2, n) * smoothstep(0.0, 0.025, e) * smoothstep(0.0, 0.16, v) * uMo;
-    float mui = smoothstep(0.14, 0.0, t);
-    k = clamp(k + (n - 0.5) * 0.5 + mui * 0.3, 0.0, 1.0);
-    vec3 rgb = dai(k) * a + mix(uC3, vec3(1.0), 0.35) * (loi * (1.0 - t * 0.7) + them * k + mui * 0.35) * a;
-    gl_FragColor = vec4(rgb, a * mix(0.92, 0.3, k));
-  }
-`;
-
-// tam: kéo mép ngoài ra tới đúng tầm trúng đòn (mét). truc: 'ngang' quét quanh thân, 'doc' bổ dọc qua đầu.
-export function taoVetLuoi(ctx, { song = 0.32, tam = 0, truc = 'ngang', nang = null, hep = 0.8, loi = 1, trong = 0, muc = 200 } = {}) {
-  const geo = new THREE.BufferGeometry();
-  const P = new Float32Array(muc * 6);
-  const Q = new Float32Array(muc * 6);
-  const H = new Float32Array(muc * 8);
-  const idx = new Uint16Array((muc - 1) * 6);
-  for (let i = 0; i < muc - 1; i++) idx.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2], i * 6);
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  const aP = new THREE.BufferAttribute(P, 3);
-  const aQ = new THREE.BufferAttribute(Q, 3);
-  const aH = new THREE.BufferAttribute(H, 4);
-  geo.setAttribute('position', aP);
-  geo.setAttribute('aNgoai', aQ);
-  geo.setAttribute('aPh', aH);
-  geo.setDrawRange(0, 0);
-  const bay = { hoa: 0.42, moc: 0.16, thuy: -0.2, kim: 0, tho: -0.12 }[ctx.element] ?? 0;
-  const k = dat(ctx, geo, chat(ctx, VET_VERT, VET_FRAG, { uSong: song, uNang: nang ?? bay, uHep: hep, uLoi: loi }), 6);
-  const [a0, b0, a1, b1, g, g0, u0, u1, x, y] = Array.from({ length: 10 }, () => new THREE.Vector3());
-  let n = 0;
-  let duong = 0;
-  let co = false;
-  const dauRa = new THREE.Vector3();
-
-  const ghi = (a, b, t, mo) => {
-    if (n >= muc) return;
-    a.toArray(P, n * 6);
-    a.toArray(P, n * 6 + 3);
-    b.toArray(Q, n * 6);
-    b.toArray(Q, n * 6 + 3);
-    H.set([0, t, duong, mo, 1, t, duong, mo], n * 8);
-    n++;
-  };
-  const cung = (out, p, q, t) => {
-    // nội suy theo cung quanh trục người: góc và tầm đổi đều, không cắt thẳng dây cung
-    u0.subVectors(p, g0);
-    u1.subVectors(q, g);
-    const l0 = u0.length() || 1e-4;
-    const l1 = u1.length() || 1e-4;
-    u0.divideScalar(l0);
-    u1.divideScalar(l1);
-    const goc = u0.angleTo(u1);
-    if (goc > 1e-3 && goc < 3.1) {
-      const s = Math.sin(goc);
-      u0.multiplyScalar(Math.sin((1 - t) * goc) / s).addScaledVector(u1, Math.sin(t * goc) / s);
-    } else u0.lerp(u1, t).normalize();
-    return out.copy(g0).lerp(g, t).addScaledVector(u0, l0 + (l1 - l0) * t);
-  };
-
-  return {
-    ...k,
-    dau: dauRa,
-    get soDiem() {
-      return n;
-    },
-    // Gọi mỗi khung lúc lưỡi đang quét
-    lay(now, dt, mo = 1) {
-      if (!ctx.sampleBlade || !ctx.sampleBlade(a1, b1)) return false;
-      if (ctx.getOrigin) ctx.getOrigin(g);
-      else g.copy(ctx.origin);
-      dauRa.copy(a1).lerp(b1, 0.78);
-      if (truc === 'ngang') {
-        g.y = (a1.y + b1.y) * 0.5;
-        if (tam > 0) {
-          x.subVectors(b1, g).setY(0);
-          const l = x.length() || 1e-4;
-          if (l < tam) b1.addScaledVector(x.divideScalar(l), tam - l);
-        }
-      } else {
-        g.y += 1.05;
-        if (tam > 0) {
-          x.subVectors(b1, g);
-          const l = x.length() || 1e-4;
-          if (l < tam) b1.addScaledVector(x.divideScalar(l), tam - l);
-        }
-      }
-      if (trong) a1.lerp(b1, trong);
-      if (!co) {
-        co = true;
-        g0.copy(g);
-        ghi(a1, b1, now, mo * 0.15);
-      } else {
-        const goc = x.subVectors(b0, g0).angleTo(y.subVectors(b1, g));
-        const lan = Math.max(1, Math.min(12, Math.ceil(goc / 0.09)));
-        const buoc = b0.distanceTo(b1) / lan;
-        for (let i = 1; i <= lan; i++) {
-          const t = i / lan;
-          duong += buoc;
-          cung(x, a0, a1, t);
-          cung(y, b0, b1, t);
-          ghi(x, y, now - dt * (1 - t), Math.min(1, mo * (0.25 + duong * 0.9)));
-        }
-      }
-      a0.copy(a1);
-      b0.copy(b1);
-      g0.copy(g);
-      geo.setDrawRange(0, Math.max(0, n - 1) * 6);
-      aP.needsUpdate = aQ.needsUpdate = aH.needsUpdate = true;
-      return true;
-    },
-    nhip(now) {
-      k.u.uT.value = now;
-    },
-  };
-}
-
 // ---------------------------------------------------------------- 2. Hạt: tia kim, lá, giọt nước, tàn lửa, vụn đá, khói, tia chớp sao
-export const HAT = { tia: 0, la: 1, giot: 2, tan: 3, vun: 4, khoi: 5, sao: 6 };
+export const HAT = { tia: 0, la: 1, giot: 2, tan: 3, vun: 4, khoi: 5, sao: 6, not: 7, dao: 8 }; // not: nốt nhạc, dao: cánh hoa đào
 export const HAT_HE = { kim: 0, moc: 1, thuy: 2, hoa: 3, tho: 4 };
 const HAT_VERT = /* glsl */ `
   attribute vec4 aVi, aVan; // vị trí + lúc sinh, vận tốc + đời
@@ -354,11 +199,12 @@ const HAT_VERT = /* glsl */ `
     vec2 tr = (aKieu.w > 0.0 && l > 0.05) ? d / l : vec2(cos(a), sin(a));
     float co = aKieu.x;
     if (ky > 4.5 && ky < 5.5) co *= 0.55 + 1.25 * sqrt(u);
+    else if (ky > 6.5) { co *= smoothstep(0.0, 0.12, u) * (1.0 - 0.35 * u); if (ky < 7.5) a = (aKieu.z - 0.5) * 0.7 + sin(t * 6.0 + aKieu.z * 9.0) * 0.18 - 1.5708; }
     else if (ky > 5.5) co *= 0.45 + 0.75 * sqrt(u);
     else co *= 1.0 - u * u;
     vec2 q = position.xy;
     float dai = 1.0 + aKieu.w * l;
-    float lat = ky > 0.5 && ky < 1.5 ? 0.45 + 0.55 * abs(cos(t * 7.0 + aKieu.z * 9.0)) : 1.0;
+    float lat = (ky > 0.5 && ky < 1.5) || ky > 7.5 ? 0.45 + 0.55 * abs(cos(t * 7.0 + aKieu.z * 9.0)) : 1.0;
     g.xy += tr * q.y * co * dai + vec2(-tr.y, tr.x) * q.x * co * lat;
     vQ = q * 2.0;
     vK = vec4(ky, u, aKieu.z, 1.0);
@@ -405,6 +251,33 @@ const HAT_FRAG = /* glsl */ `
       a = smoothstep(0.12 + u * 0.55, 0.6 + u * 0.4, d) * smoothstep(1.0, 0.6, r) * (1.0 - u) * 0.5;
       c = mix(uBui * 0.55, uBui, smoothstep(-0.5, 0.8, vQ.y + (n.r - 0.5)));
       c = mix(c, uC2, smoothstep(0.16, 0.0, u) * 0.45); phu = 1.0;
+    } else if (ky > 7.5) {
+      // Cánh hoa đào: đầu cánh khuyết hình tim, hồng ấm ở gốc
+      float w = 0.62 * sqrt(max(0.0, 1.0 - vQ.y * vQ.y)) * (0.62 + 0.38 * vQ.y);
+      a = smoothstep(0.0, 0.1, w - abs(vQ.x)) * smoothstep(0.0, 0.1, 0.98 - 0.3 * exp(-vQ.x * vQ.x * 30.0) - vQ.y);
+      c = mix(vec3(0.98, 0.52, 0.56), vec3(1.0, 0.93, 0.88), smoothstep(-0.9, 0.35, vQ.y));
+      a *= smoothstep(1.0, 0.7, u); phu = 0.9;
+    } else if (ky > 6.5) {
+      // Nốt nhạc: đầu nốt bầu dục, thân, móc (số riêng lớn thì hai nốt nối thanh ngang)
+      vec2 q = vQ * vec2(-1.0, 1.0);
+      float m;
+      if (vK.z < 0.55) {
+        vec2 h = q - vec2(-0.2, -0.6); h = vec2(h.x + h.y * 0.45, h.y - h.x * 0.3);
+        m = smoothstep(1.12, 0.92, length(h / vec2(0.34, 0.25)));
+        m = max(m, smoothstep(0.075, 0.045, abs(q.x - 0.1)) * step(-0.6, q.y) * step(q.y, 0.86));
+        float mx = q.x - 0.1;
+        m = max(m, step(0.0, mx) * step(mx, 0.46) * smoothstep(0.12, 0.06, abs(q.y - (0.74 - mx * 1.25 + mx * mx * 0.7)) - 0.05 * (0.5 - mx)));
+      } else {
+        vec2 h1 = q - vec2(-0.52, -0.6), h2 = q - vec2(0.4, -0.48);
+        h1.x += h1.y * 0.45; h2.x += h2.y * 0.45;
+        m = max(smoothstep(1.12, 0.92, length(h1 / vec2(0.29, 0.22))), smoothstep(1.12, 0.92, length(h2 / vec2(0.29, 0.22))));
+        m = max(m, smoothstep(0.07, 0.04, abs(q.x + 0.28)) * step(-0.6, q.y) * step(q.y, 0.62));
+        m = max(m, smoothstep(0.07, 0.04, abs(q.x - 0.64)) * step(-0.48, q.y) * step(q.y, 0.74));
+        m = max(m, step(-0.33, q.x) * step(q.x, 0.69) * smoothstep(0.15, 0.11, abs(q.y - 0.6 - (q.x + 0.28) * 0.13)));
+      }
+      float quang = pow(max(0.0, 1.0 - r), 1.6) * 0.35;
+      a = max(m, quang) * smoothstep(1.0, 0.62, u);
+      c = mix(uC2, mix(uC3, vec3(1.0), 0.55), m); phu = 0.55 * m;
     } else {
       float g = atan(vQ.y, vQ.x);
       float tia = nh(vec2(g * 0.159 * 2.0 + vK.z, vK.z)).a;
@@ -469,7 +342,7 @@ export const BAY = {
   tho: { doi: 0.6, co: 0.1, keo: 0, roi: -10, can: 0.5 },
 };
 
-// ---------------------------------------------------------------- 3. Mặt đất: hố lún, vết nứt sáng, vòng chấn, mặt trời Đông Sơn thoáng hiện
+// ---------------------------------------------------------------- 3. Mặt đất: hố lún, vết nứt sáng, vòng chấn
 const DAT_VERT = /* glsl */ `
   attribute vec2 aQ;
   varying vec2 vQ;
@@ -477,7 +350,7 @@ const DAT_VERT = /* glsl */ `
 `;
 const DAT_FRAG = /* glsl */ `
   varying vec2 vQ; // x ngang, y dọc theo hướng bổ, mét
-  uniform float uR, uDai, uNo, uChay, uNong, uVong, uSao;
+  uniform float uR, uDai, uNo, uChay, uNong, uVong;
   void main() {
     float r = length(vQ);
     float g = atan(vQ.x, vQ.y);
@@ -518,16 +391,8 @@ const DAT_FRAG = /* glsl */ `
       float day = mix(0.75, 0.22, uVong);
       float v = smoothstep(day, 0.0, R - r) * smoothstep(-0.05, 0.03, R - r) * smoothstep(uVong * 0.95 - 0.1, uVong * 0.95 + 0.25, but + 0.25);
       v *= 1.0 - uVong * uVong;
-      rgb = mix(rgb, dai(1.0 - (R - r) / day * 0.8), v * 0.85) + uC3 * v * smoothstep(0.12, 0.0, R - r) * 0.7;
+      rgb = mix(rgb, dai(1.0 - uVong * 0.4 - (R - r) / day * 0.8), v * 0.85) + uC3 * v * smoothstep(0.12, 0.0, R - r) * 0.7 * (1.0 - uVong);
       a = max(a, v * 0.6);
-    }
-    // Mặt trời trống đồng 14 tia, lóe lên rồi tan
-    if (uSao > 0.0) {
-      float rr = r / (uR * 0.6);
-      float tia = smoothstep(0.02, -0.02, rr - mix(0.3, 0.92, pow(abs(cos(g * 7.0)), 2.5)));
-      float vong = smoothstep(0.035, 0.015, abs(rr - 1.08)) + smoothstep(0.03, 0.012, abs(rr - 1.24)) * step(0.2, cos(g * 48.0) + 0.6);
-      float s = (tia * smoothstep(0.1, 0.6, rr + 0.35) + vong) * uSao;
-      rgb += mix(uC2, uC3, 0.6) * s; a = max(a, s * 0.25);
     }
     if (a < 0.004 && dot(rgb, rgb) < 0.0001) discard;
     gl_FragColor = vec4(rgb, a);
@@ -559,7 +424,7 @@ export function taoDat(ctx, { tam, huong, R = 2.6, dai = 0 }) {
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
   geo.setAttribute('aQ', new THREE.BufferAttribute(Q, 2));
   geo.setIndex(idx);
-  const mat = chat(ctx, DAT_VERT, DAT_FRAG, { uR: R, uDai: dai, uNo: 0, uChay: 0, uNong: 1, uVong: 0, uSao: 0 });
+  const mat = chat(ctx, DAT_VERT, DAT_FRAG, { uR: R, uDai: dai, uNo: 0, uChay: 0, uNong: 1, uVong: 0 });
   mat.polygonOffset = true;
   mat.polygonOffsetFactor = -3;
   mat.polygonOffsetUnits = -3;
@@ -715,7 +580,7 @@ const COT_FRAG = /* glsl */ `
     float be = (1.0 - y * 0.72) * (0.92 - 0.3 * u);
     float d = abs(x + (a2.r - 0.5) * 0.35 * y) / max(be, 0.02);
     float m = 1.0 - d - y * 0.32 - u * 0.85 + (n - 0.42) * 1.25;
-    float a = smoothstep(0.02, 0.3, m) * smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.62, u) * uMo;
+    float a = smoothstep(0.02, 0.3, m) * smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.7, y + abs(x) * 0.25) * smoothstep(1.0, 0.62, u) * uMo;
     float k = clamp(m * 0.85 + (1.0 - y) * 0.28 - u * 0.35, 0.0, 1.0);
     if (uHe > 3.5) k *= 0.78;
     vec3 c = dai(k) + uC3 * smoothstep(0.35, 0.0, d) * (1.0 - u) * 0.55;
@@ -738,62 +603,6 @@ export function taoCot(ctx, ds) {
   geo.instanceCount = ds.length;
   const k = dat(ctx, geo, chat(ctx, COT_VERT, COT_FRAG), 7);
   return { ...k, nhip: (now) => (k.u.uT.value = now) };
-}
-
-// ---------------------------------------------------------------- 6. Vành khí: vòng bút lông vuông góc với một hướng, nở ra rồi rách tan
-const VANH_VERT = /* glsl */ `
-  attribute vec4 aGoc; // tâm + lúc nở
-  attribute vec4 aTruc; // hướng + bán kính cuối
-  attribute vec2 aDoi;  // đời, số riêng
-  varying vec2 vQ, vS;
-  void main() {
-    float t = uT - aGoc.w;
-    float u = t / aDoi.x;
-    if (t < 0.0 || u >= 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-    vec3 n = normalize(aTruc.xyz);
-    vec3 a = normalize(abs(n.y) > 0.9 ? cross(n, vec3(1.0, 0.0, 0.0)) : cross(n, vec3(0.0, 1.0, 0.0)));
-    vec3 b = cross(n, a);
-    float r = aTruc.w * (0.25 + 0.75 * (1.0 - pow(1.0 - u, 2.6)));
-    vec3 p = aGoc.xyz + (a * position.x + b * position.y) * 2.0 * r;
-    vQ = position.xy * 2.0; vS = vec2(aDoi.y, u);
-    gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
-  }
-`;
-const VANH_FRAG = /* glsl */ `
-  varying vec2 vQ, vS;
-  void main() {
-    float r = length(vQ), u = vS.y;
-    float g = atan(vQ.y, vQ.x) * 0.1592;
-    float day = mix(0.5, 0.16, u);
-    float e = (1.0 - r) / day;
-    if (e < 0.0 || e > 1.0) discard;
-    float n = nh(vec2(g + vS.x + uT * 0.15, e * 0.22 + vS.x)).a;
-    n = mix(n, nh(vec2(g * 3.0, e * 0.3 - uT * 0.3)).r, uHe > 1.5 ? 0.5 : 0.2);
-    float a = smoothstep(u * 1.05 + e * 0.35 - 0.2, u * 1.05 + e * 0.35 + 0.08, n) * smoothstep(0.0, 0.1, e) * uMo;
-    float k = 1.05 - e * 0.8 - u * 0.35;
-    vec3 c = dai(k) + uC3 * exp(-pow((e - 0.14) / 0.1, 2.0)) * (1.0 - u);
-    gl_FragColor = vec4(c * a, a * mix(0.8, 0.25, clamp(k, 0.0, 1.0)));
-  }
-`;
-// ds: [{ p, n, r, luc, doi }]
-export function taoVanh(ctx, ds) {
-  const geo = new THREE.InstancedBufferGeometry();
-  geo.index = KHO.index.clone();
-  geo.setAttribute('position', KHO.attributes.position.clone());
-  const A = [4, 4, 2].map((k) => new THREE.InstancedBufferAttribute(new Float32Array(ds.length * k), k));
-  const ghi = (o, i) => {
-    A[0].array.set([o.p.x, o.p.y, o.p.z, o.luc], i * 4);
-    A[1].array.set([o.n.x, o.n.y, o.n.z, o.r], i * 4);
-    A[2].array.set([o.doi, Math.random()], i * 2);
-    A.forEach((a) => (a.needsUpdate = true));
-  };
-  ds.forEach(ghi);
-  geo.setAttribute('aGoc', A[0]);
-  geo.setAttribute('aTruc', A[1]);
-  geo.setAttribute('aDoi', A[2]);
-  geo.instanceCount = ds.length;
-  const k = dat(ctx, geo, chat(ctx, VANH_VERT, VANH_FRAG), 7);
-  return { ...k, ghi, nhip: (now) => (k.u.uT.value = now) };
 }
 
 export const rad = (d) => d * RAD;
@@ -1172,8 +981,8 @@ export function taoChau(ctx, { so = 26, dai = 1, r = 0.34, buoc = 1.5, quay = 9,
   };
 }
 
-// ---------------------------------------------------------------- 11. Mặt trống đồng khí: mặt trời 14 tia, vành răng cưa, vành chấm tròn, vành vạch; khoảng giữa các nét nhìn xuyên được
-const TRONG_VERT = /* glsl */ `
+// ---------------------------------------------------------------- 11. Xoáy linh khí: ba cánh xoáy to bản cuộn vào lõi sáng, đòn thường dùng để tụ lực (không hoa văn trống đồng)
+const XOAY_VERT = /* glsl */ `
   uniform vec3 uTam, uMat;
   uniform float uCo;
   varying vec2 vQ;
@@ -1186,39 +995,30 @@ const TRONG_VERT = /* glsl */ `
     gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
   }
 `;
-const TRONG_FRAG = /* glsl */ `
+const XOAY_FRAG = /* glsl */ `
   varying vec2 vQ;
   uniform float uTan, uQuay;
-  float net(float d, float w) { return smoothstep(w, w * 0.45, abs(d)); }
   void main() {
     float r = length(vQ);
     if (r > 1.0) discard;
     float g = atan(vQ.y, vQ.x);
-    float g1 = g + uQuay, g2 = g - uQuay * 0.6;
-    float tia = smoothstep(0.015, -0.015, r - mix(0.13, 0.36, pow(abs(cos(g1 * 7.0)), 3.0)));
-    float m = tia;
-    m = max(m, net(r - 0.42, 0.014));
-    m = max(m, net(r - 0.6, 0.012));
-    m = max(m, net(r - 0.78, 0.014));
-    m = max(m, net(r - 0.95, 0.024));
-    float ra = fract(g2 * 28.0 / 6.283) - 0.5;
-    m = max(m, step(0.44, r) * step(r, 0.585) * smoothstep(0.03, -0.03, abs(ra) - 0.46 * (0.585 - r) / 0.145));
-    vec2 o = vec2((fract(g1 * 20.0 / 6.283) - 0.5) * 6.283 / 20.0 * 0.69, r - 0.69);
-    float lo = length(o);
-    m = max(m, net(lo - 0.056, 0.016)); m = max(m, smoothstep(0.026, 0.014, lo));
-    float va = fract(g2 * 60.0 / 6.283) - 0.5;
-    m = max(m, step(0.8, r) * step(r, 0.925) * smoothstep(0.24, 0.14, abs(va)));
-    float n = nh(vQ * 0.3 + uHat).r;
-    float a = m * smoothstep(uTan * 1.2 - 0.12, uTan * 1.2 + 0.08, n + 0.1) * uMo;
-    float k = 1.0 - r * 0.42;
-    vec3 c = dai(k) + uC3 * tia * 0.3;
-    float nen = smoothstep(1.0, 0.2, r) * 0.16 * uMo * (1.0 - uTan);
+    float n = nh(vQ * 0.45 + uHat).r;
+    float song = 0.5 + 0.5 * cos((g + uQuay + 2.3 * log(r + 0.1)) * 3.0) + (n - 0.5) * 0.4;
+    // Cánh xoáy: gần lõi thì dày, ra ngoài vuốt nhọn
+    float nguong = mix(0.3, 1.2, smoothstep(0.12, 1.05, r));
+    float canh = smoothstep(nguong, nguong + 0.07, song);
+    float gan = smoothstep(nguong + 0.12, nguong + 0.42, song);
+    float loi = smoothstep(0.3, 0.1, r);
+    float an = smoothstep(uTan * 1.2 - 0.12, uTan * 1.2 + 0.08, n + 0.1) * uMo;
+    float a = max(canh, loi) * an;
+    float nen = smoothstep(1.0, 0.1, r) * 0.22 * uMo * (1.0 - uTan);
     if (a + nen < 0.004) discard;
-    gl_FragColor = vec4(c * a + uC2 * nen, a * 0.75);
+    vec3 c = dai(clamp(0.38 + gan * 0.42 + loi * 0.5, 0.0, 1.0)) + uC3 * loi * 0.5;
+    gl_FragColor = vec4(c * a + uC2 * nen, a * 0.9);
   }
 `;
-export function taoTrong(ctx) {
-  const k = dat(ctx, KHO.clone(), chat(ctx, TRONG_VERT, TRONG_FRAG, { uTam: new THREE.Vector3(), uMat: new THREE.Vector3(0, 0, 1), uCo: 0.5, uTan: 0, uQuay: 0 }), 7);
+export function taoXoayKhi(ctx) {
+  const k = dat(ctx, KHO.clone(), chat(ctx, XOAY_VERT, XOAY_FRAG, { uTam: new THREE.Vector3(), uMat: new THREE.Vector3(0, 0, 1), uCo: 0.5, uTan: 0, uQuay: 0 }), 7);
   k.mesh.visible = false;
   return {
     ...k,

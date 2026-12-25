@@ -79,6 +79,15 @@ export function makeThunderBombMesh(elementKey = 'kim') {
   return m;
 }
 
+// Lá bùa đang bay ra (SubSkill: Bùa)
+export function makeTalismanMesh(elementKey = 'kim') {
+  const m = makeNormalizedMesh('ps_bu', 0.8, 0.5, true);
+  if (!m) return null;
+  const pal = elements.palettes[elementKey] || elements.palettes.kim;
+  m.material.emissive.set(pal.primary).multiplyScalar(0.85);
+  return m;
+}
+
 function makeNormalizedMesh(id, targetSpan, pivotRatioY = 0.2, centerAll = false) {
   const src = monPhu(id);
   if (!src) return null;

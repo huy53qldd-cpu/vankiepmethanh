@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import comboData from '../../data/combo.json';
-import { BAY, HAT, ngauNhien, taoCot, taoDa, taoDat, taoHat, taoVetLuoi } from './_khoi/net_muc.js';
+import { BAY, HAT, ngauNhien, taoCot, taoDa, taoDat, taoHat } from './_khoi/net_muc.js';
+import { NO, taoChem, taoNo, taoVongDat } from './_khoi/dam_net.js';
 
-// Rìu xéo nhịp 3 "Trảm Long Mạch": tụ khí vào lưỡi lúc bật nhảy, bổ một nét dọc, rìu cắm đất thì hố lún, khe nứt chạy thẳng về trước,
+// Rìu xéo nhịp 3 "Trảm Long Mạch": tụ khí vào lưỡi lúc bật nhảy, bổ một nét dọc to bản từ sau gáy xuống đất, rìu cắm thì nổ một khối lớn, hố lún, khe nứt chạy thẳng về trước,
 // đá và tinh thể của hành trồi lên lần lượt theo khe, cột khí phụt lên. Hình khớp đúng vùng trúng đòn trong combo.json.
 const CFG = comboData.weapons.ds_rx[2].slamImpact;
 const v = new THREE.Vector3();
@@ -21,7 +22,10 @@ export default {
     const cho = ctx.timing.charge / 1000;
     const R = CFG.craterRadius;
     const dai = CFG.fissureRange - 0.35;
-    const vet = taoVetLuoi(ctx, { song: 0.3, tam: 1.95, truc: 'doc', trong: 0.25, hep: 0.75, loi: 1.3 });
+    const bo = taoChem(ctx, 3, { doan: 48 });
+    const khoiNo = taoNo(ctx, 2, { thu: 12 });
+    let daBo = false;
+    let vong = null;
     const hat = taoHat(ctx, so, { san: datY(ctx.origin.x, ctx.origin.z) + 0.02 });
     const tam = new THREE.Vector3();
     const khoi = [];
@@ -90,7 +94,9 @@ export default {
       khoi.push(taoCot(ctx, cot));
       // Chớp, bụi, tàn
       v.copy(tam).setY(tam.y + 0.35);
-      hat.phun(now, v, n.set(0, 0, 0), { kieu: HAT.sao, co: 4.6, doi: 0.22 });
+      khoiNo.no(now, v.setY(tam.y + 0.55), { co: 2.5, doi: 0.4, kieu: NO.nang, huong: n.set(0, 1, 0) });
+      khoiNo.no(now + 0.05, v.addScaledVector(huong, 1.7).setY(tam.y + 0.4), { co: 1.7, doi: 0.36, kieu: NO.nang, huong: n });
+      vong = taoVongDat(ctx, { tam: tam.clone(), R: R * 1.2, tia: 1 });
       const bay = BAY[ctx.element] || BAY.kim;
       for (let i = 0; i < so * 0.6; i++) {
         const g = ngauNhien(0, Math.PI * 2);
@@ -127,9 +133,19 @@ export default {
             n.copy(p).multiplyScalar(-1 / doi);
             hat.phun(now, p.add(v), n, { doi, co: 0.075, keo: 0.12, kieu: ctx.element === 'moc' ? HAT.la : HAT.tan, can: 0.02 });
           }
-          if (con < 0.15) vet.lay(now, dt);
-        } else if (phase === 'burst' && now - no < 0.03) vet.lay(now, dt);
-        vet.nhip(now);
+        }
+        // Nhát bổ dọc: mặt phẳng đứng trước mặt, từ sau gáy vòng qua đầu xuống chỗ rìu cắm
+        if (!daBo && con < 0.075) {
+          daBo = true;
+          const goc = (ctx.getOrigin ? ctx.getOrigin(v) : v.copy(ctx.origin)).clone().addScaledVector(huong, 0.45);
+          goc.y += 1.05;
+          const o = { tam: goc, x: huong.clone(), y: new THREE.Vector3(0, 1, 0), luc: now, giay: 0.085, tan: 0.3 };
+          bo.chem({ ...o, R: 2.15, w: 1.15, tu: 150, quet: -192, no: 0.06 });
+          bo.chem({ ...o, R: 1.55, w: 0.42, tu: 130, quet: -165, luc: now + 0.02, no: 0.14 });
+          bo.chem({ ...o, R: 2.4, w: 0.16, tu: 120, quet: -150, luc: now + 0.03, no: 0.12 });
+        }
+        bo.nhip(now);
+        khoiNo.nhip(now);
         hat.nhip(now);
         if (no >= 0) {
           const t = now - no;
@@ -138,17 +154,19 @@ export default {
           u.uNo.value = 1 - (1 - Math.min(1, t / 0.13)) ** 3;
           u.uChay.value = 1 - (1 - Math.min(1, t / 0.2)) ** 2;
           u.uVong.value = Math.min(1, t / 0.42);
-          u.uSao.value = Math.max(0, 1 - t / 0.34) ** 1.5;
           u.uNong.value = Math.max(0, 1 - t / 0.85);
           u.uMo.value = 1 - THREE.MathUtils.smoothstep(t, 0.75, 1.15);
           for (let i = 1; i < khoi.length; i++) khoi[i].nhip(now);
+          vong.nhip(now, t / 0.7);
           xong = t > 1.18;
         }
       },
-      getHeadWorldPosition: (out) => out.copy(no >= 0 ? tam : vet.dau),
+      getHeadWorldPosition: (out) => out.copy(no >= 0 ? tam : ctx.origin),
       isDone: () => xong,
       dispose() {
-        vet.dispose();
+        bo.dispose();
+        khoiNo.dispose();
+        vong?.dispose();
         hat.dispose();
         khoi.forEach((k) => k.dispose());
       },

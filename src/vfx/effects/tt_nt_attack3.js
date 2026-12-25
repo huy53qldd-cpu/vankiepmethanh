@@ -1,19 +1,10 @@
-// src/vfx/effects/tt_nt_attack3.js
-import ttNtAttack from './tt_nt_attack.js';
-
-const OPTS_ATTACK3 = {
-  tailMul: 22.0,
-  orbBoost: 0.34,
-  tailBoost: 0.24,
-  chargeGlowPeak: 0.65,
-  dustRateMul: 1.35
-};
+import { donBay } from './_khoi/don_bay.js';
+import { TEN } from './_khoi/dam_net.js';
 
 export default {
   id: 'tt_nt_attack3',
-  budget: ttNtAttack.budget,
-
+  budget: { low: 9, mid: 20, high: 32 },
   create(ctx) {
-    return ttNtAttack.create(ctx, OPTS_ATTACK3);
-  }
+    return donBay(ctx, { ten: { dai: 3, rong: 0.56, kieu: TEN.cau }, no: 1.25, tu: 100, so: this.budget, mat: 2.4, rung: 0.08 });
+  },
 };

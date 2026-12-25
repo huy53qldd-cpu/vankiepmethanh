@@ -27,9 +27,25 @@
       { "pose": "ngang", "range": 4.6, "maxTargets": 10, "contact": 0.12, "ripple": 0.16, "lockAfter": 0.28, "shake": 0.38, "ignoreCastWait": true, "slamImpact": { "offset": 1.85, "craterRadius": 2.75, "fissureRange": 4.6, "fissureWidth": 1.85, "staggerSec": 0.3 }, "finisher": { "damage": 1.844, "time": 1.444 }, "vfxId": "ds_rx_attack3" }
     ],
     "ds_gi": [
-      { "pose": "cheo_trai", "range": 3.95, "width": 1.15, "maxTargets": 4, "contact": 0.11, "shake": 0.14 },
-      { "pose": "cheo_phai", "swing": -1, "arc": [130, -130], "range": 3.75, "bladeRadius": 2.38, "maxTargets": 8, "contact": 0.1, "sweep": 0.21, "time": 1.087, "damage": 1.143, "shake": 0.18, "vfxId": "ds_rx_attack" },
-      { "pose": "ngang", "range": 5.2, "width": 1.6, "maxTargets": 7, "contact": 0.08, "ripple": 0.14, "staggerSec": 0.24, "lockAfter": 0.22, "shake": 0.28, "finisher": { "damage": 2.095, "time": 1.696 }, "vfxId": "ds_gi_attack3" }
+      { "pose": "cheo_trai", "range": 3.95, "width": 1.15, "maxTargets": 3, "contact": 0.11, "shake": 0.14 },
+      { "pose": "cheo_phai", "swing": -1, "arc": [130, -130], "range": 3.75, "bladeRadius": 2.38, "maxTargets": 5, "contact": 0.1, "sweep": 0.21, "time": 1.087, "damage": 0.8, "shake": 0.18, "vfxId": "ds_gi_attack2" },
+      { "pose": "ngang", "range": 5.2, "width": 1.6, "maxTargets": 4, "contact": 0.08, "ripple": 0.14, "staggerSec": 0.24, "lockAfter": 0.22, "shake": 0.28, "finisher": { "damage": 2.0, "time": 1.696 }, "vfxId": "ds_gi_attack3" }
+    ],
+    "_ds_sd": "Song đao (HUY 2026-12-24): nhịp 1 tay trái, nhịp 2 tay phải, nhịp 3 xoay hai đao vừa lao tới. tien: xa (mét), giay, ban_kinh (vùng đao quét quanh người), lan (mỗi con trúng tối đa mấy lần), cach (giây giữa hai lần).",
+    "ds_sd": [
+      { "pose": "trai", "swing": -1, "arc": [85, -75], "range": 2.5, "bladeRadius": 1.75, "maxTargets": 4, "contact": 0.09, "sweep": 0.13, "lockAfter": 0.03, "shake": 0.05 },
+      { "pose": "phai", "swing": 1, "arc": [-85, 75], "range": 2.5, "bladeRadius": 1.75, "maxTargets": 4, "contact": 0.09, "sweep": 0.13, "lockAfter": 0.03, "shake": 0.05 },
+      { "pose": "xoay", "swing": -1, "arc": [180, -180], "range": 2.5, "bladeRadius": 1.85, "maxTargets": "all", "contact": 0.06, "sweep": 0.36, "lockAfter": 0.04, "shake": 0.12, "finisher": { "damage": 0.9, "time": 1.9 }, "tien": { "xa": 3.4, "giay": 0.36, "ban_kinh": 1.9, "lan": 2, "cach": 0.16 }, "vfxId": "ds_sd_attack3" }
+    ],
+    "_xt_pl": "Phi luân (HUY 2026-12-24): ba nhịp giống hệt nhau nên chỉ khai một nhịp. Số lần nảy nằm ở main_weapons.json (nay).",
+    "xt_pl": [
+      { "pose": "nem", "swing": -1, "contact": 0.2, "lead": 0, "lockAfter": 0.05, "shake": 0.05 }
+    ],
+    "_ps_nd": "Đàn (HUY 2026-12-24, theo clip mẫu): nhịp 1, 2 phóng năm dây đàn sáng thẳng tới địch; nhịp 3 loang vũng mực dưới chân địch, sóng âm cuộn cả vùng. vung: bán kính, mét. som: hiệu ứng hiện từ lúc vung tay.",
+    "ps_nd": [
+      { "pose": "gay_1", "som": true, "swing": 1, "contact": 0.2, "ripple": 0.12, "shake": 0.03 },
+      { "pose": "gay_2", "som": true, "swing": -1, "contact": 0.2, "ripple": 0.12, "shake": 0.03 },
+      { "pose": "gay_3", "som": true, "swing": 1, "contact": 0.2, "vung": 3, "lockAfter": 0.12, "shake": 0.16, "finisher": { "damage": 1.4, "time": 1.55 }, "vfxId": "ps_nd_attack3" }
     ],
     "xt_cu": [
       { "pose": "nhip_1", "swing": -1, "contact": 0.24, "lead": 0.72, "shake": 0.04 },
