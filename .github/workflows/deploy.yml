@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Game mini nằm ở đường riêng: https://huy53qldd-cpu.github.io/vankiepmethanh/mini/
+      - run: node lac-hong-mini/cong-cu/dong_goi.mjs && cp -r lac-hong-mini/xuat-ban dist/mini
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

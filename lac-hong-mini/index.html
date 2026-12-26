@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c0f0c">
+<title>Lạc Hồng Diễn Ca mini</title>
+<meta name="description" content="Game né quái cầm dọc điện thoại: chỉ cần chạy, vũ khí tự ra chiêu.">
+<meta property="og:title" content="Lạc Hồng Diễn Ca mini">
+<meta property="og:description" content="Game né quái cầm dọc điện thoại: chỉ cần chạy, vũ khí tự ra chiêu.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lạc Hồng mini">
+<meta name="claude:search" content="Game sinh tồn 2D cầm dọc điện thoại, kiểu Vampire Survivors, trong thế giới Lạc Hồng Diễn Ca. Người chơi chọn nghề, mệnh ngũ hành và map trên bản đồ mạch rồng, rồi chỉ di chuyển né quái, vũ khí tự ra chiêu. Mỗi map là một trận khoảng bốn phút: hạ hai Tinh Anh lấy ấn triện, tiến hóa vũ khí thành Thiên Thần Binh, chọn lúc Nhập Ma hay Tiên Hóa rồi hạ trùm để nhổ cọc. Tiến độ có mã sao lưu. Hình vẽ tiên hiệp Việt, trống đồng, chim Lạc.">
+<link rel="preload" as="image" href="img/khung.webp">
+<link rel="stylesheet" href="giao-dien.css">
+</head>
+<body>
+<div id="ngoai"></div>
+<main id="may">
+<canvas id="c" aria-label="Màn chơi"></canvas>
+<div id="sac"></div>
+<div id="hud" hidden>
+  <div id="xp"><i></i><b id="lv"></b></div>
+  <div class="top">
+    <button id="pauseB" aria-label="Tạm dừng"><i></i></button>
+    <div class="info"><p><b id="gio"></b><span id="kills"></span><span id="cocN"></span></p><span id="viec"></span></div>
+  </div>
+  <div id="gear"><div></div><div></div></div>
+  <div id="boss" hidden><span><em id="bossH"></em><b id="bossT"></b></span><div><i></i></div></div>
+  <div id="thoai"><img src="img/ngoc.webp" alt=""><p><b></b><span></span></p></div>
+  <div id="hoTen" role="status"></div>
+  <div id="khi">
+    <button id="tien" aria-label="Tiên Hóa"><canvas width="144" height="144"></canvas><b>Tiên Hóa</b></button>
+    <button id="ma" aria-label="Nhập Ma"><canvas width="144" height="144"></canvas><b>Nhập Ma</b></button>
+  </div>
+  <div id="fps" hidden></div>
+</div>
+<section id="menu" class="veil" hidden>
+  <h1><img src="img/ten_dong_1.webp" alt="Lạc Hồng"><img src="img/ten_dong_2.webp" alt="Diễn Ca"></h1>
+  <div class="chon">
+    <div class="hang" id="nghe"></div>
+    <p id="ngheT"></p>
+    <div class="hang" id="gioi"></div>
+    <div class="hang" id="menh"></div>
+    <p id="menhT"></p>
+    <div id="map"><button id="truoc" aria-label="Map trước"></button><button id="mapB"><em id="mapH"></em><span><b id="mapN"></b><small id="mapT"></small></span><u>Bản đồ</u></button><button id="sau" aria-label="Map sau"></button></div>
+    <p id="cach">Giữ và kéo để chạy<i>, hoặc dùng WASD</i>. Vũ khí tự ra chiêu. Hạ hai Tinh Anh lấy ấn, trùm sẽ ra. <strong>Màu hồng tím là đòn của quái, né đi.</strong></p>
+    <button class="go" id="play">Xuất chiến</button>
+  </div>
+</section>
+<section id="bando" class="veil" hidden><header><h2>Mạch rồng</h2><p>Vùng 1: Khởi Nguyên</p></header><div id="cuon"><div id="ds"></div></div><footer><button id="moLuu">Mã sao lưu</button><button class="go" id="veS">Về sảnh</button></footer></section>
+<section id="luu" class="veil" hidden><div class="box"><h2>Mã sao lưu</h2><p id="luuT"></p><label for="maRa">Mã của máy này</label><textarea id="maRa" readonly rows="3" spellcheck="false"></textarea><button id="chep">Chép mã</button><label for="maVao">Dán mã đã cất vào đây</label><textarea id="maVao" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><p id="napT" role="status"></p><div class="row"><button id="dongL">Quay lại</button><button class="go" id="nap">Nạp mã</button></div></div></section>
+<section id="mo" hidden><img alt=""><p></p><div><span id="moN"></span><b>Chạm để tiếp</b><button id="boqua">Bỏ qua</button></div></section>
+<section id="level" class="veil" hidden><div class="bang"><h2>Chọn kỹ năng</h2><p id="lvT"></p><p id="lvL" hidden></p><div id="ta" aria-live="polite"></div><div id="cards"></div><button class="go" id="chot">Chọn</button></div></section>
+<section id="pause" class="veil" hidden><div class="box"><h2>Tạm dừng</h2><p id="pTen"></p><p>Vũ khí cấp 5 đi cùng đúng món phụ sẽ hóa Thiên Thần Binh ở lần lên tầng sau.</p><div id="cong"></div><div class="doi"><button id="mute"></button><button id="giam"></button><button id="doF"></button></div><div class="row"><button id="quit">Bỏ trận</button><button class="go" id="resume">Chơi tiếp</button></div></div></section>
+<section id="over" class="veil" hidden><div class="box"><canvas id="ketH" width="640" height="300" hidden></canvas><h2 id="ovT"></h2><p id="ovL"></p><dl id="stats"></dl><p id="the"></p><div class="row"><button id="home">Về sảnh</button><button class="go" id="again">Chơi lại</button></div></div></section>
+<div id="tai" class="cho"><p>Đang mở Sổ Long Mạch <span id="pt">0%</span></p><div><i></i></div></div>
+<div id="xoay"><i></i><p>Dựng máy lên để chơi</p></div>
+</main>
+<script src="so-lieu.js"></script>
+<script src="dulieu.js"></script>
+<script src="hinh-moi.js"></script>
+<script src="am-thanh.js"></script>
+<script src="hieu-ung-moi.js"></script>
+<script src="hieu-ung-3.js"></script>
+<script src="ve.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

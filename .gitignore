@@ -15,3 +15,11 @@ public/_thu_melee/
 
 # Clip mẫu động tác của HUY, không đưa lên repo công khai
 clip-mau/
+
+# Game mini: bản đóng gói tự sinh khi đăng web, và các tờ hình nháp đã bỏ
+lac-hong-mini/xuat-ban/
+lac-hong-mini/nguon-hinh/*_cu.png
+lac-hong-mini/nguon-hinh/4_quai_de_thuong.png
+lac-hong-mini/nguon-hinh/4_quai_du_vien_nau.png
+lac-hong-mini/nguon-hinh/4_quai_muc_lan1.png
+lac-hong-mini/nguon-hinh/5_trum_vien_nau.png

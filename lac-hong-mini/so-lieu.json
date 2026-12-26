@@ -1,0 +1,281 @@
+{
+ "ghiChu": "Mọi số cân bằng của bản mini. Sửa xong chạy: node lac-hong-mini/cong-cu/tao.mjs, rồi đo lại bằng: node lac-hong-mini/kiem/chay.cjs",
+ "nghe": {
+  "ds": {
+   "hp": 96,
+   "cong": 10,
+   "giap": 10,
+   "khang": 10,
+   "them": 0,
+   "hutMau": 0.015
+  },
+  "xt": {
+   "hp": 132,
+   "cong": 10,
+   "giap": 15,
+   "khang": 15,
+   "them": 0,
+   "xa": 0.15
+  },
+  "ps": {
+   "hp": 130,
+   "cong": 10,
+   "giap": 15,
+   "khang": 25,
+   "them": 0.1
+  }
+ },
+ "satThuong": {
+  "ghiChu": "Công x hệ số chiêu/100 x (1 + tổng % tăng) x ngũ hành x chí mạng x 100/(100+giáp). tranThem: tổng % tăng tối đa; nhat: chiêu nặng hơn số này thì chia thành nhiều nhát",
+  "tranThem": 2,
+  "tranToc": 0.6,
+  "nhat": 72,
+  "cachNhat": 0.09,
+  "chiMang": 1.5,
+  "chiGoc": 0.05,
+  "tranChi": 0.5,
+  "khac": 1.3,
+  "biKhac": 0.8
+ },
+ "chiuDon": {
+  "khac": 1.15,
+  "biKhac": 0.9,
+  "motDon": 0.35,
+  "tranGiam": 0.6,
+  "anToan": 0.5
+ },
+ "menh": {
+  "hoa": 0.15,
+  "tho": 0.12,
+  "kimChi": 0.05,
+  "kimXuyen": 15,
+  "mocHoi": 0.55,
+  "thuyCham": 0.8
+ },
+ "noiCong": {
+  "dgChi": 0.02,
+  "dgThem": 0.06,
+  "kh": 0.07,
+  "tv": 0.1,
+  "pt": 0.05,
+  "tr": 0.08,
+  "at": 0.07,
+  "qb": 0.35,
+  "bu": 0.07,
+  "ng": 20
+ },
+ "tran": {
+  "ghiChu": "Một map một trận. tinhAnh: giây ra hai Tinh Anh; trum: giây sớm nhất trùm ra; choTrum: giây từ lúc đủ ấn tới lúc trùm ra; leoThang: giây trận đông tới mức cao nhất",
+  "tinhAnh": [55, 105],
+  "trum": 140,
+  "choTrum": 5,
+  "leoThang": 150,
+  "cuongNo": 360,
+  "cuongNoSat": 1.3,
+  "vong": [70, 122],
+  "hoiMauAn": 0.25,
+  "cachThe": 6,
+  "gopThe": 1,
+  "quaDau": 0
+ },
+ "linhKhi": {
+  "goc": 3,
+  "bac": 1.5,
+  "binh": 0.12,
+  "tinhAnh": [10, 3],
+  "trum": [14, 5]
+ },
+ "the": {
+  "ghiChu": "Tỉ trọng ra thẻ: moi vũ khí mới đúng nghề, moiKhacNghe, nang lên cấp, sapXong vũ khí từ cấp 3, ghep món phụ đang cần để hóa Thần Binh, phu món phụ khác",
+  "moi": 1.3,
+  "moiKhacNghe": 0.5,
+  "nang": 2.2,
+  "sapXong": 3,
+  "ghep": 3.6,
+  "phu": 0.8
+ },
+ "quai": {
+  "mau": 0.37,
+  "mauThem": 2.2,
+  "mauThem2": 1.6,
+  "sat": 9.2,
+  "satThem": 1.35,
+  "satXa": 0.95,
+  "giap": [
+   [18, 4],
+   [4, 18]
+  ],
+  "toiDaDan": 8,
+  "raTrenDuoi": 0.5,
+  "tran": [55, 185],
+  "chay": 1.15,
+  "cham": 9,
+  "day": 0.7
+ },
+ "tinhAnh": {
+  "mau": [7, 9],
+  "sat": 14,
+  "giap": 25,
+  "co": 138
+ },
+ "trum": {
+  "mau": 95,
+  "mauLon": 190,
+  "sat": 22,
+  "satLon": 25,
+  "giap": 35,
+  "giapLon": 50,
+  "co": 182
+ },
+ "map": {
+  "mo": 10,
+  "kho": [0.92, 1, 1.01, 0.99, 1.02, 1, 1.0, 1, 1, 0.98],
+  "sat": [0.88, 0.97, 0.98, 0.95, 1.01, 0.99, 1.0, 0.98, 0.99, 0.91]
+ },
+ "khi": {
+  "giay": 68,
+  "trungDon": 5
+ },
+ "nhapMa": {
+  "keo": 8,
+  "them": 1,
+  "toc": 1.7,
+  "chay": 1.35
+ },
+ "tienHoa": {
+  "keo": 3.5,
+  "tam": 240,
+  "hoi": 0.2
+ },
+ "hopKich": {
+  "them": 0.25,
+  "cap": [
+   [
+    "kd",
+    "sd",
+    "Song Long"
+   ],
+   [
+    "rx",
+    "gi",
+    "Phá Trận"
+   ],
+   [
+    "cu",
+    "pc",
+    "Mưa Sao"
+   ],
+   [
+    "no",
+    "pl",
+    "Thần Cơ"
+   ],
+   [
+    "ql",
+    "gt",
+    "Phong Lôi"
+   ],
+   [
+    "nd",
+    "cc",
+    "Thiên Âm"
+   ],
+   [
+    "lc",
+    "hn",
+    "Sấm Động"
+   ]
+  ]
+ },
+ "tamNhin": {
+  "ghiChu": "Độ phóng nhỏ nhất và lớn nhất. Màn 390x760 thấy bề ngang khoảng 645 đơn vị",
+  "doc": 0.45,
+  "tren": 1.6
+ },
+ "vuKhi": {
+  "kd": {
+   "he": [1.02, 1.05, 1.12, 1.03, 0.99, 1.239]
+  },
+  "rx": {
+   "he": [0.8, 0.77, 0.85, 0.9, 0.93, 1.05]
+  },
+  "gi": {
+   "he": [1.02, 1.09, 1.13, 1.2, 1.21, 0.98]
+  },
+  "sd": {
+   "he": [0.97, 0.78, 0.7, 0.85, 0.95, 1.508]
+  },
+  "cu": {
+   "he": [1.386, 1.22, 0.83, 0.83, 0.71, 1.04]
+  },
+  "no": {
+   "he": [1.83, 1.84, 2.17, 1.47, 1.25, 0.722]
+  },
+  "pc": {
+   "he": [2.261, 1.74, 1.48, 1.49, 1.48, 1.257]
+  },
+  "pl": {
+   "he": [1, 1.27, 1.57, 1.06, 0.93, 1.306]
+  },
+  "cc": {
+   "he": [0.756, 0.75, 0.8, 0.88, 0.97, 1.131]
+  },
+  "ql": {
+   "he": [0.42, 0.53, 0.64, 0.74, 0.8, 0.871]
+  },
+  "gt": {
+   "he": [0.66, 0.68, 0.51, 0.56, 0.56, 0.787]
+  },
+  "nd": {
+   "he": [1.25, 1.15, 1.1, 1.18, 1.21, 0.98]
+  },
+  "lc": {
+   "he": [1.52, 1.5, 1.56, 1.42, 1.39, 1.216]
+  },
+  "hn": {
+   "he": [0.58, 0.62, 0.72, 0.93, 1.04, 0.869]
+  }
+ },
+ "tiLe": {
+  "ghiChu": "Cỡ thân tính bằng đơn vị, chia cho 645 ra phần bề ngang màn. Theo Zombie Waves đo 2026-12-26: người 9%, quái 10%, quái to 16%, Tinh Anh 22%, trùm 35%, đạn 6 tới 10%, chữ sát thương 4,5%",
+  "nguoi": 66,
+  "chay": 160,
+  "quai": [58, 68],
+  "rQuai": 15,
+  "to": 104,
+  "tinhAnh": 142,
+  "trum": 225,
+  "trumLon": 250,
+  "dan": 64,
+  "chu": 25,
+  "chuChi": 36,
+  "canh": 0.78
+ },
+ "raQuai": {
+  "ghiChu": "Hai số trong ngoặc: lúc vào trận, lúc đông nhất. le: giây giữa hai con đi lẻ; dau: giây ra bầy đầu; bay: giây giữa hai bầy; co: số con một bầy; kep: cứ mấy bầy thì một bầy ép từ trên và dưới; gian: khoảng cách giữa các con lúc ra; sat: hai con xa nhau ít nhất mấy lần thân (dưới 1 là chồng lên nhau); to: con to đi đầu; don: phần bầy ra đón đầu hướng đang chạy; xa: con đánh xa, toiDa là số con cùng lúc; laoCung: mấy con được lao cùng lúc",
+  "le": [1.1, 0.42],
+  "dau": 2.5,
+  "bay": [7.5, 6],
+  "co": [12, 64],
+  "kep": 3,
+  "don": [0.3, 0.85],
+  "gian": 20,
+  "sat": 1.35,
+  "trumBot": 0.5,
+  "trumCham": 1.4,
+  "tranHet": 200,
+  "to": {
+   "tu": 20,
+   "mau": 6,
+   "sat": 1.3,
+   "chay": 0.8,
+   "xp": 5
+  },
+  "xa": {
+   "tu": 35,
+   "moiDot": 2,
+   "toiDa": [2, 6]
+  },
+  "laoCung": 3
+ }
+}

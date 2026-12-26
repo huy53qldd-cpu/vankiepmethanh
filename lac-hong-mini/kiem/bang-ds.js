@@ -1,0 +1,42 @@
+// Danh sách chiêu cho kiem/bang.js: [tên, tạo hiệu ứng, thời điểm (1 = vừa ra, 0 = hết), vùng đánh]
+window.__DS={
+ds:()=>[
+['kd thường 115',()=>arc(0,115,105,1,'kd',false),.8,__quat(115,105,0)],
+['kd3 thần binh 138',()=>arc(0,138,130,1,'kd',true),.8,__quat(138,130,0)],
+['rx 132',()=>arc(0,132,155,1,'rx',false),.8,__quat(132,155,0)],
+['rx3 nổ R96',()=>no(p.x,p.y+40,96,1,'rx'),.8,__tron(0,40,96)],
+['gi 185x42',()=>line(p.x,p.y-26,0,185,42,1,'gi','dam','w_gi'),.8,__hop(0,185,42)],
+['gi3 235x42',()=>{wp.gi={l:6,t:9,n:0};line(p.x,p.y-26,-.4,235,42,1,'gi','dam','t_gi')},.8,__hop(-.4,235,42)],
+['cc 430x51',()=>line(p.x,p.y-26,0,430,51,1,'cc','tia'),.8,__hop(0,430,51)],
+['cc3 440x58',()=>{wp.cc={l:6,t:9,n:0};line(p.x,p.y-26,.5,440,58,1,'cc','tia')},.8,__hop(.5,440,58)],
+['gt R88',()=>fx.push({k:'no',x:p.x+20,y:p.y+30,R:88,src:'gt',t:.5,m:.5}),.6,__tron(20,30,88)],
+['gt3 R140',()=>fx.push({k:'no',x:p.x,y:p.y+30,R:140,src:'gt',t:.5,m:.5}),.55,__tron(0,30,140)],
+['no0 R78',()=>fx.push({k:'no',x:p.x,y:p.y,R:78,src:'gi',t:.5,m:.5}),.8,__tron(0,0,78)],
+['hoano R120',()=>fx.push({k:'no',x:p.x,y:p.y,R:120,src:'hn',t:.5,m:.5}),.55,__tron(0,0,120)]],
+ps:()=>{const d=o=>sh.push({x:p.x+70,y:p.y-26,vx:400,vy:0,r:22,t:.3,h:new Set(),evo:false,...o});return[
+['sd3 song đao cấp 6',()=>{wp.sd={l:6,t:9,n:0,a:.7}},1,__tron(0,-10,rDao1(128))],
+['sd cấp 2',()=>{wp.sd={l:2,t:9,n:0,a:.7}},1,__tron(0,-10,96)],
+['nd3 đàn cấp 6 R190',()=>{wp.nd={l:6,t:9,n:0}},1,__tron(0,0,190)],
+['nd cấp 2 R108',()=>{wp.nd={l:2,t:9,n:0}},1,__tron(0,0,108)],
+['no tên, r10',()=>d({k:'ten',src:'no',r:10}),1,__tron(70,-26,10)],
+['cu tên quái cung r10',()=>d({k:'ten',src:'cu',r:10}),1,__tron(70,-26,10)],
+['pc phi châm r9',()=>d({k:'kim',src:'pc',r:9}),1,__tron(70,-26,9)],
+['pl phi luân r22',()=>d({k:'luan',src:'pl'}),1,__tron(70,-26,22)],
+['ql quạt r22',()=>d({k:'quat',src:'ql'}),1,__tron(70,-26,22)],
+['cu3 chim lửa',()=>d({k:'chimlua',src:'cu',r:60}),1,__tron(70,-26,60)],
+['chim nhỏ r22',()=>d({k:'chim',src:'no'}),1,__tron(70,-26,22)],
+['cu3 bay ngược',()=>d({k:'chimlua',src:'cu',r:60,vx:-400,vy:-150,x:p.x-40}),1,__tron(-40,-26,60)]]},
+ch:()=>[
+['set thần binh',()=>fx.push({k:'set',P:[[p.x,p.y-34],[p.x+90,p.y],[p.x+30,p.y+80],[p.x-90,p.y+50]],evo:true,t:.36,m:.36}),.8],
+['set thường',()=>fx.push({k:'set',P:[[p.x,p.y-34],[p.x+90,p.y],[p.x+30,p.y+80],[p.x-90,p.y+50]],evo:false,t:.36,m:.36}),.8],
+['cột giáo',()=>{for(const a of[-90,90])fx.push({k:'cot',x:p.x+a,y:p.y+70,t:.6,m:.6})},.5],
+['chet',()=>{for(const[a,w]of[[-100,120],[70,300]])fx.push({k:'hu',s:'chet',x:p.x+a,y:p.y,w,t:.42,m:.42})},.6],
+['len',()=>fx.push({k:'hu',s:'len',x:p.x,y:p.y,theo:1,w:230,t:.7,m:.7}),.5],
+['trum hiện',()=>fx.push({k:'hu',s:'trum',x:p.x,y:p.y,w:520,t:1.5,m:1.5}),.6],
+['thiên thạch gt',()=>fx.push({k:'tt',x:p.x+40,y:p.y+60,R:88,t:.1,m:.1}),1,__tron(40,60,88)],
+['thiên thạch gt3',()=>fx.push({k:'tt',x:p.x,y:p.y+60,R:140,t:.1,m:.1}),1,__tron(0,60,140)],
+['sóng đàn R260',()=>fx.push({k:'song',x:p.x,y:p.y,R:260,d:1,t:.5,m:.5,h:new Set()}),.5,__tron(0,0,130)],
+['lốc quạt R120',()=>fx.push({k:'loc',x:p.x,y:p.y,vx:0,vy:0,R:120,t:2,m:2,tk:9}),1,__tron(0,0,120)],
+['tia trúng đòn',()=>fx.push({k:'hu',s:'tia',x:p.x+50,y:p.y-30,w:95,t:.22,m:.22}),.7],
+['rx khung 3',()=>arc(2.6,132,155,1,'rx',false),.5,__quat(132,155,2.6)]]};
+window.rDao1=R=>R;
