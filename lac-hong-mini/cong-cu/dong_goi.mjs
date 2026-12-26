@@ -8,7 +8,7 @@ const goi=L=>'{'+L.map(k=>`${JSON.stringify(k)}:"${b64(k+'.webp')}"`).join(',\n'
 // Bộ hieu-ung-3 đè lên hai bộ cũ: mã nào đã có (hoặc đã mượn) ở bộ mới thì không gói bản cũ nữa
 const {HU3,MUON}=new Function(doc('hieu-ung-3.js')+';return{HU3,MUON}')(),co3=ds('hieu-ung-3').filter(k=>HU3[ma(k)]),da3=new Set([...Object.keys(HU3),...Object.keys(MUON),'trum','tia']);
 const co2b=co2.filter(k=>!da3.has(ma(k))),moi=new Set([...da3,...co2b.map(ma)]);
-const cu=ds('hieu-ung').filter(k=>!moi.has(ma(k))),hu=[...cu,...co2b,...co3],chung=k=>/_(ma|tien|don)$/.test(k)||k.startsWith('hieu-ung/')&&/\/(nd3|trum|len)_/.test(k);
+const cu=ds('hieu-ung').filter(k=>!moi.has(ma(k))),hu=[...cu,...co2b,...co3],chung=k=>/_(ma|tien|don)$/.test(k)||/\/len_/.test(k)||k.startsWith('hieu-ung/')&&/\/(nd3|trum|len)_/.test(k);
 if(cu.length)console.log('Còn dùng bản 3D cũ:',[...new Set(cu.map(ma))].join(' '));
 // Hình trong img/: chỉ gói món game còn nạp (danh sách names trong game.js, đã tự bỏ món có hình vẽ tay), món css và html gọi thẳng thì chép riêng
 const {names,duong}=new Function(...['document','matchMedia','localStorage','window','Image'],['so-lieu.js','dulieu.js','hinh-moi.js'].map(f=>doc(f)).join('\n')+'\n'+doc('game.js').toString().match(/const WP=\{[\s\S]*?\n(?=function load)/)[0]+';return {names,duong}')();
